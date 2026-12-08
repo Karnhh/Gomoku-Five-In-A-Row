@@ -1,0 +1,14 @@
+{
+  "name": "@gomoku/ai",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "All the AI logic of the project, with no UI and no network code: game playing (minimax, alpha-beta, evaluation) and neuro-symbolic board reading.",
+  "exports": {
+    "./game-playing": "./game-playing/engine.ts",
+    "./neuro-symbolic": "./neuro-symbolic/index.ts"
+  },
+  "dependencies": {
+    "@gomoku/shared": "*"
+  }
+}

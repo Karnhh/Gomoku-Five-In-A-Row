@@ -1,6 +1,6 @@
 import { cellLabel } from '@gomoku/shared/rules';
-import { WIN_THRESHOLD } from '../engine/engine.ts';
-import type { SubTree, TreeNode } from '../engine/engine.ts';
+import { WIN_THRESHOLD } from '@gomoku/ai/game-playing';
+import type { SubTree, TreeNode } from '@gomoku/ai/game-playing';
 import { useLang } from '../i18n.tsx';
 
 export function fmtScore(v: number): string {

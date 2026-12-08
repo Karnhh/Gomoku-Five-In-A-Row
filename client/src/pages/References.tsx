@@ -39,8 +39,15 @@ export default function References() {
             </p>
           </li>
         </ol>
-        <h3>{t('อ่านเพิ่มเติมเกี่ยวกับหมากห้าตัว', 'Further reading on five in a row')}</h3>
+        <h3>Neuro-Symbolic AI</h3>
         <ol className="refs-list" start={3}>
+          <li>
+            <p className="cite">Pan, L., Albalak, A., Wang, X., &amp; Wang, W. Y. (2023). Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning. <i>Findings of EMNLP 2023</i>.</p>
+            <p className="muted small">{t('แนวคิดของการอ่านกระดานจากรูป: ให้โมเดลแปลข้อมูลเป็นรูปแบบที่ตรวจได้ แล้วให้ฝั่ง symbolic ตรวจและส่ง feedback กลับ', 'The idea behind reading a board from a picture: the model translates into a form that can be checked, and the symbolic side checks it and sends feedback.')}</p>
+          </li>
+        </ol>
+        <h3>{t('อ่านเพิ่มเติมเกี่ยวกับหมากห้าตัว', 'Further reading on five in a row')}</h3>
+        <ol className="refs-list" start={4}>
           <li>
             <p className="cite">
               Allis, L. V., van den Herik, H. J., &amp; Huntjens, M. P. H. (1996). Go-Moku solved by new search techniques. <i>Computational Intelligence, 12</i>(1), 7–23.
@@ -67,6 +74,7 @@ export default function References() {
           <li>{t('ฟังก์ชัน Eval แบบนับแนว 5 ช่อง และน้ำหนัก 1, 12, 120, 1500', 'The line-of-five counting evaluation function and its weights 1, 12, 120, 1500.')}</li>
           <li>{t('การจำกัดตาที่พิจารณา (ห่างหมากไม่เกิน 2 ช่อง) คะแนนแบบเร็วสำหรับ move ordering, iterative deepening และการเขียนโค้ดในรูป negamax ซึ่งไม่ได้อยู่ในสไลด์บทที่ 6', 'Candidate limiting (within 2 steps of a stone), the quick score for move ordering, iterative deepening, and writing the search in negamax form, none of which are in the Chapter 6 slides.')}</li>
           <li>{t('การประมาณเวลาที่ต้องใช้ค้นทั้งต้น (ราว 10⁵⁷ ปี) คำนวณจากขนาด game tree 10⁷⁰ และความเร็วของตัวคำนวณในเว็บนี้ ราว 10⁵ node ต่อวินาที', 'The estimate of the time needed to search the whole tree (about 10⁵⁷ years), computed from a game-tree size of 10⁷⁰ and this site’s engine speed of about 10⁵ nodes per second.')}</li>
+          <li>{t('การอ่านกระดานจากรูปแบบ neuro-symbolic: คำสั่งที่ส่งให้โมเดล ด่านตรวจตามกติกาของเกม และการเทียบผลอ่านรูปที่หมุน 90° ออกแบบตามโครงของ lab Neuro-Symbolic ในวิชา', 'The neuro-symbolic board reading: the prompt, the checks based on the rules of the game, and the comparison with a reading of the picture turned 90°, designed after the structure of the course\'s neuro-symbolic lab.')}</li>
           <li>{t('กระดาน แผนภาพ ตัวอย่างรูปแบบหมาก และ demo ทุกชิ้น', 'The board, the diagrams, the pattern examples and every demo.')}</li>
           <li>{t('ตัวเลข 572 แนวคำนวณด้วยโปรแกรมในเว็บนี้และมี unit test ตรวจสอบ ส่วน 549,946 คือจำนวน node ของ game tree ทั้งต้นของ Tic-Tac-Toe ซึ่งหน้าทฤษฎีใช้เปรียบเทียบ', 'The figure of 572 lines is computed by this site’s code and checked by a unit test; 549,946 is the number of nodes in the whole Tic-Tac-Toe game tree, which the Theory page uses for comparison.')}</li>
         </ul>

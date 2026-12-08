@@ -3,9 +3,9 @@ import { CELLS, cellLabel, findWinner, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from './Board.tsx';
 import { fmtScore } from './SubTreeView.tsx';
-import { EngineClient } from '../engine/client.ts';
-import { EVAL_WEIGHTS, evalBreakdown } from '../engine/engine.ts';
-import type { SearchOptions, SearchResult } from '../engine/engine.ts';
+import { EngineClient } from '../ai-worker/client.ts';
+import { EVAL_WEIGHTS, evalBreakdown } from '@gomoku/ai/game-playing';
+import type { SearchOptions, SearchResult } from '@gomoku/ai/game-playing';
 import { SAMPLE, setupBoard } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 

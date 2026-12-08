@@ -2,7 +2,7 @@
 // VITE_API_URL; in development it falls back to the local Express server.
 import type { AdviceInfo, CreateRoomReply, First, JoinRoomReply, RoomView } from '@gomoku/shared/room';
 
-const API = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+export const API = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
 export class ApiError extends Error {
   status: number;

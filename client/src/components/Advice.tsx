@@ -5,8 +5,8 @@ import { cellLabel } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 import type { HeatCell } from './Board.tsx';
 import { fmtScore } from './SubTreeView.tsx';
-import { EngineClient, MAX_DEPTH, THINK_TIMES } from '../engine/client.ts';
-import type { SearchResult } from '../engine/engine.ts';
+import { EngineClient, MAX_DEPTH, THINK_TIMES } from '../ai-worker/client.ts';
+import type { SearchResult } from '@gomoku/ai/game-playing';
 import { useLang } from '../i18n.tsx';
 
 export interface Advice {

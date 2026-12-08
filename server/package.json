@@ -7,9 +7,11 @@
     "dev": "node --experimental-strip-types --watch --env-file-if-exists=.env src/local.ts",
     "bundle": "node scripts/bundle.mjs",
     "vercel-build": "node scripts/bundle.mjs",
-    "start": "node scripts/serve-bundle.mjs"
+    "start": "node scripts/serve-bundle.mjs",
+    "vision:eval": "node --experimental-strip-types --env-file-if-exists=.env scripts/vision-eval.ts"
   },
   "dependencies": {
+    "@gomoku/ai": "*",
     "@gomoku/shared": "*",
     "cors": "^2.8.5",
     "express": "^4.21.1",

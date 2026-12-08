@@ -32,7 +32,7 @@ const L = (s: string) => parseLabel(s)!;
 
 test('health', async () => {
   const r = await call('GET', '/health');
-  assert.deepEqual(r.body, { ok: true, store: 'memory' });
+  assert.deepEqual(r.body, { ok: true, store: 'memory', vision: 'off', visionModels: [] });
 });
 
 test('a full game between two players, with a spectator watching', async () => {

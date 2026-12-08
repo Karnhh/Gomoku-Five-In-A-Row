@@ -6,7 +6,7 @@
 
 ## English
 
-Five in a row (Gomoku) on a 15×15 board: a board to play on with a friend, an α–β + Eval engine that estimates where to play next, and a handbook that explains how it works.
+Five in a row (Gomoku) on a 15×15 board: a board to play on with a friend, an α–β + Eval engine that estimates where to play next, reading a board from a screenshot (neuro-symbolic), and a handbook that explains how it works.
 The site is bilingual (Thai / English) and supports dark mode.
 
 ### Pages
@@ -14,7 +14,7 @@ The site is bilingual (Thai / English) and supports dark mode.
 | Page | Content |
 | --- | --- |
 | `/play` | Two players on one device: choose who moves first, clock, undo, tap-twice-to-confirm, and optional next-move advice during play |
-| `/analyze` | Where should I play next: set up a board, get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches |
+| `/analyze` | Where should I play next: set up a board (or import it from a screenshot), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches |
 | `/theory` | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening |
 | `/patterns` | Pattern library: open four, open three, split three, and the 4-3 / 4-4 / 3-3 forks |
 | `/manual` | User manual |
@@ -34,7 +34,7 @@ Requires Node.js 22 or newer.
 ```bash
 npm install
 npm run dev          # frontend  http://localhost:5173
-npm test             # unit tests for the rules, the engine and the server
+npm test             # unit tests for the rules, the AI (engine, picture reading) and the server
 npm run typecheck
 npm run build
 ```
@@ -42,29 +42,36 @@ npm run build
 ### Project layout (monorepo, npm workspaces)
 
 ```
+ai/       ALL THE AI LOGIC (no UI, no network code) — see ai/README.md
+  game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering, iterative deepening
+  neuro-symbolic/             reading a board from a picture: prompt, gates, feedback loop
 shared/   rules.ts            the rules: checkWin, isValidMove (used by client and server)
           room.ts             types of the online-room API
-client/   Vite + React + TypeScript
-  src/engine/                 α–β + Eval + iterative deepening, run in a Web Worker
-  src/components/             board, advice, sub-tree, theory demos
+client/   Vite + React + TypeScript (the website)
+  src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
+  src/vision/                 shrinks screenshots and calls the server to read them
+  src/components/             board, advice, sub-tree, picture import, theory demos
   src/pages/                  the pages
   src/online/                 room API calls and the online on/off flag
 server/   Express + TypeScript
   src/game.ts                 all room logic as pure functions
   src/store.ts                room storage: MongoDB if MONGODB_URI is set, otherwise in memory
-  src/rooms.ts                routes
+  src/rooms.ts                room routes
+  src/vision.ts               board-reading route: calls the vision model (Gemini)
   scripts/bundle.mjs          bundles the server into one file for Vercel
+  scripts/vision-eval.ts      the board-reading experiment
   api/index.js                Vercel entry point (imports the bundle)
+experiments/vision/           screenshots + right answers for the experiment
 ```
 
 ### Deploying to Vercel
 
-The site is two Vercel projects made from this one repo. The first is enough for everything except online play.
+The site is two Vercel projects made from this one repo. The first is enough for everything except online play and reading boards from pictures.
 
 | Project | Root Directory | What it is | Needed for |
 | --- | --- | --- | --- |
 | Frontend | `client` | the website | everything |
-| Backend | `server` | the room API | online play only |
+| Backend | `server` | the room API and picture reading | online play, reading boards from pictures |
 
 In the examples below the frontend ends up at `https://my-gomoku.vercel.app` and the backend at `https://my-gomoku-api.vercel.app`. Use your own addresses.
 
@@ -94,12 +101,13 @@ Do not create a database or collection by hand. The server creates everything th
 
 1. On Vercel: **Add New → Project** and pick the **same repo** again.
 2. Set **Root Directory** to `server` and **Framework Preset** to **Other**.
-3. Add two environment variables:
+3. Add the environment variables (the third is optional):
 
    | Name | Value | Type |
    | --- | --- | --- |
    | `MONGODB_URI` | the connection string from Step 1 | Secret |
    | `CLIENT_ORIGIN` | `https://my-gomoku.vercel.app` (the **frontend's** address) | Config |
+   | `GEMINI_API_KEY` | optional: turns on reading boards from pictures | Secret |
 
 4. Press **Deploy**.
 
@@ -108,10 +116,10 @@ Do not create a database or collection by hand. The server creates everything th
 Open `https://my-gomoku-api.vercel.app/api/health` in a browser. You should see:
 
 ```json
-{"ok":true,"store":"mongodb"}
+{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
 ```
 
-If you see `"store":"memory"`, the `MONGODB_URI` variable did not arrive. Fix that before going on.
+If you see `"store":"memory"`, the `MONGODB_URI` variable did not arrive. Fix that before going on. `"vision":"off"` only means `GEMINI_API_KEY` is not set: everything else works, and the picture card stays hidden.
 
 **Step 4. Tell the frontend about the backend**
 
@@ -155,10 +163,23 @@ Most problems come from the two address variables. Each one holds the **other** 
 | Creating a room hangs for a long time, then fails | Atlas Network Access lacks `0.0.0.0/0`, or the password inside `MONGODB_URI` is wrong |
 | `/api/health` shows `"store":"memory"` | `MONGODB_URI` is missing from the backend project |
 | Online play works on the main address but not on a preview link | preview addresses are not in `CLIENT_ORIGIN`; add them, separated by commas, if you need them |
+| "Import a board from a picture" does not appear on "Next move" | `/api/health` shows `"vision":"off"`: `GEMINI_API_KEY` is missing from the backend project, or the backend was not redeployed after adding it |
+| Reading a picture says every model is busy or out of quota | Gemini is crowded, or the free daily quota is used up. Wait and try again, or add another model to `GEMINI_MODELS` |
+| Reading a picture says it took too long | the request ran past Vercel's 60-second limit (`maxDuration` in `server/vercel.json`); try again |
 
 #### How the backend build works
 
 Nothing to configure, but for the curious: Vercel cannot run the server's TypeScript directly, because it imports `.ts` files and the `shared/` folder. So the `vercel-build` script (`server/scripts/bundle.mjs`) first packs the server into one file, `server/dist/app.cjs`, and `server/api/index.js` loads it. `server/vercel.json` runs the function in Singapore (`sin1`) to sit next to the database; change the region there if your cluster is somewhere else. To run the same bundle on your machine: `cd server && npm run bundle && npm start` (http://localhost:3001).
+
+### Reading a board from a picture (neuro-symbolic)
+
+On "Next move", "Import a board from a picture" takes a screenshot of a 15×15 black-and-white board. A vision model reads it, the rules of the game check the reading and send any problems back for another try, a second reading of the picture turned 90° marks the points where the two disagree, and the person confirms the board before the engine looks for the best move. How it works, and how it maps to the course's neuro-symbolic lab: [`ai/README.md`](ai/README.md).
+
+- **Model:** Google Gemini, called from the server: `gemini-3.5-flash-lite` first, then `gemini-3.1-flash-lite` as the fallback. When a model is busy (503), rate-limited or out of quota (429), or gone (404), the next one is tried; if all are busy, the server waits 1.5 s and goes round once more, then tells the page to try again later. A model that has not answered within 25 s counts as busy. A bad key or a bad request (400/401/403) stops at once. The page shows which model answered each try, and the experiment records it. To change the list: `GEMINI_MODELS=gemini-4-hydrogen,gemini-3.5-flash-lite` (comma-separated, first is tried first).
+- **Set up:** get a key at https://aistudio.google.com/apikey and add `GEMINI_API_KEY=...` to `server/.env` locally, and to the backend project on Vercel (Settings → Environment Variables, type **Secret**), then redeploy the backend. The card appears on its own once the server reports it is set up; nothing is needed on the frontend project, which finds the backend through the same `VITE_API_URL` as online play. Never put the key in a `VITE_` variable: those are sent to every browser. Without a key the card is hidden.
+- **Without a key:** run the API with `VISION_MOCK=true` (the `api-mock` entry in `.claude/launch.json`) to try every step with a stand-in model.
+- **Where pictures go:** in the browser the picture stays in the page's memory until the page is closed or reloaded. The server holds it in memory only while the request runs: it is not written to disk, the database or the logs. It is sent to Google to be read. On Gemini's free tier, Google may use what is sent to improve its products and people may review it (the paid tier does not), so the card asks users not to send pictures with personal information. Gemini's terms also require users to be 18 or older.
+- **Experiment:** put screenshots and their right answers in `experiments/vision/` and run `npm run vision:eval` (see the README there).
 
 ### Online mode
 
@@ -188,7 +209,7 @@ To put online play on the internet, follow [Deploying to Vercel](#deploying-to-v
 
 ### Logging
 
-Online games are logged so that play can be analysed later. Local games (two players on one device) and the "Next move" page run entirely in the browser, never reach the server, and are not logged.
+Online games are logged so that play can be analysed later. Local games (two players on one device) and the "Next move" page run entirely in the browser, never reach the server, and are not logged. The one exception is importing a board from a picture: the picture goes to the server to be read, and that is not logged either.
 
 **What is never stored:** names, accounts, e-mail addresses, IP addresses, user agents or device details, and player tokens. A log entry is tied only to a random 5-character room code. The site says so on the `/manual#privacy` section and under the "Create room" button.
 
@@ -344,17 +365,18 @@ The token goes in the `Authorization: Bearer <token>` header.
 | POST | `/api/rooms/:code/resign` | Resign |
 | POST | `/api/rooms/:code/pause` | Time-out: `{ action: request / accept / decline / cancel, seconds }` |
 | POST | `/api/rooms/:code/rematch` | Ask for a rematch |
-| GET | `/api/health` | Check that the API is up |
+| POST | `/api/vision/read` | Read a board from a picture: `{ image, turned }` (data URLs) → the board, every try and what each gate found |
+| GET | `/api/health` | Check that the API is up, and whether picture reading is set up |
 
 ### Sources
 
-The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig's *Artificial Intelligence: A Modern Approach*; see the `/references` page for details. This site is educational and non-commercial.
+The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig's *Artificial Intelligence: A Modern Approach*. Reading a board from a picture follows the structure of the course's neuro-symbolic lab, after Logic-LM (Pan et al., 2023). See the `/references` page for details. This site is educational and non-commercial.
 
 ---
 
 ## ภาษาไทย
 
-เกมหมากห้าตัวบนกระดาน 15×15: กระดานสำหรับเล่นกับเพื่อน ตัวคำนวณ α–β + Eval ที่ประเมินว่าตาต่อไปควรวางตรงไหน และคู่มือที่อธิบายวิธีทำงานของมัน
+เกมหมากห้าตัวบนกระดาน 15×15: กระดานสำหรับเล่นกับเพื่อน ตัวคำนวณ α–β + Eval ที่ประเมินว่าตาต่อไปควรวางตรงไหน การอ่านกระดานจากรูปแคปจอ (neuro-symbolic) และคู่มือที่อธิบายวิธีทำงานของมัน
 เว็บมีสองภาษา (ไทย / อังกฤษ) และรองรับโหมดมืด
 
 ### หน้าในเว็บ
@@ -362,7 +384,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 | หน้า | เนื้อหา |
 | --- | --- |
 | `/play` | เล่นสองคนบนเครื่องเดียว: เลือกผู้เดินก่อน นาฬิกา ย้อนตา แตะสองครั้งเพื่อยืนยัน และเปิดคำแนะนำตาต่อไประหว่างเล่นได้ |
-| `/analyze` | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด |
+| `/analyze` | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอ) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด |
 | `/theory` | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening |
 | `/patterns` | คลังรูปแบบหมาก: สี่เปิด สามเปิด สามแยก และ fork 4-3 / 4-4 / 3-3 |
 | `/manual` | คู่มือการใช้งาน |
@@ -382,7 +404,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 ```bash
 npm install
 npm run dev          # frontend  http://localhost:5173
-npm test             # unit test ของกติกา ตัวคำนวณ และ server
+npm test             # unit test ของกติกา ส่วน AI (ตัวคำนวณ การอ่านรูป) และ server
 npm run typecheck
 npm run build
 ```
@@ -390,29 +412,36 @@ npm run build
 ### โครงโปรเจกต์ (monorepo, npm workspaces)
 
 ```
-shared/   rules.ts            กติกา: checkWin, isValidMove (client และ server ใช้ร่วมกัน)
+ai/       โค้ด AI ทั้งหมด (ไม่มีหน้าจอ ไม่มีโค้ดเครือข่าย) ดู ai/README.md
+  game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering, iterative deepening
+  neuro-symbolic/             อ่านกระดานจากรูป: คำสั่งให้โมเดล ด่านตรวจ และการส่งเหตุผลกลับ
+shared/   rules.ts            กติกา: checkWin, isValidMove (ใช้ทั้ง client และ server)
           room.ts             type ของ API ห้องออนไลน์
-client/   Vite + React + TypeScript
-  src/engine/                 α–β + Eval + iterative deepening รันใน Web Worker
-  src/components/             กระดาน, คำแนะนำ, tree ย่อย, demo ของหน้าทฤษฎี
+client/   Vite + React + TypeScript (ตัวเว็บ)
+  src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
+  src/vision/                 ย่อรูปแคปจอ แล้วส่งให้ server อ่าน
+  src/components/             กระดาน คำแนะนำ tree ย่อย การนำเข้ารูป demo ในหน้าทฤษฎี
   src/pages/                  หน้าต่าง ๆ
-  src/online/                 เรียก API ห้อง และ flag เปิด/ปิดโหมดออนไลน์
+  src/online/                 เรียก API ห้อง และสวิตช์เปิดปิดโหมดออนไลน์
 server/   Express + TypeScript
-  src/game.ts                 ตรรกะห้องทั้งหมดเป็น pure function
-  src/store.ts                ที่เก็บห้อง: MongoDB ถ้ามี MONGODB_URI ไม่งั้นเก็บในหน่วยความจำ
-  src/rooms.ts                routes
+  src/game.ts                 ตรรกะของห้องทั้งหมด เขียนเป็น pure function
+  src/store.ts                ที่เก็บห้อง: MongoDB ถ้าตั้ง MONGODB_URI ไม่อย่างนั้นเก็บในหน่วยความจำ
+  src/rooms.ts                route ของห้อง
+  src/vision.ts               route อ่านกระดานจากรูป: เรียกโมเดล (Gemini)
   scripts/bundle.mjs          รวม server เป็นไฟล์เดียวสำหรับ Vercel
-  api/index.js                จุดเข้าของ Vercel (import ไฟล์ที่ bundle แล้ว)
+  scripts/vision-eval.ts      การทดลองอ่านกระดาน
+  api/index.js                จุดเข้าของ Vercel (โหลดไฟล์ที่รวมแล้ว)
+experiments/vision/           รูปแคปจอพร้อมเฉลยสำหรับการทดลอง
 ```
 
 ### วิธี deploy บน Vercel
 
-เว็บนี้คือ Vercel 2 project ที่สร้างจาก repo เดียวกัน project แรกอย่างเดียวก็ใช้ได้ทุกอย่าง ยกเว้นการเล่นออนไลน์
+เว็บนี้คือ Vercel 2 project ที่สร้างจาก repo เดียวกัน project แรกอย่างเดียวก็ใช้ได้ทุกอย่าง ยกเว้นการเล่นออนไลน์และการอ่านกระดานจากรูป
 
 | Project | Root Directory | คืออะไร | จำเป็นสำหรับ |
 | --- | --- | --- | --- |
 | Frontend | `client` | ตัวเว็บ | ทุกอย่าง |
-| Backend | `server` | API ของห้องออนไลน์ | การเล่นออนไลน์เท่านั้น |
+| Backend | `server` | API ของห้องออนไลน์และการอ่านรูป | การเล่นออนไลน์ การอ่านกระดานจากรูป |
 
 ตัวอย่างด้านล่างสมมติว่า frontend อยู่ที่ `https://my-gomoku.vercel.app` และ backend อยู่ที่ `https://my-gomoku-api.vercel.app` ให้ใช้ที่อยู่จริงของคุณแทน
 
@@ -442,12 +471,13 @@ server/   Express + TypeScript
 
 1. ใน Vercel กด **Add New → Project** แล้วเลือก **repo เดิม**อีกครั้ง
 2. ตั้ง **Root Directory** เป็น `server` และ **Framework Preset** เป็น **Other**
-3. ใส่ Environment Variables 2 ตัว:
+3. ใส่ Environment Variables (ตัวที่สามไม่บังคับ):
 
    | ชื่อ | ค่า | ประเภท |
    | --- | --- | --- |
    | `MONGODB_URI` | connection string จากขั้นที่ 1 | Secret |
    | `CLIENT_ORIGIN` | `https://my-gomoku.vercel.app` (ที่อยู่ของ **frontend**) | Config |
+   | `GEMINI_API_KEY` | ไม่บังคับ: เปิดการอ่านกระดานจากรูป | Secret |
 
 4. กด **Deploy**
 
@@ -456,10 +486,10 @@ server/   Express + TypeScript
 เปิด `https://my-gomoku-api.vercel.app/api/health` ในเบราว์เซอร์ ต้องเห็น:
 
 ```json
-{"ok":true,"store":"mongodb"}
+{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
 ```
 
-ถ้าเห็น `"store":"memory"` แปลว่าตัวแปร `MONGODB_URI` ไปไม่ถึง ให้แก้ก่อนทำขั้นต่อไป
+ถ้าเห็น `"store":"memory"` แปลว่าตัวแปร `MONGODB_URI` ไปไม่ถึง ให้แก้ก่อนทำขั้นต่อไป ส่วน `"vision":"off"` แปลว่าแค่ยังไม่ได้ตั้ง `GEMINI_API_KEY` อย่างอื่นใช้ได้ตามปกติ แต่การ์ดอ่านรูปจะถูกซ่อน
 
 **ขั้นที่ 4 บอก frontend ว่า backend อยู่ที่ไหน**
 
@@ -503,10 +533,23 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 | กดสร้างห้องแล้วค้างนาน จากนั้นล้มเหลว | Network Access ของ Atlas ไม่มี `0.0.0.0/0` หรือรหัสผ่านใน `MONGODB_URI` ผิด |
 | `/api/health` ขึ้น `"store":"memory"` | project backend ไม่มีตัวแปร `MONGODB_URI` |
 | เล่นออนไลน์ได้ที่ที่อยู่หลัก แต่ไม่ได้ที่ลิงก์ preview | ที่อยู่ของ preview ไม่อยู่ใน `CLIENT_ORIGIN` ถ้าต้องใช้ ให้เพิ่มโดยคั่นด้วยจุลภาค |
+| หน้า "ตาต่อไป" ไม่มีการ์ด "นำเข้ากระดานจากรูป" | `/api/health` ขึ้น `"vision":"off"`: project backend ไม่มี `GEMINI_API_KEY` หรือยังไม่ได้ Redeploy backend หลังใส่ |
+| อ่านรูปแล้วขึ้นว่าโมเดลไม่ว่างทุกตัวหรือโควตาหมด | Gemini มีคนใช้เยอะ หรือโควตาฟรีรายวันหมด รอแล้วลองใหม่ หรือเพิ่มโมเดลใน `GEMINI_MODELS` |
+| อ่านรูปแล้วขึ้นว่าใช้เวลานานเกินไป | คำขอเกินเวลา 60 วินาทีของ Vercel (`maxDuration` ใน `server/vercel.json`) ลองใหม่อีกครั้ง |
 
 #### backend ถูก build อย่างไร
 
 ไม่ต้องตั้งค่าอะไร แต่อธิบายไว้สำหรับคนที่สงสัย: Vercel รัน TypeScript ของ server ตรง ๆ ไม่ได้ เพราะโค้ด import ไฟล์ `.ts` และโฟลเดอร์ `shared/` สคริปต์ `vercel-build` (`server/scripts/bundle.mjs`) จึงรวม server เป็นไฟล์เดียว `server/dist/app.cjs` ก่อน แล้ว `server/api/index.js` โหลดไฟล์นั้น ส่วน `server/vercel.json` ตั้งให้ฟังก์ชันรันที่สิงคโปร์ (`sin1`) เพื่ออยู่ใกล้ฐานข้อมูล ถ้า cluster ของคุณอยู่ที่อื่น ให้แก้ region ในไฟล์นั้น ถ้าอยากรันไฟล์ที่รวมแล้วบนเครื่อง: `cd server && npm run bundle && npm start` (http://localhost:3001)
+
+### อ่านกระดานจากรูป (neuro-symbolic)
+
+ในหน้า "ตาต่อไป" การ์ด "นำเข้ากระดานจากรูป" รับรูปแคปจอกระดานหมากดำ-ขาว 15×15 โมเดลอ่านรูป แล้วกติกาของเกมตรวจคำตอบ ถ้าผิดจะส่งเหตุผลกลับให้อ่านใหม่ จากนั้นอ่านรูปที่หมุน 90° อีกรอบเพื่อหาจุดที่สองรอบไม่ตรงกัน แล้วให้คนยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด รายละเอียดและการเทียบกับ lab Neuro-Symbolic ของวิชา: [`ai/README.md`](ai/README.md)
+
+- **โมเดล:** Google Gemini เรียกจาก server ลอง `gemini-3.5-flash-lite` ก่อน แล้วใช้ `gemini-3.1-flash-lite` เป็นตัวสำรอง ถ้าโมเดลไม่ว่าง (503) ถูกจำกัดการเรียกหรือโควตาหมด (429) หรือไม่มีโมเดลนั้นแล้ว (404) จะลองตัวถัดไป ถ้าไม่ว่างทุกตัว server จะรอ 1.5 วินาทีแล้ววนอีกรอบ จากนั้นบอกหน้าเว็บให้ลองใหม่ภายหลัง โมเดลที่ไม่ตอบภายใน 25 วินาทีนับว่าไม่ว่าง ถ้า key ผิดหรือคำขอผิด (400/401/403) จะหยุดทันที หน้าเว็บแสดงว่าแต่ละครั้งโมเดลไหนตอบ และการทดลองก็บันทึกไว้ ถ้าจะเปลี่ยนรายการ: `GEMINI_MODELS=gemini-4-hydrogen,gemini-3.5-flash-lite` (คั่นด้วยจุลภาค ตัวแรกลองก่อน)
+- **การตั้งค่า:** ขอ key ที่ https://aistudio.google.com/apikey แล้วใส่ `GEMINI_API_KEY=...` ใน `server/.env` บนเครื่อง และใน project backend บน Vercel (Settings → Environment Variables ประเภท **Secret**) แล้ว Redeploy backend การ์ดจะขึ้นเองเมื่อ server รายงานว่าพร้อม ไม่ต้องตั้งอะไรที่ project frontend เพราะใช้ `VITE_API_URL` ตัวเดียวกับการเล่นออนไลน์ในการหา backend ห้ามใส่ key ในตัวแปร `VITE_` เพราะตัวแปรเหล่านั้นถูกส่งไปทุกเบราว์เซอร์ ถ้าไม่มี key การ์ดจะถูกซ่อน
+- **ไม่มี key:** รัน API ด้วย `VISION_MOCK=true` (รายการ `api-mock` ใน `.claude/launch.json`) เพื่อลองทุกขั้นด้วยโมเดลจำลอง
+- **รูปไปอยู่ที่ไหน:** ในเบราว์เซอร์ รูปอยู่ในหน่วยความจำของหน้าเว็บจนกว่าจะปิดหรือรีเฟรชหน้า server ถือรูปไว้ในหน่วยความจำเฉพาะระหว่างที่คำขอทำงาน ไม่เขียนลงดิสก์ ฐานข้อมูล หรือ log รูปถูกส่งไปให้ Google อ่าน ใน Gemini แบบฟรี Google อาจนำสิ่งที่ส่งไปปรับปรุงผลิตภัณฑ์และให้คนตรวจดูได้ (แบบเสียเงินไม่นำไปใช้) การ์ดจึงขอให้ผู้ใช้ไม่ส่งรูปที่มีข้อมูลส่วนตัว และเงื่อนไขของ Gemini กำหนดให้ผู้ใช้อายุ 18 ปีขึ้นไป
+- **การทดลอง:** ใส่รูปแคปจอพร้อมเฉลยใน `experiments/vision/` แล้วรัน `npm run vision:eval` (ดู README ในโฟลเดอร์นั้น)
 
 ### โหมดออนไลน์
 
@@ -536,7 +579,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 ### การเก็บ log
 
-เกมออนไลน์ถูกบันทึกไว้เพื่อวิเคราะห์การเล่นภายหลัง ส่วนเกมบนเครื่องเดียว (สองคนบนจอเดียว) และหน้า "ตาต่อไป" ทำงานในเบราว์เซอร์ทั้งหมด ไม่ผ่าน server จึงไม่ถูกบันทึก
+เกมออนไลน์ถูกบันทึกไว้เพื่อวิเคราะห์การเล่นภายหลัง ส่วนเกมบนเครื่องเดียว (สองคนบนจอเดียว) และหน้า "ตาต่อไป" ทำงานในเบราว์เซอร์ทั้งหมด ไม่ผ่าน server จึงไม่ถูกบันทึก ยกเว้นการนำเข้ากระดานจากรูป ซึ่งส่งรูปไปให้ server อ่าน และก็ไม่ถูกบันทึกเช่นกัน
 
 **สิ่งที่ไม่เก็บเด็ดขาด:** ชื่อ บัญชีผู้ใช้ อีเมล IP address ข้อมูลเบราว์เซอร์หรืออุปกรณ์ และ token ของผู้เล่น รายการใน log ผูกกับรหัสห้องสุ่ม 5 ตัวเท่านั้น เว็บแจ้งเรื่องนี้ไว้ที่หัวข้อ `/manual#privacy` และใต้ปุ่ม "สร้างห้อง"
 
@@ -650,8 +693,9 @@ token ส่งผ่าน header `Authorization: Bearer <token>`
 | POST | `/api/rooms/:code/resign` | ยอมแพ้ |
 | POST | `/api/rooms/:code/pause` | เวลานอก: `{ action: request / accept / decline / cancel, seconds }` |
 | POST | `/api/rooms/:code/rematch` | ขอเล่นอีกครั้ง |
-| GET | `/api/health` | เช็คว่า API ทำงาน |
+| POST | `/api/vision/read` | อ่านกระดานจากรูป: `{ image, turned }` (data URL) → กระดาน ทุกครั้งที่อ่าน และผลของแต่ละด่าน |
+| GET | `/api/health` | เช็คว่า API ทำงาน และตั้งค่าการอ่านรูปแล้วหรือยัง |
 
 ### ที่มาของเนื้อหา
 
-ทฤษฎีอ้างอิงจากสไลด์ Game playing (บทที่ 6) ประกอบตำรา *Artificial Intelligence: A Modern Approach* ของ Russell & Norvig รายละเอียดอยู่ในหน้า `/references` เว็บนี้ทำเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์
+ทฤษฎีอ้างอิงจากสไลด์ Game playing (บทที่ 6) ประกอบตำรา *Artificial Intelligence: A Modern Approach* ของ Russell & Norvig ส่วนการอ่านกระดานจากรูปใช้โครงของ lab Neuro-Symbolic ในวิชา ตามแนว Logic-LM (Pan et al., 2023) รายละเอียดอยู่ในหน้า `/references` เว็บนี้ทำเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์

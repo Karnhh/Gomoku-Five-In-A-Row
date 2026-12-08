@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "workspaces": [
+    "ai",
     "client",
     "server",
     "shared"
@@ -11,8 +12,9 @@
     "dev": "npm run dev -w client",
     "build": "npm run build -w client",
     "preview": "npm run preview -w client",
-    "test": "node --experimental-strip-types --test shared/*.test.ts client/src/engine/*.test.ts server/src/*.test.ts",
+    "test": "node --experimental-strip-types --test shared/*.test.ts ai/**/*.test.ts server/src/*.test.ts",
     "dev:server": "npm run dev -w server",
-    "typecheck": "tsc -p server && tsc -b client"
+    "typecheck": "tsc -p server && tsc -b client",
+    "vision:eval": "npm run vision:eval -w server --"
   }
 }

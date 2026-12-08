@@ -11,7 +11,7 @@ const x = (cell: number) => PAD + colOf(cell) * STEP;
 const y = (cell: number) => PAD + rowOf(cell) * STEP;
 
 export interface HeatCell { cell: number; /** 0..1, 1 = best */ t: number; rank: number }
-export interface Mark { cell: number; kind: 'key' | 'block' }
+export interface Mark { cell: number; kind: 'key' | 'block' | 'suspect' }
 export interface Ghost { cell: number; color: Player; text?: string }
 
 interface Props {
@@ -100,7 +100,7 @@ export default function Board({
       {marks?.map((m) => (
         <g key={m.cell} className={`mark ${m.kind}`}>
           <circle cx={x(m.cell)} cy={y(m.cell)} r={9} />
-          <text x={x(m.cell)} y={y(m.cell)}>{m.kind === 'key' ? '★' : '✕'}</text>
+          {m.kind !== 'suspect' && <text x={x(m.cell)} y={y(m.cell)}>{m.kind === 'key' ? '★' : '✕'}</text>}
         </g>
       ))}
 

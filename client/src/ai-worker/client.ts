@@ -1,6 +1,6 @@
 // Promise wrapper around the engine worker.
 import type { Board, Player } from '@gomoku/shared/rules';
-import type { SearchOptions, SearchResult } from './engine.ts';
+import type { SearchOptions, SearchResult } from '@gomoku/ai/game-playing';
 import type { EngineReply, EngineRequest } from './worker.ts';
 
 /** Thinking-time choices (ms) offered wherever the advisor is shown. */

@@ -1,6 +1,6 @@
 // Web Worker wrapper: the search runs here so the page never freezes.
-import { search } from './engine.ts';
-import type { SearchOptions, SearchResult } from './engine.ts';
+import { search } from '@gomoku/ai/game-playing';
+import type { SearchOptions, SearchResult } from '@gomoku/ai/game-playing';
 import type { Player } from '@gomoku/shared/rules';
 
 export interface EngineRequest { id: number; board: number[]; turn: Player; options: Partial<SearchOptions> }

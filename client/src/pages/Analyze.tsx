@@ -3,11 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { boardFromLabels, cellLabel, emptyBoard, findWinner, isFull, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
+import PictureImport from '../components/PictureImport.tsx';
+import type { ImportedBoard } from '../components/PictureImport.tsx';
+import { boardToRows } from '@gomoku/ai/neuro-symbolic';
 import type { Ghost, HeatCell } from '../components/Board.tsx';
 import SubTreeView, { fmtScore } from '../components/SubTreeView.tsx';
-import { EngineClient, MAX_DEPTH, THINK_TIMES } from '../engine/client.ts';
-import { WIN, WIN_THRESHOLD, buildTree } from '../engine/engine.ts';
-import type { SearchResult } from '../engine/engine.ts';
+import { EngineClient, MAX_DEPTH, THINK_TIMES } from '../ai-worker/client.ts';
+import { WIN, WIN_THRESHOLD, buildTree } from '@gomoku/ai/game-playing';
+import type { SearchResult } from '@gomoku/ai/game-playing';
 import { SAMPLE } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 
@@ -38,6 +41,9 @@ export default function Analyze() {
   const [res, setRes] = useState<SearchResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [runId, setRunId] = useState(0);
+  /** points a picture import marked for checking; each one clears once that point is edited */
+  const [suspects, setSuspects] = useState<number[]>([]);
+  const [copied, setCopied] = useState(false);
   const engine = useRef<EngineClient | null>(null);
 
   const { board, turn, last } = snap;
@@ -69,6 +75,15 @@ export default function Analyze() {
     setHistory((h) => [...h, snap]);
     setSnap(next);
   };
+  const importBoard = ({ board: b, toMove, suspects: s }: ImportedBoard) => {
+    commit({ board: b, turn: toMove, last: null });
+    setSuspects(s);
+    setMe(toMove);
+    setBrush(1);
+  };
+  const copyAsText = async () => {
+    try { await navigator.clipboard.writeText(boardToRows(board).join('\n') + '\n'); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
+  };
   const place = (cell: number) => {
     if (board[cell] !== 0 || over) return;
     const b = [...board];
@@ -77,6 +92,7 @@ export default function Analyze() {
   };
   const play = place;
   const onCell = (cell: number) => {
+    setSuspects((s) => (s.includes(cell) ? s.filter((c) => c !== cell) : s));
     if (brush === 'auto' && board[cell] === 0) { place(cell); return; }
     const b = [...board];
     if (brush === 'auto' || brush === 0) {
@@ -135,6 +151,17 @@ export default function Analyze() {
         )}
       </p>
 
+      <PictureImport onUse={importBoard} />
+      {suspects.length > 0 && (
+        <div className="callout small">
+          {t(
+            `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "วางหมาก" ด้านบนกระดาน จุดที่แตะแล้วจะหายไป`,
+            `This board came from a picture. ${suspects.length} points should be checked (orange rings): compare with the picture and tap to fix, choosing the stone colour under "Place". A ring disappears once its point is tapped.`,
+          )}
+          <button className="btn sm" onClick={() => setSuspects([])}>{t('ตรวจครบแล้ว', 'All checked')}</button>
+        </div>
+      )}
+
       <div className="analyze-layout">
         <div>
           <div className="board-tools top">
@@ -164,14 +191,16 @@ export default function Analyze() {
             winLine={won?.line}
             heat={heat}
             ghosts={ghosts}
+            marks={suspects.map((cell) => ({ cell, kind: 'suspect' as const }))}
             label={t('กระดานวิเคราะห์', 'Analysis board')}
           />
           <div className="board-tools">
             <span className="turn-chip"><span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />{t(`ตาของ${colorName(turn)}`, `${colorName(turn)} to move`)}</span>
             <button className="btn" onClick={undo} disabled={history.length === 0}>↶ {t('ย้อนกลับ', 'Undo')}</button>
             <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>{t('สลับฝ่ายเดิน', 'Swap turn')}</button>
-            <button className="btn" onClick={() => commit({ board: emptyBoard(), turn: 1, last: null })} disabled={empty}>{t('ล้างกระดาน', 'Clear')}</button>
-            <button className="btn" onClick={() => commit(sampleSnap())}>{t('ตัวอย่าง', 'Sample')}</button>
+            <button className="btn" onClick={() => { setSuspects([]); commit({ board: emptyBoard(), turn: 1, last: null }); }} disabled={empty}>{t('ล้างกระดาน', 'Clear')}</button>
+            <button className="btn" onClick={() => { setSuspects([]); commit(sampleSnap()); }}>{t('ตัวอย่าง', 'Sample')}</button>
+            <button className="btn" onClick={copyAsText} title={t('คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง', 'Copy the board as 15 lines of text, for the experiment\'s answer files')}>{copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}</button>
           </div>
           <p className="muted small help">
             {t(

@@ -104,6 +104,7 @@ export default function Manual() {
         <ul className="t-list">
           <li><b>Heatmap</b> {t('วงกลมสีม่วงบนกระดาน สีเข้มคือคะแนนสูง ตัวเลขคืออันดับ 1–5 ปิดได้ด้วยช่องติ๊ก Heatmap', 'the purple circles on the board. Darker means a higher score; the numbers are ranks 1–5. The Heatmap checkbox hides them.')}</li>
           <li><b>{t('เมื่อไม่ใช่ตาคุณ', 'When it is not your turn')}</b> {t('วางตาที่อีกฝ่ายเดินจริง หรือกดให้ระบบเดินแทนด้วยตาที่ประเมินว่าดีที่สุด', 'place the opponent’s real move, or let the engine play the move it rates best for them.')}</li>
+          <li><b>{t('นำเข้ากระดานจากรูป', 'Import a board from a picture')}</b> {t('เปิดการ์ดด้านบนกระดาน แล้วเลือกรูป ลากมาวาง หรือวางจากคลิปบอร์ด (Ctrl/Cmd + V) รูปต้องเป็นกระดานหมากดำ-ขาว 15×15 กด "อ่านกระดาน" แล้วดูผลของแต่ละด่าน ถ้ามีวงสีส้ม แปลว่าควรตรวจจุดนั้นกับรูป กด "ใช้กระดานนี้" แล้วแตะแก้ได้ การ์ดนี้ขึ้นเฉพาะเมื่อ server ตั้งค่าโมเดลไว้แล้ว', 'open the card above the board, then choose, drop or paste (Ctrl/Cmd + V) a screenshot of a 15×15 black-and-white board. Press "Read the board" and see what each gate found. Orange rings mark points to compare with the picture; press "Use this board" and tap to fix them. The card only appears when the server has a model set up.')}</li>
           <li><U th="สลับฝ่ายเดิน" en="Swap turn" /> {t('ใช้เมื่อระบบเข้าใจผิดว่าถึงตาใคร', 'use it when the side to move is wrong.')} · <U th="ตัวอย่าง" en="Sample" /> {t('โหลดตำแหน่งตัวอย่าง', 'loads a sample position.')}</li>
         </ul>
       </section>
@@ -167,7 +168,7 @@ export default function Manual() {
         <ul className="t-list">
           <li>{t('ชื่อ อีเมล หรือบัญชีผู้ใช้ เว็บนี้ไม่มีระบบสมัครสมาชิก', 'Names, e-mail addresses or accounts. The site has no sign-up.')}</li>
           <li>{t('IP address และข้อมูลอุปกรณ์หรือเบราว์เซอร์', 'IP addresses, and device or browser details.')}</li>
-          <li>{t('เกมที่เล่นสองคนบนเครื่องเดียว และการใช้หน้า "ตาต่อไป" ทั้งสองอย่างทำงานในเบราว์เซอร์ของคุณเท่านั้น ไม่ได้ส่งออกไปที่ใด', 'Games played by two people on one device, and use of the "Next move" page. Both run only in your browser and nothing is sent anywhere.')}</li>
+          <li>{t('เกมที่เล่นสองคนบนเครื่องเดียว และการใช้หน้า "ตาต่อไป" ทำงานในเบราว์เซอร์ของคุณเท่านั้น ไม่ได้ส่งออกไปที่ใด ยกเว้นเมื่อคุณนำเข้ากระดานจากรูป: รูปจะถูกส่งไปให้ผู้ให้บริการโมเดล (Google Gemini) อ่าน เว็บนี้ไม่เก็บและไม่บันทึกรูป แต่ผู้ให้บริการอาจนำไปปรับปรุงบริการและให้คนตรวจดูได้ จึงไม่ควรส่งรูปที่มีข้อมูลส่วนตัว', 'Games played by two people on one device, and use of the "Next move" page. Both run only in your browser and nothing is sent anywhere, except when you import a board from a picture: the picture is sent to the model provider (Google Gemini) to be read. This site does not store or log it, but the provider may use it to improve its service and people may review it, so do not send pictures with personal information.')}</li>
         </ul>
         <h3>{t('สิ่งที่เก็บในเบราว์เซอร์ของคุณ', 'What is kept in your browser')}</h3>
         <ul className="t-list">

@@ -44,6 +44,17 @@
         "--strictPort"
       ],
       "port": 5174
+    },
+    {
+      "name": "api-mock",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VISION_MOCK=true",
+        "npm",
+        "run",
+        "dev:server"
+      ],
+      "port": 3000
     }
   ]
 }
