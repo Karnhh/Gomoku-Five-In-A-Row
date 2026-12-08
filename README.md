@@ -14,7 +14,7 @@ The site is bilingual (Thai / English) and supports dark mode.
 | Page | Content |
 | --- | --- |
 | `/play` | Two players on one device: choose who moves first, clock, undo, tap-twice-to-confirm, and optional next-move advice during play |
-| `/analyze` | Where should I play next: set up a board (or import it from a screenshot), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches |
+| `/analyze` | Where should I play next: set up a board (or import it from a screenshot or a camera photo), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches |
 | `/theory` | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening |
 | `/patterns` | Pattern library: open four, open three, split three, and the 4-3 / 4-4 / 3-3 forks |
 | `/manual` | User manual |
@@ -50,7 +50,7 @@ shared/   rules.ts            the rules: checkWin, isValidMove (used by client a
 client/   Vite + React + TypeScript (the website)
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
   src/vision/                 shrinks screenshots and calls the server to read them
-  src/components/             board, advice, sub-tree, picture import, theory demos
+  src/components/             board, advice, sub-tree, picture import and camera, theory demos
   src/pages/                  the pages
   src/online/                 room API calls and the online on/off flag
 server/   Express + TypeScript
@@ -173,11 +173,12 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 
 ### Reading a board from a picture (neuro-symbolic)
 
-On "Next move", "Import a board from a picture" takes a screenshot of a 15×15 black-and-white board. A vision model reads it, the rules of the game check the reading and send any problems back for another try, a second reading of the picture turned 90° marks the points where the two disagree, and the person confirms the board before the engine looks for the best move. How it works, and how it maps to the course's neuro-symbolic lab: [`ai/README.md`](ai/README.md).
+On "Next move", "Import a board from a picture" takes a screenshot of a 15×15 black-and-white board (choose, drop or paste it), or a photo taken with the camera ("Open the camera": the back camera on a phone, any webcam on a computer). A vision model reads it, the rules of the game check the reading and send any problems back for another try, a second reading of the picture turned 90° marks the points where the two disagree, and the person confirms the board before the engine looks for the best move. How it works, and how it maps to the course's neuro-symbolic lab: [`ai/README.md`](ai/README.md).
 
 - **Model:** Google Gemini, called from the server: `gemini-3.5-flash-lite` first, then `gemini-3.1-flash-lite` as the fallback. When a model is busy (503), rate-limited or out of quota (429), or gone (404), the next one is tried; if all are busy, the server waits 1.5 s and goes round once more, then tells the page to try again later. A model that has not answered within 25 s counts as busy. A bad key or a bad request (400/401/403) stops at once. The page shows which model answered each try, and the experiment records it. To change the list: `GEMINI_MODELS=gemini-4-hydrogen,gemini-3.5-flash-lite` (comma-separated, first is tried first).
 - **Set up:** get a key at https://aistudio.google.com/apikey and add `GEMINI_API_KEY=...` to `server/.env` locally, and to the backend project on Vercel (Settings → Environment Variables, type **Secret**), then redeploy the backend. The card appears on its own once the server reports it is set up; nothing is needed on the frontend project, which finds the backend through the same `VITE_API_URL` as online play. Never put the key in a `VITE_` variable: those are sent to every browser. Without a key the card is hidden.
 - **Without a key:** run the API with `VISION_MOCK=true` (the `api-mock` entry in `.claude/launch.json`) to try every step with a stand-in model.
+- **Camera:** the live view stays in the browser; only the photo taken is sent, like an uploaded picture, and the camera switches off right after the photo, on "Close the camera", or when the card is hidden. Browsers only allow the camera on `https://` addresses and on `localhost`; elsewhere (such as testing on a phone through the computer's `http://` network address) the button opens the phone's own camera app instead. Photos read less reliably than screenshots: keep the whole board in view and shoot from straight above.
 - **Where pictures go:** in the browser the picture stays in the page's memory until the page is closed or reloaded. The server holds it in memory only while the request runs: it is not written to disk, the database or the logs. It is sent to Google to be read. On Gemini's free tier, Google may use what is sent to improve its products and people may review it (the paid tier does not), so the card asks users not to send pictures with personal information. Gemini's terms also require users to be 18 or older.
 - **Experiment:** put screenshots and their right answers in `experiments/vision/` and run `npm run vision:eval` (see the README there).
 
@@ -384,7 +385,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 | หน้า | เนื้อหา |
 | --- | --- |
 | `/play` | เล่นสองคนบนเครื่องเดียว: เลือกผู้เดินก่อน นาฬิกา ย้อนตา แตะสองครั้งเพื่อยืนยัน และเปิดคำแนะนำตาต่อไประหว่างเล่นได้ |
-| `/analyze` | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอ) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด |
+| `/analyze` | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอหรือรูปจากกล้อง) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด |
 | `/theory` | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening |
 | `/patterns` | คลังรูปแบบหมาก: สี่เปิด สามเปิด สามแยก และ fork 4-3 / 4-4 / 3-3 |
 | `/manual` | คู่มือการใช้งาน |
@@ -420,7 +421,7 @@ shared/   rules.ts            กติกา: checkWin, isValidMove (ใช้�
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
   src/vision/                 ย่อรูปแคปจอ แล้วส่งให้ server อ่าน
-  src/components/             กระดาน คำแนะนำ tree ย่อย การนำเข้ารูป demo ในหน้าทฤษฎี
+  src/components/             กระดาน คำแนะนำ tree ย่อย การนำเข้ารูปและกล้อง demo ในหน้าทฤษฎี
   src/pages/                  หน้าต่าง ๆ
   src/online/                 เรียก API ห้อง และสวิตช์เปิดปิดโหมดออนไลน์
 server/   Express + TypeScript
@@ -543,11 +544,12 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 ### อ่านกระดานจากรูป (neuro-symbolic)
 
-ในหน้า "ตาต่อไป" การ์ด "นำเข้ากระดานจากรูป" รับรูปแคปจอกระดานหมากดำ-ขาว 15×15 โมเดลอ่านรูป แล้วกติกาของเกมตรวจคำตอบ ถ้าผิดจะส่งเหตุผลกลับให้อ่านใหม่ จากนั้นอ่านรูปที่หมุน 90° อีกรอบเพื่อหาจุดที่สองรอบไม่ตรงกัน แล้วให้คนยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด รายละเอียดและการเทียบกับ lab Neuro-Symbolic ของวิชา: [`ai/README.md`](ai/README.md)
+ในหน้า "ตาต่อไป" การ์ด "นำเข้ากระดานจากรูป" รับรูปแคปจอกระดานหมากดำ-ขาว 15×15 (เลือกไฟล์ ลากมาวาง หรือวางจากคลิปบอร์ด) หรือรูปที่ถ่ายด้วยกล้อง ("เปิดกล้อง": กล้องหลังบนมือถือ หรือ webcam บนคอมพิวเตอร์) โมเดลอ่านรูป แล้วกติกาของเกมตรวจคำตอบ ถ้าผิดจะส่งเหตุผลกลับให้อ่านใหม่ จากนั้นอ่านรูปที่หมุน 90° อีกรอบเพื่อหาจุดที่สองรอบไม่ตรงกัน แล้วให้คนยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด รายละเอียดและการเทียบกับ lab Neuro-Symbolic ของวิชา: [`ai/README.md`](ai/README.md)
 
 - **โมเดล:** Google Gemini เรียกจาก server ลอง `gemini-3.5-flash-lite` ก่อน แล้วใช้ `gemini-3.1-flash-lite` เป็นตัวสำรอง ถ้าโมเดลไม่ว่าง (503) ถูกจำกัดการเรียกหรือโควตาหมด (429) หรือไม่มีโมเดลนั้นแล้ว (404) จะลองตัวถัดไป ถ้าไม่ว่างทุกตัว server จะรอ 1.5 วินาทีแล้ววนอีกรอบ จากนั้นบอกหน้าเว็บให้ลองใหม่ภายหลัง โมเดลที่ไม่ตอบภายใน 25 วินาทีนับว่าไม่ว่าง ถ้า key ผิดหรือคำขอผิด (400/401/403) จะหยุดทันที หน้าเว็บแสดงว่าแต่ละครั้งโมเดลไหนตอบ และการทดลองก็บันทึกไว้ ถ้าจะเปลี่ยนรายการ: `GEMINI_MODELS=gemini-4-hydrogen,gemini-3.5-flash-lite` (คั่นด้วยจุลภาค ตัวแรกลองก่อน)
 - **การตั้งค่า:** ขอ key ที่ https://aistudio.google.com/apikey แล้วใส่ `GEMINI_API_KEY=...` ใน `server/.env` บนเครื่อง และใน project backend บน Vercel (Settings → Environment Variables ประเภท **Secret**) แล้ว Redeploy backend การ์ดจะขึ้นเองเมื่อ server รายงานว่าพร้อม ไม่ต้องตั้งอะไรที่ project frontend เพราะใช้ `VITE_API_URL` ตัวเดียวกับการเล่นออนไลน์ในการหา backend ห้ามใส่ key ในตัวแปร `VITE_` เพราะตัวแปรเหล่านั้นถูกส่งไปทุกเบราว์เซอร์ ถ้าไม่มี key การ์ดจะถูกซ่อน
 - **ไม่มี key:** รัน API ด้วย `VISION_MOCK=true` (รายการ `api-mock` ใน `.claude/launch.json`) เพื่อลองทุกขั้นด้วยโมเดลจำลอง
+- **กล้อง:** ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น ส่งเฉพาะรูปที่กดถ่ายเหมือนรูปที่อัปโหลด และกล้องปิดทันทีหลังถ่าย เมื่อกด "ปิดกล้อง" หรือเมื่อซ่อนการ์ด เบราว์เซอร์อนุญาตให้ใช้กล้องเฉพาะที่อยู่ `https://` และ `localhost` ที่อื่น (เช่น ทดสอบบนมือถือผ่านที่อยู่ `http://` ของคอมพิวเตอร์ในวงแลน) ปุ่มจะเปิดแอปกล้องของมือถือแทน รูปถ่ายอ่านได้แม่นน้อยกว่ารูปแคปจอ ให้กระดานอยู่ในภาพครบและถ่ายตรงจากด้านบน
 - **รูปไปอยู่ที่ไหน:** ในเบราว์เซอร์ รูปอยู่ในหน่วยความจำของหน้าเว็บจนกว่าจะปิดหรือรีเฟรชหน้า server ถือรูปไว้ในหน่วยความจำเฉพาะระหว่างที่คำขอทำงาน ไม่เขียนลงดิสก์ ฐานข้อมูล หรือ log รูปถูกส่งไปให้ Google อ่าน ใน Gemini แบบฟรี Google อาจนำสิ่งที่ส่งไปปรับปรุงผลิตภัณฑ์และให้คนตรวจดูได้ (แบบเสียเงินไม่นำไปใช้) การ์ดจึงขอให้ผู้ใช้ไม่ส่งรูปที่มีข้อมูลส่วนตัว และเงื่อนไขของ Gemini กำหนดให้ผู้ใช้อายุ 18 ปีขึ้นไป
 - **การทดลอง:** ใส่รูปแคปจอพร้อมเฉลยใน `experiments/vision/` แล้วรัน `npm run vision:eval` (ดู README ในโฟลเดอร์นั้น)
 

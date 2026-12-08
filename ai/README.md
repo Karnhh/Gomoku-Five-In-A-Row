@@ -42,10 +42,10 @@ Finds the best move for the side to move. Used by the "Next move" page and the a
 
 ## 2. Neuro-symbolic — `neuro-symbolic/`
 
-Reads a board from a screenshot so the engine can analyse a game played somewhere else.
+Reads a board from a screenshot or a camera photo so the engine can analyse a game played somewhere else.
 It follows the structure of the course lab `lab_neurosymbolic_cc_act.ipynb` (LLM + Z3, after Logic-LM, Pan et al. 2023). What changes is the domain, a picture of a board instead of a legal story, and the model: Google Gemini (`gemini-3.5-flash-lite`, with `gemini-3.1-flash-lite` as a fallback when it is busy), which reads images. The pipeline does not depend on which model it is given.
 
-อ่านกระดานจากรูปแคปจอ เพื่อให้ engine วิเคราะห์เกมที่เล่นที่อื่นได้ ใช้โครงเดียวกับ lab ของวิชา (LLM + Z3 ตามแนว Logic-LM) สิ่งที่เปลี่ยนคือโดเมน จากเรื่องเล่ากฎหมายเป็นรูปกระดาน และโมเดล ซึ่งใช้ Google Gemini ที่อ่านรูปได้ (มีตัวสำรองเมื่อโมเดลหลักไม่ว่าง) pipeline ไม่ขึ้นกับว่าใช้โมเดลไหน
+อ่านกระดานจากรูปแคปจอหรือรูปจากกล้อง เพื่อให้ engine วิเคราะห์เกมที่เล่นที่อื่นได้ ใช้โครงเดียวกับ lab ของวิชา (LLM + Z3 ตามแนว Logic-LM) สิ่งที่เปลี่ยนคือโดเมน จากเรื่องเล่ากฎหมายเป็นรูปกระดาน และโมเดล ซึ่งใช้ Google Gemini ที่อ่านรูปได้ (มีตัวสำรองเมื่อโมเดลหลักไม่ว่าง) pipeline ไม่ขึ้นกับว่าใช้โมเดลไหน
 
 ```
  picture ──► [vision model reads it] ──► gate 1: answer format ──✗──┐
@@ -83,4 +83,5 @@ It follows the structure of the course lab `lab_neurosymbolic_cc_act.ipynb` (LLM
 | Calls Gemini, and falls back to the next model when one is busy (the API key stays on the server) | `server/src/vision.ts` |
 | Shrinks the screenshot and makes the turned copy in the browser | `client/src/vision/api.ts` |
 | The page: upload / paste, the gates' results, confirming the board | `client/src/components/PictureImport.tsx` |
+| The camera: live view, one photo, camera off afterwards | `client/src/components/CameraCapture.tsx` |
 | The experiment for the report: accuracy with and without the checks | `server/scripts/vision-eval.ts`, data in `experiments/vision/` |

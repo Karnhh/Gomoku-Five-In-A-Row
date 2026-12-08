@@ -1,9 +1,11 @@
-// "Read a board from a picture": upload or paste a screenshot, watch the
-// neuro-symbolic pipeline (reading → checks → feedback), then confirm the board.
+// "Read a board from a picture": upload or paste a screenshot, or take a photo
+// with the camera, watch the neuro-symbolic pipeline (reading → checks →
+// feedback), then confirm the board.
 import { useEffect, useRef, useState } from 'react';
 import type { Attempt, BoardFromPicture, ReadOutcome } from '@gomoku/ai/neuro-symbolic';
 import type { Player } from '@gomoku/shared/rules';
 import Board from './Board.tsx';
+import CameraCapture, { canUseLiveCamera } from './CameraCapture.tsx';
 import { VisionError, preparePictures, readBoardFromPicture, visionStatus } from '../vision/api.ts';
 import type { VisionStatus } from '../vision/api.ts';
 import { useLang } from '../i18n.tsx';
@@ -18,7 +20,15 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
   const [result, setResult] = useState<BoardFromPicture | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [camera, setCamera] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // where the live camera is not available, phones still open their camera app from this input
+  const snapRef = useRef<HTMLInputElement>(null);
+
+  function openCamera() {
+    if (canUseLiveCamera()) setCamera(true);
+    else snapRef.current?.click();
+  }
 
   useEffect(() => { visionStatus().then(setStatus); }, []);
 
@@ -101,12 +111,12 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
           <h2>{t('นำเข้ากระดานจากรูป', 'Import a board from a picture')} <span className="pill">Neuro-Symbolic</span></h2>
           <p className="muted small">
             {t(
-              'แคปจอกระดานหมากดำ-ขาว 15×15 แล้วให้โมเดลอ่าน (ฝั่ง neural) กติกาของเกมจะตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้อ่านใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด',
-              'Take a screenshot of a 15×15 black-and-white board. A model reads it (neural side), the rules of the game check its answer (symbolic side) and send back any problems, and you confirm the board before the engine looks for the best move.',
+              'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 แล้วให้โมเดลอ่าน (ฝั่ง neural) กติกาของเกมจะตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้อ่านใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด',
+              'Take a screenshot or a photo of a 15×15 black-and-white board. A model reads it (neural side), the rules of the game check its answer (symbolic side) and send back any problems, and you confirm the board before the engine looks for the best move.',
             )}
           </p>
         </div>
-        <button className="btn" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? t('ซ่อน', 'Hide') : t('เปิด', 'Open')}</button>
+        <button className="btn" onClick={() => { setOpen(!open); setCamera(false); }} aria-expanded={open}>{open ? t('ซ่อน', 'Hide') : t('เปิด', 'Open')}</button>
       </div>
 
       {open && (
@@ -119,19 +129,27 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
               'The picture is sent to Google Gemini to be read. This site does not keep it, but the provider may use it to improve its service and people may review it, so do not send pictures with personal information.',
             )}</p>
           )}
-          <div
-            className="ns-drop"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); void take(e.dataTransfer.files?.[0]); }}
-          >
-            {pictures ? <img src={pictures.preview} alt={t('รูปที่เลือก', 'The chosen picture')} /> : (
-              <p className="muted">{t('ลากรูปมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) หรือกดเลือกไฟล์', 'Drop a picture here, paste one (Ctrl/Cmd + V), or choose a file')}</p>
-            )}
-          </div>
+          {camera ? (
+            <CameraCapture onPhoto={(photo) => { setCamera(false); void take(photo); }} onClose={() => setCamera(false)} />
+          ) : (
+            <div
+              className="ns-drop"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { e.preventDefault(); void take(e.dataTransfer.files?.[0]); }}
+            >
+              {pictures ? <img src={pictures.preview} alt={t('รูปที่เลือก', 'The chosen picture')} /> : (
+                <p className="muted">{t('ลากรูปมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) กดเลือกรูป หรือเปิดกล้องถ่าย', 'Drop a picture here, paste one (Ctrl/Cmd + V), choose one, or take a photo with the camera')}</p>
+              )}
+            </div>
+          )}
           <div className="widget-controls">
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => void take(e.target.files?.[0])} />
-            <button className="btn" onClick={() => fileRef.current?.click()}>{t('เลือกรูป', 'Choose a picture')}</button>
-            <button className="btn primary" onClick={read} disabled={!pictures || busy}>{busy ? t('กำลังอ่าน…', 'Reading…') : t('อ่านกระดาน', 'Read the board')}</button>
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
+            <input ref={snapRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
+            <button className="btn" onClick={() => { setCamera(false); fileRef.current?.click(); }} disabled={busy}>{t('เลือกรูป', 'Choose a picture')}</button>
+            {!camera && (
+              <button className="btn" onClick={openCamera} disabled={busy}>{pictures ? t('ถ่ายใหม่ด้วยกล้อง', 'Take another photo') : t('เปิดกล้อง', 'Open the camera')}</button>
+            )}
+            <button className="btn primary" onClick={read} disabled={!pictures || busy || camera}>{busy ? t('กำลังอ่าน…', 'Reading…') : t('อ่านกระดาน', 'Read the board')}</button>
             {busy && <span className="muted small">{t('โมเดลอ่านรูปสองรอบพร้อมกัน อาจใช้เวลา 10–40 วินาที', 'The model reads the picture twice at once; this can take 10–40 seconds.')}</span>}
           </div>
           {error && <p className="notice small">{error}</p>}

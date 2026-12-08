@@ -1,6 +1,7 @@
 // NEURAL SIDE: what we ask the vision model, and how its answer is read.
 //
-// The model looks at a screenshot of a board and writes the position as text.
+// The model looks at a picture of a board (a screenshot or a photo) and writes
+// the position as text.
 // It is good at seeing, but nothing guarantees that what it writes is right,
 // so everything it returns is checked by the symbolic side (checks.ts).
 //
@@ -14,10 +15,11 @@ import { CELLS, SIZE, idx } from '@gomoku/shared/rules';
 export type ChatPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 export interface ChatMessage { role: 'user' | 'assistant'; content: string | ChatPart[] }
 
-export const READ_PROMPT = `You are reading a screenshot of a Gomoku (five in a row) board.
+export const READ_PROMPT = `You are reading a picture of a Gomoku (five in a row) board: a screenshot, or a photo of a screen or of a real board.
 
 The board has 15 horizontal and 15 vertical lines. Stones sit on the intersections of the lines, not inside the squares.
-Ignore everything that is not the board: menus, clocks, names, coordinates and pieces lying beside the board.
+In a photo the board may be tilted or seen at an angle: follow the lines of the board themselves, not the edges of the picture.
+Ignore everything that is not the board: menus, clocks, names, coordinates, reflections and pieces lying beside the board.
 
 Write the position as 15 rows, from the top line of the board to the bottom line.
 Each row has exactly 15 characters, from the leftmost line to the rightmost line:
