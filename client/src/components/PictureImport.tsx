@@ -1,22 +1,71 @@
 // "Read a board from a picture": upload or paste a screenshot, or take a photo
-// with the camera, watch the neuro-symbolic pipeline (reading → checks →
-// feedback), then confirm the board.
+// with the camera, watch the neuro-symbolic pipeline (pointing → geometry →
+// rules → feedback), see the grid the model found drawn over the picture, and
+// confirm the board. The picture can be read a second time, cut down to the
+// board, and the two readings are compared.
 import { useEffect, useRef, useState } from 'react';
-import type { Attempt, BoardFromPicture, ReadOutcome } from '@gomoku/ai/neuro-symbolic';
+import { gridToPicture } from '@gomoku/ai/neuro-symbolic';
+import type { Attempt, BoardFromPicture } from '@gomoku/ai/neuro-symbolic';
 import type { Player } from '@gomoku/shared/rules';
 import Board from './Board.tsx';
 import CameraCapture, { canUseLiveCamera } from './CameraCapture.tsx';
-import { VisionError, preparePictures, readBoardFromPicture, visionStatus } from '../vision/api.ts';
-import type { VisionStatus } from '../vision/api.ts';
+import { VisionError, cropToBoard, preparePicture, readBoardFromPicture, visionStatus } from '../vision/api.ts';
+import type { Picture, VisionStatus } from '../vision/api.ts';
 import { useLang } from '../i18n.tsx';
 
 export interface ImportedBoard { board: number[]; toMove: Player; suspects: number[] }
+
+/** The picture with the grid the model found, and the stones it pointed at, drawn over it. */
+function PictureWithGrid({ picture, result, alt }: { picture: Picture; result: BoardFromPicture | null; alt: string }) {
+  const corners = result?.reading.corners;
+  const { width: W, height: H } = picture;
+  let overlay = null;
+  if (corners) {
+    const at = gridToPicture(corners);
+    const px = (col: number, row: number) => { const [y, x] = at(col, row); return [(x / 1000) * W, (y / 1000) * H]; };
+    const [ax, ay] = px(0, 0), [bx, by] = px(1, 0);
+    const r = Math.max(2, Math.hypot(bx - ax, by - ay) * 0.22);
+    const suspects = new Set(result.suspects);
+    overlay = (
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {Array.from({ length: 15 }, (_, i) => {
+          const [x1, y1] = px(0, i), [x2, y2] = px(14, i), [x3, y3] = px(i, 0), [x4, y4] = px(i, 14);
+          return (
+            <g key={i}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} />
+              <line x1={x3} y1={y3} x2={x4} y2={y4} />
+            </g>
+          );
+        })}
+        {result.reading.stones.map((s) => {
+          const x = (s.point[1] / 1000) * W, y = (s.point[0] / 1000) * H;
+          return (
+            <g key={s.cell}>
+              {suspects.has(s.cell) && <circle className="ns-suspect" cx={x} cy={y} r={r * 2} />}
+              <circle className={s.color === 1 ? 'ns-dot black' : 'ns-dot white'} cx={x} cy={y} r={r} />
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+  return (
+    <div className="ns-shot">
+      <img src={picture.image} alt={alt} />
+      {overlay}
+    </div>
+  );
+}
 
 export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => void }) {
   const { t } = useLang();
   const [status, setStatus] = useState<VisionStatus | null>(null);
   const [open, setOpen] = useState(false);
-  const [pictures, setPictures] = useState<{ image: string; turned: string; preview: string } | null>(null);
+  /** the original file, kept to cut the board out of it at full resolution */
+  const [source, setSource] = useState<Blob | null>(null);
+  /** the picture shown and sent: the whole picture, or the board cut out of it */
+  const [picture, setPicture] = useState<Picture | null>(null);
+  const [zoomed, setZoomed] = useState(false);
   const [result, setResult] = useState<BoardFromPicture | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -36,8 +85,10 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
     if (!file || !file.type.startsWith('image/')) return;
     setError('');
     setResult(null);
+    setZoomed(false);
     try {
-      setPictures(await preparePictures(file));
+      setPicture(await preparePicture(file));
+      setSource(file);
     } catch {
       setError(t('เปิดไฟล์รูปนี้ไม่ได้', 'This file could not be opened as a picture.'));
     }
@@ -54,24 +105,44 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
     return () => window.removeEventListener('paste', onPaste);
   });
 
-  async function read() {
-    if (!pictures) return;
+  async function send(image: string, previous: number[] | null) {
     setBusy(true);
     setError('');
-    setResult(null);
     try {
-      setResult(await readBoardFromPicture(pictures.image, pictures.turned));
+      setResult(await readBoardFromPicture(image, previous));
     } catch (e) {
       const err = e as VisionError;
       setError(
         err.status === 0 ? t('ติดต่อ server ไม่ได้', 'Could not reach the server.')
           : err.status === 429 ? t('ทุกโมเดลถูกเรียกถี่เกินไปหรือโควตาหมด รอสักครู่แล้วลองใหม่', 'Every model is rate-limited or out of quota. Wait a moment and try again.')
             : err.status === 504 ? t('ใช้เวลานานเกินไป ลองใหม่อีกครั้ง', 'It took too long. Try again.')
-            : err.status === 503 ? t('โมเดลไม่ว่างทุกตัว หรือ server ยังไม่ได้ตั้งค่าการอ่านรูป รอสักครู่แล้วลองใหม่', 'Every model is busy, or reading pictures is not set up on this server. Wait a moment and try again.')
-              : t(`อ่านรูปไม่สำเร็จ (${err.message})`, `Reading failed (${err.message})`),
+              : err.status === 503 ? t('โมเดลไม่ว่างทุกตัว หรือ server ยังไม่ได้ตั้งค่าการอ่านรูป รอสักครู่แล้วลองใหม่', 'Every model is busy, or reading pictures is not set up on this server. Wait a moment and try again.')
+                : t(`อ่านรูปไม่สำเร็จ (${err.message})`, `Reading failed (${err.message})`),
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  function read() {
+    if (!picture) return;
+    setResult(null);
+    void send(picture.image, null);
+  }
+
+  /** Read again from the board cut out of the original file; the new reading is compared with this one. */
+  async function readZoomed() {
+    const corners = result?.reading.corners;
+    if (!source || !corners || !result?.board) return;
+    const previous = result.board;
+    try {
+      const cut = await cropToBoard(source, corners);
+      setPicture(cut);
+      setZoomed(true);
+      setResult(null);
+      await send(cut.image, previous);
+    } catch {
+      setError(t('ตัดรูปไม่สำเร็จ', 'The picture could not be cut.'));
     }
   }
 
@@ -80,26 +151,10 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
   const gateName = (a: Attempt) => a.failedGate === 1
     ? t('ไม่ผ่านด่าน 1: รูปแบบคำตอบ', 'Failed gate 1: answer format')
     : a.failedGate === 2
-      ? t('ไม่ผ่านด่าน 2: ขัดกับกติกา', 'Failed gate 2: breaks the rules')
-      : t('ผ่านด่าน 1 และ 2', 'Passed gates 1 and 2');
-
-  const attempts = (title: string, out: ReadOutcome) => (
-    <div className="ns-reading">
-      <b>{title}</b>
-      <ol className="ns-attempts">
-        {out.attempts.map((a, i) => (
-          <li key={i} className={a.failedGate ? 'fail' : 'pass'}>
-            <span className="ns-gate">{t(`ครั้งที่ ${i + 1}`, `Try ${i + 1}`)} · {gateName(a)}</span>
-            {a.model && <span className="muted small">{t('โมเดลที่ตอบ', 'Answered by')}: <code>{a.model}</code></span>}
-            {a.errors.length > 0 && <ul className="ns-errors">{a.errors.map((e, j) => <li key={j}>{e}</li>)}</ul>}
-            {a.feedback && <span className="muted small">{t('→ ส่งเหตุผลกลับให้โมเดลอ่านใหม่', '→ the reasons were sent back for another try')}</span>}
-            <details><summary className="muted small">{t('คำตอบดิบของโมเดล', 'Raw model answer')}</summary><pre className="code small">{a.raw}</pre></details>
-          </li>
-        ))}
-      </ol>
-      {!out.board && <p className="notice small">{t(`อ่านไม่สำเร็จภายใน ${out.attempts.length} ครั้ง`, `No valid reading after ${out.attempts.length} tries`)}</p>}
-    </div>
-  );
+      ? t('ไม่ผ่านด่าน 2: ตำแหน่งบนกระดาน', 'Failed gate 2: positions on the grid')
+      : a.failedGate === 3
+        ? t('ไม่ผ่านด่าน 3: ขัดกับกติกา', 'Failed gate 3: breaks the rules')
+        : t('ผ่านครบ 3 ด่าน', 'Passed all 3 gates');
 
   const colorName = (c: Player) => (c === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
   const stones = (b: number[], v: number) => b.filter((x) => x === v).length;
@@ -111,8 +166,8 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
           <h2>{t('นำเข้ากระดานจากรูป', 'Import a board from a picture')} <span className="pill">Neuro-Symbolic</span></h2>
           <p className="muted small">
             {t(
-              'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 แล้วให้โมเดลอ่าน (ฝั่ง neural) กติกาของเกมจะตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้อ่านใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด',
-              'Take a screenshot or a photo of a 15×15 black-and-white board. A model reads it (neural side), the rules of the game check its answer (symbolic side) and send back any problems, and you confirm the board before the engine looks for the best move.',
+              'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 โมเดลชี้ตำแหน่งมุมกระดานและหมากแต่ละเม็ด (ฝั่ง neural) แล้วเรขาคณิตและกติกาของเกมคำนวณและตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้ชี้ใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด',
+              'Take a screenshot or a photo of a 15×15 black-and-white board. A model points at the corners of the grid and at every stone (neural side); geometry and the rules of the game work out and check the board (symbolic side) and send back any problems; and you confirm the board before the engine looks for the best move.',
             )}
           </p>
         </div>
@@ -137,28 +192,47 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); void take(e.dataTransfer.files?.[0]); }}
             >
-              {pictures ? <img src={pictures.preview} alt={t('รูปที่เลือก', 'The chosen picture')} /> : (
+              {picture ? <PictureWithGrid picture={picture} result={result} alt={t('รูปที่เลือก', 'The chosen picture')} /> : (
                 <p className="muted">{t('ลากรูปมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) กดเลือกรูป หรือเปิดกล้องถ่าย', 'Drop a picture here, paste one (Ctrl/Cmd + V), choose one, or take a photo with the camera')}</p>
               )}
             </div>
+          )}
+          {result?.reading.corners && !camera && (
+            <p className="muted small">
+              {t(
+                'เส้นสีฟ้าคือตารางที่คำนวณจากมุมทั้งสี่ที่โมเดลชี้ จุดเล็กคือตำแหน่งหมากที่โมเดลชี้ ถ้าเส้นไม่ทับเส้นของกระดานจริง แปลว่าโมเดลชี้มุมผิด',
+                'The blue lines are the grid worked out from the four corners the model pointed at; the small dots are where it pointed at stones. If the lines do not sit on the real board\'s lines, the corners are wrong.',
+              )}
+            </p>
           )}
           <div className="widget-controls">
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
             <input ref={snapRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
             <button className="btn" onClick={() => { setCamera(false); fileRef.current?.click(); }} disabled={busy}>{t('เลือกรูป', 'Choose a picture')}</button>
             {!camera && (
-              <button className="btn" onClick={openCamera} disabled={busy}>{pictures ? t('ถ่ายใหม่ด้วยกล้อง', 'Take another photo') : t('เปิดกล้อง', 'Open the camera')}</button>
+              <button className="btn" onClick={openCamera} disabled={busy}>{picture ? t('ถ่ายใหม่ด้วยกล้อง', 'Take another photo') : t('เปิดกล้อง', 'Open the camera')}</button>
             )}
-            <button className="btn primary" onClick={read} disabled={!pictures || busy || camera}>{busy ? t('กำลังอ่าน…', 'Reading…') : t('อ่านกระดาน', 'Read the board')}</button>
-            {busy && <span className="muted small">{t('โมเดลอ่านรูปสองรอบพร้อมกัน อาจใช้เวลา 10–40 วินาที', 'The model reads the picture twice at once; this can take 10–40 seconds.')}</span>}
+            <button className="btn primary" onClick={read} disabled={!picture || busy || camera}>{busy ? t('กำลังอ่าน…', 'Reading…') : t('อ่านกระดาน', 'Read the board')}</button>
+            {busy && <span className="muted small">{t('กำลังให้โมเดลอ่านรูป อาจใช้เวลา 5–40 วินาที', 'The model is reading the picture; this can take 5–40 seconds.')}</span>}
           </div>
           {error && <p className="notice small">{error}</p>}
 
           {result && (
             <div className="ns-result">
-              <div className="ns-readings">
-                {attempts(t('อ่านรูปปกติ', 'Reading the picture'), result.main)}
-                {result.check && attempts(t('อ่านรูปที่หมุน 90° (เพื่อเทียบ)', 'Reading the picture turned 90° (for comparison)'), result.check)}
+              <div className="ns-reading">
+                <b>{zoomed ? t('อ่านรูปที่ตัดเฉพาะกระดาน', 'Reading the picture cut down to the board') : t('อ่านรูป', 'Reading the picture')}</b>
+                <ol className="ns-attempts">
+                  {result.reading.attempts.map((a, i) => (
+                    <li key={i} className={a.failedGate ? 'fail' : 'pass'}>
+                      <span className="ns-gate">{t(`ครั้งที่ ${i + 1}`, `Try ${i + 1}`)} · {gateName(a)}</span>
+                      {a.model && <span className="muted small">{t('โมเดลที่ตอบ', 'Answered by')}: <code>{a.model}</code></span>}
+                      {a.errors.length > 0 && <ul className="ns-errors">{a.errors.map((e, j) => <li key={j}>{e}</li>)}</ul>}
+                      {a.feedback && <span className="muted small">{t('→ ส่งเหตุผลกลับให้โมเดลชี้ใหม่', '→ the reasons were sent back for another try')}</span>}
+                      <details><summary className="muted small">{t('คำตอบดิบของโมเดล', 'Raw model answer')}</summary><pre className="code small">{a.raw}</pre></details>
+                    </li>
+                  ))}
+                </ol>
+                {!result.board && <p className="notice small">{t(`อ่านไม่สำเร็จภายใน ${result.reading.attempts.length} ครั้ง`, `No valid reading after ${result.reading.attempts.length} tries`)}</p>}
               </div>
 
               {result.board ? (
@@ -174,34 +248,42 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
                         ? t(`${colorName(result.winner)}เรียงครบห้าแล้ว`, `${colorName(result.winner)} already has five`)
                         : t(`ตาของ${colorName(result.toMove as Player)}`, `${colorName(result.toMove as Player)} to move`)}
                     </p>
-                    <p className="small">
-                      {t('ด่าน 3 เทียบสองรอบ:', 'Gate 3, comparing the two readings:')}{' '}
-                      {result.disagreements === null
-                        ? t('ไม่มีรอบที่สองให้เทียบ', 'no second reading to compare')
-                        : result.disagreements === 0
+                    {result.disagreements !== null && (
+                      <p className="small">
+                        {t('เทียบกับการอ่านรูปเต็ม:', 'Compared with the reading of the whole picture:')}{' '}
+                        {result.disagreements === 0
                           ? t('ตรงกันทุกจุด', 'they agree on every point')
                           : t(`ไม่ตรงกัน ${result.disagreements} จุด`, `they disagree on ${result.disagreements} points`)}
-                    </p>
+                      </p>
+                    )}
                     {result.suspects.length > 0 && (
                       <div className="callout small">
                         {t(
-                          `มี ${result.suspects.length} จุดที่ควรตรวจ (วงสีส้ม) ทั้งจุดที่สองรอบอ่านไม่ตรงกันและจุดที่โมเดลบอกว่าไม่แน่ใจ หลังกด "ใช้กระดานนี้" แตะแก้บนกระดานได้`,
-                          `${result.suspects.length} points to check (orange rings): where the two readings disagree, or the model was unsure. After "Use this board" you can fix them on the board.`,
+                          `มี ${result.suspects.length} จุดที่ควรตรวจ (วงสีส้ม): หมากที่อยู่ห่างจุดตัดมากกว่าปกติ หรือจุดที่ต่างจากการอ่านรอบก่อน หลังกด "ใช้กระดานนี้" แตะแก้บนกระดานได้`,
+                          `${result.suspects.length} points to check (orange rings): stones further from their intersection than usual, or points that differ from the earlier reading. After "Use this board" you can fix them on the board.`,
                         )}
                       </div>
                     )}
                     <p className="muted small">
                       {t(
-                        'ด่านตรวจจับได้เฉพาะคำตอบที่เป็นไปไม่ได้ ถ้าโมเดลอ่านหมากผิดจุดแต่ยังถูกกติกา ระบบตรวจไม่ได้ จึงต้องให้คุณดูเทียบกับรูปก่อนใช้',
-                        'The checks only catch readings that cannot be real. A stone read on the wrong point that still gives a legal position slips through, so compare with the picture before using it.',
+                        'ด่านตรวจจับได้เฉพาะคำตอบที่เป็นไปไม่ได้ ถ้าโมเดลชี้หมากผิดจุดแต่ยังถูกกติกา ระบบตรวจไม่ได้ จึงต้องให้คุณดูเทียบกับรูปก่อนใช้',
+                        'The checks only catch answers that cannot be real. A stone placed on the wrong point that still gives a legal position slips through, so compare with the picture before using it.',
                       )}
                     </p>
-                    <button
-                      className="btn primary"
-                      onClick={() => onUse({ board: result.board as number[], toMove: (result.toMove ?? 1) as Player, suspects: result.suspects })}
-                    >
-                      {t('ใช้กระดานนี้', 'Use this board')}
-                    </button>
+                    <div className="widget-controls">
+                      <button
+                        className="btn primary"
+                        onClick={() => onUse({ board: result.board as number[], toMove: (result.toMove ?? 1) as Player, suspects: result.suspects })}
+                      >
+                        {t('ใช้กระดานนี้', 'Use this board')}
+                      </button>
+                      {!zoomed && result.reading.corners && source && (
+                        <button className="btn" onClick={() => void readZoomed()} disabled={busy}>{t('อ่านซ้ำโดยซูมเข้ากระดาน', 'Read again, zoomed on the board')}</button>
+                      )}
+                    </div>
+                    {!zoomed && result.reading.corners && source && (
+                      <p className="muted small">{t('ตัดเฉพาะกระดานจากรูปเดิมแล้วให้โมเดลอ่านอีกครั้ง (เรียกโมเดลเพิ่ม) จุดที่สองรอบไม่ตรงกันจะถูกวงไว้ให้ตรวจ', 'Cuts the board out of the original picture and has the model read it once more (one more model call); points where the two readings differ are ringed for you to check.')}</p>
+                    )}
                   </div>
                 </div>
               ) : (

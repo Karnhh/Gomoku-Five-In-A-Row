@@ -14,16 +14,21 @@
 
 import { Router } from 'express';
 import type { NextFunction, Request, Response as ExpressResponse } from 'express';
+import { CELLS } from '@gomoku/shared/rules';
 import { boardFromPicture, mockModel } from '@gomoku/ai/neuro-symbolic';
-import type { ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
+import type { ChatMessage, ModelCall, ResponseFormat } from '@gomoku/ai/neuro-symbolic';
 
 export const GEMINI = {
   url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
   // Tried in this order; later ones are the fallbacks.
+  // gemini-robotics-er-2-preview: built for locating things in pictures. On real
+  //   screenshots it put every stone on the right point, where flash-lite was off
+  //   by one or two lines. It is a preview model, so Google may change or withdraw
+  //   it; then the next model takes over (404 counts as "try another").
   // gemini-3.5-flash-lite: stable, reads images, free tier, cheap and fast.
   // gemini-3.1-flash-lite: the previous stable flash-lite.
   // No temperature is sent: Gemini 3.6+ and 4 ignore it and will reject it in future.
-  models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+  models: ['gemini-robotics-er-2-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
 };
 
 /** The page shrinks screenshots well below this. */
@@ -45,6 +50,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * moment and walks the list once more before giving up. A model that has not
  * answered within `timeoutMs` counts as busy, so a stuck model cannot hold the
  * request until the host cuts it off (60 s on Vercel).
+ *
+ * The answer shape is sent as a JSON schema ("structured output"), so the
+ * model cannot write broken JSON. A model that refuses that option (400) is
+ * asked again at once without it, and remembered, so no model is lost over it.
  */
 export function geminiModel(
   apiKey: string,
@@ -54,7 +63,8 @@ export function geminiModel(
   const fetchImpl = options.fetchImpl ?? fetch;
   const pauseMs = options.pauseMs ?? 1500;
   const timeoutMs = options.timeoutMs ?? 25_000;
-  return async (messages: ChatMessage[]) => {
+  const noSchema = new Set<string>();
+  return async (messages: ChatMessage[], format?: ResponseFormat) => {
     let last = { status: 503, detail: '' };
     for (let round = 0; round < 2; round++) {
       if (round > 0) await sleep(pauseMs);
@@ -62,13 +72,20 @@ export function geminiModel(
         let res: Response;
         let text: string;
         try {
-          res = await fetchImpl(GEMINI.url, {
+          const withSchema = !!format && !noSchema.has(model);
+          const send = (schema: boolean) => fetchImpl(GEMINI.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({ model, messages }),
+            body: JSON.stringify({ model, messages, ...(schema ? { response_format: format } : {}) }),
             signal: AbortSignal.timeout(timeoutMs),
           });
+          res = await send(withSchema);
           text = await res.text();
+          if (res.status === 400 && withSchema) {
+            noSchema.add(model);
+            res = await send(false);
+            text = await res.text();
+          }
         } catch (e) {
           const slow = (e as Error).name === 'TimeoutError';
           last = { status: 503, detail: `${model}: ${slow ? `no answer within ${timeoutMs / 1000} s` : (e as Error).message}` };
@@ -114,14 +131,15 @@ export function visionRouter(getModel: () => ModelCall | null): Router {
     const model = getModel();
     if (!model) return res.status(503).json({ error: 'reading pictures is not set up on this server (no GEMINI_API_KEY)' });
     const image = req.body?.image;
-    const turned = req.body?.turned ?? null;
-    for (const [name, value] of [['image', image], ['turned', turned]] as const) {
-      if (value === null && name === 'turned') continue;
-      if (typeof value !== 'string' || !IMAGE.test(value)) return res.status(400).json({ error: `${name} must be a PNG, JPEG or WebP data URL` });
-      if (value.length > MAX_IMAGE_CHARS) return res.status(413).json({ error: `${name} is too large` });
+    if (typeof image !== 'string' || !IMAGE.test(image)) return res.status(400).json({ error: 'image must be a PNG, JPEG or WebP data URL' });
+    if (image.length > MAX_IMAGE_CHARS) return res.status(413).json({ error: 'image is too large' });
+    // the board from an earlier reading of the same position, to compare with (optional)
+    const previous = req.body?.previous ?? null;
+    if (previous !== null && !(Array.isArray(previous) && previous.length === CELLS && previous.every((v) => v === 0 || v === 1 || v === 2))) {
+      return res.status(400).json({ error: `previous must be a list of ${CELLS} numbers, each 0, 1 or 2` });
     }
     try {
-      const result = await boardFromPicture(image, turned, model);
+      const result = await boardFromPicture(image, model, { previous });
       return res.json(result);
     } catch (e) {
       if (e instanceof VisionError) return res.status(e.status).json({ error: e.message });

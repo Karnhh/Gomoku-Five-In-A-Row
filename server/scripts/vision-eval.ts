@@ -4,21 +4,19 @@
 //   npm run vision:eval                  (needs GEMINI_API_KEY in server/.env)
 //   npm run vision:eval -- --mock        (the stand-in model, no key, for trying the script)
 //
+//   npm run vision:eval -- --max-calls=6 (stop before the model has been called more than 6 times)
+//
 // Put pairs of files in experiments/vision/:
-//   game1.png   a screenshot of a board
+//   game1.png   a picture of a board (screenshot or photo)
 //   game1.txt   the right answer: 15 lines of 15 characters, "." empty, "X" black, "O" white
 //               (on the site: set the board up on "Next move", then "Copy as text")
-// Optional: game1.turned.png, the same picture turned 90° clockwise. Without it,
-// on macOS the script makes one with `sips`; elsewhere gate 3 is skipped.
 //
 // Results are printed and saved to experiments/vision/results.json and results.csv.
 
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 import { CELLS, cellLabel } from '@gomoku/shared/rules';
-import { boardFromPicture, mockModel, parseReading } from '@gomoku/ai/neuro-symbolic';
+import { boardFromPicture, mockModel, parseReading, placeStones, rowsToBoard } from '@gomoku/ai/neuro-symbolic';
 import type { ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { modelFromEnv } from '../src/vision.ts';
 
@@ -26,36 +24,34 @@ const DIR = resolve(import.meta.dirname, '../../experiments/vision');
 const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
 const useMock = process.argv.includes('--mock');
+const maxCalls = Number(process.argv.find((a) => a.startsWith('--max-calls='))?.split('=')[1] ?? Infinity);
+let calls = 0;
+class OutOfCalls extends Error {}
+
 const makeModel = (): ModelCall => {
-  if (useMock) return mockModel();
-  const { model } = modelFromEnv();
-  if (!model) {
-    console.error('No model: put GEMINI_API_KEY in server/.env, or run with --mock.');
-    process.exit(1);
+  let model: ModelCall;
+  if (useMock) model = mockModel();
+  else {
+    const fromEnv = modelFromEnv().model;
+    if (!fromEnv) {
+      console.error('No model: put GEMINI_API_KEY in server/.env, or run with --mock.');
+      process.exit(1);
+    }
+    model = fromEnv;
   }
-  return model;
+  return (messages, format) => {
+    if (calls >= maxCalls) throw new OutOfCalls(`stopped: --max-calls=${maxCalls} reached`);
+    calls++;
+    return model(messages, format);
+  };
 };
 
 const dataUrl = (file: string) => `data:${MIME[extname(file).toLowerCase()]};base64,${readFileSync(file).toString('base64')}`;
 
 function parseTruth(file: string): number[] {
-  const rows = readFileSync(file, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const r = parseReading(JSON.stringify({ rows }));
-  if (!r.ok) throw new Error(`${basename(file)}: ${r.errors.join(' ')}`);
-  return r.reading.board;
-}
-
-function turnedCopy(file: string): string | null {
-  const dot = file.slice(0, -extname(file).length);
-  for (const ext of Object.keys(MIME)) if (existsSync(`${dot}.turned${ext}`)) return `${dot}.turned${ext}`;
-  if (process.platform !== 'darwin') return null;
-  const out = join(mkdtempSync(join(tmpdir(), 'gomoku-')), `turned${extname(file)}`);
-  try {
-    execFileSync('sips', ['-r', '90', file, '--out', out], { stdio: 'ignore' });
-    return out;
-  } catch {
-    return null;
-  }
+  const board = rowsToBoard(readFileSync(file, 'utf8').split(/\r?\n/));
+  if (!board) throw new Error(`${basename(file)}: must be 15 lines of 15 characters (".", "X", "O")`);
+  return board;
 }
 
 const wrongCells = (a: ArrayLike<number> | null, truth: number[]) => {
@@ -67,7 +63,7 @@ const wrongCells = (a: ArrayLike<number> | null, truth: number[]) => {
 
 if (!existsSync(DIR)) { console.error(`No folder ${DIR}`); process.exit(1); }
 const pictures = readdirSync(DIR)
-  .filter((f) => MIME[extname(f).toLowerCase()] && !f.includes('.turned.'))
+  .filter((f) => MIME[extname(f).toLowerCase()])
   // the sample pair only makes sense with the mock model, which always "sees" that position
   .filter((f) => useMock === f.startsWith('sample-mock'))
   .filter((f) => existsSync(join(DIR, f.slice(0, -extname(f).length) + '.txt')))
@@ -81,6 +77,7 @@ interface Row {
   tries: number;
   failedGate1: number;
   failedGate2: number;
+  failedGate3: number;
   finalValid: boolean;
   finalWrong: number | null;
   suspects: number;
@@ -94,22 +91,31 @@ const answeredBy: string[] = [];
 for (const pic of pictures) {
   const file = join(DIR, pic);
   const truth = parseTruth(file.slice(0, -extname(file).length) + '.txt');
-  const turned = turnedCopy(file);
-  process.stdout.write(`reading ${pic}${turned ? '' : ' (no turned copy)'}… `);
-  const out = await boardFromPicture(dataUrl(file), turned ? dataUrl(turned) : null, makeModel());
-  for (const a of [...out.main.attempts, ...(out.check?.attempts ?? [])]) if (a.model) answeredBy.push(a.model);
-  const first = parseReading(out.main.attempts[0]?.raw ?? '');
-  const firstWrong = wrongCells(first.ok ? first.reading.board : null, truth);
+  process.stdout.write(`reading ${pic}… `);
+  let out;
+  try {
+    out = await boardFromPicture(dataUrl(file), makeModel());
+  } catch (e) {
+    if (e instanceof OutOfCalls) { console.log(e.message); break; }
+    throw e;
+  }
+  const attempts = out.reading.attempts;
+  for (const a of attempts) if (a.model) answeredBy.push(a.model);
+  // what the first answer alone would have given, before any check or feedback
+  const g1 = parseReading(attempts[0]?.raw ?? '');
+  const g2 = g1.ok ? placeStones(g1.reading) : null;
+  const firstWrong = wrongCells(g2?.ok ? g2.board : null, truth);
   const finalWrong = wrongCells(out.board, truth);
   const flagged = finalWrong ? finalWrong.filter((c) => out.suspects.includes(c)) : null;
   const missed = finalWrong ? finalWrong.filter((c) => !out.suspects.includes(c)) : null;
   rows.push({
     picture: pic,
-    firstTryValid: first.ok,
+    firstTryValid: !!g2?.ok,
     firstTryWrong: firstWrong ? firstWrong.length : null,
-    tries: out.main.attempts.length,
-    failedGate1: out.main.attempts.filter((a) => a.failedGate === 1).length,
-    failedGate2: out.main.attempts.filter((a) => a.failedGate === 2).length,
+    tries: attempts.length,
+    failedGate1: attempts.filter((a) => a.failedGate === 1).length,
+    failedGate2: attempts.filter((a) => a.failedGate === 2).length,
+    failedGate3: attempts.filter((a) => a.failedGate === 3).length,
     finalValid: !!out.board,
     finalWrong: finalWrong ? finalWrong.length : null,
     suspects: out.suspects.length,
@@ -119,14 +125,16 @@ for (const pic of pictures) {
   });
   console.log('done');
 }
+if (!rows.length) { console.error('No picture was read.'); process.exit(1); }
 
 console.table(rows.map((r) => ({
   picture: r.picture,
-  'try 1 shape ok': r.firstTryValid,
+  'try 1 usable': r.firstTryValid,
   'try 1 wrong points': r.firstTryWrong ?? '-',
   tries: r.tries,
   'gate 1 fails': r.failedGate1,
   'gate 2 fails': r.failedGate2,
+  'gate 3 fails': r.failedGate3,
   'final ok': r.finalValid,
   'final wrong points': r.finalWrong ?? '-',
   suspects: r.suspects,
@@ -143,7 +151,8 @@ const summary = {
   modelsThatAnswered: [...new Set(answeredBy)].join(', '),
   firstTryExactBoards: exact((r) => r.firstTryWrong, (r) => r.firstTryValid),
   finalExactBoards: exact((r) => r.finalWrong, (r) => r.finalValid),
-  readingsRejectedByGates: sum((r) => r.failedGate1 + r.failedGate2),
+  readingsRejectedByGates: sum((r) => r.failedGate1 + r.failedGate2 + r.failedGate3),
+  modelCalls: calls,
   wrongPointsAfterChecks: sum((r) => r.finalWrong),
   wrongPointsFlaggedForAPerson: sum((r) => r.wrongFlagged),
   wrongPointsThatSlipThrough: sum((r) => r.wrongMissed),

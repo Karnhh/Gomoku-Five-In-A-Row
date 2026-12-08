@@ -116,7 +116,7 @@ Do not create a database or collection by hand. The server creates everything th
 Open `https://my-gomoku-api.vercel.app/api/health` in a browser. You should see:
 
 ```json
-{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
+{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-robotics-er-2-preview","gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
 ```
 
 If you see `"store":"memory"`, the `MONGODB_URI` variable did not arrive. Fix that before going on. `"vision":"off"` only means `GEMINI_API_KEY` is not set: everything else works, and the picture card stays hidden.
@@ -173,9 +173,10 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 
 ### Reading a board from a picture (neuro-symbolic)
 
-On "Next move", "Import a board from a picture" takes a screenshot of a 15×15 black-and-white board (choose, drop or paste it), or a photo taken with the camera ("Open the camera": the back camera on a phone, any webcam on a computer). A vision model reads it, the rules of the game check the reading and send any problems back for another try, a second reading of the picture turned 90° marks the points where the two disagree, and the person confirms the board before the engine looks for the best move. How it works, and how it maps to the course's neuro-symbolic lab: [`ai/README.md`](ai/README.md).
+On "Next move", "Import a board from a picture" takes a screenshot of a 15×15 black-and-white board (choose, drop or paste it), or a photo taken with the camera ("Open the camera": the back camera on a phone, any webcam on a computer). A vision model points at the four corners of the grid and at every stone; exact geometry (a homography) puts each stone on its intersection; the geometry and the rules of the game check the answer and send any problems back for another try; and the person confirms the board before the engine looks for the best move. The grid worked out from the corners is drawn over the picture, and the picture can be read a second time cut down to the board, with every difference between the two readings marked. How it works, and how it maps to the course's neuro-symbolic lab: [`ai/README.md`](ai/README.md).
 
-- **Model:** Google Gemini, called from the server: `gemini-3.5-flash-lite` first, then `gemini-3.1-flash-lite` as the fallback. When a model is busy (503), rate-limited or out of quota (429), or gone (404), the next one is tried; if all are busy, the server waits 1.5 s and goes round once more, then tells the page to try again later. A model that has not answered within 25 s counts as busy. A bad key or a bad request (400/401/403) stops at once. The page shows which model answered each try, and the experiment records it. To change the list: `GEMINI_MODELS=gemini-4-hydrogen,gemini-3.5-flash-lite` (comma-separated, first is tried first).
+- **Model:** Google Gemini, called from the server: `gemini-robotics-er-2-preview` first, then `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` as fallbacks. The first is built for locating things in pictures: on real screenshots it put every stone on the right point (6 of 6 runs), where `gemini-3.5-flash-lite` was off by one or two lines. It is a preview model, so Google may change or withdraw it; if it disappears (404) the fallbacks take over. When a model is busy (503), rate-limited or out of quota (429), or gone (404), the next one is tried; if all are busy, the server waits 1.5 s and goes round once more, then tells the page to try again later. A model that has not answered within 25 s counts as busy. A bad key or a bad request (400/401/403) stops at once. Its free tier allows only 20 requests a day per project; after that the fallbacks answer. The page shows which model answered each try, and the experiment records it. To change the list: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (comma-separated, first is tried first).
+- **Why it points instead of writing the board:** asked to write 15 rows of `.` `X` `O`, models have to count lines and put stones one or two lines off. Pointing at positions is what they do well, and the counting is done by exact arithmetic. With `gemini-3.5-flash-lite`, this took a real screenshot from 8 wrong points to none, and a 28-stone photo from 34–37 wrong points to a few missed stones, which the stone-count rule catches. The answer shape is also sent as a JSON schema (structured output), so the model cannot write broken JSON; a model that refuses that option is asked again without it.
 - **Set up:** get a key at https://aistudio.google.com/apikey and add `GEMINI_API_KEY=...` to `server/.env` locally, and to the backend project on Vercel (Settings → Environment Variables, type **Secret**), then redeploy the backend. The card appears on its own once the server reports it is set up; nothing is needed on the frontend project, which finds the backend through the same `VITE_API_URL` as online play. Never put the key in a `VITE_` variable: those are sent to every browser. Without a key the card is hidden.
 - **Without a key:** run the API with `VISION_MOCK=true` (the `api-mock` entry in `.claude/launch.json`) to try every step with a stand-in model.
 - **Camera:** the live view stays in the browser; only the photo taken is sent, like an uploaded picture, and the camera switches off right after the photo, on "Close the camera", or when the card is hidden. Browsers only allow the camera on `https://` addresses and on `localhost`; elsewhere (such as testing on a phone through the computer's `http://` network address) the button opens the phone's own camera app instead. Photos read less reliably than screenshots: keep the whole board in view and shoot from straight above.
@@ -366,7 +367,7 @@ The token goes in the `Authorization: Bearer <token>` header.
 | POST | `/api/rooms/:code/resign` | Resign |
 | POST | `/api/rooms/:code/pause` | Time-out: `{ action: request / accept / decline / cancel, seconds }` |
 | POST | `/api/rooms/:code/rematch` | Ask for a rematch |
-| POST | `/api/vision/read` | Read a board from a picture: `{ image, turned }` (data URLs) → the board, every try and what each gate found |
+| POST | `/api/vision/read` | Read a board from a picture: `{ image, previous? }` (a data URL, and optionally the board from an earlier reading to compare with) → the board, the corners and stones found, every try and what each gate found |
 | GET | `/api/health` | Check that the API is up, and whether picture reading is set up |
 
 ### Sources
@@ -487,7 +488,7 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 เปิด `https://my-gomoku-api.vercel.app/api/health` ในเบราว์เซอร์ ต้องเห็น:
 
 ```json
-{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
+{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-robotics-er-2-preview","gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
 ```
 
 ถ้าเห็น `"store":"memory"` แปลว่าตัวแปร `MONGODB_URI` ไปไม่ถึง ให้แก้ก่อนทำขั้นต่อไป ส่วน `"vision":"off"` แปลว่าแค่ยังไม่ได้ตั้ง `GEMINI_API_KEY` อย่างอื่นใช้ได้ตามปกติ แต่การ์ดอ่านรูปจะถูกซ่อน
@@ -544,9 +545,10 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 ### อ่านกระดานจากรูป (neuro-symbolic)
 
-ในหน้า "ตาต่อไป" การ์ด "นำเข้ากระดานจากรูป" รับรูปแคปจอกระดานหมากดำ-ขาว 15×15 (เลือกไฟล์ ลากมาวาง หรือวางจากคลิปบอร์ด) หรือรูปที่ถ่ายด้วยกล้อง ("เปิดกล้อง": กล้องหลังบนมือถือ หรือ webcam บนคอมพิวเตอร์) โมเดลอ่านรูป แล้วกติกาของเกมตรวจคำตอบ ถ้าผิดจะส่งเหตุผลกลับให้อ่านใหม่ จากนั้นอ่านรูปที่หมุน 90° อีกรอบเพื่อหาจุดที่สองรอบไม่ตรงกัน แล้วให้คนยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด รายละเอียดและการเทียบกับ lab Neuro-Symbolic ของวิชา: [`ai/README.md`](ai/README.md)
+ในหน้า "ตาต่อไป" การ์ด "นำเข้ากระดานจากรูป" รับรูปแคปจอกระดานหมากดำ-ขาว 15×15 (เลือกไฟล์ ลากมาวาง หรือวางจากคลิปบอร์ด) หรือรูปที่ถ่ายด้วยกล้อง ("เปิดกล้อง": กล้องหลังบนมือถือ หรือ webcam บนคอมพิวเตอร์) โมเดลชี้ตำแหน่งมุมทั้งสี่ของตารางและหมากแต่ละเม็ด เรขาคณิต (homography) วางหมากลงจุดตัด เรขาคณิตและกติกาของเกมตรวจคำตอบ ถ้าผิดจะส่งเหตุผลกลับให้ชี้ใหม่ แล้วให้คนยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด ตารางที่คำนวณจากมุมจะถูกวาดทับบนรูป และอ่านซ้ำแบบตัดเฉพาะกระดานได้ โดยจุดที่สองรอบไม่ตรงกันจะถูกวงไว้ รายละเอียดและการเทียบกับ lab Neuro-Symbolic ของวิชา: [`ai/README.md`](ai/README.md)
 
-- **โมเดล:** Google Gemini เรียกจาก server ลอง `gemini-3.5-flash-lite` ก่อน แล้วใช้ `gemini-3.1-flash-lite` เป็นตัวสำรอง ถ้าโมเดลไม่ว่าง (503) ถูกจำกัดการเรียกหรือโควตาหมด (429) หรือไม่มีโมเดลนั้นแล้ว (404) จะลองตัวถัดไป ถ้าไม่ว่างทุกตัว server จะรอ 1.5 วินาทีแล้ววนอีกรอบ จากนั้นบอกหน้าเว็บให้ลองใหม่ภายหลัง โมเดลที่ไม่ตอบภายใน 25 วินาทีนับว่าไม่ว่าง ถ้า key ผิดหรือคำขอผิด (400/401/403) จะหยุดทันที หน้าเว็บแสดงว่าแต่ละครั้งโมเดลไหนตอบ และการทดลองก็บันทึกไว้ ถ้าจะเปลี่ยนรายการ: `GEMINI_MODELS=gemini-4-hydrogen,gemini-3.5-flash-lite` (คั่นด้วยจุลภาค ตัวแรกลองก่อน)
+- **โมเดล:** Google Gemini เรียกจาก server ลอง `gemini-robotics-er-2-preview` ก่อน แล้วใช้ `gemini-3.5-flash-lite` และ `gemini-3.1-flash-lite` เป็นตัวสำรอง ตัวแรกเป็นโมเดลที่ทำมาเพื่อหาตำแหน่งของสิ่งต่าง ๆ ในรูป เมื่อทดสอบกับรูปแคปจอจริง วางหมากถูกจุดทุกตัว (6 จาก 6 ครั้ง) ขณะที่ `gemini-3.5-flash-lite` เลื่อนไปหนึ่งถึงสองเส้น ตัวแรกเป็นรุ่น preview ที่ Google อาจเปลี่ยนหรือเลิกให้บริการ ถ้าหายไป (404) ตัวสำรองจะทำงานแทน ถ้าโมเดลไม่ว่าง (503) ถูกจำกัดการเรียกหรือโควตาหมด (429) หรือไม่มีโมเดลนั้นแล้ว (404) จะลองตัวถัดไป ถ้าไม่ว่างทุกตัว server จะรอ 1.5 วินาทีแล้ววนอีกรอบ จากนั้นบอกหน้าเว็บให้ลองใหม่ภายหลัง โมเดลที่ไม่ตอบภายใน 25 วินาทีนับว่าไม่ว่าง ถ้า key ผิดหรือคำขอผิด (400/401/403) จะหยุดทันที ตัวแรกใช้ฟรีได้วันละ 20 ครั้งต่อ project เกินจากนั้นตัวสำรองจะตอบแทน หน้าเว็บแสดงว่าแต่ละครั้งโมเดลไหนตอบ และการทดลองก็บันทึกไว้ ถ้าจะเปลี่ยนรายการ: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (คั่นด้วยจุลภาค ตัวแรกลองก่อน)
+- **ทำไมให้ชี้ตำแหน่งแทนการเขียนกระดาน:** ถ้าให้เขียนเป็นตัวอักษร 15 แถว โมเดลต้องนับเส้นเองและมักเลื่อนไป 1–2 เส้น การชี้ตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้โค้ดคำนวณ เมื่อทดสอบกับ `gemini-3.5-flash-lite` รูปแคปจอจริงจากผิด 8 จุดเหลือ 0 และรูปถ่าย 28 หมากจากผิด 34–37 จุดเหลือแค่หาหมากไม่ครบไม่กี่เม็ด ซึ่งกฎจำนวนหมากจับได้ รูปแบบคำตอบยังถูกส่งเป็น JSON schema (structured output) ทำให้โมเดลเขียน JSON ผิดไม่ได้ ถ้าโมเดลไหนไม่รองรับ จะถามซ้ำโดยไม่ส่ง schema
 - **การตั้งค่า:** ขอ key ที่ https://aistudio.google.com/apikey แล้วใส่ `GEMINI_API_KEY=...` ใน `server/.env` บนเครื่อง และใน project backend บน Vercel (Settings → Environment Variables ประเภท **Secret**) แล้ว Redeploy backend การ์ดจะขึ้นเองเมื่อ server รายงานว่าพร้อม ไม่ต้องตั้งอะไรที่ project frontend เพราะใช้ `VITE_API_URL` ตัวเดียวกับการเล่นออนไลน์ในการหา backend ห้ามใส่ key ในตัวแปร `VITE_` เพราะตัวแปรเหล่านั้นถูกส่งไปทุกเบราว์เซอร์ ถ้าไม่มี key การ์ดจะถูกซ่อน
 - **ไม่มี key:** รัน API ด้วย `VISION_MOCK=true` (รายการ `api-mock` ใน `.claude/launch.json`) เพื่อลองทุกขั้นด้วยโมเดลจำลอง
 - **กล้อง:** ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น ส่งเฉพาะรูปที่กดถ่ายเหมือนรูปที่อัปโหลด และกล้องปิดทันทีหลังถ่าย เมื่อกด "ปิดกล้อง" หรือเมื่อซ่อนการ์ด เบราว์เซอร์อนุญาตให้ใช้กล้องเฉพาะที่อยู่ `https://` และ `localhost` ที่อื่น (เช่น ทดสอบบนมือถือผ่านที่อยู่ `http://` ของคอมพิวเตอร์ในวงแลน) ปุ่มจะเปิดแอปกล้องของมือถือแทน รูปถ่ายอ่านได้แม่นน้อยกว่ารูปแคปจอ ให้กระดานอยู่ในภาพครบและถ่ายตรงจากด้านบน
@@ -695,7 +697,7 @@ token ส่งผ่าน header `Authorization: Bearer <token>`
 | POST | `/api/rooms/:code/resign` | ยอมแพ้ |
 | POST | `/api/rooms/:code/pause` | เวลานอก: `{ action: request / accept / decline / cancel, seconds }` |
 | POST | `/api/rooms/:code/rematch` | ขอเล่นอีกครั้ง |
-| POST | `/api/vision/read` | อ่านกระดานจากรูป: `{ image, turned }` (data URL) → กระดาน ทุกครั้งที่อ่าน และผลของแต่ละด่าน |
+| POST | `/api/vision/read` | อ่านกระดานจากรูป: `{ image, previous? }` (data URL และกระดานจากการอ่านครั้งก่อนเพื่อเทียบ ถ้ามี) → กระดาน มุมและหมากที่พบ ทุกครั้งที่อ่าน และผลของแต่ละด่าน |
 | GET | `/api/health` | เช็คว่า API ทำงาน และตั้งค่าการอ่านรูปแล้วหรือยัง |
 
 ### ที่มาของเนื้อหา

@@ -1,16 +1,17 @@
-// SYMBOLIC SIDE: rules that any real position must obey.
+// SYMBOLIC SIDE, part 2: rules that any real position must obey.
 //
 // The vision model can misread a picture; these checks catch the readings that
 // cannot be a real game. Each one follows from the rules of five in a row
 // (shared/rules.ts), so a failure is a proof that the reading is wrong, not a
-// guess. This is gate 2, the counterpart of the Z3 proof step in the lab.
+// guess. This is gate 3, the counterpart of the Z3 proof step in the lab.
 //
 // What they cannot catch: a misread that still gives a legal position, for
-// example one stone placed on the wrong intersection. That is why the reading
-// is also compared with a second reading (compareReadings) and finally shown to
-// a person to confirm, as the lab concludes for hallucinated facts.
+// example one stone placed on the wrong intersection. That is why stones far
+// from an intersection are marked (geometry.ts), a second reading can be
+// compared (compareReadings), and a person confirms the board in the end, as
+// the lab concludes for hallucinated facts.
 
-import { CELLS, SIZE, findWinner, winningLine } from '@gomoku/shared/rules';
+import { CELLS, findWinner, winningLine } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 
 export interface PositionFacts {
@@ -22,15 +23,15 @@ export interface PositionFacts {
   winner: Player | null;
 }
 
-export type Gate2 = { ok: true; facts: PositionFacts } | { ok: false; errors: string[] };
+export type Gate3 = { ok: true; facts: PositionFacts } | { ok: false; errors: string[] };
 
 function hasFive(board: ArrayLike<number>, player: Player): boolean {
   for (let cell = 0; cell < CELLS; cell++) if (board[cell] === player && winningLine(board, cell)) return true;
   return false;
 }
 
-/** Gate 2: can this position arise in a real game? */
-export function checkPosition(board: ArrayLike<number>): Gate2 {
+/** Gate 3: can this position arise in a real game? */
+export function checkPosition(board: ArrayLike<number>): Gate3 {
   let black = 0, white = 0;
   for (let i = 0; i < CELLS; i++) {
     if (board[i] === 1) black++;
@@ -65,29 +66,13 @@ export function checkPosition(board: ArrayLike<number>): Gate2 {
   };
 }
 
-/** Undo a 90° clockwise turn of the picture: the reading of the turned picture, back in the original orientation. */
-export function unrotate(turned: ArrayLike<number>): number[] {
-  // turning clockwise sends the point (r, c) to (c, SIZE-1-r)
-  const out = new Array<number>(CELLS).fill(0);
-  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) out[r * SIZE + c] = turned[c * SIZE + (SIZE - 1 - r)];
-  return out;
-}
-
-/** Turn a board 90° clockwise (used by tests and by the mock model). */
-export function rotate(board: ArrayLike<number>): number[] {
-  const out = new Array<number>(CELLS).fill(0);
-  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) out[c * SIZE + (SIZE - 1 - r)] = board[r * SIZE + c];
-  return out;
-}
-
 /**
- * Gate 3: read the same position twice, the second time from a picture turned
- * 90°, and compare. A real position does not change when the picture is turned,
- * so every intersection where the two readings disagree is suspect. This is the
- * counterpart of the lab's consistency test, made automatic.
+ * The points where two readings of the same position disagree. Used when the
+ * picture is read a second time, zoomed in on the board: a real position does
+ * not change between the two pictures, so every difference is suspect. This is
+ * the counterpart of the lab's consistency test.
  */
-export function compareReadings(a: ArrayLike<number>, bTurned: ArrayLike<number>): number[] {
-  const b = unrotate(bTurned);
+export function compareReadings(a: ArrayLike<number>, b: ArrayLike<number>): number[] {
   const differ: number[] = [];
   for (let i = 0; i < CELLS; i++) if (a[i] !== b[i]) differ.push(i);
   return differ;

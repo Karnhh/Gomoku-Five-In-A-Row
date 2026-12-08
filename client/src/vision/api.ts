@@ -1,7 +1,7 @@
-// Browser side of "read a board from a picture": prepare the pictures and call
+// Browser side of "read a board from a picture": prepare the picture and call
 // the server. The neuro-symbolic logic itself is in ai/neuro-symbolic and runs
 // on the server, where the API key is.
-import type { BoardFromPicture } from '@gomoku/ai/neuro-symbolic';
+import type { BoardFromPicture, Corners } from '@gomoku/ai/neuro-symbolic';
 import { API } from '../online/api.ts';
 
 export type VisionStatus = 'gemini' | 'mock' | 'off' | 'unreachable';
@@ -30,29 +30,42 @@ function loadImage(file: Blob): Promise<HTMLImageElement> {
   });
 }
 
-/**
- * The picture shrunk to MAX_SIDE, and a copy turned 90° clockwise. The turned
- * copy is read separately, and the two readings are compared (gate 3).
- */
-export async function preparePictures(file: Blob): Promise<{ image: string; turned: string; preview: string }> {
+/** A picture ready to send: a JPEG data URL, and its size in pixels (to draw over it). */
+export interface Picture { image: string; width: number; height: number }
+
+/** Draw part of an image (sx, sy, sw, sh, in its own pixels) into a JPEG no larger than MAX_SIDE. */
+function toJpeg(img: HTMLImageElement, sx: number, sy: number, sw: number, sh: number): Picture {
+  const scale = Math.min(1, MAX_SIDE / Math.max(sw, sh));
+  const width = Math.max(1, Math.round(sw * scale));
+  const height = Math.max(1, Math.round(sh * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d')!.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+  return { image: canvas.toDataURL('image/jpeg', 0.9), width, height };
+}
+
+/** The whole picture, shrunk to MAX_SIDE. */
+export async function preparePicture(file: Blob): Promise<Picture> {
   const img = await loadImage(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.max(1, Math.round(img.naturalWidth * scale));
-  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  return toJpeg(img, 0, 0, img.naturalWidth, img.naturalHeight);
+}
 
-  const flat = document.createElement('canvas');
-  flat.width = w; flat.height = h;
-  flat.getContext('2d')!.drawImage(img, 0, 0, w, h);
-
-  const turned = document.createElement('canvas');
-  turned.width = h; turned.height = w;
-  const ctx = turned.getContext('2d')!;
-  ctx.translate(h, 0);
-  ctx.rotate(Math.PI / 2);
-  ctx.drawImage(img, 0, 0, w, h);
-
-  const image = flat.toDataURL('image/jpeg', 0.9);
-  return { image, turned: turned.toDataURL('image/jpeg', 0.9), preview: image };
+/**
+ * The same picture cut down to the board, using the grid corners found by an
+ * earlier reading, with a margin of about one square so edge stones stay whole.
+ * It is cut from the original file, so the board gets more pixels than in the
+ * first picture: that is what helps the model see each point.
+ */
+export async function cropToBoard(file: Blob, corners: Corners): Promise<Picture> {
+  const img = await loadImage(file);
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const pts = [corners.topLeft, corners.topRight, corners.bottomRight, corners.bottomLeft];
+  const xs = pts.map(([, x]) => (x / 1000) * W), ys = pts.map(([y]) => (y / 1000) * H);
+  const margin = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 14;
+  const x0 = Math.max(0, Math.min(...xs) - margin), y0 = Math.max(0, Math.min(...ys) - margin);
+  const x1 = Math.min(W, Math.max(...xs) + margin), y1 = Math.min(H, Math.max(...ys) + margin);
+  return toJpeg(img, x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
 }
 
 export class VisionError extends Error {
@@ -60,13 +73,14 @@ export class VisionError extends Error {
   constructor(status: number, message: string) { super(message); this.status = status; }
 }
 
-export async function readBoardFromPicture(image: string, turned: string | null): Promise<BoardFromPicture> {
+/** `previous`: the board from an earlier reading of the same position, to compare with. */
+export async function readBoardFromPicture(image: string, previous: number[] | null = null): Promise<BoardFromPicture> {
   let res: Response;
   try {
     res = await fetch(`${API}/api/vision/read`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image, turned }),
+      body: JSON.stringify({ image, previous }),
     });
   } catch {
     throw new VisionError(0, 'network');

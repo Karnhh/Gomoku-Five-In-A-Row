@@ -1,13 +1,13 @@
 // NEURAL SIDE: what we ask the vision model, and how its answer is read.
 //
-// The model looks at a picture of a board (a screenshot or a photo) and writes
-// the position as text.
-// It is good at seeing, but nothing guarantees that what it writes is right,
-// so everything it returns is checked by the symbolic side (checks.ts).
+// The model looks at a picture of a board (a screenshot or a photo) and points
+// at things: the four corners of the grid and every stone, as positions in the
+// picture. It does not have to count lines; vision models are good at pointing
+// and bad at counting. Turning those positions into intersections is exact
+// arithmetic, done on the symbolic side (geometry.ts).
 //
-// Gate 1 lives here: the answer must have the agreed shape (15 rows of 15
-// characters, using only ".", "X" and "O"). This is the counterpart of the
-// "syntax / signature" gate in the course's neuro-symbolic lab.
+// Gate 1 lives here: the answer must have the agreed shape. This is the
+// counterpart of the "syntax / signature" gate in the course's neuro-symbolic lab.
 
 import { CELLS, SIZE, idx } from '@gomoku/shared/rules';
 
@@ -15,22 +15,44 @@ import { CELLS, SIZE, idx } from '@gomoku/shared/rules';
 export type ChatPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 export interface ChatMessage { role: 'user' | 'assistant'; content: string | ChatPart[] }
 
-export const READ_PROMPT = `You are reading a picture of a Gomoku (five in a row) board: a screenshot, or a photo of a screen or of a real board.
+export const READ_PROMPT = `This picture shows a Gomoku (five in a row) board: a screenshot, or a photo of a screen or of a real board.
+The board is a grid of 15 horizontal and 15 vertical lines. Stones sit on the intersections of the lines, not inside the squares.
 
-The board has 15 horizontal and 15 vertical lines. Stones sit on the intersections of the lines, not inside the squares.
-In a photo the board may be tilted or seen at an angle: follow the lines of the board themselves, not the edges of the picture.
-Ignore everything that is not the board: menus, clocks, names, coordinates, reflections and pieces lying beside the board.
+Find:
+1. The four corners of the grid: the intersections where the outermost lines meet. Not the edge of the board, frame or picture around the grid.
+2. Every black stone and every white stone that sits on the grid. Ignore stones in bowls or beside the grid, stones drawn in menus, icons or player cards, reflections, and anything else that is not on the grid.
 
-Write the position as 15 rows, from the top line of the board to the bottom line.
-Each row has exactly 15 characters, from the leftmost line to the rightmost line:
-  X = a black stone
-  O = a white stone
-  . = an empty intersection
+Give every position as [y, x], normalized to 0-1000: [0, 0] is the top-left of the picture and [1000, 1000] the bottom-right.
+In a photo the grid may be tilted or seen at an angle; give the corners where they really are.
 
-Also list every intersection you are not sure about, as [row, column], counting from 1 at the top-left.
+Answer with JSON only, in exactly this shape:
+{"corners": {"top_left": [y, x], "top_right": [y, x], "bottom_right": [y, x], "bottom_left": [y, x]}, "black": [[y, x], ...], "white": [[y, x], ...]}`;
 
-Answer with JSON only, in exactly this shape, and nothing else:
-{"rows": ["...............", "...", 15 rows in total], "uncertain": [[row, column], ...]}`;
+const PAIR = { type: 'array', items: { type: 'number' } };
+/**
+ * The same shape as a JSON Schema, for providers that can enforce it
+ * ("structured output"). Without it, small models sometimes write broken JSON.
+ */
+export const READ_FORMAT = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'board_points',
+    schema: {
+      type: 'object',
+      properties: {
+        corners: {
+          type: 'object',
+          properties: { top_left: PAIR, top_right: PAIR, bottom_right: PAIR, bottom_left: PAIR },
+          required: ['top_left', 'top_right', 'bottom_right', 'bottom_left'],
+        },
+        black: { type: 'array', items: PAIR },
+        white: { type: 'array', items: PAIR },
+      },
+      required: ['corners', 'black', 'white'],
+    },
+  },
+} as const;
+export type ResponseFormat = typeof READ_FORMAT;
 
 /** The first request: the instructions and the picture. */
 export function firstMessage(imageDataUrl: string): ChatMessage {
@@ -43,14 +65,13 @@ export function firstMessage(imageDataUrl: string): ChatMessage {
   };
 }
 
-/** A position as read from a picture: board[cell] is 0 empty, 1 black, 2 white. */
-export interface Reading {
-  board: number[];
-  /** cells the model said it was unsure about */
-  uncertain: number[];
-}
+/** A position in the picture, [y, x], each 0–1000. */
+export type Point = [number, number];
+export interface Corners { topLeft: Point; topRight: Point; bottomRight: Point; bottomLeft: Point }
+/** What the model pointed at. */
+export interface PointReading { corners: Corners; black: Point[]; white: Point[] }
 
-export type Gate1 = { ok: true; reading: Reading } | { ok: false; errors: string[] };
+export type Gate1 = { ok: true; reading: PointReading } | { ok: false; errors: string[] };
 
 /** Find the JSON object in a reply that may also contain reasoning or code fences. */
 function extractJson(raw: string): unknown {
@@ -61,45 +82,53 @@ function extractJson(raw: string): unknown {
   return JSON.parse(text.slice(start, end + 1));
 }
 
+const isPoint = (p: unknown): p is Point =>
+  Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1000);
+
 /** Gate 1: does the answer have the agreed shape? */
 export function parseReading(raw: string): Gate1 {
-  let data: unknown;
+  let data: Record<string, unknown>;
   try {
-    data = extractJson(raw);
+    data = extractJson(raw) as Record<string, unknown>;
   } catch {
-    return { ok: false, errors: ['The answer is not valid JSON. Reply with the JSON object only.'] };
+    return { ok: false, errors: ['The answer is not valid JSON. Reply with the JSON object only, in the agreed shape.'] };
   }
-  const rows = (data as { rows?: unknown }).rows;
-  if (!Array.isArray(rows)) return { ok: false, errors: ['The JSON has no "rows" list.'] };
+  if (!data || typeof data !== 'object') return { ok: false, errors: ['The answer is not a JSON object.'] };
 
   const errors: string[] = [];
-  if (rows.length !== SIZE) errors.push(`"rows" must have exactly ${SIZE} rows, but it has ${rows.length}.`);
-  const board = new Array<number>(CELLS).fill(0);
-  rows.slice(0, SIZE).forEach((row, r) => {
-    if (typeof row !== 'string') { errors.push(`Row ${r + 1} is not a string.`); return; }
-    const cells = row.replace(/\s/g, '');
-    if (cells.length !== SIZE) errors.push(`Row ${r + 1} must have exactly ${SIZE} characters, but it has ${cells.length}: "${cells}".`);
-    const bad = [...new Set(cells.replace(/[.XO]/g, ''))];
-    if (bad.length) errors.push(`Row ${r + 1} uses characters other than ".", "X" and "O": ${bad.map((c) => `"${c}"`).join(', ')}.`);
-    [...cells].slice(0, SIZE).forEach((ch, c) => { board[idx(r, c)] = ch === 'X' ? 1 : ch === 'O' ? 2 : 0; });
-  });
-  if (errors.length) return { ok: false, errors };
+  const c = data.corners as Record<string, unknown> | undefined;
+  const names = ['top_left', 'top_right', 'bottom_right', 'bottom_left'] as const;
+  if (!c || typeof c !== 'object') errors.push('The JSON has no "corners" object.');
+  else for (const n of names) if (!isPoint(c[n])) errors.push(`"corners.${n}" must be [y, x] with two numbers from 0 to 1000.`);
 
-  // "uncertain" is a hint, not part of the contract: keep the well-formed entries, drop the rest
-  const uncertain: number[] = [];
-  const list = (data as { uncertain?: unknown }).uncertain;
-  if (Array.isArray(list)) {
-    for (const item of list) {
-      if (!Array.isArray(item) || item.length !== 2) continue;
-      const [r, c] = item.map(Number);
-      if (Number.isInteger(r) && Number.isInteger(c) && r >= 1 && r <= SIZE && c >= 1 && c <= SIZE) uncertain.push(idx(r - 1, c - 1));
-    }
+  const lists: Record<'black' | 'white', Point[]> = { black: [], white: [] };
+  for (const colour of ['black', 'white'] as const) {
+    const list = data[colour];
+    if (!Array.isArray(list)) { errors.push(`The JSON has no "${colour}" list (use [] if there are no ${colour} stones).`); continue; }
+    list.forEach((p, i) => {
+      if (isPoint(p)) lists[colour].push([p[0], p[1]]);
+      else errors.push(`"${colour}" item ${i + 1} must be [y, x] with two numbers from 0 to 1000, but it is ${JSON.stringify(p)}.`);
+    });
   }
-  return { ok: true, reading: { board, uncertain: [...new Set(uncertain)] } };
+  if (errors.length) return { ok: false, errors };
+  const corners: Corners = {
+    topLeft: c!.top_left as Point, topRight: c!.top_right as Point,
+    bottomRight: c!.bottom_right as Point, bottomLeft: c!.bottom_left as Point,
+  };
+  return { ok: true, reading: { corners, black: lists.black, white: lists.white } };
 }
 
-/** The board as the 15-line text the model is asked to write (also used for the experiment's answer files). */
+/** A board as 15 lines of ".", "X" (black) and "O" (white): the experiment's answer files and "Copy as text". */
 export function boardToRows(board: ArrayLike<number>): string[] {
   return Array.from({ length: SIZE }, (_, r) =>
     Array.from({ length: SIZE }, (_, c) => ['.', 'X', 'O'][board[idx(r, c)]] ?? '.').join(''));
+}
+
+/** The reverse of boardToRows; null if the text is not 15 lines of 15 such characters. */
+export function rowsToBoard(rows: string[]): number[] | null {
+  const lines = rows.map((l) => l.replace(/\s/g, '')).filter(Boolean);
+  if (lines.length !== SIZE || lines.some((l) => !/^[.XO]{15}$/.test(l))) return null;
+  const board = new Array<number>(CELLS).fill(0);
+  lines.forEach((l, r) => [...l].forEach((ch, c) => { board[idx(r, c)] = ch === 'X' ? 1 : ch === 'O' ? 2 : 0; }));
+  return board;
 }

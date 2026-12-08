@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { MOCK_BOARD, boardToRows, mockModel } from '@gomoku/ai/neuro-symbolic';
+import { MOCK_BOARD, READ_FORMAT, boardToRows, mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { createApp } from './app.ts';
 import { MemoryStore } from './store.ts';
@@ -37,7 +37,8 @@ test('pictures are validated before anything is sent to the model', async () => 
   assert.equal((await read({})).status, 400);
   assert.equal((await read({ image: 'http://example.com/a.png' })).status, 400);
   assert.equal((await read({ image: 'data:image/gif;base64,AAAA' })).status, 400);
-  assert.equal((await read({ image: PNG, turned: 'nope' })).status, 400);
+  assert.equal((await read({ image: PNG, previous: [1, 2] })).status, 400);
+  assert.equal((await read({ image: PNG, previous: new Array(225).fill(3) })).status, 400);
   assert.equal((await read({ image: 'data:image/png;base64,' + 'A'.repeat(3_600_000) })).status, 413);
   assert.equal(called, false);
 });
@@ -45,22 +46,35 @@ test('pictures are validated before anything is sent to the model', async () => 
 test('a picture larger than the small default body limit is accepted on this route', async () => {
   model = mockModel;
   const big = 'data:image/jpeg;base64,' + 'A'.repeat(500_000);
-  const r = await read({ image: big, turned: big + 'B' });
+  const r = await read({ image: big });
   assert.equal(r.status, 200);
 });
 
 test('the route runs the whole pipeline and returns every attempt', async () => {
   model = mockModel;
-  const r = await read({ image: PNG, turned: 'data:image/png;base64,TURNED=' });
+  const r = await read({ image: PNG });
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.board, MOCK_BOARD);
-  assert.deepEqual(r.body.main.attempts.map((a: { failedGate: number | null }) => a.failedGate), [1, 2, null]);
-  assert.equal(r.body.disagreements, 2);
+  assert.deepEqual(r.body.reading.attempts.map((a: { failedGate: number | null }) => a.failedGate), [2, 3, null]);
+  assert.equal(r.body.reading.stones.length, 12);
+  assert.ok(r.body.reading.corners);
+  assert.equal(r.body.disagreements, null);
   assert.equal(r.body.toMove, 1);
+});
+
+test('a second reading sent with the previous board is compared with it', async () => {
+  model = mockModel;
+  const previous = [...MOCK_BOARD];
+  previous[0] = 1;
+  const r = await read({ image: PNG, previous });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.disagreements, 1);
+  assert.ok(r.body.suspects.includes(0));
 });
 
 const MESSAGES: ChatMessage[] = [{ role: 'user', content: [{ type: 'text', text: 'read' }, { type: 'image_url', image_url: { url: PNG } }] }];
 const ROWS = JSON.stringify({ rows: boardToRows(MOCK_BOARD) });
+const [FIRST, SECOND] = GEMINI.models;
 
 /** A fake fetch that answers with the given status per model, and records what was sent. */
 function fakeGemini(statusFor: (model: string, call: number) => number) {
@@ -76,23 +90,44 @@ function fakeGemini(statusFor: (model: string, call: number) => number) {
   return { sent, fetchImpl };
 }
 
+test('the answer shape is sent as structured output, and a model that refuses it is asked again without', async () => {
+  const sent: { model: string; schema: boolean }[] = [];
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(init.body as string);
+    sent.push({ model: body.model, schema: 'response_format' in body });
+    if (body.model === FIRST && body.response_format) return new Response('response_format is not supported', { status: 400 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: ROWS } }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const call = geminiModel('k', { fetchImpl, pauseMs: 0 });
+  const first = await call(MESSAGES, READ_FORMAT);
+  assert.deepEqual(first, { text: ROWS, model: FIRST });
+  assert.deepEqual(sent, [{ model: FIRST, schema: true }, { model: FIRST, schema: false }]);
+  // remembered: the next call does not try the schema with that model again
+  await call(MESSAGES, READ_FORMAT);
+  assert.deepEqual(sent.slice(2), [{ model: FIRST, schema: false }]);
+  // a model that accepts it gets it
+  const ok = fakeGemini(() => 200);
+  await geminiModel('k', { fetchImpl: ok.fetchImpl, models: [SECOND] })(MESSAGES, READ_FORMAT);
+  assert.deepEqual(ok.sent[0].body.response_format, READ_FORMAT);
+});
+
 test('the Gemini client sends the agreed request, with no temperature, and says which model answered', async () => {
   const { sent, fetchImpl } = fakeGemini(() => 200);
   const answer = await geminiModel('test-key', { fetchImpl })(MESSAGES);
-  assert.deepEqual(answer, { text: ROWS, model: 'gemini-3.5-flash-lite' });
+  assert.deepEqual(answer, { text: ROWS, model: FIRST });
   assert.equal(sent[0].url, GEMINI.url);
   assert.equal(sent[0].headers.Authorization, 'Bearer test-key');
-  assert.equal(sent[0].body.model, 'gemini-3.5-flash-lite');
+  assert.equal(sent[0].body.model, FIRST);
   assert.equal('temperature' in sent[0].body, false);
   assert.deepEqual(sent[0].body.messages, MESSAGES);
 });
 
 test('a busy or missing model falls back to the next one', async () => {
   for (const busy of [503, 429, 404, 500]) {
-    const { sent, fetchImpl } = fakeGemini((m) => (m === 'gemini-3.5-flash-lite' ? busy : 200));
+    const { sent, fetchImpl } = fakeGemini((m) => (m === FIRST ? busy : 200));
     const answer = await geminiModel('k', { fetchImpl, pauseMs: 0 })(MESSAGES);
-    assert.deepEqual(answer, { text: ROWS, model: 'gemini-3.1-flash-lite' }, `status ${busy}`);
-    assert.deepEqual(sent.map((x) => x.body.model), ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+    assert.deepEqual(answer, { text: ROWS, model: SECOND }, `status ${busy}`);
+    assert.deepEqual(sent.map((x) => x.body.model), [FIRST, SECOND]);
   }
 });
 
@@ -101,22 +136,23 @@ test('a model that does not answer in time counts as busy, and the next one is t
   const fetchImpl = (async (_url: string, init: RequestInit) => {
     const { model: m } = JSON.parse(init.body as string);
     sent.push(m);
-    if (m === 'gemini-3.5-flash-lite') {
+    if (m === FIRST) {
       // never answers by itself; only the time limit ends it
       return new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
     }
     return new Response(JSON.stringify({ choices: [{ message: { content: ROWS } }] }), { status: 200 });
   }) as unknown as typeof fetch;
   const answer = await geminiModel('k', { fetchImpl, timeoutMs: 50, pauseMs: 0 })(MESSAGES);
-  assert.deepEqual(answer, { text: ROWS, model: 'gemini-3.1-flash-lite' });
-  assert.deepEqual(sent, ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+  assert.deepEqual(answer, { text: ROWS, model: SECOND });
+  assert.deepEqual(sent, [FIRST, SECOND]);
 });
 
 test('when every model is busy it waits and goes round once more', async () => {
-  const { sent, fetchImpl } = fakeGemini((_m, call) => (call <= 2 ? 503 : 200));
+  const n = GEMINI.models.length;
+  const { sent, fetchImpl } = fakeGemini((_m, call) => (call <= n ? 503 : 200));
   const answer = await geminiModel('k', { fetchImpl, pauseMs: 0 })(MESSAGES);
-  assert.deepEqual(answer, { text: ROWS, model: 'gemini-3.5-flash-lite' });
-  assert.equal(sent.length, 3);
+  assert.deepEqual(answer, { text: ROWS, model: FIRST });
+  assert.equal(sent.length, n + 1);
 });
 
 test('a bad key or bad request stops at once: another model would not help', async () => {
@@ -125,7 +161,8 @@ test('a bad key or bad request stops at once: another model would not help', asy
     model = () => geminiModel('k', { fetchImpl, pauseMs: 0 });
     const r = await read({ image: PNG });
     assert.equal(r.status, 502, `status ${status}`);
-    assert.equal(sent.length, 1);
+    // a 400 may be about the answer schema, so that one is asked once more without it
+    assert.equal(sent.length, status === 400 ? 2 : 1);
   }
 });
 
@@ -133,7 +170,7 @@ test('when every model stays busy the route answers 429 or 503', async () => {
   const quota = fakeGemini(() => 429);
   model = () => geminiModel('k', { fetchImpl: quota.fetchImpl, pauseMs: 0 });
   assert.equal((await read({ image: PNG })).status, 429);
-  assert.equal(quota.sent.length, 4);
+  assert.equal(quota.sent.length, GEMINI.models.length * 2);
   const down = fakeGemini(() => 503);
   model = () => geminiModel('k', { fetchImpl: down.fetchImpl, pauseMs: 0 });
   assert.equal((await read({ image: PNG })).status, 503);

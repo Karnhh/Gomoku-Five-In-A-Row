@@ -2,44 +2,59 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELLS, boardFromLabels, idx, parseLabel } from '@gomoku/shared/rules';
 import {
-  MOCK_BOARD, boardFromPicture, boardToRows, checkPosition, compareReadings, mockModel,
-  parseReading, readWithFeedback, rotate, unrotate,
+  MAX_OFFSET, MOCK_BOARD, MOCK_CORNERS, READ_FORMAT, boardFromPicture, boardToRows, checkPosition, compareReadings,
+  cornersProblem, gridToPicture, homography, mockModel, parseReading, pictureToGrid, placeStones, readWithFeedback, rowsToBoard,
 } from './index.ts';
-import type { ChatMessage, ModelCall } from './index.ts';
+import type { ChatMessage, Corners, ModelCall, Point, ResponseFormat } from './index.ts';
 
 const L = (s: string) => parseLabel(s)!;
-const json = (rows: string[], uncertain: unknown = []) => JSON.stringify({ rows, uncertain });
-const EMPTY_ROWS = boardToRows(new Array(CELLS).fill(0));
+const SQUARE: Corners = { topLeft: [100, 100], topRight: [100, 800], bottomRight: [800, 800], bottomLeft: [800, 100] };
+const snake = (c: Corners) => ({ top_left: c.topLeft, top_right: c.topRight, bottom_right: c.bottomRight, bottom_left: c.bottomLeft });
+
+/** The answer a perfect model would give for `board` on a grid with these corners. */
+function pointsFor(board: number[], corners: Corners = SQUARE): { corners: object; black: Point[]; white: Point[] } {
+  const at = gridToPicture(corners);
+  const black: Point[] = [], white: Point[] = [];
+  board.forEach((v, cell) => { if (v) (v === 1 ? black : white).push(at(cell % 15, Math.floor(cell / 15))); });
+  return { corners: snake(corners), black, white };
+}
+const json = (o: unknown) => JSON.stringify(o);
 
 /** A fake model that replies with the given answers in turn, and records what it was sent. */
-function scripted(answers: string[]): ModelCall & { calls: ChatMessage[][] } {
+function scripted(answers: string[]): ModelCall & { calls: ChatMessage[][]; formats: (ResponseFormat | undefined)[] } {
   const calls: ChatMessage[][] = [];
-  const fn = (async (messages: ChatMessage[]) => { calls.push(structuredClone(messages)); return answers[calls.length - 1] ?? answers.at(-1)!; }) as ModelCall & { calls: ChatMessage[][] };
+  const formats: (ResponseFormat | undefined)[] = [];
+  const fn = (async (messages: ChatMessage[], format?: ResponseFormat) => {
+    calls.push(structuredClone(messages));
+    formats.push(format);
+    return answers[calls.length - 1] ?? answers.at(-1)!;
+  }) as ModelCall & { calls: ChatMessage[][]; formats: (ResponseFormat | undefined)[] };
   fn.calls = calls;
+  fn.formats = formats;
   return fn;
 }
 
-// ---------- gate 1: shape ----------
+// ---------- gate 1: answer shape ----------
 
 test('gate 1 accepts a well-formed answer, with or without reasoning and code fences', () => {
-  const rows = boardToRows(MOCK_BOARD);
-  for (const raw of [json(rows), '<think>let me look…</think>\n```json\n' + json(rows) + '\n```']) {
+  const answer = pointsFor(MOCK_BOARD);
+  for (const raw of [json(answer), '<think>let me look…</think>\n```json\n' + json(answer) + '\n```']) {
     const r = parseReading(raw);
     assert.ok(r.ok);
-    assert.deepEqual(r.reading.board, MOCK_BOARD);
+    assert.deepEqual(r.reading.corners, SQUARE);
+    assert.equal(r.reading.black.length + r.reading.white.length, 12);
   }
-  // spaces inside a row are tolerated
-  const spaced = parseReading(json(rows.map((row) => row.split('').join(' '))));
-  assert.ok(spaced.ok);
 });
 
 test('gate 1 rejects the wrong shape, with a reason the model can act on', () => {
+  const good = pointsFor(MOCK_BOARD);
   const cases: [string, RegExp][] = [
     ['the board is empty', /not valid JSON/],
-    [JSON.stringify({ board: EMPTY_ROWS }), /no "rows"/],
-    [json(EMPTY_ROWS.slice(0, 14)), /exactly 15 rows, but it has 14/],
-    [json([...EMPTY_ROWS.slice(0, 14), '..............']), /Row 15 must have exactly 15 characters, but it has 14/],
-    [json([...EMPTY_ROWS.slice(0, 14), '.......B.......']), /Row 15 uses characters other than.*"B"/],
+    [json({ black: [], white: [] }), /no "corners"/],
+    [json({ ...good, corners: { ...snake(SQUARE), top_left: [100] } }), /corners.top_left/],
+    [json({ corners: snake(SQUARE), black: [] }), /no "white" list/],
+    [json({ ...good, black: [[500, 500], [1200, 3]] }), /"black" item 2 .*\[1200,3\]/],
+    [json({ ...good, white: ['H8'] }), /"white" item 1/],
   ];
   for (const [raw, why] of cases) {
     const r = parseReading(raw);
@@ -48,15 +63,67 @@ test('gate 1 rejects the wrong shape, with a reason the model can act on', () =>
   }
 });
 
-test('gate 1 keeps well-formed "uncertain" points and quietly drops the rest', () => {
-  const r = parseReading(json(EMPTY_ROWS, [[1, 1], [8, 8], [0, 3], [16, 2], 'x', [2]]));
-  assert.ok(r.ok);
-  assert.deepEqual(r.reading.uncertain, [idx(0, 0), idx(7, 7)]);
+test('the agreed shape is also sent as a JSON schema, so providers can enforce it', () => {
+  assert.equal(READ_FORMAT.type, 'json_schema');
+  assert.deepEqual([...READ_FORMAT.json_schema.schema.required], ['corners', 'black', 'white']);
 });
 
-// ---------- gate 2: rules ----------
+test('boards turn into the 15-line text and back', () => {
+  assert.deepEqual(rowsToBoard(boardToRows(MOCK_BOARD)), MOCK_BOARD);
+  assert.equal(rowsToBoard(boardToRows(MOCK_BOARD).slice(0, 14)), null);
+});
 
-test('gate 2 accepts real positions and works out whose move it is', () => {
+// ---------- gate 2: geometry ----------
+
+test('the homography maps the four corners exactly, and back again', () => {
+  const toGrid = pictureToGrid(MOCK_CORNERS);
+  const toPicture = gridToPicture(MOCK_CORNERS);
+  const close = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+  assert.ok(close(toGrid(MOCK_CORNERS.topLeft), [0, 0]));
+  assert.ok(close(toGrid(MOCK_CORNERS.bottomRight), [14, 14]));
+  assert.ok(close(toGrid(toPicture(3, 11)), [3, 11]));
+  // a plain scaling is a special case
+  const h = homography([[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 0], [2, 0], [2, 2], [0, 2]]);
+  assert.ok(close(h([0.5, 0.25]), [1, 0.5]));
+});
+
+test('gate 2 puts every stone on its intersection, even on a tilted grid', () => {
+  const r = parseReading(json(pointsFor(MOCK_BOARD, MOCK_CORNERS)));
+  assert.ok(r.ok);
+  const g = placeStones(r.reading);
+  assert.ok(g.ok);
+  assert.deepEqual(g.board, MOCK_BOARD);
+  assert.deepEqual(g.suspects, []);
+  assert.ok(g.stones.every((s) => s.offset < 1e-6));
+});
+
+test('gate 2 marks a stone a little off its intersection, and rejects one between two', () => {
+  const at = gridToPicture(SQUARE);
+  const reading = (black: Point[]) => ({ corners: SQUARE, black, white: [] });
+  const slightly = placeStones(reading([at(7.4, 7)]));
+  assert.ok(slightly.ok);
+  assert.deepEqual(slightly.suspects, [L('H8')]);
+  const between = placeStones(reading([at(7 + (MAX_OFFSET + 0.5) / 2, 7)]));
+  assert.equal(between.ok, false);
+  assert.match((between as { errors: string[] }).errors[0], /between intersections \(the nearest is H8/);
+});
+
+test('gate 2 rejects stones off the grid, two stones on one point, and corners that are not a board', () => {
+  const at = gridToPicture(SQUARE);
+  const off = placeStones({ corners: SQUARE, black: [[50, 50]], white: [] });
+  assert.match((off as { errors: string[] }).errors[0], /outside the grid/);
+  const twice = placeStones({ corners: SQUARE, black: [at(7, 7)], white: [at(7.1, 7)] });
+  assert.match((twice as { errors: string[] }).errors[0], /same intersection H8/);
+  const crossed: Corners = { ...SQUARE, topRight: SQUARE.bottomRight, bottomRight: SQUARE.topRight };
+  assert.match(cornersProblem(crossed) ?? '', /without crossing/);
+  const tiny: Corners = { topLeft: [500, 500], topRight: [500, 520], bottomRight: [520, 520], bottomLeft: [520, 500] };
+  assert.match(cornersProblem(tiny) ?? '', /very small area/);
+  assert.equal(cornersProblem(MOCK_CORNERS), null);
+});
+
+// ---------- gate 3: rules ----------
+
+test('gate 3 accepts real positions and works out whose move it is', () => {
   assert.deepEqual(checkPosition(new Array(CELLS).fill(0)), { ok: true, facts: { black: 0, white: 0, toMove: 1, winner: null } });
   const oneMore = checkPosition(boardFromLabels('H8 I9', 'G8'));
   assert.ok(oneMore.ok);
@@ -66,7 +133,7 @@ test('gate 2 accepts real positions and works out whose move it is', () => {
   assert.equal(blackWon.facts.winner, 1);
 });
 
-test('gate 2 proves impossible readings wrong', () => {
+test('gate 3 proves impossible readings wrong', () => {
   const bad: [string, string, RegExp][] = [
     ['H8', 'G8 G9', /1 black.*2 white.*impossible/],                     // white ahead
     ['H8 H9 H10', 'G8', /3 black.*1 white.*impossible/],                  // black two ahead
@@ -81,42 +148,36 @@ test('gate 2 proves impossible readings wrong', () => {
   }
 });
 
-// ---------- gate 3: two readings ----------
-
-test('turning a board and turning it back gives the same board', () => {
-  assert.deepEqual(unrotate(rotate(MOCK_BOARD)), MOCK_BOARD);
-  // the top-left corner goes to the top-right when the picture turns clockwise
-  const corner = boardFromLabels('A15', '');
-  assert.equal(rotate(corner)[idx(0, 14)], 1);
-});
-
-test('gate 3 flags exactly the points where the two readings disagree', () => {
-  assert.deepEqual(compareReadings(MOCK_BOARD, rotate(MOCK_BOARD)), []);
-  const turned = rotate(MOCK_BOARD);
+test('two readings are compared point by point', () => {
+  assert.deepEqual(compareReadings(MOCK_BOARD, MOCK_BOARD), []);
   const other = [...MOCK_BOARD];
   other[L('H8')] = 0;
   other[L('A1')] = 2;
-  assert.deepEqual(compareReadings(MOCK_BOARD, rotate(other)).sort((a, b) => a - b), [L('A1'), L('H8')].sort((a, b) => a - b));
-  assert.equal(turned.length, CELLS);
+  assert.deepEqual(compareReadings(MOCK_BOARD, other), [L('A1'), L('H8')].sort((a, b) => a - b));
 });
 
 // ---------- the loop ----------
 
 test('the loop sends each problem back and stops at the first good answer', async () => {
-  const good = boardToRows(MOCK_BOARD);
-  const model = scripted([json(good.slice(0, 13)), json(boardToRows(boardFromLabels('H8 H9 H10', ''))), json(good)]);
-  const out = await readWithFeedback('data:image/png;base64,AAAA', model);
+  const good = pointsFor(MOCK_BOARD);
+  const at = gridToPicture(SQUARE);
+  const between = { ...good, black: [...good.black.slice(1), at(7.5, 7)] };
+  const model = scripted(['no idea', json(between), json(pointsFor(boardFromLabels('H8 H9 H10', ''))), json(good)]);
+  const out = await readWithFeedback('data:image/png;base64,AAAA', model, 4);
   assert.deepEqual(out.board, MOCK_BOARD);
-  assert.deepEqual(out.attempts.map((a) => a.failedGate), [1, 2, null]);
+  assert.deepEqual(out.attempts.map((a) => a.failedGate), [1, 2, 3, null]);
+  assert.deepEqual(out.corners, SQUARE);
   assert.ok(out.attempts.every((a) => a.model === null)); // a plain-text answer does not say which model
-  // the conversation grows: picture, answer, feedback, answer, feedback, answer
-  assert.equal(model.calls.length, 3);
-  assert.equal(model.calls[2].length, 5);
-  const firstFeedback = model.calls[1][2].content as string;
-  assert.match(firstFeedback, /exactly 15 rows, but it has 13/);
-  assert.match(model.calls[2][4].content as string, /3 black.*0 white/);
+  // every call asks for the agreed shape
+  assert.ok(model.formats.every((f) => f === READ_FORMAT));
+  // the conversation grows: picture, answer, feedback, answer, feedback, …
+  assert.equal(model.calls.length, 4);
+  assert.equal(model.calls[3].length, 7);
+  assert.match(model.calls[1][2].content as string, /not valid JSON/);
+  assert.match(model.calls[2][4].content as string, /between intersections/);
+  assert.match(model.calls[3][6].content as string, /3 black.*0 white/);
   // the picture is sent once, in the first message
-  assert.equal(JSON.stringify(model.calls[2]).match(/image_url/g)?.length, 2); // type name + key
+  assert.equal(JSON.stringify(model.calls[3]).match(/image_url/g)?.length, 2); // type name + key
 });
 
 test('the loop gives up after three tries and reports why', async () => {
@@ -127,23 +188,25 @@ test('the loop gives up after three tries and reports why', async () => {
   assert.equal(out.attempts[2].feedback, null); // nothing is sent after the last try
 });
 
-test('the whole pipeline with the mock model exercises every gate', async () => {
-  const out = await boardFromPicture('data:image/png;base64,MAIN', 'data:image/png;base64,TURNED', mockModel());
+test('the whole pipeline with the mock model exercises the geometry and rules gates', async () => {
+  const out = await boardFromPicture('data:image/png;base64,MAIN', mockModel());
   assert.deepEqual(out.board, MOCK_BOARD);
-  assert.deepEqual(out.main.attempts.map((a) => a.failedGate), [1, 2, null]);
-  assert.deepEqual(out.check?.attempts.map((a) => a.failedGate), [null]);
-  assert.ok(out.main.attempts.every((a) => a.model === 'mock')); // which model answered is kept per try
-  assert.equal(out.disagreements, 2);             // one stone on the wrong point = two points differ
-  assert.ok(out.suspects.includes(idx(7, 6)));    // the model's own doubt is kept too
+  assert.deepEqual(out.reading.attempts.map((a) => a.failedGate), [2, 3, null]);
+  assert.ok(out.reading.attempts.every((a) => a.model === 'mock')); // which model answered is kept per try
+  assert.deepEqual(out.suspects, [idx(7, 6)]);    // G8 was pointed at a little off its intersection
+  assert.equal(out.disagreements, null);          // no earlier reading to compare with
   assert.equal(out.toMove, 1);                    // 6 black, 6 white: black to move
   assert.equal(out.winner, null);
+  assert.equal(out.reading.stones.length, 12);
 });
 
-test('without a turned picture there is no comparison, and a failed reading returns no board', async () => {
-  const one = await boardFromPicture('data:,A', null, scripted([json(boardToRows(MOCK_BOARD))]));
-  assert.equal(one.disagreements, null);
-  assert.equal(one.check, null);
-  const failed = await boardFromPicture('data:,A', 'data:,B', scripted(['?']));
+test('a second reading is compared with the previous one, and a failed reading returns no board', async () => {
+  const previous = [...MOCK_BOARD];
+  previous[L('A1')] = 1;
+  const again = await boardFromPicture('data:,A', scripted([json(pointsFor(MOCK_BOARD))]), { previous });
+  assert.equal(again.disagreements, 1);
+  assert.deepEqual(again.suspects, [L('A1')]);
+  const failed = await boardFromPicture('data:,A', scripted(['?']));
   assert.equal(failed.board, null);
   assert.deepEqual(failed.suspects, []);
 });
