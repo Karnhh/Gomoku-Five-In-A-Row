@@ -21,9 +21,9 @@ import type { ChatMessage, ModelCall, ResponseFormat } from '@gomoku/ai/neuro-sy
 export const GEMINI = {
   url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
   // Tried in this order; later ones are the fallbacks.
-  // gemini-robotics-er-2-preview: built for locating things in pictures. On real
-  //   screenshots it put every stone on the right point, where flash-lite was off
-  //   by one or two lines. It is a preview model, so Google may change or withdraw
+  // gemini-robotics-er-2-preview: built for locating things in pictures; on a real
+  //   28-stone photo it placed every stone right. Its free tier is only 20 requests
+  //   a day per project. It is a preview model, so Google may change or withdraw
   //   it; then the next model takes over (404 counts as "try another").
   // gemini-3.5-flash-lite: stable, reads images, free tier, cheap and fast.
   // gemini-3.1-flash-lite: the previous stable flash-lite.
@@ -142,7 +142,11 @@ export function visionRouter(getModel: () => ModelCall | null): Router {
       const result = await boardFromPicture(image, model, { previous });
       return res.json(result);
     } catch (e) {
-      if (e instanceof VisionError) return res.status(e.status).json({ error: e.message });
+      if (e instanceof VisionError) {
+        // one line in the server log, to see quota or model problems; no picture, no key
+        console.warn(`vision: ${e.status} ${e.message}`);
+        return res.status(e.status).json({ error: e.message });
+      }
       throw e;
     }
   }));

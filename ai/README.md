@@ -71,9 +71,10 @@ board as 15 rows of `.` `X` `O`. That makes it count lines, which vision models 
 badly: on real screenshots `gemini-3.5-flash-lite` put the stones one or two lines
 off (8 wrong points on a 4-stone board, 34–37 on a 28-stone photo). Pointing is
 what these models are good at; with the same model, the pointing answers put
-every stone right on the screenshot and missed at most a few stones on the photo,
-and the missing stones are exactly what gate 3 catches. Counting is left to exact
-arithmetic on the symbolic side.
+every stone right on the screenshot in most runs and got 0–4 points wrong on the
+photo, mostly missed stones. Gate 3 catches a missed stone when it makes the
+counts impossible; the rest is left to the zoomed second reading and the
+person's check. Counting is left to exact arithmetic on the symbolic side.
 
 **ทำไมให้โมเดลชี้ตำแหน่งแทนการเขียนกระดาน** เดิมให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้นับเส้น และโมเดลนับพลาด (เลื่อนไป 1–2 เส้น) การชี้ตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้ฝั่ง symbolic คำนวณแทน
 

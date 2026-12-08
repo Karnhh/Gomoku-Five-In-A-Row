@@ -43,6 +43,22 @@ test('pictures are validated before anything is sent to the model', async () => 
   assert.equal(called, false);
 });
 
+test('a broken or oversized request body is answered plainly, and never printed to the log', async () => {
+  model = mockModel;
+  const printed: string[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => { printed.push(args.map(String).join(' ')); };
+  try {
+    const broken = await fetch(`${base}/read`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"image": "data:image/png;base64,SECRETPICTURE' });
+    assert.equal(broken.status, 400);
+    const huge = await fetch(`${base}/read`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: 'data:image/png;base64,' + 'A'.repeat(9_000_000) }) });
+    assert.equal(huge.status, 413);
+  } finally {
+    console.error = original;
+  }
+  assert.ok(!printed.some((line) => line.includes('SECRETPICTURE')));
+});
+
 test('a picture larger than the small default body limit is accepted on this route', async () => {
   model = mockModel;
   const big = 'data:image/jpeg;base64,' + 'A'.repeat(500_000);

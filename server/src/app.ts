@@ -31,7 +31,12 @@ export function createApp(
   });
   app.use('/api/rooms', roomsRouter(store, clock));
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    console.error(err);
+    // Errors from the JSON body reader carry the raw request body, which can be a
+    // whole picture: answer them plainly and never print them.
+    const e = err as { type?: string; stack?: string; message?: string };
+    if (e?.type === 'entity.too.large') return res.status(413).json({ error: 'request is too large' });
+    if (e?.type === 'entity.parse.failed') return res.status(400).json({ error: 'request body is not valid JSON' });
+    console.error(e?.stack ?? e?.message ?? String(err));
     res.status(500).json({ error: 'server error' });
   });
   return app;
