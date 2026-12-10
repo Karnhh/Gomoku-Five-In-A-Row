@@ -1,6 +1,7 @@
 // Next-move advice shared by the local game and the online room:
 // a hook that runs the engine in its worker, and the panel that controls it.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { cellLabel } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 import type { HeatCell } from './Board.tsx';
@@ -93,7 +94,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
           {active && thinking && (
             <div className="thinking">
               <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
-                <i key={runId} style={{ animationDuration: `${timeMs}ms` }} />
+                <i key={runId} style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties} />
               </div>
               <span className="muted small">
                 {result ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${result.depth}`, `Thinking… depth ${result.depth} finished`) : t('กำลังคิด…', 'Thinking…')}

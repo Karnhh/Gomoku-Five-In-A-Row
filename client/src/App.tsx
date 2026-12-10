@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home.tsx';
 import Play from './pages/Play.tsx';
@@ -15,6 +15,32 @@ const Analyze = lazy(() => import('./pages/Analyze.tsx'));
 export default function App() {
   const { t } = useLang();
   const { pathname, hash } = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+
+  // The menu's real height (it changes with the screen, the language and the
+  // safe area), kept in --nav-h so boards can be sized to fit the screen under it.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const set = () => document.documentElement.style.setProperty('--nav-h', `${Math.ceil(nav.getBoundingClientRect().height)}px`);
+    set();
+    const watch = new ResizeObserver(set);
+    watch.observe(nav);
+    return () => watch.disconnect();
+  }, []);
+
+  // Hover effects start once a mouse or a hovering Apple Pencil is seen (a move
+  // with no button pressed), so a finger tap on a phone never leaves one stuck.
+  useEffect(() => {
+    const seen = (e: PointerEvent) => {
+      if ((e.pointerType === 'mouse' || e.pointerType === 'pen') && e.buttons === 0) {
+        document.documentElement.classList.add('can-hover');
+        window.removeEventListener('pointermove', seen);
+      }
+    };
+    window.addEventListener('pointermove', seen, { passive: true });
+    return () => window.removeEventListener('pointermove', seen);
+  }, []);
 
   // a new page starts at the top; a link with an anchor (such as /manual#privacy) jumps to it
   useEffect(() => {
@@ -25,7 +51,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <nav className="nav">
+      <nav className="nav" ref={navRef}>
         <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
           <span className="brand-mark"><i className="b" /><i className="w" /></span>
           <span className="brand-text">{t('หมากห้าตัว', 'Gomoku')}</span>

@@ -1,3 +1,4 @@
+import { memo, useState } from 'react';
 import { CELLS, SIZE, cellLabel, colOf, rowOf } from '@gomoku/shared/rules';
 import type { Board as BoardData, Player } from '@gomoku/shared/rules';
 
@@ -32,6 +33,11 @@ interface Props {
   /** also report clicks on stones (for erasing while setting up a position) */
   clickOccupied?: boolean;
   label?: string;
+  /**
+   * The colour a tap would place. With it, a mouse or a hovering Apple Pencil
+   * shows a faint stone on the point below it (fingers never do).
+   */
+  hoverColor?: Player | null;
 }
 
 function Stone({ cell, color, cls = '', text }: { cell: number; color: Player; cls?: string; text?: string }) {
@@ -43,9 +49,11 @@ function Stone({ cell, color, cls = '', text }: { cell: number; color: Player; c
   );
 }
 
-export default function Board({
-  board, onPlay, lastMove, winLine, pending, heat, marks, ghosts, dots, view, coords = true, clickOccupied, label,
+function Board({
+  board, onPlay, lastMove, winLine, pending, heat, marks, ghosts, dots, view, coords = true, clickOccupied, label, hoverColor,
 }: Props) {
+  const [hover, setHover] = useState<number | null>(null);
+  const showHover = onPlay && hoverColor && hover !== null && board[hover] === 0 && pending?.cell !== hover;
   let vb = `0 0 ${FULL} ${FULL}`;
   if (view) {
     const [r0, c0, r1, c1] = view;
@@ -62,7 +70,7 @@ export default function Board({
   const cells = Array.from({ length: CELLS }, (_, i) => i);
 
   return (
-    <svg className={`goban ${onPlay ? 'playable' : ''}`} viewBox={vb} role="img" aria-label={label ?? 'Board'}>
+    <svg className={`goban ${onPlay ? 'playable' : ''} ${hoverColor ? 'ghosting' : ''}`} viewBox={vb} role="img" aria-label={label ?? 'Board'}>
       <rect className="goban-bg" x={0} y={0} width={FULL} height={FULL} rx={10} />
       <g className="goban-lines">{lines}</g>
       {STARS.map(([r, c]) => <circle key={`${r}-${c}`} className="goban-star" cx={PAD + c * STEP} cy={PAD + r * STEP} r={3} />)}
@@ -96,6 +104,7 @@ export default function Board({
 
       {ghosts?.map((g) => <Stone key={g.cell} cell={g.cell} color={g.color} cls="ghost" text={g.text} />)}
       {pending && <Stone cell={pending.cell} color={pending.color} cls="pending" />}
+      {showHover && <Stone key={`hover-${hover}`} cell={hover} color={hoverColor} cls="hover-ghost" />}
 
       {marks?.map((m) => (
         <g key={m.cell} className={`mark ${m.kind}`}>
@@ -110,6 +119,8 @@ export default function Board({
           className="hit"
           cx={x(cell)} cy={y(cell)} r={STEP / 2}
           onClick={() => onPlay(cell)}
+          onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHover(cell); }}
+          onPointerLeave={() => setHover((h) => (h === cell ? null : h))}
         >
           <title>{cellLabel(cell)}</title>
         </circle>
@@ -117,3 +128,6 @@ export default function Board({
     </svg>
   );
 }
+
+// Drawn again only when something it shows changes (not on every clock tick of the page around it).
+export default memo(Board);

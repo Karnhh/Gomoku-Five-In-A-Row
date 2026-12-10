@@ -1,4 +1,5 @@
 :root {
+  --nav-h: 60px; /* replaced by the menu's measured height */
   --bg: #f7f5f0;
   --surface: #ffffff;
   --surface-2: #f0ede6;
@@ -65,7 +66,7 @@ button { font: inherit; color: inherit; }
 .nav {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 8px;
-  padding: 10px max(24px, env(safe-area-inset-right)) 10px max(24px, env(safe-area-inset-left));
+  padding: max(10px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 10px max(24px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
@@ -83,7 +84,7 @@ button { font: inherit; color: inherit; }
 .lang-toggle button { border: 0; background: transparent; padding: 4px 10px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .lang-toggle button.on { background: var(--text); color: var(--bg); }
 
-.page { width: 100%; max-width: 1120px; margin: 0 auto; padding: 40px 24px 64px; }
+.page { width: 100%; max-width: 1120px; margin: 0 auto; padding: 40px max(24px, env(safe-area-inset-right)) 64px max(24px, env(safe-area-inset-left)); }
 .loading { padding: 60px 24px; text-align: center; color: var(--muted); }
 
 h1, h2, h3 { line-height: 1.25; margin: 0 0 12px; }
@@ -187,7 +188,7 @@ p { margin: 0 0 12px; }
 
 .play-page { max-width: 1040px; padding-top: 24px; }
 .play-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
-.play-board { width: 100%; max-width: min(680px, calc(100dvh - 110px)); margin: 0 auto; }
+.play-board { width: 100%; max-width: min(680px, calc(100dvh - var(--nav-h) - 48px)); margin: 0 auto; }
 .play-side { display: flex; flex-direction: column; gap: 14px; }
 .players { display: flex; flex-direction: column; gap: 10px; }
 .player { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface); }
@@ -235,7 +236,9 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .pause-range input { width: 100%; accent-color: var(--accent); }
 .pause-range small { font-weight: 400; }
 .pause-overlay {
-  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px;
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  /* clear of notches, the home bar and side menus (such as iPhone Duo's) */
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px);
 }
 .pause-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); padding: 28px 32px; max-width: 420px; width: 100%; text-align: center; }
@@ -359,7 +362,7 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
 .toc a { text-decoration: none; padding: 5px 12px; border-radius: 999px; background: var(--surface-2); font-size: 14px; font-weight: 500; }
 .toc a:hover { background: var(--accent-soft); color: var(--accent); }
-.t-section { margin-top: 44px; scroll-margin-top: 70px; }
+.t-section { margin-top: 44px; scroll-margin-top: calc(var(--nav-h) + 12px); }
 .t-section h2 { font-size: 24px; }
 .t-section h3 { margin-top: 24px; }
 .code { font-family: var(--mono); font-size: 13px; background: var(--surface-2); padding: 14px 16px; border-radius: 10px; overflow-x: auto; line-height: 1.55; margin: 0 0 14px; }
@@ -405,7 +408,8 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .data-table tr.total td { font-weight: 600; border-bottom: 0; }
 .bar-cell { width: 34%; vertical-align: middle !important; }
 .bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--accent); border-radius: 5px; transition: width 0.3s ease; }
+/* grows with transform, which the GPU animates at the screen's own rate (60, 120 Hz or more) without relaying out the page */
+.bar i { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left; transition: transform 0.3s ease; }
 .eval-total { padding: 10px 14px; background: var(--surface-2); border-radius: 10px; margin-bottom: 10px; }
 
 /* ---------- footer + references ---------- */
@@ -432,7 +436,8 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
   .features { grid-template-columns: 1fr 1fr; }
   .pattern-grid { grid-template-columns: 1fr 1fr; }
   .analyze-layout { grid-template-columns: 1fr; }
-  .analyze-layout > div:first-child { max-width: 560px; width: 100%; margin: 0 auto; }
+  /* never taller than the screen under the menu, so the whole board can be seen at once */
+  .analyze-layout > div:first-child { max-width: min(560px, calc(100dvh - var(--nav-h) - 16px)); width: 100%; margin: 0 auto; }
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 24px; }
@@ -440,7 +445,8 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
   .stats { grid-template-columns: 1fr 1fr; }
   .setup-grid { grid-template-columns: 1fr; }
   .play-layout { grid-template-columns: 1fr; gap: 14px; }
-  .play-board { max-width: min(640px, calc(100dvh - 250px)); min-width: min(100%, 320px); }
+  /* players above, then the board, as large as the height left allows */
+  .play-board { max-width: min(640px, calc(100dvh - var(--nav-h) - var(--above-board, 150px))); min-width: min(100%, 240px); }
   /* the side panel dissolves into the page grid so the board can sit between
      the player cards and the rest: players, status, board, then controls */
   .play-side { display: contents; }
@@ -478,8 +484,84 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 @media (max-width: 780px) {
   .nav { flex-wrap: wrap; row-gap: 6px; padding-top: 8px; padding-bottom: 8px; }
   .nav-links { order: 3; width: 100%; justify-content: center; gap: 2px; }
-  .t-section { scroll-margin-top: 108px; }
 }
 @media (max-width: 380px) {
   .nav a.link { padding: 5px 6px; font-size: 13px; }
+  .data-table { font-size: 13px; }
+  .data-table th, .data-table td { padding: 5px 4px; }
+}
+/* short portrait screens (the first iPhones, square screens): the status line
+   moves under the board, so the board can stay large */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+  .play-side > .status { order: 3; }
+  .play-page { --above-board: 110px; }
+}
+/* at 320 pt wide the player cards are taller */
+@media (orientation: portrait) and (max-width: 380px) and (max-height: 700px) {
+  .play-page { --above-board: 145px; }
+}
+
+/* Landscape screens that are short or not very wide: phones turned sideways,
+   both screens of a foldable (also with a side menu taking part of the width,
+   as on iPhone Duo), small windows. The board sits on the left, as large as
+   the height allows, and everything else beside it, scrolling on its own so
+   the board stays put. */
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+  .page { padding-top: 12px; padding-bottom: 24px; }
+  .play-page { max-width: none; }
+  .play-layout { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+  .play-board { order: 0; width: calc(100dvh - var(--nav-h) - 24px); max-width: max(55vw, calc(100vw - 320px)); min-width: 0; margin: 0; }
+  .play-side { display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - var(--nav-h) - 24px); overflow-y: auto; overscroll-behavior: contain; }
+  .play-side > * { order: 0; max-width: none; margin-left: 0; margin-right: 0; }
+  .analyze-page { max-width: none; }
+  .analyze-layout { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+  .analyze-layout > div:first-child { width: calc(100dvh - var(--nav-h) - 24px); max-width: max(55vw, calc(100vw - 320px)); margin: 0; }
+}
+/* …and when there is room, the menu goes back to one row */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 640px) {
+  .nav { flex-wrap: nowrap; padding-top: 6px; padding-bottom: 6px; }
+  .nav-links { order: 0; width: auto; flex: 1; justify-content: center; }
+}
+
+/* ---------- hover: mouse, trackpad, and Apple Pencil hovering over an iPad ----------
+   Only once such a pointer has been seen (App adds .can-hover), so a finger tap
+   on a phone never leaves an effect stuck. Everything here moves with transform,
+   colour or shadow, which the browser animates at the screen's own rate. */
+.btn, .seg button, .lang-toggle button, .nav a.link, .toc a, .move-list button, .brand-mark, .check input,
+.ns-camera-pick select, .ns-drop, .card.pattern, details > summary {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.can-hover .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 14px rgb(0 0 0 / 0.12); }
+.can-hover .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); box-shadow: none; }
+.can-hover .seg button:hover:not(.on):not(:disabled) { background: color-mix(in srgb, var(--surface) 65%, transparent); color: var(--text); transform: translateY(-1px); }
+.can-hover .lang-toggle button:hover:not(.on) { background: var(--surface-2); color: var(--text); }
+.can-hover .nav a.link:hover { transform: translateY(-1px); }
+.can-hover .toc a:hover, .can-hover .move-list button:hover { transform: translateX(2px); }
+.can-hover .brand:hover .brand-mark { transform: rotate(-14deg) scale(1.08); }
+.can-hover .check:hover input { transform: scale(1.12); }
+.can-hover .check:hover span { color: var(--text); }
+.can-hover .ns-camera-pick select:hover:not(:disabled), .can-hover .ns-drop:hover { border-color: var(--accent); }
+.can-hover .ns-camera-pick input[type=range]:hover, .can-hover .pause-range input:hover { filter: brightness(1.15); }
+.can-hover details > summary:hover { color: var(--accent); }
+details > summary { cursor: pointer; }
+.can-hover .card.pattern:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.10); }
+
+/* the board: a faint stone of the colour a tap would place, under a mouse or a hovering Pencil */
+.stone.hover-ghost { opacity: 0.45; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: ghost-in 0.14s ease-out; }
+@keyframes ghost-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 0.45; transform: scale(1); } }
+.goban.ghosting .hit:hover { fill: transparent; }
+
+/* very large screens (iMac, Studio Display, Pro Display XDR): a bigger board */
+@media (min-width: 1600px) and (min-height: 1000px) {
+  .play-page, .analyze-page { max-width: 1440px; }
+  .play-layout { grid-template-columns: minmax(0, 1fr) 360px; }
+  .play-board { max-width: min(1000px, calc(100dvh - var(--nav-h) - 48px)); }
+  .analyze-layout { grid-template-columns: minmax(0, 780px) minmax(0, 1fr); }
+}
+
+/* people who ask their device for less motion get (almost) none */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  /* except the thinking bar: it tells how much time is left, so it keeps its real duration */
+  .progress i { animation-duration: var(--run, 1s) !important; }
 }

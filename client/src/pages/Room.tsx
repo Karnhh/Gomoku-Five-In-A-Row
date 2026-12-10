@@ -128,6 +128,12 @@ export default function Room() {
     }
   }
 
+  // stable references, so the board is not redrawn on every clock tick
+  // (hooks, so they come before the early returns below)
+  const tapRef = useRef<(cell: number) => void>(() => {});
+  const onTap = useCallback((cell: number) => tapRef.current(cell), []);
+  const pendingAt = useMemo(() => (pending !== null && room ? { cell: pending, color: room.turn } : null), [pending, room?.turn]);
+
   if (problem === 'notfound') {
     return (
       <main className="page">
@@ -189,6 +195,8 @@ export default function Room() {
     stopPresses.current = 0;
     void act(() => sendMove(code, token, cell, info));
   };
+  tapRef.current = tap;
+  const pendingStone = myTurn ? pendingAt : null;
   const lastMover: Player | null = room.moves.length ? other(room.turn) : null;
   const canAskUndo = playing && you !== null && lastMover === you && room.undoBy === null;
 
@@ -239,11 +247,12 @@ export default function Room() {
         <div className="play-board">
           <Board
             board={pauseOn ? HIDDEN_BOARD : board}
-            onPlay={myTurn ? tap : undefined}
+            onPlay={myTurn ? onTap : undefined}
             lastMove={pauseOn ? null : room.moves[room.moves.length - 1] ?? null}
             winLine={room.winLine}
             heat={pauseOn ? undefined : advice.heat}
-            pending={pending !== null && myTurn ? { cell: pending, color: room.turn } : null}
+            pending={pendingStone}
+            hoverColor={myTurn ? room.turn : null}
             label={t('กระดานหมากห้าตัว', 'Five-in-a-row board')}
           />
         </div>

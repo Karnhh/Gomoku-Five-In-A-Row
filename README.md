@@ -39,6 +39,14 @@ npm run typecheck
 npm run build
 ```
 
+### Screens and input
+
+- **Every screen size:** checked against every Apple screen from the first iPhone (320×480 points) to the iPhone 18 Pro Max, iPhone Duo (inner and outer screens, also with its side menu open), every iPad, Macs, iMac, Studio Display, Pro Display XDR (3008×1692), HomeView (1:1) and Vision Pro, in portrait and landscape: no page scrolls sideways and the whole board fits on the screen.
+- **Landscape:** on landscape screens that are short or under 860 points wide, the board sits on the left as large as the height allows, and the rest beside it scrolls on its own. The menu's real height is measured (`--nav-h`), so boards are sized to the room actually left under it.
+- **Safe areas:** content stays clear of notches, the Dynamic Island, the home bar and side menus on every edge.
+- **Hover:** with a mouse, a trackpad, or an Apple Pencil hovering over an iPad, buttons respond and the board shows a faint stone in the colour to move. Hover effects switch on only once such a pointer is seen, so taps on phones never leave one stuck.
+- **120 Hz and up:** animations use transform and opacity, which the browser runs at the screen's own rate; the board is not redrawn on clock ticks; the engine runs in a Web Worker. Measured on a 120 Hz MacBook Pro: 118–120 fps while playing and while the engine searches. Safari on iPhone keeps web pages at 60 Hz by default, which a page cannot change. With "Reduce motion" on, animations are switched off except the thinking bar.
+
 ### Project layout (monorepo, npm workspaces)
 
 ```
@@ -410,6 +418,14 @@ npm test             # unit test ของกติกา ส่วน AI (ต�
 npm run typecheck
 npm run build
 ```
+
+### หน้าจอและการควบคุม
+
+- **ทุกขนาดหน้าจอ:** ตรวจกับหน้าจอ Apple ทุกรุ่น ตั้งแต่ iPhone รุ่นแรก (320×480 point) ถึง iPhone 18 Pro Max, iPhone Duo (จอในและจอนอก รวมตอนเปิดเมนูด้านข้าง), iPad ทุกรุ่น, Mac, iMac, Studio Display, Pro Display XDR (3008×1692), HomeView (1:1) และ Vision Pro ทั้งแนวตั้งและแนวนอน ไม่มีหน้าไหนล้นจอด้านข้าง และเห็นกระดานเต็มทั้งกระดาน
+- **แนวนอน:** บนจอแนวนอนที่เตี้ยหรือกว้างไม่ถึง 860 point กระดานอยู่ซ้ายใหญ่เท่าความสูงจอ ส่วนอื่นอยู่ขวาและเลื่อนแยกได้ ระบบวัดความสูงจริงของเมนู (`--nav-h`) เพื่อคำนวณขนาดกระดานจากพื้นที่ที่เหลือจริง
+- **ขอบจอ:** เนื้อหาไม่ถูกรอยบาก Dynamic Island แถบโฮม หรือเมนูด้านข้างบังทุกด้าน
+- **การชี้ (hover):** เมื่อใช้เมาส์ แทร็กแพด หรือยก Apple Pencil ลอยเหนือ iPad ปุ่มต่าง ๆ จะตอบสนอง และกระดานแสดงหมากจาง ๆ สีของฝ่ายที่กำลังจะเดิน เอฟเฟกต์จะเปิดเมื่อพบอุปกรณ์แบบนี้เท่านั้น การแตะบนมือถือจึงไม่ทิ้งเอฟเฟกต์ค้าง
+- **จอ 120 Hz ขึ้นไป:** แอนิเมชันใช้ transform และ opacity ซึ่งเบราว์เซอร์วาดตามรอบจอเอง กระดานไม่ถูกวาดใหม่ทุกครั้งที่นาฬิกาเดิน และ engine คิดใน Web Worker วัดบน MacBook Pro 120 Hz ได้ 118–120 fps ทั้งตอนเล่นและตอน engine คิด Safari บน iPhone ตั้งให้หน้าเว็บวาดที่ 60 Hz เป็นค่าเริ่มต้น ซึ่งหน้าเว็บเปลี่ยนไม่ได้ ถ้าเปิด "ลดการเคลื่อนไหว" แอนิเมชันจะปิด ยกเว้นแถบเวลาคิด
 
 ### โครงโปรเจกต์ (monorepo, npm workspaces)
 

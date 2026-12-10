@@ -64,6 +64,7 @@ export default function Manual() {
           <li><b>{t('ใครเดินก่อน', 'Who moves first')}</b> {t('เลือกว่าผู้เล่น 1 หรือผู้เล่น 2 ถือหมากดำ หรือให้สุ่ม', 'choose whether Player 1 or Player 2 takes black, or let it be random.')}</li>
           <li><b>{t('เวลาคิด', 'Thinking time')}</b> {t('เวลารวมของแต่ละคนตลอดทั้งเกม: 3, 5 หรือ 10 นาที หรือไม่จับเวลา', 'each player’s total time for the whole game: 3, 5 or 10 minutes, or no clock.')}</li>
           <li><b>{t('แตะสองครั้งเพื่อยืนยัน', 'Tap twice to confirm')}</b> {t('กันการแตะพลาด เหมาะกับมือถือ', 'guards against mis-taps; useful on a phone.')}</li>
+          <li><b>{t('ดูก่อนวาง', 'See before you place')}</b> {t('เมื่อชี้เมาส์ หรือยก Apple Pencil ลอยเหนือกระดานบน iPad ที่รองรับ จะเห็นหมากจาง ๆ สีของฝ่ายที่กำลังจะเดินบนจุดนั้น ปุ่มต่าง ๆ ก็ตอบสนองเมื่อชี้เช่นกัน', 'point a mouse, or hold an Apple Pencil just above the board on an iPad that supports hover, and a faint stone in the colour to move shows on that point. Buttons respond to hovering too.')}</li>
           <li><b>{t('คำแนะนำตาต่อไป', 'Next-move advice')}</b> {t('ดูหัวข้อด้านล่าง', 'see below.')}</li>
           <li>{t('กด', 'Press')} <U th="เริ่มเกม" en="Start game" /></li>
         </ol>

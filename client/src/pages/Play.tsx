@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { boardFromMoves, cellLabel, isFull, isValidMove, winningLine } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -91,6 +91,12 @@ export default function Play() {
       return { ...g, moves: [...g.moves, cell], result };
     });
   }
+
+  // stable references, so the board is not redrawn on every clock tick
+  const tapRef = useRef(tap);
+  tapRef.current = tap;
+  const onTap = useCallback((cell: number) => tapRef.current(cell), []);
+  const pendingStone = useMemo(() => (pending !== null && running ? { cell: pending, color: turn } : null), [pending, running, turn]);
 
   function tap(cell: number) {
     if (!running) return;
@@ -220,11 +226,12 @@ export default function Play() {
         <div className="play-board">
           <Board
             board={board}
-            onPlay={running ? tap : undefined}
+            onPlay={running ? onTap : undefined}
             lastMove={game.moves[game.moves.length - 1] ?? null}
             winLine={res?.line}
             heat={advice.heat}
-            pending={pending !== null && running ? { cell: pending, color: turn } : null}
+            pending={pendingStone}
+            hoverColor={running ? turn : null}
             label={t('กระดานหมากห้าตัว', 'Five-in-a-row board')}
           />
         </div>

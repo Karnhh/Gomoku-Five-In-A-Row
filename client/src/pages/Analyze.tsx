@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { boardFromLabels, cellLabel, emptyBoard, findWinner, isFull, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -192,6 +193,7 @@ export default function Analyze() {
             heat={heat}
             ghosts={ghosts}
             marks={suspects.map((cell) => ({ cell, kind: 'suspect' as const }))}
+            hoverColor={brush === 'auto' ? turn : brush === 0 ? null : brush}
             label={t('กระดานวิเคราะห์', 'Analysis board')}
           />
           <div className="board-tools">
@@ -263,7 +265,7 @@ export default function Analyze() {
               {busy && (
                 <div className="thinking">
                   <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
-                    <i key={runId} style={{ animationDuration: `${timeMs}ms` }} />
+                    <i key={runId} style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties} />
                   </div>
                   <span className="muted small">
                     {res

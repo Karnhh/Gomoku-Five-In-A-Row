@@ -165,7 +165,7 @@ export function OrderingBench() {
               <tr key={r.key}>
                 <td>{r.label}</td>
                 <td className="mono">{r.res ? num(r.res.nodes) : '…'}</td>
-                <td className="bar-cell"><div className="bar"><i style={{ width: `${r.res ? Math.max(1, (r.res.nodes / max) * 100) : 0}%` }} /></div></td>
+                <td className="bar-cell"><div className="bar"><i style={{ transform: `scaleX(${r.res ? Math.max(0.01, r.res.nodes / max) : 0})` }} /></div></td>
                 <td className="mono">{r.res ? fmtScore(r.res.score) : ''}</td>
               </tr>
             ))}
