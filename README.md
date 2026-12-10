@@ -15,7 +15,7 @@ The site is bilingual (Thai / English) and supports dark mode.
 | --- | --- |
 | `/play` | Two players on one device: choose who moves first, clock, undo, tap-twice-to-confirm, and optional next-move advice during play |
 | `/analyze` | Where should I play next: set up a board (or import it from a screenshot or a camera photo), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches |
-| `/theory` | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening; and (section 10) how a board is read from a picture the neuro-symbolic way, with a step-through demo that uses the stand-in model |
+| `/theory` | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening; and (section 10) how a board is read from a picture the neuro-symbolic way, with an architecture diagram and a step-through demo that uses the stand-in model |
 | `/patterns` | Pattern library: open four, open three, split three, and the 4-3 / 4-4 / 3-3 forks |
 | `/manual` | User manual |
 | `/references` | Sources |
@@ -182,6 +182,41 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 ### Reading a board from a picture (neuro-symbolic)
 
 On "Next move", "Import a board from a picture" takes a screenshot of a 15×15 black-and-white board (choose, drop or paste it), or a photo taken with the camera ("Open the camera": the back camera on a phone, any webcam on a computer). A vision model points at the four corners of the grid and at every stone; exact geometry (a homography) puts each stone on its intersection; the geometry and the rules of the game check the answer and send any problems back for another try; and the person confirms the board before the engine looks for the best move. The grid worked out from the corners is drawn over the picture, and the picture can be read a second time, cropped to the board ("Crop to the board and read again"), with every difference between the two readings marked. How it works, and how it maps to the course's neuro-symbolic lab: [`ai/README.md`](ai/README.md).
+
+**Architecture** (what runs where; the numbers match the steps in section 10 of `/theory`):
+
+```mermaid
+flowchart TB
+  subgraph B1["Browser · client/src/vision"]
+    P["Picture<br/>screenshot, pasted image or camera"] --> S["Shrink<br/>JPEG, at most 1280 px"]
+  end
+  subgraph SV["Server · ai/neuro-symbolic · holds the API key"]
+    subgraph N["Neural · Google Gemini"]
+      M["1 · Point<br/>4 grid corners + every stone<br/>as [y, x] 0–1000, in JSON"]
+    end
+    subgraph SY["Symbolic · TypeScript"]
+      G1["2 · Gate 1<br/>answer format"] --> H["3 · Homography<br/>picture point → nearest intersection"] --> G2["4 · Gate 2<br/>geometry"] --> G3["5 · Gate 3<br/>rules of the game"]
+    end
+    F["6 · Feedback<br/>reasons go back, 3 tries in all"]
+    M --> G1
+    G1 & G2 & G3 -.->|fail| F
+    F -.-> M
+  end
+  subgraph B2["Browser"]
+    C["8 · A person confirms<br/>checks the orange rings, can fix the board"] --> E["α–β engine<br/>in a Web Worker"] --> MV["Suggested move"]
+  end
+  S -->|"POST /api/vision/read<br/>picture + earlier board, if any"| M
+  G3 -->|"all 3 gates passed<br/>board + points to check"| C
+  C -.->|"7 · optional: crop to the board and read again"| M
+  classDef neural fill:#ede4fd,stroke:#7c3aed,color:#1c1b19
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#1c1b19
+  classDef person fill:#fdf1df,stroke:#b45309,color:#1c1b19
+  classDef fail fill:#fde8e6,stroke:#b42318,color:#1c1b19,stroke-dasharray:4 3
+  class M neural
+  class G1,H,G2,G3 sym
+  class C person
+  class F fail
+```
 
 - **Model:** Google Gemini, called from the server: `gemini-robotics-er-2-preview` first, then `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` as fallbacks. The first is built for locating things in pictures: on a real 28-stone photo it placed every stone right, where `gemini-3.5-flash-lite` got 3 points wrong. Its free tier allows only 20 requests a day per project, after which the fallbacks answer. It is a preview model, so Google may change or withdraw it; if it disappears (404) the fallbacks take over. When a model is busy (503), rate-limited or out of quota (429), or gone (404), the next one is tried; if all are busy, the server waits 1.5 s and goes round once more, then tells the page to try again later. A model that has not answered within 25 s counts as busy. A bad key or a bad request (400/401/403) stops at once; a 400 is first asked once more without the answer schema, in case that option was the problem. The page shows which model answered each try, and the experiment records it. To change the list: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (comma-separated, first is tried first).
 - **Why it points instead of writing the board:** asked to write 15 rows of `.` `X` `O`, models have to count lines and put stones one or two lines off. Pointing at positions is what they do well, and the counting is done by exact arithmetic. With `gemini-3.5-flash-lite`, this took a real screenshot from 8 wrong points to none in most runs, and a 28-stone photo from 34–37 wrong points to 0–4. The mistakes left are mostly missed stones: the stone-count rule catches them only when the counts become impossible, so the zoomed second reading and the person's check still matter. A stone more than 0.45 of a square from every intersection is rejected and one more than 0.35 away is marked for checking; both values come from measurements on real pictures (correct stones were up to 0.48 away, wrong ones 0.51 and more). The answer shape is also sent as a JSON schema (structured output), so the model cannot write broken JSON; a model that refuses that option is asked again without it.
@@ -395,7 +430,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 | --- | --- |
 | `/play` | เล่นสองคนบนเครื่องเดียว: เลือกผู้เดินก่อน นาฬิกา ย้อนตา แตะสองครั้งเพื่อยืนยัน และเปิดคำแนะนำตาต่อไประหว่างเล่นได้ |
 | `/analyze` | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอหรือรูปจากกล้อง) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด |
-| `/theory` | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening และ (ข้อ 10) การอ่านกระดานจากรูปด้วยวิธี neuro-symbolic พร้อมเดโมทีละขั้นที่ใช้โมเดลจำลอง |
+| `/theory` | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening และ (ข้อ 10) การอ่านกระดานจากรูปด้วยวิธี neuro-symbolic พร้อมแผนภาพสถาปัตยกรรมและเดโมทีละขั้นที่ใช้โมเดลจำลอง |
 | `/patterns` | คลังรูปแบบหมาก: สี่เปิด สามเปิด สามแยก และ fork 4-3 / 4-4 / 3-3 |
 | `/manual` | คู่มือการใช้งาน |
 | `/references` | แหล่งอ้างอิง |
@@ -562,6 +597,41 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 ### อ่านกระดานจากรูป (neuro-symbolic)
 
 ในหน้า "ตาต่อไป" การ์ด "นำเข้ากระดานจากรูป" รับรูปแคปจอกระดานหมากดำ-ขาว 15×15 (เลือกไฟล์ ลากมาวาง หรือวางจากคลิปบอร์ด) หรือรูปที่ถ่ายด้วยกล้อง ("เปิดกล้อง": กล้องหลังบนมือถือ หรือ webcam บนคอมพิวเตอร์) โมเดลชี้ตำแหน่งมุมทั้งสี่ของตารางและหมากแต่ละเม็ด เรขาคณิต (homography) วางหมากลงจุดตัด เรขาคณิตและกติกาของเกมตรวจคำตอบ ถ้าผิดจะส่งเหตุผลกลับให้ชี้ใหม่ แล้วให้คนยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด ตารางที่คำนวณจากมุมจะถูกวาดทับบนรูป และอ่านซ้ำแบบตัดเฉพาะกระดานได้ โดยจุดที่สองรอบไม่ตรงกันจะถูกวงไว้ รายละเอียดและการเทียบกับ lab Neuro-Symbolic ของวิชา: [`ai/README.md`](ai/README.md)
+
+**สถาปัตยกรรม** (แต่ละส่วนทำงานที่ไหน ตัวเลขตรงกับขั้นตอนในข้อ 10 ของหน้า `/theory`):
+
+```mermaid
+flowchart TB
+  subgraph B1["เบราว์เซอร์ · client/src/vision"]
+    P["รูป<br/>แคปจอ วางจากคลิปบอร์ด หรือกล้อง"] --> S["ย่อรูป<br/>JPEG ด้านยาวไม่เกิน 1280 px"]
+  end
+  subgraph SV["เซิร์ฟเวอร์ · ai/neuro-symbolic · เก็บ API key"]
+    subgraph N["Neural · Google Gemini"]
+      M["1 · ชี้<br/>มุม 4 มุมของตาราง + หมากทุกเม็ด<br/>เป็น [y, x] 0–1000 แบบ JSON"]
+    end
+    subgraph SY["Symbolic · TypeScript"]
+      G1["2 · ด่าน 1<br/>รูปแบบคำตอบ"] --> H["3 · Homography<br/>จุดในรูป → จุดตัดที่ใกล้ที่สุด"] --> G2["4 · ด่าน 2<br/>เรขาคณิต"] --> G3["5 · ด่าน 3<br/>กติกาของเกม"]
+    end
+    F["6 · Feedback<br/>ส่งเหตุผลกลับ รวมไม่เกิน 3 ครั้ง"]
+    M --> G1
+    G1 & G2 & G3 -.->|ไม่ผ่าน| F
+    F -.-> M
+  end
+  subgraph B2["เบราว์เซอร์"]
+    C["8 · คนยืนยัน<br/>ตรวจจุดที่วงสีส้ม แก้กระดานได้"] --> E["Engine α–β<br/>ใน Web Worker"] --> MV["ตาที่แนะนำ"]
+  end
+  S -->|"POST /api/vision/read<br/>รูป + กระดานรอบก่อน (ถ้ามี)"| M
+  G3 -->|"ผ่านครบ 3 ด่าน<br/>กระดาน + จุดที่ควรตรวจ"| C
+  C -.->|"7 · ไม่บังคับ: ตัดเฉพาะกระดานแล้วอ่านใหม่"| M
+  classDef neural fill:#ede4fd,stroke:#7c3aed,color:#1c1b19
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#1c1b19
+  classDef person fill:#fdf1df,stroke:#b45309,color:#1c1b19
+  classDef fail fill:#fde8e6,stroke:#b42318,color:#1c1b19,stroke-dasharray:4 3
+  class M neural
+  class G1,H,G2,G3 sym
+  class C person
+  class F fail
+```
 
 - **โมเดล:** Google Gemini เรียกจาก server ลอง `gemini-robotics-er-2-preview` ก่อน แล้วใช้ `gemini-3.5-flash-lite` และ `gemini-3.1-flash-lite` เป็นตัวสำรอง ตัวแรกเป็นโมเดลที่ทำมาเพื่อหาตำแหน่งของสิ่งต่าง ๆ ในรูป เมื่อทดสอบกับรูปถ่ายจริง 28 หมาก วางหมากถูกทุกเม็ด ขณะที่ `gemini-3.5-flash-lite` ผิด 3 จุด ตัวแรกใช้ฟรีได้วันละ 20 ครั้งต่อ project เกินจากนั้นตัวสำรองจะตอบแทน และเป็นรุ่น preview ที่ Google อาจเปลี่ยนหรือเลิกให้บริการ ถ้าหายไป (404) ตัวสำรองจะทำงานแทน ถ้าโมเดลไม่ว่าง (503) ถูกจำกัดการเรียกหรือโควตาหมด (429) หรือไม่มีโมเดลนั้นแล้ว (404) จะลองตัวถัดไป ถ้าไม่ว่างทุกตัว server จะรอ 1.5 วินาทีแล้ววนอีกรอบ จากนั้นบอกหน้าเว็บให้ลองใหม่ภายหลัง โมเดลที่ไม่ตอบภายใน 25 วินาทีนับว่าไม่ว่าง ถ้า key ผิดหรือคำขอผิด (400/401/403) จะหยุดทันที แต่ 400 จะถามซ้ำหนึ่งครั้งโดยไม่ส่ง schema ของคำตอบก่อน เผื่อปัญหาอยู่ที่ตัวเลือกนั้น หน้าเว็บแสดงว่าแต่ละครั้งโมเดลไหนตอบ และการทดลองก็บันทึกไว้ ถ้าจะเปลี่ยนรายการ: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (คั่นด้วยจุลภาค ตัวแรกลองก่อน)
 - **ทำไมให้ชี้ตำแหน่งแทนการเขียนกระดาน:** ถ้าให้เขียนเป็นตัวอักษร 15 แถว โมเดลต้องนับเส้นเองและมักเลื่อนไป 1–2 เส้น การชี้ตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้โค้ดคำนวณ เมื่อทดสอบกับ `gemini-3.5-flash-lite` รูปแคปจอจริงจากผิด 8 จุดเหลือ 0 ในการทดสอบส่วนใหญ่ และรูปถ่าย 28 หมากจากผิด 34–37 จุดเหลือ 0–4 จุด ข้อผิดพลาดที่เหลือส่วนใหญ่คือหาหมากไม่ครบ ซึ่งกฎจำนวนหมากจับได้เฉพาะเมื่อจำนวนกลายเป็นไปไม่ได้ การอ่านซ้ำแบบซูมและการตรวจของคนจึงยังสำคัญ หมากที่ห่างจุดตัดทุกจุดเกิน 0.45 ช่องจะถูกปฏิเสธ และที่ห่างเกิน 0.35 ช่องจะถูกวงให้ตรวจ ค่าทั้งสองมาจากการวัดกับรูปจริง (หมากที่ถูกห่างได้ถึง 0.48 ช่อง ที่ผิดเริ่มที่ 0.51) รูปแบบคำตอบยังถูกส่งเป็น JSON schema (structured output) ทำให้โมเดลเขียน JSON ผิดไม่ได้ ถ้าโมเดลไหนไม่รองรับ จะถามซ้ำโดยไม่ส่ง schema

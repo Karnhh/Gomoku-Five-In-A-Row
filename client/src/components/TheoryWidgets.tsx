@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { CELLS, cellLabel, findWinner, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from './Board.tsx';
@@ -413,5 +414,130 @@ export function NeuroDemo() {
         <span className="muted small">{t(`ขั้นที่ ${step} จาก ${last}`, `Step ${step} of ${last}`)}</span>
       </div>
     </div>
+  );
+}
+
+// ── Architecture of the board reader: what runs where ──────────────────────
+
+type ArchKind = 'neural' | 'sym' | 'person' | 'plain';
+
+function ArchNode({ kind, n, title, gate, children }: { kind: ArchKind; n?: number; title: string; gate?: boolean; children?: ReactNode }) {
+  return (
+    <div className={`arch-node ${kind}`}>
+      <div className="arch-node-title">
+        {n !== undefined && <span className="arch-n">{n}</span>}
+        <b>{title}</b>
+        {gate && <span className="arch-x" aria-hidden="true">✗</span>}
+      </div>
+      {children && <div className="arch-node-text">{children}</div>}
+    </div>
+  );
+}
+
+function ArchArrow() {
+  return <svg className="arch-arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1.5l5 4.5-5 4.5" /></svg>;
+}
+
+function ArchDown({ label, sub }: { label: string; sub: string }) {
+  return (
+    <div className="arch-down">
+      <svg viewBox="0 0 12 30" aria-hidden="true"><path d="M6 1v27M1.5 23.5l4.5 4.5 4.5-4.5" /></svg>
+      <div><b>{label}</b> <span className="muted">{sub}</span></div>
+    </div>
+  );
+}
+
+/** Boxes and arrows for the picture reader: browser → server (neural + symbolic loop) → browser. Numbers match the step list. */
+export function NeuroArchitecture() {
+  const { t } = useLang();
+  return (
+    <figure className="widget arch" aria-label={t('แผนภาพสถาปัตยกรรมของการอ่านกระดานจากรูป', 'Architecture diagram of reading a board from a picture')}>
+      <div className="arch-legend">
+        <span className="arch-key neural">{t('Neural: โมเดลที่ดูรูป', 'Neural: the model that sees')}</span>
+        <span className="arch-key sym">{t('Symbolic: โค้ดที่ให้ผลแน่นอน', 'Symbolic: exact code')}</span>
+        <span className="arch-key person">{t('คน', 'Person')}</span>
+        <span className="arch-key fail">{t('ไม่ผ่านด่าน', 'Gate failed')}</span>
+      </div>
+
+      <div className="arch-lane">
+        <div className="arch-lane-head"><b>{t('เบราว์เซอร์', 'Browser')}</b><code>client/src/vision</code></div>
+        <div className="arch-row">
+          <ArchNode kind="plain" title={t('รูป', 'Picture')}>{t('แคปจอ วางจากคลิปบอร์ด หรือถ่ายด้วยกล้อง', 'a screenshot, a pasted image, or a camera photo')}</ArchNode>
+          <ArchArrow />
+          <ArchNode kind="plain" title={t('ย่อรูป', 'Shrink')}>{t('เป็น JPEG ด้านยาวไม่เกิน 1280 px', 'to a JPEG at most 1280 px on the long side')}</ArchNode>
+        </div>
+      </div>
+
+      <ArchDown label="POST /api/vision/read" sub={t('ส่งรูป และกระดานจากการอ่านรอบก่อน (ถ้ามี)', 'the picture, and the board from an earlier reading if there is one')} />
+
+      <div className="arch-lane">
+        <div className="arch-lane-head">
+          <b>{t('เซิร์ฟเวอร์', 'Server')}</b><span>Express · Vercel</span><code>ai/neuro-symbolic</code>
+          <span>{t('API key อยู่ที่นี่ที่เดียว', 'the API key lives only here')}</span>
+        </div>
+        <div className="arch-server">
+          <div className="arch-group neural">
+            <div className="arch-group-head">Neural · Google Gemini</div>
+            <ArchNode kind="neural" n={1} title={t('ชี้', 'Point')}>
+              {t('ชี้มุม 4 มุมของตารางและหมากทุกเม็ด เป็นพิกัด [y, x] 0–1000 ในรูปแบบ JSON', 'points at the 4 grid corners and every stone as [y, x], 0–1000, in JSON')}
+            </ArchNode>
+            <p className="arch-note">
+              {t('รุ่นที่ไม่ว่างจะข้ามไปรุ่นถัดไป: ', 'a busy model hands over to the next: ')}
+              {['robotics-er-2-preview', '3.5-flash-lite', '3.1-flash-lite'].map((m, i) => <span key={m}>{i > 0 && ' → '}<span className="mono">{m}</span></span>)}
+            </p>
+          </div>
+          <ArchArrow />
+          <div className="arch-group sym">
+            <div className="arch-group-head">Symbolic · TypeScript</div>
+            <div className="arch-chain">
+              <ArchNode kind="sym" n={2} title={t('ด่าน 1', 'Gate 1')} gate>{t('รูปแบบคำตอบ', 'answer format')}</ArchNode>
+              <ArchArrow />
+              <ArchNode kind="sym" n={3} title="Homography">{t('จุดในรูป → จุดตัดที่ใกล้ที่สุด', 'picture point → nearest intersection')}</ArchNode>
+              <ArchArrow />
+              <ArchNode kind="sym" n={4} title={t('ด่าน 2', 'Gate 2')} gate>{t('เรขาคณิต', 'geometry')}</ArchNode>
+              <ArchArrow />
+              <ArchNode kind="sym" n={5} title={t('ด่าน 3', 'Gate 3')} gate>{t('กติกาของเกม', 'rules of the game')}</ArchNode>
+            </div>
+          </div>
+        </div>
+        <div className="arch-back" aria-hidden="true" />
+        <p className="arch-back-label">
+          <span className="arch-n">6</span>
+          <span>{t('Feedback: ไม่ผ่านด่านไหน ส่งเหตุผลกลับให้โมเดลดูรูปใหม่ รวมไม่เกิน 3 ครั้ง', 'Feedback: when a gate fails, the reasons go back and the model looks again, 3 tries in all')}</span>
+        </p>
+      </div>
+
+      <ArchDown
+        label={t('ผ่านครบ 3 ด่าน', 'All 3 gates passed')}
+        sub={t('ส่งกลับกระดาน จุดที่ควรตรวจ และตาของใคร (ถ้าครบ 3 ครั้งยังไม่ผ่าน แจ้งว่าอ่านไม่สำเร็จ)', 'the board, the points to check and whose turn it is come back (after 3 failed tries: "could not read")')}
+      />
+
+      <div className="arch-lane">
+        <div className="arch-lane-head"><b>{t('เบราว์เซอร์', 'Browser')}</b></div>
+        <div className="arch-row">
+          <ArchNode kind="person" n={8} title={t('คนยืนยัน', 'A person confirms')}>{t('ตรวจจุดที่วงสีส้ม แก้กระดานได้ก่อนกดใช้', 'checks the orange rings and can fix the board')}</ArchNode>
+          <ArchArrow />
+          <ArchNode kind="plain" title={t('Engine α–β', 'α–β engine')}>{t('ทำงานใน Web Worker ตามข้อ 2–8', 'runs in a Web Worker, sections 2–8')}</ArchNode>
+          <ArchArrow />
+          <ArchNode kind="plain" title={t('ตาที่แนะนำ', 'Suggested move')}>{t('โมเดลไม่ได้เลือกตาเดิน', 'the model never picks the move')}</ArchNode>
+        </div>
+        <p className="arch-option">
+          <span className="arch-n">7</span>
+          <span>
+            {t(
+              'ไม่บังคับ: "ตัดเฉพาะกระดานแล้วอ่านใหม่" ตัดกระดานจากรูปเดิมตามมุมที่อ่านได้ แล้วส่งกลับไปที่เซิร์ฟเวอร์พร้อมกระดานรอบแรก จุดที่สองรอบไม่ตรงกันจะถูกวงสีส้ม',
+              'Optional: "Crop to the board and read again" cuts the board out of the original picture using the corners found, and sends it back to the server with the first board; points where the two readings differ get orange rings.',
+            )}
+          </span>
+        </p>
+      </div>
+
+      <figcaption className="muted small">
+        {t(
+          'ตัวเลขตรงกับขั้นตอนด้านล่าง กล่องสีม่วงเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก ทุกคำตอบที่ออกจากกล่องนี้จึงต้องผ่านกล่องสีเขียวอมฟ้าก่อนถึงมือคน บนเซิร์ฟเวอร์ของเว็บนี้ รูปอยู่ในหน่วยความจำเฉพาะระหว่างอ่าน ไม่ถูกบันทึกลงดิสก์ ฐานข้อมูล หรือ log',
+          'Numbers match the steps below. The purple box is the only part with no guarantee of being right, so every answer from it must pass the teal boxes before a person sees it. On this site’s server the picture stays in memory only while it is read; it is not written to disk, the database or the logs.',
+        )}
+      </figcaption>
+    </figure>
   );
 }

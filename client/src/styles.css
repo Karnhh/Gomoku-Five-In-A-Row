@@ -8,6 +8,10 @@
   --muted: #6b675f;
   --accent: #7c3aed;
   --accent-soft: #ede4fd;
+  --sym: #0e7490;
+  --sym-soft: #e3f3f6;
+  --warn: #b45309;
+  --warn-soft: #fdf1df;
   --good: #15803d;
   --danger: #b42318;
   --board: #e3c48d;
@@ -34,6 +38,10 @@
     --muted: #a39e94;
     --accent: #a78bfa;
     --accent-soft: #2d2440;
+    --sym: #22d3ee;
+    --sym-soft: #12303a;
+    --warn: #fbbf24;
+    --warn-soft: #3a2b10;
     --good: #4ade80;
     --danger: #f97066;
     --board: #a98a58;
@@ -431,6 +439,66 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .gate-chip.fail { color: var(--danger); border-color: currentColor; }
 .ns-feedback { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .ns-feedback pre { white-space: pre-wrap; word-break: break-word; margin: 0; max-height: 220px; overflow: auto; }
+/* architecture diagram of the picture reader */
+.arch { padding: 16px; }
+.arch-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+.arch-key::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: 6px; vertical-align: -2px; }
+.arch-key.neural::before { background: var(--accent-soft); border-color: var(--accent); }
+.arch-key.sym::before { background: var(--sym-soft); border-color: var(--sym); }
+.arch-key.person::before { background: var(--warn-soft); border-color: var(--warn); }
+.arch-key.fail::before { background: none; border-color: var(--danger); border-style: dashed; }
+.arch-lane { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 12px; }
+.arch-lane-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.arch-lane-head b { font-size: 15px; color: var(--text); }
+.arch-lane-head code { font-family: var(--mono); font-size: 12px; }
+.arch-row, .arch-chain { display: flex; align-items: stretch; gap: 4px; }
+.arch-row > .arch-node, .arch-chain > .arch-node { flex: 1 1 0; min-width: 0; }
+.arch-arrow { flex: 0 0 20px; width: 20px; height: 12px; align-self: center; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.arch-node { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 10px 8px; font-size: 13.5px; line-height: 1.45; }
+.arch-node-title { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.arch-node-text { margin-top: 2px; color: var(--muted); }
+.arch-n { display: inline-grid; place-items: center; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1; background: var(--muted); color: var(--surface); }
+.arch-node.neural { border-color: var(--accent); background: var(--accent-soft); }
+.arch-node.neural .arch-n { background: var(--accent); }
+.arch-node.sym { border-color: var(--sym); background: var(--sym-soft); }
+.arch-node.sym .arch-n { background: var(--sym); }
+.arch-node.person { border-color: var(--warn); background: var(--warn-soft); }
+.arch-node.person .arch-n { background: var(--warn); }
+.arch-x { margin-left: auto; color: var(--danger); font-weight: 700; }
+.arch-server { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 2.4fr); gap: 4px; align-items: stretch; }
+.arch-server > .arch-arrow { align-self: center; }
+.arch-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1.5px dashed; border-radius: 12px; background: var(--surface); }
+.arch-group.neural { border-color: var(--accent); }
+.arch-group.sym { border-color: var(--sym); }
+.arch-group-head { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.arch-group.neural .arch-group-head { color: var(--accent); }
+.arch-group.sym .arch-group-head { color: var(--sym); }
+.arch-group.sym .arch-chain { flex: 1; }
+.arch-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.arch-note .mono { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+/* the feedback loop: from under the symbolic group back up into the neural group */
+.arch-back { position: relative; height: 20px; margin: 0 32% 0 14%; border: 2px dashed var(--danger); border-top: 0; border-radius: 0 0 12px 12px; }
+.arch-back::before { content: ''; position: absolute; left: -8px; top: -10px; border: 7px solid transparent; border-top: 0; border-bottom: 10px solid var(--danger); }
+.arch-back-label { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 6px 0 0; font-size: 13.5px; color: var(--danger); text-align: center; }
+.arch-back-label .arch-n, .arch-option .arch-n { margin-top: 1px; }
+.arch-back-label .arch-n { background: var(--danger); }
+.arch-down { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 22px; font-size: 13.5px; line-height: 1.45; }
+.arch-down svg { flex: 0 0 12px; width: 12px; height: 30px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.arch-option { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; padding: 6px 10px; border: 1.5px dashed var(--warn); border-radius: 10px; font-size: 13px; color: var(--muted); }
+.arch-option .arch-n { background: var(--warn); }
+.arch figcaption { margin-top: 12px; }
+@media (max-width: 920px) {
+  .arch-server { grid-template-columns: 1fr; }
+  .arch-server > .arch-arrow, .arch-group.sym .arch-arrow { transform: rotate(90deg); margin: 2px auto; }
+  .arch-group.sym .arch-chain { flex-direction: column; }
+  .arch-back { display: none; }
+  .arch-back-label { justify-content: flex-start; text-align: left; padding: 6px 10px; border: 1.5px dashed var(--danger); border-radius: 10px; }
+  .arch-back-label::before { content: '↑'; font-weight: 700; }
+}
+@media (max-width: 560px) {
+  .arch-row { flex-direction: column; }
+  .arch-row > .arch-arrow { transform: rotate(90deg); margin: 2px auto; }
+}
 @media (max-width: 760px) {
   .ns-demo { grid-template-columns: 1fr; }
   .ns-demo-left { max-width: 380px; width: 100%; margin: 0 auto; }

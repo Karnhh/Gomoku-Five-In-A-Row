@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import MinimaxDemo from '../components/MinimaxDemo.tsx';
-import { CandidateDemo, DeepeningDemo, EvalDemo, NeuroDemo, OrderingBench } from '../components/TheoryWidgets.tsx';
+import { CandidateDemo, DeepeningDemo, EvalDemo, NeuroArchitecture, NeuroDemo, OrderingBench } from '../components/TheoryWidgets.tsx';
 import { useLang } from '../i18n.tsx';
 
 export default function Theory() {
@@ -336,7 +336,16 @@ export default function Theory() {
           )}
         </p>
 
-        <h3>{t('ขั้นตอน', 'The steps')}</h3>
+        <h3>{t('สถาปัตยกรรม: แต่ละส่วนทำงานที่ไหน', 'Architecture: what runs where')}</h3>
+        <p>
+          {t(
+            'รูปเริ่มที่เบราว์เซอร์ แล้วถูกส่งไปอ่านที่เซิร์ฟเวอร์ ซึ่งเป็นที่เดียวที่เก็บ API key ของโมเดล ที่เซิร์ฟเวอร์ ฝั่ง neural ชี้ตำแหน่ง ฝั่ง symbolic ตรวจ และวนส่งเหตุผลกลับจนผ่านหรือครบ 3 ครั้ง กระดานที่ผ่านแล้วกลับมาให้คนยืนยันที่เบราว์เซอร์ จากนั้น engine α–β ในเบราว์เซอร์จึงเลือกตา',
+            'The picture starts in the browser and is sent to the server, the only place that holds the model’s API key. There the neural side points, the symbolic side checks, and reasons go back until the answer passes or 3 tries are used. The checked board comes back to the browser for a person to confirm, and only then does the α–β engine in the browser choose a move.',
+          )}
+        </p>
+        <NeuroArchitecture />
+
+        <h3>{t('ขั้นตอน (ตัวเลขตรงกับแผนภาพ)', 'The steps (numbers match the diagram)')}</h3>
         <ol className="t-list">
           <li><b>{t('ชี้ (neural)', 'Point (neural)')}</b> {t('ส่งรูปให้โมเดลพร้อมคำสั่งให้ชี้มุมทั้ง 4 ของตาราง และหมากทุกเม็ด เป็นพิกัด [y, x] ตั้งแต่ 0 ถึง 1000 ในรูปแบบ JSON ที่กำหนด (JSON schema)', 'The picture goes to the model, which is asked to point at the 4 corners of the grid and at every stone, as [y, x] from 0 to 1000, in a fixed JSON shape (a JSON schema).')}</li>
           <li><b>{t('ด่าน 1 รูปแบบคำตอบ', 'Gate 1, answer format')}</b> {t('เป็น JSON ที่มีมุมครบ 4 มุม รายการหมากดำและขาว และตัวเลขอยู่ในช่วง', 'It must be JSON with all 4 corners, a list of black and a list of white stones, and numbers in range.')}</li>
@@ -344,6 +353,7 @@ export default function Theory() {
           <li><b>{t('ด่าน 2 เรขาคณิต', 'Gate 2, geometry')}</b> {t(`มุมทั้ง 4 ต้องเป็นสี่เหลี่ยมจริง หมากต้องอยู่บนกระดาน ห่างจุดตัดไม่เกิน 0.45 ช่อง และไม่ซ้อนกัน ถ้าห่าง 0.35–0.45 ช่อง ยอมรับแต่วงไว้ให้คนตรวจ`, 'The corners must form a real board; every stone must be on the board, within 0.45 of a square of an intersection, and alone on it. Between 0.35 and 0.45 the stone is accepted but marked for a person to check.')}</li>
           <li><b>{t('ด่าน 3 กติกา', 'Gate 3, rules')}</b> {t('ดำเดินก่อนและผลัดกันเดิน ดำจึงต้องมีเท่ากับขาวหรือมากกว่า 1 เม็ด มีห้าตัวได้ไม่เกินฝ่ายเดียว และต้องเป็นฝ่ายที่เดินล่าสุด', 'Black moves first and the players alternate, so black has as many stones as white or one more; at most one side has five in a row, and it must be the side that moved last.')}</li>
           <li><b>Feedback</b> {t('ถ้าไม่ผ่านด่านไหน ส่งเหตุผลกลับให้โมเดลดูรูปใหม่ สูงสุด 3 ครั้ง', 'If a gate fails, the reasons go back to the model and it looks again, up to 3 tries.')}</li>
+          <li><b>{t('อ่านซ้ำ (ไม่บังคับ)', 'Read again (optional)')}</b> {t('กด "ตัดเฉพาะกระดานแล้วอ่านใหม่" เพื่อตัดเฉพาะกระดานจากรูปเดิมตามมุมที่อ่านได้ แล้วให้โมเดลอ่านอีกครั้ง กระดานจึงมีพิกเซลมากขึ้น จุดที่สองรอบไม่ตรงกันจะถูกวงให้ตรวจ', 'Press "Crop to the board and read again": the board is cut out of the original picture using the corners found, so it gets more pixels, and the model reads it once more. Points where the two readings differ are ringed for checking.')}</li>
           <li><b>{t('คนยืนยัน', 'A person confirms')}</b> {t('แสดงกระดานที่อ่านได้พร้อมวงจุดที่ควรตรวจ คนแก้ได้ก่อนกดใช้ จากนั้น engine ในข้อ 2–8 เป็นผู้เลือกตา โมเดลไม่ได้เลือกตาเดิน', 'The board is shown with the points to check ringed, and the person can fix it before using it. Then the engine from sections 2–8 chooses the move; the model never does.')}</li>
         </ol>
 
