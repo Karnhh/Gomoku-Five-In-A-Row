@@ -15,7 +15,7 @@ The site is bilingual (Thai / English) and supports dark mode.
 | --- | --- |
 | `/play` | Two players on one device: choose who moves first, clock, undo, tap-twice-to-confirm, and optional next-move advice during play |
 | `/analyze` | Where should I play next: set up a board (or import it from a screenshot or a camera photo), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches |
-| `/theory` | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening |
+| `/theory` | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening; and (section 10) how a board is read from a picture the neuro-symbolic way, with a step-through demo that uses the stand-in model |
 | `/patterns` | Pattern library: open four, open three, split three, and the 4-3 / 4-4 / 3-3 forks |
 | `/manual` | User manual |
 | `/references` | Sources |
@@ -380,7 +380,7 @@ The token goes in the `Authorization: Bearer <token>` header.
 
 ### Sources
 
-The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig's *Artificial Intelligence: A Modern Approach*. Reading a board from a picture follows the structure of the course's neuro-symbolic lab, after Logic-LM (Pan et al., 2023). See the `/references` page for details. This site is educational and non-commercial.
+The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig's *Artificial Intelligence: A Modern Approach*, 2nd edition (the slide set the course links; in the current 4th edition the same material is Chapter 5, Adversarial Search and Games). Reading a board from a picture follows the structure of the course's neuro-symbolic lab (LLM + Z3), after Logic-LM (Pan et al., 2023); the homography follows Hartley & Zisserman (2004). See the `/references` page for details. This site is educational and non-commercial.
 
 ---
 
@@ -395,7 +395,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 | --- | --- |
 | `/play` | เล่นสองคนบนเครื่องเดียว: เลือกผู้เดินก่อน นาฬิกา ย้อนตา แตะสองครั้งเพื่อยืนยัน และเปิดคำแนะนำตาต่อไประหว่างเล่นได้ |
 | `/analyze` | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอหรือรูปจากกล้อง) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด |
-| `/theory` | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening |
+| `/theory` | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening และ (ข้อ 10) การอ่านกระดานจากรูปด้วยวิธี neuro-symbolic พร้อมเดโมทีละขั้นที่ใช้โมเดลจำลอง |
 | `/patterns` | คลังรูปแบบหมาก: สี่เปิด สามเปิด สามแยก และ fork 4-3 / 4-4 / 3-3 |
 | `/manual` | คู่มือการใช้งาน |
 | `/references` | แหล่งอ้างอิง |
@@ -718,4 +718,4 @@ token ส่งผ่าน header `Authorization: Bearer <token>`
 
 ### ที่มาของเนื้อหา
 
-ทฤษฎีอ้างอิงจากสไลด์ Game playing (บทที่ 6) ประกอบตำรา *Artificial Intelligence: A Modern Approach* ของ Russell & Norvig ส่วนการอ่านกระดานจากรูปใช้โครงของ lab Neuro-Symbolic ในวิชา ตามแนว Logic-LM (Pan et al., 2023) รายละเอียดอยู่ในหน้า `/references` เว็บนี้ทำเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์
+ทฤษฎีอ้างอิงจากสไลด์ Game playing (บทที่ 6) ประกอบตำรา *Artificial Intelligence: A Modern Approach* ของ Russell & Norvig ฉบับที่ 2 (ชุดสไลด์ที่วิชาลิงก์ไว้ ในฉบับที่ 4 ปัจจุบันเนื้อหาเดียวกันอยู่บทที่ 5 Adversarial Search and Games) ส่วนการอ่านกระดานจากรูปใช้โครงของ lab Neuro-Symbolic ในวิชา (LLM + Z3) ตามแนว Logic-LM (Pan et al., 2023) และคำนวณ homography ตาม Hartley & Zisserman (2004) รายละเอียดอยู่ในหน้า `/references` เว็บนี้ทำเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์

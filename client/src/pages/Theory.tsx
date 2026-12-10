@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import MinimaxDemo from '../components/MinimaxDemo.tsx';
-import { CandidateDemo, DeepeningDemo, EvalDemo, OrderingBench } from '../components/TheoryWidgets.tsx';
+import { CandidateDemo, DeepeningDemo, EvalDemo, NeuroDemo, OrderingBench } from '../components/TheoryWidgets.tsx';
 import { useLang } from '../i18n.tsx';
 
 export default function Theory() {
@@ -15,6 +15,7 @@ export default function Theory() {
     ['ordering', t('7. Move ordering', '7. Move ordering')],
     ['deepening', t('8. Iterative deepening', '8. Iterative deepening')],
     ['limits', t('9. ข้อจำกัด', '9. Limits')],
+    ['neuro', t('10. อ่านกระดานจากรูป (Neuro-Symbolic)', '10. Reading a board from a picture (Neuro-Symbolic)')],
   ];
   return (
     <main className="page theory-page">
@@ -22,8 +23,8 @@ export default function Theory() {
       <h1>{t('AI เลือกตาเดินอย่างไร', 'How the AI chooses a move')}</h1>
       <p className="muted intro">
         {t(
-          'หน้านี้อธิบายวิธีคิดของตัวช่วยแนะนำตาตั้งแต่ต้น ข้อ 1–3 คือพื้นฐานที่ใช้ได้กับเกมสองคนที่ผลัดกันเดิน เห็นกระดานครบทั้งสองฝ่าย และฝ่ายหนึ่งได้เท่าที่อีกฝ่ายเสีย ข้อ 4–8 คือสิ่งที่ต้องเพิ่มเมื่อเกมใหญ่เกินกว่าจะคิดไปจนจบเกมได้ ไม่ต้องมีพื้นมาก่อน',
-          'This page explains how the move advisor thinks, from the beginning. Sections 1–3 are the basics, which apply to two-player games where the players take turns, both see the whole board, and one side’s gain is the other’s loss. Sections 4–8 are what has to be added when a game is too big to think through to the end. No background is needed.',
+          'หน้านี้อธิบายวิธีคิดของตัวช่วยแนะนำตาตั้งแต่ต้น ข้อ 1–3 คือพื้นฐานที่ใช้ได้กับเกมสองคนที่ผลัดกันเดิน เห็นกระดานครบทั้งสองฝ่าย และฝ่ายหนึ่งได้เท่าที่อีกฝ่ายเสีย ข้อ 4–8 คือสิ่งที่ต้องเพิ่มเมื่อเกมใหญ่เกินกว่าจะคิดไปจนจบเกมได้ ข้อ 10 อธิบาย AI อีกส่วนของเว็บนี้ คือการอ่านกระดานจากรูปด้วยวิธี Neuro-Symbolic ไม่ต้องมีพื้นมาก่อน',
+          'This page explains how the move advisor thinks, from the beginning. Sections 1–3 are the basics, which apply to two-player games where the players take turns, both see the whole board, and one side’s gain is the other’s loss. Sections 4–8 are what has to be added when a game is too big to think through to the end. Section 10 is the other AI part of this site: reading a board from a picture, the neuro-symbolic way. No background is needed.',
         )}
       </p>
       <nav className="toc">
@@ -308,6 +309,117 @@ export default function Theory() {
         <div className="hero-actions">
           <Link to="/analyze" className="btn primary">{t('ลองตัวช่วยแนะนำตา →', 'Try the advisor →')}</Link>
           <Link to="/patterns" className="btn">{t('ดูรูปแบบหมาก', 'See the patterns')}</Link>
+        </div>
+      </section>
+      <section className="t-section" id="neuro">
+        <h2>{t('10. อ่านกระดานจากรูป (Neuro-Symbolic AI)', '10. Reading a board from a picture (Neuro-Symbolic AI)')}</h2>
+        <p>
+          {t(
+            'ข้อ 1–9 ถือว่า AI รู้อยู่แล้วว่าหมากอยู่ตรงไหน แต่ถ้าเกมเล่นบนกระดาษหรือในแอปอื่น ต้องอ่านตำแหน่งจากรูปก่อน หน้า "ตาต่อไป" จึงอ่านกระดานจากรูปแคปจอหรือจากกล้องได้ งานนี้ใช้ AI สองแบบช่วยกัน',
+            'Sections 1–9 assume the AI already knows where the stones are. For a game played on paper or in another app, the position has to be read from a picture first, so the "Next move" page can read a board from a screenshot or the camera. That takes two kinds of AI working together.',
+          )}
+        </p>
+        <table className="data-table">
+          <thead>
+            <tr><th></th><th>{t('Neural: โมเดลที่ดูรูปได้', 'Neural: a model that can see')}</th><th>{t('Symbolic: เรขาคณิตและกติกา', 'Symbolic: geometry and rules')}</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>{t('ทำได้ดี', 'Good at')}</b></td><td>{t('มองรูปจริงที่เอียง แสงไม่ดี หรือมีสิ่งอื่นปน', 'real pictures: tilted, badly lit, cluttered')}</td><td>{t('คำนวณแม่นยำทุกครั้ง และพิสูจน์ได้ว่าคำตอบบางแบบผิดแน่', 'exact calculation every time, and proving some answers certainly wrong')}</td></tr>
+            <tr><td><b>{t('จุดอ่อน', 'Weak at')}</b></td><td>{t('ตอบผิดได้อย่างมั่นใจ ไม่มีอะไรรับประกันว่าถูก', 'can be confidently wrong, with no guarantee')}</td><td>{t('มองรูปไม่ได้เลย', 'cannot see a picture at all')}</td></tr>
+            <tr><td><b>{t('หน้าที่ในเว็บนี้', 'Job on this site')}</b></td><td>{t('ชี้ตำแหน่งมุมตารางและหมากแต่ละเม็ดในรูป (Google Gemini)', 'point at the grid corners and every stone in the picture (Google Gemini)')}</td><td>{t('แปลงตำแหน่งเป็นจุดตัดบนกระดาน ตรวจ 3 ด่าน และส่งเหตุผลกลับเมื่อผิด', 'turn the points into intersections, check 3 gates, and send reasons back when something is wrong')}</td></tr>
+          </tbody>
+        </table>
+        <p>
+          {t(
+            'Neuro-Symbolic AI คือการให้แต่ละฝั่งทำส่วนที่ตัวเองเก่ง และให้ฝั่ง symbolic ตรวจคำตอบของฝั่ง neural ก่อนนำไปใช้ เป็นแนวเดียวกับระบบ LLM + Z3 ที่ให้โมเดลภาษาแปลเรื่องเล่าเป็นข้อเท็จจริง แล้วให้ solver พิสูจน์ (Logic-LM)',
+            'Neuro-symbolic AI lets each side do what it is good at, and has the symbolic side check the neural side’s answer before it is used. It is the same idea as LLM + Z3 systems, where a language model translates a story into facts and a solver proves things from them (Logic-LM).',
+          )}
+        </p>
+
+        <h3>{t('ขั้นตอน', 'The steps')}</h3>
+        <ol className="t-list">
+          <li><b>{t('ชี้ (neural)', 'Point (neural)')}</b> {t('ส่งรูปให้โมเดลพร้อมคำสั่งให้ชี้มุมทั้ง 4 ของตาราง และหมากทุกเม็ด เป็นพิกัด [y, x] ตั้งแต่ 0 ถึง 1000 ในรูปแบบ JSON ที่กำหนด (JSON schema)', 'The picture goes to the model, which is asked to point at the 4 corners of the grid and at every stone, as [y, x] from 0 to 1000, in a fixed JSON shape (a JSON schema).')}</li>
+          <li><b>{t('ด่าน 1 รูปแบบคำตอบ', 'Gate 1, answer format')}</b> {t('เป็น JSON ที่มีมุมครบ 4 มุม รายการหมากดำและขาว และตัวเลขอยู่ในช่วง', 'It must be JSON with all 4 corners, a list of black and a list of white stones, and numbers in range.')}</li>
+          <li><b>Homography</b> {t('มุมทั้ง 4 กำหนดการแปลงมุมมอง (perspective) ระหว่างรูปกับกระดานได้แบบเดียว จึงคำนวณได้ว่าแต่ละจุดในรูปตรงกับตำแหน่งไหนบนตาราง แล้ววางหมากลงจุดตัดที่ใกล้ที่สุด รูปที่ถ่ายเอียงก็ใช้ได้ และโมเดลไม่ต้องนับเส้นเอง', 'Four corners fix exactly one perspective mapping between the picture and the board, so every point in the picture can be worked out as a place on the grid and put on the nearest intersection. Tilted photos work, and the model never has to count lines.')}</li>
+          <li><b>{t('ด่าน 2 เรขาคณิต', 'Gate 2, geometry')}</b> {t(`มุมทั้ง 4 ต้องเป็นสี่เหลี่ยมจริง หมากต้องอยู่บนกระดาน ห่างจุดตัดไม่เกิน 0.45 ช่อง และไม่ซ้อนกัน ถ้าห่าง 0.35–0.45 ช่อง ยอมรับแต่วงไว้ให้คนตรวจ`, 'The corners must form a real board; every stone must be on the board, within 0.45 of a square of an intersection, and alone on it. Between 0.35 and 0.45 the stone is accepted but marked for a person to check.')}</li>
+          <li><b>{t('ด่าน 3 กติกา', 'Gate 3, rules')}</b> {t('ดำเดินก่อนและผลัดกันเดิน ดำจึงต้องมีเท่ากับขาวหรือมากกว่า 1 เม็ด มีห้าตัวได้ไม่เกินฝ่ายเดียว และต้องเป็นฝ่ายที่เดินล่าสุด', 'Black moves first and the players alternate, so black has as many stones as white or one more; at most one side has five in a row, and it must be the side that moved last.')}</li>
+          <li><b>Feedback</b> {t('ถ้าไม่ผ่านด่านไหน ส่งเหตุผลกลับให้โมเดลดูรูปใหม่ สูงสุด 3 ครั้ง', 'If a gate fails, the reasons go back to the model and it looks again, up to 3 tries.')}</li>
+          <li><b>{t('คนยืนยัน', 'A person confirms')}</b> {t('แสดงกระดานที่อ่านได้พร้อมวงจุดที่ควรตรวจ คนแก้ได้ก่อนกดใช้ จากนั้น engine ในข้อ 2–8 เป็นผู้เลือกตา โมเดลไม่ได้เลือกตาเดิน', 'The board is shown with the points to check ringed, and the person can fix it before using it. Then the engine from sections 2–8 chooses the move; the model never does.')}</li>
+        </ol>
+
+        <h3>{t('ลองดูทีละขั้น', 'Step through it')}</h3>
+        <p className="muted small">
+          {t(
+            'เดโมนี้ใช้โมเดลจำลองที่ทำผิดแบบเดียวกับที่โมเดลจริงทำ ไม่ได้ส่งรูปไปที่ไหน แต่ด่านตรวจทั้ง 3 ด่านเป็นโค้ดชุดเดียวกับที่ใช้อ่านรูปจริง',
+            'This demo uses a stand-in model that makes the same kinds of mistakes real models make, and nothing is sent anywhere; the 3 gates are the same code that checks real readings.',
+          )}
+        </p>
+        <NeuroDemo />
+
+        <h3>{t('ทำไมให้โมเดล "ชี้" แทน "เขียนกระดาน"', 'Why the model points instead of writing the board')}</h3>
+        <p>
+          {t(
+            'แบบแรกที่ลองคือให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้โมเดลนับเส้น และโมเดลที่ดูรูปมักนับพลาด หมากจึงเลื่อนไป 1–2 เส้น การชี้ตำแหน่งในรูปเป็นสิ่งที่โมเดลทำได้ดีกว่า ส่วนการนับเส้นยกให้ฝั่ง symbolic คำนวณ',
+            'The first version asked the model to write the board as 15 rows of characters. That makes it count lines, which vision models do badly, so stones landed one or two lines off. Pointing at places in a picture is what these models do well; counting lines is left to the symbolic side.',
+          )}
+        </p>
+        <table className="data-table">
+          <thead>
+            <tr><th>{t('วิธี (gemini-3.5-flash-lite)', 'Method (gemini-3.5-flash-lite)')}</th><th>{t('แคปจอ หมาก 4 เม็ด', 'Screenshot, 4 stones')}</th><th>{t('รูปถ่าย หมาก 28 เม็ด', 'Photo, 28 stones')}</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>{t('เขียนกระดาน 15 แถว', 'Write 15 rows')}</td><td>{t('ผิด 7–8 จุด', '7–8 points wrong')}</td><td>{t('ผิด 34–37 จุด', '34–37 points wrong')}</td></tr>
+            <tr><td>{t('ชี้ตำแหน่ง + homography', 'Point + homography')}</td><td>{t('ถูกทุกจุดเกือบทุกครั้ง', 'every point right in most runs')}</td><td>{t('ผิด 0–4 จุด ส่วนใหญ่เป็นหมากที่ตกหล่น', '0–4 points wrong, mostly missed stones')}</td></tr>
+          </tbody>
+        </table>
+        <p className="muted small">
+          {t(
+            'นับจุดที่อ่านผิดจากทั้งหมด 225 จุด หมากที่เลื่อนไปหนึ่งเม็ดนับเป็นผิด 2 จุด (จุดที่หายและจุดที่เกิน) ทดลองกับรูปจำนวนน้อยเพราะโควตาฟรีของ API จำกัด ตัวเลขจึงบอกแนวโน้ม ไม่ใช่ค่าเฉลี่ยที่แม่นยำ โมเดล gemini-robotics-er-2-preview ซึ่งออกแบบมาเพื่อระบุตำแหน่งของสิ่งต่าง ๆ ในรูป อ่านรูปถ่าย 28 เม็ดได้ถูกทุกจุด เว็บนี้จึงใช้เป็นตัวหลัก และใช้ flash-lite เป็นตัวสำรองเมื่อตัวหลักไม่ว่าง การตัดรูปเฉพาะกระดานแล้วอ่านซ้ำช่วยได้ ส่วนการปรับ contrast หรือความคมของรูปไม่ช่วย',
+            'Counted over all 225 points; a stone one line off counts as 2 wrong points (one missing, one extra). Only a few pictures were tried because the free API quota is small, so the numbers show a trend, not a precise average. gemini-robotics-er-2-preview, which is built for locating things in pictures, read the 28-stone photo with every point right, so this site uses it first and falls back to flash-lite when it is busy. Cropping the picture to the board and reading again helps; adjusting contrast or sharpness does not.',
+          )}
+        </p>
+
+        <h3>{t('ด่านตรวจจับอะไรได้ และอะไรไม่ได้', 'What the gates catch, and what they cannot')}</h3>
+        <table className="data-table">
+          <thead><tr><th>{t('ความผิดพลาดของโมเดล', 'Model mistake')}</th><th>{t('ตัวอย่าง', 'Example')}</th><th>{t('จับได้ไหม', 'Caught?')}</th></tr></thead>
+          <tbody>
+            <tr><td>{t('ตอบผิดรูปแบบ', 'Wrong answer format')}</td><td>{t('ไม่ใช่ JSON มุมไม่ครบ ตัวเลขเกิน 1000', 'not JSON, a corner missing, a number over 1000')}</td><td>{t('✓ ด่าน 1', '✓ gate 1')}</td></tr>
+            <tr><td>{t('มุมผิด', 'Wrong corners')}</td><td>{t('มุมไขว้กัน หรือเล็กจนไม่ใช่กระดาน', 'crossed, or too small to be a board')}</td><td>{t('✓ ด่าน 2', '✓ gate 2')}</td></tr>
+            <tr><td>{t('ชี้ผิดที่ชัดเจน', 'Clearly misplaced point')}</td><td>{t('กึ่งกลางระหว่างเส้น นอกกระดาน สองเม็ดที่จุดเดียว', 'between lines, off the board, two stones on one point')}</td><td>{t('✓ ด่าน 2', '✓ gate 2')}</td></tr>
+            <tr><td>{t('อ่านสีผิด 1 เม็ด', 'One stone read as the wrong color')}</td><td>{t('ดำกลายเป็นขาว', 'black taken for white')}</td><td>{t('✓ ด่าน 3 เสมอ เพราะจำนวนดำกับขาวจะต่างกันผิดกติกา', '✓ gate 3, always: the black and white counts no longer fit the rules')}</td></tr>
+            <tr><td>{t('หมากตกหล่น 1 เม็ด', 'One stone missed')}</td><td>{t('มองไม่เห็นหมากที่ขอบรูป', 'a stone at the edge not seen')}</td><td>{t('บางครั้ง ด่าน 3 จับได้เมื่อจำนวนหมากกลายเป็นไปไม่ได้', 'sometimes: gate 3 catches it when the counts become impossible')}</td></tr>
+            <tr><td>{t('ชี้เยื้องเล็กน้อย', 'Pointed a little off')}</td><td>{t('ห่างจุดตัด 0.35–0.45 ช่อง', '0.35–0.45 of a square from the intersection')}</td><td>{t('ผ่าน แต่วงส้มให้คนตรวจ', 'passes, ringed in orange for a person')}</td></tr>
+            <tr><td>{t('ผิด แต่ยังถูกกติกา', 'Wrong but still legal')}</td><td>{t('ชี้ผิดจุดตัดจนดูเหมือนอยู่บนจุดตัดอื่น หรือสองเม็ดสลับสีกัน', 'pointed so far off it looks like another intersection, or two stones with swapped colors')}</td><td>{t('✗ อ่านรอบสองแบบตัดเฉพาะกระดานช่วยได้บางส่วน ที่เหลือต้องให้คนตรวจ', '✗ a second reading cropped to the board helps a little; the rest needs the person’s check')}</td></tr>
+          </tbody>
+        </table>
+        <p>
+          {t(
+            'ข้อสุดท้ายคือขีดจำกัดเดียวกับระบบ LLM + Z3: ข้อเท็จจริงที่แต่งขึ้นแต่ไม่ขัดกับกฎ ผ่านทุกด่าน ฝั่ง symbolic พิสูจน์ได้ว่าคำตอบบางแบบผิดแน่ แต่พิสูจน์ไม่ได้ว่าคำตอบถูก จึงต้องมีคนยืนยันเป็นขั้นสุดท้าย',
+            'The last row is the same limit LLM + Z3 systems have: a made-up fact that breaks no rule passes every gate. The symbolic side can prove some answers wrong but cannot prove an answer right, so a person confirms at the end.',
+          )}
+        </p>
+
+        <h3>{t('เทียบกับระบบ LLM + Z3', 'Compared with LLM + Z3')}</h3>
+        <table className="data-table">
+          <thead><tr><th>{t('ขั้น', 'Step')}</th><th>{t('LLM + Z3 (คำถามทางกฎหมาย)', 'LLM + Z3 (legal questions)')}</th><th>{t('เว็บนี้ (อ่านกระดาน)', 'This site (reading a board)')}</th></tr></thead>
+          <tbody>
+            <tr><td><b>{t('แปล', 'Translate')}</b></td><td>{t('LLM แปลเรื่องเล่าเป็นข้อเท็จจริง', 'the LLM turns a story into facts')}</td><td>{t('โมเดลชี้ตำแหน่งมุมและหมากในรูป', 'the model points at the corners and stones in the picture')}</td></tr>
+            <tr><td><b>{t('ด่าน 1', 'Gate 1')}</b></td><td>{t('ไวยากรณ์และ signature ของข้อเท็จจริง', 'syntax and signature of the facts')}</td><td>{t('รูปแบบ JSON ตาม schema', 'JSON in the agreed schema')}</td></tr>
+            <tr><td><b>{t('แปลงเป็นแบบจำลอง', 'Build a formal model')}</b></td><td>{t('ข้อเท็จจริงเป็นสูตรตรรกะให้ Z3', 'facts become logic formulas for Z3')}</td><td>{t('มุม → homography → จุดตัดบนกระดาน', 'corners → homography → intersections')}</td></tr>
+            <tr><td><b>{t('ตรวจ', 'Check')}</b></td><td>{t('Z3 พิสูจน์ว่า TRUE, FALSE หรือ UNKNOWN', 'Z3 proves TRUE, FALSE or UNKNOWN')}</td><td>{t('ด่าน 2 เรขาคณิต และด่าน 3 กติกาของเกม', 'gate 2 geometry and gate 3 the rules of the game')}</td></tr>
+            <tr><td><b>Feedback</b></td><td>{t('บอก LLM ว่าขาดข้อเท็จจริงอะไร', 'tell the LLM which facts are missing')}</td><td>{t('บอกโมเดลว่าเม็ดไหนหรือกติกาข้อไหนผิด', 'tell the model which stone or rule is wrong')}</td></tr>
+            <tr><td><b>{t('ทดสอบความสม่ำเสมอ', 'Consistency test')}</b></td><td>{t('ถามคำถามเดิมด้วยถ้อยคำต่างกัน', 'ask the same question in different words')}</td><td>{t('อ่านรูปที่ตัดเฉพาะกระดานซ้ำ แล้ววงจุดที่สองรอบไม่ตรงกัน', 'read the picture again cropped to the board, and ring points where the two readings differ')}</td></tr>
+            <tr><td><b>{t('ขีดจำกัด', 'Limit')}</b></td><td>{t('ข้อเท็จจริงที่แต่งขึ้นผ่านทุกด่าน', 'a made-up fact passes every gate')}</td><td>{t('หมากที่ชี้ผิดแต่ยังถูกกติกา ผ่านทุกด่าน', 'a misplaced stone that is still legal passes every gate')}</td></tr>
+          </tbody>
+        </table>
+        <p className="muted small">
+          {t(
+            'งานนี้ไม่ได้ train หรือ fine-tune โมเดล และไม่ได้เขียนกติกาเกมด้วยภาษาตรรกะ โมเดลถูกใช้ผ่าน API ตามที่เป็น ฝั่ง symbolic เขียนด้วย TypeScript ธรรมดา',
+            'No model was trained or fine-tuned, and the rules are not written in a logic language: the model is used as it is through an API, and the symbolic side is plain TypeScript.',
+          )}
+        </p>
+        <div className="hero-actions">
+          <Link to="/analyze" className="btn primary">{t('ลองอ่านกระดานจากรูป →', 'Try reading a board from a picture →')}</Link>
         </div>
       </section>
     </main>

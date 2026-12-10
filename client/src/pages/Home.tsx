@@ -16,7 +16,7 @@ export default function Home() {
     {
       to: '/theory', tag: t('ทฤษฎี', 'Theory'),
       title: t('AI เลือกตาเดินอย่างไร', 'How the AI chooses a move'),
-      body: t('เริ่มจากพื้นฐาน minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วย cutoff + Eval, move ordering และ iterative deepening', 'From the basics, minimax and α–β with a tree you can step through, on to cutoff + Eval, move ordering and iterative deepening.'),
+      body: t('เริ่มจากพื้นฐาน minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วย cutoff + Eval, move ordering, iterative deepening และการอ่านกระดานจากรูปด้วยวิธี Neuro-Symbolic', 'From the basics, minimax and α–β with a tree you can step through, on to cutoff + Eval, move ordering, iterative deepening, and reading a board from a picture the neuro-symbolic way.'),
     },
     {
       to: '/patterns', tag: t('รูปแบบหมาก', 'Patterns'),

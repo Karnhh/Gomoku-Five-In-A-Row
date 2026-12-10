@@ -4,6 +4,7 @@
 // confirm the board. The picture can be read a second time, cut down to the
 // board, and the two readings are compared.
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { gridToPicture } from '@gomoku/ai/neuro-symbolic';
 import type { Attempt, BoardFromPicture } from '@gomoku/ai/neuro-symbolic';
 import type { Player } from '@gomoku/shared/rules';
@@ -191,6 +192,7 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
                 'Take a screenshot or a photo of a 15×15 black-and-white board. A model points at the corners of the grid and at every stone (neural side); geometry and the rules of the game work out and check the board (symbolic side) and send back any problems; and you confirm the board before the engine suggests a move.',
               )
               : t('อ่านกระดานจากรูปแคปจอหรือรูปถ่าย แล้วใช้ต่อบนกระดานนี้', 'Read the board from a screenshot or a photo, then use it here.')}
+            {open && <> <Link to="/theory#neuro">{t('ดูวิธีทำงานทีละขั้น →', 'See how it works, step by step →')}</Link></>}
           </p>
         </div>
         <button className="btn" onClick={() => { setOpen(!open); setCamera(false); }} aria-expanded={open}>{open ? t('ซ่อน', 'Hide') : t('เปิด', 'Open')}</button>

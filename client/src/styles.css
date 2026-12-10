@@ -404,6 +404,37 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .mm-leaf.pruned text:not(.mm-cut) { text-decoration: line-through; }
 .mm-leaf .mm-cut { font-family: var(--font); font-size: 11px; font-weight: 600; fill: var(--danger); }
 .step-msg { min-height: 4.8em; margin: 12px 0 4px; padding: 10px 14px; background: var(--surface-2); border-radius: 10px; }
+
+/* the board-reading demo on the Theory page; the picture keeps photo colors in both themes */
+.ns-demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ns-demo-left { min-width: 0; }
+.ns-demo-right { min-width: 0; }
+.ns-demo-right .step-msg { margin-top: 8px; }
+.ns-demo-pic { display: block; width: 100%; height: auto; border-radius: 10px; }
+.ns-demo-pic .table { fill: #5f5850; }
+.ns-demo-pic .wood { fill: #dbb26a; }
+.ns-demo-pic .pline line { stroke: #6b4a1f; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ns-demo-pic .pstone.black { fill: #1b1b1b; }
+.ns-demo-pic .pstone.white { fill: #f6f5f0; stroke: #8a8a85; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ns-demo-pic .grid line { stroke: #22d3ee; stroke-width: 1.5; stroke-opacity: 0.8; vector-effect: non-scaling-stroke; }
+.ns-demo-pic .corner { fill: #22d3ee; stroke: #0e7490; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ns-demo-pic .pt { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ns-demo-pic .pt.black { fill: #111; stroke: #22d3ee; }
+.ns-demo-pic .pt.white { fill: #fff; stroke: #0e7490; }
+.ns-demo-pic .bad { fill: none; stroke: #ef4444; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.ns-demo-pic .bad.dashed { stroke-dasharray: 6 4; }
+.ns-demo-pic .sus { fill: none; stroke: #f59e0b; stroke-width: 3; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.ns-legend { margin: 6px 0 0; }
+.gate-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.gate-chip { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.gate-chip.pass { color: var(--good); border-color: currentColor; }
+.gate-chip.fail { color: var(--danger); border-color: currentColor; }
+.ns-feedback { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.ns-feedback pre { white-space: pre-wrap; word-break: break-word; margin: 0; max-height: 220px; overflow: auto; }
+@media (max-width: 760px) {
+  .ns-demo { grid-template-columns: 1fr; }
+  .ns-demo-left { max-width: 380px; width: 100%; margin: 0 auto; }
+}
 .data-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
 .data-table th, .data-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .data-table th { font-size: 13px; color: var(--muted); font-weight: 600; }
