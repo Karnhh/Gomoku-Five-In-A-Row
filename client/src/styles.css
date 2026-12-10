@@ -260,6 +260,7 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .ns-camera video { width: 100%; max-height: 420px; object-fit: contain; border-radius: var(--radius); background: #000; }
 .ns-camera-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ns-camera-pick select { flex: 1 1 220px; min-width: 0; max-width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+.ns-camera-pick input[type=range] { flex: 1 1 160px; min-width: 0; accent-color: var(--accent); }
 .ns-result { display: flex; flex-direction: column; gap: 14px; }
 .ns-reading { min-width: 0; }
 .ns-attempts { margin: 6px 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
