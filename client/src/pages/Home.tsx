@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Board from '../components/Board.tsx';
 import { HOME_POSITION, setupBoard } from '../data/positions.ts';
+import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n.tsx';
 
 const board = setupBoard(HOME_POSITION);
@@ -72,7 +73,7 @@ export default function Home() {
       <section className="stats">
         {stats.map(([n, l]) => (
           <div key={l} className="card stat">
-            <div className="num">{n}</div>
+            <div className="num">{sup(n)}</div>
             <div className="lbl">{l}</div>
           </div>
         ))}

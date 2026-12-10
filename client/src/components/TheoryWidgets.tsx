@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { CELLS, cellLabel, findWinner, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -418,124 +418,380 @@ export function NeuroDemo() {
 }
 
 // ── Architecture of the board reader: what runs where ──────────────────────
+//
+// Boxes with icons and short names; the details open in a panel below when a
+// box is hovered, tapped or reached by the play-through. "Watch it work" sends
+// a ring through the pipeline along the same three tries as the stand-in model
+// (gate 2 fails, then gate 3, then everything passes).
+//
+// Smooth on 60, 120 Hz or faster screens: React only renders when the step
+// changes (about once a second); the ring itself moves by a CSS transition of
+// `transform`, and every other effect animates only `transform` or `opacity`,
+// which the GPU runs at the screen's own rate. The play-through pauses when the
+// diagram scrolls out of view, and reduced-motion settings turn the movement
+// into jumps (see the prefers-reduced-motion rule in styles.css).
 
-type ArchKind = 'neural' | 'sym' | 'person' | 'plain';
+type TH_EN = [string, string];
+type ArchId = 'picture' | 'shrink' | 'post' | 'point' | 'gate1' | 'homography' | 'gate2' | 'gate3' | 'feedback' | 'result' | 'confirm' | 'reread' | 'engine' | 'move';
+type ArchTone = 'neural' | 'sym' | 'person' | 'loop' | 'plain';
+type ArchMark = 'pass' | 'fail' | 'warn';
+type ArchWhere = 'browser' | 'server' | 'google';
+type IconName = 'picture' | 'shrink' | 'send' | 'eye' | 'braces' | 'grid' | 'target' | 'scale' | 'loop' | 'person' | 'tree' | 'star' | 'crop' | 'browser' | 'server' | 'key';
 
-function ArchNode({ kind, n, title, gate, children }: { kind: ArchKind; n?: number; title: string; gate?: boolean; children?: ReactNode }) {
-  return (
-    <div className={`arch-node ${kind}`}>
-      <div className="arch-node-title">
-        {n !== undefined && <span className="arch-n">{n}</span>}
-        <b>{title}</b>
-        {gate && <span className="arch-x" aria-hidden="true">✗</span>}
-      </div>
-      {children && <div className="arch-node-text">{children}</div>}
-    </div>
-  );
+const ICON: Record<IconName, ReactNode> = {
+  picture: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m4 18 5-5 3 3 3-3 5 5" /></>,
+  shrink: <path d="M4 14h6v6M20 10h-6V4M10 14l-6 6M14 10l6-6" />,
+  send: <path d="M12 4v15M6.5 13.5 12 19l5.5-5.5" />,
+  eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>,
+  braces: <path d="M9 4H8a2 2 0 0 0-2 2v3.5A2.5 2.5 0 0 1 3.5 12 2.5 2.5 0 0 1 6 14.5V18a2 2 0 0 0 2 2h1M15 4h1a2 2 0 0 1 2 2v3.5a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0-2.5 2.5V18a2 2 0 0 1-2 2h-1" />,
+  grid: <><path d="M7 5h10l4 14H3L7 5Z" /><path d="M5 12h14M10.3 5 9 19M13.7 5 15 19" /></>,
+  target: <><path d="M3 8h18M3 16h18M8 3v18M16 3v18" opacity="0.4" /><circle cx="16" cy="16" r="3.2" /></>,
+  scale: <><path d="M12 4v16M8 20h8M5 7h14" /><path d="m5 7-3 6a3 3 0 0 0 6 0L5 7ZM19 7l-3 6a3 3 0 0 0 6 0l-3-6Z" /></>,
+  loop: <><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v5h-5" /></>,
+  person: <><circle cx="12" cy="8" r="3.6" /><path d="M5 20a7 7 0 0 1 14 0" /></>,
+  tree: <><circle cx="12" cy="5" r="2" /><circle cx="5.5" cy="18" r="2" /><circle cx="12" cy="18" r="2" /><circle cx="18.5" cy="18" r="2" /><path d="M12 7v9M11 8.7 6.5 16M13 8.7l4.5 7.3" /></>,
+  star: <><circle cx="12" cy="12" r="8.5" /><path d="m12 7.8 1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 7.8Z" /></>,
+  crop: <><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M2 6h14a2 2 0 0 1 2 2v14" /></>,
+  browser: <><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01" /></>,
+  server: <><rect x="4" y="3.5" width="16" height="7" rx="2" /><rect x="4" y="13.5" width="16" height="7" rx="2" /><path d="M8 7h.01M8 17h.01" /></>,
+  key: <><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M17 6l2 2M15 8l2 2" /></>,
+};
+
+function Icon({ name }: { name: IconName }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true">{ICON[name]}</svg>;
 }
 
-function ArchArrow() {
-  return <svg className="arch-arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1.5l5 4.5-5 4.5" /></svg>;
+interface ArchNodeInfo { n?: number; tone: ArchTone; icon: IconName; where: ArchWhere; title: TH_EN; sub: TH_EN; detail: TH_EN; code?: string }
+
+const ARCH: Record<ArchId, ArchNodeInfo> = {
+  picture: {
+    tone: 'plain', icon: 'picture', where: 'browser', title: ['รูป', 'Picture'], sub: ['แคปจอ · วาง · กล้อง', 'screenshot · paste · camera'],
+    detail: ['ลากรูปมาวาง วางจากคลิปบอร์ด เลือกไฟล์ หรือถ่ายด้วยกล้องในหน้า "ตาต่อไป" ภาพจากกล้องอยู่ในเบราว์เซอร์ ส่งเฉพาะรูปที่กดถ่าย', 'Drop, paste or choose a picture, or take one with the camera on the "Next move" page. The live camera view stays in the browser; only the photo taken is sent.'],
+    code: 'client/src/components/PictureImport.tsx',
+  },
+  shrink: {
+    tone: 'plain', icon: 'shrink', where: 'browser', title: ['ย่อรูป', 'Shrink'], sub: ['JPEG ≤ 1280 px', 'JPEG ≤ 1280 px'],
+    detail: ['ย่อรูปเป็น JPEG ด้านยาวไม่เกิน 1280 px ให้ส่งได้เร็วและไม่เกินขนาดที่เซิร์ฟเวอร์รับ', 'The picture becomes a JPEG at most 1280 px on its long side, so it uploads quickly and fits what the server accepts.'],
+    code: 'client/src/vision/api.ts',
+  },
+  post: {
+    tone: 'plain', icon: 'send', where: 'browser', title: ['POST /api/vision/read', 'POST /api/vision/read'], sub: ['รูป + กระดานรอบก่อน (ถ้ามี)', 'picture + earlier board, if any'],
+    detail: ['ส่งรูปไปที่เซิร์ฟเวอร์ พร้อมกระดานจากการอ่านรอบก่อนถ้ามี เซิร์ฟเวอร์เป็นที่เดียวที่มี API key ของโมเดล เบราว์เซอร์ไม่เคยเห็น key และรูปอยู่ในหน่วยความจำเฉพาะระหว่างอ่าน ไม่ถูกบันทึกลงดิสก์ ฐานข้อมูล หรือ log', 'The picture goes to the server, with the board from an earlier reading if there is one. Only the server holds the model’s API key; browsers never see it. The picture stays in memory only while it is read: it is not written to disk, the database or the logs.'],
+    code: 'server/src/vision.ts',
+  },
+  point: {
+    n: 1, tone: 'neural', icon: 'eye', where: 'google', title: ['ชี้', 'Point'], sub: ['มุม 4 มุม + หมากทุกเม็ด', '4 corners + every stone'],
+    detail: ['ส่วน neural และเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก เซิร์ฟเวอร์ส่งรูปให้ Gemini ชี้มุมทั้ง 4 ของตารางและหมากทุกเม็ด เป็นพิกัด [y, x] 0–1000 ตาม JSON schema ถ้ารุ่นแรกไม่ว่างใช้รุ่นถัดไป: robotics-er-2-preview → 3.5-flash-lite → 3.1-flash-lite', 'The neural part, and the only part with no guarantee of being right. The server asks Gemini to point at the 4 grid corners and every stone as [y, x] from 0 to 1000, in a JSON schema. A busy model hands over to the next: robotics-er-2-preview → 3.5-flash-lite → 3.1-flash-lite.'],
+    code: 'ai/neuro-symbolic/reader.ts',
+  },
+  gate1: {
+    n: 2, tone: 'sym', icon: 'braces', where: 'server', title: ['ด่าน 1', 'Gate 1'], sub: ['รูปแบบคำตอบ', 'answer format'],
+    detail: ['คำตอบต้องเป็น JSON ที่มีมุมครบ 4 มุม รายการหมากดำและขาว และตัวเลขอยู่ในช่วง 0–1000', 'The answer must be JSON with all 4 corners, a list of black and a list of white stones, and numbers from 0 to 1000.'],
+    code: 'ai/neuro-symbolic/reader.ts · parseReading',
+  },
+  homography: {
+    n: 3, tone: 'sym', icon: 'grid', where: 'server', title: ['Homography', 'Homography'], sub: ['รูป → จุดตัด', 'picture → intersections'],
+    detail: ['มุมทั้ง 4 กำหนดการแปลงมุมมองระหว่างรูปกับกระดานได้แบบเดียว จึงคำนวณได้ว่าแต่ละจุดในรูปตรงกับตำแหน่งไหนบนตาราง แล้ววางลงจุดตัดที่ใกล้ที่สุด รูปเอียงก็ใช้ได้ และโมเดลไม่ต้องนับเส้นเอง', 'Four corners fix exactly one perspective mapping between picture and board, so every point in the picture maps to a place on the grid and goes to the nearest intersection. Tilted photos work, and the model never counts lines.'],
+    code: 'ai/neuro-symbolic/geometry.ts',
+  },
+  gate2: {
+    n: 4, tone: 'sym', icon: 'target', where: 'server', title: ['ด่าน 2', 'Gate 2'], sub: ['เรขาคณิต', 'geometry'],
+    detail: ['มุมต้องเป็นสี่เหลี่ยมจริง หมากต้องอยู่บนกระดาน ห่างจุดตัดไม่เกิน 0.45 ช่อง และไม่ซ้อนกัน ถ้าห่าง 0.35–0.45 ช่อง ยอมรับ แต่วงสีส้มไว้ให้คนตรวจ', 'The corners must form a real board; every stone must be on it, within 0.45 of a square of an intersection, and alone there. From 0.35 to 0.45 it is accepted but ringed in orange for a person.'],
+    code: 'ai/neuro-symbolic/geometry.ts · placeStones',
+  },
+  gate3: {
+    n: 5, tone: 'sym', icon: 'scale', where: 'server', title: ['ด่าน 3', 'Gate 3'], sub: ['กติกาของเกม', 'rules of the game'],
+    detail: ['ดำเดินก่อนและผลัดกันเดิน ดำจึงมีเท่ากับขาวหรือมากกว่า 1 เม็ด มีห้าตัวได้ไม่เกินฝ่ายเดียว และต้องเป็นฝ่ายที่เดินล่าสุด', 'Black moves first and players alternate, so black has as many stones as white or one more; at most one side has five in a row, and it must be the side that moved last.'],
+    code: 'ai/neuro-symbolic/checks.ts',
+  },
+  feedback: {
+    n: 6, tone: 'loop', icon: 'loop', where: 'server', title: ['Feedback', 'Feedback'], sub: ['ส่งเหตุผลกลับ · ไม่เกิน 3 ครั้ง', 'reasons go back · 3 tries'],
+    detail: ['ถ้าไม่ผ่านด่านไหน ข้อความที่บอกว่าผิดตรงไหนและผิดอย่างไรถูกส่งกลับให้โมเดลดูรูปใหม่ รวมไม่เกิน 3 ครั้ง ถ้าครบแล้วยังไม่ผ่าน หน้าเว็บแจ้งว่าอ่านไม่สำเร็จ', 'When a gate fails, a message saying what is wrong and where goes back to the model, which looks again: 3 tries in all. If none passes, the page says the board could not be read.'],
+    code: 'ai/neuro-symbolic/pipeline.ts',
+  },
+  result: {
+    tone: 'plain', icon: 'send', where: 'server', title: ['ผ่านครบ 3 ด่าน', 'All 3 gates passed'], sub: ['กระดาน + จุดที่ควรตรวจ', 'board + points to check'],
+    detail: ['เซิร์ฟเวอร์ส่งกลับกระดาน จุดที่ควรตรวจ ตาของใคร และทุกครั้งที่ลองพร้อมผลของแต่ละด่าน', 'The server sends back the board, the points to check, whose turn it is, and every try with what each gate found.'],
+  },
+  confirm: {
+    n: 8, tone: 'person', icon: 'person', where: 'browser', title: ['คนยืนยัน', 'A person confirms'], sub: ['ตรวจวงสีส้ม · แก้ได้', 'checks the rings · can fix'],
+    detail: ['กระดานที่อ่านได้แสดงพร้อมวงสีส้มที่จุดควรตรวจ คนแก้ได้ก่อนกด "ใช้กระดานนี้" ฝั่ง symbolic พิสูจน์ได้ว่าคำตอบบางแบบผิดแน่ แต่พิสูจน์ไม่ได้ว่าถูก ขั้นนี้จึงจำเป็น', 'The board is shown with orange rings on the points to check, and the person can fix it before "Use this board". The symbolic side can prove some answers wrong but never prove one right, so this step is needed.'],
+    code: 'client/src/components/PictureImport.tsx',
+  },
+  reread: {
+    n: 7, tone: 'person', icon: 'crop', where: 'browser', title: ['อ่านซ้ำ', 'Read again'], sub: ['ไม่บังคับ · ตัดเฉพาะกระดาน', 'optional · cropped to the board'],
+    detail: ['"ตัดเฉพาะกระดานแล้วอ่านใหม่" ตัดกระดานจากรูปเดิมตามมุมที่อ่านได้ กระดานจึงได้พิกเซลมากขึ้น แล้วส่งกลับไปอ่านพร้อมกระดานรอบแรก จุดที่สองรอบไม่ตรงกันถูกวงสีส้ม', '"Crop to the board and read again" cuts the board out of the original picture using the corners found, so it gets more pixels, and sends it to be read with the first board; points where the two readings differ get orange rings.'],
+    code: 'client/src/vision/api.ts · cropToBoard',
+  },
+  engine: {
+    tone: 'plain', icon: 'tree', where: 'browser', title: ['Engine α–β', 'α–β engine'], sub: ['Web Worker · ข้อ 2–8', 'Web Worker · sections 2–8'],
+    detail: ['Engine α–β จากข้อ 2–8 ค้นหาตาที่ดีที่สุดใน Web Worker หน้าเว็บจึงไม่ค้างระหว่างคิด', 'The α–β engine from sections 2–8 searches for the best move in a Web Worker, so the page never freezes while it thinks.'],
+    code: 'ai/game-playing · client/src/ai-worker',
+  },
+  move: {
+    tone: 'plain', icon: 'star', where: 'browser', title: ['ตาที่แนะนำ', 'Suggested move'], sub: ['เลือกโดย engine', 'chosen by the engine'],
+    detail: ['ตาที่แนะนำมาจาก engine เท่านั้น โมเดลที่ดูรูปไม่ได้เลือกตาเดิน', 'The suggested move comes from the engine alone; the model that reads the picture never picks a move.'],
+  },
+};
+
+const WHERE: Record<ArchWhere, TH_EN> = {
+  browser: ['เบราว์เซอร์', 'Browser'],
+  server: ['เซิร์ฟเวอร์', 'Server'],
+  google: ['Google Gemini · เรียกจากเซิร์ฟเวอร์', 'Google Gemini · called by the server'],
+};
+
+interface PlayStep { at: ArchId; mark?: ArchMark; ms?: number; say: TH_EN }
+
+const GATE1_OK: PlayStep = { at: 'gate1', mark: 'pass', say: ['ด่าน 1 ผ่าน: เป็น JSON ครบทุกส่วน ตัวเลขอยู่ในช่วง', 'Gate 1 passes: well-formed JSON, every number in range.'] };
+const HOMOGRAPHY: PlayStep = { at: 'homography', say: ['Homography แปลงทุกจุดในรูปเป็นตำแหน่งบนตาราง แล้ววางลงจุดตัดที่ใกล้ที่สุด', 'The homography maps every point in the picture onto the grid and puts it on the nearest intersection.'] };
+
+/** The same three tries as the stand-in model (ai/neuro-symbolic/mock.ts) and the step-through demo below. */
+const PLAY: PlayStep[] = [
+  { at: 'picture', say: ['เริ่มจากรูปกระดาน: แคปจอ วางจากคลิปบอร์ด หรือถ่ายด้วยกล้อง', 'It starts with a picture of a board: a screenshot, a pasted image or a camera photo.'] },
+  { at: 'shrink', say: ['เบราว์เซอร์ย่อรูปเป็น JPEG ด้านยาวไม่เกิน 1280 px', 'The browser shrinks it to a JPEG at most 1280 px on the long side.'] },
+  { at: 'post', say: ['ส่งรูปไปที่เซิร์ฟเวอร์ ซึ่งเป็นที่เดียวที่มี API key', 'The picture goes to the server, the only place holding the API key.'] },
+  { at: 'point', say: ['ครั้งที่ 1: Gemini ชี้มุมทั้ง 4 และหมากทุกเม็ดเป็นพิกัด [y, x]', 'Try 1: Gemini points at the 4 corners and every stone as [y, x].'] },
+  GATE1_OK,
+  HOMOGRAPHY,
+  { at: 'gate2', mark: 'fail', ms: 2000, say: ['ด่าน 2 ไม่ผ่าน: หมากขาวเม็ดหนึ่งถูกชี้กึ่งกลางระหว่างเส้น ห่างจุดตัด 0.5 ช่อง เกิน 0.45', 'Gate 2 fails: one white stone was pointed at halfway between two lines, 0.5 of a square from any intersection (over 0.45).'] },
+  { at: 'feedback', ms: 1700, say: ['ส่งเหตุผลกลับให้โมเดล: บอกว่าเม็ดไหนผิดและผิดอย่างไร', 'The reason goes back to the model: which stone is wrong, and how.'] },
+  { at: 'point', say: ['ครั้งที่ 2: โมเดลดูรูปใหม่และแก้เม็ดนั้น', 'Try 2: the model looks again and fixes that stone.'] },
+  GATE1_OK,
+  HOMOGRAPHY,
+  { at: 'gate2', mark: 'pass', say: ['ด่าน 2 ผ่าน: ทุกเม็ดอยู่ใกล้จุดตัดและไม่ซ้อนกัน', 'Gate 2 passes: every stone is near an intersection, one per point.'] },
+  { at: 'gate3', mark: 'fail', ms: 2000, say: ['ด่าน 3 ไม่ผ่าน: ดำ 5 ขาว 6 เป็นไปไม่ได้ เพราะดำเดินก่อน แปลว่ามีหมากดำตกหล่น', 'Gate 3 fails: 5 black and 6 white is impossible, since black moves first; a black stone was missed.'] },
+  { at: 'feedback', ms: 1700, say: ['ส่งเหตุผลกลับอีกครั้ง: จำนวนหมากดำกับขาวเป็นไปไม่ได้ แปลว่าน่าจะมีหมากตกหล่น', 'The reason goes back again: the black and white counts are impossible, so a stone was probably missed.'] },
+  { at: 'point', say: ['ครั้งที่ 3: โมเดลหาหมากที่ตกหล่นเจอ', 'Try 3: the model finds the missed stone.'] },
+  GATE1_OK,
+  HOMOGRAPHY,
+  { at: 'gate2', mark: 'warn', ms: 1900, say: ['ด่าน 2 ผ่าน แต่มีหมากเม็ดหนึ่งห่างจุดตัด 0.40 ช่อง จึงวงสีส้มไว้ให้คนตรวจ', 'Gate 2 passes, but one stone is 0.40 of a square off its intersection, so it gets an orange ring for a person.'] },
+  { at: 'gate3', mark: 'pass', say: ['ด่าน 3 ผ่าน: ดำ 6 ขาว 6 ถูกกติกา', 'Gate 3 passes: 6 black and 6 white fits the rules.'] },
+  { at: 'result', say: ['ผ่านครบ 3 ด่าน เซิร์ฟเวอร์ส่งกระดานและจุดที่ควรตรวจกลับไป', 'All 3 gates passed: the server sends back the board and the points to check.'] },
+  { at: 'confirm', ms: 1800, say: ['คนตรวจจุดที่วงสีส้ม แก้ได้ หรือกดอ่านซ้ำแบบตัดเฉพาะกระดาน แล้วกด "ใช้กระดานนี้"', 'A person checks the orange ring, fixes anything wrong or reads again cropped to the board, then presses "Use this board".'] },
+  { at: 'engine', say: ['Engine α–β ใน Web Worker ค้นหาตาที่ดีที่สุด', 'The α–β engine searches for the best move in a Web Worker.'] },
+  { at: 'move', ms: 1800, say: ['ได้ตาที่แนะนำ โมเดลไม่ได้เลือกตาเดินเลย', 'Out comes the suggested move; the model never picked it.'] },
+];
+
+/** Gate marks and try results after `step` steps of the play-through. */
+function playState(step: number) {
+  const marks: Partial<Record<ArchId, ArchMark>> = {};
+  const results: ('pass' | 'fail')[] = [];
+  let tries = 0;
+  for (let i = 0; i <= step && i < PLAY.length; i++) {
+    const s = PLAY[i];
+    if (s.at === 'point') { tries++; delete marks.gate1; delete marks.gate2; delete marks.gate3; }
+    if (s.mark) marks[s.at] = s.mark;
+    if (s.mark === 'fail') results[tries - 1] = 'fail';
+    if (s.at === 'gate3' && s.mark === 'pass') results[tries - 1] = 'pass';
+  }
+  return { marks, results, tries };
 }
 
-function ArchDown({ label, sub }: { label: string; sub: string }) {
-  return (
-    <div className="arch-down">
-      <svg viewBox="0 0 12 30" aria-hidden="true"><path d="M6 1v27M1.5 23.5l4.5 4.5 4.5-4.5" /></svg>
-      <div><b>{label}</b> <span className="muted">{sub}</span></div>
-    </div>
-  );
-}
+const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '!' };
 
-/** Boxes and arrows for the picture reader: browser → server (neural + symbolic loop) → browser. Numbers match the step list. */
 export function NeuroArchitecture() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const tt = (x: TH_EN) => t(x[0], x[1]);
+  const last = PLAY.length - 1;
+  const [step, setStep] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [picked, setPicked] = useState<ArchId | null>(null);
+  const [hover, setHover] = useState<ArchId | null>(null);
+  const figRef = useRef<HTMLElement>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const spots = useRef(new Map<ArchId, HTMLElement>());
+  const spot = (id: ArchId) => (el: HTMLElement | null) => { if (el) spots.current.set(id, el); else spots.current.delete(id); };
+
+  // one step about every 1.3 s; the timer is the only thing that re-renders during play
+  useEffect(() => {
+    if (!playing) return;
+    if (step >= last) { setPlaying(false); return; }
+    const id = window.setTimeout(() => setStep((s) => Math.min(s + 1, last)), step < 0 ? 30 : PLAY[step].ms ?? 1300);
+    return () => window.clearTimeout(id);
+  }, [playing, step, last]);
+
+  // stop when the diagram leaves the screen
+  useEffect(() => {
+    const fig = figRef.current;
+    if (!playing || !fig || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setPlaying(false); });
+    io.observe(fig);
+    return () => io.disconnect();
+  }, [playing]);
+
+  const at = step >= 0 ? PLAY[step].at : null;
+  const { marks, results, tries } = useMemo(() => playState(step), [step]);
+  const focus = playing ? null : hover ?? picked;
+  const panel = focus
+    ? { id: focus, text: ARCH[focus].detail, mark: marks[focus], key: `f-${focus}` }
+    : at ? { id: at, text: PLAY[step].say, mark: PLAY[step].mark, key: `s-${step}` } : null;
+
+  // Place the ring on the current box and the bubble next to the box it talks about.
+  // One transform each per change, animated by the GPU; nothing runs per frame here.
+  useLayoutEffect(() => {
+    const fig = figRef.current, ring = ringRef.current, bubble = bubbleRef.current;
+    if (!fig || !ring || !bubble) return;
+    if (!at) delete ring.dataset.placed;
+    if (!panel) delete bubble.dataset.placed;
+    const place = () => {
+      // positions are measured from inside the diagram's border, where absolute children start
+      const f = fig.getBoundingClientRect();
+      const ox = f.left + fig.clientLeft, oy = f.top + fig.clientTop;
+      const fw = fig.clientWidth, fh = fig.clientHeight;
+      const ringAt = at && spots.current.get(at);
+      if (ringAt) {
+        // the ring is drawn 46 px wide and scaled to sit 4 px outside the icon it marks,
+        // inside the box's own padding, so it never covers the box's text
+        const r = ringAt.getBoundingClientRect();
+        ring.dataset.round = ringAt.closest('.link, .loop') ? '1' : '';
+        ring.style.transform = `translate3d(${r.left - ox + r.width / 2}px, ${r.top - oy + r.height / 2}px, 0) scale(${(r.width + 8) / 46})`;
+      }
+      const boxEl = panel && spots.current.get(panel.id)?.closest('.anode');
+      if (boxEl) {
+        const r = boxEl.getBoundingClientRect();
+        const w = bubble.offsetWidth, h = bubble.offsetHeight;
+        const cx = r.left - ox + r.width / 2;
+        const x = Math.max(8, Math.min(cx - w / 2, fw - w - 8));
+        const below = r.bottom - oy + 12;
+        const side = below + h <= fh ? 'below' : 'above';
+        const y = side === 'below' ? below : r.top - oy - h - 12;
+        bubble.dataset.side = side;
+        bubble.style.setProperty('--tip', `${Math.max(16, Math.min(cx - x, w - 16))}px`);
+        bubble.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+    };
+    // first appearance: put it in place without flying in from the corner
+    const fresh = [ring, bubble].filter((el) => (el === ring ? at : panel) && !el.dataset.placed);
+    for (const el of fresh) el.style.transition = 'none';
+    place();
+    for (const el of fresh) { void el.offsetWidth; el.style.transition = ''; el.dataset.placed = '1'; }
+    const ro = new ResizeObserver(place);
+    ro.observe(fig);
+    return () => ro.disconnect();
+  }, [at, panel?.key, lang]);
+
+  const pick = (id: ArchId) => { setPlaying(false); setPicked(picked === id ? null : id); };
+  const hoverProps = (id: ArchId) => ({
+    onPointerEnter: (e: { pointerType: string }) => { if (e.pointerType !== 'touch') setHover(id); },
+    onPointerLeave: () => setHover(null),
+  });
+  const cls = (id: ArchId) => [marks[id] && `m-${marks[id]}`, at === id && 'is-active', (hover ?? picked) === id && 'is-picked'].filter(Boolean).join(' ');
+
+  const box = (id: ArchId, extra = '') => {
+    const a = ARCH[id];
+    const m = marks[id];
+    return (
+      <button type="button" className={`anode ${a.tone} ${extra} ${cls(id)}`} aria-pressed={picked === id} onClick={() => pick(id)} {...hoverProps(id)}>
+        <span className="anode-icon" ref={spot(id)}><Icon name={a.icon} /></span>
+        <span className="anode-text">
+          <span className="anode-title">{a.n !== undefined && <span className="anode-n">{a.n}</span>}{tt(a.title)}</span>
+          <span className="anode-sub">{tt(a.sub)}</span>
+        </span>
+        <span className="anode-mark" aria-hidden="true">{m ? MARK_GLYPH[m] : ''}</span>
+      </button>
+    );
+  };
+  const link = (id: 'post' | 'result') => (
+    <div className="arch-link">
+      <button type="button" className={`anode link ${cls(id)}`} aria-pressed={picked === id} onClick={() => pick(id)} {...hoverProps(id)}>
+        <span className="anode-icon" ref={spot(id)}><Icon name="send" /></span>
+        <span className="anode-text">
+          <span className={`anode-title${id === 'post' ? ' mono' : ''}`}>{tt(ARCH[id].title)}</span>
+          <span className="anode-sub">{tt(ARCH[id].sub)}</span>
+        </span>
+      </button>
+    </div>
+  );
+  const arrow = <svg className="arch-arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1.5l5 4.5-5 4.5" /></svg>;
+
+  const toggle = () => {
+    setPicked(null);
+    if (step >= last) { setStep(-1); setPlaying(true); } else setPlaying(!playing);
+  };
+
   return (
-    <figure className="widget arch" aria-label={t('แผนภาพสถาปัตยกรรมของการอ่านกระดานจากรูป', 'Architecture diagram of reading a board from a picture')}>
-      <div className="arch-legend">
-        <span className="arch-key neural">{t('Neural: โมเดลที่ดูรูป', 'Neural: the model that sees')}</span>
-        <span className="arch-key sym">{t('Symbolic: โค้ดที่ให้ผลแน่นอน', 'Symbolic: exact code')}</span>
-        <span className="arch-key person">{t('คน', 'Person')}</span>
-        <span className="arch-key fail">{t('ไม่ผ่านด่าน', 'Gate failed')}</span>
+    <figure className="widget arch" ref={figRef} aria-label={t('แผนภาพสถาปัตยกรรมของการอ่านกระดานจากรูป', 'Architecture diagram of reading a board from a picture')}>
+      <div className="arch-bar">
+        <button type="button" className="btn primary" onClick={toggle}>
+          <svg className="arch-btn-icon fill" viewBox="0 0 24 24" aria-hidden="true">{playing ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}</svg>
+          {playing ? t('หยุด', 'Pause') : step >= last ? t('ดูอีกครั้ง', 'Watch again') : step >= 0 ? t('เล่นต่อ', 'Resume') : t('ดูการทำงาน', 'Watch it work')}
+        </button>
+        <button type="button" className="btn" onClick={() => { setPlaying(false); setPicked(null); setStep((s) => Math.min(s + 1, last)); }} disabled={step >= last}>
+          {t('ทีละขั้น', 'Step')}
+          <svg className="arch-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+        </button>
+        <button type="button" className="btn" onClick={() => { setPlaying(false); setPicked(null); setStep(-1); }} disabled={step < 0}>{t('เริ่มใหม่', 'Reset')}</button>
+        <span className="arch-tries" aria-label={t(`ลองครั้งที่ ${Math.max(tries, 0)} จาก 3`, `Try ${Math.max(tries, 0)} of 3`)}>
+          {t('ครั้งที่', 'Try')}
+          {[1, 2, 3].map((k) => <i key={k} className={`arch-try ${results[k - 1] ?? (tries === k ? 'now' : '')}`} />)}
+        </span>
       </div>
+      <p className="muted small arch-hint">
+        {t(
+          'ชี้หรือแตะกล่องเพื่อดูรายละเอียด หรือกด "ดูการทำงาน" เพื่อดูรูปหนึ่งรูปเดินผ่านระบบ ตามการลอง 3 ครั้งแบบเดียวกับเดโมด้านล่าง',
+          'Point at or tap a box for its details, or press "Watch it work" to follow one picture through the system, over the same 3 tries as the demo below.',
+        )}
+      </p>
 
       <div className="arch-lane">
-        <div className="arch-lane-head"><b>{t('เบราว์เซอร์', 'Browser')}</b><code>client/src/vision</code></div>
-        <div className="arch-row">
-          <ArchNode kind="plain" title={t('รูป', 'Picture')}>{t('แคปจอ วางจากคลิปบอร์ด หรือถ่ายด้วยกล้อง', 'a screenshot, a pasted image, or a camera photo')}</ArchNode>
-          <ArchArrow />
-          <ArchNode kind="plain" title={t('ย่อรูป', 'Shrink')}>{t('เป็น JPEG ด้านยาวไม่เกิน 1280 px', 'to a JPEG at most 1280 px on the long side')}</ArchNode>
-        </div>
+        <div className="arch-lane-head"><span className="lane-icon"><Icon name="browser" /></span><b>{t('เบราว์เซอร์', 'Browser')}</b><code className="arch-tag">client/src/vision</code></div>
+        <div className="arch-row">{box('picture')}{arrow}{box('shrink')}</div>
       </div>
 
-      <ArchDown label="POST /api/vision/read" sub={t('ส่งรูป และกระดานจากการอ่านรอบก่อน (ถ้ามี)', 'the picture, and the board from an earlier reading if there is one')} />
+      {link('post')}
 
       <div className="arch-lane">
         <div className="arch-lane-head">
-          <b>{t('เซิร์ฟเวอร์', 'Server')}</b><span>Express · Vercel</span><code>ai/neuro-symbolic</code>
-          <span>{t('API key อยู่ที่นี่ที่เดียว', 'the API key lives only here')}</span>
+          <span className="lane-icon"><Icon name="server" /></span><b>{t('เซิร์ฟเวอร์', 'Server')}</b><span>Express · Vercel</span>
+          <code className="arch-tag">ai/neuro-symbolic</code>
+          <span className="arch-tag key"><Icon name="key" />{t('API key อยู่ที่นี่ที่เดียว', 'the API key lives only here')}</span>
         </div>
         <div className="arch-server">
           <div className="arch-group neural">
             <div className="arch-group-head">Neural · Google Gemini</div>
-            <ArchNode kind="neural" n={1} title={t('ชี้', 'Point')}>
-              {t('ชี้มุม 4 มุมของตารางและหมากทุกเม็ด เป็นพิกัด [y, x] 0–1000 ในรูปแบบ JSON', 'points at the 4 grid corners and every stone as [y, x], 0–1000, in JSON')}
-            </ArchNode>
-            <p className="arch-note">
-              {t('รุ่นที่ไม่ว่างจะข้ามไปรุ่นถัดไป: ', 'a busy model hands over to the next: ')}
-              {['robotics-er-2-preview', '3.5-flash-lite', '3.1-flash-lite'].map((m, i) => <span key={m}>{i > 0 && ' → '}<span className="mono">{m}</span></span>)}
-            </p>
+            {box('point')}
           </div>
-          <ArchArrow />
+          {arrow}
           <div className="arch-group sym">
             <div className="arch-group-head">Symbolic · TypeScript</div>
-            <div className="arch-chain">
-              <ArchNode kind="sym" n={2} title={t('ด่าน 1', 'Gate 1')} gate>{t('รูปแบบคำตอบ', 'answer format')}</ArchNode>
-              <ArchArrow />
-              <ArchNode kind="sym" n={3} title="Homography">{t('จุดในรูป → จุดตัดที่ใกล้ที่สุด', 'picture point → nearest intersection')}</ArchNode>
-              <ArchArrow />
-              <ArchNode kind="sym" n={4} title={t('ด่าน 2', 'Gate 2')} gate>{t('เรขาคณิต', 'geometry')}</ArchNode>
-              <ArchArrow />
-              <ArchNode kind="sym" n={5} title={t('ด่าน 3', 'Gate 3')} gate>{t('กติกาของเกม', 'rules of the game')}</ArchNode>
-            </div>
+            <div className="arch-chain">{box('gate1', 'col')}{arrow}{box('homography', 'col')}{arrow}{box('gate2', 'col')}{arrow}{box('gate3', 'col')}</div>
           </div>
         </div>
-        <div className="arch-back" aria-hidden="true" />
-        <p className="arch-back-label">
-          <span className="arch-n">6</span>
-          <span>{t('Feedback: ไม่ผ่านด่านไหน ส่งเหตุผลกลับให้โมเดลดูรูปใหม่ รวมไม่เกิน 3 ครั้ง', 'Feedback: when a gate fails, the reasons go back and the model looks again, 3 tries in all')}</span>
-        </p>
+        <div className={`arch-back${at === 'feedback' ? ' on' : ''}`} aria-hidden="true" />
+        <div className="arch-loop-row">{box('feedback')}</div>
       </div>
 
-      <ArchDown
-        label={t('ผ่านครบ 3 ด่าน', 'All 3 gates passed')}
-        sub={t('ส่งกลับกระดาน จุดที่ควรตรวจ และตาของใคร (ถ้าครบ 3 ครั้งยังไม่ผ่าน แจ้งว่าอ่านไม่สำเร็จ)', 'the board, the points to check and whose turn it is come back (after 3 failed tries: "could not read")')}
-      />
+      {link('result')}
 
       <div className="arch-lane">
-        <div className="arch-lane-head"><b>{t('เบราว์เซอร์', 'Browser')}</b></div>
-        <div className="arch-row">
-          <ArchNode kind="person" n={8} title={t('คนยืนยัน', 'A person confirms')}>{t('ตรวจจุดที่วงสีส้ม แก้กระดานได้ก่อนกดใช้', 'checks the orange rings and can fix the board')}</ArchNode>
-          <ArchArrow />
-          <ArchNode kind="plain" title={t('Engine α–β', 'α–β engine')}>{t('ทำงานใน Web Worker ตามข้อ 2–8', 'runs in a Web Worker, sections 2–8')}</ArchNode>
-          <ArchArrow />
-          <ArchNode kind="plain" title={t('ตาที่แนะนำ', 'Suggested move')}>{t('โมเดลไม่ได้เลือกตาเดิน', 'the model never picks the move')}</ArchNode>
-        </div>
-        <p className="arch-option">
-          <span className="arch-n">7</span>
-          <span>
-            {t(
-              'ไม่บังคับ: "ตัดเฉพาะกระดานแล้วอ่านใหม่" ตัดกระดานจากรูปเดิมตามมุมที่อ่านได้ แล้วส่งกลับไปที่เซิร์ฟเวอร์พร้อมกระดานรอบแรก จุดที่สองรอบไม่ตรงกันจะถูกวงสีส้ม',
-              'Optional: "Crop to the board and read again" cuts the board out of the original picture using the corners found, and sends it back to the server with the first board; points where the two readings differ get orange rings.',
-            )}
-          </span>
-        </p>
+        <div className="arch-lane-head"><span className="lane-icon"><Icon name="browser" /></span><b>{t('เบราว์เซอร์', 'Browser')}</b></div>
+        <div className="arch-row">{box('confirm')}{arrow}{box('engine')}{arrow}{box('move')}</div>
+        <div className="arch-row arch-option-row">{box('reread', 'option')}</div>
       </div>
+
+      <div className={`arch-bubble${panel ? ' on' : ''}`} ref={bubbleRef} aria-hidden="true">
+        {panel && (
+          <div className="arch-bubble-body" key={`${panel.key}-${lang}`}>
+            <div className="arch-bubble-head">
+              <span className={`anode-icon small ${ARCH[panel.id].tone}`}><Icon name={ARCH[panel.id].icon} /></span>
+              <b>{ARCH[panel.id].n !== undefined && `${ARCH[panel.id].n}. `}{tt(ARCH[panel.id].title)}</b>
+              {panel.mark && <span className={`arch-verdict ${panel.mark}`}>{MARK_GLYPH[panel.mark]}</span>}
+              <span className="arch-where">{tt(WHERE[ARCH[panel.id].where])}</span>
+            </div>
+            <p>{tt(panel.text)}</p>
+            {focus && ARCH[focus].code && <code className="arch-tag">{ARCH[focus].code}</code>}
+          </div>
+        )}
+      </div>
+      <p className="sr-only" aria-live="polite">{panel ? `${tt(ARCH[panel.id].title)}: ${tt(panel.text)}` : ''}</p>
+
+      <span className={`arch-ring${at ? ' on' : ''}${at && PLAY[step].mark ? ` ${PLAY[step].mark}` : ''}`} ref={ringRef} aria-hidden="true" />
 
       <figcaption className="muted small">
         {t(
-          'ตัวเลขตรงกับขั้นตอนด้านล่าง กล่องสีม่วงเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก ทุกคำตอบที่ออกจากกล่องนี้จึงต้องผ่านกล่องสีเขียวอมฟ้าก่อนถึงมือคน บนเซิร์ฟเวอร์ของเว็บนี้ รูปอยู่ในหน่วยความจำเฉพาะระหว่างอ่าน ไม่ถูกบันทึกลงดิสก์ ฐานข้อมูล หรือ log',
-          'Numbers match the steps below. The purple box is the only part with no guarantee of being right, so every answer from it must pass the teal boxes before a person sees it. On this site’s server the picture stays in memory only while it is read; it is not written to disk, the database or the logs.',
+          'ตัวเลขตรงกับขั้นตอนด้านล่าง สีม่วงคือส่วน neural ซึ่งเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก ทุกคำตอบจากส่วนนี้จึงต้องผ่านส่วน symbolic สีเขียวอมฟ้าก่อนถึงมือคน',
+          'Numbers match the steps below. Purple is the neural part, the only one with no guarantee of being right, so every answer from it must pass the teal symbolic part before a person sees it.',
         )}
       </figcaption>
     </figure>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import MinimaxDemo from '../components/MinimaxDemo.tsx';
 import { CandidateDemo, DeepeningDemo, EvalDemo, NeuroArchitecture, NeuroDemo, OrderingBench } from '../components/TheoryWidgets.tsx';
+import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n.tsx';
 
 export default function Theory() {
@@ -91,15 +92,15 @@ export default function Theory() {
           <tbody>
             <tr><td>{t('หาคำตอบได้เสมอไหม', 'Does it always find an answer?')}</td><td>{t('ได้ ถ้า tree มีขนาดจำกัด', 'Yes, if the tree is finite')}</td></tr>
             <tr><td>{t('คำตอบดีที่สุดไหม', 'Is the answer the best one?')}</td><td>{t('ใช่ เมื่อคู่แข่งเล่นดีที่สุด', 'Yes, against an opponent who plays their best')}</td></tr>
-            <tr><td>{t('เวลาที่ใช้', 'Time')}</td><td><span className="mono">O(bᵐ)</span> {t('เมื่อ b คือจำนวนตาที่เลือกได้ต่อครั้ง และ m คือจำนวน ply ที่มองไป', 'where b is the number of moves available each turn and m is the number of plies looked ahead')}</td></tr>
+            <tr><td>{t('เวลาที่ใช้', 'Time')}</td><td><span className="mono">{sup('O(bᵐ)')}</span> {t('เมื่อ b คือจำนวนตาที่เลือกได้ต่อครั้ง และ m คือจำนวน ply ที่มองไป', 'where b is the number of moves available each turn and m is the number of plies looked ahead')}</td></tr>
             <tr><td>{t('หน่วยความจำที่ใช้', 'Memory')}</td><td><span className="mono">O(bm)</span> {t('เพราะค้นลงไปทีละเส้นทาง', 'because it explores one path at a time')}</td></tr>
           </tbody>
         </table>
         <p>
-          {t(
+          {sup(t(
             'ปัญหาอยู่ที่เวลา O(bᵐ): ต้นไม้ตัวอย่างมี b = 3 และ m = 2 จึงมีแค่ 3² = 9 ใบ แต่จำนวนใบโตเร็วมากเมื่อ b หรือ m เพิ่มขึ้น ข้อ 3 จะลดงานโดยไม่เปลี่ยนคำตอบ และข้อ 4 จะแสดงว่าสำหรับหมากห้าตัว แค่นั้นยังไม่พอ',
             'The trouble is the O(bᵐ) time. The example has b = 3 and m = 2, so only 3² = 9 leaves, but the number of leaves grows very fast as b or m increases. Section 3 cuts the work without changing the answer, and section 4 shows that for five in a row even that is not enough.',
-          )}
+          ))}
         </p>
       </section>
 
@@ -144,24 +145,24 @@ export default function Theory() {
           <tbody>
             <tr><td>{t('จำนวนช่อง', 'Points')}</td><td className="mono">9</td><td className="mono">225</td></tr>
             <tr><td>{t('ตาที่เลือกได้ในตาแรก (b)', 'Moves on the first turn (b)')}</td><td className="mono">9</td><td className="mono">225</td></tr>
-            <tr><td>{t('วิธีวางหมากบนกระดาน (ขอบบน)', 'Ways to fill the board (upper bound)')}</td><td className="mono">3⁹ = 19,683</td><td className="mono">3²²⁵ ≈ 10¹⁰⁷</td></tr>
-            <tr><td>{t('ขนาด game tree', 'Game-tree size')}</td><td className="mono">549,946</td><td className="num">{t('ประมาณ 10⁷⁰', 'about 10⁷⁰')}</td></tr>
+            <tr><td>{t('วิธีวางหมากบนกระดาน (ขอบบน)', 'Ways to fill the board (upper bound)')}</td><td className="mono">{sup('3⁹ = 19,683')}</td><td className="mono">{sup('3²²⁵ ≈ 10¹⁰⁷')}</td></tr>
+            <tr><td>{t('ขนาด game tree', 'Game-tree size')}</td><td className="mono">549,946</td><td className="num">{sup(t('ประมาณ 10⁷⁰', 'about 10⁷⁰'))}</td></tr>
           </tbody>
         </table>
         <h3>{t('ถ้าจะค้นให้ครบทุกแบบ ต้องรอนานแค่ไหน', 'How long would searching everything take?')}</h3>
         <p>
-          {t(
+          {sup(t(
             'ตัวคำนวณในเว็บนี้ค้นได้ราว 10⁵ node ต่อวินาทีบนเครื่องทั่วไป หนึ่งปีมีประมาณ 3 × 10⁷ วินาที จึงค้นได้ปีละราว 3 × 10¹² node การไล่ game tree ขนาด 10⁷⁰ node ให้ครบจึงใช้เวลาราว 10⁵⁷ ปี ขณะที่จักรวาลมีอายุประมาณ 1.4 × 10¹⁰ ปี',
             'The engine on this site searches about 10⁵ nodes per second on an ordinary machine. A year has about 3 × 10⁷ seconds, so that is roughly 3 × 10¹² nodes a year. Walking a game tree of 10⁷⁰ nodes would therefore take about 10⁵⁷ years, while the universe is about 1.4 × 10¹⁰ years old.',
-          )}
+          ))}
         </p>
         <table className="data-table">
           <thead><tr><th>{t('สมมติว่า', 'Suppose')}</th><th>{t('node ที่ต้องค้น', 'Nodes to search')}</th><th>{t('เวลาที่ใช้', 'Time needed')}</th><th>{t('เทียบกับอายุจักรวาล', 'Versus the age of the universe')}</th></tr></thead>
           <tbody>
-            <tr><td>{t('เว็บนี้ตามที่เป็นอยู่', 'This site as it is')}</td><td className="mono">10⁷⁰</td><td className="num">{t('~10⁵⁷ ปี', '~10⁵⁷ years')}</td><td className="num">{t('10⁴⁷ เท่า', '10⁴⁷ times')}</td></tr>
-            <tr><td>{t('เครื่องเร็วขึ้นล้านเท่า', 'A machine a million times faster')}</td><td className="mono">10⁷⁰</td><td className="num">{t('~10⁵¹ ปี', '~10⁵¹ years')}</td><td className="num">{t('10⁴¹ เท่า', '10⁴¹ times')}</td></tr>
-            <tr><td>{t('α–β ที่เรียงตาได้สมบูรณ์แบบ', 'α–β with perfect move ordering')}</td><td className="mono">√10⁷⁰ = 10³⁵</td><td className="num">{t('~10²² ปี', '~10²² years')}</td><td className="num">{t('ล้านล้านเท่า', 'a trillion times')}</td></tr>
-            <tr><td>{t('ทั้งสองอย่างพร้อมกัน', 'Both at once')}</td><td className="mono">10³⁵</td><td className="num">{t('~10¹⁶ ปี', '~10¹⁶ years')}</td><td className="num">{t('ล้านเท่า', 'a million times')}</td></tr>
+            <tr><td>{t('เว็บนี้ตามที่เป็นอยู่', 'This site as it is')}</td><td className="mono">{sup('10⁷⁰')}</td><td className="num">{sup(t('~10⁵⁷ ปี', '~10⁵⁷ years'))}</td><td className="num">{sup(t('10⁴⁷ เท่า', '10⁴⁷ times'))}</td></tr>
+            <tr><td>{t('เครื่องเร็วขึ้นล้านเท่า', 'A machine a million times faster')}</td><td className="mono">{sup('10⁷⁰')}</td><td className="num">{sup(t('~10⁵¹ ปี', '~10⁵¹ years'))}</td><td className="num">{sup(t('10⁴¹ เท่า', '10⁴¹ times'))}</td></tr>
+            <tr><td>{t('α–β ที่เรียงตาได้สมบูรณ์แบบ', 'α–β with perfect move ordering')}</td><td className="mono">{sup('√10⁷⁰ = 10³⁵')}</td><td className="num">{sup(t('~10²² ปี', '~10²² years'))}</td><td className="num">{t('ล้านล้านเท่า', 'a trillion times')}</td></tr>
+            <tr><td>{t('ทั้งสองอย่างพร้อมกัน', 'Both at once')}</td><td className="mono">{sup('10³⁵')}</td><td className="num">{sup(t('~10¹⁶ ปี', '~10¹⁶ years'))}</td><td className="num">{t('ล้านเท่า', 'a million times')}</td></tr>
           </tbody>
         </table>
         <p className="muted small">
@@ -171,10 +172,10 @@ export default function Theory() {
           )}
         </p>
         <p>
-          {t(
+          {sup(t(
             'ลองตั้งงบเวลาแบบใจกว้างดู ถ้ามีเวลา 100 วินาทีต่อตา และค้นได้ 10⁴ node ต่อวินาที จะค้นได้ 10⁶ node ต่อตา ตัวเลขนี้ห่างจาก 10⁷⁰ มากจนเครื่องที่เร็วขึ้นล้านเท่าก็ไม่ช่วย สถานการณ์เดียวกับหมากรุก ทางออกมาตรฐานคือ',
             'Take a generous budget: with 100 seconds per move and 10⁴ nodes per second, we can search 10⁶ nodes per move. That is so far from 10⁷⁰ that a machine a million times faster would not help. It is the same situation as chess, and the standard way out is:',
-          )}
+          ))}
         </p>
         <ul className="t-list">
           <li><b>Cutoff test</b> {t('หยุดค้นเมื่อถึงความลึกที่กำหนด แทนที่จะรอจนเกมจบ', 'stop at a depth limit instead of waiting for the game to end')}</li>
@@ -185,10 +186,10 @@ export default function Theory() {
       <section className="t-section" id="candidates">
         <h2>{t('5. จำกัดตาที่พิจารณา', '5. Limiting candidate moves')}</h2>
         <p>
-          {t(
+          {sup(t(
             'ลด b ก่อนเป็นอันดับแรก เพราะ b เป็นฐานของ bᵐ ถ้าพิจารณาทั้ง 200 กว่าช่อง การมองล่วงหน้า 4 ตาต้องใช้ 200⁴ = 1.6 พันล้าน node แต่ถ้าเหลือ 10 ช่อง จะใช้แค่ 10⁴ = 10,000 node',
             'Reduce b first, since b is the base of bᵐ. Looking 4 moves ahead over 200-odd points costs 200⁴ = 1.6 billion nodes; over 10 points it costs 10⁴ = 10,000.',
-          )}
+          ))}
         </p>
         <CandidateDemo />
       </section>
@@ -239,10 +240,10 @@ export default function Theory() {
       <section className="t-section" id="ordering">
         <h2>{t('7. Move ordering', '7. Move ordering')}</h2>
         <p>
-          {t(
+          {sup(t(
             'ข้อ 3 แสดงว่า α–β ตัดได้มากเมื่อเจอตาที่ดีก่อน ถ้าเรียงลำดับได้สมบูรณ์แบบ เวลาจะลดจาก O(bᵐ) เหลือ O(b^(m/2)) ซึ่งเท่ากับค้นได้ลึกขึ้นเป็นสองเท่าในเวลาเท่าเดิม การเดาว่าตาไหนน่าจะดีแล้วลองตานั้นก่อนจึงคุ้มมาก เรียกว่า move ordering',
             'Section 3 showed that α–β prunes a lot when a good move is found early. With perfect ordering the time drops from O(bᵐ) to O(b^(m/2)), which doubles the depth reachable in the same time. So it pays to guess which moves are likely to be good and try those first. This is called move ordering.',
-          )}
+          ))}
         </p>
         <p>
           {t(

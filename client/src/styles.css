@@ -12,6 +12,7 @@
   --sym-soft: #e3f3f6;
   --warn: #b45309;
   --warn-soft: #fdf1df;
+  --danger-soft: #fde8e6;
   --good: #15803d;
   --danger: #b42318;
   --board: #e3c48d;
@@ -42,6 +43,7 @@
     --sym-soft: #12303a;
     --warn: #fbbf24;
     --warn-soft: #3a2b10;
+    --danger-soft: #3b1c19;
     --good: #4ade80;
     --danger: #f97066;
     --board: #a98a58;
@@ -350,6 +352,8 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .tnode .tval { font-family: var(--mono); font-size: 10.5px; font-weight: 600; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
 .tnode.d0 .tval, .tnode.d1 .tval { font-size: 10px; }
 .tnode .tmove { font-family: var(--mono); font-size: 10px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+/* a halo the colour of the panel, so an edge passing under a move label never runs through its letters */
+.tnode .tmove { paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; stroke-linejoin: round; }
 .tree-legend, .legend-row { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
 .lg { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; border: 1.5px solid var(--muted); font-style: normal; }
 .lg.max { border: 0; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid var(--muted); }
@@ -439,65 +443,170 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .gate-chip.fail { color: var(--danger); border-color: currentColor; }
 .ns-feedback { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .ns-feedback pre { white-space: pre-wrap; word-break: break-word; margin: 0; max-height: 220px; overflow: auto; }
-/* architecture diagram of the picture reader */
-.arch { padding: 16px; }
-.arch-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
-.arch-key::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: 6px; vertical-align: -2px; }
-.arch-key.neural::before { background: var(--accent-soft); border-color: var(--accent); }
-.arch-key.sym::before { background: var(--sym-soft); border-color: var(--sym); }
-.arch-key.person::before { background: var(--warn-soft); border-color: var(--warn); }
-.arch-key.fail::before { background: none; border-color: var(--danger); border-style: dashed; }
-.arch-lane { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 12px; }
-.arch-lane-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+/* ---------- architecture diagram of the picture reader (Theory, section 10) ----------
+   Everything that moves animates only transform or opacity, so the GPU runs it at the
+   screen's own rate (60, 120 Hz or more) without relaying out or repainting the page. */
+.arch { position: relative; padding: 16px; }
+.arch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.arch-bar .btn { display: inline-flex; align-items: center; gap: 6px; }
+.arch-btn-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.arch-btn-icon.fill { fill: currentColor; stroke: none; }
+.arch-tries { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.arch-try { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: transform 0.25s ease, background-color 0.25s; }
+.arch-try.now { background: var(--accent); transform: scale(1.3); }
+.arch-try.fail { background: var(--danger); }
+.arch-try.pass { background: var(--good); }
+
+.arch-lane { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+.arch-lane-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
 .arch-lane-head b { font-size: 15px; color: var(--text); }
-.arch-lane-head code { font-family: var(--mono); font-size: 12px; }
-.arch-row, .arch-chain { display: flex; align-items: stretch; gap: 4px; }
-.arch-row > .arch-node, .arch-chain > .arch-node { flex: 1 1 0; min-width: 0; }
-.arch-arrow { flex: 0 0 20px; width: 20px; height: 12px; align-self: center; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.arch-node { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 10px 8px; font-size: 13.5px; line-height: 1.45; }
-.arch-node-title { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.arch-node-text { margin-top: 2px; color: var(--muted); }
-.arch-n { display: inline-grid; place-items: center; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1; background: var(--muted); color: var(--surface); }
-.arch-node.neural { border-color: var(--accent); background: var(--accent-soft); }
-.arch-node.neural .arch-n { background: var(--accent); }
-.arch-node.sym { border-color: var(--sym); background: var(--sym-soft); }
-.arch-node.sym .arch-n { background: var(--sym); }
-.arch-node.person { border-color: var(--warn); background: var(--warn-soft); }
-.arch-node.person .arch-n { background: var(--warn); }
-.arch-x { margin-left: auto; color: var(--danger); font-weight: 700; }
-.arch-server { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 2.4fr); gap: 4px; align-items: stretch; }
+.lane-icon { display: inline-grid; color: var(--text); }
+.lane-icon svg, .arch-tag svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.arch-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.arch-tag.key { font-family: var(--font); font-size: 12px; }
+.arch-tag.key svg { width: 14px; height: 14px; }
+
+.arch-row, .arch-chain { display: flex; align-items: stretch; gap: 6px; }
+.arch-row > .anode, .arch-chain > .anode { flex: 1 1 0; min-width: 0; }
+.arch-arrow { flex: 0 0 22px; width: 22px; height: 12px; align-self: center; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+
+/* one box: icon tile + name + a few words */
+.anode {
+  --tone: var(--muted); --tone-soft: var(--surface-2);
+  position: relative; display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface);
+  color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s;
+}
+.anode::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--tone-soft); opacity: 0; transition: opacity 0.3s; }
+.anode > * { position: relative; }
+.anode.neural { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+.anode.sym { --tone: var(--sym); --tone-soft: var(--sym-soft); }
+.anode.person { --tone: var(--warn); --tone-soft: var(--warn-soft); }
+.anode.loop { --tone: var(--danger); --tone-soft: var(--danger-soft); border-style: dashed; }
+.anode.option { border-style: dashed; }
+.anode.neural, .anode.sym, .anode.person, .anode.loop { border-color: color-mix(in srgb, var(--tone) 45%, var(--border)); }
+.anode.col { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 10px 6px; text-align: center; }
+.anode.col .anode-text { align-items: center; }
+.anode-icon { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--tone-soft); color: var(--tone); }
+.anode-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.anode-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.anode-title { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 600; }
+.anode-title.mono { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.anode-n { display: inline-grid; place-items: center; flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; background: var(--tone); color: var(--surface); font-size: 11px; font-weight: 700; }
+.anode-sub { font-size: 12.5px; color: var(--muted); }
+.anode-mark {
+  position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  color: #fff; font-size: 12px; font-weight: 700; line-height: 1; opacity: 0; transform: scale(0.4);
+  transition: opacity 0.2s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.anode.m-pass .anode-mark { background: var(--good); opacity: 1; transform: none; }
+.anode.m-fail .anode-mark { background: var(--danger); opacity: 1; transform: none; }
+.anode.m-warn .anode-mark { background: var(--warn); opacity: 1; transform: none; }
+.anode.m-fail { --tone-soft: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 60%, var(--border)); }
+.anode.is-active::before, .anode.is-picked::before { opacity: 1; }
+.anode.is-active, .anode.is-picked { border-color: var(--tone); }
+.anode.plain.is-active, .anode.plain.is-picked { --tone: var(--accent); --tone-soft: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+/* the box the ring is on stays still, so the ring stays centred on its icon */
+.can-hover .anode:hover:not(.is-active) { transform: translateY(-2px); }
+.anode:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the arrows between lanes */
+.arch-link { position: relative; display: flex; padding: 8px 0 8px 8px; }
+.arch-link::before { content: ''; position: absolute; left: 39px; top: 0; bottom: 0; border-left: 2px dashed var(--border); }
+.anode.link { flex: 0 1 auto; padding: 6px 14px 6px 12px; border-radius: 999px; }
+.anode.link .anode-icon { width: 34px; height: 34px; border-radius: 50%; }
+
+/* server: neural group → symbolic group, and the feedback loop under them */
+.arch-server { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 2.5fr); gap: 6px; align-items: stretch; }
 .arch-server > .arch-arrow { align-self: center; }
-.arch-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1.5px dashed; border-radius: 12px; background: var(--surface); }
-.arch-group.neural { border-color: var(--accent); }
-.arch-group.sym { border-color: var(--sym); }
+.arch-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px; border: 1.5px dashed; border-radius: 13px; }
+.arch-group.neural { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 35%, transparent); }
+.arch-group.sym { border-color: var(--sym); background: color-mix(in srgb, var(--sym-soft) 35%, transparent); }
+.arch-group > .anode { flex: 1; }
 .arch-group-head { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
 .arch-group.neural .arch-group-head { color: var(--accent); }
 .arch-group.sym .arch-group-head { color: var(--sym); }
 .arch-group.sym .arch-chain { flex: 1; }
-.arch-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
-.arch-note .mono { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
-/* the feedback loop: from under the symbolic group back up into the neural group */
-.arch-back { position: relative; height: 20px; margin: 0 32% 0 14%; border: 2px dashed var(--danger); border-top: 0; border-radius: 0 0 12px 12px; }
-.arch-back::before { content: ''; position: absolute; left: -8px; top: -10px; border: 7px solid transparent; border-top: 0; border-bottom: 10px solid var(--danger); }
-.arch-back-label { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 6px 0 0; font-size: 13.5px; color: var(--danger); text-align: center; }
-.arch-back-label .arch-n, .arch-option .arch-n { margin-top: 1px; }
-.arch-back-label .arch-n { background: var(--danger); }
-.arch-down { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 22px; font-size: 13.5px; line-height: 1.45; }
-.arch-down svg { flex: 0 0 12px; width: 12px; height: 30px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.arch-option { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; padding: 6px 10px; border: 1.5px dashed var(--warn); border-radius: 10px; font-size: 13px; color: var(--muted); }
-.arch-option .arch-n { background: var(--warn); }
+.arch-back { position: relative; height: 26px; margin: 0 33% 0 14%; border: 2px dashed var(--danger); border-top: 0; border-radius: 0 0 14px 14px; opacity: 0.55; transition: opacity 0.3s; }
+.arch-back.on { opacity: 1; }
+.arch-back::before { content: ''; position: absolute; left: -8px; top: -11px; border: 7px solid transparent; border-top: 0; border-bottom: 10px solid var(--danger); }
+.arch-loop-row { display: flex; justify-content: center; margin: -22px 33% 0 14%; }
+.arch-loop-row > .anode { padding: 7px 16px 7px 11px; border-radius: 999px; }
+.arch-loop-row .anode-icon { width: 32px; height: 32px; border-radius: 50%; }
+.arch-option-row { margin-top: 8px; }
+.arch-option-row > .anode { flex: 0 1 auto; }
+
+/* the ring that travels from box to box during the play-through */
+.arch-ring {
+  position: absolute; left: -23px; top: -23px; z-index: 3; width: 46px; height: 46px; border-radius: 14px;
+  border: 2.5px solid var(--accent); pointer-events: none; opacity: 0; will-change: transform;
+  transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.25s, border-color 0.25s;
+}
+.arch-ring[data-round='1'] { border-radius: 50%; }
+.arch-ring::after { content: ''; position: absolute; inset: -2.5px; border-radius: inherit; border: 2.5px solid; border-color: inherit; opacity: 0; }
+.arch-ring.on { opacity: 1; }
+.arch-ring.on::after { animation: arch-pulse 1.4s ease-out infinite; }
+.arch-ring.fail { border-color: var(--danger); }
+.arch-ring.pass { border-color: var(--good); }
+.arch-ring.warn { border-color: var(--warn); }
+/* the pulse stays within the box's padding too */
+@keyframes arch-pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.08); opacity: 0; } }
+
+/* the bubble beside the box in focus, or the box the play-through has reached */
+.arch-hint { margin: -6px 0 12px; }
+.arch-bubble {
+  position: absolute; left: 0; top: 0; z-index: 5; width: min(380px, calc(100% - 16px));
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 12px 32px rgb(0 0 0 / 0.16);
+  pointer-events: none; opacity: 0; will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.2s;
+}
+.arch-bubble.on { opacity: 1; }
+.arch-bubble::before {
+  content: ''; position: absolute; left: var(--tip, 50%); width: 12px; height: 12px; margin-left: -6px;
+  background: var(--surface); border: 1px solid var(--border); transform: rotate(45deg);
+}
+.arch-bubble[data-side='below']::before { top: -7px; border-right: 0; border-bottom: 0; }
+.arch-bubble[data-side='above']::before { bottom: -7px; border-left: 0; border-top: 0; }
+.arch-bubble-body { position: relative; animation: arch-in 0.25s ease; font-size: 14px; line-height: 1.5; }
+.arch-bubble-body p { margin: 6px 0 0; }
+.arch-bubble-body .arch-tag { margin-top: 8px; }
+.arch-bubble-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.arch-bubble-head b { font-size: 14.5px; }
+.anode-icon.small { width: 30px; height: 30px; border-radius: 9px; }
+.anode-icon.small svg { width: 18px; height: 18px; }
+.anode-icon.small.neural { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+.anode-icon.small.sym { --tone: var(--sym); --tone-soft: var(--sym-soft); }
+.anode-icon.small.person { --tone: var(--warn); --tone-soft: var(--warn-soft); }
+.anode-icon.small.loop { --tone: var(--danger); --tone-soft: var(--danger-soft); }
+.anode-icon.small.plain { --tone: var(--text); --tone-soft: var(--surface-2); }
+.arch-where { font-size: 12.5px; color: var(--muted); }
+.arch-verdict { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700; }
+.arch-verdict.pass { background: var(--good); }
+.arch-verdict.fail { background: var(--danger); }
+.arch-verdict.warn { background: var(--warn); }
+@keyframes arch-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .arch figcaption { margin-top: 12px; }
+
 @media (max-width: 920px) {
   .arch-server { grid-template-columns: 1fr; }
-  .arch-server > .arch-arrow, .arch-group.sym .arch-arrow { transform: rotate(90deg); margin: 2px auto; }
-  .arch-group.sym .arch-chain { flex-direction: column; }
+  .arch-server > .arch-arrow, .arch-chain > .arch-arrow { transform: rotate(90deg); margin: 0 auto; }
+  .arch-chain { flex-direction: column; }
+  .anode.col { flex-direction: row; padding: 10px 12px; text-align: left; }
+  .anode.col .anode-text { align-items: flex-start; }
   .arch-back { display: none; }
-  .arch-back-label { justify-content: flex-start; text-align: left; padding: 6px 10px; border: 1.5px dashed var(--danger); border-radius: 10px; }
-  .arch-back-label::before { content: '↑'; font-weight: 700; }
+  .arch-loop-row { margin: 8px 0 0; justify-content: flex-start; }
+  /* middle widths: the browser rows keep three boxes side by side, so their icons go on top */
+  .arch-row > .anode:not(.option) { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 10px 8px; text-align: center; }
+  .arch-row > .anode:not(.option) .anode-text { align-items: center; }
 }
 @media (max-width: 560px) {
   .arch-row { flex-direction: column; }
-  .arch-row > .arch-arrow { transform: rotate(90deg); margin: 2px auto; }
+  .arch-row > .arch-arrow { transform: rotate(90deg); margin: 0 auto; }
+  .arch-row > .anode:not(.option) { flex-direction: row; padding: 10px 12px; text-align: left; }
+  .arch-row > .anode:not(.option) .anode-text { align-items: flex-start; }
+  .arch-tries { margin-left: 0; }
 }
 @media (max-width: 760px) {
   .ns-demo { grid-template-columns: 1fr; }
@@ -668,6 +777,38 @@ details > summary { cursor: pointer; }
   .play-layout { grid-template-columns: minmax(0, 1fr) 360px; }
   .play-board { max-width: min(1000px, calc(100dvh - var(--nav-h) - 48px)); }
   .analyze-layout { grid-template-columns: minmax(0, 780px) minmax(0, 1fr); }
+}
+
+/* exponents (10<sup>70</sup>, see components/Sup.tsx): the face's own digits, smaller and raised,
+   without making the line taller */
+sup { position: relative; top: -0.62em; vertical-align: baseline; font-size: 0.62em; line-height: 0; margin-left: 0.03em; }
+
+/* ---------- glyphs centred in circles and on shapes ----------
+   IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centring
+   a line box (or SVG's dominant-baseline: central) leaves a digit about 0.09em high: 1 px in
+   the 18 px circles. Where the browser can, centre the glyph's cap height instead, which is
+   exact for whatever font is in use. */
+.anode-n { --badge: 18px; }
+.anode-mark { --badge: 20px; }
+.arch-verdict { --badge: 22px; }
+.lg.key, .lg.block { --badge: 16px; } /* inside a 2 px border */
+@supports (text-box: trim-both cap alphabetic) {
+  .anode-n, .anode-mark, .arch-verdict, .lg.key, .lg.block {
+    display: inline-block; text-align: center; line-height: 1;
+    text-box: trim-both cap alphabetic; padding-top: calc((var(--badge) - 1cap) / 2);
+  }
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  /* measured for IBM Plex Sans Thai: move the glyph down by 0.09em */
+  .anode-n, .anode-mark, .arch-verdict { padding-top: 0.18em; }
+  .lg.key, .lg.block { line-height: calc(16px + 0.18em); }
+}
+/* SVG labels: put the alphabetic baseline half a cap height below the point, so the
+   middle of the digits and capitals lands exactly on it */
+@supports (transform: translateY(1cap)) {
+  .goban-coords text, .stone-text, .heat text, .mark text, .tnode .tval, .tnode .tmove, .mm-node text, .mm-leaf text {
+    dominant-baseline: alphabetic; transform: translateY(0.5cap);
+  }
 }
 
 /* people who ask their device for less motion get (almost) none */
