@@ -246,6 +246,11 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
 .pause-count { font-size: clamp(72px, 22vw, 120px); line-height: 1.05; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
 
 .ns-card { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+/* closed, the card is one slim row, so the board below comes into view sooner */
+.ns-card.closed { margin-top: 12px; padding: 10px 14px; }
+.ns-card.closed .ns-head { align-items: center; }
+.ns-card.closed h2 { font-size: 16px; margin: 0; }
+@media (max-width: 560px) { .ns-card.closed .ns-head p { display: none; } }
 .ns-card h2 { margin: 0 0 4px; font-size: 19px; }
 .ns-card p { margin: 0; }
 .ns-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
@@ -513,6 +518,9 @@ kbd, .ui { display: inline-block; padding: 0 7px; border-radius: 6px; border: 1p
   .play-board { order: 0; width: calc(100dvh - var(--nav-h) - 24px); max-width: max(55vw, calc(100vw - 320px)); min-width: 0; margin: 0; }
   .play-side { display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - var(--nav-h) - 24px); overflow-y: auto; overscroll-behavior: contain; }
   .play-side > * { order: 0; max-width: none; margin-left: 0; margin-right: 0; }
+  /* undo the portrait order (players and status after the board): here the panel reads top to bottom,
+     who is to move and the clocks first, then advice and buttons */
+  .play-side > .room-head, .play-side > .players, .play-side > .status { order: 0; }
   .analyze-page { max-width: none; }
   .analyze-layout { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
   .analyze-layout > div:first-child { width: calc(100dvh - var(--nav-h) - 24px); max-width: max(55vw, calc(100vw - 320px)); margin: 0; }
@@ -550,9 +558,13 @@ details > summary { cursor: pointer; }
 .stone.hover-ghost { opacity: 0.45; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: ghost-in 0.14s ease-out; }
 @keyframes ghost-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 0.45; transform: scale(1); } }
 .goban.ghosting .hit:hover { fill: transparent; }
+/* keyboard: the board takes focus as one stop; a ring marks the point in focus */
+.goban:focus { outline: none; }
+.goban:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.kbd-focus { fill: none; stroke: var(--accent); stroke-width: 3; pointer-events: none; }
 
 /* very large screens (iMac, Studio Display, Pro Display XDR): a bigger board */
-@media (min-width: 1600px) and (min-height: 1000px) {
+@media (min-width: 1600px) {
   .play-page, .analyze-page { max-width: 1440px; }
   .play-layout { grid-template-columns: minmax(0, 1fr) 360px; }
   .play-board { max-width: min(1000px, calc(100dvh - var(--nav-h) - 48px)); }
@@ -565,3 +577,12 @@ details > summary { cursor: pointer; }
   /* except the thinking bar: it tells how much time is left, so it keeps its real duration */
   .progress i { animation-duration: var(--run, 1s) !important; }
 }
+
+/* text for screen readers only */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* folded-away detail: camera settings, how a picture was read */
+.ns-more { border-top: 1px solid var(--border); padding-top: 8px; }
+.ns-more > summary { font-weight: 600; font-size: 14px; color: var(--muted); padding: 4px 0; }
+.ns-more[open] > summary { margin-bottom: 8px; }
+.ns-more > :not(summary) + :not(summary) { margin-top: 8px; }

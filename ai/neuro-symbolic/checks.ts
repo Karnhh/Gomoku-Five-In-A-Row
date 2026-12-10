@@ -43,7 +43,7 @@ export function checkPosition(board: ArrayLike<number>): Gate3 {
   if (black - white !== 0 && black - white !== 1) {
     errors.push(
       `The reading has ${black} black (X) and ${white} white (O) stones. That is impossible: black moves first and the players alternate, `
-      + 'so black must have the same number of stones as white, or exactly one more. Some stones were missed or read as the wrong colour.',
+      + 'so black must have the same number of stones as white, or exactly one more. Some stones were missed or read as the wrong color.',
     );
   }
 

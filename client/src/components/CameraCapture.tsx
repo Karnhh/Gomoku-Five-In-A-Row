@@ -27,7 +27,7 @@
 // The camera runs at the most detail it reports (up to 4K), then at the
 // highest frame rate that keeps that detail (up to 120 fps): a sharp picture
 // matters more here than a smooth one. The photo sent to be read is shrunk
-// anyway, but "read again, zoomed on the board" cuts the board out of the
+// anyway, but "crop to the board and read again" cuts the board out of the
 // original, where the extra detail counts. Lens aperture is not something any
 // browser lets a web page control.
 //
@@ -85,11 +85,19 @@ async function bestFormat(track: MediaStreamTrack, caps: ExtraCapabilities): Pro
     ...(more ? [{ ...big, ...(faster ? { frameRate: { ideal: fps } } : {}) }] : []),
     ...(faster ? [{ ...startSize, frameRate: { ideal: fps } }] : []),
   ];
-  try {
-    for (const constraints of tries) {
+  // A try counts only if it really improved: more pixels, or as many pixels at a higher frame rate.
+  // One that fails or brings nothing does not stop the next one.
+  const improved = (s: MediaTrackSettings) =>
+    pixels(s) > pixels(start) || (pixels(s) === pixels(start) && (s.frameRate ?? 0) > (start.frameRate ?? 0) + 1);
+  for (const constraints of tries) {
+    try {
       await track.applyConstraints(constraints);
-      if (pixels(track.getSettings()) >= pixels(start)) return;
+      if (improved(track.getSettings())) return;
+    } catch {
+      // the camera refused this combination: try the next one
     }
+  }
+  try {
     await track.applyConstraints({ ...startSize, frameRate: { ideal: start.frameRate ?? 30 } });
   } catch {
     // keep whatever the camera gives
@@ -448,12 +456,12 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
 
   const problemText = (name: string) =>
     name === 'NotAllowedError' || name === 'SecurityError'
-      ? t('เบราว์เซอร์ไม่ได้รับอนุญาตให้ใช้กล้อง อนุญาตได้ที่ไอคอนข้างช่องที่อยู่เว็บ แล้วกดเปิดกล้องอีกครั้ง', 'The browser is not allowed to use the camera. Allow it from the icon next to the address bar, then open the camera again.')
+      ? t('เบราว์เซอร์ไม่ได้รับอนุญาตให้ใช้กล้อง ตรวจสิทธิ์กล้องในการตั้งค่าของเบราว์เซอร์แล้วเปิดกล้องอีกครั้ง หรือเลือกรูปแทน', 'The browser is not allowed to use the camera. Check its camera permission in the browser settings and open the camera again, or choose a picture instead.')
       : name === 'NotFoundError' || name === 'OverconstrainedError'
         ? t('ไม่พบกล้องบนเครื่องนี้ ใช้ปุ่มเลือกรูปแทนได้', 'No camera was found on this device. Choose a picture instead.')
         : name === 'NotReadableError'
-          ? t('กล้องถูกแอปอื่นใช้อยู่ ปิดแอปนั้นแล้วลองอีกครั้ง', 'Another app is using the camera. Close it and try again.')
-          : t(`เปิดกล้องไม่ได้ (${name})`, `The camera could not be opened (${name}).`);
+          ? t('เปิดกล้องไม่ได้ อาจมีแอปอื่นใช้กล้องอยู่ ลองอีกครั้งหรือเลือกรูปแทน', 'The camera could not start; another app may be using it. Try again, or choose a picture instead.')
+          : t(`เปิดกล้องไม่ได้ (${name}) ลองเลือกรูปแทน`, `The camera could not be opened (${name}). Try choosing a picture instead.`);
 
   /**
    * The name the device gives, with the side in front when the name does not
@@ -484,15 +492,14 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
   return (
     <div className="ns-camera">
       {problem ? (
-        <p className="notice small">{problemText(problem)}</p>
+        <p className="notice small" role="alert">{problemText(problem)}</p>
       ) : (
         <>
           <video ref={videoRef} playsInline muted autoPlay aria-label={t('ภาพจากกล้อง', 'Camera view')} />
-          {format && <span className="muted small mono">{format}</span>}
           <p className="muted small">
             {t(
-              'ให้เห็นกระดานครบทั้ง 15 เส้น ถ่ายตรงจากด้านบนให้มากที่สุด แสงพอและไม่เบลอ ถ่ายหน้าจอได้เช่นกัน ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น จะส่งเฉพาะรูปที่กดถ่าย',
-              'Get all 15 lines of the board in view, shoot as straight from above as you can, with enough light and no blur. Pointing it at a screen works too. The camera view stays in your browser; only the photo you take is sent.',
+              'ให้เห็นกระดานครบทั้งสี่มุม ถือให้นิ่ง และถ่ายตรงจากด้านบน ภาพสดอยู่ในเบราว์เซอร์เท่านั้น',
+              'Get all four corners of the board in view, hold still, and shoot from straight above. The live preview stays in your browser.',
             )}
           </p>
         </>
@@ -506,57 +513,64 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
           </select>
         </label>
       )}
-      {!problem && zoom && (
-        <label className="ns-camera-pick small">
-          <span>{t('ซูม', 'Zoom')}</span>
-          <input type="range" min={zoom.min} max={zoom.max} step={zoom.step} value={zoom.value} onChange={(e) => changeZoom(Number(e.target.value))} />
-          <span className="mono">{zoom.value.toFixed(1)}×</span>
-        </label>
+      {!problem && night && (
+        <p className="muted small">{t('โหมดกลางคืนเปิดอยู่: ถือให้นิ่งประมาณ 1 วินาทีตอนกดถ่าย', 'Night mode is on: hold still for about one second when you take the photo.')}</p>
       )}
       {!problem && ready && (
-        <div className="ns-camera-options small">
-          {exposure && (
-            <label className="check">
-              <input type="checkbox" checked={exposureOn} onChange={(e) => switchExposure(e.target.checked)} disabled={shooting} />
-              <span>{t('ปรับแสงเอง', 'Adjust exposure')}</span>
+        <details className="ns-more small">
+          <summary>{t('ตั้งค่ากล้อง', 'Camera settings')}</summary>
+          {format && <span className="muted mono">{t('ที่กล้องส่งอยู่', 'Camera is sending')}: {format}</span>}
+          {zoom && (
+            <label className="ns-camera-pick">
+              <span>{t('ซูม', 'Zoom')}</span>
+              <input type="range" min={zoom.min} max={zoom.max} step={zoom.step} value={zoom.value} onChange={(e) => changeZoom(Number(e.target.value))} />
+              <span className="mono">{zoom.value.toFixed(1)}×</span>
             </label>
           )}
-          <label className="check">
-            <input type="checkbox" checked={night} onChange={(e) => switchNight(e.target.checked)} disabled={shooting} />
-            <span>{t('โหมดกลางคืน', 'Night mode')}</span>
-          </label>
-        </div>
-      )}
-      {!problem && exposure && exposureOn && (
-        <label className="ns-camera-pick small">
-          <span>{t('แสง', 'Light')}</span>
-          <input type="range" min={exposure.min} max={exposure.max} step={exposure.step} value={exposure.value} onChange={(e) => changeExposure(Number(e.target.value))} />
-          <span className="mono">{exposure.value > 0 ? '+' : ''}{exposure.value.toFixed(1)} EV</span>
-        </label>
-      )}
-      {!problem && night && (
-        <p className="muted small">
-          {t(
-            `โหมดกลางคืน: ตอนกดถ่ายจะรวมภาพทุกเฟรมในเวลาราว 1 วินาที (สูงสุด ${NIGHT_MAX_FRAMES} เฟรม) แล้วปรับให้สว่างขึ้น ภาพในที่มืดจะเนียนและชัดขึ้น ต้องถือให้นิ่งจนถ่ายเสร็จ (วางพิงของหรือใช้ขาตั้งดีที่สุด)`,
-            `Night mode: the photo is made from the frames of about one second (at most ${NIGHT_MAX_FRAMES}), then brightened, so dark pictures come out cleaner. Hold still until it is done (resting the device on something is best).`,
+          <div className="ns-camera-options">
+            {exposure && (
+              <label className="check">
+                <input type="checkbox" checked={exposureOn} onChange={(e) => switchExposure(e.target.checked)} disabled={shooting} />
+                <span>{t('ปรับแสงเอง', 'Adjust exposure')}</span>
+              </label>
+            )}
+            <label className="check">
+              <input type="checkbox" checked={night} onChange={(e) => switchNight(e.target.checked)} disabled={shooting} />
+              <span>{t('โหมดกลางคืน', 'Night mode')}</span>
+            </label>
+          </div>
+          {exposure && exposureOn && (
+            <label className="ns-camera-pick">
+              <span>{t('แสง', 'Light')}</span>
+              <input type="range" min={exposure.min} max={exposure.max} step={exposure.step} value={exposure.value} onChange={(e) => changeExposure(Number(e.target.value))} />
+              <span className="mono">{exposure.value > 0 ? '+' : ''}{exposure.value.toFixed(1)} EV</span>
+            </label>
           )}
-        </p>
-      )}
-      {!problem && ready && mac && onlyBuiltIn && (
-        <p className="muted small">
-          {t(
-            'บน Mac ใช้กล้อง iPhone ได้: เปิด Continuity Camera ในการตั้งค่าของ iPhone ใช้ Apple ID เดียวกับ Mac เปิด Wi-Fi และ Bluetooth แล้ววาง iPhone ไว้ใกล้ ๆ กล้อง iPhone จะขึ้นในรายการนี้เอง ส่วน Desk View จะขึ้นด้วยถ้า macOS และเบราว์เซอร์ส่งมาให้',
-            'On a Mac you can use the iPhone camera: turn on Continuity Camera in the iPhone\'s settings, use the same Apple ID as the Mac, turn on Wi-Fi and Bluetooth, and keep the iPhone close. It then appears in this list by itself; so does Desk View, if macOS and the browser offer it.',
+          {night && (
+            <p className="muted">
+              {t(
+                `โหมดกลางคืนรวมภาพทุกเฟรมในเวลาราว 1 วินาที (สูงสุด ${NIGHT_MAX_FRAMES} เฟรม) แล้วปรับให้สว่างขึ้น ภาพในที่มืดจะเนียนและชัดขึ้น ถ้ากล้องขยับภาพจะเบลอ วางพิงของหรือใช้ขาตั้งดีที่สุด`,
+                `Night mode combines the frames of about one second (at most ${NIGHT_MAX_FRAMES}) and brightens them, so dark pictures come out cleaner. If the camera moves, the picture blurs; resting the device on something is best.`,
+              )}
+            </p>
           )}
-        </p>
-      )}
-      {!problem && ready && mac && !hasDesk && (
-        <p className="muted small">
-          {t(
-            'Desk View: เบราว์เซอร์นี้ไม่ส่ง Desk View มาเป็นกล้อง ใช้วิธีนี้แทนได้: เปิดแอป Desk View กด ⌘⇧4 แล้วกด Space กด Control ค้างไว้แล้วคลิกหน้าต่าง Desk View (รูปจะถูกคัดลอก) จากนั้นปิดกล้องแล้วกด ⌘V ในการ์ดนี้',
-            'Desk View: this browser does not offer Desk View as a camera. Instead: open the Desk View app, press ⌘⇧4 then Space, hold Control and click the Desk View window (the picture is copied), then close the camera and press ⌘V on this card.',
+          {mac && onlyBuiltIn && (
+            <p className="muted">
+              {t(
+                'บน Mac ใช้กล้อง iPhone ได้: เปิด Continuity Camera ในการตั้งค่าของ iPhone ใช้ Apple ID เดียวกับ Mac เปิด Wi-Fi และ Bluetooth แล้ววาง iPhone ไว้ใกล้ ๆ กล้อง iPhone จะขึ้นในรายการกล้องเอง',
+                'On a Mac you can use the iPhone camera: turn on Continuity Camera in the iPhone settings, use the same Apple ID as the Mac, turn on Wi-Fi and Bluetooth, and keep the iPhone close. It then appears in the camera list by itself.',
+              )}
+            </p>
           )}
-        </p>
+          {mac && !hasDesk && (
+            <p className="muted">
+              {t(
+                'Desk View: เบราว์เซอร์นี้ไม่ส่ง Desk View มาเป็นกล้อง (Safari ส่งให้) หรือใช้วิธีนี้: เปิดแอป Desk View กด ⌘⇧4 แล้วกด Space กด Control ค้างไว้แล้วคลิกหน้าต่าง Desk View (รูปจะถูกคัดลอก) จากนั้นปิดกล้องแล้วกด ⌘V ในการ์ดนี้',
+                'Desk View: this browser does not offer Desk View as a camera (Safari does). Or: open the Desk View app, press ⌘⇧4 then Space, hold Control and click the Desk View window (the picture is copied), then close the camera and press ⌘V on this card.',
+              )}
+            </p>
+          )}
+        </details>
       )}
       <div className="widget-controls">
         {!problem && (

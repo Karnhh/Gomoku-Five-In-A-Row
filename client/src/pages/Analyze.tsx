@@ -69,7 +69,8 @@ export default function Analyze() {
   }, [board, turn, timeMs, over]);
   useEffect(() => () => engine.current?.cancel(), []);
 
-  const tree = useMemo(() => (over ? null : buildTree(board, turn, width, 2)), [board, turn, width, over]);
+  // the 2-ply tree is built on this thread, so only while its tab is open
+  const tree = useMemo(() => (over || tab !== 'tree' ? null : buildTree(board, turn, width, 2)), [board, turn, width, over, tab]);
   useEffect(() => setPath([]), [board, turn, width]);
 
   const commit = (next: Snap) => {
@@ -147,8 +148,8 @@ export default function Analyze() {
       <h1>{t('ตาต่อไปควรวางตรงไหน', 'Where should I play next?')}</h1>
       <p className="muted intro">
         {t(
-          'วางหมากตามเกมที่เล่นอยู่ แล้วเลือกว่าคุณเป็นฝ่ายไหน เมื่อถึงตาคุณ กระดานจะแสดงตาที่น่าเดินพร้อมอันดับ หรือเลือก "ทั้งสองฝ่าย" เพื่อดูคำแนะนำในทุกตา ตัวคำนวณค้นด้วย α–β แบบจำกัดความลึกแล้วให้คะแนนด้วยฟังก์ชัน Eval',
-          'Set up the board from the game you are playing and choose your side. On your turn the board shows the promising moves with their ranks, or pick "Both sides" to get advice on every move. The engine runs a depth-limited α–β search and scores positions with an evaluation function.',
+          'จัดหมากตามเกมที่เล่นอยู่หรืออ่านจากรูป แล้วดูตาที่แนะนำ ตัวคำนวณค้นด้วย α–β แบบจำกัดความลึก',
+          'Set up the position from your game, or read it from a picture, and see the suggested moves. The engine runs a depth-limited α–β search.',
         )}
       </p>
 
@@ -156,8 +157,8 @@ export default function Analyze() {
       {suspects.length > 0 && (
         <div className="callout small">
           {t(
-            `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "วางหมาก" ด้านบนกระดาน จุดที่แตะแล้วจะหายไป`,
-            `This board came from a picture. ${suspects.length} points should be checked (orange rings): compare with the picture and tap to fix, choosing the stone colour under "Place". A ring disappears once its point is tapped.`,
+            `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "จัดหมาก" ด้านบนกระดาน จุดที่แตะแล้วจะหายไป`,
+            `This board came from a picture. ${suspects.length} points should be checked (orange rings): compare with the picture and tap to fix, choosing the stone color under "Set up". A ring disappears once its point is tapped.`,
           )}
           <button className="btn sm" onClick={() => setSuspects([])}>{t('ตรวจครบแล้ว', 'All checked')}</button>
         </div>
@@ -167,7 +168,7 @@ export default function Analyze() {
         <div>
           <div className="board-tools top">
             <div className="field-inline">
-            <span className="field-label">{t('ฉันเป็น', 'I am')}</span>
+            <span className="field-label">{t('แนะนำให้', 'Advice for')}</span>
             <div className="seg small">
               <button className={me === 1 ? 'on' : ''} onClick={() => setMe(1)}><span className="chip-stone sm black" /> {t('ดำ', 'Black')}</button>
               <button className={me === 2 ? 'on' : ''} onClick={() => setMe(2)}><span className="chip-stone sm white" /> {t('ขาว', 'White')}</button>
@@ -175,9 +176,9 @@ export default function Analyze() {
             </div>
             </div>
             <div className="field-inline">
-            <span className="field-label">{t('วางหมาก', 'Place')}</span>
+            <span className="field-label">{t('จัดหมาก', 'Set up')}</span>
             <div className="seg small">
-              <button className={brush === 'auto' ? 'on' : ''} onClick={() => setBrush('auto')}>{t('ตามตา', 'Turn order')}</button>
+              <button className={brush === 'auto' ? 'on' : ''} onClick={() => setBrush('auto')}>{t('สลับสี', 'Alternate')}</button>
               <button className={brush === 1 ? 'on' : ''} onClick={() => setBrush(1)} aria-label={t('ดำ', 'Black')}><span className="chip-stone sm black" /></button>
               <button className={brush === 2 ? 'on' : ''} onClick={() => setBrush(2)} aria-label={t('ขาว', 'White')}><span className="chip-stone sm white" /></button>
               <button className={brush === 0 ? 'on' : ''} onClick={() => setBrush(0)}>{t('ลบ', 'Erase')}</button>
@@ -198,7 +199,7 @@ export default function Analyze() {
           />
           <div className="board-tools">
             <span className="turn-chip"><span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />{t(`ตาของ${colorName(turn)}`, `${colorName(turn)} to move`)}</span>
-            <button className="btn" onClick={undo} disabled={history.length === 0}>↶ {t('ย้อนกลับ', 'Undo')}</button>
+            <button className="btn" onClick={undo} disabled={history.length === 0}>↶ {t('ย้อนการแก้ไข', 'Undo edit')}</button>
             <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>{t('สลับฝ่ายเดิน', 'Swap turn')}</button>
             <button className="btn" onClick={() => { setSuspects([]); commit({ board: emptyBoard(), turn: 1, last: null }); }} disabled={empty}>{t('ล้างกระดาน', 'Clear')}</button>
             <button className="btn" onClick={() => { setSuspects([]); commit(sampleSnap()); }}>{t('ตัวอย่าง', 'Sample')}</button>
@@ -206,22 +207,22 @@ export default function Analyze() {
           </div>
           <p className="muted small help">
             {t(
-              'โหมด "ตามตา" วางดำกับขาวสลับกันตามลำดับการเดินจริง คลิกหมากที่วางแล้วเพื่อลบ ถ้าอยากจัดกระดานเองแบบอิสระ ให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร (ดำเดินก่อน) ถ้าไม่ตรง กด "สลับฝ่ายเดิน"',
-              '"Turn order" places Black and White alternately, as in a real game. Click a stone to remove it. To set up a position freely, pick a colour or "Erase"; the side to move is then worked out from the stone count (Black moves first). If that is wrong, press "Swap turn".',
+              '"สลับสี" วางดำกับขาวสลับกันตามลำดับการเดินจริง คลิกหมากที่วางแล้วเพื่อลบ ถ้าอยากจัดกระดานเองแบบอิสระ ให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร (ดำเดินก่อน) ถ้าไม่ตรง กด "สลับฝ่ายเดิน"',
+              '"Alternate" places Black and White in turn, as in a real game. Click a stone to remove it. To set up a position freely, pick a color or "Erase"; the side to move is then worked out from the stone count (Black moves first). If that is wrong, press "Swap turn".',
             )}
           </p>
         </div>
 
         <div className="analyze-side">
           <div className="seg tabs">
-            <button className={tab === 'advisor' ? 'on' : ''} onClick={() => setTab('advisor')}>{t('แนะนำตา + heatmap', 'Advisor + heatmap')}</button>
-            <button className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>{t('Tree ย่อย', 'Sub-tree')}</button>
+            <button className={tab === 'advisor' ? 'on' : ''} onClick={() => setTab('advisor')}>{t('คำแนะนำ', 'Suggestions')}</button>
+            <button className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>{t('ต้นไม้เกม', 'Game tree')}</button>
           </div>
 
           {over && (
             <div className="callout">
               {won
-                ? t(`${colorName(won.winner)}เรียงครบ 5 ตัวแล้ว เกมจบ กดย้อนตาหรือล้างกระดานเพื่อวิเคราะห์ต่อ`, `${colorName(won.winner)} already has five. Undo or clear the board to keep analysing.`)
+                ? t(`${colorName(won.winner)}เรียงครบ 5 ตัวแล้ว เกมจบ กดย้อนตาหรือล้างกระดานเพื่อวิเคราะห์ต่อ`, `${colorName(won.winner)} already has five. Undo or clear the board to keep analyzing.`)
                 : t('กระดานเต็มแล้ว', 'The board is full.')}
             </div>
           )}
@@ -231,13 +232,13 @@ export default function Analyze() {
               <b>{t(`ตอนนี้เป็นตาของ${colorName(turn)} ไม่ใช่ตาคุณ`, `It is ${colorName(turn)}'s turn, not yours`)}</b>
               <p className="muted">
                 {t(
-                  `วางตาที่${colorName(turn)}เดินจริงลงบนกระดาน หรือให้ระบบเดินแทน${colorName(turn)}ด้วยตาที่ประเมินว่าดีที่สุด`,
-                  `Place ${colorName(turn)}'s actual move on the board, or let the engine play the move it rates best for ${colorName(turn)}.`,
+                  `วางตาที่${colorName(turn)}เดินจริงลงบนกระดาน หรือให้ระบบเดินแทน${colorName(turn)}ด้วยตาที่แนะนำ`,
+                  `Place ${colorName(turn)}'s actual move on the board, or let the engine play its suggested move for ${colorName(turn)}.`,
                 )}
               </p>
               <div className="tree-actions">
                 <button className="btn" onClick={playBest} disabled={!res}>
-                  {res ? t(`ให้${colorName(turn)}เดินตาที่ดีที่สุด (${cellLabel(res.best)})`, `Play ${colorName(turn)}'s best move (${cellLabel(res.best)})`) : t('กำลังคิด…', 'Thinking…')}
+                  {res ? t(`ให้${colorName(turn)}เดินตาที่แนะนำ (${cellLabel(res.best)})`, `Play ${colorName(turn)}'s suggested move (${cellLabel(res.best)})`) : t('กำลังคิด…', 'Thinking…')}
                 </button>
                 <button className="btn" onClick={() => setMe(turn)}>{t(`สลับไปเป็น${colorName(turn)}`, `Switch to ${colorName(turn)}`)}</button>
                 <button className="btn" onClick={() => setMe(0)}>{t('แนะนำทั้งสองฝ่าย', 'Advise both sides')}</button>
@@ -258,7 +259,7 @@ export default function Analyze() {
                 </div>
                 <label className="check">
                   <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
-                  <span>Heatmap</span>
+                  <span>{t('สีบนกระดาน (heatmap)', 'Board heatmap')}</span>
                 </label>
               </div>
 
@@ -285,16 +286,16 @@ export default function Analyze() {
                       <div className="best-move mono">{cellLabel(res.best)}</div>
                     </div>
                     <div>
-                      <div className="muted small">{t('คะแนนประเมิน', 'Evaluation')}</div>
-                      <div className="best-score mono">{fmtScore(res.score)}</div>
+                      <div className="muted small">{t('คะแนนของฝ่ายที่เดิน', 'Score for the side to move')}</div>
+                      <div className="best-score mono">{fmtScore(res.score, t)}</div>
                     </div>
                     {describe(res.score) && <div className="best-desc">{describe(res.score)}</div>}
                   </div>
                   <button className="btn primary start" onClick={playBest}>{t(`ลงตาที่แนะนำ (${cellLabel(res.best)})`, `Play the suggested move (${cellLabel(res.best)})`)}</button>
                   <div className="meta-row muted small">
                     <span>{t('ลึก', 'depth')} <b className="mono">{res.depth}</b></span>
-                    <span>{t('node ที่ค้น', 'nodes')} <b className="mono">{num(res.nodes)}</b></span>
-                    <span>{t('กิ่งที่ถูกตัด', 'cutoffs')} <b className="mono">{num(res.cutoffs)}</b></span>
+                    <span>{t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(res.nodes)}</b></span>
+                    <span>{t('กิ่งที่ตัดทิ้ง (α–β)', 'branches cut (α–β)')} <b className="mono">{num(res.cutoffs)}</b></span>
                     <span><b className="mono">{Math.round(res.timeMs)}</b> ms</span>
                   </div>
                   <ol className="move-list">
@@ -304,12 +305,12 @@ export default function Analyze() {
                           <span className="rank">{i + 1}</span>
                           <b className="mono">{cellLabel(m.cell)}</b>
                           <span className="pv muted small mono">{m.pv.slice(1, 5).map(cellLabel).join(' ')}</span>
-                          <span className="mono sc">{fmtScore(m.score)}</span>
+                          <span className="mono sc">{fmtScore(m.score, t)}</span>
                         </button>
                       </li>
                     ))}
                   </ol>
-                  <p className="muted small">{t('ตัวเลขบนกระดานคืออันดับ 1–5 สีเข้มคือคะแนนสูง · คลิกรายการเพื่อเดินตานั้น · ตัวอักษรจางคือแนวที่คาดว่าจะเดินต่อ', 'Numbers on the board are ranks 1–5; darker means a higher score · click a row to play it · the faint text is the expected continuation')}</p>
+                  <p className="muted small">{t('กระดานแสดง 5 อันดับแรก สีเข้มคือคะแนนสูง รายการนี้มีตาอื่นให้ลองด้วย · แตะแถวเพื่อเดินตานั้น · ตัวอักษรจางคือแนวที่คาดว่าจะเดินต่อ', 'The board shows the top five, darker for a higher score; this list has more moves to try · tap a row to play it · the faint text is the expected continuation')}</p>
                 </>
               )}
               <div className="callout note">
@@ -343,7 +344,7 @@ export default function Analyze() {
               <div className="meta-row muted small">
                 <span>{t('ใบที่ประเมิน', 'leaves evaluated')} <b className="mono">{tree.evaluated}</b> / {tree.leaves}</span>
                 <span>{t('ถูกตัด', 'pruned')} <b className="mono">{tree.pruned}</b></span>
-                <span>{t('ค่าที่ราก', 'root value')} <b className="mono">{fmtScore(tree.root.value ?? 0)}</b></span>
+                <span>{t('ค่าที่ราก', 'root value')} <b className="mono">{fmtScore(tree.root.value ?? 0, t)}</b></span>
               </div>
               <div className="tree-actions">
                 {path.length === 0

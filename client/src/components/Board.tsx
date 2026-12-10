@@ -53,6 +53,27 @@ function Board({
   board, onPlay, lastMove, winLine, pending, heat, marks, ghosts, dots, view, coords = true, clickOccupied, label, hoverColor,
 }: Props) {
   const [hover, setHover] = useState<number | null>(null);
+  // keyboard: the point in focus, moved with the arrow keys and placed with Enter or Space
+  const [focus, setFocus] = useState<number>(lastMove ?? 7 * SIZE + 7);
+  const [keyboard, setKeyboard] = useState(false);
+  const th = typeof document !== 'undefined' && document.documentElement.lang === 'th';
+  const pointText = (cell: number) => `${cellLabel(cell)} ${
+    board[cell] === 1 ? (th ? 'หมากดำ' : 'black stone') : board[cell] === 2 ? (th ? 'หมากขาว' : 'white stone') : (th ? 'ว่าง' : 'empty')}`;
+  const onKey = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (!onPlay) return;
+    const r = Math.floor(focus / SIZE), c = focus % SIZE;
+    const move: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (move[e.key]) {
+      e.preventDefault();
+      const [dr, dc] = move[e.key];
+      setFocus(Math.min(SIZE - 1, Math.max(0, r + dr)) * SIZE + Math.min(SIZE - 1, Math.max(0, c + dc)));
+      setKeyboard(true);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setKeyboard(true);
+      if (board[focus] === 0 || clickOccupied) onPlay(focus);
+    }
+  };
   const showHover = onPlay && hoverColor && hover !== null && board[hover] === 0 && pending?.cell !== hover;
   let vb = `0 0 ${FULL} ${FULL}`;
   if (view) {
@@ -70,7 +91,19 @@ function Board({
   const cells = Array.from({ length: CELLS }, (_, i) => i);
 
   return (
-    <svg className={`goban ${onPlay ? 'playable' : ''} ${hoverColor ? 'ghosting' : ''}`} viewBox={vb} role="img" aria-label={label ?? 'Board'}>
+    <>
+    <svg
+      className={`goban ${onPlay ? 'playable' : ''} ${hoverColor ? 'ghosting' : ''}`}
+      viewBox={vb}
+      role={onPlay ? 'application' : 'img'}
+      aria-label={onPlay
+        ? `${label ?? 'Board'}. ${th ? 'กดลูกศรเพื่อเลือกจุด แล้วกด Enter เพื่อวาง' : 'Use the arrow keys to pick a point and Enter to place.'}`
+        : label ?? 'Board'}
+      tabIndex={onPlay ? 0 : undefined}
+      onKeyDown={onPlay ? onKey : undefined}
+      onPointerDown={() => setKeyboard(false)}
+      onBlur={() => setKeyboard(false)}
+    >
       <rect className="goban-bg" x={0} y={0} width={FULL} height={FULL} rx={10} />
       <g className="goban-lines">{lines}</g>
       {STARS.map(([r, c]) => <circle key={`${r}-${c}`} className="goban-star" cx={PAD + c * STEP} cy={PAD + r * STEP} r={3} />)}
@@ -105,6 +138,7 @@ function Board({
       {ghosts?.map((g) => <Stone key={g.cell} cell={g.cell} color={g.color} cls="ghost" text={g.text} />)}
       {pending && <Stone cell={pending.cell} color={pending.color} cls="pending" />}
       {showHover && <Stone key={`hover-${hover}`} cell={hover} color={hoverColor} cls="hover-ghost" />}
+      {onPlay && keyboard && <circle className="kbd-focus" cx={x(focus)} cy={y(focus)} r={15} />}
 
       {marks?.map((m) => (
         <g key={m.cell} className={`mark ${m.kind}`}>
@@ -126,6 +160,8 @@ function Board({
         </circle>
       ) : null)}
     </svg>
+    {onPlay && keyboard && <span className="sr-only" aria-live="polite">{pointText(focus)}</span>}
+    </>
   );
 }
 

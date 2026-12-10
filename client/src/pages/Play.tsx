@@ -74,6 +74,8 @@ export default function Play() {
     const ms = settings.minutes * 60_000;
     setGame({ blackIs, moves: [], clock: [ms, ms], result: null });
     setPending(null);
+    // the settings page may have been scrolled down to this button: the game starts at the top
+    window.scrollTo({ top: 0 });
   }
 
   function place(cell: number) {

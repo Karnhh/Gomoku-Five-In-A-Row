@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { First } from '@gomoku/shared/room';
-import { createRoom, saveToken } from '../online/api.ts';
+import { ApiError, createRoom, saveToken } from '../online/api.ts';
 import { useLang } from '../i18n.tsx';
 
 /** Create a room (choosing who moves first) or enter a friend's room code. */
@@ -12,7 +12,8 @@ export default function OnlineLobby() {
   const [minutes, setMinutes] = useState(5);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  /** why creating a room failed; turned into words when shown, so it follows the language */
+  const [failed, setFailed] = useState<'network' | 'other' | null>(null);
 
   const firstOptions: [First, string][] = [
     ['me', t('ฉันเดินก่อน', 'Me')],
@@ -22,13 +23,13 @@ export default function OnlineLobby() {
 
   async function create() {
     setBusy(true);
-    setError('');
+    setFailed(null);
     try {
       const r = await createRoom(first, minutes);
       saveToken(r.code, r.token);
       navigate(`/room/${r.code}`);
-    } catch {
-      setError(t('ติดต่อ server ไม่ได้ ตรวจว่าเปิด API ไว้แล้ว (npm run dev:server)', 'Could not reach the server. Check that the API is running (npm run dev:server).'));
+    } catch (e) {
+      setFailed(e instanceof ApiError && e.status === 0 ? 'network' : 'other');
       setBusy(false);
     }
   }
@@ -56,11 +57,17 @@ export default function OnlineLobby() {
         </div>
       </div>
       <button className="btn primary big" onClick={create} disabled={busy}>{busy ? t('กำลังสร้าง…', 'Creating…') : t('สร้างห้อง', 'Create room')}</button>
-      {error && <p className="notice small">{error}</p>}
+      {failed && (
+        <p className="notice small" role="alert">
+          {failed === 'network'
+            ? t('ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง', 'Could not reach the server. Check your connection and try again.')
+            : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
+        </p>
+      )}
       <p className="muted small">
         {t(
-          'เกมออนไลน์ถูกบันทึกแบบไม่ระบุตัวตนเพื่อการวิเคราะห์: ตาเดิน เวลาที่ใช้ และการใช้คำแนะนำ ไม่มีการเก็บชื่อ IP หรือข้อมูลส่วนตัว',
-          'Online games are logged anonymously for analysis: moves, time taken and use of advice. No names, IP addresses or personal data are stored.',
+          'เว็บบันทึกตาเดิน เวลาที่ใช้ และการใช้คำแนะนำในเกมออนไลน์เพื่อการวิเคราะห์ บันทึกของเว็บไม่มีชื่อหรือ IP',
+          'The site records moves, timing and use of advice in online games for analysis. Its records hold no names or IP addresses.',
         )}{' '}
         <Link className="inline-link" to="/manual#privacy">{t('รายละเอียด', 'Details')}</Link>
       </p>

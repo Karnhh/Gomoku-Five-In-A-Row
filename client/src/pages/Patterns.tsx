@@ -34,8 +34,8 @@ export default function Patterns() {
       <h1>{t('คลังรูปแบบหมาก', 'Pattern library')}</h1>
       <p className="muted intro">
         {t(
-          'รูปแบบเหล่านี้คือสิ่งที่ทั้งคนและฟังก์ชัน Eval ใช้มองกระดาน ตัวอย่างทั้งหมดเป็นของฝ่ายดำ',
-          'These shapes are how both people and the evaluation function read the board. All examples show Black’s stones.',
+          'รูปแบบเหล่านี้ช่วยให้เห็นจุดที่ควรเดินและจุดที่ต้องกัน กดลองบนกระดานวิเคราะห์เพื่อเล่นต่อได้ ตัวอย่างทั้งหมดเป็นของฝ่ายดำ',
+          'These shapes show where to play and where you must block; try any of them on the analysis board. All examples show Black’s stones.',
         )}
       </p>
       <div className="legend-row muted small">

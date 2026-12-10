@@ -3,9 +3,10 @@ import { WIN_THRESHOLD } from '@gomoku/ai/game-playing';
 import type { SubTree, TreeNode } from '@gomoku/ai/game-playing';
 import { useLang } from '../i18n.tsx';
 
-export function fmtScore(v: number): string {
-  if (v >= WIN_THRESHOLD) return 'WIN';
-  if (v <= -WIN_THRESHOLD) return 'LOSS';
+/** A score as shown on the page; forced results read as a win or a loss in the page's language when `t` is given. */
+export function fmtScore(v: number, t?: <T>(th: T, en: T) => T): string {
+  if (v >= WIN_THRESHOLD) return t ? t('ชนะ', 'WIN') : 'WIN';
+  if (v <= -WIN_THRESHOLD) return t ? t('แพ้', 'LOSS') : 'LOSS';
   const a = Math.abs(v);
   const s = a >= 10_000 ? `${Math.round(a / 1000)}k` : String(a);
   return v > 0 ? `+${s}` : v < 0 ? `−${s}` : '0';
@@ -57,7 +58,7 @@ export default function SubTreeView({
           const depth = p.path.length;
           const n = p.node;
           const cls = `tnode d${depth} ${n.pruned ? 'pruned' : ''} ${n.best ? 'best' : ''} ${isSel(p) ? 'sel' : ''} ${n.win ? 'win' : ''}`;
-          const val = n.pruned ? t('ตัด', 'cut') : fmtScore(n.value ?? 0);
+          const val = n.pruned ? t('ตัด', 'cut') : fmtScore(n.value ?? 0, t);
           return (
             <g key={`n${p.path.join('-')}`} className={cls} onClick={() => onSelect(p.path)} transform={`translate(${p.x} ${p.y})`}>
               {depth === 0 && <polygon points="0,-18 22,14 -22,14" />}

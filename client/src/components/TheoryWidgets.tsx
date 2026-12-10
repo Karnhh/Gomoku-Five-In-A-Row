@@ -166,7 +166,7 @@ export function OrderingBench() {
                 <td>{r.label}</td>
                 <td className="mono">{r.res ? num(r.res.nodes) : '…'}</td>
                 <td className="bar-cell"><div className="bar"><i style={{ transform: `scaleX(${r.res ? Math.max(0.01, r.res.nodes / max) : 0})` }} /></div></td>
-                <td className="mono">{r.res ? fmtScore(r.res.score) : ''}</td>
+                <td className="mono">{r.res ? fmtScore(r.res.score, t) : ''}</td>
               </tr>
             ))}
           </tbody>
@@ -217,7 +217,7 @@ export function DeepeningDemo() {
                 <td className="mono">{num(it.nodes)}</td>
                 <td className="mono">{Math.round(it.timeMs)}</td>
                 <td className="mono">{cellLabel(it.best)}</td>
-                <td className="mono">{fmtScore(it.score)}</td>
+                <td className="mono">{fmtScore(it.score, t)}</td>
               </tr>
             ))}
           </tbody>

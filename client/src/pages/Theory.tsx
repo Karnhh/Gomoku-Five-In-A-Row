@@ -22,8 +22,8 @@ export default function Theory() {
       <h1>{t('AI เลือกตาเดินอย่างไร', 'How the AI chooses a move')}</h1>
       <p className="muted intro">
         {t(
-          'หน้านี้อธิบายวิธีคิดของตัวช่วยแนะนำตาตั้งแต่ต้น ข้อ 1–3 คือพื้นฐานที่ใช้ได้กับเกมกระดานสองคนทุกเกม ข้อ 4–8 คือสิ่งที่ต้องเพิ่มเมื่อเกมใหญ่เกินกว่าจะคิดไปจนจบเกมได้ ไม่ต้องมีพื้นมาก่อน',
-          'This page explains how the move advisor thinks, from the beginning. Sections 1–3 are the basics, which apply to any two-player board game. Sections 4–8 are what has to be added when a game is too big to think through to the end. No background is needed.',
+          'หน้านี้อธิบายวิธีคิดของตัวช่วยแนะนำตาตั้งแต่ต้น ข้อ 1–3 คือพื้นฐานที่ใช้ได้กับเกมสองคนที่ผลัดกันเดิน เห็นกระดานครบทั้งสองฝ่าย และฝ่ายหนึ่งได้เท่าที่อีกฝ่ายเสีย ข้อ 4–8 คือสิ่งที่ต้องเพิ่มเมื่อเกมใหญ่เกินกว่าจะคิดไปจนจบเกมได้ ไม่ต้องมีพื้นมาก่อน',
+          'This page explains how the move advisor thinks, from the beginning. Sections 1–3 are the basics, which apply to two-player games where the players take turns, both see the whole board, and one side’s gain is the other’s loss. Sections 4–8 are what has to be added when a game is too big to think through to the end. No background is needed.',
         )}
       </p>
       <nav className="toc">
@@ -301,8 +301,8 @@ export default function Theory() {
         </ul>
         <p>
           {t(
-            'อยากเห็นต้นไม้ของตำแหน่งจริงบนกระดาน ให้เปิดหน้า "ตาต่อไป" แล้วกดแท็บ "Tree ย่อย" จะเห็นต้นไม้ 2 ply แบบเดียวกับข้อ 2–3 พร้อมค่า Eval ที่ใบและกิ่งที่ถูกตัด',
-            'To see the tree of a real position on the board, open the "Next move" page and press the "Sub-tree" tab: it shows a 2-ply tree like the one in sections 2–3, with Eval values on the leaves and the pruned branches.',
+            'อยากเห็นต้นไม้ของตำแหน่งจริงบนกระดาน ให้เปิดหน้า "ตาต่อไป" แล้วกดแท็บ "ต้นไม้เกม" จะเห็นต้นไม้ 2 ply แบบเดียวกับข้อ 2–3 พร้อมค่า Eval ที่ใบและกิ่งที่ถูกตัด',
+            'To see the tree of a real position on the board, open the "Next move" page and press the "Game tree" tab: it shows a 2-ply tree like the one in sections 2–3, with Eval values on the leaves and the pruned branches.',
           )}
         </p>
         <div className="hero-actions">

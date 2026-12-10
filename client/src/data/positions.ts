@@ -46,7 +46,7 @@ export const PATTERNS: Pattern[] = [
     name: { th: 'เรียงห้า', en: 'Five' },
     desc: {
       th: 'หมากสีเดียวกัน 5 ตัวติดกันในแนวนอน แนวตั้ง หรือแนวทแยง จบเกมทันที',
-      en: 'Five stones of one colour in a row, horizontally, vertically or diagonally. The game ends at once.',
+      en: 'Five stones of one color in a row, horizontally, vertically or diagonally. The game ends at once.',
     },
     setup: { blacks: 'E8 F8 G8 H8 I8', whites: 'E9 F9 G9 H7', turn: 2 },
     view: ROW,

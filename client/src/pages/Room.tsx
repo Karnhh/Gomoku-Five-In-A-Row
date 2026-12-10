@@ -329,7 +329,7 @@ export default function Room() {
                 ? <span>{t('ขอเล่นอีกครั้งแล้ว รอเพื่อนตอบรับ', 'Rematch requested. Waiting for your friend.')}</span>
                 : (
                   <>
-                    <span>{room.rematchBy !== null ? t('เพื่อนขอเล่นอีกครั้ง (สลับสีหมาก)', 'Your friend wants a rematch (colours swap).') : t('เล่นอีกครั้งโดยสลับสีหมาก', 'Play again with colours swapped.')}</span>
+                    <span>{room.rematchBy !== null ? t('เพื่อนขอเล่นอีกครั้ง (สลับสีหมาก)', 'Your friend wants a rematch (colors swap).') : t('เล่นอีกครั้งโดยสลับสีหมาก', 'Play again with colors swapped.')}</span>
                     <button className="btn sm primary" onClick={() => act(() => sendRematch(code, token))}>{room.rematchBy !== null ? t('ตอบรับ', 'Accept') : t('ขอเล่นอีกครั้ง', 'Ask for a rematch')}</button>
                   </>
                 )}

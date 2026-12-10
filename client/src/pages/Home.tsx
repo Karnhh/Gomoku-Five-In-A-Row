@@ -25,7 +25,7 @@ export default function Home() {
     },
     {
       to: '/analyze', tag: t('ตาต่อไป', 'Next move'),
-      title: t('แนะนำตา + heatmap + tree ย่อย', 'Advisor, heatmap and sub-tree'),
+      title: t('คำแนะนำ + heatmap + ต้นไม้เกม', 'Suggestions, heatmap and game tree'),
       body: t('ตัวคำนวณ α–β ใน Web Worker ให้คะแนนทุกตาที่น่าสนใจ และแสดง tree 2 ชั้นพร้อมกิ่งที่ถูกตัด', 'An α–β engine in a Web Worker scores every promising move and draws a 2-ply tree with its pruned branches.'),
     },
   ];
