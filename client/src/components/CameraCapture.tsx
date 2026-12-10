@@ -3,19 +3,53 @@
 // picture. The video itself never leaves the browser; only the photo the
 // person takes is sent to be read. The camera is switched off as soon as this
 // view closes (photo taken, closed, or the card hidden).
+//
+// When the device has several cameras (front and back, several back lenses,
+// sometimes several front ones), every camera the browser reports can be
+// chosen from a list. Browsers only name the cameras after permission is
+// given, so the list appears once the first camera is running.
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n.tsx';
 
 /** False on old browsers, and on plain-http addresses other than localhost, where browsers hide the camera API. */
 export const canUseLiveCamera = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
-type Facing = 'environment' | 'user';
+type Facing = 'back' | 'front' | 'unknown';
+interface Camera { id: string; label: string; facing: Facing }
+
+/** The camera chosen last, kept while the page is open (not stored anywhere). */
+let lastChoice: string | null = null;
+
+function facingOf(device: MediaDeviceInfo): Facing {
+  const modes = (device as InputDeviceInfo).getCapabilities?.().facingMode ?? [];
+  if (modes.includes('environment')) return 'back';
+  if (modes.includes('user')) return 'front';
+  const label = device.label.toLowerCase();
+  if (/back|rear|environment|world|หลัง/.test(label)) return 'back';
+  if (/front|user|face|selfie|หน้า/.test(label)) return 'front';
+  return 'unknown';
+}
+
+/** Every camera the browser reports: back ones first, then front ones, each in the browser's order. */
+async function listCameras(): Promise<Camera[]> {
+  const devices = await navigator.mediaDevices.enumerateDevices().catch(() => [] as MediaDeviceInfo[]);
+  const order: Record<Facing, number> = { back: 0, front: 1, unknown: 2 };
+  return devices
+    .filter((d) => d.kind === 'videoinput' && d.deviceId)
+    .map((d) => ({ id: d.deviceId, label: d.label, facing: facingOf(d) }))
+    .map((c, i) => ({ ...c, i }))
+    .sort((a, b) => order[a.facing] - order[b.facing] || a.i - b.i)
+    .map(({ id, label, facing }) => ({ id, label, facing }));
+}
 
 export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onClose: () => void }) {
   const { t } = useLang();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [facing, setFacing] = useState<Facing>('environment'); // the back camera of a phone, to point at a board
-  const [cameras, setCameras] = useState(0);
+  /** the camera asked for; null = let the browser pick a back camera */
+  const [wanted, setWanted] = useState<string | null>(lastChoice);
+  /** the camera actually running */
+  const [active, setActive] = useState<string | null>(null);
+  const [cameras, setCameras] = useState<Camera[]>([]);
   const [ready, setReady] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -24,36 +58,53 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
     let cancelled = false;
     setReady(false);
     setProblem(null);
+    const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    const video: MediaTrackConstraints = wanted
+      ? { deviceId: { exact: wanted }, ...size }
+      : { facingMode: { ideal: 'environment' }, ...size }; // the back camera of a phone, to point at a board
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      .getUserMedia({ video, audio: false })
       .then(async (s) => {
         if (cancelled) { s.getTracks().forEach((track) => track.stop()); return; }
         stream = s;
-        const video = videoRef.current;
-        if (video) {
-          video.srcObject = s;
-          await video.play().catch(() => {});
+        const el = videoRef.current;
+        if (el) {
+          el.srcObject = s;
+          await el.play().catch(() => {});
         }
         setReady(true);
-        const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
-        if (!cancelled) setCameras(devices.filter((d) => d.kind === 'videoinput').length);
+        setActive(s.getVideoTracks()[0]?.getSettings().deviceId ?? wanted);
+        const found = await listCameras();
+        if (!cancelled) setCameras(found);
       })
       .catch((e: DOMException) => {
-        if (!cancelled) setProblem(e.name);
+        if (cancelled) return;
+        // a remembered camera that is gone (unplugged, another device): fall back to the default one
+        if (wanted && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) {
+          lastChoice = null;
+          setWanted(null);
+          return;
+        }
+        setProblem(e.name);
       });
     return () => {
       cancelled = true;
       stream?.getTracks().forEach((track) => track.stop());
     };
-  }, [facing]);
+  }, [wanted]);
+
+  function choose(id: string) {
+    lastChoice = id;
+    setWanted(id);
+  }
 
   function snap() {
-    const video = videoRef.current;
-    if (!video || !video.videoWidth) return;
+    const el = videoRef.current;
+    if (!el || !el.videoWidth) return;
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d')?.drawImage(video, 0, 0);
+    canvas.width = el.videoWidth;
+    canvas.height = el.videoHeight;
+    canvas.getContext('2d')?.drawImage(el, 0, 0);
     canvas.toBlob((photo) => { if (photo) onPhoto(photo); }, 'image/jpeg', 0.92);
   }
 
@@ -65,6 +116,12 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
         : name === 'NotReadableError'
           ? t('กล้องถูกแอปอื่นใช้อยู่ ปิดแอปนั้นแล้วลองอีกครั้ง', 'Another app is using the camera. Close it and try again.')
           : t(`เปิดกล้องไม่ได้ (${name})`, `The camera could not be opened (${name}).`);
+
+  /** "Back camera · Back Ultra Wide Camera": the side, then the name the device gives (or a number). */
+  const nameOf = (c: Camera, i: number) => {
+    const side = c.facing === 'back' ? t('กล้องหลัง', 'Back camera') : c.facing === 'front' ? t('กล้องหน้า', 'Front camera') : t('กล้อง', 'Camera');
+    return c.label ? `${side} · ${c.label}` : `${side} ${i + 1}`;
+  };
 
   return (
     <div className="ns-camera">
@@ -81,12 +138,18 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
           </p>
         </>
       )}
+      {!problem && cameras.length > 1 && (
+        <label className="ns-camera-pick small">
+          <span>{t('กล้อง', 'Camera')}</span>
+          <select value={active ?? ''} onChange={(e) => choose(e.target.value)} disabled={!ready}>
+            {!cameras.some((c) => c.id === active) && <option value="">{t('กล้องที่ใช้อยู่', 'Current camera')}</option>}
+            {cameras.map((c, i) => <option key={c.id} value={c.id}>{nameOf(c, i)}</option>)}
+          </select>
+        </label>
+      )}
       <div className="widget-controls">
         {!problem && (
           <button className="btn primary" onClick={snap} disabled={!ready}>{ready ? t('ถ่ายรูป', 'Take the photo') : t('กำลังเปิดกล้อง…', 'Opening the camera…')}</button>
-        )}
-        {!problem && cameras > 1 && (
-          <button className="btn" onClick={() => setFacing(facing === 'environment' ? 'user' : 'environment')}>{t('สลับกล้อง', 'Switch camera')}</button>
         )}
         <button className="btn" onClick={onClose}>{t('ปิดกล้อง', 'Close the camera')}</button>
       </div>
