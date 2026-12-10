@@ -16,7 +16,25 @@
 // So once the names are known, the view moves to the main back lens.
 //
 // Zoom and the flash light are offered only when the browser says the camera
-// supports them.
+// supports them. Two options are off until the person turns them on:
+//   - exposure: brighter or darker than the camera's automatic choice (only
+//     when the browser can change it);
+//   - night mode: the photo is made from the frames of about one second,
+//     averaged to remove noise and then brightened. Real long exposures are
+//     not available to web pages in most browsers, so this is done in the page
+//     and works everywhere; the camera must be held still.
+//
+// The camera runs at the most detail it reports (up to 4K), then at the
+// highest frame rate that keeps that detail (up to 120 fps): a sharp picture
+// matters more here than a smooth one. The photo sent to be read is shrunk
+// anyway, but "read again, zoomed on the board" cuts the board out of the
+// original, where the extra detail counts. Lens aperture is not something any
+// browser lets a web page control.
+//
+// Pressing the shutter clicks and buzzes where the device allows it: the
+// click is muted by an iPhone's silent switch (elsewhere it follows the media
+// volume), and the buzz uses the Vibration API (Android) or the tap iPhones
+// give when a switch control flips (Safari 18 and later).
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n.tsx';
 
@@ -33,11 +51,170 @@ type Kind = 'desk' | 'iphone' | 'builtin' | 'external' | 'multi' | 'ultra' | 'te
 interface Camera { id: string; label: string; facing: Facing; kind: Kind; main: boolean }
 
 /** Camera features some browsers report beyond the standard set. */
-interface ExtraCapabilities { zoom?: { min: number; max: number; step?: number }; torch?: boolean }
-interface Zoom { min: number; max: number; step: number; value: number }
+interface ExtraCapabilities {
+  zoom?: { min: number; max: number; step?: number };
+  torch?: boolean;
+  /** in EV steps around the automatic exposure */
+  exposureCompensation?: { min: number; max: number; step?: number };
+  frameRate?: { min: number; max: number };
+  width?: { min: number; max: number };
+  height?: { min: number; max: number };
+}
 
-/** The camera chosen last, kept while the page is open (not stored anywhere). */
+/** Highest frame rate asked for: above this, cameras switch to slow-motion formats with less detail. */
+const MAX_FPS = 120;
+/** Most detail asked for: 4K. */
+const MAX_W = 3840;
+const MAX_H = 2160;
+
+/**
+ * Move the running camera to its best format: the most detail it offers, then
+ * the highest frame rate that keeps it. Each try is checked, and anything that
+ * leaves fewer pixels than the camera started with is undone.
+ */
+async function bestFormat(track: MediaStreamTrack, caps: ExtraCapabilities): Promise<void> {
+  const start = track.getSettings();
+  const pixels = (s: MediaTrackSettings) => (s.width ?? 0) * (s.height ?? 0);
+  const startSize = { width: { ideal: start.width }, height: { ideal: start.height } };
+  const big = { width: { ideal: Math.min(MAX_W, caps.width?.max ?? 0) }, height: { ideal: Math.min(MAX_H, caps.height?.max ?? 0) } };
+  const fps = Math.min(MAX_FPS, caps.frameRate?.max ?? 0);
+  const more = big.width.ideal * big.height.ideal > pixels(start);
+  const faster = fps > (start.frameRate ?? 30) + 1;
+  if (!more && !faster) return;
+  const tries: MediaTrackConstraints[] = [
+    ...(more ? [{ ...big, ...(faster ? { frameRate: { ideal: fps } } : {}) }] : []),
+    ...(faster ? [{ ...startSize, frameRate: { ideal: fps } }] : []),
+  ];
+  try {
+    for (const constraints of tries) {
+      await track.applyConstraints(constraints);
+      if (pixels(track.getSettings()) >= pixels(start)) return;
+    }
+    await track.applyConstraints({ ...startSize, frameRate: { ideal: start.frameRate ?? 30 } });
+  } catch {
+    // keep whatever the camera gives
+  }
+}
+
+let audio: AudioContext | null = null;
+
+/**
+ * A short "chk-chk", made on the spot from two bursts of filtered noise. On
+ * iPhones the page first asks to be treated as ambient sound, which the
+ * silent switch mutes. Web pages cannot read whether other phones are on
+ * silent, so there the click follows the media volume.
+ */
+function shutterSound(): void {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'ambient';
+    audio ??= new AudioContext();
+    const ctx = audio;
+    if (ctx.state === 'suspended') void ctx.resume();
+    const burst = (at: number, frequency: number, seconds: number) => {
+      const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = frequency;
+      filter.Q.value = 1.2;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.5;
+      source.connect(filter).connect(gain).connect(ctx.destination);
+      source.start(at);
+    };
+    burst(ctx.currentTime, 3200, 0.05);
+    burst(ctx.currentTime + 0.07, 2200, 0.08);
+  } catch {
+    // no sound is fine
+  }
+}
+
+/**
+ * A short buzz where the device can: the Vibration API (Android), otherwise
+ * the haptic tap an iPhone gives when a switch control flips (Safari 18+, a
+ * widely used workaround, since Safari has no Vibration API).
+ */
+function shutterBuzz(): void {
+  if (typeof navigator.vibrate === 'function' && navigator.vibrate(30)) return;
+  const label = document.createElement('label');
+  label.ariaHidden = 'true';
+  label.style.display = 'none';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.setAttribute('switch', '');
+  label.appendChild(input);
+  document.head.appendChild(label);
+  label.click();
+  label.remove();
+}
+interface Range { min: number; max: number; step: number; value: number }
+
+/** Choices kept while the page is open (not stored anywhere): the camera, and the two options. */
 let lastChoice: string | null = null;
+let exposureWanted = false;
+let nightWanted = false;
+
+/** The next new frame of the video (or a short wait where the browser cannot tell). */
+function nextFrame(video: HTMLVideoElement): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, 120);
+    if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(() => { clearTimeout(timer); resolve(); });
+  });
+}
+
+/** Night mode gathers frames for this long, at most NIGHT_MAX_FRAMES of them, spread evenly. */
+export const NIGHT_MS = 1000;
+export const NIGHT_MAX_FRAMES = 30;
+
+/**
+ * Night mode: average the frames of about one second (noise cancels out, the
+ * picture stays), then brighten so that the brightest 1% of the picture
+ * reaches white, by at most 3×. Gathering for a fixed time rather than a fixed
+ * number of frames keeps the light collected the same at 30, 60 or 120 fps.
+ * Made at no more than 1280 px, the size the picture is sent at anyway.
+ */
+async function nightShot(video: HTMLVideoElement): Promise<Blob | null> {
+  const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+  const w = Math.max(1, Math.round(video.videoWidth * scale));
+  const h = Math.max(1, Math.round(video.videoHeight * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  const sum = new Float32Array(w * h * 3);
+  const start = performance.now();
+  const gap = NIGHT_MS / NIGHT_MAX_FRAMES;
+  let frames = 0, last = -Infinity;
+  while (frames < NIGHT_MAX_FRAMES && (frames === 0 || performance.now() - start < NIGHT_MS)) {
+    await nextFrame(video);
+    const now = performance.now();
+    if (now - last < gap * 0.8) continue; // at high frame rates, spread the frames over the whole second
+    last = now;
+    frames++;
+    ctx.drawImage(video, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { sum[j] += d[i]; sum[j + 1] += d[i + 1]; sum[j + 2] += d[i + 2]; }
+  }
+  const histogram = new Uint32Array(256);
+  for (let j = 0; j < sum.length; j += 3) {
+    const y = (0.299 * sum[j] + 0.587 * sum[j + 1] + 0.114 * sum[j + 2]) / frames;
+    histogram[Math.min(255, Math.floor(y))]++;
+  }
+  let seen = 0, bright = 255;
+  for (let v = 255; v >= 0; v--) { seen += histogram[v]; if (seen >= w * h * 0.01) { bright = v; break; } }
+  const gain = Math.min(3, Math.max(1, 255 / Math.max(1, bright))) / frames;
+  const out = ctx.createImageData(w, h);
+  for (let i = 0, j = 0; i < out.data.length; i += 4, j += 3) {
+    out.data[i] = sum[j] * gain; out.data[i + 1] = sum[j + 1] * gain; out.data[i + 2] = sum[j + 2] * gain; out.data[i + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+}
 
 /** A Mac (not an iPad, which also says "Macintosh" but has a touch screen). */
 const onMac = () => typeof navigator !== 'undefined' && /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints <= 1;
@@ -130,7 +307,15 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
   const [ready, setReady] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   /** null when this camera cannot zoom */
-  const [zoom, setZoom] = useState<Zoom | null>(null);
+  const [zoom, setZoom] = useState<Range | null>(null);
+  /** null when the browser cannot change this camera's exposure */
+  const [exposure, setExposure] = useState<Range | null>(null);
+  const [exposureOn, setExposureOn] = useState(exposureWanted);
+  const [night, setNight] = useState(nightWanted);
+  /** a night-mode photo is being made */
+  const [shooting, setShooting] = useState(false);
+  /** what the camera is delivering, e.g. "1920×1080 · 60 fps" */
+  const [format, setFormat] = useState<string | null>(null);
   /** null when this camera has no light the browser can switch */
   const [torch, setTorch] = useState<boolean | null>(null);
 
@@ -141,6 +326,8 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
     setProblem(null);
     setZoom(null);
     setTorch(null);
+    setExposure(null);
+    setFormat(null);
     const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
     const video: MediaTrackConstraints = wanted
       ? { deviceId: { exact: wanted }, ...size }
@@ -157,13 +344,22 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
           el.srcObject = s;
           await el.play().catch(() => {});
         }
-        setReady(true);
         const caps = (track?.getCapabilities?.() ?? {}) as ExtraCapabilities;
+        if (track) await bestFormat(track, caps);
+        if (cancelled) return;
+        const now = track?.getSettings();
+        if (now?.width && now.height) setFormat(`${now.width}×${now.height}${now.frameRate ? ` · ${Math.round(now.frameRate)} fps` : ''}`);
+        setReady(true);
         const settings = (track?.getSettings() ?? {}) as MediaTrackSettings & { zoom?: number };
         if (caps.zoom && caps.zoom.max > caps.zoom.min) {
           setZoom({ min: caps.zoom.min, max: caps.zoom.max, step: caps.zoom.step || 0.1, value: settings.zoom ?? caps.zoom.min });
         }
         if (caps.torch) setTorch(false);
+        const ev = caps.exposureCompensation;
+        if (ev && ev.max > ev.min) {
+          setExposure({ min: ev.min, max: ev.max, step: ev.step || 0.1, value: 0 });
+          if (exposureWanted) void track.applyConstraints({ advanced: [{ exposureCompensation: 0 } as MediaTrackConstraintSet] }).catch(() => {});
+        }
         const running = settings.deviceId ?? wanted;
         setActive(running);
         const found = await listCameras();
@@ -209,6 +405,23 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
     void trackRef.current?.applyConstraints({ advanced: [{ zoom: value } as MediaTrackConstraintSet] }).catch(() => {});
   }
 
+  function changeExposure(value: number) {
+    if (!exposure) return;
+    setExposure({ ...exposure, value });
+    void trackRef.current?.applyConstraints({ advanced: [{ exposureCompensation: value } as MediaTrackConstraintSet] }).catch(() => {});
+  }
+
+  function switchExposure(on: boolean) {
+    exposureWanted = on;
+    setExposureOn(on);
+    if (!on) changeExposure(0); // back to the camera's own choice
+  }
+
+  function switchNight(on: boolean) {
+    nightWanted = on;
+    setNight(on);
+  }
+
   function switchTorch() {
     const next = !torch;
     trackRef.current?.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] })
@@ -219,6 +432,13 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
   function snap() {
     const el = videoRef.current;
     if (!el || !el.videoWidth) return;
+    shutterSound();
+    shutterBuzz();
+    if (night) {
+      setShooting(true);
+      void nightShot(el).then((photo) => { setShooting(false); if (photo) onPhoto(photo); });
+      return;
+    }
     const canvas = document.createElement('canvas');
     canvas.width = el.videoWidth;
     canvas.height = el.videoHeight;
@@ -268,6 +488,7 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
       ) : (
         <>
           <video ref={videoRef} playsInline muted autoPlay aria-label={t('ภาพจากกล้อง', 'Camera view')} />
+          {format && <span className="muted small mono">{format}</span>}
           <p className="muted small">
             {t(
               'ให้เห็นกระดานครบทั้ง 15 เส้น ถ่ายตรงจากด้านบนให้มากที่สุด แสงพอและไม่เบลอ ถ่ายหน้าจอได้เช่นกัน ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น จะส่งเฉพาะรูปที่กดถ่าย',
@@ -279,7 +500,7 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
       {!problem && cameras.length > 1 && (
         <label className="ns-camera-pick small">
           <span>{t('กล้อง', 'Camera')}</span>
-          <select value={active ?? ''} onChange={(e) => choose(e.target.value)} disabled={!ready}>
+          <select value={active ?? ''} onChange={(e) => choose(e.target.value)} disabled={!ready || shooting}>
             {!cameras.some((c) => c.id === active) && <option value="">{t('กล้องที่ใช้อยู่', 'Current camera')}</option>}
             {cameras.map((c, i) => <option key={c.id} value={c.id}>{nameOf(c, i)}</option>)}
           </select>
@@ -291,6 +512,35 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
           <input type="range" min={zoom.min} max={zoom.max} step={zoom.step} value={zoom.value} onChange={(e) => changeZoom(Number(e.target.value))} />
           <span className="mono">{zoom.value.toFixed(1)}×</span>
         </label>
+      )}
+      {!problem && ready && (
+        <div className="ns-camera-options small">
+          {exposure && (
+            <label className="check">
+              <input type="checkbox" checked={exposureOn} onChange={(e) => switchExposure(e.target.checked)} disabled={shooting} />
+              <span>{t('ปรับแสงเอง', 'Adjust exposure')}</span>
+            </label>
+          )}
+          <label className="check">
+            <input type="checkbox" checked={night} onChange={(e) => switchNight(e.target.checked)} disabled={shooting} />
+            <span>{t('โหมดกลางคืน', 'Night mode')}</span>
+          </label>
+        </div>
+      )}
+      {!problem && exposure && exposureOn && (
+        <label className="ns-camera-pick small">
+          <span>{t('แสง', 'Light')}</span>
+          <input type="range" min={exposure.min} max={exposure.max} step={exposure.step} value={exposure.value} onChange={(e) => changeExposure(Number(e.target.value))} />
+          <span className="mono">{exposure.value > 0 ? '+' : ''}{exposure.value.toFixed(1)} EV</span>
+        </label>
+      )}
+      {!problem && night && (
+        <p className="muted small">
+          {t(
+            `โหมดกลางคืน: ตอนกดถ่ายจะรวมภาพทุกเฟรมในเวลาราว 1 วินาที (สูงสุด ${NIGHT_MAX_FRAMES} เฟรม) แล้วปรับให้สว่างขึ้น ภาพในที่มืดจะเนียนและชัดขึ้น ต้องถือให้นิ่งจนถ่ายเสร็จ (วางพิงของหรือใช้ขาตั้งดีที่สุด)`,
+            `Night mode: the photo is made from the frames of about one second (at most ${NIGHT_MAX_FRAMES}), then brightened, so dark pictures come out cleaner. Hold still until it is done (resting the device on something is best).`,
+          )}
+        </p>
       )}
       {!problem && ready && mac && onlyBuiltIn && (
         <p className="muted small">
@@ -310,14 +560,16 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
       )}
       <div className="widget-controls">
         {!problem && (
-          <button className="btn primary" onClick={snap} disabled={!ready}>{ready ? t('ถ่ายรูป', 'Take the photo') : t('กำลังเปิดกล้อง…', 'Opening the camera…')}</button>
+          <button className="btn primary" onClick={snap} disabled={!ready || shooting}>
+            {shooting ? t('กำลังถ่าย… ถือนิ่ง ๆ', 'Taking it… hold still') : ready ? t('ถ่ายรูป', 'Take the photo') : t('กำลังเปิดกล้อง…', 'Opening the camera…')}
+          </button>
         )}
         {!problem && torch !== null && (
-          <button className="btn" aria-pressed={torch} onClick={switchTorch} title={t('ไฟจะติดค้างจนกว่าจะปิดหรือปิดกล้อง', 'The light stays on until you switch it off or close the camera')}>
+          <button className="btn" aria-pressed={torch} onClick={switchTorch} disabled={shooting} title={t('ไฟจะติดค้างจนกว่าจะปิดหรือปิดกล้อง', 'The light stays on until you switch it off or close the camera')}>
             {torch ? t('ปิดแฟลช', 'Flash off') : t('เปิดแฟลช', 'Flash on')}
           </button>
         )}
-        <button className="btn" onClick={onClose}>{t('ปิดกล้อง', 'Close the camera')}</button>
+        <button className="btn" onClick={onClose} disabled={shooting}>{t('ปิดกล้อง', 'Close the camera')}</button>
       </div>
     </div>
   );

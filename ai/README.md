@@ -103,5 +103,5 @@ person's check. Counting is left to exact arithmetic on the symbolic side.
 | Calls Gemini, and falls back to the next model when one is busy (the API key stays on the server) | `server/src/vision.ts` |
 | Shrinks the picture, and cuts the board out of it for the zoomed second reading | `client/src/vision/api.ts` |
 | The page: upload / paste, the grid the model found drawn over the picture, the gates' results, confirming the board | `client/src/components/PictureImport.tsx` |
-| The camera: live view, choice of camera (front, back, each lens the device reports, an iPhone or Desk View on a Mac), zoom and flash when supported, one photo, camera off afterwards | `client/src/components/CameraCapture.tsx` |
+| The camera: live view, choice of camera (front, back, each lens the device reports, an iPhone or Desk View on a Mac), zoom and flash when supported, opt-in exposure and night mode (frames averaged in the page), up to 4K and 120 fps, shutter click and buzz, one photo, camera off afterwards | `client/src/components/CameraCapture.tsx` |
 | The experiment for the report: accuracy with and without the checks | `server/scripts/vision-eval.ts`, data in `experiments/vision/` |
