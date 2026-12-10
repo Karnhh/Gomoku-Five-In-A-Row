@@ -25,10 +25,11 @@ export const canUseLiveCamera = () => typeof navigator !== 'undefined' && !!navi
 
 type Facing = 'back' | 'front' | 'unknown';
 /**
- * What the device's own name says about a camera: Desk View, an iPhone used
- * from a Mac, several lenses in one, extra wide, or zoomed.
+ * What a camera is, from its name: Desk View, an iPhone used from a Mac, a
+ * computer's built-in camera, some other added camera, or one lens of a phone
+ * (several lenses in one, extra wide, zoomed).
  */
-type Kind = 'desk' | 'iphone' | 'multi' | 'ultra' | 'tele' | null;
+type Kind = 'desk' | 'iphone' | 'builtin' | 'external' | 'multi' | 'ultra' | 'tele' | null;
 interface Camera { id: string; label: string; facing: Facing; kind: Kind; main: boolean }
 
 /** Camera features some browsers report beyond the standard set. */
@@ -77,19 +78,40 @@ function mainBack(cameras: Omit<Camera, 'main'>[]): string | null {
   return best?.id ?? null;
 }
 
+const BUILT_IN = /facetime|macbook|imac|built-?in|integrated|studio display/i;
+
+/**
+ * Cameras whose name says nothing about their side. On a Mac an iPhone camera
+ * is named after the phone ("Pat Camera", not "iPhone Camera"), but it comes
+ * with a Desk View partner of the same name ("Pat Desk View Camera"); that
+ * pair is how it is recognised. Built-in cameras are recognised by name.
+ */
+function nameTheRest<T extends { label: string; facing: Facing; kind: Kind }>(cameras: T[]): T[] {
+  const desks = cameras.filter((c) => c.kind === 'desk').map((c) => c.label.toLowerCase());
+  return cameras.map((c) => {
+    if (c.kind || c.facing !== 'unknown' || !c.label) return c;
+    if (BUILT_IN.test(c.label)) return { ...c, kind: 'builtin' };
+    const base = c.label.replace(/camera|กล้อง/gi, '').trim().toLowerCase();
+    if (base && desks.some((d) => d.includes(base))) return { ...c, kind: 'iphone' };
+    return onMac() ? { ...c, kind: 'external' } : c;
+  });
+}
+
 /**
  * Every camera the browser reports, in this order: the main back lens, Desk
  * View (made for a board lying on a desk), other back lenses, an iPhone used
- * from a Mac, front cameras, the rest; each group in the browser's order.
+ * from a Mac, other added cameras, front cameras, built-in cameras, the rest;
+ * each group in the browser's order.
  */
 async function listCameras(): Promise<Camera[]> {
   const devices = await navigator.mediaDevices.enumerateDevices().catch(() => [] as MediaDeviceInfo[]);
-  const found = devices
+  const found = nameTheRest(devices
     .filter((d) => d.kind === 'videoinput' && d.deviceId)
-    .map((d) => ({ id: d.deviceId, label: d.label, facing: facingOf(d), kind: kindOf(d.label) }));
+    .map((d) => ({ id: d.deviceId, label: d.label, facing: facingOf(d), kind: kindOf(d.label) })));
   const main = mainBack(found);
   const rank = (c: Camera) =>
-    c.main ? 0 : c.kind === 'desk' ? 1 : c.facing === 'back' ? 2 : c.kind === 'iphone' ? 3 : c.facing === 'front' ? 4 : 5;
+    c.main ? 0 : c.kind === 'desk' ? 1 : c.facing === 'back' ? 2 : c.kind === 'iphone' ? 3 : c.kind === 'external' ? 4
+      : c.facing === 'front' ? 5 : c.kind === 'builtin' ? 6 : 7;
   return found
     .map((c, i) => ({ ...c, main: c.id === main, i }))
     .sort((a, b) => rank(a) - rank(b) || a.i - b.i)
@@ -220,11 +242,13 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
   const nameOf = (c: Camera, i: number) => {
     const side = c.facing === 'back' ? t('กล้องหลัง', 'Back camera') : c.facing === 'front' ? t('กล้องหน้า', 'Front camera') : t('กล้อง', 'Camera');
     const saysSide = lang === 'th' ? /หน้า|หลัง/.test(c.label) : /front|back|rear|facing/i.test(c.label);
-    const plain = c.kind === 'desk' || c.kind === 'iphone' || c.facing === 'unknown';
+    const plain = c.facing === 'unknown';
     const name = !c.label ? `${side} ${i + 1}` : saysSide || plain ? c.label : `${side} · ${c.label}`;
     const note = c.main ? t('เลนส์หลัก แนะนำ', 'main lens, recommended')
       : c.kind === 'desk' ? t('มองโต๊ะจากด้านบน เหมาะกับกระดานบนโต๊ะ', 'looks down at the desk, good for a board on a table')
         : c.kind === 'iphone' ? t('กล้อง iPhone ผ่าน Continuity Camera', 'the iPhone camera, through Continuity Camera')
+          : c.kind === 'external' ? t('iPhone หรือกล้องที่ต่อเพิ่ม', 'an iPhone or an added camera')
+          : c.kind === 'builtin' ? t('กล้องในตัวเครื่อง', 'built-in camera')
           : c.kind === 'multi' ? t('รวมหลายเลนส์ เครื่องสลับเลนส์เอง', 'several lenses in one, the phone switches between them')
             : c.kind === 'ultra' ? t('มุมกว้างพิเศษ ขอบภาพโค้ง', 'extra wide, curved edges')
               : c.kind === 'tele' ? t('ซูม', 'zoomed in')
@@ -232,7 +256,10 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
     return note ? `${name} (${note})` : name;
   };
 
-  const hasIphone = cameras.some((c) => c.kind === 'iphone');
+  const mac = onMac();
+  /** no iPhone or other added camera is offered: explain how to add the iPhone */
+  const onlyBuiltIn = !cameras.some((c) => c.kind === 'iphone' || c.kind === 'external');
+  const hasDesk = cameras.some((c) => c.kind === 'desk');
 
   return (
     <div className="ns-camera">
@@ -265,11 +292,19 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
           <span className="mono">{zoom.value.toFixed(1)}×</span>
         </label>
       )}
-      {!problem && ready && onMac() && !hasIphone && (
+      {!problem && ready && mac && onlyBuiltIn && (
         <p className="muted small">
           {t(
             'บน Mac ใช้กล้อง iPhone ได้: เปิด Continuity Camera ในการตั้งค่าของ iPhone ใช้ Apple ID เดียวกับ Mac เปิด Wi-Fi และ Bluetooth แล้ววาง iPhone ไว้ใกล้ ๆ กล้อง iPhone จะขึ้นในรายการนี้เอง ส่วน Desk View จะขึ้นด้วยถ้า macOS และเบราว์เซอร์ส่งมาให้',
             'On a Mac you can use the iPhone camera: turn on Continuity Camera in the iPhone\'s settings, use the same Apple ID as the Mac, turn on Wi-Fi and Bluetooth, and keep the iPhone close. It then appears in this list by itself; so does Desk View, if macOS and the browser offer it.',
+          )}
+        </p>
+      )}
+      {!problem && ready && mac && !hasDesk && (
+        <p className="muted small">
+          {t(
+            'Desk View: เบราว์เซอร์นี้ไม่ส่ง Desk View มาเป็นกล้อง ใช้วิธีนี้แทนได้: เปิดแอป Desk View กด ⌘⇧4 แล้วกด Space กด Control ค้างไว้แล้วคลิกหน้าต่าง Desk View (รูปจะถูกคัดลอก) จากนั้นปิดกล้องแล้วกด ⌘V ในการ์ดนี้',
+            'Desk View: this browser does not offer Desk View as a camera. Instead: open the Desk View app, press ⌘⇧4 then Space, hold Control and click the Desk View window (the picture is copied), then close the camera and press ⌘V on this card.',
           )}
         </p>
       )}
