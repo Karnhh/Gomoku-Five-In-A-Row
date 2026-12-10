@@ -327,7 +327,7 @@ export default function Theory() {
           <tbody>
             <tr><td><b>{t('ทำได้ดี', 'Good at')}</b></td><td>{t('มองรูปจริงที่เอียง แสงไม่ดี หรือมีสิ่งอื่นปน', 'real pictures: tilted, badly lit, cluttered')}</td><td>{t('คำนวณแม่นยำทุกครั้ง และพิสูจน์ได้ว่าคำตอบบางแบบผิดแน่', 'exact calculation every time, and proving some answers certainly wrong')}</td></tr>
             <tr><td><b>{t('จุดอ่อน', 'Weak at')}</b></td><td>{t('ตอบผิดได้อย่างมั่นใจ ไม่มีอะไรรับประกันว่าถูก', 'can be confidently wrong, with no guarantee')}</td><td>{t('มองรูปไม่ได้เลย', 'cannot see a picture at all')}</td></tr>
-            <tr><td><b>{t('หน้าที่ในเว็บนี้', 'Job on this site')}</b></td><td>{t('ชี้ตำแหน่งมุมตารางและหมากแต่ละเม็ดในรูป (Google Gemini)', 'point at the grid corners and every stone in the picture (Google Gemini)')}</td><td>{t('แปลงตำแหน่งเป็นจุดตัดบนกระดาน ตรวจ 3 ด่าน และส่งเหตุผลกลับเมื่อผิด', 'turn the points into intersections, check 3 gates, and send reasons back when something is wrong')}</td></tr>
+            <tr><td><b>{t('หน้าที่ในเว็บนี้', 'Job on this site')}</b></td><td>{t('ระบุตำแหน่งมุมตารางและหมากแต่ละเม็ดในรูป (Google Gemini)', 'point at the grid corners and every stone in the picture (Google Gemini)')}</td><td>{t('แปลงตำแหน่งเป็นจุดตัดบนกระดาน ตรวจ 3 ด่าน และส่งเหตุผลกลับเมื่อผิด', 'turn the points into intersections, check 3 gates, and send reasons back when something is wrong')}</td></tr>
           </tbody>
         </table>
         <p>
@@ -340,7 +340,7 @@ export default function Theory() {
         <h3>{t('สถาปัตยกรรม: แต่ละส่วนทำงานที่ไหน', 'Architecture: what runs where')}</h3>
         <p>
           {t(
-            'รูปเริ่มที่เบราว์เซอร์ แล้วถูกส่งไปอ่านที่เซิร์ฟเวอร์ ซึ่งเป็นที่เดียวที่เก็บ API key ของโมเดล ที่เซิร์ฟเวอร์ ฝั่ง neural ชี้ตำแหน่ง ฝั่ง symbolic ตรวจ และวนส่งเหตุผลกลับจนผ่านหรือครบ 3 ครั้ง กระดานที่ผ่านแล้วกลับมาให้คนยืนยันที่เบราว์เซอร์ จากนั้น engine α–β ในเบราว์เซอร์จึงเลือกตา',
+            'รูปเริ่มที่เบราว์เซอร์ แล้วถูกส่งไปอ่านที่เซิร์ฟเวอร์ ซึ่งเป็นที่เดียวที่เก็บ API key ของโมเดล ที่เซิร์ฟเวอร์ ฝั่ง neural ระบุตำแหน่ง ฝั่ง symbolic ตรวจ และวนส่งเหตุผลกลับจนผ่านหรือครบ 3 ครั้ง กระดานที่ผ่านแล้วกลับมาให้คนยืนยันที่เบราว์เซอร์ จากนั้น engine α–β ในเบราว์เซอร์จึงเลือกตา',
             'The picture starts in the browser and is sent to the server, the only place that holds the model’s API key. There the neural side points, the symbolic side checks, and reasons go back until the answer passes or 3 tries are used. The checked board comes back to the browser for a person to confirm, and only then does the α–β engine in the browser choose a move.',
           )}
         </p>
@@ -348,7 +348,7 @@ export default function Theory() {
 
         <h3>{t('ขั้นตอน (ตัวเลขตรงกับแผนภาพ)', 'The steps (numbers match the diagram)')}</h3>
         <ol className="t-list">
-          <li><b>{t('ชี้ (neural)', 'Point (neural)')}</b> {t('ส่งรูปให้โมเดลพร้อมคำสั่งให้ชี้มุมทั้ง 4 ของตาราง และหมากทุกเม็ด เป็นพิกัด [y, x] ตั้งแต่ 0 ถึง 1000 ในรูปแบบ JSON ที่กำหนด (JSON schema)', 'The picture goes to the model, which is asked to point at the 4 corners of the grid and at every stone, as [y, x] from 0 to 1000, in a fixed JSON shape (a JSON schema).')}</li>
+          <li><b>{t('ระบุตำแหน่ง (neural)', 'Point (neural)')}</b> {t('ส่งรูปให้โมเดลพร้อมคำสั่งให้ระบุตำแหน่งมุมทั้ง 4 ของตาราง และหมากทุกเม็ด เป็นพิกัด [y, x] ตั้งแต่ 0 ถึง 1000 ในรูปแบบ JSON ที่กำหนด (JSON schema)', 'The picture goes to the model, which is asked to point at the 4 corners of the grid and at every stone, as [y, x] from 0 to 1000, in a fixed JSON shape (a JSON schema).')}</li>
           <li><b>{t('ด่าน 1 รูปแบบคำตอบ', 'Gate 1, answer format')}</b> {t('เป็น JSON ที่มีมุมครบ 4 มุม รายการหมากดำและขาว และตัวเลขอยู่ในช่วง', 'It must be JSON with all 4 corners, a list of black and a list of white stones, and numbers in range.')}</li>
           <li><b>Homography</b> {t('มุมทั้ง 4 กำหนดการแปลงมุมมอง (perspective) ระหว่างรูปกับกระดานได้แบบเดียว จึงคำนวณได้ว่าแต่ละจุดในรูปตรงกับตำแหน่งไหนบนตาราง แล้ววางหมากลงจุดตัดที่ใกล้ที่สุด รูปที่ถ่ายเอียงก็ใช้ได้ และโมเดลไม่ต้องนับเส้นเอง', 'Four corners fix exactly one perspective mapping between the picture and the board, so every point in the picture can be worked out as a place on the grid and put on the nearest intersection. Tilted photos work, and the model never has to count lines.')}</li>
           <li><b>{t('ด่าน 2 เรขาคณิต', 'Gate 2, geometry')}</b> {t(`มุมทั้ง 4 ต้องเป็นสี่เหลี่ยมจริง หมากต้องอยู่บนกระดาน ห่างจุดตัดไม่เกิน 0.45 ช่อง และไม่ซ้อนกัน ถ้าห่าง 0.35–0.45 ช่อง ยอมรับแต่วงไว้ให้คนตรวจ`, 'The corners must form a real board; every stone must be on the board, within 0.45 of a square of an intersection, and alone on it. Between 0.35 and 0.45 the stone is accepted but marked for a person to check.')}</li>
@@ -367,10 +367,10 @@ export default function Theory() {
         </p>
         <NeuroDemo />
 
-        <h3>{t('ทำไมให้โมเดล "ชี้" แทน "เขียนกระดาน"', 'Why the model points instead of writing the board')}</h3>
+        <h3>{t('ทำไมให้โมเดล "ระบุตำแหน่ง" แทน "เขียนกระดาน"', 'Why the model points instead of writing the board')}</h3>
         <p>
           {t(
-            'แบบแรกที่ลองคือให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้โมเดลนับเส้น และโมเดลที่ดูรูปมักนับพลาด หมากจึงเลื่อนไป 1–2 เส้น การชี้ตำแหน่งในรูปเป็นสิ่งที่โมเดลทำได้ดีกว่า ส่วนการนับเส้นยกให้ฝั่ง symbolic คำนวณ',
+            'แบบแรกที่ลองคือให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้โมเดลนับเส้น และโมเดลที่ดูรูปมักนับพลาด หมากจึงเลื่อนไป 1–2 เส้น การระบุตำแหน่งในรูปเป็นสิ่งที่โมเดลทำได้ดีกว่า ส่วนการนับเส้นยกให้ฝั่ง symbolic คำนวณ',
             'The first version asked the model to write the board as 15 rows of characters. That makes it count lines, which vision models do badly, so stones landed one or two lines off. Pointing at places in a picture is what these models do well; counting lines is left to the symbolic side.',
           )}
         </p>
@@ -380,7 +380,7 @@ export default function Theory() {
           </thead>
           <tbody>
             <tr><td>{t('เขียนกระดาน 15 แถว', 'Write 15 rows')}</td><td>{t('ผิด 7–8 จุด', '7–8 points wrong')}</td><td>{t('ผิด 34–37 จุด', '34–37 points wrong')}</td></tr>
-            <tr><td>{t('ชี้ตำแหน่ง + homography', 'Point + homography')}</td><td>{t('ถูกทุกจุดเกือบทุกครั้ง', 'every point right in most runs')}</td><td>{t('ผิด 0–4 จุด ส่วนใหญ่เป็นหมากที่ตกหล่น', '0–4 points wrong, mostly missed stones')}</td></tr>
+            <tr><td>{t('ระบุตำแหน่ง + homography', 'Point + homography')}</td><td>{t('ถูกทุกจุดเกือบทุกครั้ง', 'every point right in most runs')}</td><td>{t('ผิด 0–4 จุด ส่วนใหญ่เป็นหมากที่ตกหล่น', '0–4 points wrong, mostly missed stones')}</td></tr>
           </tbody>
         </table>
         <p className="muted small">
@@ -396,11 +396,11 @@ export default function Theory() {
           <tbody>
             <tr><td>{t('ตอบผิดรูปแบบ', 'Wrong answer format')}</td><td>{t('ไม่ใช่ JSON มุมไม่ครบ ตัวเลขเกิน 1000', 'not JSON, a corner missing, a number over 1000')}</td><td>{t('✓ ด่าน 1', '✓ gate 1')}</td></tr>
             <tr><td>{t('มุมผิด', 'Wrong corners')}</td><td>{t('มุมไขว้กัน หรือเล็กจนไม่ใช่กระดาน', 'crossed, or too small to be a board')}</td><td>{t('✓ ด่าน 2', '✓ gate 2')}</td></tr>
-            <tr><td>{t('ชี้ผิดที่ชัดเจน', 'Clearly misplaced point')}</td><td>{t('กึ่งกลางระหว่างเส้น นอกกระดาน สองเม็ดที่จุดเดียว', 'between lines, off the board, two stones on one point')}</td><td>{t('✓ ด่าน 2', '✓ gate 2')}</td></tr>
+            <tr><td>{t('ระบุตำแหน่งผิดชัดเจน', 'Clearly misplaced point')}</td><td>{t('กึ่งกลางระหว่างเส้น นอกกระดาน สองเม็ดที่จุดเดียว', 'between lines, off the board, two stones on one point')}</td><td>{t('✓ ด่าน 2', '✓ gate 2')}</td></tr>
             <tr><td>{t('อ่านสีผิด 1 เม็ด', 'One stone read as the wrong color')}</td><td>{t('ดำกลายเป็นขาว', 'black taken for white')}</td><td>{t('✓ ด่าน 3 เสมอ เพราะจำนวนดำกับขาวจะต่างกันผิดกติกา', '✓ gate 3, always: the black and white counts no longer fit the rules')}</td></tr>
             <tr><td>{t('หมากตกหล่น 1 เม็ด', 'One stone missed')}</td><td>{t('มองไม่เห็นหมากที่ขอบรูป', 'a stone at the edge not seen')}</td><td>{t('บางครั้ง ด่าน 3 จับได้เมื่อจำนวนหมากกลายเป็นไปไม่ได้', 'sometimes: gate 3 catches it when the counts become impossible')}</td></tr>
-            <tr><td>{t('ชี้เยื้องเล็กน้อย', 'Pointed a little off')}</td><td>{t('ห่างจุดตัด 0.35–0.45 ช่อง', '0.35–0.45 of a square from the intersection')}</td><td>{t('ผ่าน แต่วงส้มให้คนตรวจ', 'passes, ringed in orange for a person')}</td></tr>
-            <tr><td>{t('ผิด แต่ยังถูกกติกา', 'Wrong but still legal')}</td><td>{t('ชี้ผิดจุดตัดจนดูเหมือนอยู่บนจุดตัดอื่น หรือสองเม็ดสลับสีกัน', 'pointed so far off it looks like another intersection, or two stones with swapped colors')}</td><td>{t('✗ อ่านรอบสองแบบตัดเฉพาะกระดานช่วยได้บางส่วน ที่เหลือต้องให้คนตรวจ', '✗ a second reading cropped to the board helps a little; the rest needs the person’s check')}</td></tr>
+            <tr><td>{t('ตำแหน่งเยื้องเล็กน้อย', 'Pointed a little off')}</td><td>{t('ห่างจุดตัด 0.35–0.45 ช่อง', '0.35–0.45 of a square from the intersection')}</td><td>{t('ผ่าน แต่วงส้มให้คนตรวจ', 'passes, ringed in orange for a person')}</td></tr>
+            <tr><td>{t('ผิด แต่ยังถูกกติกา', 'Wrong but still legal')}</td><td>{t('ระบุตำแหน่งผิดจนดูเหมือนอยู่บนจุดตัดอื่น หรือสองเม็ดสลับสีกัน', 'pointed so far off it looks like another intersection, or two stones with swapped colors')}</td><td>{t('✗ อ่านรอบสองแบบตัดเฉพาะกระดานช่วยได้บางส่วน ที่เหลือต้องให้คนตรวจ', '✗ a second reading cropped to the board helps a little; the rest needs the person’s check')}</td></tr>
           </tbody>
         </table>
         <p>
@@ -414,13 +414,13 @@ export default function Theory() {
         <table className="data-table">
           <thead><tr><th>{t('ขั้น', 'Step')}</th><th>{t('LLM + Z3 (คำถามทางกฎหมาย)', 'LLM + Z3 (legal questions)')}</th><th>{t('เว็บนี้ (อ่านกระดาน)', 'This site (reading a board)')}</th></tr></thead>
           <tbody>
-            <tr><td><b>{t('แปล', 'Translate')}</b></td><td>{t('LLM แปลเรื่องเล่าเป็นข้อเท็จจริง', 'the LLM turns a story into facts')}</td><td>{t('โมเดลชี้ตำแหน่งมุมและหมากในรูป', 'the model points at the corners and stones in the picture')}</td></tr>
+            <tr><td><b>{t('แปล', 'Translate')}</b></td><td>{t('LLM แปลเรื่องเล่าเป็นข้อเท็จจริง', 'the LLM turns a story into facts')}</td><td>{t('โมเดลระบุตำแหน่งมุมและหมากในรูป', 'the model points at the corners and stones in the picture')}</td></tr>
             <tr><td><b>{t('ด่าน 1', 'Gate 1')}</b></td><td>{t('ไวยากรณ์และ signature ของข้อเท็จจริง', 'syntax and signature of the facts')}</td><td>{t('รูปแบบ JSON ตาม schema', 'JSON in the agreed schema')}</td></tr>
             <tr><td><b>{t('แปลงเป็นแบบจำลอง', 'Build a formal model')}</b></td><td>{t('ข้อเท็จจริงเป็นสูตรตรรกะให้ Z3', 'facts become logic formulas for Z3')}</td><td>{t('มุม → homography → จุดตัดบนกระดาน', 'corners → homography → intersections')}</td></tr>
             <tr><td><b>{t('ตรวจ', 'Check')}</b></td><td>{t('Z3 พิสูจน์ว่า TRUE, FALSE หรือ UNKNOWN', 'Z3 proves TRUE, FALSE or UNKNOWN')}</td><td>{t('ด่าน 2 เรขาคณิต และด่าน 3 กติกาของเกม', 'gate 2 geometry and gate 3 the rules of the game')}</td></tr>
             <tr><td><b>Feedback</b></td><td>{t('บอก LLM ว่าขาดข้อเท็จจริงอะไร', 'tell the LLM which facts are missing')}</td><td>{t('บอกโมเดลว่าเม็ดไหนหรือกติกาข้อไหนผิด', 'tell the model which stone or rule is wrong')}</td></tr>
             <tr><td><b>{t('ทดสอบความสม่ำเสมอ', 'Consistency test')}</b></td><td>{t('ถามคำถามเดิมด้วยถ้อยคำต่างกัน', 'ask the same question in different words')}</td><td>{t('อ่านรูปที่ตัดเฉพาะกระดานซ้ำ แล้ววงจุดที่สองรอบไม่ตรงกัน', 'read the picture again cropped to the board, and ring points where the two readings differ')}</td></tr>
-            <tr><td><b>{t('ขีดจำกัด', 'Limit')}</b></td><td>{t('ข้อเท็จจริงที่แต่งขึ้นผ่านทุกด่าน', 'a made-up fact passes every gate')}</td><td>{t('หมากที่ชี้ผิดแต่ยังถูกกติกา ผ่านทุกด่าน', 'a misplaced stone that is still legal passes every gate')}</td></tr>
+            <tr><td><b>{t('ขีดจำกัด', 'Limit')}</b></td><td>{t('ข้อเท็จจริงที่แต่งขึ้นผ่านทุกด่าน', 'a made-up fact passes every gate')}</td><td>{t('หมากที่ระบุตำแหน่งผิดแต่ยังถูกกติกา ผ่านทุกด่าน', 'a misplaced stone that is still legal passes every gate')}</td></tr>
           </tbody>
         </table>
         <p className="muted small">

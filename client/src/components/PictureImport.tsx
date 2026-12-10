@@ -188,7 +188,7 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
           <p className="muted small">
             {open
               ? t(
-                'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 โมเดลชี้ตำแหน่งมุมกระดานและหมากแต่ละเม็ด (ฝั่ง neural) แล้วเรขาคณิตและกติกาของเกมคำนวณและตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้ชี้ใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่แนะนำ',
+                'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 โมเดลระบุตำแหน่งมุมกระดานและหมากแต่ละเม็ด (ฝั่ง neural) แล้วเรขาคณิตและกติกาของเกมคำนวณและตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้ระบุใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่แนะนำ',
                 'Take a screenshot or a photo of a 15×15 black-and-white board. A model points at the corners of the grid and at every stone (neural side); geometry and the rules of the game work out and check the board (symbolic side) and send back any problems; and you confirm the board before the engine suggests a move.',
               )
               : t('อ่านกระดานจากรูปแคปจอหรือรูปถ่าย แล้วใช้ต่อบนกระดานนี้', 'Read the board from a screenshot or a photo, then use it here.')}
@@ -219,7 +219,7 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
           {result?.reading.corners && !camera && (
             <p className="muted small">
               {t(
-                'เส้นสีฟ้าคือตารางที่คำนวณจากมุมทั้งสี่ที่โมเดลชี้ จุดเล็กคือตำแหน่งหมากที่โมเดลชี้ ถ้าเส้นไม่ทับเส้นของกระดานจริง แปลว่าโมเดลชี้มุมผิด',
+                'เส้นสีฟ้าคือตารางที่คำนวณจากมุมทั้งสี่ที่โมเดลระบุ จุดเล็กคือตำแหน่งหมากที่โมเดลระบุ ถ้าเส้นไม่ทับเส้นของกระดานจริง แปลว่าโมเดลระบุมุมผิด',
                 'The blue lines are the grid worked out from the four corners the model pointed at; the small dots are where it pointed at stones. If the lines do not sit on the real board\'s lines, the corners are wrong.',
               )}
             </p>
@@ -281,7 +281,7 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
                     )}
                     <p className="muted small">
                       {t(
-                        'ด่านตรวจจับได้เฉพาะคำตอบที่เป็นไปไม่ได้ ถ้าโมเดลชี้หมากผิดจุดแต่ยังถูกกติกา ระบบตรวจไม่ได้ จึงต้องให้คุณดูเทียบกับรูปก่อนใช้',
+                        'ด่านตรวจจับได้เฉพาะคำตอบที่เป็นไปไม่ได้ ถ้าโมเดลระบุตำแหน่งหมากผิดแต่ยังถูกกติกา ระบบตรวจไม่ได้ จึงต้องให้คุณดูเทียบกับรูปก่อนใช้',
                         'The checks only catch answers that cannot be real. A stone placed on the wrong point that still gives a legal position slips through, so compare with the picture before using it.',
                       )}
                     </p>
@@ -315,7 +315,7 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
                         <span className="ns-gate">{t(`ครั้งที่ ${i + 1}`, `Try ${i + 1}`)} · {gateName(a)}</span>
                         {a.model && <span className="muted small">{t('โมเดลที่ตอบ', 'Answered by')}: <code>{a.model}</code></span>}
                         {a.errors.length > 0 && <ul className="ns-errors">{a.errors.map((e, j) => <li key={j}>{e}</li>)}</ul>}
-                        {a.feedback && <span className="muted small">{t('→ ส่งเหตุผลกลับให้โมเดลชี้ใหม่', '→ the reasons were sent back for another try')}</span>}
+                        {a.feedback && <span className="muted small">{t('→ ส่งเหตุผลกลับให้โมเดลระบุใหม่', '→ the reasons were sent back for another try')}</span>}
                         <details><summary className="muted small">{t('คำตอบดิบของโมเดล', 'Raw model answer')}</summary><pre className="code small">{a.raw}</pre></details>
                       </li>
                     ))}

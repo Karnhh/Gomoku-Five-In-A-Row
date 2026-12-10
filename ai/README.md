@@ -76,7 +76,7 @@ photo, mostly missed stones. Gate 3 catches a missed stone when it makes the
 counts impossible; the rest is left to the zoomed second reading and the
 person's check. Counting is left to exact arithmetic on the symbolic side.
 
-**ทำไมให้โมเดลชี้ตำแหน่งแทนการเขียนกระดาน** เดิมให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้นับเส้น และโมเดลนับพลาด (เลื่อนไป 1–2 เส้น) การชี้ตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้ฝั่ง symbolic คำนวณแทน
+**ทำไมให้โมเดลระบุตำแหน่งแทนการเขียนกระดาน** เดิมให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้นับเส้น และโมเดลนับพลาด (เลื่อนไป 1–2 เส้น) การระบุตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้ฝั่ง symbolic คำนวณแทน
 
 | Course lab (legal reasoning) | This project (board reading) | File |
 | --- | --- | --- |

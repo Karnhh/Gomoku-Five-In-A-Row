@@ -343,7 +343,7 @@ export function NeuroDemo() {
       );
     }
     const intro = t(
-      `ครั้งที่ ${step}: โมเดลชี้มุมตาราง 4 มุม (สี่เหลี่ยมสีฟ้า) และหมาก ${read?.stones.length ?? 0} เม็ด (จุดเล็ก) จาก 4 มุมนั้น homography คำนวณเส้นตาราง (สีฟ้า) แล้ววางหมากแต่ละเม็ดลงจุดตัดที่ใกล้ที่สุด`,
+      `ครั้งที่ ${step}: โมเดลระบุตำแหน่งมุมตาราง 4 มุม (สี่เหลี่ยมสีฟ้า) และหมาก ${read?.stones.length ?? 0} เม็ด (จุดเล็ก) จาก 4 มุมนั้น homography คำนวณเส้นตาราง (สีฟ้า) แล้ววางหมากแต่ละเม็ดลงจุดตัดที่ใกล้ที่สุด`,
       `Try ${step}: the model points at the 4 grid corners (blue squares) and at ${read?.stones.length ?? 0} stones (small dots). From those corners a homography works out the grid lines (blue), and each stone goes to its nearest intersection.`,
     );
     if (failed === 2 && far.length) {
@@ -384,7 +384,7 @@ export function NeuroDemo() {
           {picture}
           {step > 0 && step <= tries.length && (
             <p className="ns-legend muted small">
-              {t('ภาพใหญ่ = หมากในรูป · จุดเล็ก = ที่โมเดลชี้ · เส้นฟ้า = ตารางที่คำนวณจาก 4 มุม', 'Big = stones in the picture · small dots = where the model pointed · blue lines = the grid worked out from the 4 corners')}
+              {t('ภาพใหญ่ = หมากในรูป · จุดเล็ก = ตำแหน่งที่โมเดลระบุ · เส้นฟ้า = ตารางที่คำนวณจาก 4 มุม', 'Big = stones in the picture · small dots = where the model pointed · blue lines = the grid worked out from the 4 corners')}
             </p>
           )}
         </div>
@@ -480,8 +480,8 @@ const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'server/src/vision.ts',
   },
   point: {
-    n: 1, tone: 'neural', icon: 'eye', where: 'google', title: ['ชี้', 'Point'], sub: ['มุม 4 มุม + หมากทุกเม็ด', '4 corners + every stone'],
-    detail: ['ส่วน neural และเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก เซิร์ฟเวอร์ส่งรูปให้ Gemini ชี้มุมทั้ง 4 ของตารางและหมากทุกเม็ด เป็นพิกัด [y, x] 0–1000 ตาม JSON schema ถ้ารุ่นแรกไม่ว่างใช้รุ่นถัดไป: robotics-er-2-preview → 3.5-flash-lite → 3.1-flash-lite', 'The neural part, and the only part with no guarantee of being right. The server asks Gemini to point at the 4 grid corners and every stone as [y, x] from 0 to 1000, in a JSON schema. A busy model hands over to the next: robotics-er-2-preview → 3.5-flash-lite → 3.1-flash-lite.'],
+    n: 1, tone: 'neural', icon: 'eye', where: 'google', title: ['ระบุตำแหน่ง', 'Point'], sub: ['มุม 4 มุม + หมากทุกเม็ด', '4 corners + every stone'],
+    detail: ['ส่วน neural และเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก เซิร์ฟเวอร์ส่งรูปให้ Gemini ระบุตำแหน่งมุมทั้ง 4 ของตารางและหมากทุกเม็ด เป็นพิกัด [y, x] 0–1000 ตาม JSON schema ถ้ารุ่นแรกไม่ว่างใช้รุ่นถัดไป: robotics-er-2-preview → 3.5-flash-lite → 3.1-flash-lite', 'The neural part, and the only part with no guarantee of being right. The server asks Gemini to point at the 4 grid corners and every stone as [y, x] from 0 to 1000, in a JSON schema. A busy model hands over to the next: robotics-er-2-preview → 3.5-flash-lite → 3.1-flash-lite.'],
     code: 'ai/neuro-symbolic/reader.ts',
   },
   gate1: {
@@ -550,10 +550,10 @@ const PLAY: PlayStep[] = [
   { at: 'picture', say: ['เริ่มจากรูปกระดาน: แคปจอ วางจากคลิปบอร์ด หรือถ่ายด้วยกล้อง', 'It starts with a picture of a board: a screenshot, a pasted image or a camera photo.'] },
   { at: 'shrink', say: ['เบราว์เซอร์ย่อรูปเป็น JPEG ด้านยาวไม่เกิน 1280 px', 'The browser shrinks it to a JPEG at most 1280 px on the long side.'] },
   { at: 'post', say: ['ส่งรูปไปที่เซิร์ฟเวอร์ ซึ่งเป็นที่เดียวที่มี API key', 'The picture goes to the server, the only place holding the API key.'] },
-  { at: 'point', say: ['ครั้งที่ 1: Gemini ชี้มุมทั้ง 4 และหมากทุกเม็ดเป็นพิกัด [y, x]', 'Try 1: Gemini points at the 4 corners and every stone as [y, x].'] },
+  { at: 'point', say: ['ครั้งที่ 1: Gemini ระบุตำแหน่งมุมทั้ง 4 และหมากทุกเม็ดเป็นพิกัด [y, x]', 'Try 1: Gemini points at the 4 corners and every stone as [y, x].'] },
   GATE1_OK,
   HOMOGRAPHY,
-  { at: 'gate2', mark: 'fail', ms: 2000, say: ['ด่าน 2 ไม่ผ่าน: หมากขาวเม็ดหนึ่งถูกชี้กึ่งกลางระหว่างเส้น ห่างจุดตัด 0.5 ช่อง เกิน 0.45', 'Gate 2 fails: one white stone was pointed at halfway between two lines, 0.5 of a square from any intersection (over 0.45).'] },
+  { at: 'gate2', mark: 'fail', ms: 2000, say: ['ด่าน 2 ไม่ผ่าน: หมากขาวเม็ดหนึ่งถูกระบุตำแหน่งไว้กึ่งกลางระหว่างเส้น ห่างจุดตัด 0.5 ช่อง เกิน 0.45', 'Gate 2 fails: one white stone was pointed at halfway between two lines, 0.5 of a square from any intersection (over 0.45).'] },
   { at: 'feedback', ms: 1700, say: ['ส่งเหตุผลกลับให้โมเดล: บอกว่าเม็ดไหนผิดและผิดอย่างไร', 'The reason goes back to the model: which stone is wrong, and how.'] },
   { at: 'point', say: ['ครั้งที่ 2: โมเดลดูรูปใหม่และแก้เม็ดนั้น', 'Try 2: the model looks again and fixes that stone.'] },
   GATE1_OK,
@@ -729,7 +729,7 @@ export function NeuroArchitecture() {
       </div>
       <p className="muted small arch-hint">
         {t(
-          'ชี้หรือแตะกล่องเพื่อดูรายละเอียด หรือกด "ดูการทำงาน" เพื่อดูรูปหนึ่งรูปเดินผ่านระบบ ตามการลอง 3 ครั้งแบบเดียวกับเดโมด้านล่าง',
+          'วางเมาส์หรือแตะกล่องเพื่อดูรายละเอียด หรือกด "ดูการทำงาน" เพื่อดูรูปหนึ่งรูปเดินผ่านระบบ ตามการลอง 3 ครั้งแบบเดียวกับเดโมด้านล่าง',
           'Point at or tap a box for its details, or press "Watch it work" to follow one picture through the system, over the same 3 tries as the demo below.',
         )}
       </p>
