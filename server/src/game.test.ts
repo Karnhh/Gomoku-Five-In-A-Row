@@ -1,12 +1,33 @@
+// Unit tests for the two-player room logic in game.ts (pure functions, fake clock).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLabel } from '@gomoku/shared/rules';
-import { colorOf, createRoom, join, move, pause, pauseState, rematch, remaining, resign, spectatorCount, timeout, undo, view } from './game.ts';
+import {
+  colorOf,
+  createRoom,
+  join,
+  move,
+  pause,
+  pauseState,
+  rematch,
+  remaining,
+  resign,
+  spectatorCount,
+  timeout,
+  undo,
+  view,
+} from './game.ts';
 import type { Result, Room } from './game.ts';
 
 const L = (s: string) => parseLabel(s)!;
-const ok = (r: Result): Room => { assert.ok(r.ok, r.ok ? '' : r.error); return (r as { room: Room }).room; };
-const err = (r: Result) => { assert.equal(r.ok, false); return r as { status: number; error: string }; };
+const ok = (r: Result): Room => {
+  assert.ok(r.ok, r.ok ? '' : r.error);
+  return (r as { room: Room }).room;
+};
+const err = (r: Result) => {
+  assert.equal(r.ok, false);
+  return r as { status: number; error: string };
+};
 
 /** A room with both players seated; host is black, clock started at t=1000. */
 const started = (minutes = 5) => ok(join(createRoom('ABCDE', 'host', 'me', minutes, 0), 'guest', 1000));
@@ -44,11 +65,12 @@ test('moves are validated by the server', () => {
 
 test('five in a row ends the game', () => {
   let room = started();
-  const blacks = ['D8', 'E8', 'F8', 'G8', 'H8'], whites = ['D9', 'E9', 'F9', 'G9'];
+  const blacks = ['D8', 'E8', 'F8', 'G8', 'H8'];
+  const whites = ['D9', 'E9', 'F9', 'G9'];
   let now = 2000;
   for (let i = 0; i < 5; i++) {
-    room = ok(move(room, 1, L(blacks[i]), now += 1000));
-    if (i < 4) room = ok(move(room, 2, L(whites[i]), now += 1000));
+    room = ok(move(room, 1, L(blacks[i]), (now += 1000)));
+    if (i < 4) room = ok(move(room, 2, L(whites[i]), (now += 1000)));
   }
   assert.equal(room.status, 'finished');
   assert.equal(room.winner, 1);
@@ -94,7 +116,7 @@ test('undo needs the opponent to agree, and rewinds one move', () => {
   assert.equal(err(undo(room, 2, 'request', 2500)).status, 409); // white has not just moved
   room = ok(undo(room, 1, 'request', 2500));
   assert.equal(room.undoBy, 1);
-  assert.equal(err(undo(room, 1, 'accept', 2600)).status, 409);  // cannot accept your own request
+  assert.equal(err(undo(room, 1, 'accept', 2600)).status, 409); // cannot accept your own request
   assert.equal(err(undo(room, 1, 'request', 2600)).status, 409); // already pending
   const accepted = ok(undo(room, 2, 'accept', 4000));
   assert.deepEqual(accepted.moves, []);
@@ -146,11 +168,11 @@ test('time-out: the request must be well-formed and only one can be open', () =>
   assert.equal(pauseState(asked, 2000), 'asked');
   assert.deepEqual(view(asked, 1, 3000).pause, { by: 2, seconds: 30, state: 'asked', msLeft: 4000 });
   assert.equal(err(pause(asked, 1, 'request', 10, 2500)).status, 409); // one already waiting
-  assert.equal(err(pause(asked, 2, 'accept', 0, 2500)).status, 409);   // cannot accept your own
-  assert.equal(err(pause(asked, 1, 'cancel', 0, 2500)).status, 409);   // not your request
+  assert.equal(err(pause(asked, 2, 'accept', 0, 2500)).status, 409); // cannot accept your own
+  assert.equal(err(pause(asked, 1, 'cancel', 0, 2500)).status, 409); // not your request
   assert.equal(ok(pause(asked, 2, 'cancel', 0, 2500)).pause, null);
   assert.equal(ok(pause(asked, 1, 'decline', 0, 2500)).pause, null);
-  assert.equal(err(pause(room, 1, 'accept', 0, 2500)).status, 409);    // nothing to answer
+  assert.equal(err(pause(room, 1, 'accept', 0, 2500)).status, 409); // nothing to answer
 });
 
 test('time-out: play goes on while the request waits, and it lapses after 5 seconds', () => {
@@ -158,9 +180,9 @@ test('time-out: play goes on while the request waits, and it lapses after 5 seco
   // the clock keeps running and black can still move
   assert.deepEqual(remaining(room, 4000), [297_000, 300_000]);
   room = ok(move(room, 1, L('H8'), 4000));
-  assert.equal(pauseState(room, 4000), 'asked');           // the request survives the move
+  assert.equal(pauseState(room, 4000), 'asked'); // the request survives the move
   assert.equal(pauseState(room, 6999), 'asked');
-  assert.equal(pauseState(room, 7000), 'none');            // 5 s after it was asked
+  assert.equal(pauseState(room, 7000), 'none'); // 5 s after it was asked
   assert.equal(view(room, 1, 7000).pause, null);
   assert.equal(err(pause(room, 1, 'accept', 0, 7000)).status, 409);
   // nothing changed: white is still on the clock, and a new request can be made

@@ -11,10 +11,15 @@
 
 import { CELLS, SIZE, idx } from '@gomoku/shared/rules';
 
-/** One message of an OpenAI-compatible chat (the format Gemini accepts). */
+/** One part of a chat message: text, or a picture as a data URL. */
 export type ChatPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
-export interface ChatMessage { role: 'user' | 'assistant'; content: string | ChatPart[] }
+/** One message of an OpenAI-compatible chat (the format Gemini accepts). */
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string | ChatPart[];
+}
 
+/** The instructions sent with the picture (the same in both site languages). */
 export const READ_PROMPT = `This picture shows a Gomoku (five in a row) board: a screenshot, or a photo of a screen or of a real board.
 The board is a grid of 15 horizontal and 15 vertical lines. Stones sit on the intersections of the lines, not inside the squares.
 
@@ -52,6 +57,7 @@ export const READ_FORMAT = {
     },
   },
 } as const;
+/** Type of READ_FORMAT, for the model call's `format` argument. */
 export type ResponseFormat = typeof READ_FORMAT;
 
 /** The first request: the instructions and the picture. */
@@ -67,10 +73,23 @@ export function firstMessage(imageDataUrl: string): ChatMessage {
 
 /** A position in the picture, [y, x], each 0–1000. */
 export type Point = [number, number];
-export interface Corners { topLeft: Point; topRight: Point; bottomRight: Point; bottomLeft: Point }
+/** The four corners of the grid, where the outermost lines meet. */
+export interface Corners {
+  topLeft: Point;
+  topRight: Point;
+  bottomRight: Point;
+  bottomLeft: Point;
+}
 /** What the model pointed at. */
-export interface PointReading { corners: Corners; black: Point[]; white: Point[] }
+export interface PointReading {
+  corners: Corners;
+  /** every black stone on the grid */
+  black: Point[];
+  /** every white stone on the grid */
+  white: Point[];
+}
 
+/** Result of gate 1: the reading, or what is wrong with the answer's shape. */
 export type Gate1 = { ok: true; reading: PointReading } | { ok: false; errors: string[] };
 
 /** Find the JSON object in a reply that may also contain reasoning or code fences. */
@@ -83,7 +102,9 @@ function extractJson(raw: string): unknown {
 }
 
 const isPoint = (p: unknown): p is Point =>
-  Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1000);
+  Array.isArray(p) &&
+  p.length === 2 &&
+  p.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1000);
 
 /** Gate 1: does the answer have the agreed shape? */
 export function parseReading(raw: string): Gate1 {
@@ -91,7 +112,10 @@ export function parseReading(raw: string): Gate1 {
   try {
     data = extractJson(raw) as Record<string, unknown>;
   } catch {
-    return { ok: false, errors: ['The answer is not valid JSON. Reply with the JSON object only, in the agreed shape.'] };
+    return {
+      ok: false,
+      errors: ['The answer is not valid JSON. Reply with the JSON object only, in the agreed shape.'],
+    };
   }
   if (!data || typeof data !== 'object') return { ok: false, errors: ['The answer is not a JSON object.'] };
 
@@ -99,21 +123,31 @@ export function parseReading(raw: string): Gate1 {
   const c = data.corners as Record<string, unknown> | undefined;
   const names = ['top_left', 'top_right', 'bottom_right', 'bottom_left'] as const;
   if (!c || typeof c !== 'object') errors.push('The JSON has no "corners" object.');
-  else for (const n of names) if (!isPoint(c[n])) errors.push(`"corners.${n}" must be [y, x] with two numbers from 0 to 1000.`);
+  else
+    for (const n of names)
+      if (!isPoint(c[n])) errors.push(`"corners.${n}" must be [y, x] with two numbers from 0 to 1000.`);
 
   const lists: Record<'black' | 'white', Point[]> = { black: [], white: [] };
   for (const colour of ['black', 'white'] as const) {
     const list = data[colour];
-    if (!Array.isArray(list)) { errors.push(`The JSON has no "${colour}" list (use [] if there are no ${colour} stones).`); continue; }
+    if (!Array.isArray(list)) {
+      errors.push(`The JSON has no "${colour}" list (use [] if there are no ${colour} stones).`);
+      continue;
+    }
     list.forEach((p, i) => {
       if (isPoint(p)) lists[colour].push([p[0], p[1]]);
-      else errors.push(`"${colour}" item ${i + 1} must be [y, x] with two numbers from 0 to 1000, but it is ${JSON.stringify(p)}.`);
+      else
+        errors.push(
+          `"${colour}" item ${i + 1} must be [y, x] with two numbers from 0 to 1000, but it is ${JSON.stringify(p)}.`,
+        );
     });
   }
   if (errors.length) return { ok: false, errors };
   const corners: Corners = {
-    topLeft: c!.top_left as Point, topRight: c!.top_right as Point,
-    bottomRight: c!.bottom_right as Point, bottomLeft: c!.bottom_left as Point,
+    topLeft: c!.top_left as Point,
+    topRight: c!.top_right as Point,
+    bottomRight: c!.bottom_right as Point,
+    bottomLeft: c!.bottom_left as Point,
   };
   return { ok: true, reading: { corners, black: lists.black, white: lists.white } };
 }
@@ -121,7 +155,8 @@ export function parseReading(raw: string): Gate1 {
 /** A board as 15 lines of ".", "X" (black) and "O" (white): the experiment's answer files and "Copy as text". */
 export function boardToRows(board: ArrayLike<number>): string[] {
   return Array.from({ length: SIZE }, (_, r) =>
-    Array.from({ length: SIZE }, (_, c) => ['.', 'X', 'O'][board[idx(r, c)]] ?? '.').join(''));
+    Array.from({ length: SIZE }, (_, c) => ['.', 'X', 'O'][board[idx(r, c)]] ?? '.').join(''),
+  );
 }
 
 /** The reverse of boardToRows; null if the text is not 15 lines of 15 such characters. */
@@ -129,6 +164,10 @@ export function rowsToBoard(rows: string[]): number[] | null {
   const lines = rows.map((l) => l.replace(/\s/g, '')).filter(Boolean);
   if (lines.length !== SIZE || lines.some((l) => !/^[.XO]{15}$/.test(l))) return null;
   const board = new Array<number>(CELLS).fill(0);
-  lines.forEach((l, r) => [...l].forEach((ch, c) => { board[idx(r, c)] = ch === 'X' ? 1 : ch === 'O' ? 2 : 0; }));
+  lines.forEach((l, r) =>
+    [...l].forEach((ch, c) => {
+      board[idx(r, c)] = ch === 'X' ? 1 : ch === 'O' ? 2 : 0;
+    }),
+  );
   return board;
 }

@@ -1,29 +1,46 @@
 // Rules of five-in-a-row on a 15×15 board (stones sit on line intersections).
-// Shared by the client today and by the server once online play is added,
-// so the server can re-check every move with exactly the same code.
+// Shared by the client and the server, so the server re-checks every online move
+// with exactly the same code as the browser.
 
+/** Lines in each direction: the board has SIZE × SIZE intersections. */
 export const SIZE = 15;
+/** Number of intersections. Cells are numbered 0 to CELLS − 1, row by row from the top left. */
 export const CELLS = SIZE * SIZE;
+/** Stones in a row needed to win. */
 export const WIN_LENGTH = 5;
 
 /** 1 = black (moves first), 2 = white. 0 on the board means empty. */
 export type Player = 1 | 2;
+/** One number per cell: 0 = empty, otherwise the number of the player whose stone it is. */
 export type Board = ArrayLike<number>;
 
 /** The four line directions as [dRow, dCol]: → ↓ ↘ ↙ */
-export const DIRS: ReadonlyArray<readonly [number, number]> = [[0, 1], [1, 0], [1, 1], [1, -1]];
+export const DIRS: ReadonlyArray<readonly [number, number]> = [
+  [0, 1],
+  [1, 0],
+  [1, 1],
+  [1, -1],
+];
 
+/** Cell number of row `r` and column `c`, both counted from 0 at the top left. */
 export const idx = (r: number, c: number): number => r * SIZE + c;
+/** Row of a cell, from 0 at the top. */
 export const rowOf = (cell: number): number => Math.floor(cell / SIZE);
+/** Column of a cell, from 0 at the left. */
 export const colOf = (cell: number): number => cell % SIZE;
+/** True if row `r`, column `c` is on the board. */
 export const inBounds = (r: number, c: number): boolean => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+/** The opponent in a two-player game. */
 export const other = (p: Player): Player => (p === 1 ? 2 : 1);
+/** The centre point, H8. */
 export const CENTER = idx(7, 7);
 
+/** A new board with every cell empty. */
 export function emptyBoard(): number[] {
   return new Array<number>(CELLS).fill(0);
 }
 
+/** True if `cell` is a whole number on the board and that point is empty. */
 export function isValidMove(board: Board, cell: number): boolean {
   return Number.isInteger(cell) && cell >= 0 && cell < CELLS && board[cell] === 0;
 }
@@ -36,7 +53,8 @@ export function isValidMove(board: Board, cell: number): boolean {
 export function winningLine(board: Board, cell: number): number[] | null {
   const p = board[cell];
   if (!p) return null;
-  const r = rowOf(cell), c = colOf(cell);
+  const r = rowOf(cell);
+  const c = colOf(cell);
   for (const [dr, dc] of DIRS) {
     const line = [cell];
     for (let k = 1; inBounds(r + dr * k, c + dc * k) && board[idx(r + dr * k, c + dc * k)] === p; k++) {
@@ -50,6 +68,7 @@ export function winningLine(board: Board, cell: number): number[] | null {
   return null;
 }
 
+/** True if the stone on `cell` is part of five or more in a row. */
 export function checkWin(board: Board, cell: number): boolean {
   return winningLine(board, cell) !== null;
 }
@@ -64,6 +83,7 @@ export function findWinner(board: Board): { winner: Player; line: number[] } | n
   return null;
 }
 
+/** True if no empty point is left. */
 export function isFull(board: Board): boolean {
   for (let i = 0; i < CELLS; i++) if (board[i] === 0) return false;
   return true;
@@ -72,7 +92,9 @@ export function isFull(board: Board): boolean {
 /** Replay a move list; black always plays first and the colours alternate. */
 export function boardFromMoves(moves: readonly number[]): number[] {
   const board = emptyBoard();
-  moves.forEach((cell, i) => { board[cell] = i % 2 === 0 ? 1 : 2; });
+  moves.forEach((cell, i) => {
+    board[cell] = i % 2 === 0 ? 1 : 2;
+  });
   return board;
 }
 
@@ -83,6 +105,7 @@ export function cellLabel(cell: number): string {
   return `${COLS[colOf(cell)]}${SIZE - rowOf(cell)}`;
 }
 
+/** Cell number of an "H8" style label (either case), or null if the text is not a label on the board. */
 export function parseLabel(label: string): number | null {
   const m = /^([A-Oa-o])(\d{1,2})$/.exec(label.trim());
   if (!m) return null;

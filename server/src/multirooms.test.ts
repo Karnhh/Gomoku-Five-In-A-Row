@@ -1,0 +1,134 @@
+// End-to-end over real HTTP: a 3–8 player room against the in-memory store.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { parseLabel } from '@gomoku/shared/rules';
+import { createApp } from './app.ts';
+import { OFFLINE_SKIP_MS, TURN_GRACE_MS } from './multigame.ts';
+import { MemoryStore } from './store.ts';
+
+let server: Server;
+const store = new MemoryStore();
+let base = '';
+let now = 5_000_000;
+const L = (s: string) => parseLabel(s)!;
+const key = (i: number) =>
+  String(i)
+    .repeat(32)
+    .slice(0, 32)
+    .replace(/[^0-9a-f]/g, 'a');
+
+before(async () => {
+  const app = createApp(store, () => now);
+  await new Promise<void>((resolve) => {
+    server = app.listen(0, resolve);
+  });
+  base = `http://localhost:${(server.address() as AddressInfo).port}/api/multi`;
+});
+after(() => server.close());
+
+async function call(method: string, path: string, token?: string, body?: unknown) {
+  const res = await fetch(base + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return { status: res.status, body: (await res.json()) as any };
+}
+
+test('players must be 3 to 8', async () => {
+  assert.equal((await call('POST', '', undefined, { players: 2 })).status, 400);
+  assert.equal((await call('POST', '', undefined, { players: 9 })).status, 400);
+});
+
+test('a 3-player game from creation to a five, with a spectator', async () => {
+  const created = await call('POST', '', undefined, { players: 3 });
+  assert.equal(created.status, 201);
+  const { code, token: t1 } = created.body;
+  assert.equal(created.body.seat, 1);
+
+  const j2 = await call('POST', `/${code}/join`, key(2));
+  assert.deepEqual(j2.body, { token: key(2), seat: 2 });
+  // joining again with the same key gives the same seat back
+  assert.deepEqual((await call('POST', `/${code}/join`, key(2))).body, { token: key(2), seat: 2 });
+  assert.equal((await call('GET', `/${code}`, t1)).body.status, 'waiting');
+  const j3 = await call('POST', `/${code}/join`, key(3));
+  assert.equal(j3.body.seat, 3);
+  assert.deepEqual((await call('POST', `/${code}/join`, key(4))).body, { spectator: true });
+
+  let v = (await call('GET', `/${code}`, key(4))).body;
+  assert.deepEqual([v.status, v.turn, v.you, v.players], ['playing', 1, null, 3]);
+  assert.equal((await call('POST', `/${code}/move`, key(2), { cell: L('H8') })).status, 409); // not seat 2's turn
+
+  const tok = [t1, key(2), key(3)];
+  const plan = [['A1', 'J4', 'H8'], ['B1', 'B6', 'K12'], ['C1', 'M9', 'C14'], ['D1', 'E13', 'N3'], ['E1']];
+  for (const round of plan) {
+    for (let s = 0; s < round.length; s++) {
+      const r = await call('POST', `/${code}/move`, tok[s], {
+        cell: L(round[s]),
+        advice: { on: true, rank: 1, timeMs: 1000 },
+      });
+      assert.equal(r.status, 200, r.body.error);
+      v = r.body;
+    }
+  }
+  assert.deepEqual([v.status, v.winner, v.reason, v.winLine.length, v.you], ['finished', 1, 'five', 5, 1]);
+  const game = store.games.find((g) => g.code === code);
+  assert.deepEqual([game?.mode, game?.players, game?.winner, game?.by?.slice(0, 3)], ['multi', 3, 1, [1, 2, 3]]);
+  const move = store.events.find((e) => e.code === code && e.type === 'move');
+  assert.deepEqual([move?.mode, move?.players, move?.color, move?.advice?.rank], ['multi', 3, 1, 1]);
+
+  // anyone seated starts the next game; seat 2 moves first this time
+  v = (await call('POST', `/${code}/new-game`, key(3))).body;
+  assert.deepEqual([v.status, v.game, v.turn, v.moves.length], ['playing', 2, 2, 0]);
+});
+
+test('the creator can start early; leaving and offline players are skipped', async () => {
+  const { code, token: t1 } = (await call('POST', '', undefined, { players: 6 })).body;
+  await call('POST', `/${code}/join`, key(5));
+  assert.equal((await call('POST', `/${code}/start`, t1)).status, 409); // only 2 players
+  await call('POST', `/${code}/join`, key(6));
+  await call('POST', `/${code}/join`, key(7));
+  assert.equal((await call('POST', `/${code}/start`, key(5))).status, 403); // not the creator
+  let v = (await call('POST', `/${code}/start`, t1)).body;
+  assert.deepEqual([v.status, v.players, v.turn], ['playing', 4, 1]);
+
+  v = (await call('POST', `/${code}/move`, t1, { cell: L('H8') })).body;
+  assert.equal(v.turn, 2);
+  v = (await call('POST', `/${code}/leave`, key(5))).body; // seat 2 leaves on its own turn
+  assert.deepEqual([v.out, v.turn], [[2], 3]);
+
+  // seat 3 goes quiet for 30 s while seats 1 and 4 keep polling: its turn passes to 4
+  now += OFFLINE_SKIP_MS + 1000;
+  await call('GET', `/${code}`, key(7));
+  v = (await call('GET', `/${code}`, t1)).body;
+  assert.equal(v.turn, 4);
+  assert.equal(v.skipped, 1);
+  assert.ok(store.events.some((e) => e.code === code && e.type === 'skip' && e.color === 3));
+});
+
+test('a player who moves without polling is not skipped as offline', async () => {
+  const { code, token: t1 } = (await call('POST', '', undefined, { players: 3 })).body;
+  await call('POST', `/${code}/join`, key(8));
+  await call('POST', `/${code}/join`, key(9));
+  now += OFFLINE_SKIP_MS + 1000; // nobody has polled for a long time
+  let v = (await call('POST', `/${code}/move`, t1, { cell: L('H8') })).body;
+  assert.equal(v.turn, 2);
+  v = (await call('POST', `/${code}/move`, key(8), { cell: L('H9') })).body;
+  assert.equal(v.turn, 3);
+  // seat 3 has not polled or acted for 30 s; once its turn has waited the grace, seat 1's next poll passes it on
+  now += TURN_GRACE_MS;
+  v = (await call('GET', `/${code}`, t1)).body;
+  assert.equal(v.turn, 1);
+  // seat 1 moves at once without polling again; it must not be skipped
+  v = (await call('POST', `/${code}/move`, t1, { cell: L('H10') })).body;
+  assert.equal(v.moves.length, 3);
+});
+
+test('the two-player and the 3–8 player rooms never share a code', async () => {
+  const { code } = (await call('POST', '', undefined, { players: 3 })).body;
+  const twoPlayer = await fetch(base.replace('/multi', '/rooms') + `/${code}`);
+  assert.equal(twoPlayer.status, 404);
+});

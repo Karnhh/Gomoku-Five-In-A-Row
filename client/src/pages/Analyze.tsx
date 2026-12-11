@@ -1,3 +1,6 @@
+// The analysis page (/analyze): set up or import a position, and see the engine's
+// suggestions, heatmap and the top of its game tree. A position can come in the URL
+// (?b=H8.I9&w=G8&t=1), which is how the pattern library opens its examples.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -15,18 +18,32 @@ import type { SearchResult } from '@gomoku/ai/game-playing';
 import { SAMPLE } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 
+/** What a tap does while setting up: alternate colours, always black, always white, or erase. */
 type Brush = 'auto' | 1 | 2 | 0;
-interface Snap { board: number[]; turn: Player; last: number | null }
+/** A position on the analysis board, kept in the undo history. */
+interface Snap {
+  board: number[];
+  turn: Player;
+  /** the last stone placed, for the marker; null for a loaded position */
+  last: number | null;
+}
 
-const sampleSnap = (): Snap => ({ board: boardFromLabels(SAMPLE.blacks, SAMPLE.whites), turn: SAMPLE.turn, last: null });
+/** The sample position the page starts with. */
+const sampleSnap = (): Snap => ({
+  board: boardFromLabels(SAMPLE.blacks, SAMPLE.whites),
+  turn: SAMPLE.turn,
+  last: null,
+});
 
+/** The analysis page. */
 export default function Analyze() {
   const { t, num } = useLang();
   const [params] = useSearchParams();
 
   // starts from an empty board, unless a position was passed in the link
   const [snap, setSnap] = useState<Snap>(() => {
-    const b = params.get('b'), w = params.get('w');
+    const b = params.get('b');
+    const w = params.get('w');
     if (b === null && w === null) return { board: emptyBoard(), turn: 1, last: null };
     return { board: boardFromLabels(b ?? '', w ?? ''), turn: params.get('t') === '2' ? 2 : 1, last: null };
   });
@@ -59,18 +76,34 @@ export default function Analyze() {
     const eng = engine.current;
     eng.cancel();
     setRes(null);
-    if (over) { setBusy(false); return; }
+    if (over) {
+      setBusy(false);
+      return;
+    }
     setBusy(true);
     setRunId((n) => n + 1);
     let alive = true;
-    eng.run(board, turn, { timeMs, maxDepth: MAX_DEPTH }, (r) => { if (alive) setRes(r); })
-      .then((r) => { if (alive) { if (r.depth > 0) setRes(r); setBusy(false); } });
-    return () => { alive = false; };
+    eng
+      .run(board, turn, { timeMs, maxDepth: MAX_DEPTH }, (r) => {
+        if (alive) setRes(r);
+      })
+      .then((r) => {
+        if (alive) {
+          if (r.depth > 0) setRes(r);
+          setBusy(false);
+        }
+      });
+    return () => {
+      alive = false;
+    };
   }, [board, turn, timeMs, over]);
   useEffect(() => () => engine.current?.cancel(), []);
 
   // the 2-ply tree is built on this thread, so only while its tab is open
-  const tree = useMemo(() => (over || tab !== 'tree' ? null : buildTree(board, turn, width, 2)), [board, turn, width, over, tab]);
+  const tree = useMemo(
+    () => (over || tab !== 'tree' ? null : buildTree(board, turn, width, 2)),
+    [board, turn, width, over, tab],
+  );
   useEffect(() => setPath([]), [board, turn, width]);
 
   const commit = (next: Snap) => {
@@ -84,7 +117,13 @@ export default function Analyze() {
     setBrush(1);
   };
   const copyAsText = async () => {
-    try { await navigator.clipboard.writeText(boardToRows(board).join('\n') + '\n'); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
+    try {
+      await navigator.clipboard.writeText(boardToRows(board).join('\n') + '\n');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard blocked */
+    }
   };
   const place = (cell: number) => {
     if (board[cell] !== 0 || over) return;
@@ -95,7 +134,10 @@ export default function Analyze() {
   const play = place;
   const onCell = (cell: number) => {
     setSuspects((s) => (s.includes(cell) ? s.filter((c) => c !== cell) : s));
-    if (brush === 'auto' && board[cell] === 0) { place(cell); return; }
+    if (brush === 'auto' && board[cell] === 0) {
+      place(cell);
+      return;
+    }
     const b = [...board];
     if (brush === 'auto' || brush === 0) {
       if (b[cell] === 0) return;
@@ -105,11 +147,17 @@ export default function Analyze() {
     }
     // after a free edit the side to move follows the stone count, as in a real
     // game: black moves first, so equal counts mean it is black's turn
-    const blacks = b.filter((c) => c === 1).length, whites = b.filter((c) => c === 2).length;
+    const blacks = b.filter((c) => c === 1).length;
+    const whites = b.filter((c) => c === 2).length;
     commit({ board: b, turn: blacks <= whites ? 1 : 2, last: null });
   };
-  const stop = () => { engine.current?.cancel(); setBusy(false); };
-  const playBest = () => { if (res && res.best >= 0) place(res.best); };
+  const stop = () => {
+    engine.current?.cancel();
+    setBusy(false);
+  };
+  const playBest = () => {
+    if (res && res.best >= 0) place(res.best);
+  };
   const undo = () => {
     if (!history.length) return;
     setSnap(history[history.length - 1]);
@@ -118,25 +166,38 @@ export default function Analyze() {
   const followPath = () => {
     const b = [...board];
     let color = turn;
-    for (const cell of path) { b[cell] = color; color = other(color); }
+    for (const cell of path) {
+      b[cell] = color;
+      color = other(color);
+    }
     commit({ board: b, turn: color, last: path[path.length - 1] ?? null });
   };
 
   const heat: HeatCell[] | undefined = useMemo(() => {
     if (!res || !myTurn || tab !== 'advisor' || !showHeat || res.moves.length === 0) return undefined;
     const scores = res.moves.map((m) => m.score);
-    const hi = Math.max(...scores), lo = Math.min(...scores);
+    const hi = Math.max(...scores);
+    const lo = Math.min(...scores);
     return res.moves.map((m, i) => ({ cell: m.cell, rank: i + 1, t: hi === lo ? 1 : (m.score - lo) / (hi - lo) }));
   }, [res, tab, showHeat, myTurn]);
 
-  const ghosts: Ghost[] | undefined = tab === 'tree' && path.length
-    ? path.map((cell, i) => ({ cell, color: i % 2 === 0 ? turn : other(turn), text: String(i + 1) }))
-    : undefined;
+  const ghosts: Ghost[] | undefined =
+    tab === 'tree' && path.length
+      ? path.map((cell, i) => ({ cell, color: i % 2 === 0 ? turn : other(turn), text: String(i + 1) }))
+      : undefined;
 
   const colorName = (c: Player) => (c === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
   const describe = (score: number) => {
-    if (score >= WIN_THRESHOLD) return t(`${colorName(turn)}บังคับชนะได้ใน ${WIN - score} ตา (ภายในความลึกที่ค้น)`, `${colorName(turn)} can force a win in ${WIN - score} ${WIN - score === 1 ? 'ply' : 'plies'} (within the searched depth)`);
-    if (score <= -WIN_THRESHOLD) return t(`${colorName(turn)}กันไม่ทัน ภายใน ${WIN + score} ตา (เท่าที่ค้นเห็น)`, `${colorName(turn)} cannot hold within ${WIN + score} ${WIN + score === 1 ? 'ply' : 'plies'} (as far as the search sees)`);
+    if (score >= WIN_THRESHOLD)
+      return t(
+        `${colorName(turn)}บังคับชนะได้ใน ${WIN - score} ตา (ภายในความลึกที่ค้น)`,
+        `${colorName(turn)} can force a win in ${WIN - score} ${WIN - score === 1 ? 'ply' : 'plies'} (within the searched depth)`,
+      );
+    if (score <= -WIN_THRESHOLD)
+      return t(
+        `${colorName(turn)}กันไม่ทัน ภายใน ${WIN + score} ตา (เท่าที่ค้นเห็น)`,
+        `${colorName(turn)} cannot hold within ${WIN + score} ${WIN + score === 1 ? 'ply' : 'plies'} (as far as the search sees)`,
+      );
     // Ordinary scores swing with the parity of the search depth, so no verdict
     // such as "Black is better" is drawn from them: only forced results are named.
     return '';
@@ -160,7 +221,9 @@ export default function Analyze() {
             `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "จัดหมาก" ด้านบนกระดาน จุดที่แตะแล้วจะหายไป`,
             `This board came from a picture. ${suspects.length} points should be checked (orange rings): compare with the picture and tap to fix, choosing the stone color under "Set up". A ring disappears once its point is tapped.`,
           )}
-          <button className="btn sm" onClick={() => setSuspects([])}>{t('ตรวจครบแล้ว', 'All checked')}</button>
+          <button className="btn sm" onClick={() => setSuspects([])}>
+            {t('ตรวจครบแล้ว', 'All checked')}
+          </button>
         </div>
       )}
 
@@ -168,21 +231,35 @@ export default function Analyze() {
         <div>
           <div className="board-tools top">
             <div className="field-inline">
-            <span className="field-label">{t('แนะนำให้', 'Advice for')}</span>
-            <div className="seg small">
-              <button className={me === 1 ? 'on' : ''} onClick={() => setMe(1)}><span className="chip-stone sm black" /> {t('ดำ', 'Black')}</button>
-              <button className={me === 2 ? 'on' : ''} onClick={() => setMe(2)}><span className="chip-stone sm white" /> {t('ขาว', 'White')}</button>
-              <button className={me === 0 ? 'on' : ''} onClick={() => setMe(0)}>{t('ทั้งสองฝ่าย', 'Both sides')}</button>
-            </div>
+              <span className="field-label">{t('แนะนำให้', 'Advice for')}</span>
+              <div className="seg small">
+                <button className={me === 1 ? 'on' : ''} onClick={() => setMe(1)}>
+                  <span className="chip-stone sm black" /> {t('ดำ', 'Black')}
+                </button>
+                <button className={me === 2 ? 'on' : ''} onClick={() => setMe(2)}>
+                  <span className="chip-stone sm white" /> {t('ขาว', 'White')}
+                </button>
+                <button className={me === 0 ? 'on' : ''} onClick={() => setMe(0)}>
+                  {t('ทั้งสองฝ่าย', 'Both sides')}
+                </button>
+              </div>
             </div>
             <div className="field-inline">
-            <span className="field-label">{t('จัดหมาก', 'Set up')}</span>
-            <div className="seg small">
-              <button className={brush === 'auto' ? 'on' : ''} onClick={() => setBrush('auto')}>{t('สลับสี', 'Alternate')}</button>
-              <button className={brush === 1 ? 'on' : ''} onClick={() => setBrush(1)} aria-label={t('ดำ', 'Black')}><span className="chip-stone sm black" /></button>
-              <button className={brush === 2 ? 'on' : ''} onClick={() => setBrush(2)} aria-label={t('ขาว', 'White')}><span className="chip-stone sm white" /></button>
-              <button className={brush === 0 ? 'on' : ''} onClick={() => setBrush(0)}>{t('ลบ', 'Erase')}</button>
-            </div>
+              <span className="field-label">{t('จัดหมาก', 'Set up')}</span>
+              <div className="seg small">
+                <button className={brush === 'auto' ? 'on' : ''} onClick={() => setBrush('auto')}>
+                  {t('สลับสี', 'Alternate')}
+                </button>
+                <button className={brush === 1 ? 'on' : ''} onClick={() => setBrush(1)} aria-label={t('ดำ', 'Black')}>
+                  <span className="chip-stone sm black" />
+                </button>
+                <button className={brush === 2 ? 'on' : ''} onClick={() => setBrush(2)} aria-label={t('ขาว', 'White')}>
+                  <span className="chip-stone sm white" />
+                </button>
+                <button className={brush === 0 ? 'on' : ''} onClick={() => setBrush(0)}>
+                  {t('ลบ', 'Erase')}
+                </button>
+              </div>
             </div>
           </div>
           <Board
@@ -198,12 +275,45 @@ export default function Analyze() {
             label={t('กระดานวิเคราะห์', 'Analysis board')}
           />
           <div className="board-tools">
-            <span className="turn-chip"><span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />{t(`ตาของ${colorName(turn)}`, `${colorName(turn)} to move`)}</span>
-            <button className="btn" onClick={undo} disabled={history.length === 0}>↶ {t('ย้อนการแก้ไข', 'Undo edit')}</button>
-            <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>{t('สลับฝ่ายเดิน', 'Swap turn')}</button>
-            <button className="btn" onClick={() => { setSuspects([]); commit({ board: emptyBoard(), turn: 1, last: null }); }} disabled={empty}>{t('ล้างกระดาน', 'Clear')}</button>
-            <button className="btn" onClick={() => { setSuspects([]); commit(sampleSnap()); }}>{t('ตัวอย่าง', 'Sample')}</button>
-            <button className="btn" onClick={copyAsText} title={t('คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง', 'Copy the board as 15 lines of text, for the experiment\'s answer files')}>{copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}</button>
+            <span className="turn-chip">
+              <span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />
+              {t(`ตาของ${colorName(turn)}`, `${colorName(turn)} to move`)}
+            </span>
+            <button className="btn" onClick={undo} disabled={history.length === 0}>
+              ↶ {t('ย้อนการแก้ไข', 'Undo edit')}
+            </button>
+            <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>
+              {t('สลับฝ่ายเดิน', 'Swap turn')}
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                setSuspects([]);
+                commit({ board: emptyBoard(), turn: 1, last: null });
+              }}
+              disabled={empty}
+            >
+              {t('ล้างกระดาน', 'Clear')}
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                setSuspects([]);
+                commit(sampleSnap());
+              }}
+            >
+              {t('ตัวอย่าง', 'Sample')}
+            </button>
+            <button
+              className="btn"
+              onClick={copyAsText}
+              title={t(
+                'คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง',
+                "Copy the board as 15 lines of text, for the experiment's answer files",
+              )}
+            >
+              {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}
+            </button>
           </div>
           <p className="muted small help">
             {t(
@@ -215,14 +325,21 @@ export default function Analyze() {
 
         <div className="analyze-side">
           <div className="seg tabs">
-            <button className={tab === 'advisor' ? 'on' : ''} onClick={() => setTab('advisor')}>{t('คำแนะนำ', 'Suggestions')}</button>
-            <button className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>{t('ต้นไม้เกม', 'Game tree')}</button>
+            <button className={tab === 'advisor' ? 'on' : ''} onClick={() => setTab('advisor')}>
+              {t('คำแนะนำ', 'Suggestions')}
+            </button>
+            <button className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>
+              {t('ต้นไม้เกม', 'Game tree')}
+            </button>
           </div>
 
           {over && (
             <div className="callout">
               {won
-                ? t(`${colorName(won.winner)}เรียงครบ 5 ตัวแล้ว เกมจบ กดย้อนตาหรือล้างกระดานเพื่อวิเคราะห์ต่อ`, `${colorName(won.winner)} already has five. Undo or clear the board to keep analyzing.`)
+                ? t(
+                    `${colorName(won.winner)}เรียงครบ 5 ตัวแล้ว เกมจบ กดย้อนตาหรือล้างกระดานเพื่อวิเคราะห์ต่อ`,
+                    `${colorName(won.winner)} already has five. Undo or clear the board to keep analyzing.`,
+                  )
                 : t('กระดานเต็มแล้ว', 'The board is full.')}
             </div>
           )}
@@ -238,10 +355,19 @@ export default function Analyze() {
               </p>
               <div className="tree-actions">
                 <button className="btn" onClick={playBest} disabled={!res}>
-                  {res ? t(`ให้${colorName(turn)}เดินตาที่แนะนำ (${cellLabel(res.best)})`, `Play ${colorName(turn)}'s suggested move (${cellLabel(res.best)})`) : t('กำลังคิด…', 'Thinking…')}
+                  {res
+                    ? t(
+                        `ให้${colorName(turn)}เดินตาที่แนะนำ (${cellLabel(res.best)})`,
+                        `Play ${colorName(turn)}'s suggested move (${cellLabel(res.best)})`,
+                      )
+                    : t('กำลังคิด…', 'Thinking…')}
                 </button>
-                <button className="btn" onClick={() => setMe(turn)}>{t(`สลับไปเป็น${colorName(turn)}`, `Switch to ${colorName(turn)}`)}</button>
-                <button className="btn" onClick={() => setMe(0)}>{t('แนะนำทั้งสองฝ่าย', 'Advise both sides')}</button>
+                <button className="btn" onClick={() => setMe(turn)}>
+                  {t(`สลับไปเป็น${colorName(turn)}`, `Switch to ${colorName(turn)}`)}
+                </button>
+                <button className="btn" onClick={() => setMe(0)}>
+                  {t('แนะนำทั้งสองฝ่าย', 'Advise both sides')}
+                </button>
               </div>
             </section>
           )}
@@ -253,7 +379,9 @@ export default function Analyze() {
                   <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
                   <div className="seg small">
                     {THINK_TIMES.map((ms) => (
-                      <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => setTimeMs(ms)}>{ms / 1000}s</button>
+                      <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => setTimeMs(ms)}>
+                        {ms / 1000}s
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -266,23 +394,33 @@ export default function Analyze() {
               {busy && (
                 <div className="thinking">
                   <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
-                    <i key={runId} style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties} />
+                    <i
+                      key={runId}
+                      style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties}
+                    />
                   </div>
                   <span className="muted small">
                     {res
                       ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${res.depth}`, `Thinking… depth ${res.depth} finished`)
                       : t('กำลังคิด…', 'Thinking…')}
                   </span>
-                  <button className="btn sm" onClick={stop} disabled={!res}>{t('หยุดคิด', 'Stop')}</button>
+                  <button className="btn sm" onClick={stop} disabled={!res}>
+                    {t('หยุดคิด', 'Stop')}
+                  </button>
                 </div>
               )}
               {res && res.moves.length > 0 && (
                 <>
                   <div className="best-row">
                     <div>
-                      <div className="muted small">{me === 0
-                        ? t(`ตาของ${colorName(turn)} · ตาที่แนะนำ`, `${colorName(turn)} to move · suggested move`)
-                        : t(`ถึงตาคุณ (${colorName(turn)}) · ตาที่แนะนำ`, `Your turn (${colorName(turn)}) · suggested move`)}</div>
+                      <div className="muted small">
+                        {me === 0
+                          ? t(`ตาของ${colorName(turn)} · ตาที่แนะนำ`, `${colorName(turn)} to move · suggested move`)
+                          : t(
+                              `ถึงตาคุณ (${colorName(turn)}) · ตาที่แนะนำ`,
+                              `Your turn (${colorName(turn)}) · suggested move`,
+                            )}
+                      </div>
                       <div className="best-move mono">{cellLabel(res.best)}</div>
                     </div>
                     <div>
@@ -291,12 +429,22 @@ export default function Analyze() {
                     </div>
                     {describe(res.score) && <div className="best-desc">{describe(res.score)}</div>}
                   </div>
-                  <button className="btn primary start" onClick={playBest}>{t(`ลงตาที่แนะนำ (${cellLabel(res.best)})`, `Play the suggested move (${cellLabel(res.best)})`)}</button>
+                  <button className="btn primary start" onClick={playBest}>
+                    {t(`ลงตาที่แนะนำ (${cellLabel(res.best)})`, `Play the suggested move (${cellLabel(res.best)})`)}
+                  </button>
                   <div className="meta-row muted small">
-                    <span>{t('ลึก', 'depth')} <b className="mono">{res.depth}</b></span>
-                    <span>{t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(res.nodes)}</b></span>
-                    <span>{t('กิ่งที่ตัดทิ้ง (α–β)', 'branches cut (α–β)')} <b className="mono">{num(res.cutoffs)}</b></span>
-                    <span><b className="mono">{Math.round(res.timeMs)}</b> ms</span>
+                    <span>
+                      {t('ลึก', 'depth')} <b className="mono">{res.depth}</b>
+                    </span>
+                    <span>
+                      {t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(res.nodes)}</b>
+                    </span>
+                    <span>
+                      {t('กิ่งที่ตัดทิ้ง (α–β)', 'branches cut (α–β)')} <b className="mono">{num(res.cutoffs)}</b>
+                    </span>
+                    <span>
+                      <b className="mono">{Math.round(res.timeMs)}</b> ms
+                    </span>
                   </div>
                   <ol className="move-list">
                     {res.moves.slice(0, 8).map((m, i) => (
@@ -310,7 +458,12 @@ export default function Analyze() {
                       </li>
                     ))}
                   </ol>
-                  <p className="muted small">{t('กระดานแสดง 5 อันดับแรก สีเข้มคือคะแนนสูง รายการนี้มีตาอื่นให้ลองด้วย · แตะแถวเพื่อเดินตานั้น · ตัวอักษรจางคือแนวที่คาดว่าจะเดินต่อ', 'The board shows the top five, darker for a higher score; this list has more moves to try · tap a row to play it · the faint text is the expected continuation')}</p>
+                  <p className="muted small">
+                    {t(
+                      'กระดานแสดง 5 อันดับแรก สีเข้มคือคะแนนสูง รายการนี้มีตาอื่นให้ลองด้วย · แตะแถวเพื่อเดินตานั้น · ตัวอักษรจางคือแนวที่คาดว่าจะเดินต่อ',
+                      'The board shows the top five, darker for a higher score; this list has more moves to try · tap a row to play it · the faint text is the expected continuation',
+                    )}
+                  </p>
                 </>
               )}
               <div className="callout note">
@@ -329,33 +482,58 @@ export default function Analyze() {
                   <span className="field-label">{t('ตาที่พิจารณาต่อ node', 'Moves per node')}</span>
                   <div className="seg small">
                     {[3, 4, 5, 6].map((w) => (
-                      <button key={w} className={width === w ? 'on' : ''} onClick={() => setWidth(w)}>{w}</button>
+                      <button key={w} className={width === w ? 'on' : ''} onClick={() => setWidth(w)}>
+                        {w}
+                      </button>
                     ))}
                   </div>
                 </div>
               </div>
               <SubTreeView tree={tree} selected={path} onSelect={setPath} />
               <div className="tree-legend muted small">
-                <span><i className="lg max" /> MAX ({colorName(turn)})</span>
-                <span><i className="lg min" /> MIN ({colorName(other(turn))})</span>
-                <span><i className="lg leaf" /> Eval</span>
-                <span><i className="lg cut" /> {t('ถูกตัด (ไม่ต้องประเมิน)', 'pruned (never evaluated)')}</span>
+                <span>
+                  <i className="lg max" /> MAX ({colorName(turn)})
+                </span>
+                <span>
+                  <i className="lg min" /> MIN ({colorName(other(turn))})
+                </span>
+                <span>
+                  <i className="lg leaf" /> Eval
+                </span>
+                <span>
+                  <i className="lg cut" /> {t('ถูกตัด (ไม่ต้องประเมิน)', 'pruned (never evaluated)')}
+                </span>
               </div>
               <div className="meta-row muted small">
-                <span>{t('ใบที่ประเมิน', 'leaves evaluated')} <b className="mono">{tree.evaluated}</b> / {tree.leaves}</span>
-                <span>{t('ถูกตัด', 'pruned')} <b className="mono">{tree.pruned}</b></span>
-                <span>{t('ค่าที่ราก', 'root value')} <b className="mono">{fmtScore(tree.root.value ?? 0, t)}</b></span>
+                <span>
+                  {t('ใบที่ประเมิน', 'leaves evaluated')} <b className="mono">{tree.evaluated}</b> / {tree.leaves}
+                </span>
+                <span>
+                  {t('ถูกตัด', 'pruned')} <b className="mono">{tree.pruned}</b>
+                </span>
+                <span>
+                  {t('ค่าที่ราก', 'root value')} <b className="mono">{fmtScore(tree.root.value ?? 0, t)}</b>
+                </span>
               </div>
               <div className="tree-actions">
-                {path.length === 0
-                  ? <span className="muted small">{t('คลิก node เพื่อดูตาเดินบนกระดาน แล้วเดินตามเพื่อขยาย tree ต่อจากจุดนั้น', 'Click a node to preview its moves on the board, then follow it to grow the tree from there.')}</span>
-                  : (
-                    <>
-                      <span className="mono">{path.map(cellLabel).join(' → ')}</span>
-                      <button className="btn primary" onClick={followPath}>{t('เดินตามนี้แล้วขยายต่อ', 'Follow and expand')}</button>
-                      <button className="btn" onClick={() => setPath([])}>{t('ยกเลิก', 'Clear')}</button>
-                    </>
-                  )}
+                {path.length === 0 ? (
+                  <span className="muted small">
+                    {t(
+                      'คลิก node เพื่อดูตาเดินบนกระดาน แล้วเดินตามเพื่อขยาย tree ต่อจากจุดนั้น',
+                      'Click a node to preview its moves on the board, then follow it to grow the tree from there.',
+                    )}
+                  </span>
+                ) : (
+                  <>
+                    <span className="mono">{path.map(cellLabel).join(' → ')}</span>
+                    <button className="btn primary" onClick={followPath}>
+                      {t('เดินตามนี้แล้วขยายต่อ', 'Follow and expand')}
+                    </button>
+                    <button className="btn" onClick={() => setPath([])}>
+                      {t('ยกเลิก', 'Clear')}
+                    </button>
+                  </>
+                )}
               </div>
               <p className="muted small">
                 {t(

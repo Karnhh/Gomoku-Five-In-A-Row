@@ -1,28 +1,46 @@
-// Next-move advice shared by the local game and the online room:
-// a hook that runs the engine in its worker, and the panel that controls it.
+// Next-move advice shared by every game page (two players or 3–8, on one device
+// or online): a hook that runs the engine in its worker, and the panel that controls it.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { cellLabel } from '@gomoku/shared/rules';
-import type { Board, Player } from '@gomoku/shared/rules';
+import type { Board } from '@gomoku/shared/rules';
 import type { HeatCell } from './Board.tsx';
 import { fmtScore } from './SubTreeView.tsx';
 import { EngineClient, MAX_DEPTH, THINK_TIMES } from '../ai-worker/client.ts';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import { useLang } from '../i18n.tsx';
 
+/** What useAdvice() returns. */
 export interface Advice {
+  /** the deepest finished result for the current position, or null */
   result: SearchResult | null;
+  /** a search is running */
   thinking: boolean;
   /** the latest search ran its full time (false while thinking, and after Stop) */
   complete: boolean;
+  /** goes up with every new search, so a page can tell results of different positions apart */
   runId: number;
+  /** the top suggestions, ready for the board's heat layer */
   heat: HeatCell[] | undefined;
   /** end the current search early and keep its latest answer */
   stop: () => void;
 }
 
-/** Searches `board` for `turn` whenever `active` is true; cancels as soon as anything changes. */
-export function useAdvice(board: Board, turn: Player, active: boolean, timeMs: number): Advice {
+const NOBODY: readonly number[] = [];
+
+/**
+ * Searches `board` for `turn` whenever `active` is true; cancels as soon as anything changes.
+ * `players` above 2 uses the 3–8 player search, with `turn` from 1 to `players`; `out` lists
+ * players who left an online game.
+ */
+export function useAdvice(
+  board: Board,
+  turn: number,
+  active: boolean,
+  timeMs: number,
+  players = 2,
+  out: readonly number[] = NOBODY,
+): Advice {
   const engine = useRef<EngineClient | null>(null);
   const [result, setResult] = useState<SearchResult | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -35,31 +53,60 @@ export function useAdvice(board: Board, turn: Player, active: boolean, timeMs: n
     eng.cancel();
     setResult(null);
     setComplete(false);
-    if (!active) { setThinking(false); return; }
+    if (!active) {
+      setThinking(false);
+      return;
+    }
     setThinking(true);
     setRunId((n) => n + 1);
     let alive = true;
-    eng.run(board, turn, { timeMs, maxDepth: MAX_DEPTH }, (r) => { if (alive) setResult(r); })
-      .then((r) => { if (alive) { if (r.depth > 0) setResult(r); setThinking(false); setComplete(true); } });
-    return () => { alive = false; };
-  }, [board, turn, active, timeMs]);
+    eng
+      .run(
+        board,
+        turn,
+        { timeMs, maxDepth: MAX_DEPTH },
+        (r) => {
+          if (alive) setResult(r);
+        },
+        players,
+        out,
+      )
+      .then((r) => {
+        if (alive) {
+          if (r.depth > 0) setResult(r);
+          setThinking(false);
+          setComplete(true);
+        }
+      });
+    return () => {
+      alive = false;
+    };
+    // keyed on the list's contents: a poll brings a new array with the same players every second
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board, turn, active, timeMs, players, out.join(',')]);
   useEffect(() => () => engine.current?.cancel(), []);
 
   const heat = useMemo(() => {
     if (!result || !active || result.moves.length === 0) return undefined;
     const scores = result.moves.map((m) => m.score);
-    const hi = Math.max(...scores), lo = Math.min(...scores);
+    const hi = Math.max(...scores);
+    const lo = Math.min(...scores);
     return result.moves.map((m, i) => ({ cell: m.cell, rank: i + 1, t: hi === lo ? 1 : (m.score - lo) / (hi - lo) }));
   }, [result, active]);
 
-  const stop = useCallback(() => { engine.current?.cancel(); setThinking(false); }, []);
+  const stop = useCallback(() => {
+    engine.current?.cancel();
+    setThinking(false);
+  }, []);
 
   return { result, thinking, complete, runId, heat, stop };
 }
 
 interface Props {
+  /** the "show next-move advice" switch */
   on: boolean;
   onToggle: (on: boolean) => void;
+  /** thinking time chosen, in ms */
   timeMs: number;
   onTime: (ms: number) => void;
   advice: Advice;
@@ -69,9 +116,11 @@ interface Props {
   onStop?: () => void;
   /** shown instead of a result while advice is on but not active, e.g. "waiting for your turn" */
   idleText?: string;
+  /** small print under the result, explaining what the numbers mean */
   note: string;
 }
 
+/** The advice panel: the switch, the thinking time, and the suggested move with its score and depth. */
 export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, idleText, note }: Props) {
   const { t } = useLang();
   const { result, thinking, runId } = advice;
@@ -87,7 +136,9 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
             <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
             <div className="seg small">
               {THINK_TIMES.map((ms) => (
-                <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => onTime(ms)}>{ms / 1000}s</button>
+                <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => onTime(ms)}>
+                  {ms / 1000}s
+                </button>
               ))}
             </div>
           </div>
@@ -97,16 +148,33 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                 <i key={runId} style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties} />
               </div>
               <span className="muted small">
-                {result ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${result.depth}`, `Thinking… depth ${result.depth} finished`) : t('กำลังคิด…', 'Thinking…')}
+                {result
+                  ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${result.depth}`, `Thinking… depth ${result.depth} finished`)
+                  : t('กำลังคิด…', 'Thinking…')}
               </span>
-              <button className="btn sm" onClick={() => { advice.stop(); onStop?.(); }} disabled={!result}>{t('หยุดคิด', 'Stop')}</button>
+              <button
+                className="btn sm"
+                onClick={() => {
+                  advice.stop();
+                  onStop?.();
+                }}
+                disabled={!result}
+              >
+                {t('หยุดคิด', 'Stop')}
+              </button>
             </div>
           )}
           {active && (
             <div className="hint-line">
-              {result && result.moves.length > 0
-                ? <>{t('แนะนำ', 'Suggested')} <b className="mono">{cellLabel(result.best)}</b> · {t('คะแนน', 'score')} <span className="mono">{fmtScore(result.score)}</span> · {t('ลึก', 'depth')} <span className="mono">{result.depth}</span></>
-                : <span className="muted">{t('กำลังคิด…', 'Thinking…')}</span>}
+              {result && result.moves.length > 0 ? (
+                <>
+                  {t('แนะนำ', 'Suggested')} <b className="mono">{cellLabel(result.best)}</b> · {t('คะแนน', 'score')}{' '}
+                  <span className="mono">{fmtScore(result.score)}</span> · {t('ลึก', 'depth')}{' '}
+                  <span className="mono">{result.depth}</span>
+                </>
+              ) : (
+                <span className="muted">{t('กำลังคิด…', 'Thinking…')}</span>
+              )}
             </div>
           )}
           {!active && idleText && <div className="hint-line muted">{idleText}</div>}

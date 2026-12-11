@@ -1,0 +1,384 @@
+// The 3–8 player page (/multi): the same 15×15 board, one colour per player,
+// turns in order 1, 2, …, n, and the first five in a row wins. Played on one
+// device here, or across devices through an online room (MultiRoom.tsx). The
+// next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { cellLabel, isValidMove } from '@gomoku/shared/rules';
+import { MAX_PLAYERS, MIN_PLAYERS, boardFromMovesN, outcomeAfter, playerOfMove } from '@gomoku/shared/multi';
+import { isRoomCode } from '@gomoku/shared/room';
+import Board from '../components/Board.tsx';
+import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { STONE_NAMES, stoneClass } from '../data/stones.ts';
+import { ONLINE_ENABLED } from '../online/flag.ts';
+import { ApiError, saveToken } from '../online/api.ts';
+import { createMulti } from '../online/multiApi.ts';
+import { useLang } from '../i18n.tsx';
+
+/** Choices made before the game. */
+interface Settings {
+  players: number;
+  /** tap twice to place a stone */
+  confirm: boolean;
+  /** show the helper's suggestion for the player to move */
+  hint: boolean;
+  /** the helper's thinking time in ms */
+  hintMs: number;
+  /** player numbers on the stones */
+  numbers: boolean;
+}
+
+/** How a game ended: a player made five (with the winning stones), or a draw (winner 0). */
+type Result = { winner: number; line: number[] } | { winner: 0 };
+
+/** A game on one device. */
+interface Game {
+  players: number;
+  /** cells in the order played; move i is player (i mod players) + 1's */
+  moves: number[];
+  result: Result | null;
+}
+
+/** The player counts offered: 3 to 8. */
+const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
+
+/** The 3–8 player page: choose the number of players, then play on one device or create an online room. */
+export default function MultiPlay() {
+  const { t } = useLang();
+  const [settings, setSettings] = useState<Settings>({
+    players: 4,
+    confirm: true,
+    hint: false,
+    hintMs: 1000,
+    numbers: true,
+  });
+  const [game, setGame] = useState<Game | null>(null);
+  const [pending, setPending] = useState<number | null>(null);
+
+  const n = game?.players ?? settings.players;
+  const board = useMemo(() => boardFromMovesN(game?.moves ?? [], n), [game?.moves, n]);
+  const turn = playerOfMove(game?.moves.length ?? 0, n);
+  const running = !!game && !game.result;
+  const { hint, hintMs } = settings;
+  const advice = useAdvice(board, turn, running && hint, hintMs, n);
+
+  const colour = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
+  const playerName = (p: number) => t(`ผู้เล่น ${p}`, `Player ${p}`);
+
+  function start() {
+    setGame({ players: settings.players, moves: [], result: null });
+    setPending(null);
+    window.scrollTo({ top: 0 });
+  }
+
+  function place(cell: number) {
+    setPending(null);
+    setGame((g) => {
+      if (!g || g.result) return g;
+      const b = boardFromMovesN(g.moves, g.players);
+      if (!isValidMove(b, cell)) return g;
+      b[cell] = playerOfMove(g.moves.length, g.players);
+      const out = outcomeAfter(b, cell);
+      const result: Result | null = !out
+        ? null
+        : out.kind === 'five'
+          ? { winner: out.winner, line: out.line }
+          : { winner: 0 };
+      return { ...g, moves: [...g.moves, cell], result };
+    });
+  }
+
+  function tap(cell: number) {
+    if (!running) return;
+    if (!settings.confirm || pending === cell) place(cell);
+    else setPending(cell);
+  }
+  // a stable handler, so the board is drawn again only when what it shows changes
+  const tapRef = useRef(tap);
+  tapRef.current = tap;
+  const onTap = useCallback((cell: number) => tapRef.current(cell), []);
+  const pendingStone = useMemo(
+    () => (pending !== null && running ? { cell: pending, color: turn } : null),
+    [pending, running, turn],
+  );
+
+  function undo() {
+    setPending(null);
+    setGame((g) => (g && g.moves.length ? { ...g, moves: g.moves.slice(0, -1), result: null } : g));
+  }
+
+  const setNumbers = (on: boolean) => setSettings((s) => ({ ...s, numbers: on }));
+
+  // ---------- setup screen ----------
+  if (!game) {
+    return (
+      <main className="page play-setup">
+        <span className="tag">{t('เล่นหลายคน', 'Multiplayer')}</span>
+        <h1>{t('หมากห้าตัว 3–8 คน', 'Five in a Row for 3–8 players')}</h1>
+        <p className="muted intro">
+          {t(
+            'กระดาน 15×15 เท่าเดิม แต่ละคนได้หมากคนละสี ผลัดกันวางตามลำดับ 1, 2, 3, … แล้ววนกลับมาที่ 1 ใครเรียงหมากสีของตัวเองได้ 5 ตัวติดกันก่อน (แนวนอน แนวตั้ง หรือแนวทแยง) เป็นฝ่ายชนะ ถ้ากระดานเต็มก่อนถือว่าเสมอ เล่นบนเครื่องเดียวโดยส่งต่อกัน',
+            'The same 15×15 board, one stone colour per player. Players take turns in order 1, 2, 3, … and back to 1. The first to line up five of their own colour (horizontally, vertically or diagonally) wins; a full board is a draw. Pass one device round.',
+          )}
+        </p>
+        <section className="card setup-card multi-count">
+          <div className="field">
+            <span className="field-label">{t('จำนวนผู้เล่น', 'Number of players')}</span>
+            <div className="seg">
+              {COUNTS.map((k) => (
+                <button
+                  key={k}
+                  className={settings.players === k ? 'on' : ''}
+                  onClick={() => setSettings((s) => ({ ...s, players: k }))}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+          </div>
+          <ol className="multi-roster" aria-label={t('สีของผู้เล่นแต่ละคน', 'Each player’s colour')}>
+            {Array.from({ length: settings.players }, (_, i) => i + 1).map((p) => (
+              <li key={p}>
+                <span className={`chip-stone sm ${stoneClass(p)}`} /> {playerName(p)} · {colour(p)}
+              </li>
+            ))}
+          </ol>
+        </section>
+        <div className="setup-grid">
+          <section className="card setup-card">
+            <h2>{t('บนเครื่องเดียว', 'One device')}</h2>
+            <label className="check">
+              <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
+              <span>
+                {t('แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)', 'Show player numbers on the stones (helps tell colours apart)')}
+              </span>
+            </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={settings.hint}
+                onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
+              />
+              <span>
+                {t('แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)', 'Show next-move advice (can be switched during play)')}
+              </span>
+            </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={settings.confirm}
+                onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
+              />
+              <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
+            </label>
+            <button className="btn primary big" onClick={start}>
+              {t(`เริ่มเกม ${settings.players} คน`, `Start a ${settings.players}-player game`)}
+            </button>
+          </section>
+          {ONLINE_ENABLED && <OnlineMulti players={settings.players} />}
+          <section className="card setup-card">
+            <h2>{t('ตัวช่วยคิดเมื่อมีหลายคน', 'The helper with many players')}</h2>
+            <p className="muted">
+              {t(
+                'minimax และ α–β ในหน้าทฤษฎีใช้กับเกมสองฝ่าย ที่ฝ่ายหนึ่งได้เท่ากับอีกฝ่ายเสีย เมื่อมี 3 คนขึ้นไป ตัวช่วยจึงใช้สมมติฐานแบบ paranoid: มองว่าผู้เล่นคนอื่นทุกคนเป็นทีมเดียวกันที่พยายามให้คนที่กำลังจะเดินแพ้ เกมจึงกลับเป็นสองฝ่าย และใช้ α–β ตัวเดิมได้',
+                'Minimax and α–β on the Theory page are for two sides whose gains are each other’s losses. With 3 or more players the helper makes the paranoid assumption: every other player is on one team trying to make the player to move lose. That turns the game back into two sides, so the same α–β works.',
+              )}
+            </p>
+            <p className="muted small">
+              {t(
+                'ข้อดีคือระวังภัยจากทุกคน แม้คนที่ยังไม่ถึงตา ข้อเสียคือมองโลกในแง่ร้ายเกินจริง เพราะคู่แข่งจริงก็อยากชนะเอง ไม่ได้ร่วมมือกัน และยิ่งคนมาก ตัวช่วยยิ่งมองไปข้างหน้าได้น้อยรอบ',
+                'It watches for threats from everyone, even players whose turn is a while away. The cost is pessimism: real opponents each want to win and do not team up, and the more players there are, the fewer full rounds the helper can look ahead.',
+              )}
+            </p>
+            <Link className="inline-link" to="/play">
+              {t('← กลับไปเล่น 2 คน', '← Back to two players')}
+            </Link>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  // ---------- game screen ----------
+  const res = game.result;
+  let status: string;
+  if (!res) {
+    status =
+      pending !== null
+        ? t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`)
+        : t(`ตาของ${playerName(turn)} (${colour(turn)})`, `${playerName(turn)} to move (${colour(turn)})`);
+  } else if (res.winner === 0) {
+    status = t('เสมอ กระดานเต็ม', 'Draw: the board is full');
+  } else {
+    status = t(
+      `${playerName(res.winner)} (${colour(res.winner)}) ชนะ · เรียงครบ 5 ตัว`,
+      `${playerName(res.winner)} (${colour(res.winner)}) wins · five in a row`,
+    );
+  }
+
+  return (
+    <main className="page play-page">
+      <div className="play-layout">
+        <div className="play-board">
+          <Board
+            board={board}
+            onPlay={running ? onTap : undefined}
+            lastMove={game.moves[game.moves.length - 1] ?? null}
+            winLine={res && res.winner ? (res as { line: number[] }).line : undefined}
+            heat={advice.heat}
+            pending={pendingStone}
+            hoverColor={running ? turn : null}
+            stoneNumbers={settings.numbers}
+            label={t(`กระดานหมากห้าตัว ${n} คน`, `Five-in-a-row board, ${n} players`)}
+          />
+        </div>
+        <aside className="play-side">
+          <div className="players multi" role="list">
+            {Array.from({ length: n }, (_, i) => i + 1).map((p) => (
+              <div
+                key={p}
+                role="listitem"
+                className={`player ${!res && turn === p ? 'active' : ''} ${res && res.winner === p ? 'winner' : ''}`}
+              >
+                <span className={`chip-stone ${stoneClass(p)}`} />
+                <div className="player-info">
+                  <b>{playerName(p)}</b>
+                  <span className="muted small">{colour(p)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className={`status ${res ? 'over' : ''}`} role="status" aria-live="polite">
+            {status}
+          </div>
+          <HintBox
+            on={hint}
+            onToggle={(on) => setSettings((s) => ({ ...s, hint: on }))}
+            timeMs={hintMs}
+            onTime={(ms) => setSettings((s) => ({ ...s, hintMs: ms }))}
+            advice={advice}
+            active={running && hint}
+            note={t(
+              'ตัวเลขบนกระดานคืออันดับ 1–5 ของตาที่น่าเดินสำหรับผู้เล่นที่กำลังจะเดิน ตัวช่วยสมมติว่าคนอื่นทุกคนร่วมมือกันให้คนนี้แพ้ (paranoid) "ชนะ" จึงหมายถึงชนะได้แม้ทุกคนรุมกัน ส่วน "แพ้" หมายถึงถ้าคนอื่นรุมกันจะมีคนเรียงห้าได้ ทุกคนเห็นคำแนะนำเดียวกัน',
+              'Numbers on the board rank the top 5 moves for the player to move. The helper assumes everyone else teams up against that player (paranoid), so WIN means a win even if they all gang up, and LOSS means that together they can get one of them a five. Everyone sees the same advice.',
+            )}
+          />
+          <label className="check">
+            <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
+            <span>{t('หมายเลขผู้เล่นบนหมาก', 'Player numbers on the stones')}</span>
+          </label>
+          <div className="play-actions">
+            <button className="btn" onClick={undo} disabled={game.moves.length === 0}>
+              {t('ย้อนตา', 'Undo')}
+            </button>
+            <button className="btn primary" onClick={start}>
+              {t('เกมใหม่', 'New game')}
+            </button>
+            <button
+              className="btn wide"
+              onClick={() => {
+                setGame(null);
+                setPending(null);
+              }}
+            >
+              {t('ตั้งค่า', 'Settings')}
+            </button>
+          </div>
+          <p className="muted small">
+            {t(
+              `เดินไปแล้ว ${game.moves.length} ตา · ${n} คน`,
+              `${game.moves.length} move${game.moves.length === 1 ? '' : 's'} played · ${n} players`,
+            )}
+          </p>
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+/** Create a room for n players on their own devices, or join one with its code. */
+function OnlineMulti({ players }: { players: number }) {
+  const { t } = useLang();
+  const navigate = useNavigate();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<'network' | 'other' | null>(null);
+
+  async function create() {
+    setBusy(true);
+    setFailed(null);
+    try {
+      const r = await createMulti(players);
+      saveToken(r.code, r.token);
+      navigate(`/multi/${r.code}`);
+    } catch (e) {
+      setFailed(e instanceof ApiError && e.status === 0 ? 'network' : 'other');
+      setBusy(false);
+    }
+  }
+
+  const clean = code.trim().toUpperCase();
+  return (
+    <section className="card setup-card">
+      <h2>{t('คนละเครื่อง (ออนไลน์)', 'Separate devices (online)')}</h2>
+      <p className="muted">
+        {t(
+          `สร้างห้อง ${players} คน แล้วส่งรหัสให้เพื่อน ทุกคนเล่นจากเครื่องของตัวเอง เกมเริ่มเมื่อครบ`,
+          `Create a room for ${players} and send the code to your friends; everyone plays on their own device. The game starts when all are in`,
+        )}
+        {players > MIN_PLAYERS
+          ? t(
+              ` หรือคนสร้างห้องกดเริ่มได้เมื่อมีอย่างน้อย ${MIN_PLAYERS} คน`,
+              `, or the creator can start it once ${MIN_PLAYERS} are there.`,
+            )
+          : t('', '.')}
+      </p>
+      <button className="btn primary big" onClick={create} disabled={busy}>
+        {busy ? t('กำลังสร้าง…', 'Creating…') : t(`สร้างห้อง ${players} คน`, `Create a ${players}-player room`)}
+      </button>
+      {failed && (
+        <p className="notice small" role="alert">
+          {failed === 'network'
+            ? t(
+                'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
+                'Could not reach the server. Check your connection and try again.',
+              )
+            : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
+        </p>
+      )}
+      <p className="muted small">
+        {t(
+          'เว็บบันทึกตาเดินและการใช้คำแนะนำในเกมออนไลน์เพื่อการวิเคราะห์ บันทึกของเว็บไม่มีชื่อหรือ IP',
+          'The site records moves and use of advice in online games for analysis. Its records hold no names or IP addresses.',
+        )}{' '}
+        <Link className="inline-link" to="/manual#privacy">
+          {t('รายละเอียด', 'Details')}
+        </Link>
+      </p>
+      <form
+        className="join-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (isRoomCode(clean)) navigate(`/multi/${clean}`);
+        }}
+      >
+        <label className="field">
+          <span className="field-label">{t('หรือใส่รหัสห้องของเพื่อน', 'Or enter your friend’s room code')}</span>
+          <input
+            className="code-input mono"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
+            placeholder="K7P2Q"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label={t('รหัสห้อง', 'Room code')}
+          />
+        </label>
+        <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
+          {t('เข้าห้อง', 'Join')}
+        </button>
+      </form>
+    </section>
+  );
+}

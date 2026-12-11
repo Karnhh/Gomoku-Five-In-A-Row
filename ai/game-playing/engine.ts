@@ -9,10 +9,12 @@
 import { CELLS, CENTER, DIRS, SIZE, idx, inBounds } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 
+/** Score of a won position. A win found n plies ahead scores WIN − n, so a quicker win scores higher. */
 export const WIN = 1_000_000;
 /** Scores at or beyond this mean a forced win was found inside the search depth. */
 export const WIN_THRESHOLD = WIN - 1000;
-const INF = WIN * 10;
+/** Larger than any score: the starting bound of α–β. */
+export const INF = WIN * 10;
 
 /** Eval weights w[k] for a window with k own stones and no enemy stones. */
 export const EVAL_WEIGHTS: readonly number[] = [0, 1, 12, 120, 1500];
@@ -21,14 +23,20 @@ export const FOUR_TO_MOVE = 50_000;
 /** Opponent has fours that need two different blocking points: cannot stop both. */
 export const DOUBLE_FOUR_AGAINST = -40_000;
 
-// Quick per-move score used for move ordering and for limiting candidates.
-const ATTACK = [1, 4, 30, 300, 200_000];
-const DEFEND = [1, 3, 20, 220, 40_000];
+/**
+ * Quick per-move score, used for move ordering and for limiting candidates:
+ * ATTACK[k] for each window the move extends to k + 1 own stones…
+ */
+export const ATTACK: readonly number[] = [1, 4, 30, 300, 200_000];
+/** …and DEFEND[k] for each window holding k enemy stones that the move breaks. */
+export const DEFEND: readonly number[] = [1, 3, 20, 220, 40_000];
 
 // ---------- precomputed geometry ----------
 
-const WINDOW_CELLS: number[] = [];
-const CELL_WINDOWS: number[][] = Array.from({ length: CELLS }, () => []);
+/** WINDOW_CELLS[w * 5 + k]: the k-th point of window w. */
+export const WINDOW_CELLS: number[] = [];
+/** CELL_WINDOWS[cell]: every window that contains the point. */
+export const CELL_WINDOWS: number[][] = Array.from({ length: CELLS }, () => []);
 for (let r = 0; r < SIZE; r++) {
   for (let c = 0; c < SIZE; c++) {
     for (const [dr, dc] of DIRS) {
@@ -42,11 +50,14 @@ for (let r = 0; r < SIZE; r++) {
     }
   }
 }
+/** Number of windows of five on the board (572). */
 export const WINDOW_COUNT = WINDOW_CELLS.length / 5;
 
 /** Points within 2 steps (a 5×5 square) of each cell. */
-const NEAR: number[][] = Array.from({ length: CELLS }, (_, cell) => {
-  const r = Math.floor(cell / SIZE), c = cell % SIZE, out: number[] = [];
+export const NEAR: number[][] = Array.from({ length: CELLS }, (_, cell) => {
+  const r = Math.floor(cell / SIZE);
+  const c = cell % SIZE;
+  const out: number[] = [];
   for (let dr = -2; dr <= 2; dr++) {
     for (let dc = -2; dc <= 2; dc++) {
       if ((dr || dc) && inBounds(r + dr, c + dc)) out.push(idx(r + dr, c + dc));
@@ -55,17 +66,28 @@ const NEAR: number[][] = Array.from({ length: CELLS }, (_, cell) => {
   return out;
 });
 
+/**
+ * Order in which candidate moves are searched: most promising first, board
+ * order, or worst first (for the experiments).
+ */
 export type MoveOrder = 'best' | 'index' | 'worst';
 
 // ---------- position with incremental window counts ----------
 
+/**
+ * A two-player position that keeps, for every window, how many stones of each
+ * colour it holds. make() and unmake() update only the windows through one
+ * point (at most 20), so Eval never has to rescan the board.
+ */
 export class Position {
   board: Int8Array;
   /** counts[p-1][w] = stones of player p inside window w */
   counts: [Int8Array, Int8Array];
   /** near[cell] = how many stones lie within 2 steps of cell */
   near: Int16Array;
+  /** colour to move */
   side: Player;
+  /** stones on the board */
   stones: number;
 
   constructor(board: Board, side: Player) {
@@ -88,11 +110,13 @@ export class Position {
     this.stones++;
   }
 
+  /** Place a stone of the side to move on `cell` and pass the turn. */
   make(cell: number): void {
     this.put(cell, this.side);
     this.side = this.side === 1 ? 2 : 1;
   }
 
+  /** Take back the last move, which was played on `cell`. */
   unmake(cell: number): void {
     this.side = this.side === 1 ? 2 : 1;
     const cnt = this.counts[this.side - 1];
@@ -111,7 +135,8 @@ export class Position {
 
   /** f[k] = number of windows holding exactly k stones of p and no enemy stone. */
   features(p: Player): number[] {
-    const me = this.counts[p - 1], op = this.counts[2 - p];
+    const me = this.counts[p - 1];
+    const op = this.counts[2 - p];
     const f = [0, 0, 0, 0, 0, 0];
     for (let w = 0; w < WINDOW_COUNT; w++) if (op[w] === 0 && me[w] > 0) f[me[w]]++;
     return f;
@@ -119,12 +144,14 @@ export class Position {
 
   /** Static evaluation from the point of view of the side to move. */
   evaluate(): number {
-    const me = this.counts[this.side - 1], op = this.counts[2 - this.side];
+    const me = this.counts[this.side - 1];
+    const op = this.counts[2 - this.side];
     let score = 0;
     let block = -1;
     let doubleFour = false;
     for (let w = 0; w < WINDOW_COUNT; w++) {
-      const a = me[w], b = op[w];
+      const a = me[w];
+      const b = op[w];
       if (b === 0) {
         if (a === 4) return FOUR_TO_MOVE;
         score += EVAL_WEIGHTS[a];
@@ -143,10 +170,12 @@ export class Position {
 
   /** Cheap score of playing `cell` for the side to move: build own lines + break enemy lines. */
   quick(cell: number): number {
-    const me = this.counts[this.side - 1], op = this.counts[2 - this.side];
+    const me = this.counts[this.side - 1];
+    const op = this.counts[2 - this.side];
     let s = 0;
     for (const w of CELL_WINDOWS[cell]) {
-      const a = me[w], b = op[w];
+      const a = me[w];
+      const b = op[w];
       if (b === 0) s += ATTACK[a];
       if (a === 0) s += DEFEND[b];
     }
@@ -178,6 +207,7 @@ export class Position {
 
 // ---------- search ----------
 
+/** Search settings; DEFAULT_OPTIONS holds the values the site uses. */
 export interface SearchOptions {
   /** deepest iteration to run */
   maxDepth: number;
@@ -187,7 +217,9 @@ export interface SearchOptions {
   width: number;
   /** candidate moves at the root (these get scores for the heatmap) */
   rootWidth: number;
+  /** false: plain minimax, for comparing node counts */
   alphaBeta: boolean;
+  /** order in which candidates are searched */
   order: MoveOrder;
   /** true: every root move gets an exact score (heatmap). false: root moves are pruned too. */
   exactRoot: boolean;
@@ -195,29 +227,56 @@ export interface SearchOptions {
   minDepth: number;
 }
 
+/** Settings used by the site unless a caller overrides them. */
 export const DEFAULT_OPTIONS: SearchOptions = {
-  maxDepth: 8, timeMs: 1000, width: 10, rootWidth: 14, alphaBeta: true, order: 'best', exactRoot: true, minDepth: 1,
+  maxDepth: 8,
+  timeMs: 1000,
+  width: 10,
+  rootWidth: 14,
+  alphaBeta: true,
+  order: 'best',
+  exactRoot: true,
+  minDepth: 1,
 };
 
-export interface RootMove { cell: number; score: number; pv: number[] }
+/** A move from the root position with its score and the line of play the search expects after it. */
+export interface RootMove {
+  cell: number;
+  /** from the point of view of the side to move */
+  score: number;
+  /** principal variation: this move, then the best replies found */
+  pv: number[];
+}
 
+/** Outcome of a search: the best move, every root move's score, and counters for the explanation pages. */
 export interface SearchResult {
   /** deepest fully finished iteration (0 = nothing finished) */
   depth: number;
+  /** best cell, or -1 if there was no move to search */
   best: number;
   /** score of the best move for the side to move */
   score: number;
   /** root moves, best first */
   moves: RootMove[];
+  /** positions visited, up to the last finished iteration */
   nodes: number;
+  /** α–β cut-offs, up to the last finished iteration */
   cutoffs: number;
+  /** total time spent, including an unfinished last iteration */
   timeMs: number;
   /** per-iteration totals, for the iterative-deepening table */
   iterations: { depth: number; nodes: number; cutoffs: number; timeMs: number; best: number; score: number }[];
 }
 
+/** Thrown inside the search when the time is up, to unwind it at once. */
 const ABORT = Symbol('abort');
 
+/**
+ * Best moves for `turn`, by negamax with α–β pruning and iterative deepening:
+ * depth 1, 2, 3, … until `maxDepth`, a forced result, or the time limit.
+ * `onDepth` is called after every finished iteration, so a caller can show
+ * results while the search goes on.
+ */
 export function search(
   board: Board,
   turn: Player,
@@ -228,7 +287,8 @@ export function search(
   const pos = new Position(board, turn);
   const start = performance.now();
   const deadline = start + o.timeMs;
-  let nodes = 0, cutoffs = 0;
+  let nodes = 0;
+  let cutoffs = 0;
   const pv: number[][] = Array.from({ length: o.maxDepth + 3 }, () => []);
 
   function negamax(depth: number, alpha: number, beta: number, ply: number): number {
@@ -242,19 +302,36 @@ export function search(
     for (const m of moves) {
       pos.make(m);
       let v: number;
-      if (pos.isWinAt(m, me)) { v = WIN - (ply + 1); pv[ply + 1] = []; }
-      else v = -negamax(depth - 1, -beta, -alpha, ply + 1);
+      if (pos.isWinAt(m, me)) {
+        v = WIN - (ply + 1);
+        pv[ply + 1] = [];
+      } else v = -negamax(depth - 1, -beta, -alpha, ply + 1);
       pos.unmake(m);
-      if (v > best) { best = v; pv[ply] = [m, ...pv[ply + 1]]; }
+      if (v > best) {
+        best = v;
+        pv[ply] = [m, ...pv[ply + 1]];
+      }
       if (o.alphaBeta) {
         if (best > alpha) alpha = best;
-        if (alpha >= beta) { cutoffs++; break; }
+        if (alpha >= beta) {
+          cutoffs++;
+          break;
+        }
       }
     }
     return best;
   }
 
-  const result: SearchResult = { depth: 0, best: -1, score: 0, moves: [], nodes: 0, cutoffs: 0, timeMs: 0, iterations: [] };
+  const result: SearchResult = {
+    depth: 0,
+    best: -1,
+    score: 0,
+    moves: [],
+    nodes: 0,
+    cutoffs: 0,
+    timeMs: 0,
+    iterations: [],
+  };
   let rootOrder = pos.candidates(o.rootWidth, o.order);
   if (rootOrder.length === 0) return result;
 
@@ -265,8 +342,10 @@ export function search(
       for (const m of rootOrder) {
         pos.make(m);
         let v: number;
-        if (pos.isWinAt(m, turn)) { v = WIN - 1; pv[1] = []; }
-        else v = -negamax(depth - 1, -INF, o.alphaBeta && !o.exactRoot ? -alpha : INF, 1);
+        if (pos.isWinAt(m, turn)) {
+          v = WIN - 1;
+          pv[1] = [];
+        } else v = -negamax(depth - 1, -INF, o.alphaBeta && !o.exactRoot ? -alpha : INF, 1);
         pos.unmake(m);
         moves.push({ cell: m, score: v, pv: [m, ...pv[1]] });
         if (v > alpha) alpha = v;
@@ -282,7 +361,7 @@ export function search(
       result.timeMs = performance.now() - start;
       result.iterations.push({ depth, nodes, cutoffs, timeMs: result.timeMs, best: result.best, score: result.score });
       onDepth?.({ ...result, iterations: [...result.iterations] });
-      // a forced result needs no deeper look; neither does a single legal move
+      // a forced result needs no deeper look, and past the deadline a new iteration could not finish
       if (Math.abs(result.score) >= WIN_THRESHOLD || performance.now() > deadline) break;
     }
   } catch (e) {
@@ -295,21 +374,34 @@ export function search(
 
 // ---------- small explicit tree (for the sub-tree view) ----------
 
+/** One node of the explicit tree drawn by the sub-tree view. */
 export interface TreeNode {
   /** move that leads to this node (-1 for the root) */
   move: number;
+  /** depth below the root (0 = the root) */
   ply: number;
   /** value from the root player's point of view; null if the node was pruned */
   value: number | null;
+  /** α–β skipped this move, so it has no value and no children */
   pruned: boolean;
   /** this move completes five */
   win: boolean;
   /** on the principal variation */
   best: boolean;
+  /** the moves searched from here, in search order */
   children: TreeNode[];
 }
 
-export interface SubTree { root: TreeNode; evaluated: number; pruned: number; leaves: number }
+/** The tree from buildTree() with totals for the caption under the view. */
+export interface SubTree {
+  root: TreeNode;
+  /** leaves that got a value: a static evaluation, or a five */
+  evaluated: number;
+  /** moves α–β did not need to look at */
+  pruned: number;
+  /** leaves drawn in the tree: evaluated + pruned */
+  leaves: number;
+}
 
 /**
  * Build the top of the game tree from a position: `depth` plies, `width` moves
@@ -318,14 +410,17 @@ export interface SubTree { root: TreeNode; evaluated: number; pruned: number; le
  */
 export function buildTree(board: Board, turn: Player, width: number, depth = 2): SubTree {
   const pos = new Position(board, turn);
-  let evaluated = 0, pruned = 0, leaves = 0;
+  let evaluated = 0;
+  let pruned = 0;
+  let leaves = 0;
 
   function rec(move: number, d: number, alpha: number, beta: number, ply: number): TreeNode {
     const node: TreeNode = { move, ply, value: null, pruned: false, win: false, best: false, children: [] };
     if (d === 0) {
       const v = pos.evaluate();
       node.value = pos.side === turn ? v : -v;
-      evaluated++; leaves++;
+      evaluated++;
+      leaves++;
       return node;
     }
     const maximizing = pos.side === turn;
@@ -335,23 +430,38 @@ export function buildTree(board: Board, turn: Player, width: number, depth = 2):
     for (const m of pos.candidates(width, 'best')) {
       if (cut) {
         node.children.push({ move: m, ply: ply + 1, value: null, pruned: true, win: false, best: false, children: [] });
-        pruned++; leaves++;
+        pruned++;
+        leaves++;
         continue;
       }
       pos.make(m);
       let child: TreeNode;
       if (pos.isWinAt(m, me)) {
         const v = WIN - (ply + 1);
-        child = { move: m, ply: ply + 1, value: maximizing ? v : -v, pruned: false, win: true, best: false, children: [] };
-        evaluated++; leaves++;
+        child = {
+          move: m,
+          ply: ply + 1,
+          value: maximizing ? v : -v,
+          pruned: false,
+          win: true,
+          best: false,
+          children: [],
+        };
+        evaluated++;
+        leaves++;
       } else {
         child = rec(m, d - 1, alpha, beta, ply + 1);
       }
       pos.unmake(m);
       node.children.push(child);
       const v = child.value as number;
-      if (maximizing) { if (v > best) best = v; if (best > alpha) alpha = best; }
-      else { if (v < best) best = v; if (best < beta) beta = best; }
+      if (maximizing) {
+        if (v > best) best = v;
+        if (best > alpha) alpha = best;
+      } else {
+        if (v < best) best = v;
+        if (best < beta) beta = best;
+      }
       if (alpha >= beta) cut = true;
     }
     node.value = node.children.length ? best : 0;

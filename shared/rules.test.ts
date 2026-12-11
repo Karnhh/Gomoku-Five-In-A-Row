@@ -1,8 +1,20 @@
+// Unit tests for the two-player rules in rules.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CELLS, SIZE, boardFromLabels, boardFromMoves, cellLabel, checkWin, emptyBoard, findWinner,
-  idx, isFull, isValidMove, parseLabel, winningLine,
+  CELLS,
+  SIZE,
+  boardFromLabels,
+  boardFromMoves,
+  cellLabel,
+  checkWin,
+  emptyBoard,
+  findWinner,
+  idx,
+  isFull,
+  isValidMove,
+  parseLabel,
+  winningLine,
 } from './rules.ts';
 
 test('board is 15×15', () => {
@@ -22,10 +34,10 @@ test('labels round-trip (H8 is the centre, A1 bottom-left)', () => {
 
 test('five in a row wins in all four directions', () => {
   const lines = [
-    'D8 E8 F8 G8 H8',      // horizontal
-    'H4 H5 H6 H7 H8',      // vertical
-    'D4 E5 F6 G7 H8',      // diagonal /
-    'D12 E11 F10 G9 H8',   // diagonal \
+    'D8 E8 F8 G8 H8', // horizontal
+    'H4 H5 H6 H7 H8', // vertical
+    'D4 E5 F6 G7 H8', // diagonal /
+    'D12 E11 F10 G9 H8', // diagonal \
   ];
   for (const l of lines) {
     const b = boardFromLabels(l, '');

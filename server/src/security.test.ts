@@ -1,0 +1,192 @@
+// Tests for the defences in security.ts and how the routes use them: hashed seat
+// tokens, rate limits, room-code checks, security headers and the spectator cap.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { isRoomCode } from '@gomoku/shared/room';
+import { createApp } from './app.ts';
+import { MAX_WATCHERS, newCode, spectatorPoll } from './http.ts';
+import { RATE_RULES, RateLimiter, hashToken, sameSecret, tokenMatches } from './security.ts';
+import { MemoryStore } from './store.ts';
+
+let server: Server;
+const store = new MemoryStore();
+let base = '';
+let now = 7_000_000;
+const hex = (i: number) => i.toString(16).padStart(32, '0');
+
+before(async () => {
+  const app = createApp(store, () => now);
+  await new Promise<void>((resolve) => {
+    server = app.listen(0, resolve);
+  });
+  base = `http://localhost:${(server.address() as AddressInfo).port}/api`;
+});
+after(() => server.close());
+
+async function call(method: string, path: string, token?: string, body?: unknown) {
+  const res = await fetch(base + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const json = (await res.json().catch(() => null)) as any;
+  return { status: res.status, headers: res.headers, body: json };
+}
+
+// ---------- tokens ----------
+
+test('seat tokens are stored as hashes and compared in constant time', async () => {
+  const { code, token } = (await call('POST', '/rooms', undefined, { first: 'me' })).body;
+  const room = await store.get(code);
+  assert.ok(room);
+  assert.equal(room.tokens[1], hashToken(token));
+  assert.notEqual(room.tokens[1], token);
+  assert.equal(JSON.stringify(room).includes(token), false);
+  // the token still opens the seat
+  assert.equal((await call('GET', `/rooms/${code}`, token)).body.you, 1);
+  // and a 3–8 player room the same way
+  const multi = (await call('POST', '/multi', undefined, { players: 3 })).body;
+  const stored = await store.getMulti(multi.code);
+  assert.equal(stored?.tokens[1], hashToken(multi.token));
+  assert.equal((await call('GET', `/multi/${multi.code}`, multi.token)).body.you, 1);
+});
+
+test('token comparison: hashes, rooms stored before hashing, and near misses', () => {
+  const t = hex(42);
+  assert.equal(tokenMatches(hashToken(t), t), true);
+  assert.equal(tokenMatches(t, t), true); // a room created before tokens were hashed
+  assert.equal(tokenMatches(hashToken(t), hex(43)), false);
+  assert.equal(tokenMatches(hashToken(t), hashToken(t)), false); // the stored hash is not itself a key
+  assert.equal(tokenMatches('', t), false);
+  assert.equal(tokenMatches(hashToken(t), undefined), false);
+  assert.equal(sameSecret('abc', 'abd'), false);
+  assert.equal(sameSecret('abc', 'abcd'), false);
+});
+
+test('room codes come from the safe alphabet and are checked before any lookup', async () => {
+  for (let i = 0; i < 200; i++) assert.ok(isRoomCode(newCode()));
+  for (const bad of ['ABC', 'ABCDEF', 'ABCD0', 'ABCDI', 'AB$CD', '%24where']) assert.equal(isRoomCode(bad), false, bad);
+  // a malformed code is a 404 without touching the database
+  const r = await call('GET', `/rooms/${encodeURIComponent('{"$gt":""}')}`);
+  assert.equal(r.status, 404);
+  assert.equal((await call('POST', '/multi/ab$cd/join', hex(1))).status, 404);
+});
+
+// ---------- headers ----------
+
+test('every API answer carries security headers and does not name the framework', async () => {
+  const r = await call('GET', '/health');
+  assert.equal(r.headers.get('x-powered-by'), null);
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(r.headers.get('x-frame-options'), 'DENY');
+  assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.match(r.headers.get('content-security-policy') ?? '', /default-src 'none'; frame-ancestors 'none'/);
+  // errors too
+  const e = await call('GET', '/rooms/ZZZZZ');
+  assert.equal(e.headers.get('x-content-type-options'), 'nosniff');
+});
+
+test('browsers may only call the API from allowed origins', async () => {
+  const allowed = await fetch(`${base}/health`, { headers: { Origin: 'http://localhost:5173' } });
+  assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+  const other = await fetch(`${base}/health`, { headers: { Origin: 'https://evil.example' } });
+  assert.equal(other.headers.get('access-control-allow-origin'), null);
+});
+
+// ---------- rate limits ----------
+
+test('guessing room codes is cut off, and the limit resets after its window', async () => {
+  now += RATE_RULES.miss.windowMs; // a fresh window
+  let first429 = -1;
+  for (let i = 0; i < RATE_RULES.miss.max + 5; i++) {
+    const r = await call('GET', `/rooms/ZZZZ${'ABCDEFGHJK'[i % 10]}`);
+    if (r.status === 429 && first429 < 0) {
+      first429 = i;
+      assert.ok(Number(r.headers.get('retry-after')) >= 1);
+    }
+  }
+  assert.equal(first429, RATE_RULES.miss.max);
+  // while blocked, even a real room is refused before the lookup
+  const real = (await call('POST', '/rooms', undefined, {})).body.code;
+  assert.equal((await call('GET', `/rooms/${real}`)).status, 429);
+  now += RATE_RULES.miss.windowMs;
+  assert.equal((await call('GET', `/rooms/${real}`)).status, 200);
+});
+
+test('creating rooms is limited per client', async () => {
+  now += RATE_RULES.create.windowMs;
+  const codes: number[] = [];
+  for (let i = 0; i < RATE_RULES.create.max + 2; i++) {
+    const kind = i % 2 ? '/multi' : '/rooms';
+    codes.push((await call('POST', kind, undefined, i % 2 ? { players: 3 } : {})).status);
+  }
+  assert.equal(codes.filter((s) => s === 201).length, RATE_RULES.create.max);
+  assert.deepEqual(codes.slice(-2), [429, 429]);
+  now += RATE_RULES.create.windowMs;
+});
+
+test('reading pictures is limited per client, before the body is read', async () => {
+  now += RATE_RULES.vision.windowMs;
+  const statuses: number[] = [];
+  for (let i = 0; i < RATE_RULES.vision.max + 1; i++) {
+    const r = await fetch(`${base}/vision/read`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    statuses.push(r.status);
+  }
+  assert.equal(statuses.at(-1), 429);
+  assert.equal(statuses.filter((s) => s === 429).length, 1);
+});
+
+test('the limiter counts each rule and client separately and stays bounded', () => {
+  let t = 0;
+  const limiter = new RateLimiter(() => t);
+  const rule = { name: 'x', windowMs: 1000, max: 2 };
+  assert.equal(limiter.take(rule, 'a'), 0);
+  assert.equal(limiter.take(rule, 'a'), 0);
+  assert.ok(limiter.take(rule, 'a') > 0);
+  assert.equal(limiter.take(rule, 'b'), 0);
+  assert.equal(limiter.take({ ...rule, name: 'y' }, 'a'), 0);
+  t = 1000;
+  assert.equal(limiter.take(rule, 'a'), 0);
+  // many clients: old windows are swept away
+  for (let i = 0; i < 25_000; i++) limiter.take(rule, `c${i}`);
+  t += 11 * 60_000;
+  limiter.take(rule, 'late');
+  for (let i = 0; i < 25_000; i++) limiter.take(rule, `d${i}`);
+});
+
+// ---------- spectators ----------
+
+test('spectators are stored under a hash of their key, and their number is capped', () => {
+  const first = spectatorPoll(undefined, hex(1), 1000);
+  assert.ok(first);
+  assert.equal(first.id, hashToken(hex(1)));
+  assert.equal(Object.keys(first.next).includes(hex(1)), false);
+  // a full list takes no one new, but whoever is already on it stays counted
+  const full: Record<string, number> = {};
+  for (let i = 0; i < MAX_WATCHERS; i++) full[hashToken(hex(1000 + i))] = 1000;
+  assert.equal(spectatorPoll(full, hex(5), 4000), null);
+  assert.ok(spectatorPoll(full, hex(1000), 4000));
+  // after a minute away they are dropped, which makes room again
+  const later = spectatorPoll(full, hex(5), 1000 + 61_000);
+  assert.ok(later);
+  assert.equal(later.stale.length, MAX_WATCHERS);
+  assert.deepEqual(Object.keys(later.next), [hashToken(hex(5))]);
+});
+
+test('a flood of spectator keys cannot grow a room without bound', async () => {
+  now += RATE_RULES.create.windowMs;
+  const { code, token } = (await call('POST', '/rooms', undefined, {})).body;
+  await call('POST', `/rooms/${code}/join`, hex(2));
+  for (let i = 0; i < MAX_WATCHERS + 30; i++) await call('GET', `/rooms/${code}`, hex(5000 + i));
+  const room = await store.get(code);
+  assert.equal(Object.keys(room?.watchers ?? {}).length, MAX_WATCHERS);
+  assert.equal((await call('GET', `/rooms/${code}`, token)).body.spectators, MAX_WATCHERS);
+});

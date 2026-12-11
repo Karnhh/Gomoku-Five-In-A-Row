@@ -1,3 +1,5 @@
+// The page frame (menu, footer) and the routes. The heavier pages are loaded
+// on demand, so the home page and the game pages stay small.
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home.tsx';
@@ -11,7 +13,10 @@ import { LangToggle, useLang } from './i18n.tsx';
 
 const Theory = lazy(() => import('./pages/Theory.tsx'));
 const Analyze = lazy(() => import('./pages/Analyze.tsx'));
+const MultiPlay = lazy(() => import('./pages/MultiPlay.tsx'));
+const MultiRoom = lazy(() => import('./pages/MultiRoom.tsx'));
 
+/** The whole site: menu, the page for the current URL, and the footer. */
 export default function App() {
   const { t } = useLang();
   const { pathname, hash } = useLocation();
@@ -22,7 +27,8 @@ export default function App() {
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
-    const set = () => document.documentElement.style.setProperty('--nav-h', `${Math.ceil(nav.getBoundingClientRect().height)}px`);
+    const set = () =>
+      document.documentElement.style.setProperty('--nav-h', `${Math.ceil(nav.getBoundingClientRect().height)}px`);
     set();
     const watch = new ResizeObserver(set);
     watch.observe(nav);
@@ -44,7 +50,10 @@ export default function App() {
 
   // a new page starts at the top; a link with an anchor (such as /manual#privacy) jumps to it
   useEffect(() => {
-    if (!hash) { window.scrollTo(0, 0); return; }
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
     const id = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 0);
     return () => clearTimeout(id);
   }, [pathname, hash]);
@@ -53,15 +62,28 @@ export default function App() {
     <div className="app">
       <nav className="nav" ref={navRef}>
         <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
-          <span className="brand-mark"><i className="b" /><i className="w" /></span>
+          <span className="brand-mark">
+            <i className="b" />
+            <i className="w" />
+          </span>
           <span className="brand-text">{t('หมากห้าตัว', 'Gomoku')}</span>
         </Link>
         <div className="nav-links">
-          <NavLink to="/" end className="link home-link">{t('หน้าแรก', 'Home')}</NavLink>
-          <NavLink to="/play" className="link">{t('เล่น', 'Play')}</NavLink>
-          <NavLink to="/theory" className="link">{t('ทฤษฎี', 'Theory')}</NavLink>
-          <NavLink to="/patterns" className="link">{t('รูปแบบหมาก', 'Patterns')}</NavLink>
-          <NavLink to="/analyze" className="link">{t('ตาต่อไป', 'Next move')}</NavLink>
+          <NavLink to="/" end className="link home-link">
+            {t('หน้าแรก', 'Home')}
+          </NavLink>
+          <NavLink to="/play" className="link">
+            {t('เล่น', 'Play')}
+          </NavLink>
+          <NavLink to="/theory" className="link">
+            {t('ทฤษฎี', 'Theory')}
+          </NavLink>
+          <NavLink to="/patterns" className="link">
+            {t('รูปแบบหมาก', 'Patterns')}
+          </NavLink>
+          <NavLink to="/analyze" className="link">
+            {t('ตาต่อไป', 'Next move')}
+          </NavLink>
         </div>
         <LangToggle />
       </nav>
@@ -69,6 +91,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/play" element={<Play />} />
+          <Route path="/multi" element={<MultiPlay />} />
+          <Route path="/multi/:code" element={ONLINE_ENABLED ? <MultiRoom /> : <Navigate to="/multi" replace />} />
           <Route path="/room/:code" element={ONLINE_ENABLED ? <Room /> : <Navigate to="/play" replace />} />
           <Route path="/manual" element={<Manual />} />
           <Route path="/theory" element={<Theory />} />
@@ -79,12 +103,7 @@ export default function App() {
         </Routes>
       </Suspense>
       <footer className="footer">
-        <span>
-          {t(
-            'เว็บนี้ทำขึ้นเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์',
-            'This site is educational and non-commercial.',
-          )}
-        </span>
+        <span>{t('เว็บนี้ทำขึ้นเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์', 'This site is educational and non-commercial.')}</span>
         <span className="footer-links">
           <Link to="/manual">{t('คู่มือการใช้งาน', 'User manual')}</Link>
           <Link to="/manual#privacy">{t('ข้อมูลที่เว็บเก็บ', 'What we record')}</Link>

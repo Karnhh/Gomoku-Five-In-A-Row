@@ -1,14 +1,23 @@
+// Fixed positions used by the pages: the home page board, the theory demos and
+// the pattern library, written as board labels so they are easy to read and edit.
 import { boardFromLabels, cellLabel, parseLabel } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 import type { Msg } from '../i18n.tsx';
 
-export interface Setup { blacks: string; whites: string; turn: Player }
+/** A position written as labels: space-separated black and white points, and the colour to move. */
+export interface Setup {
+  blacks: string;
+  whites: string;
+  turn: Player;
+}
 
+/** The board of a Setup. */
 export const setupBoard = (s: Setup): number[] => boardFromLabels(s.blacks, s.whites);
 
 /** Link to the analysis board with a position loaded, e.g. /analyze?b=H8.I9&w=G8&t=1 */
 export function analyzeLink(board: Board, turn: Player): string {
-  const b: string[] = [], w: string[] = [];
+  const b: string[] = [];
+  const w: string[] = [];
   for (let i = 0; i < board.length; i++) {
     if (board[i] === 1) b.push(cellLabel(i));
     else if (board[i] === 2) w.push(cellLabel(i));
@@ -16,16 +25,24 @@ export function analyzeLink(board: Board, turn: Player): string {
   return `/analyze?b=${b.join('.')}&w=${w.join('.')}&t=${turn}`;
 }
 
+/** Cell numbers of space-separated labels; anything that is not a label is skipped. */
 export const cells = (labels: string): number[] =>
-  labels.split(/\s+/).filter(Boolean).map((l) => parseLabel(l)!).filter((c) => c !== null);
+  labels
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((l) => parseLabel(l))
+    .filter((c): c is number => c !== null);
 
 /** A quiet middle-game position used by the theory demos. Black to move. */
 export const SAMPLE: Setup = { blacks: 'H8 I9 G9 H10', whites: 'H9 G8 J10 I8', turn: 1 };
 
+/** The position on the home page. */
 export const HOME_POSITION: Setup = { blacks: 'H8 I9 G9 H10 J8 F8', whites: 'H9 G8 J10 I8 G10 I7', turn: 1 };
 
+/** One entry of the pattern library. */
 export interface Pattern {
   id: string;
+  /** basic shapes, or forks (two threats at once) */
   group: 'basic' | 'fork';
   name: Msg;
   desc: Msg;
@@ -34,15 +51,18 @@ export interface Pattern {
   keys?: string;
   /** ✕ points: where the defender must answer */
   blocks?: string;
+  /** part of the board to show: [first row, first column, last row, last column] */
   view: [number, number, number, number];
 }
 
 const ROW: [number, number, number, number] = [5, 2, 9, 12];
 const FORK: [number, number, number, number] = [2, 2, 9, 12];
 
+/** The pattern library, in the order shown on the Patterns page. */
 export const PATTERNS: Pattern[] = [
   {
-    id: 'five', group: 'basic',
+    id: 'five',
+    group: 'basic',
     name: { th: 'เรียงห้า', en: 'Five' },
     desc: {
       th: 'หมากสีเดียวกัน 5 ตัวติดกันในแนวนอน แนวตั้ง หรือแนวทแยง จบเกมทันที',
@@ -52,7 +72,8 @@ export const PATTERNS: Pattern[] = [
     view: ROW,
   },
   {
-    id: 'open-four', group: 'basic',
+    id: 'open-four',
+    group: 'basic',
     name: { th: 'สี่เปิด (open four)', en: 'Open four' },
     desc: {
       th: 'เรียงสี่ที่ปลายว่างทั้งสองด้าน อีกฝ่ายกันได้ทีละด้านเดียว จึงชนะแน่นอนในตาถัดไป',
@@ -63,7 +84,8 @@ export const PATTERNS: Pattern[] = [
     view: ROW,
   },
   {
-    id: 'four', group: 'basic',
+    id: 'four',
+    group: 'basic',
     name: { th: 'สี่ปิด (four)', en: 'Four (one end blocked)' },
     desc: {
       th: 'เรียงสี่ที่ถูกกันไว้ด้านหนึ่ง เหลือจุดชนะจุดเดียว อีกฝ่ายต้องกันจุดนั้นทันที เป็นตาบังคับ',
@@ -74,7 +96,8 @@ export const PATTERNS: Pattern[] = [
     view: ROW,
   },
   {
-    id: 'open-three', group: 'basic',
+    id: 'open-three',
+    group: 'basic',
     name: { th: 'สามเปิด (open three)', en: 'Open three' },
     desc: {
       th: 'เรียงสามที่ปลายว่างทั้งสองด้าน ถ้าปล่อยไว้จะกลายเป็นสี่เปิด จึงต้องกันตั้งแต่ตอนนี้',
@@ -85,7 +108,8 @@ export const PATTERNS: Pattern[] = [
     view: ROW,
   },
   {
-    id: 'split-three', group: 'basic',
+    id: 'split-three',
+    group: 'basic',
     name: { th: 'สามแยก (split three)', en: 'Split three' },
     desc: {
       th: 'สามตัวที่มีช่องว่างคั่นกลางหนึ่งช่อง อันตรายเท่าสามเปิด แต่สังเกตยากกว่า',
@@ -96,7 +120,8 @@ export const PATTERNS: Pattern[] = [
     view: ROW,
   },
   {
-    id: 'closed-three', group: 'basic',
+    id: 'closed-three',
+    group: 'basic',
     name: { th: 'สามปิด (closed three)', en: 'Closed three' },
     desc: {
       th: 'เรียงสามที่ถูกกันไว้ด้านหนึ่ง ต่อได้เป็นแค่สี่ปิด ยังไม่ต้องรีบกัน',
@@ -106,7 +131,8 @@ export const PATTERNS: Pattern[] = [
     view: ROW,
   },
   {
-    id: 'fork-43', group: 'fork',
+    id: 'fork-43',
+    group: 'fork',
     name: { th: 'Fork 4-3', en: '4-3 fork' },
     desc: {
       th: 'ตาเดียวได้ทั้งเรียงสี่และสามเปิด อีกฝ่ายต้องกันสี่ก่อน แล้วสามเปิดจะกลายเป็นสี่เปิด',
@@ -117,7 +143,8 @@ export const PATTERNS: Pattern[] = [
     view: FORK,
   },
   {
-    id: 'fork-44', group: 'fork',
+    id: 'fork-44',
+    group: 'fork',
     name: { th: 'Fork 4-4', en: '4-4 fork' },
     desc: {
       th: 'ตาเดียวได้เรียงสี่สองแนว มีจุดชนะสองจุด อีกฝ่ายกันได้จุดเดียว',
@@ -128,7 +155,8 @@ export const PATTERNS: Pattern[] = [
     view: FORK,
   },
   {
-    id: 'fork-33', group: 'fork',
+    id: 'fork-33',
+    group: 'fork',
     name: { th: 'Fork 3-3', en: '3-3 fork' },
     desc: {
       th: 'ตาเดียวได้สามเปิดสองแนว อีกฝ่ายกันได้แนวเดียว อีกแนวจะกลายเป็นสี่เปิด',

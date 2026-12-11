@@ -9,22 +9,65 @@ import type { AdviceInfo } from '@gomoku/shared/room';
 import { turnOf } from './game.ts';
 import type { Reason, Room } from './game.ts';
 
-export type EventType =
-  | 'create' | 'join' | 'move'
-  | 'undo_request' | 'undo_accept' | 'undo_decline' | 'undo_cancel'
-  | 'pause_request' | 'pause_accept' | 'pause_decline' | 'pause_cancel'
-  | 'resign' | 'timeout' | 'rematch_request' | 'rematch_start' | 'finish';
+/**
+ * Where a record was made, so data from previews and local runs can be told apart
+ * from the real site even though they share one database: Vercel sets VERCEL_ENV
+ * to production (the main branch), preview (any other branch) or development
+ * (vercel dev); anything else, such as npm run dev, is 'local'.
+ */
+export type DeployEnv = 'production' | 'preview' | 'development' | 'local';
 
+/** The DeployEnv of this process, from VERCEL_ENV. */
+export function deployEnv(env: NodeJS.ProcessEnv = process.env): DeployEnv {
+  const v = env.VERCEL_ENV;
+  return v === 'production' || v === 'preview' || v === 'development' ? v : 'local';
+}
+
+/** Kinds of event. Most are something a player did; 'timeout', 'skip' and 'finish' are the server's. */
+export type EventType =
+  | 'create'
+  | 'join'
+  | 'move'
+  | 'undo_request'
+  | 'undo_accept'
+  | 'undo_decline'
+  | 'undo_cancel'
+  | 'pause_request'
+  | 'pause_accept'
+  | 'pause_decline'
+  | 'pause_cancel'
+  | 'resign'
+  | 'timeout'
+  | 'rematch_request'
+  | 'rematch_start'
+  | 'finish'
+  // 3–8 player rooms only
+  | 'start'
+  | 'leave'
+  | 'skip'
+  | 'new_game';
+
+/** One thing that happened in a room (one document in the `events` collection). */
 export interface LogEvent {
   type: EventType;
+  /** room code */
   code: string;
   /** game number inside the room (a rematch starts the next one) */
   game: number;
+  /** when it happened */
   at: Date;
-  /** colour of the player who acted; null when the server acted (finish) */
-  color: Player | null;
+  /**
+   * colour of the player who acted, or whose turn was passed ('skip'); in a 3–8 player
+   * room their seat, 1–8; null when the server acted ('finish', a full room starting by itself)
+   */
+  color: number | null;
+  /** 'multi' for a 3–8 player room; missing for two-player rooms */
+  mode?: 'multi';
+  /** number of players in a 3–8 player room */
+  players?: number;
   /** number of stones on the board after this event */
   ply?: number;
+  /** the cell played ('move') */
   cell?: number;
   /** the cell as a board label such as "H8" */
   label?: string;
@@ -36,26 +79,54 @@ export interface LogEvent {
   advice?: AdviceInfo;
   /** advice.best as a board label, for reading the log without decoding cell numbers */
   adviceBest?: string | null;
+  /** thinking time per player chosen for the room ('create') */
   minutes?: number;
+  /** who was chosen to move first ('create') */
   first?: string;
   /** length of the time-out asked for (pause_* events) */
   seconds?: number;
-  winner?: Player | 0;
-  reason?: Reason;
+  /** 'finish': see GameRecord.winner */
+  winner?: number;
+  /** 'finish': see GameRecord.reason */
+  reason?: Reason | 'last';
+  /**
+   * where it was recorded; added when written to MongoDB, and missing on records
+   * made before this field existed (which all came from the real site)
+   */
+  env?: DeployEnv;
 }
 
+/** Summary of one finished game (one document in the `games` collection). */
 export interface GameRecord {
+  /** room code */
   code: string;
+  /** game number inside the room */
   game: number;
+  /** thinking time per player in minutes; 0 = no clock (always 0 for 3–8 players) */
   minutes: number;
+  /** cells in the order played */
   moves: number[];
+  /** the same moves as board labels such as "H8" */
   labels: string[];
+  /** number of moves played */
   plies: number;
-  winner: Player | 0;
-  reason: Reason;
+  /** colour (two players) or seat (3–8 players); 0 = draw */
+  winner: number;
+  /** 'last' (3–8 players): everyone else left */
+  reason: Reason | 'last';
+  /** 'multi' for a 3–8 player game; missing for two players */
+  mode?: 'multi';
+  /** number of players in a 3–8 player game */
+  players?: number;
+  /** seat that placed each move (3–8 players) */
+  by?: number[];
+  /** when the first move could be played; null if unknown */
   startedAt: Date | null;
   endedAt: Date;
+  /** endedAt − startedAt in ms; null if the start is unknown */
   durationMs: number | null;
+  /** where it was recorded; see LogEvent.env */
+  env?: DeployEnv;
 }
 
 const int = (v: unknown, lo: number, hi: number): number | null =>
@@ -65,7 +136,19 @@ const int = (v: unknown, lo: number, hi: number): number | null =>
 export function sanitizeAdvice(raw: unknown): AdviceInfo {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const on = r.on === true;
-  if (!on) return { on: false, timeMs: null, rank: null, shown: null, depth: null, best: null, score: null, changes: null, stops: null, done: null };
+  if (!on)
+    return {
+      on: false,
+      timeMs: null,
+      rank: null,
+      shown: null,
+      depth: null,
+      best: null,
+      score: null,
+      changes: null,
+      stops: null,
+      done: null,
+    };
   return {
     on: true,
     timeMs: int(r.timeMs, 1, 600_000),
@@ -80,40 +163,81 @@ export function sanitizeAdvice(raw: unknown): AdviceInfo {
   };
 }
 
-const base = (room: Room, type: EventType, color: Player | null, now: number): LogEvent =>
-  ({ type, code: room.code, game: room.game, at: new Date(now), color });
+/** The fields every two-player event has. */
+const base = (room: Room, type: EventType, color: Player | null, now: number): LogEvent => ({
+  type,
+  code: room.code,
+  game: room.game,
+  at: new Date(now),
+  color,
+});
 
-export const createEvent = (room: Room, color: Player, first: string, now: number): LogEvent =>
-  ({ ...base(room, 'create', color, now), minutes: room.minutes, first });
+/** A two-player room was created. */
+export const createEvent = (room: Room, color: Player, first: string, now: number): LogEvent => ({
+  ...base(room, 'create', color, now),
+  minutes: room.minutes,
+  first,
+});
 
+/** The second player took their seat (the game starts). */
 export const joinEvent = (room: Room, color: Player, now: number): LogEvent => base(room, 'join', color, now);
 
-export function moveEvent(before: Room, after: Room, color: Player, cell: number, advice: AdviceInfo, now: number): LogEvent {
+/** A stone was placed, with the time taken and what the advisor was showing. */
+export function moveEvent(
+  before: Room,
+  after: Room,
+  color: Player,
+  cell: number,
+  advice: AdviceInfo,
+  now: number,
+): LogEvent {
   return {
     ...base(after, 'move', color, now),
-    ply: after.moves.length, cell, label: cellLabel(cell),
+    ply: after.moves.length,
+    cell,
+    label: cellLabel(cell),
     thinkMs: before.turnStartedAt === null ? 0 : now - before.turnStartedAt,
-    clock: after.clock, advice, adviceBest: advice.best === null ? null : cellLabel(advice.best),
+    clock: after.clock,
+    advice,
+    adviceBest: advice.best === null ? null : cellLabel(advice.best),
   };
 }
 
-export const simpleEvent = (room: Room, type: EventType, color: Player, now: number): LogEvent =>
-  ({ ...base(room, type, color, now), ply: room.moves.length });
+/** Any other player action (resign, undo_*, pause_*, rematch_*), with the number of stones on the board. */
+export const simpleEvent = (room: Room, type: EventType, color: Player, now: number): LogEvent => ({
+  ...base(room, type, color, now),
+  ply: room.moves.length,
+});
 
 /** When a game has just ended: the 'finish' event and the game summary. */
 export function finishRecords(before: Room, after: Room, now: number): { event: LogEvent; game: GameRecord } | null {
-  if (before.status === 'finished' || after.status !== 'finished' || after.winner === null || after.reason === null) return null;
+  if (before.status === 'finished' || after.status !== 'finished' || after.winner === null || after.reason === null)
+    return null;
   const started = after.startedAt ?? null;
   return {
-    event: { ...base(after, 'finish', null, now), ply: after.moves.length, winner: after.winner, reason: after.reason, clock: after.clock },
+    event: {
+      ...base(after, 'finish', null, now),
+      ply: after.moves.length,
+      winner: after.winner,
+      reason: after.reason,
+      clock: after.clock,
+    },
     game: {
-      code: after.code, game: after.game, minutes: after.minutes,
-      moves: after.moves, labels: after.moves.map(cellLabel), plies: after.moves.length,
-      winner: after.winner, reason: after.reason,
-      startedAt: started === null ? null : new Date(started), endedAt: new Date(now),
+      code: after.code,
+      game: after.game,
+      minutes: after.minutes,
+      moves: after.moves,
+      labels: after.moves.map(cellLabel),
+      plies: after.moves.length,
+      winner: after.winner,
+      reason: after.reason,
+      startedAt: started === null ? null : new Date(started),
+      endedAt: new Date(now),
       durationMs: started === null ? null : now - started,
     },
   };
 }
 
-export const timeoutEvent = (before: Room, now: number): LogEvent => simpleEvent(before, 'timeout', turnOf(before), now);
+/** The player to move ran out of time. */
+export const timeoutEvent = (before: Room, now: number): LogEvent =>
+  simpleEvent(before, 'timeout', turnOf(before), now);

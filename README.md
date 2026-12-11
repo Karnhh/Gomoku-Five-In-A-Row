@@ -11,15 +11,17 @@ The site is bilingual (Thai / English) and supports dark mode.
 
 ### Pages
 
-| Page | Content |
-| --- | --- |
-| `/play` | Two players on one device: choose who moves first, clock, undo, tap-twice-to-confirm, and optional next-move advice during play |
-| `/analyze` | Where should I play next: set up a board (or import it from a screenshot or a camera photo), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches |
-| `/theory` | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening; and (section 10) how a board is read from a picture the neuro-symbolic way, with an architecture diagram and a step-through demo that uses the stand-in model |
-| `/patterns` | Pattern library: open four, open three, split three, and the 4-3 / 4-4 / 3-3 forks |
-| `/manual` | User manual |
-| `/references` | Sources |
-| `/room/:code` | Online room (needs the backend, see Deploying to Vercel) |
+| Page           | Content                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/play`        | Two players on one device: choose who moves first, clock, undo, tap-twice-to-confirm, and optional next-move advice during play                                                                                                                                                                                                                                                   |
+| `/multi`       | 3–8 players, on one device or each on their own (room code): the same 15×15 board, a stone colour per player (player numbers on the stones optional), tap-twice-to-confirm, and next-move advice from a paranoid α–β search                                                                                                                                                       |
+| `/analyze`     | Where should I play next: set up a board (or import it from a screenshot or a camera photo), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches                                                                                                                                                                                                        |
+| `/theory`      | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening; and (section 10) how a board is read from a picture the neuro-symbolic way, with an architecture diagram and a step-through demo that uses the stand-in model |
+| `/patterns`    | Pattern library: open four, open three, split three, and the 4-3 / 4-4 / 3-3 forks                                                                                                                                                                                                                                                                                                |
+| `/manual`      | User manual                                                                                                                                                                                                                                                                                                                                                                       |
+| `/references`  | Sources                                                                                                                                                                                                                                                                                                                                                                           |
+| `/room/:code`  | Online room (needs the backend, see Deploying to Vercel)                                                                                                                                                                                                                                                                                                                          |
+| `/multi/:code` | Online room for 3–8 players (needs the backend). A 3–8 player code opened at `/room/` (or a two-player code at `/multi/`) is sent to the right page                                                                                                                                                                                                                               |
 
 ### Rules
 
@@ -36,8 +38,14 @@ npm install
 npm run dev          # frontend  http://localhost:5173
 npm test             # unit tests for the rules, the AI (engine, picture reading) and the server
 npm run typecheck
+npm run lint         # ESLint: code-quality rules for every package
+npm run format       # Prettier: rewrites every file in the project's style (format:check only reports)
 npm run build
 ```
+
+Code style: Prettier formats every file (settings in `.prettierrc.json`, 120 columns, single quotes) and ESLint (`eslint.config.mjs`) checks the code with the TypeScript and React Hooks rules. Every file starts with a comment on what it is for, and everything a file exports has a `/** … */` comment, so editors show it on hover. Run `npm run format` and `npm run lint` before committing.
+
+To try online play without touching the database, start the `api-memory` entry of `.claude/launch.json`: the API on port 3000 with `MONGODB_URI` blanked (rooms are kept in memory and vanish on restart) and the stand-in picture model. Two browser tabs on different ports (`dev` on 5173 and `dev2` on 5174) keep separate seat keys, so they act as two devices.
 
 ### Screens and input
 
@@ -52,9 +60,12 @@ npm run build
 ```
 ai/       ALL THE AI LOGIC (no UI, no network code) — see ai/README.md
   game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering, iterative deepening
+  game-playing/multi.ts       3–8 players: paranoid α–β (everyone else plays as one team)
   neuro-symbolic/             reading a board from a picture: prompt, gates, feedback loop
 shared/   rules.ts            the rules: checkWin, isValidMove (used by client and server)
+          multi.ts            turns and results of a 3–8 player game
           room.ts             types of the online-room API
+          multiroom.ts        types of the 3–8 player room API
 client/   Vite + React + TypeScript (the website)
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
   src/vision/                 shrinks screenshots and calls the server to read them
@@ -63,8 +74,12 @@ client/   Vite + React + TypeScript (the website)
   src/online/                 room API calls and the online on/off flag
 server/   Express + TypeScript
   src/game.ts                 all room logic as pure functions
+  src/multigame.ts            3–8 player room logic as pure functions
   src/store.ts                room storage: MongoDB if MONGODB_URI is set, otherwise in memory
   src/rooms.ts                room routes
+  src/multirooms.ts           3–8 player room routes (/api/multi)
+  src/http.ts                 helpers both room routers share (codes, tokens, errors)
+  src/security.ts             security headers, rate limits, hashed seat tokens
   src/vision.ts               board-reading route: calls the vision model (Gemini)
   scripts/bundle.mjs          bundles the server into one file for Vercel
   scripts/vision-eval.ts      the board-reading experiment
@@ -76,10 +91,10 @@ experiments/vision/           screenshots + right answers for the experiment
 
 The site is two Vercel projects made from this one repo. The first is enough for everything except online play and reading boards from pictures.
 
-| Project | Root Directory | What it is | Needed for |
-| --- | --- | --- | --- |
-| Frontend | `client` | the website | everything |
-| Backend | `server` | the room API and picture reading | online play, reading boards from pictures |
+| Project  | Root Directory | What it is                       | Needed for                                |
+| -------- | -------------- | -------------------------------- | ----------------------------------------- |
+| Frontend | `client`       | the website                      | everything                                |
+| Backend  | `server`       | the room API and picture reading | online play, reading boards from pictures |
 
 In the examples below the frontend ends up at `https://my-gomoku.vercel.app` and the backend at `https://my-gomoku-api.vercel.app`. Use your own addresses.
 
@@ -111,11 +126,11 @@ Do not create a database or collection by hand. The server creates everything th
 2. Set **Root Directory** to `server` and **Framework Preset** to **Other**.
 3. Add the environment variables (the third is optional):
 
-   | Name | Value | Type |
-   | --- | --- | --- |
-   | `MONGODB_URI` | the connection string from Step 1 | Secret |
-   | `CLIENT_ORIGIN` | `https://my-gomoku.vercel.app` (the **frontend's** address) | Config |
-   | `GEMINI_API_KEY` | optional: turns on reading boards from pictures | Secret |
+   | Name             | Value                                                       | Type   |
+   | ---------------- | ----------------------------------------------------------- | ------ |
+   | `MONGODB_URI`    | the connection string from Step 1                           | Secret |
+   | `CLIENT_ORIGIN`  | `https://my-gomoku.vercel.app` (the **frontend's** address) | Config |
+   | `GEMINI_API_KEY` | optional: turns on reading boards from pictures             | Secret |
 
 4. Press **Deploy**.
 
@@ -124,7 +139,13 @@ Do not create a database or collection by hand. The server creates everything th
 Open `https://my-gomoku-api.vercel.app/api/health` in a browser. You should see:
 
 ```json
-{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-robotics-er-2-preview","gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
+{
+  "ok": true,
+  "store": "mongodb",
+  "env": "production",
+  "vision": "gemini",
+  "visionModels": ["gemini-robotics-er-2-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+}
 ```
 
 If you see `"store":"memory"`, the `MONGODB_URI` variable did not arrive. Fix that before going on. `"vision":"off"` only means `GEMINI_API_KEY` is not set: everything else works, and the picture card stays hidden.
@@ -133,10 +154,10 @@ If you see `"store":"memory"`, the `MONGODB_URI` variable did not arrive. Fix th
 
 In the **frontend** project: **Settings → Environment Variables**, add two variables, both of type **Config**:
 
-| Name | Value |
-| --- | --- |
+| Name           | Value                                                          |
+| -------------- | -------------------------------------------------------------- |
 | `VITE_API_URL` | `https://my-gomoku-api.vercel.app` (the **backend's** address) |
-| `VITE_ONLINE` | `true` |
+| `VITE_ONLINE`  | `true`                                                         |
 
 Vercel warns that `VITE_` values are visible in the browser. For these two that is fine: one is a public address and the other is the word `true`.
 
@@ -161,23 +182,40 @@ Most problems come from the two address variables. Each one holds the **other** 
 - **A changed database password:** update `MONGODB_URI` in the backend project and redeploy it.
 - **Switching online play off again:** remove `VITE_ONLINE` from the frontend project and redeploy.
 
+#### Branches and previews
+
+Only the production branch (`main`) updates the real site. Pushing any other branch, such as `feature/multiplayer`, makes Vercel build a **Preview** of both projects at addresses of their own (`<project>-git-<branch>-<account>.vercel.app`); the real site does not change until the branch is merged into `main`. Things to know:
+
+- **Preview variables:** variables ticked for _Preview_ are used by previews too. By default that includes `MONGODB_URI`, so a preview backend writes to the same database. Every event and game record carries an `env` field (`production`, `preview`, `development` or `local`, from Vercel's `VERCEL_ENV`), so preview and local data can be filtered out: see "Looking at the data". `/api/health` shows the value too.
+- **Online play and picture reading on a preview:** a preview frontend still points at the production backend (`VITE_API_URL`), which only accepts requests from the addresses in `CLIENT_ORIGIN`, so these two features fail there. To test them, give the branch its own values: in the frontend project, `VITE_API_URL` = the backend's branch address (Preview, that branch only); in the backend project, add the frontend's branch address to `CLIENT_ORIGIN` for Preview. Then redeploy both previews. Play on one device (two or 3–8 players), the theory and the advice on "Next move" need no backend and work on any preview.
+- **Who can open a preview:** Vercel protects previews by default (Settings → Deployment Protection), so only people signed in to the Vercel team can open them until that is turned off.
+
 #### If something goes wrong
 
-| What you see | Likely cause |
-| --- | --- |
-| The Play page still says "Coming soon" | the frontend was not redeployed after Step 4, or `VITE_ONLINE` is not exactly `true` |
-| "Create room" says it cannot reach the server | `VITE_API_URL` is wrong, or the backend is not deployed |
-| The browser console shows a CORS error | `CLIENT_ORIGIN` does not match the frontend's address character for character |
-| Creating a room hangs for a long time, then fails | Atlas Network Access lacks `0.0.0.0/0`, or the password inside `MONGODB_URI` is wrong |
-| `/api/health` shows `"store":"memory"` | `MONGODB_URI` is missing from the backend project |
-| Online play works on the main address but not on a preview link | preview addresses are not in `CLIENT_ORIGIN`; add them, separated by commas, if you need them |
-| "Import a board from a picture" does not appear on "Next move" | `/api/health` shows `"vision":"off"`: `GEMINI_API_KEY` is missing from the backend project, or the backend was not redeployed after adding it |
-| Reading a picture says every model is busy or out of quota | Gemini is crowded, or the free daily quota is used up. Wait and try again, or add another model to `GEMINI_MODELS` |
-| Reading a picture says it took too long | the request ran past Vercel's 60-second limit (`maxDuration` in `server/vercel.json`); try again |
+| What you see                                                    | Likely cause                                                                                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Play page still says "Coming soon"                          | the frontend was not redeployed after Step 4, or `VITE_ONLINE` is not exactly `true`                                                          |
+| "Create room" says it cannot reach the server                   | `VITE_API_URL` is wrong, or the backend is not deployed                                                                                       |
+| The browser console shows a CORS error                          | `CLIENT_ORIGIN` does not match the frontend's address character for character                                                                 |
+| Creating a room hangs for a long time, then fails               | Atlas Network Access lacks `0.0.0.0/0`, or the password inside `MONGODB_URI` is wrong                                                         |
+| `/api/health` shows `"store":"memory"`                          | `MONGODB_URI` is missing from the backend project                                                                                             |
+| Online play works on the main address but not on a preview link | preview addresses are not in `CLIENT_ORIGIN`; add them, separated by commas, if you need them                                                 |
+| "Import a board from a picture" does not appear on "Next move"  | `/api/health` shows `"vision":"off"`: `GEMINI_API_KEY` is missing from the backend project, or the backend was not redeployed after adding it |
+| Reading a picture says every model is busy or out of quota      | Gemini is crowded, or the free daily quota is used up. Wait and try again, or add another model to `GEMINI_MODELS`                            |
+| Reading a picture says it took too long                         | the request ran past Vercel's 60-second limit (`maxDuration` in `server/vercel.json`); try again                                              |
 
 #### How the backend build works
 
 Nothing to configure, but for the curious: Vercel cannot run the server's TypeScript directly, because it imports `.ts` files and the `shared/` folder. So the `vercel-build` script (`server/scripts/bundle.mjs`) first packs the server into one file, `server/dist/app.cjs`, and `server/api/index.js` loads it. `server/vercel.json` runs the function in Singapore (`sin1`) to sit next to the database; change the region there if your cluster is somewhere else. To run the same bundle on your machine: `cd server && npm run bundle && npm start` (http://localhost:3001).
+
+### 3–8 players
+
+"Play" → "3–8 players" (`/multi`), on one device or each on their own device. The same 15×15 board; players take turns in order 1, 2, …, n and back to 1; the first five in a row of one colour wins, and a full board is a draw. Players 1 and 2 keep black and white; 3–8 are red, blue, green, purple, orange and cyan. Each stone can carry its player number (on by default), so players can be told apart without relying on colour alone; with numbers on, the advice ranks are drawn as dashed rings so they never look like a stone.
+
+- **Online, each on their own device:** "Separate devices (online)" creates a room for the chosen number of players and gives a code and link, as for two players. Players take seats 1, 2, … in the order they arrive, and the game starts by itself when every seat is taken; player 1, who created the room, can also start it as soon as at least 3 are in (the room then shrinks to them), and if player 1 has been away for 30 seconds anyone seated can. Anyone arriving later watches. To stay simple there are no clocks, no take-backs and no time-outs. A player may leave the game: their stones stay and their turns are skipped, and when one player is left they win. A player who has been disconnected for 30 seconds loses their turn once it has waited 15 seconds, one turn at a time, so one closed tab cannot stall everyone while someone who just stepped away (to send the code, say) gets a moment to come back; they carry on when they are back (making a move also counts as being online). When a game ends, anyone seated can start the next one, and the first move goes round one seat. The advice runs on each player's own device, as in two-player rooms.
+- **Same code space:** the server never gives a 3–8 player room a code a two-player room uses, or the other way round, and each room page sends a code of the other kind to the right page.
+- **The advice:** minimax and α–β assume two sides whose gains are each other's losses. With more players the helper makes the _paranoid_ assumption (Sturtevant & Korf, 2000): the player to move is MAX and every other player is one MIN team that only wants MAX to lose, so a five by anyone else counts as a loss. That brings the game back to two sides, so the same α–β, move ordering, iterative deepening and time limit apply. Eval counts, for each player, the windows of five that hold only that player's stones (the same weights as the two-player Eval), and scores MAX's lines minus those of the most dangerous other player. The cost is pessimism (real opponents each want to win and do not team up), and with n players one round of moves is n plies deep, so the more players, the fewer rounds the search sees.
+- **Code:** rules in `shared/multi.ts`, search in `ai/game-playing/multi.ts` (both with tests), page in `client/src/pages/MultiPlay.tsx`. The engine worker runs the paranoid search when it is given more than two players.
 
 ### Reading a board from a picture (neuro-symbolic)
 
@@ -252,6 +290,30 @@ What it offers once enabled:
 
 To put online play on the internet, follow [Deploying to Vercel](#deploying-to-vercel), Part 2.
 
+### Security
+
+The site has no accounts and no passwords; what it protects is who holds which seat, the database, and the picture-reading quota. Checked against the OWASP Top 10 and the DVWA list (brute force, injection, CSRF, file inclusion and upload, weak session IDs, XSS, weak cryptography).
+
+- **Seats:** a seat is opened by a 128-bit random token (made with Node's `crypto` or the browser's `crypto.getRandomValues`). The database stores only its SHA-256 hash, and tokens are compared in constant time, so a copy of the database hands out no seats. Rooms created before this change keep working until they expire.
+- **No cookies, so no CSRF:** the token travels in an `Authorization` header that another site cannot add, and CORS lets only the site itself read the API (the local development origins are refused on the real site).
+- **Rate limits** (`server/src/security.ts`), per client:
+
+  | What                                       | Limit                                                 |
+  | ------------------------------------------ | ----------------------------------------------------- |
+  | Any API request                            | 3000 a minute (a flood guard; polling needs far less) |
+  | Looking up a room code that does not exist | 60 a minute, then refused before the database is read |
+  | Creating rooms                             | 60 every 10 minutes                                   |
+  | Reading a picture                          | 20 every 10 minutes                                   |
+
+  A client is told apart by its IP address scrambled with a random key that exists only in the server's memory; the address is never logged or stored. On Vercel each running instance counts on its own, so for a shared limit also turn on rate limiting in the project's Firewall settings.
+
+- **Input:** room codes must be 5 characters of the code alphabet, cells whole numbers on the board, options one of the allowed values, and the advice block is rebuilt field by field. Database queries are built only from these checked values, so there is no NoSQL injection. Bodies are capped at 10 KB (8 MB for pictures), and a picture must really start like a PNG, JPEG or WebP file, not just claim to be one.
+- **Output:** React escapes all text and the site never inserts HTML, evaluates code, or runs shell commands. Errors from the model service are written to the server log only; visitors see a plain message.
+- **Headers:** the API sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, a CSP that allows nothing, and HSTS on Vercel; it does not name its framework. The built site carries a Content Security Policy (scripts from the site only; data only to the site and its API) and `client/vercel.json` adds framing protection, `Permissions-Policy` (the camera for this site only), `Referrer-Policy`, `Cross-Origin-Opener-Policy` and HSTS.
+- **Availability:** if MongoDB cannot be reached, requests fail with a 500 and the next one tries again; the server stays up. Spectator lists are capped at 100 per room, so they cannot grow a room without limit.
+- **Dependencies:** `npm audit` reports no known vulnerabilities (mongodb 7.10, react-router 7.18, vite 6.4, esbuild 0.25, as of December 2026). New holes are found all the time: run `npm audit` before each release, or turn on Dependabot alerts on GitHub. Holes nobody knows about yet (zero-days) cannot be patched in advance; the policy, headers, checks and limits above are there so that one would be hard to use.
+- **Secrets** live only in `server/.env` (never committed) and in Vercel's environment variables. If one has ever been shown somewhere else, change it in MongoDB Atlas or Google AI Studio and update Vercel.
+
 ### Logging
 
 Online games are logged so that play can be analysed later. Local games (two players on one device) and the "Next move" page run entirely in the browser, never reach the server, and are not logged. The one exception is importing a board from a picture: the picture goes to the server to be read, and that is not logged either.
@@ -260,79 +322,87 @@ Online games are logged so that play can be analysed later. Local games (two pla
 
 **Where:** two collections in the `gomoku` database, written by `server/src/log.ts` through `server/src/store.ts`.
 
-| Collection | One document per | Deleted automatically |
-| --- | --- | --- |
-| `events` | thing that happened, in time order | never |
-| `games` | finished game | never |
-| `rooms` | room in play (live state, not a log) | 24 hours after the last change |
+| Collection | One document per                     | Deleted automatically          |
+| ---------- | ------------------------------------ | ------------------------------ |
+| `events`   | thing that happened, in time order   | never                          |
+| `games`    | finished game                        | never                          |
+| `rooms`    | room in play (live state, not a log) | 24 hours after the last change |
 
 **When it is written:** right after the room change is saved, inside the same request. A rejected action (wrong turn, occupied point) is not logged. If a log write fails, the error is printed and the game carries on: logging never blocks play.
 
 #### Event types
 
-| `type` | When | `color` | Extra fields |
-| --- | --- | --- | --- |
-| `create` | a room is created | the creator's colour | `minutes`, `first` (`me` / `opponent` / `random`) |
-| `join` | the second player sits down; the game and the clock start | the joiner's colour | |
-| `move` | a stone is placed (every stone, without exception) | the mover | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
-| `undo_request` | a player asks to take back their last move | the asker | `ply` |
-| `undo_accept` | the opponent agrees; one move is rewound | the one who answered | `ply` (before rewinding) |
-| `undo_decline` | the opponent refuses | the one who answered | `ply` |
-| `undo_cancel` | the asker withdraws the request | the asker | `ply` |
-| `pause_request` | a player asks for a time-out | the asker | `ply`, `seconds` |
-| `pause_accept` | the opponent agrees; the clocks stop for `seconds` | the one who answered | `ply`, `seconds` |
-| `pause_decline` | the opponent refuses | the one who answered | `ply`, `seconds` |
-| `pause_cancel` | the asker withdraws the request | the asker | `ply`, `seconds` |
-| `resign` | a player resigns | the one who resigned | `ply` |
-| `timeout` | the server finds that a clock has run out | the side that ran out | `ply` |
-| `rematch_request` | the first player asks for another game | the asker | `ply` |
-| `rematch_start` | the second player agrees; colours swap | the one who agreed | `game` is already the new game number |
-| `finish` | a game ends, for any reason (exactly one per game) | `null` (written by the server) | `ply`, `winner`, `reason`, `clock` |
+| `type`            | When                                                                                   | `color`                                       | Extra fields                                                       |
+| ----------------- | -------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
+| `create`          | a room is created                                                                      | the creator's colour                          | `minutes`, `first` (`me` / `opponent` / `random`)                  |
+| `join`            | the second player sits down; the game and the clock start                              | the joiner's colour                           |                                                                    |
+| `move`            | a stone is placed (every stone, without exception)                                     | the mover                                     | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
+| `undo_request`    | a player asks to take back their last move                                             | the asker                                     | `ply`                                                              |
+| `undo_accept`     | the opponent agrees; one move is rewound                                               | the one who answered                          | `ply` (before rewinding)                                           |
+| `undo_decline`    | the opponent refuses                                                                   | the one who answered                          | `ply`                                                              |
+| `undo_cancel`     | the asker withdraws the request                                                        | the asker                                     | `ply`                                                              |
+| `pause_request`   | a player asks for a time-out                                                           | the asker                                     | `ply`, `seconds`                                                   |
+| `pause_accept`    | the opponent agrees; the clocks stop for `seconds`                                     | the one who answered                          | `ply`, `seconds`                                                   |
+| `pause_decline`   | the opponent refuses                                                                   | the one who answered                          | `ply`, `seconds`                                                   |
+| `pause_cancel`    | the asker withdraws the request                                                        | the asker                                     | `ply`, `seconds`                                                   |
+| `resign`          | a player resigns                                                                       | the one who resigned                          | `ply`                                                              |
+| `timeout`         | the server finds that a clock has run out                                              | the side that ran out                         | `ply`                                                              |
+| `rematch_request` | the first player asks for another game                                                 | the asker                                     | `ply`                                                              |
+| `rematch_start`   | the second player agrees; colours swap                                                 | the one who agreed                            | `game` is already the new game number                              |
+| `finish`          | a game ends, for any reason (exactly one per game)                                     | `null` (written by the server)                | `ply`, `winner`, `reason`, `clock`                                 |
+| `start`           | a 3–8 player game starts: all seats taken, or started early by player 1                | player 1 when started early, otherwise `null` | `players`                                                          |
+| `leave`           | a player leaves a 3–8 player game                                                      | the one who left                              | `ply`                                                              |
+| `skip`            | a turn passes because the player to move was offline for 30 s and the turn waited 15 s | the player skipped                            | `ply`                                                              |
+| `new_game`        | a new 3–8 player game in the same room                                                 | the one who started it                        | `game` is already the new game number                              |
+
+Events from 3–8 player rooms also carry `mode: 'multi'` and `players` (3–8), and their `color` is the player's seat (1–8). Two-player events have neither field.
 
 #### Fields common to every event
 
-| Field | Meaning |
-| --- | --- |
-| `type` | one of the types above |
-| `code` | room code, such as `JARZ5` |
-| `game` | game number inside the room; starts at 1 and goes up on each rematch |
-| `at` | when it happened, as a UTC date (Thailand is UTC+7) |
-| `color` | `1` = black, `2` = white, `null` = the server |
+| Field   | Meaning                                                                                                                                                                                         |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`  | one of the types above                                                                                                                                                                          |
+| `code`  | room code, such as `JARZ5`                                                                                                                                                                      |
+| `game`  | game number inside the room; starts at 1 and goes up on each rematch                                                                                                                            |
+| `at`    | when it happened, as a UTC date (Thailand is UTC+7)                                                                                                                                             |
+| `color` | `1` = black, `2` = white, `null` = the server                                                                                                                                                   |
+| `env`   | where it was recorded: `production` (the real site), `preview` (a branch preview), `development` or `local`. Records made before this field existed have none; they all came from the real site |
 
 #### Fields of a `move` event
 
-| Field | Meaning |
-| --- | --- |
-| `ply` | number of stones on the board after this move (1 = the first stone) |
-| `cell` | the point as a number 0–224: `row × 15 + column`, counted from the top-left |
-| `label` | the same point as a board label: column `A`–`O`, row `1`–`15` from the bottom (`H8` is the centre) |
-| `thinkMs` | time from the start of this player's turn to the move, in ms, measured by the server |
-| `clock` | ms left for `[black, white]` after the move |
-| `advice.on` | was "Show next-move advice" switched on |
-| `advice.timeMs` | the thinking time selected at the moment of the move (the latest choice) |
-| `advice.rank` | rank of the played point among the suggestions on screen (1 = the top one); `null` if it was not among them |
-| `advice.shown` | how many suggestions were on screen; `0` means the player moved before any appeared |
-| `advice.depth` | search depth the suggestions came from |
-| `advice.best` | the top suggestion, as a cell number |
-| `advice.score` | engine score of the top suggestion (40000 and above mean a forced line was found) |
-| `advice.changes` | how many times the player changed the thinking time since their previous move |
-| `advice.stops` | how many times the player pressed "Stop" since their previous move |
-| `advice.done` | had the latest search run its full time when the stone was placed |
-| `adviceBest` | `advice.best` as a board label, such as `H9` |
+| Field            | Meaning                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `ply`            | number of stones on the board after this move (1 = the first stone)                                         |
+| `cell`           | the point as a number 0–224: `row × 15 + column`, counted from the top-left                                 |
+| `label`          | the same point as a board label: column `A`–`O`, row `1`–`15` from the bottom (`H8` is the centre)          |
+| `thinkMs`        | time from the start of this player's turn to the move, in ms, measured by the server                        |
+| `clock`          | ms left for `[black, white]` after the move                                                                 |
+| `advice.on`      | was "Show next-move advice" switched on                                                                     |
+| `advice.timeMs`  | the thinking time selected at the moment of the move (the latest choice)                                    |
+| `advice.rank`    | rank of the played point among the suggestions on screen (1 = the top one); `null` if it was not among them |
+| `advice.shown`   | how many suggestions were on screen; `0` means the player moved before any appeared                         |
+| `advice.depth`   | search depth the suggestions came from                                                                      |
+| `advice.best`    | the top suggestion, as a cell number                                                                        |
+| `advice.score`   | engine score of the top suggestion (40000 and above mean a forced line was found)                           |
+| `advice.changes` | how many times the player changed the thinking time since their previous move                               |
+| `advice.stops`   | how many times the player pressed "Stop" since their previous move                                          |
+| `advice.done`    | had the latest search run its full time when the stone was placed                                           |
+| `adviceBest`     | `advice.best` as a board label, such as `H9`                                                                |
 
 When advice is off, `advice.on` is `false` and every other `advice` field is `null`.
 
 #### A `games` document
 
-| Field | Meaning |
-| --- | --- |
-| `code`, `game` | which room and which game in it (unique together) |
-| `minutes` | thinking time per player; `0` = no clock |
-| `moves`, `labels` | the final move list, as cell numbers and as labels; moves that were taken back are not in it |
-| `plies` | number of moves |
-| `winner` | `1` = black, `2` = white, `0` = draw |
-| `reason` | `five`, `time`, `resign` or `draw` |
-| `startedAt`, `endedAt`, `durationMs` | when the game started and ended, and its length |
+| Field                                | Meaning                                                                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `code`, `game`                       | which room and which game in it (unique together)                                                                          |
+| `minutes`                            | thinking time per player; `0` = no clock                                                                                   |
+| `moves`, `labels`                    | the final move list, as cell numbers and as labels; moves that were taken back are not in it                               |
+| `plies`                              | number of moves                                                                                                            |
+| `winner`                             | `1` = black, `2` = white, `0` = draw                                                                                       |
+| `reason`                             | `five`, `time`, `resign` or `draw`; `last` in a 3–8 player game that ended because everyone else left                      |
+| `mode`, `players`, `by`              | 3–8 player games only: `'multi'`, the number of players, and the seat that placed each move (`winner` is then a seat, 1–8) |
+| `startedAt`, `endedAt`, `durationMs` | when the game started and ended, and its length                                                                            |
 
 #### Example
 
@@ -361,37 +431,49 @@ The fourth line reads: Black placed the 5th stone on G9 after 5.6 s. Advice was 
 
 #### Looking at the data
 
+Records written from a preview or a local run have `env` set to `preview`, `development` or `local`. To keep only the real site, start a query with `{ $match: { env: { $in: ['production', null] } } }` (`null` also matches records made before the field existed, which all came from the real site), or delete test data with `db.events.deleteMany({ env: { $in: ['preview', 'development', 'local'] } })` and the same on `games`.
+
+Records of 3–8 player rooms carry `mode: 'multi'`; two-player records have no `mode`. The examples below look at two-player games only (`mode: { $exists: false }`); use `mode: 'multi'` for the others, where `color` and `winner` are seats 1–8 and there is no clock.
+
 In Atlas: Data Explorer → `gomoku` → `events` or `games`. The Aggregations tab, or `mongosh`, runs queries such as:
 
 ```js
 // How often is advice used?
-db.events.aggregate([{ $match: { type: 'move' } }, { $group: { _id: '$advice.on', moves: { $sum: 1 } } }])
+db.events.aggregate([
+  { $match: { type: 'move', mode: { $exists: false } } },
+  { $group: { _id: '$advice.on', moves: { $sum: 1 } } },
+]);
 
 // When advice is on, which rank do players pick?
 db.events.aggregate([
-  { $match: { type: 'move', 'advice.on': true } },
+  { $match: { type: 'move', 'advice.on': true, mode: { $exists: false } } },
   { $group: { _id: '$advice.rank', moves: { $sum: 1 } } },
   { $sort: { _id: 1 } },
-])
+]);
 
 // Per thinking time: how often is the top suggestion followed, and how often do players wait for it?
 db.events.aggregate([
-  { $match: { type: 'move', 'advice.on': true } },
-  { $group: {
+  { $match: { type: 'move', 'advice.on': true, mode: { $exists: false } } },
+  {
+    $group: {
       _id: '$advice.timeMs',
       moves: { $sum: 1 },
       followedTop: { $sum: { $cond: [{ $eq: ['$advice.rank', 1] }, 1, 0] } },
       waited: { $sum: { $cond: ['$advice.done', 1, 0] } },
       avgThinkMs: { $avg: '$thinkMs' },
-  } },
+    },
+  },
   { $sort: { _id: 1 } },
-])
+]);
 
 // Who wins, and how do games end?
-db.games.aggregate([{ $group: { _id: { winner: '$winner', reason: '$reason' }, games: { $sum: 1 } } }])
+db.games.aggregate([
+  { $match: { mode: { $exists: false } } },
+  { $group: { _id: { winner: '$winner', reason: '$reason' }, games: { $sum: 1 } } },
+]);
 
 // Replay one game, event by event
-db.events.find({ code: 'JARZ5', game: 1 }).sort({ at: 1 })
+db.events.find({ code: 'JARZ5', game: 1 }).sort({ at: 1 });
 ```
 
 To export for Python or a spreadsheet, use Atlas's export button on a collection, or `mongoexport --uri "$MONGODB_URI" --db gomoku --collection events --out events.json`. To start over, drop the `events` and `games` collections; they are recreated on the next game.
@@ -400,22 +482,29 @@ To export for Python or a spreadsheet, use Atlas's export button on a collection
 
 The token goes in the `Authorization: Bearer <token>` header.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/api/rooms` | Create a room `{ first, minutes }` → `{ code, token, color }` |
-| POST | `/api/rooms/:code/join` | Join → `{ token, color }` or `{ spectator: true }` |
-| GET | `/api/rooms/:code` | Room state (polled) |
-| POST | `/api/rooms/:code/move` | `{ cell }` |
-| POST | `/api/rooms/:code/undo` | `{ action: request / accept / decline / cancel }` |
-| POST | `/api/rooms/:code/resign` | Resign |
-| POST | `/api/rooms/:code/pause` | Time-out: `{ action: request / accept / decline / cancel, seconds }` |
-| POST | `/api/rooms/:code/rematch` | Ask for a rematch |
-| POST | `/api/vision/read` | Read a board from a picture: `{ image, previous? }` (a data URL, and optionally the board from an earlier reading to compare with) → the board, the corners and stones found, every try and what each gate found |
-| GET | `/api/health` | Check that the API is up, and whether picture reading is set up |
+| Method | Path                        | Purpose                                                                                                                                                                                                          |
+| ------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/rooms`                | Create a room `{ first, minutes }` → `{ code, token, color }`                                                                                                                                                    |
+| POST   | `/api/rooms/:code/join`     | Join → `{ token, color }` or `{ spectator: true }`                                                                                                                                                               |
+| GET    | `/api/rooms/:code`          | Room state (polled)                                                                                                                                                                                              |
+| POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                                                                                       |
+| POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                                                                                                |
+| POST   | `/api/rooms/:code/resign`   | Resign                                                                                                                                                                                                           |
+| POST   | `/api/rooms/:code/pause`    | Time-out: `{ action: request / accept / decline / cancel, seconds }`                                                                                                                                             |
+| POST   | `/api/rooms/:code/rematch`  | Ask for a rematch                                                                                                                                                                                                |
+| POST   | `/api/multi`                | Create a 3–8 player room: `{ players }` → `{ code, token, seat }`                                                                                                                                                |
+| POST   | `/api/multi/:code/join`     | Take the next free seat (`{ token, seat }`), or watch once the game has started (`{ spectator: true }`)                                                                                                          |
+| GET    | `/api/multi/:code`          | Room state; also counts as being online                                                                                                                                                                          |
+| POST   | `/api/multi/:code/start`    | Start before every seat is taken (at least 3 players): player 1, or anyone seated once player 1 has been away for 30 s                                                                                           |
+| POST   | `/api/multi/:code/move`     | Place a stone: `{ cell, advice }`                                                                                                                                                                                |
+| POST   | `/api/multi/:code/leave`    | Leave the current game                                                                                                                                                                                           |
+| POST   | `/api/multi/:code/new-game` | Start the next game once this one is over                                                                                                                                                                        |
+| POST   | `/api/vision/read`          | Read a board from a picture: `{ image, previous? }` (a data URL, and optionally the board from an earlier reading to compare with) → the board, the corners and stones found, every try and what each gate found |
+| GET    | `/api/health`               | Check that the API is up, which environment it runs in (`env`), and whether picture reading is set up                                                                                                            |
 
 ### Sources
 
-The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig's *Artificial Intelligence: A Modern Approach*, 2nd edition (the slide set the course links; in the current 4th edition the same material is Chapter 5, Adversarial Search and Games). Reading a board from a picture follows the structure of the course's neuro-symbolic lab (LLM + Z3), after Logic-LM (Pan et al., 2023); the homography follows Hartley & Zisserman (2004). See the `/references` page for details. This site is educational and non-commercial.
+The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig's _Artificial Intelligence: A Modern Approach_, 2nd edition (the slide set the course links; in the current 4th edition the same material is Chapter 5, Adversarial Search and Games). Reading a board from a picture follows the structure of the course's neuro-symbolic lab (LLM + Z3), after Logic-LM (Pan et al., 2023); the homography follows Hartley & Zisserman (2004). See the `/references` page for details. This site is educational and non-commercial.
 
 ---
 
@@ -426,15 +515,17 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ### หน้าในเว็บ
 
-| หน้า | เนื้อหา |
-| --- | --- |
-| `/play` | เล่นสองคนบนเครื่องเดียว: เลือกผู้เดินก่อน นาฬิกา ย้อนตา แตะสองครั้งเพื่อยืนยัน และเปิดคำแนะนำตาต่อไประหว่างเล่นได้ |
-| `/analyze` | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอหรือรูปจากกล้อง) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด |
-| `/theory` | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening และ (ข้อ 10) การอ่านกระดานจากรูปด้วยวิธี neuro-symbolic พร้อมแผนภาพสถาปัตยกรรมและเดโมทีละขั้นที่ใช้โมเดลจำลอง |
-| `/patterns` | คลังรูปแบบหมาก: สี่เปิด สามเปิด สามแยก และ fork 4-3 / 4-4 / 3-3 |
-| `/manual` | คู่มือการใช้งาน |
-| `/references` | แหล่งอ้างอิง |
-| `/room/:code` | ห้องออนไลน์ (ต้องมี backend ดูหัวข้อวิธี deploy) |
+| หน้า            | เนื้อหา                                                                                                                                                                                                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/play`        | เล่นสองคนบนเครื่องเดียว: เลือกผู้เดินก่อน นาฬิกา ย้อนตา แตะสองครั้งเพื่อยืนยัน และเปิดคำแนะนำตาต่อไประหว่างเล่นได้                                                                                                                                                                          |
+| `/multi`       | เล่น 3–8 คน บนเครื่องเดียว หรือคนละเครื่องด้วยรหัสห้อง: กระดาน 15×15 เดิม หมากคนละสี (เลือกแสดงหมายเลขผู้เล่นบนหมากได้) แตะสองครั้งเพื่อยืนยัน และคำแนะนำตาต่อไปจากการค้นแบบ paranoid α–β                                                                                                      |
+| `/analyze`     | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอหรือรูปจากกล้อง) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด                                                                                                                                                  |
+| `/theory`      | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening และ (ข้อ 10) การอ่านกระดานจากรูปด้วยวิธี neuro-symbolic พร้อมแผนภาพสถาปัตยกรรมและเดโมทีละขั้นที่ใช้โมเดลจำลอง |
+| `/patterns`    | คลังรูปแบบหมาก: สี่เปิด สามเปิด สามแยก และ fork 4-3 / 4-4 / 3-3                                                                                                                                                                                                             |
+| `/manual`      | คู่มือการใช้งาน                                                                                                                                                                                                                                                           |
+| `/references`  | แหล่งอ้างอิง                                                                                                                                                                                                                                                             |
+| `/room/:code`  | ห้องออนไลน์ (ต้องมี backend ดูหัวข้อวิธี deploy)                                                                                                                                                                                                                               |
+| `/multi/:code` | ห้องออนไลน์ 3–8 คน (ต้องมี backend) ถ้าเปิดรหัสห้อง 3–8 คนที่ `/room/` (หรือรหัสห้อง 2 คนที่ `/multi/`) ระบบจะพาไปหน้าที่ถูกต้องเอง                                                                                                                                                       |
 
 ### กติกา
 
@@ -451,8 +542,14 @@ npm install
 npm run dev          # frontend  http://localhost:5173
 npm test             # unit test ของกติกา ส่วน AI (ตัวคำนวณ การอ่านรูป) และ server
 npm run typecheck
+npm run lint         # ESLint: ตรวจคุณภาพโค้ดทุกแพ็กเกจ
+npm run format       # Prettier: จัดรูปแบบทุกไฟล์ตามสไตล์ของโปรเจกต์ (format:check แค่รายงาน)
 npm run build
 ```
+
+รูปแบบโค้ด: Prettier จัดรูปแบบทุกไฟล์ (ตั้งค่าใน `.prettierrc.json` กว้าง 120 ตัวอักษร ใช้ single quote) และ ESLint (`eslint.config.mjs`) ตรวจโค้ดด้วยกฎของ TypeScript และ React Hooks ทุกไฟล์ขึ้นต้นด้วยคอมเมนต์ว่าไฟล์นั้นมีไว้ทำอะไร และทุกอย่างที่ export มีคอมเมนต์ `/** … */` ให้ editor แสดงเมื่อชี้เมาส์ ก่อนคอมมิตให้รัน `npm run format` และ `npm run lint`
+
+ถ้าจะลองเล่นออนไลน์โดยไม่แตะฐานข้อมูล ให้เปิดรายการ `api-memory` ใน `.claude/launch.json` คือ API ที่พอร์ต 3000 โดยล้างค่า `MONGODB_URI` (ห้องเก็บในหน่วยความจำ หายเมื่อรีสตาร์ท) และใช้โมเดลอ่านรูปจำลอง แท็บเบราว์เซอร์สองแท็บที่ต่างพอร์ตกัน (`dev` ที่ 5173 และ `dev2` ที่ 5174) เก็บกุญแจที่นั่งแยกกัน จึงใช้แทนสองเครื่องได้
 
 ### หน้าจอและการควบคุม
 
@@ -467,9 +564,12 @@ npm run build
 ```
 ai/       โค้ด AI ทั้งหมด (ไม่มีหน้าจอ ไม่มีโค้ดเครือข่าย) ดู ai/README.md
   game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering, iterative deepening
+  game-playing/multi.ts       3–8 คน: paranoid α–β (มองผู้เล่นคนอื่นทั้งหมดเป็นทีมเดียว)
   neuro-symbolic/             อ่านกระดานจากรูป: คำสั่งให้โมเดล ด่านตรวจ และการส่งเหตุผลกลับ
 shared/   rules.ts            กติกา: checkWin, isValidMove (ใช้ทั้ง client และ server)
+          multi.ts            ลำดับตาและผลแพ้ชนะของเกม 3–8 คน
           room.ts             type ของ API ห้องออนไลน์
+          multiroom.ts        type ของ API ห้อง 3–8 คน
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
   src/vision/                 ย่อรูปแคปจอ แล้วส่งให้ server อ่าน
@@ -478,8 +578,12 @@ client/   Vite + React + TypeScript (ตัวเว็บ)
   src/online/                 เรียก API ห้อง และสวิตช์เปิดปิดโหมดออนไลน์
 server/   Express + TypeScript
   src/game.ts                 ตรรกะของห้องทั้งหมด เขียนเป็น pure function
+  src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
   src/store.ts                ที่เก็บห้อง: MongoDB ถ้าตั้ง MONGODB_URI ไม่อย่างนั้นเก็บในหน่วยความจำ
   src/rooms.ts                route ของห้อง
+  src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
+  src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (รหัสห้อง token การจัดการ error)
+  src/security.ts             security header การจำกัดจำนวนคำขอ และการเก็บ token แบบ hash
   src/vision.ts               route อ่านกระดานจากรูป: เรียกโมเดล (Gemini)
   scripts/bundle.mjs          รวม server เป็นไฟล์เดียวสำหรับ Vercel
   scripts/vision-eval.ts      การทดลองอ่านกระดาน
@@ -491,10 +595,10 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 
 เว็บนี้คือ Vercel 2 project ที่สร้างจาก repo เดียวกัน project แรกอย่างเดียวก็ใช้ได้ทุกอย่าง ยกเว้นการเล่นออนไลน์และการอ่านกระดานจากรูป
 
-| Project | Root Directory | คืออะไร | จำเป็นสำหรับ |
-| --- | --- | --- | --- |
-| Frontend | `client` | ตัวเว็บ | ทุกอย่าง |
-| Backend | `server` | API ของห้องออนไลน์และการอ่านรูป | การเล่นออนไลน์ การอ่านกระดานจากรูป |
+| Project  | Root Directory | คืออะไร                      | จำเป็นสำหรับ                     |
+| -------- | -------------- | --------------------------- | ------------------------------ |
+| Frontend | `client`       | ตัวเว็บ                       | ทุกอย่าง                         |
+| Backend  | `server`       | API ของห้องออนไลน์และการอ่านรูป | การเล่นออนไลน์ การอ่านกระดานจากรูป |
 
 ตัวอย่างด้านล่างสมมติว่า frontend อยู่ที่ `https://my-gomoku.vercel.app` และ backend อยู่ที่ `https://my-gomoku-api.vercel.app` ให้ใช้ที่อยู่จริงของคุณแทน
 
@@ -526,11 +630,11 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 2. ตั้ง **Root Directory** เป็น `server` และ **Framework Preset** เป็น **Other**
 3. ใส่ Environment Variables (ตัวที่สามไม่บังคับ):
 
-   | ชื่อ | ค่า | ประเภท |
-   | --- | --- | --- |
-   | `MONGODB_URI` | connection string จากขั้นที่ 1 | Secret |
-   | `CLIENT_ORIGIN` | `https://my-gomoku.vercel.app` (ที่อยู่ของ **frontend**) | Config |
-   | `GEMINI_API_KEY` | ไม่บังคับ: เปิดการอ่านกระดานจากรูป | Secret |
+   | ชื่อ               | ค่า                                                   | ประเภท |
+   | ---------------- | ---------------------------------------------------- | ------ |
+   | `MONGODB_URI`    | connection string จากขั้นที่ 1                           | Secret |
+   | `CLIENT_ORIGIN`  | `https://my-gomoku.vercel.app` (ที่อยู่ของ **frontend**) | Config |
+   | `GEMINI_API_KEY` | ไม่บังคับ: เปิดการอ่านกระดานจากรูป                         | Secret |
 
 4. กด **Deploy**
 
@@ -539,7 +643,13 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 เปิด `https://my-gomoku-api.vercel.app/api/health` ในเบราว์เซอร์ ต้องเห็น:
 
 ```json
-{"ok":true,"store":"mongodb","vision":"gemini","visionModels":["gemini-robotics-er-2-preview","gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}
+{
+  "ok": true,
+  "store": "mongodb",
+  "env": "production",
+  "vision": "gemini",
+  "visionModels": ["gemini-robotics-er-2-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+}
 ```
 
 ถ้าเห็น `"store":"memory"` แปลว่าตัวแปร `MONGODB_URI` ไปไม่ถึง ให้แก้ก่อนทำขั้นต่อไป ส่วน `"vision":"off"` แปลว่าแค่ยังไม่ได้ตั้ง `GEMINI_API_KEY` อย่างอื่นใช้ได้ตามปกติ แต่การ์ดอ่านรูปจะถูกซ่อน
@@ -548,10 +658,10 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 
 ที่ project **frontend** เข้า **Settings → Environment Variables** แล้วเพิ่ม 2 ตัว เลือกประเภท **Config** ทั้งคู่:
 
-| ชื่อ | ค่า |
-| --- | --- |
+| ชื่อ             | ค่า                                                      |
+| -------------- | ------------------------------------------------------- |
 | `VITE_API_URL` | `https://my-gomoku-api.vercel.app` (ที่อยู่ของ **backend**) |
-| `VITE_ONLINE` | `true` |
+| `VITE_ONLINE`  | `true`                                                  |
 
 Vercel จะเตือนว่าค่าที่ขึ้นต้นด้วย `VITE_` มองเห็นได้จากเบราว์เซอร์ สำหรับสองตัวนี้ไม่เป็นไร ตัวหนึ่งเป็นที่อยู่สาธารณะ อีกตัวเป็นแค่คำว่า `true`
 
@@ -576,23 +686,40 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 - **เปลี่ยนรหัสผ่านฐานข้อมูล:** แก้ `MONGODB_URI` ที่ project backend แล้ว Redeploy
 - **ปิดการเล่นออนไลน์:** ลบ `VITE_ONLINE` ออกจาก project frontend แล้ว Redeploy
 
+#### branch และ Preview
+
+เว็บจริงอัปเดตจาก branch production (`main`) เท่านั้น เมื่อ push branch อื่น เช่น `feature/multiplayer` Vercel จะ build **Preview** ของทั้งสอง project ไว้ที่ที่อยู่ของ branch นั้นเอง (`<project>-git-<branch>-<account>.vercel.app`) เว็บจริงไม่เปลี่ยนจนกว่าจะ merge branch เข้า `main` สิ่งที่ควรรู้:
+
+- **ตัวแปรของ Preview:** ตัวแปรที่ติ๊ก _Preview_ ไว้จะถูกใช้ใน Preview ด้วย ซึ่งโดยค่าเริ่มต้นรวม `MONGODB_URI` backend ของ Preview จึงเขียนลงฐานข้อมูลเดียวกัน ทุกเหตุการณ์และทุกเกมที่บันทึกจึงมีฟิลด์ `env` (`production`, `preview`, `development` หรือ `local` มาจาก `VERCEL_ENV` ของ Vercel) ไว้กรองข้อมูลจาก Preview และจากเครื่องออก ดูหัวข้อการดูข้อมูล และ `/api/health` ก็แสดงค่านี้ด้วย
+- **เล่นออนไลน์และอ่านรูปบน Preview:** หน้าเว็บของ Preview ยังชี้ไปที่ backend ตัวจริง (`VITE_API_URL`) ซึ่งรับคำขอเฉพาะจากที่อยู่ใน `CLIENT_ORIGIN` สองฟีเจอร์นี้จึงใช้ไม่ได้บน Preview ถ้าจะทดสอบ ให้ตั้งค่าแยกสำหรับ branch: project frontend ตั้ง `VITE_API_URL` = ที่อยู่ backend ของ branch (Preview เฉพาะ branch นั้น) และ project backend เพิ่มที่อยู่ frontend ของ branch ลงใน `CLIENT_ORIGIN` ของ Preview แล้ว Redeploy ทั้งสอง Preview ส่วนการเล่นบนเครื่องเดียว (ทั้ง 2 คนและ 3–8 คน) หน้าทฤษฎี และคำแนะนำในหน้า "ตาต่อไป" ไม่ต้องใช้ backend ใช้ได้ทุก Preview
+- **ใครเปิด Preview ได้:** Vercel ล็อก Preview ไว้เป็นค่าเริ่มต้น (Settings → Deployment Protection) เปิดได้เฉพาะคนที่ล็อกอินทีม Vercel จนกว่าจะปิดการล็อกนั้น
+
 #### ถ้ามีปัญหา
 
-| อาการ | สาเหตุที่น่าจะเป็น |
-| --- | --- |
-| หน้า "เล่น" ยังขึ้น "เร็ว ๆ นี้" | ยังไม่ได้ Redeploy frontend หลังขั้นที่ 4 หรือค่า `VITE_ONLINE` ไม่ใช่ `true` พอดี |
-| กด "สร้างห้อง" แล้วขึ้นว่าติดต่อ server ไม่ได้ | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend |
-| console ของเบราว์เซอร์ขึ้น CORS error | `CLIENT_ORIGIN` ไม่ตรงกับที่อยู่ของ frontend ทุกตัวอักษร |
-| กดสร้างห้องแล้วค้างนาน จากนั้นล้มเหลว | Network Access ของ Atlas ไม่มี `0.0.0.0/0` หรือรหัสผ่านใน `MONGODB_URI` ผิด |
-| `/api/health` ขึ้น `"store":"memory"` | project backend ไม่มีตัวแปร `MONGODB_URI` |
-| เล่นออนไลน์ได้ที่ที่อยู่หลัก แต่ไม่ได้ที่ลิงก์ preview | ที่อยู่ของ preview ไม่อยู่ใน `CLIENT_ORIGIN` ถ้าต้องใช้ ให้เพิ่มโดยคั่นด้วยจุลภาค |
+| อาการ                                   | สาเหตุที่น่าจะเป็น                                                                                            |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| หน้า "เล่น" ยังขึ้น "เร็ว ๆ นี้"                | ยังไม่ได้ Redeploy frontend หลังขั้นที่ 4 หรือค่า `VITE_ONLINE` ไม่ใช่ `true` พอดี                                    |
+| กด "สร้างห้อง" แล้วขึ้นว่าติดต่อ server ไม่ได้    | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend                                                               |
+| console ของเบราว์เซอร์ขึ้น CORS error       | `CLIENT_ORIGIN` ไม่ตรงกับที่อยู่ของ frontend ทุกตัวอักษร                                                          |
+| กดสร้างห้องแล้วค้างนาน จากนั้นล้มเหลว          | Network Access ของ Atlas ไม่มี `0.0.0.0/0` หรือรหัสผ่านใน `MONGODB_URI` ผิด                                    |
+| `/api/health` ขึ้น `"store":"memory"`     | project backend ไม่มีตัวแปร `MONGODB_URI`                                                                   |
+| เล่นออนไลน์ได้ที่ที่อยู่หลัก แต่ไม่ได้ที่ลิงก์ preview   | ที่อยู่ของ preview ไม่อยู่ใน `CLIENT_ORIGIN` ถ้าต้องใช้ ให้เพิ่มโดยคั่นด้วยจุลภาค                                         |
 | หน้า "ตาต่อไป" ไม่มีการ์ด "นำเข้ากระดานจากรูป" | `/api/health` ขึ้น `"vision":"off"`: project backend ไม่มี `GEMINI_API_KEY` หรือยังไม่ได้ Redeploy backend หลังใส่ |
-| อ่านรูปแล้วขึ้นว่าโมเดลไม่ว่างทุกตัวหรือโควตาหมด | Gemini มีคนใช้เยอะ หรือโควตาฟรีรายวันหมด รอแล้วลองใหม่ หรือเพิ่มโมเดลใน `GEMINI_MODELS` |
-| อ่านรูปแล้วขึ้นว่าใช้เวลานานเกินไป | คำขอเกินเวลา 60 วินาทีของ Vercel (`maxDuration` ใน `server/vercel.json`) ลองใหม่อีกครั้ง |
+| อ่านรูปแล้วขึ้นว่าโมเดลไม่ว่างทุกตัวหรือโควตาหมด   | Gemini มีคนใช้เยอะ หรือโควตาฟรีรายวันหมด รอแล้วลองใหม่ หรือเพิ่มโมเดลใน `GEMINI_MODELS`                            |
+| อ่านรูปแล้วขึ้นว่าใช้เวลานานเกินไป              | คำขอเกินเวลา 60 วินาทีของ Vercel (`maxDuration` ใน `server/vercel.json`) ลองใหม่อีกครั้ง                        |
 
 #### backend ถูก build อย่างไร
 
 ไม่ต้องตั้งค่าอะไร แต่อธิบายไว้สำหรับคนที่สงสัย: Vercel รัน TypeScript ของ server ตรง ๆ ไม่ได้ เพราะโค้ด import ไฟล์ `.ts` และโฟลเดอร์ `shared/` สคริปต์ `vercel-build` (`server/scripts/bundle.mjs`) จึงรวม server เป็นไฟล์เดียว `server/dist/app.cjs` ก่อน แล้ว `server/api/index.js` โหลดไฟล์นั้น ส่วน `server/vercel.json` ตั้งให้ฟังก์ชันรันที่สิงคโปร์ (`sin1`) เพื่ออยู่ใกล้ฐานข้อมูล ถ้า cluster ของคุณอยู่ที่อื่น ให้แก้ region ในไฟล์นั้น ถ้าอยากรันไฟล์ที่รวมแล้วบนเครื่อง: `cd server && npm run bundle && npm start` (http://localhost:3001)
+
+### เล่น 3–8 คน
+
+หน้า "เล่น" → "เล่น 3–8 คน" (`/multi`) บนเครื่องเดียวหรือคนละเครื่อง ใช้กระดาน 15×15 เดิม ผู้เล่นผลัดกันวางตามลำดับ 1, 2, …, n แล้ววนกลับมาที่ 1 ใครเรียงหมากสีของตัวเองได้ 5 ตัวติดกันก่อนชนะ ถ้ากระดานเต็มถือว่าเสมอ ผู้เล่น 1 และ 2 ยังเป็นดำและขาว ผู้เล่น 3–8 เป็นแดง น้ำเงิน เขียว ม่วง ส้ม และฟ้า หมากแต่ละเม็ดแสดงหมายเลขผู้เล่นได้ (เปิดไว้เป็นค่าเริ่มต้น) จะได้แยกผู้เล่นได้โดยไม่ต้องอาศัยสีอย่างเดียว และเมื่อเปิดหมายเลขไว้ อันดับคำแนะนำจะเป็นวงเส้นประ ไม่ดูเหมือนหมาก
+
+- **ออนไลน์ คนละเครื่อง:** การ์ด "คนละเครื่อง (ออนไลน์)" สร้างห้องตามจำนวนผู้เล่นที่เลือก แล้วได้รหัสและลิงก์แบบเดียวกับห้อง 2 คน ผู้เล่นได้ที่นั่ง 1, 2, … ตามลำดับที่เข้าห้อง เกมเริ่มเองเมื่อครบทุกที่นั่ง หรือผู้เล่น 1 (คนสร้างห้อง) กดเริ่มได้เมื่อมีอย่างน้อย 3 คน (ห้องจะลดจำนวนลงเหลือเท่าที่มี) และถ้าผู้เล่น 1 หายไปเกิน 30 วินาที ใครในห้องก็กดเริ่มได้ ใครเข้ามาหลังจากนั้นจะเป็นผู้ชม เพื่อให้เรียบง่ายจึงไม่มีนาฬิกา ไม่มีขอย้อนตา และไม่มีเวลานอก ผู้เล่นออกจากเกมได้ หมากของเขาอยู่บนกระดานต่อและจะถูกข้ามตา ถ้าเหลือผู้เล่นคนเดียวคนนั้นชนะ ผู้เล่นที่หลุดการเชื่อมต่อเกิน 30 วินาทีจะถูกข้ามตาเมื่อตานั้นรอมาแล้ว 15 วินาที ทีละตา เกมจะได้ไม่ค้างเพราะใครปิดแท็บไป แต่คนที่แค่สลับไปแอปอื่น (เช่น ไปส่งรหัสห้อง) ยังมีเวลากลับมา และกลับมาเล่นต่อได้ (การเดินหมากก็นับว่าออนไลน์อยู่) เมื่อเกมจบ ใครในห้องก็เริ่มเกมใหม่ได้ และคนเดินก่อนจะเลื่อนไปทีละที่นั่ง คำแนะนำคำนวณบนเครื่องของแต่ละคน เหมือนห้อง 2 คน
+- **รหัสห้องชุดเดียวกัน:** server ไม่ให้รหัสห้อง 3–8 คนซ้ำกับห้อง 2 คน และกลับกัน และหน้าห้องแต่ละแบบจะพารหัสของอีกแบบไปหน้าที่ถูกต้องเอง
+- **ตัวช่วยคิด:** minimax และ α–β ใช้กับเกมสองฝ่ายที่ฝ่ายหนึ่งได้เท่ากับอีกฝ่ายเสีย เมื่อมีหลายคน ตัวช่วยใช้สมมติฐาน _paranoid_ (Sturtevant & Korf, 2000): ผู้ที่กำลังจะเดินเป็น MAX ส่วนผู้เล่นคนอื่นทั้งหมดเป็นทีม MIN ทีมเดียวที่ต้องการให้ MAX แพ้ การที่คนอื่นคนใดเรียงห้าได้จึงนับเป็นแพ้ เกมจึงกลับเป็นสองฝ่าย และใช้ α–β, move ordering, iterative deepening และการจำกัดเวลาชุดเดิมได้ Eval นับแนว 5 ช่องที่มีแต่หมากของผู้เล่นแต่ละคน (น้ำหนักเดียวกับ Eval สองคน) แล้วคิดคะแนนเป็นแนวของ MAX ลบแนวของคู่แข่งที่อันตรายที่สุด ข้อเสียคือมองแง่ร้ายเกินจริง (คู่แข่งจริงต่างคนต่างอยากชนะ ไม่ได้ร่วมมือกัน) และเมื่อมี n คน หนึ่งรอบมี n ply ยิ่งคนมาก การค้นยิ่งเห็นได้น้อยรอบ
+- **โค้ด:** กติกาอยู่ใน `shared/multi.ts` การค้นอยู่ใน `ai/game-playing/multi.ts` (มี test ทั้งคู่) หน้าเว็บอยู่ใน `client/src/pages/MultiPlay.tsx` worker ของตัวคำนวณจะใช้การค้นแบบ paranoid เมื่อได้รับจำนวนผู้เล่นเกินสองคน
 
 ### อ่านกระดานจากรูป (neuro-symbolic)
 
@@ -667,6 +794,30 @@ flowchart TB
 
 ถ้าจะเปิดการเล่นออนไลน์บนเว็บจริง ทำตามหัวข้อ [วิธี deploy บน Vercel](#วิธี-deploy-บน-vercel) ส่วนที่ 2
 
+### ความปลอดภัย
+
+เว็บนี้ไม่มีบัญชีผู้ใช้และไม่มีรหัสผ่าน สิ่งที่ต้องป้องกันคือใครถือที่นั่งไหน ฐานข้อมูล และโควตาการอ่านรูป ตรวจตาม OWASP Top 10 และรายการของ DVWA (brute force, injection, CSRF, file inclusion และ upload, session ID ที่เดาได้, XSS, การเข้ารหัสที่อ่อน)
+
+- **ที่นั่ง:** เปิดด้วย token สุ่มขนาด 128 บิต (สร้างด้วย `crypto` ของ Node หรือ `crypto.getRandomValues` ของเบราว์เซอร์) ฐานข้อมูลเก็บเฉพาะค่า SHA-256 ของ token และเทียบค่าด้วยเวลาคงที่ ถ้าข้อมูลในฐานข้อมูลรั่ว ก็เอาไปนั่งแทนใครไม่ได้ ห้องที่สร้างก่อนการเปลี่ยนนี้ยังใช้ได้จนหมดอายุ
+- **ไม่ใช้คุกกี้ จึงไม่มี CSRF:** token ส่งใน header `Authorization` ซึ่งเว็บอื่นใส่ให้ไม่ได้ และ CORS ให้เฉพาะเว็บนี้อ่าน API ได้ (origin ของเครื่องที่ใช้พัฒนาถูกปฏิเสธบนเว็บจริง)
+- **จำกัดจำนวนคำขอ** (`server/src/security.ts`) ต่อหนึ่งผู้ใช้:
+
+  | อะไร            | จำกัด                                              |
+  | --------------- | ------------------------------------------------- |
+  | คำขอใด ๆ ถึง API | 3000 ครั้งต่อนาที (กันการถล่ม การดึงข้อมูลปกติใช้น้อยกว่านี้มาก) |
+  | ค้นรหัสห้องที่ไม่มีอยู่  | 60 ครั้งต่อนาที จากนั้นถูกปฏิเสธก่อนอ่านฐานข้อมูล             |
+  | สร้างห้อง         | 60 ครั้งทุก 10 นาที                                   |
+  | อ่านรูป           | 20 ครั้งทุก 10 นาที                                   |
+
+  แยกผู้ใช้ด้วย IP ที่ถูกผสมกับกุญแจสุ่มซึ่งอยู่ในหน่วยความจำของเซิร์ฟเวอร์เท่านั้น ไม่บันทึกและไม่เก็บ IP บน Vercel แต่ละ instance นับแยกกัน ถ้าต้องการขีดจำกัดรวม ให้เปิด rate limiting ในหน้า Firewall ของโปรเจกต์ด้วย
+
+- **ข้อมูลขาเข้า:** รหัสห้องต้องเป็นตัวอักษรของรหัสห้อง 5 ตัว ช่องต้องเป็นจำนวนเต็มบนกระดาน ตัวเลือกต้องเป็นค่าที่อนุญาต และข้อมูลคำแนะนำถูกสร้างใหม่ทีละช่อง คำสั่งฐานข้อมูลสร้างจากค่าที่ตรวจแล้วเท่านั้น จึงไม่มี NoSQL injection ขนาดคำขอจำกัด 10 KB (รูป 8 MB) และรูปต้องขึ้นต้นเหมือนไฟล์ PNG, JPEG หรือ WebP จริง ไม่ใช่แค่อ้างว่าเป็น
+- **ข้อมูลขาออก:** React escape ข้อความทั้งหมด และเว็บไม่แทรก HTML ไม่รันโค้ดจากข้อความ และไม่เรียกคำสั่ง shell ข้อผิดพลาดจากบริการโมเดลบันทึกใน log ของเซิร์ฟเวอร์เท่านั้น ผู้ใช้เห็นข้อความทั่วไป
+- **Header:** API ส่ง `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, CSP ที่ไม่อนุญาตอะไรเลย และ HSTS บน Vercel และไม่บอกชื่อ framework เว็บที่ build แล้วมี Content Security Policy (สคริปต์จากเว็บนี้เท่านั้น ส่งข้อมูลได้เฉพาะเว็บนี้และ API) และ `client/vercel.json` เพิ่มการกันฝังเว็บใน frame, `Permissions-Policy` (กล้องใช้ได้เฉพาะเว็บนี้), `Referrer-Policy`, `Cross-Origin-Opener-Policy` และ HSTS
+- **ความพร้อมใช้งาน:** ถ้าติดต่อ MongoDB ไม่ได้ คำขอนั้นตอบ 500 และคำขอถัดไปจะลองเชื่อมต่อใหม่ เซิร์ฟเวอร์ไม่ล่ม รายชื่อผู้ชมจำกัด 100 คนต่อห้อง จึงทำให้ข้อมูลห้องโตไม่สิ้นสุดไม่ได้
+- **Dependency:** `npm audit` ไม่พบช่องโหว่ที่รู้จัก (mongodb 7.10, react-router 7.18, vite 6.4, esbuild 0.25 ณ ธันวาคม 2026) ช่องโหว่ใหม่ถูกพบอยู่เสมอ ให้รัน `npm audit` ก่อนปล่อยทุกครั้ง หรือเปิด Dependabot alerts บน GitHub ส่วนช่องโหว่ที่ยังไม่มีใครรู้ (zero-day) แก้ล่วงหน้าไม่ได้ policy, header, การตรวจ และการจำกัดข้างต้นมีไว้ให้ใช้ช่องโหว่แบบนั้นได้ยาก
+- **ความลับ** อยู่ใน `server/.env` (ไม่เคยคอมมิต) และตัวแปรของ Vercel เท่านั้น ถ้าค่าใดเคยถูกแสดงที่อื่น ให้เปลี่ยนใน MongoDB Atlas หรือ Google AI Studio แล้วอัปเดตใน Vercel
+
 ### การเก็บ log
 
 เกมออนไลน์ถูกบันทึกไว้เพื่อวิเคราะห์การเล่นภายหลัง ส่วนเกมบนเครื่องเดียว (สองคนบนจอเดียว) และหน้า "ตาต่อไป" ทำงานในเบราว์เซอร์ทั้งหมด ไม่ผ่าน server จึงไม่ถูกบันทึก ยกเว้นการนำเข้ากระดานจากรูป ซึ่งส่งรูปไปให้ server อ่าน และก็ไม่ถูกบันทึกเช่นกัน
@@ -675,79 +826,87 @@ flowchart TB
 
 **เก็บที่ไหน:** สอง collection ในฐานข้อมูล `gomoku` เขียนโดย `server/src/log.ts` ผ่าน `server/src/store.ts`
 
-| Collection | หนึ่งเอกสารต่อ | ถูกลบอัตโนมัติ |
-| --- | --- | --- |
-| `events` | หนึ่งเหตุการณ์ เรียงตามเวลา | ไม่ลบ |
-| `games` | หนึ่งเกมที่จบ | ไม่ลบ |
-| `rooms` | หนึ่งห้องที่กำลังเล่น (สถานะปัจจุบัน ไม่ใช่ log) | 24 ชั่วโมงหลังการเปลี่ยนแปลงครั้งสุดท้าย |
+| Collection | หนึ่งเอกสารต่อ                          | ถูกลบอัตโนมัติ                      |
+| ---------- | ------------------------------------ | ------------------------------- |
+| `events`   | หนึ่งเหตุการณ์ เรียงตามเวลา               | ไม่ลบ                            |
+| `games`    | หนึ่งเกมที่จบ                            | ไม่ลบ                            |
+| `rooms`    | หนึ่งห้องที่กำลังเล่น (สถานะปัจจุบัน ไม่ใช่ log) | 24 ชั่วโมงหลังการเปลี่ยนแปลงครั้งสุดท้าย |
 
 **เขียนตอนไหน:** ทันทีหลังบันทึกการเปลี่ยนแปลงของห้องสำเร็จ ภายในคำขอเดียวกัน การกระทำที่ถูกปฏิเสธ (เดินผิดตา วางช่องที่มีหมากแล้ว) ไม่ถูกบันทึก ถ้าเขียน log ไม่สำเร็จ ระบบจะพิมพ์ข้อผิดพลาดแล้วเล่นต่อได้ตามปกติ การเก็บ log ไม่ทำให้เกมสะดุด
 
 #### ประเภทของเหตุการณ์
 
-| `type` | เกิดเมื่อ | `color` | ฟิลด์เพิ่ม |
-| --- | --- | --- | --- |
-| `create` | สร้างห้อง | สีของผู้สร้าง | `minutes`, `first` (`me` / `opponent` / `random`) |
-| `join` | ผู้เล่นคนที่สองเข้าห้อง เกมและนาฬิกาเริ่ม | สีของผู้เข้า | |
-| `move` | วางหมาก (ทุกตา ไม่มีข้อยกเว้น) | ผู้วาง | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
-| `undo_request` | ขอย้อนตาล่าสุดของตัวเอง | ผู้ขอ | `ply` |
-| `undo_accept` | อีกฝ่ายยอมรับ เกมย้อนหนึ่งตา | ผู้ตอบ | `ply` (ก่อนย้อน) |
-| `undo_decline` | อีกฝ่ายปฏิเสธ | ผู้ตอบ | `ply` |
-| `undo_cancel` | ผู้ขอยกเลิกคำขอเอง | ผู้ขอ | `ply` |
-| `pause_request` | ขอเวลานอก | ผู้ขอ | `ply`, `seconds` |
-| `pause_accept` | อีกฝ่ายตกลง นาฬิกาหยุดเป็นเวลา `seconds` วินาที | ผู้ตอบ | `ply`, `seconds` |
-| `pause_decline` | อีกฝ่ายปฏิเสธ | ผู้ตอบ | `ply`, `seconds` |
-| `pause_cancel` | ผู้ขอยกเลิกคำขอเอง | ผู้ขอ | `ply`, `seconds` |
-| `resign` | ยอมแพ้ | ผู้ยอมแพ้ | `ply` |
-| `timeout` | server พบว่านาฬิกาหมด | ฝ่ายที่หมดเวลา | `ply` |
-| `rematch_request` | คนแรกขอเล่นอีกครั้ง | ผู้ขอ | `ply` |
-| `rematch_start` | คนที่สองตอบรับ สลับสีหมาก | ผู้ตอบรับ | `game` เป็นเลขเกมใหม่แล้ว |
-| `finish` | เกมจบ ไม่ว่าด้วยเหตุใด (หนึ่งรายการต่อเกมเสมอ) | `null` (server เป็นผู้บันทึก) | `ply`, `winner`, `reason`, `clock` |
+| `type`            | เกิดเมื่อ                                                         | `color`                        | ฟิลด์เพิ่ม                                                             |
+| ----------------- | -------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
+| `create`          | สร้างห้อง                                                        | สีของผู้สร้าง                      | `minutes`, `first` (`me` / `opponent` / `random`)                  |
+| `join`            | ผู้เล่นคนที่สองเข้าห้อง เกมและนาฬิกาเริ่ม                                | สีของผู้เข้า                       |                                                                    |
+| `move`            | วางหมาก (ทุกตา ไม่มีข้อยกเว้น)                                      | ผู้วาง                           | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
+| `undo_request`    | ขอย้อนตาล่าสุดของตัวเอง                                            | ผู้ขอ                            | `ply`                                                              |
+| `undo_accept`     | อีกฝ่ายยอมรับ เกมย้อนหนึ่งตา                                         | ผู้ตอบ                           | `ply` (ก่อนย้อน)                                                     |
+| `undo_decline`    | อีกฝ่ายปฏิเสธ                                                     | ผู้ตอบ                           | `ply`                                                              |
+| `undo_cancel`     | ผู้ขอยกเลิกคำขอเอง                                                | ผู้ขอ                            | `ply`                                                              |
+| `pause_request`   | ขอเวลานอก                                                      | ผู้ขอ                            | `ply`, `seconds`                                                   |
+| `pause_accept`    | อีกฝ่ายตกลง นาฬิกาหยุดเป็นเวลา `seconds` วินาที                       | ผู้ตอบ                           | `ply`, `seconds`                                                   |
+| `pause_decline`   | อีกฝ่ายปฏิเสธ                                                     | ผู้ตอบ                           | `ply`, `seconds`                                                   |
+| `pause_cancel`    | ผู้ขอยกเลิกคำขอเอง                                                | ผู้ขอ                            | `ply`, `seconds`                                                   |
+| `resign`          | ยอมแพ้                                                          | ผู้ยอมแพ้                         | `ply`                                                              |
+| `timeout`         | server พบว่านาฬิกาหมด                                            | ฝ่ายที่หมดเวลา                    | `ply`                                                              |
+| `rematch_request` | คนแรกขอเล่นอีกครั้ง                                                | ผู้ขอ                            | `ply`                                                              |
+| `rematch_start`   | คนที่สองตอบรับ สลับสีหมาก                                           | ผู้ตอบรับ                         | `game` เป็นเลขเกมใหม่แล้ว                                             |
+| `finish`          | เกมจบ ไม่ว่าด้วยเหตุใด (หนึ่งรายการต่อเกมเสมอ)                        | `null` (server เป็นผู้บันทึก)       | `ply`, `winner`, `reason`, `clock`                                 |
+| `start`           | เกม 3–8 คนเริ่ม: ครบทุกที่นั่ง หรือผู้เล่น 1 กดเริ่มก่อน                     | ผู้เล่น 1 ถ้ากดเริ่มก่อน นอกนั้น `null` | `players`                                                          |
+| `leave`           | ผู้เล่นออกจากเกม 3–8 คน                                           | คนที่ออก                         | `ply`                                                              |
+| `skip`            | ข้ามตาเพราะผู้ที่ถึงตาหลุดการเชื่อมต่อเกิน 30 วินาที และตานั้นรอมาแล้ว 15 วินาที | คนที่ถูกข้าม                       | `ply`                                                              |
+| `new_game`        | เริ่มเกม 3–8 คนใหม่ในห้องเดิม                                       | คนที่กดเริ่ม                       | `game` เป็นหมายเลขเกมใหม่แล้ว                                         |
+
+เหตุการณ์จากห้อง 3–8 คนมีฟิลด์ `mode: 'multi'` และ `players` (3–8) เพิ่ม และ `color` คือที่นั่งของผู้เล่น (1–8) เหตุการณ์ของห้อง 2 คนไม่มีสองฟิลด์นี้
 
 #### ฟิลด์ที่มีในทุกเหตุการณ์
 
-| ฟิลด์ | ความหมาย |
-| --- | --- |
-| `type` | ประเภทตามตารางข้างบน |
-| `code` | รหัสห้อง เช่น `JARZ5` |
-| `game` | เกมที่เท่าไรในห้อง เริ่มที่ 1 และเพิ่มขึ้นทุกครั้งที่เล่นอีกครั้ง |
-| `at` | เวลาที่เกิด เป็นเวลาสากล UTC (เวลาไทยคือ UTC+7) |
-| `color` | `1` = ดำ, `2` = ขาว, `null` = server |
+| ฟิลด์     | ความหมาย                                                                                                                                |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`  | ประเภทตามตารางข้างบน                                                                                                                     |
+| `code`  | รหัสห้อง เช่น `JARZ5`                                                                                                                      |
+| `game`  | เกมที่เท่าไรในห้อง เริ่มที่ 1 และเพิ่มขึ้นทุกครั้งที่เล่นอีกครั้ง                                                                                            |
+| `at`    | เวลาที่เกิด เป็นเวลาสากล UTC (เวลาไทยคือ UTC+7)                                                                                              |
+| `color` | `1` = ดำ, `2` = ขาว, `null` = server                                                                                                    |
+| `env`   | บันทึกจากที่ไหน: `production` (เว็บจริง), `preview` (Preview ของ branch), `development` หรือ `local` ข้อมูลที่บันทึกก่อนมีฟิลด์นี้จะไม่มี ซึ่งมาจากเว็บจริงทั้งหมด |
 
 #### ฟิลด์ของเหตุการณ์ `move`
 
-| ฟิลด์ | ความหมาย |
-| --- | --- |
-| `ply` | จำนวนหมากบนกระดานหลังตานี้ (1 = หมากตัวแรก) |
-| `cell` | ตำแหน่งเป็นเลข 0–224: `แถว × 15 + คอลัมน์` นับจากมุมซ้ายบน |
-| `label` | ตำแหน่งเดียวกันเป็นชื่อช่อง: คอลัมน์ `A`–`O` แถว `1`–`15` นับจากล่าง (`H8` คือกลางกระดาน) |
-| `thinkMs` | เวลาตั้งแต่เริ่มตาของผู้เล่นจนวาง หน่วยมิลลิวินาที วัดโดย server |
-| `clock` | เวลาคงเหลือ `[ดำ, ขาว]` หลังวาง หน่วยมิลลิวินาที |
-| `advice.on` | เปิด "แสดงคำแนะนำตาต่อไป" อยู่หรือไม่ |
-| `advice.timeMs` | เวลาคิดที่เลือกอยู่ ณ ตอนวาง (ค่าล่าสุด) |
-| `advice.rank` | อันดับของช่องที่วางในรายการแนะนำบนจอ (1 = อันดับแรก) เป็น `null` ถ้าไม่อยู่ในรายการ |
-| `advice.shown` | จำนวนตาที่แนะนำบนจอ ถ้าเป็น `0` แปลว่าวางก่อนที่คำแนะนำจะขึ้น |
-| `advice.depth` | ความลึกของการค้นที่ให้คำแนะนำชุดนั้น |
-| `advice.best` | ตาที่แนะนำอันดับแรก เป็นเลขช่อง |
-| `advice.score` | คะแนนของตาอันดับแรก (ตั้งแต่ 40000 ขึ้นไปแปลว่าเจอแนวบังคับ) |
-| `advice.changes` | จำนวนครั้งที่เปลี่ยนเวลาคิด นับจากตาก่อนหน้าของผู้เล่นคนนั้น |
-| `advice.stops` | จำนวนครั้งที่กด "หยุดคิด" นับจากตาก่อนหน้าของผู้เล่นคนนั้น |
-| `advice.done` | ตอนวางหมาก การคิดรอบล่าสุดครบเวลาแล้วหรือยัง |
-| `adviceBest` | `advice.best` ในรูปชื่อช่อง เช่น `H9` |
+| ฟิลด์              | ความหมาย                                                                      |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `ply`            | จำนวนหมากบนกระดานหลังตานี้ (1 = หมากตัวแรก)                                       |
+| `cell`           | ตำแหน่งเป็นเลข 0–224: `แถว × 15 + คอลัมน์` นับจากมุมซ้ายบน                           |
+| `label`          | ตำแหน่งเดียวกันเป็นชื่อช่อง: คอลัมน์ `A`–`O` แถว `1`–`15` นับจากล่าง (`H8` คือกลางกระดาน) |
+| `thinkMs`        | เวลาตั้งแต่เริ่มตาของผู้เล่นจนวาง หน่วยมิลลิวินาที วัดโดย server                            |
+| `clock`          | เวลาคงเหลือ `[ดำ, ขาว]` หลังวาง หน่วยมิลลิวินาที                                     |
+| `advice.on`      | เปิด "แสดงคำแนะนำตาต่อไป" อยู่หรือไม่                                               |
+| `advice.timeMs`  | เวลาคิดที่เลือกอยู่ ณ ตอนวาง (ค่าล่าสุด)                                               |
+| `advice.rank`    | อันดับของช่องที่วางในรายการแนะนำบนจอ (1 = อันดับแรก) เป็น `null` ถ้าไม่อยู่ในรายการ       |
+| `advice.shown`   | จำนวนตาที่แนะนำบนจอ ถ้าเป็น `0` แปลว่าวางก่อนที่คำแนะนำจะขึ้น                           |
+| `advice.depth`   | ความลึกของการค้นที่ให้คำแนะนำชุดนั้น                                                  |
+| `advice.best`    | ตาที่แนะนำอันดับแรก เป็นเลขช่อง                                                     |
+| `advice.score`   | คะแนนของตาอันดับแรก (ตั้งแต่ 40000 ขึ้นไปแปลว่าเจอแนวบังคับ)                            |
+| `advice.changes` | จำนวนครั้งที่เปลี่ยนเวลาคิด นับจากตาก่อนหน้าของผู้เล่นคนนั้น                                 |
+| `advice.stops`   | จำนวนครั้งที่กด "หยุดคิด" นับจากตาก่อนหน้าของผู้เล่นคนนั้น                                  |
+| `advice.done`    | ตอนวางหมาก การคิดรอบล่าสุดครบเวลาแล้วหรือยัง                                        |
+| `adviceBest`     | `advice.best` ในรูปชื่อช่อง เช่น `H9`                                              |
 
 เมื่อปิดคำแนะนำ `advice.on` เป็น `false` และฟิลด์อื่นของ `advice` เป็น `null` ทั้งหมด
 
 #### เอกสารใน `games`
 
-| ฟิลด์ | ความหมาย |
-| --- | --- |
-| `code`, `game` | ห้องไหน และเกมที่เท่าไรในห้อง (คู่นี้ไม่ซ้ำกัน) |
-| `minutes` | เวลาคิดต่อคน `0` = ไม่จับเวลา |
-| `moves`, `labels` | ลำดับตาเดินสุดท้าย เป็นเลขช่องและเป็นชื่อช่อง ไม่รวมตาที่ถูกย้อน |
-| `plies` | จำนวนตา |
-| `winner` | `1` = ดำ, `2` = ขาว, `0` = เสมอ |
-| `reason` | `five` (เรียงห้า), `time` (หมดเวลา), `resign` (ยอมแพ้) หรือ `draw` (เสมอ) |
-| `startedAt`, `endedAt`, `durationMs` | เวลาเริ่ม เวลาจบ และความยาวของเกม |
+| ฟิลด์                                  | ความหมาย                                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `code`, `game`                       | ห้องไหน และเกมที่เท่าไรในห้อง (คู่นี้ไม่ซ้ำกัน)                                                                             |
+| `minutes`                            | เวลาคิดต่อคน `0` = ไม่จับเวลา                                                                                       |
+| `moves`, `labels`                    | ลำดับตาเดินสุดท้าย เป็นเลขช่องและเป็นชื่อช่อง ไม่รวมตาที่ถูกย้อน                                                               |
+| `plies`                              | จำนวนตา                                                                                                         |
+| `winner`                             | `1` = ดำ, `2` = ขาว, `0` = เสมอ                                                                                 |
+| `reason`                             | `five` (เรียงห้า), `time` (หมดเวลา), `resign` (ยอมแพ้) หรือ `draw` (เสมอ) และ `last` ในเกม 3–8 คนที่จบเพราะคนอื่นออกหมด |
+| `mode`, `players`, `by`              | เฉพาะเกม 3–8 คน: `'multi'` จำนวนผู้เล่น และที่นั่งของผู้วางหมากแต่ละตา (`winner` จึงเป็นเลขที่นั่ง 1–8)                         |
+| `startedAt`, `endedAt`, `durationMs` | เวลาเริ่ม เวลาจบ และความยาวของเกม                                                                                 |
 
 ตัวอย่าง log จริงอยู่ในส่วนภาษาอังกฤษด้านบน (หัวข้อ Example)
 
@@ -765,6 +924,10 @@ flowchart TB
 
 #### การดูข้อมูล
 
+ข้อมูลที่บันทึกจาก Preview หรือจากเครื่องจะมี `env` เป็น `preview`, `development` หรือ `local` ถ้าจะดูเฉพาะเว็บจริง ให้ขึ้นต้นคำสั่งด้วย `{ $match: { env: { $in: ['production', null] } } }` (`null` ครอบคลุมข้อมูลก่อนมีฟิลด์นี้ ซึ่งมาจากเว็บจริงทั้งหมด) หรือลบข้อมูลทดสอบด้วย `db.events.deleteMany({ env: { $in: ['preview', 'development', 'local'] } })` และทำแบบเดียวกันกับ `games`
+
+ข้อมูลจากห้อง 3–8 คนมี `mode: 'multi'` ส่วนข้อมูลห้อง 2 คนไม่มี `mode` ตัวอย่างคำสั่งในส่วนภาษาอังกฤษกรองเอาเฉพาะเกม 2 คน (`mode: { $exists: false }`) ถ้าจะดูเกม 3–8 คนให้ใช้ `mode: 'multi'` ซึ่ง `color` และ `winner` เป็นเลขที่นั่ง 1–8 และไม่มีนาฬิกา
+
 ใน Atlas: Data Explorer → `gomoku` → `events` หรือ `games` ตัวอย่างคำสั่งวิเคราะห์อยู่ในส่วนภาษาอังกฤษ (หัวข้อ Looking at the data) ใช้ได้ทั้งในแท็บ Aggregations และใน `mongosh`
 
 ถ้าจะนำไปใช้กับ Python หรือสเปรดชีต ใช้ปุ่ม export ของ Atlas หรือคำสั่ง `mongoexport --uri "$MONGODB_URI" --db gomoku --collection events --out events.json` ถ้าต้องการเริ่มเก็บใหม่ ให้ลบ collection `events` และ `games` ระบบจะสร้างใหม่เองเมื่อมีเกมถัดไป
@@ -773,19 +936,26 @@ flowchart TB
 
 token ส่งผ่าน header `Authorization: Bearer <token>`
 
-| Method | Path | ทำอะไร |
-| --- | --- | --- |
-| POST | `/api/rooms` | สร้างห้อง `{ first, minutes }` → `{ code, token, color }` |
-| POST | `/api/rooms/:code/join` | เข้าห้อง → `{ token, color }` หรือ `{ spectator: true }` |
-| GET | `/api/rooms/:code` | สถานะห้อง (ใช้ polling) |
-| POST | `/api/rooms/:code/move` | `{ cell }` |
-| POST | `/api/rooms/:code/undo` | `{ action: request / accept / decline / cancel }` |
-| POST | `/api/rooms/:code/resign` | ยอมแพ้ |
-| POST | `/api/rooms/:code/pause` | เวลานอก: `{ action: request / accept / decline / cancel, seconds }` |
-| POST | `/api/rooms/:code/rematch` | ขอเล่นอีกครั้ง |
-| POST | `/api/vision/read` | อ่านกระดานจากรูป: `{ image, previous? }` (data URL และกระดานจากการอ่านครั้งก่อนเพื่อเทียบ ถ้ามี) → กระดาน มุมและหมากที่พบ ทุกครั้งที่อ่าน และผลของแต่ละด่าน |
-| GET | `/api/health` | เช็คว่า API ทำงาน และตั้งค่าการอ่านรูปแล้วหรือยัง |
+| Method | Path                        | ทำอะไร                                                                                                                                |
+| ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/rooms`                | สร้างห้อง `{ first, minutes }` → `{ code, token, color }`                                                                               |
+| POST   | `/api/rooms/:code/join`     | เข้าห้อง → `{ token, color }` หรือ `{ spectator: true }`                                                                                 |
+| GET    | `/api/rooms/:code`          | สถานะห้อง (ใช้ polling)                                                                                                                 |
+| POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                            |
+| POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                     |
+| POST   | `/api/rooms/:code/resign`   | ยอมแพ้                                                                                                                                 |
+| POST   | `/api/rooms/:code/pause`    | เวลานอก: `{ action: request / accept / decline / cancel, seconds }`                                                                   |
+| POST   | `/api/rooms/:code/rematch`  | ขอเล่นอีกครั้ง                                                                                                                            |
+| POST   | `/api/multi`                | สร้างห้อง 3–8 คน: `{ players }` → `{ code, token, seat }`                                                                               |
+| POST   | `/api/multi/:code/join`     | นั่งที่นั่งว่างถัดไป (`{ token, seat }`) หรือดูเกมถ้าเกมเริ่มแล้ว (`{ spectator: true }`)                                                           |
+| GET    | `/api/multi/:code`          | สถานะห้อง และนับว่าผู้เล่นออนไลน์อยู่                                                                                                          |
+| POST   | `/api/multi/:code/start`    | เริ่มเกมก่อนครบ (อย่างน้อย 3 คน): ผู้เล่น 1 หรือใครในห้องก็ได้ถ้าผู้เล่น 1 หายไปเกิน 30 วินาที                                                           |
+| POST   | `/api/multi/:code/move`     | วางหมาก: `{ cell, advice }`                                                                                                           |
+| POST   | `/api/multi/:code/leave`    | ออกจากเกมปัจจุบัน                                                                                                                        |
+| POST   | `/api/multi/:code/new-game` | เริ่มเกมถัดไปเมื่อเกมนี้จบแล้ว                                                                                                                |
+| POST   | `/api/vision/read`          | อ่านกระดานจากรูป: `{ image, previous? }` (data URL และกระดานจากการอ่านครั้งก่อนเพื่อเทียบ ถ้ามี) → กระดาน มุมและหมากที่พบ ทุกครั้งที่อ่าน และผลของแต่ละด่าน |
+| GET    | `/api/health`               | เช็คว่า API ทำงาน รันอยู่ที่ environment ไหน (`env`) และตั้งค่าการอ่านรูปแล้วหรือยัง                                                                 |
 
 ### ที่มาของเนื้อหา
 
-ทฤษฎีอ้างอิงจากสไลด์ Game playing (บทที่ 6) ประกอบตำรา *Artificial Intelligence: A Modern Approach* ของ Russell & Norvig ฉบับที่ 2 (ชุดสไลด์ที่วิชาลิงก์ไว้ ในฉบับที่ 4 ปัจจุบันเนื้อหาเดียวกันอยู่บทที่ 5 Adversarial Search and Games) ส่วนการอ่านกระดานจากรูปใช้โครงของ lab Neuro-Symbolic ในวิชา (LLM + Z3) ตามแนว Logic-LM (Pan et al., 2023) และคำนวณ homography ตาม Hartley & Zisserman (2004) รายละเอียดอยู่ในหน้า `/references` เว็บนี้ทำเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์
+ทฤษฎีอ้างอิงจากสไลด์ Game playing (บทที่ 6) ประกอบตำรา _Artificial Intelligence: A Modern Approach_ ของ Russell & Norvig ฉบับที่ 2 (ชุดสไลด์ที่วิชาลิงก์ไว้ ในฉบับที่ 4 ปัจจุบันเนื้อหาเดียวกันอยู่บทที่ 5 Adversarial Search and Games) ส่วนการอ่านกระดานจากรูปใช้โครงของ lab Neuro-Symbolic ในวิชา (LLM + Z3) ตามแนว Logic-LM (Pan et al., 2023) และคำนวณ homography ตาม Hartley & Zisserman (2004) รายละเอียดอยู่ในหน้า `/references` เว็บนี้ทำเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์

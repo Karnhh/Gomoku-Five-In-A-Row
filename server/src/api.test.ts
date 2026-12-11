@@ -1,4 +1,4 @@
-// End-to-end over real HTTP against the in-memory store.
+// End-to-end over real HTTP: two-player rooms, logging and health, against the in-memory store.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
@@ -14,7 +14,9 @@ let now = 1_000_000;
 
 before(async () => {
   const app = createApp(store, () => now);
-  await new Promise<void>((resolve) => { server = app.listen(0, resolve); });
+  await new Promise<void>((resolve) => {
+    server = app.listen(0, resolve);
+  });
   base = `http://localhost:${(server.address() as AddressInfo).port}/api`;
 });
 after(() => server.close());
@@ -32,7 +34,7 @@ const L = (s: string) => parseLabel(s)!;
 
 test('health', async () => {
   const r = await call('GET', '/health');
-  assert.deepEqual(r.body, { ok: true, store: 'memory', vision: 'off', visionModels: [] });
+  assert.deepEqual(r.body, { ok: true, store: 'memory', env: 'local', vision: 'off', visionModels: [] });
 });
 
 test('a full game between two players, with a spectator watching', async () => {
@@ -61,7 +63,8 @@ test('a full game between two players, with a spectator watching', async () => {
   // white cannot move first
   assert.equal((await call('POST', `/rooms/${code}/move`, guest, { cell: L('H8') })).status, 409);
 
-  const blacks = ['D8', 'E8', 'F8', 'G8'], whites = ['D9', 'E9', 'F9', 'G9'];
+  const blacks = ['D8', 'E8', 'F8', 'G8'];
+  const whites = ['D9', 'E9', 'F9', 'G9'];
   for (let i = 0; i < 4; i++) {
     now += 1000;
     assert.equal((await call('POST', `/rooms/${code}/move`, host, { cell: L(blacks[i]) })).status, 200);
@@ -140,7 +143,19 @@ test('every stone placed is logged, with what the advisor was showing', async ()
   // black follows the top suggestion after 3 s of thinking
   now += 3000;
   await call('POST', `/rooms/${code}/move`, host, {
-    cell: L('H8'), advice: { on: true, timeMs: 1000, rank: 1, shown: 14, depth: 7, best: L('H8'), score: 296, changes: 0, stops: 0, done: true },
+    cell: L('H8'),
+    advice: {
+      on: true,
+      timeMs: 1000,
+      rank: 1,
+      shown: 14,
+      depth: 7,
+      best: L('H8'),
+      score: 296,
+      changes: 0,
+      stops: 0,
+      done: true,
+    },
   });
   // white plays with advice off, and sends junk that must not reach the log
   now += 2000;
@@ -149,7 +164,19 @@ test('every stone placed is logged, with what the advisor was showing', async ()
   now += 1000;
   await call('POST', `/rooms/${code}/move`, host, {
     // changed the time twice, pressed Stop once, and moved before the search finished
-    cell: L('A1'), advice: { on: true, timeMs: 10000, rank: null, shown: 14, depth: 9, best: L('G8'), score: -40.6, changes: 2, stops: 1, done: false },
+    cell: L('A1'),
+    advice: {
+      on: true,
+      timeMs: 10000,
+      rank: null,
+      shown: 14,
+      depth: 9,
+      best: L('G8'),
+      score: -40.6,
+      changes: 2,
+      stops: 1,
+      done: false,
+    },
   });
   // no advice field at all (an old client)
   await call('POST', `/rooms/${code}/move`, guest, { cell: L('H10') });
@@ -158,10 +185,40 @@ test('every stone placed is logged, with what the advisor was showing', async ()
 
   const moves = mine().filter((e) => e.type === 'move');
   assert.equal(moves.length, 4);
-  assert.deepEqual(moves.map((e) => [e.ply, e.label, e.color]), [[1, 'H8', 1], [2, 'H9', 2], [3, 'A1', 1], [4, 'H10', 2]]);
-  assert.deepEqual(moves[0].advice, { on: true, timeMs: 1000, rank: 1, shown: 14, depth: 7, best: L('H8'), score: 296, changes: 0, stops: 0, done: true });
+  assert.deepEqual(
+    moves.map((e) => [e.ply, e.label, e.color]),
+    [
+      [1, 'H8', 1],
+      [2, 'H9', 2],
+      [3, 'A1', 1],
+      [4, 'H10', 2],
+    ],
+  );
+  assert.deepEqual(moves[0].advice, {
+    on: true,
+    timeMs: 1000,
+    rank: 1,
+    shown: 14,
+    depth: 7,
+    best: L('H8'),
+    score: 296,
+    changes: 0,
+    stops: 0,
+    done: true,
+  });
   assert.equal(moves[0].thinkMs, 3000);
-  assert.deepEqual(moves[1].advice, { on: false, timeMs: null, rank: null, shown: null, depth: null, best: null, score: null, changes: null, stops: null, done: null });
+  assert.deepEqual(moves[1].advice, {
+    on: false,
+    timeMs: null,
+    rank: null,
+    shown: null,
+    depth: null,
+    best: null,
+    score: null,
+    changes: null,
+    stops: null,
+    done: null,
+  });
   assert.equal(moves[1].thinkMs, 2000);
   assert.equal(moves[2].advice?.rank, null);
   assert.equal(moves[2].advice?.timeMs, 10000);
@@ -175,9 +232,10 @@ test('every stone placed is logged, with what the advisor was showing', async ()
   await call('POST', `/rooms/${code}/undo`, guest, { action: 'request' });
   await call('POST', `/rooms/${code}/undo`, host, { action: 'accept' });
   await call('POST', `/rooms/${code}/resign`, host);
-  assert.deepEqual(mine().map((e) => e.type), [
-    'create', 'join', 'move', 'move', 'move', 'move', 'undo_request', 'undo_accept', 'resign', 'finish',
-  ]);
+  assert.deepEqual(
+    mine().map((e) => e.type),
+    ['create', 'join', 'move', 'move', 'move', 'move', 'undo_request', 'undo_accept', 'resign', 'finish'],
+  );
   const text = JSON.stringify(mine());
   assert.equal(text.includes(host) || text.includes(guest) || text.includes('secret'), false);
 
@@ -192,7 +250,15 @@ test('every stone placed is logged, with what the advisor was showing', async ()
   await call('POST', `/rooms/${code}/rematch`, host);
   await call('POST', `/rooms/${code}/rematch`, host); // asking twice logs once
   await call('POST', `/rooms/${code}/rematch`, guest);
-  assert.deepEqual(mine().slice(-2).map((e) => [e.type, e.game]), [['rematch_request', 1], ['rematch_start', 2]]);
+  assert.deepEqual(
+    mine()
+      .slice(-2)
+      .map((e) => [e.type, e.game]),
+    [
+      ['rematch_request', 1],
+      ['rematch_start', 2],
+    ],
+  );
 });
 
 test('a game lost on time is logged even though nobody moved', async () => {
@@ -213,7 +279,10 @@ test('joining is repeatable: the same browser key always gets the same seat', as
   const { code } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 0 })).body;
   const key = 'a'.repeat(32);
   // the page asks twice (as React does in development) before either answer arrives
-  const [a, b] = await Promise.all([call('POST', `/rooms/${code}/join`, key), call('POST', `/rooms/${code}/join`, key)]);
+  const [a, b] = await Promise.all([
+    call('POST', `/rooms/${code}/join`, key),
+    call('POST', `/rooms/${code}/join`, key),
+  ]);
   assert.deepEqual(a.body, { token: key, color: 2 });
   assert.deepEqual(b.body, { token: key, color: 2 });
   // and again later (a refresh, or a retry after a lost answer)
@@ -291,21 +360,29 @@ test('time-out over HTTP: ask, agree, the board is frozen, then play resumes', a
   assert.equal((await call('POST', `/rooms/${code}/pause`, guest, { action: 'decline' })).body.pause, null);
 
   const log = store.events.filter((e) => e.code === code && e.type.startsWith('pause_'));
-  assert.deepEqual(log.map((e) => [e.type, e.color, e.seconds]), [
-    ['pause_request', 2, 15], ['pause_accept', 1, 15], ['pause_request', 1, 60], ['pause_request', 1, 5], ['pause_decline', 2, 5],
-  ]);
+  assert.deepEqual(
+    log.map((e) => [e.type, e.color, e.seconds]),
+    [
+      ['pause_request', 2, 15],
+      ['pause_accept', 1, 15],
+      ['pause_request', 1, 60],
+      ['pause_request', 1, 5],
+      ['pause_decline', 2, 5],
+    ],
+  );
 });
 
 test('players are told how many spectators are watching', async () => {
   const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 0 })).body;
   const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
   assert.equal((await call('GET', `/rooms/${code}`, host)).body.spectators, 0);
-  const s1 = '1'.repeat(32), s2 = '2'.repeat(32);
+  const s1 = '1'.repeat(32);
+  const s2 = '2'.repeat(32);
   await call('GET', `/rooms/${code}`, s1);
   await call('GET', `/rooms/${code}`, s2);
-  await call('GET', `/rooms/${code}`, s2);           // the same spectator polling again is still one
-  await call('GET', `/rooms/${code}`);               // no key: not counted
-  await call('GET', `/rooms/${code}`, 'not-a-key');  // malformed key: not counted
+  await call('GET', `/rooms/${code}`, s2); // the same spectator polling again is still one
+  await call('GET', `/rooms/${code}`); // no key: not counted
+  await call('GET', `/rooms/${code}`, 'not-a-key'); // malformed key: not counted
   assert.equal((await call('GET', `/rooms/${code}`, host)).body.spectators, 2);
   assert.equal((await call('GET', `/rooms/${code}`, guest)).body.spectators, 2);
   assert.equal((await call('GET', `/rooms/${code}`, s1)).body.you, null);

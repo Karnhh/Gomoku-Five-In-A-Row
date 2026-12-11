@@ -1,4 +1,5 @@
-// Local development only. On Vercel the app is imported by api/index.ts instead.
+// Local development only: serves the app from app.ts on PORT (default 3000).
+// On Vercel the bundled app runs instead, through api/index.js.
 import app from './app.ts';
 
 const port = Number(process.env.PORT ?? 3000);

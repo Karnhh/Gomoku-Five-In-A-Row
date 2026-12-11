@@ -6,6 +6,7 @@
   "description": "All the AI logic of the project, with no UI and no network code: game playing (minimax, alpha-beta, evaluation) and neuro-symbolic board reading.",
   "exports": {
     "./game-playing": "./game-playing/engine.ts",
+    "./multiplayer": "./game-playing/multi.ts",
     "./neuro-symbolic": "./neuro-symbolic/index.ts"
   },
   "dependencies": {

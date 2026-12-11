@@ -18,6 +18,7 @@ import { CELLS } from '@gomoku/shared/rules';
 import { boardFromPicture, mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { ChatMessage, ModelCall, ResponseFormat } from '@gomoku/ai/neuro-symbolic';
 
+/** Gemini's OpenAI-compatible endpoint and the models to use, in order. */
 export const GEMINI = {
   url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
   // Tried in this order; later ones are the fallbacks.
@@ -31,13 +32,39 @@ export const GEMINI = {
   models: ['gemini-robotics-er-2-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
 };
 
-/** The page shrinks screenshots well below this. */
+/** Longest data URL accepted. The page shrinks screenshots well below this. */
 const MAX_IMAGE_CHARS = 3_500_000;
+/** A PNG, JPEG or WebP picture as a base64 data URL. */
 const IMAGE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 
+/**
+ * A failure to report to the browser, with the HTTP status to answer with.
+ * `message` is shown to the person; `detail` (what the model service said) goes
+ * to the server log only, since it can name the project or the account.
+ */
 export class VisionError extends Error {
   status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
+  detail: string;
+  constructor(status: number, message: string, detail = '') {
+    super(message);
+    this.status = status;
+    this.detail = detail;
+  }
+}
+
+/** The first bytes every file of each picture type starts with. */
+const SIGNATURES: Record<string, (b: Buffer) => boolean> = {
+  png: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  jpeg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  webp: (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP',
+};
+
+/** Does the data URL really hold a picture of the type it claims (not just any data labelled as one)? */
+export function isRealPicture(dataUrl: string): boolean {
+  const m = /^data:image\/(png|jpeg|webp);base64,/.exec(dataUrl);
+  if (!m) return false;
+  const head = Buffer.from(dataUrl.slice(m[0].length, m[0].length + 24), 'base64');
+  return SIGNATURES[m[1]](head);
 }
 
 /** Busy, out of quota for now, briefly broken, or this model does not exist (any more): another model may work. */
@@ -73,12 +100,13 @@ export function geminiModel(
         let text: string;
         try {
           const withSchema = !!format && !noSchema.has(model);
-          const send = (schema: boolean) => fetchImpl(GEMINI.url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({ model, messages, ...(schema ? { response_format: format } : {}) }),
-            signal: AbortSignal.timeout(timeoutMs),
-          });
+          const send = (schema: boolean) =>
+            fetchImpl(GEMINI.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+              body: JSON.stringify({ model, messages, ...(schema ? { response_format: format } : {}) }),
+              signal: AbortSignal.timeout(timeoutMs),
+            });
           res = await send(withSchema);
           text = await res.text();
           if (res.status === 400 && withSchema) {
@@ -88,7 +116,10 @@ export function geminiModel(
           }
         } catch (e) {
           const slow = (e as Error).name === 'TimeoutError';
-          last = { status: 503, detail: `${model}: ${slow ? `no answer within ${timeoutMs / 1000} s` : (e as Error).message}` };
+          last = {
+            status: 503,
+            detail: `${model}: ${slow ? `no answer within ${timeoutMs / 1000} s` : (e as Error).message}`,
+          };
           continue;
         }
         if (res.ok) {
@@ -101,54 +132,87 @@ export function geminiModel(
           }
         }
         last = { status: res.status, detail: `${model} (${res.status}) ${text.slice(0, 200)}` };
-        if (!worthTryingAnother(res.status)) throw new VisionError(502, `model request failed: ${last.detail}`);
+        if (!worthTryingAnother(res.status))
+          throw new VisionError(
+            502,
+            'the picture-reading service refused the request',
+            `model request failed: ${last.detail}`,
+          );
       }
     }
-    throw new VisionError(last.status === 429 ? 429 : 503, `every model is busy or out of quota: ${last.detail}`);
+    throw new VisionError(
+      last.status === 429 ? 429 : 503,
+      'every model is busy or out of quota for now; try again later',
+      `every model is busy or out of quota: ${last.detail}`,
+    );
   };
 }
 
+/** Which model the server uses: Gemini (an API key is set), the mock (VISION_MOCK=true), or none. */
 export type VisionKind = 'gemini' | 'mock' | 'off';
 
 /** Which model this server uses, from its environment. */
-export function modelFromEnv(env: NodeJS.ProcessEnv = process.env): { kind: VisionKind; model: ModelCall | null; models: string[] } {
+export function modelFromEnv(env: NodeJS.ProcessEnv = process.env): {
+  kind: VisionKind;
+  model: ModelCall | null;
+  models: string[];
+} {
   if (env.VISION_MOCK === 'true') return { kind: 'mock', model: mockModel(), models: ['mock'] };
   if (!env.GEMINI_API_KEY) return { kind: 'off', model: null, models: [] };
-  const listed = (env.GEMINI_MODELS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const listed = (env.GEMINI_MODELS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const models = listed.length ? listed : GEMINI.models;
   return { kind: 'gemini', model: geminiModel(env.GEMINI_API_KEY, { models }), models };
 }
 
 type Handler = (req: Request, res: ExpressResponse) => unknown;
 const safe = (fn: Handler) => (req: Request, res: ExpressResponse, next: NextFunction) => {
-  Promise.resolve().then(() => fn(req, res)).catch(next);
+  Promise.resolve()
+    .then(() => fn(req, res))
+    .catch(next);
 };
 
-/** `getModel` is called per request, so a fresh mock (which counts its tries) is used each time. */
+/**
+ * The /api/vision routes (POST /read). `getModel` is called per request, so a
+ * fresh mock (which counts its tries) is used each time.
+ */
 export function visionRouter(getModel: () => ModelCall | null): Router {
   const router = Router();
-  router.post('/read', safe(async (req, res) => {
-    const model = getModel();
-    if (!model) return res.status(503).json({ error: 'reading pictures is not set up on this server (no GEMINI_API_KEY)' });
-    const image = req.body?.image;
-    if (typeof image !== 'string' || !IMAGE.test(image)) return res.status(400).json({ error: 'image must be a PNG, JPEG or WebP data URL' });
-    if (image.length > MAX_IMAGE_CHARS) return res.status(413).json({ error: 'image is too large' });
-    // the board from an earlier reading of the same position, to compare with (optional)
-    const previous = req.body?.previous ?? null;
-    if (previous !== null && !(Array.isArray(previous) && previous.length === CELLS && previous.every((v) => v === 0 || v === 1 || v === 2))) {
-      return res.status(400).json({ error: `previous must be a list of ${CELLS} numbers, each 0, 1 or 2` });
-    }
-    try {
-      const result = await boardFromPicture(image, model, { previous });
-      return res.json(result);
-    } catch (e) {
-      if (e instanceof VisionError) {
-        // one line in the server log, to see quota or model problems; no picture, no key
-        console.warn(`vision: ${e.status} ${e.message}`);
-        return res.status(e.status).json({ error: e.message });
+  router.post(
+    '/read',
+    safe(async (req, res) => {
+      const model = getModel();
+      if (!model)
+        return res.status(503).json({ error: 'reading pictures is not set up on this server (no GEMINI_API_KEY)' });
+      const image = req.body?.image;
+      if (typeof image !== 'string')
+        return res.status(400).json({ error: 'image must be a PNG, JPEG or WebP data URL' });
+      // the cheap size check first, so an oversized string is never scanned
+      if (image.length > MAX_IMAGE_CHARS) return res.status(413).json({ error: 'image is too large' });
+      if (!IMAGE.test(image) || !isRealPicture(image))
+        return res.status(400).json({ error: 'image must be a PNG, JPEG or WebP data URL' });
+      // the board from an earlier reading of the same position, to compare with (optional)
+      const previous = req.body?.previous ?? null;
+      if (
+        previous !== null &&
+        !(Array.isArray(previous) && previous.length === CELLS && previous.every((v) => v === 0 || v === 1 || v === 2))
+      ) {
+        return res.status(400).json({ error: `previous must be a list of ${CELLS} numbers, each 0, 1 or 2` });
       }
-      throw e;
-    }
-  }));
+      try {
+        const result = await boardFromPicture(image, model, { previous });
+        return res.json(result);
+      } catch (e) {
+        if (e instanceof VisionError) {
+          // one line in the server log, to see quota or model problems; no picture, no key
+          console.warn(`vision: ${e.status} ${e.message}${e.detail ? ` (${e.detail})` : ''}`);
+          return res.status(e.status).json({ error: e.message });
+        }
+        throw e;
+      }
+    }),
+  );
   return router;
 }
