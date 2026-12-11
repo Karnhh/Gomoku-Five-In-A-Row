@@ -257,6 +257,7 @@ flowchart TB
 ```
 
 - **Model:** Google Gemini, called from the server: `gemini-robotics-er-2-preview` first, then `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` as fallbacks. The first is built for locating things in pictures: on a real 28-stone photo it placed every stone right, where `gemini-3.5-flash-lite` got 3 points wrong. Its free tier allows only 20 requests a day per project, after which the fallbacks answer. It is a preview model, so Google may change or withdraw it; if it disappears (404) the fallbacks take over. When a model is busy (503), rate-limited or out of quota (429), or gone (404), the next one is tried; if all are busy, the server waits 1.5 s and goes round once more, then tells the page to try again later. A model that has not answered within 25 s counts as busy. A bad key or a bad request (400/401/403) stops at once; a 400 is first asked once more without the answer schema, in case that option was the problem. The page shows which model answered each try, and the experiment records it. To change the list: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (comma-separated, first is tried first).
+- **Where it is offered:** on the free quota, the Gemini API terms allow serving end users only outside the EU/EEA, Switzerland and the UK, so on Vercel the server refuses picture reading (HTTP 451) to visitors from those countries, using the country Vercel's edge reports. Setting up a board by hand still works everywhere. If the Gemini project is on a paid plan, set `GEMINI_PAID=true` to offer it everywhere. Check the current [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms) before deploying.
 - **Why it points instead of writing the board:** asked to write 15 rows of `.` `X` `O`, models have to count lines and put stones one or two lines off. Pointing at positions is what they do well, and the counting is done by exact arithmetic. With `gemini-3.5-flash-lite`, this took a real screenshot from 8 wrong points to none in most runs, and a 28-stone photo from 34–37 wrong points to 0–4. The mistakes left are mostly missed stones: the stone-count rule catches them only when the counts become impossible, so the zoomed second reading and the person's check still matter. A stone more than 0.45 of a square from every intersection is rejected and one more than 0.35 away is marked for checking; both values come from measurements on real pictures (correct stones were up to 0.48 away, wrong ones 0.51 and more). The answer shape is also sent as a JSON schema (structured output), so the model cannot write broken JSON; a model that refuses that option is asked again without it.
 - **Set up:** get a key at https://aistudio.google.com/apikey and add `GEMINI_API_KEY=...` to `server/.env` locally, and to the backend project on Vercel (Settings → Environment Variables, type **Secret**), then redeploy the backend. The card appears on its own once the server reports it is set up; nothing is needed on the frontend project, which finds the backend through the same `VITE_API_URL` as online play. Never put the key in a `VITE_` variable: those are sent to every browser. Without a key the card is hidden.
 - **Without a key:** run the API with `VISION_MOCK=true` (the `api-mock` entry in `.claude/launch.json`) to try every step with a stand-in model.
@@ -298,14 +299,14 @@ The site has no accounts and no passwords; what it protects is who holds which s
 - **No cookies, so no CSRF:** the token travels in an `Authorization` header that another site cannot add, and CORS lets only the site itself read the API (the local development origins are refused on the real site).
 - **Rate limits** (`server/src/security.ts`), per client:
 
-  | What                                       | Limit                                                 |
-  | ------------------------------------------ | ----------------------------------------------------- |
-  | Any API request                            | 3000 a minute (a flood guard; polling needs far less) |
-  | Looking up a room code that does not exist | 60 a minute, then refused before the database is read |
-  | Creating rooms                             | 60 every 10 minutes                                   |
-  | Reading a picture                          | 20 every 10 minutes                                   |
+  | What                                       | Limit                                                              |
+  | ------------------------------------------ | ------------------------------------------------------------------ |
+  | Any API request                            | 20,000 a minute (a flood guard: about 300 devices polling at once) |
+  | Looking up a room code that does not exist | 120 a minute, then refused before the database is read             |
+  | Creating rooms                             | 300 every 10 minutes                                               |
+  | Reading a picture                          | 20 every 10 minutes                                                |
 
-  A client is told apart by its IP address scrambled with a random key that exists only in the server's memory; the address is never logged or stored. On Vercel each running instance counts on its own, so for a shared limit also turn on rate limiting in the project's Firewall settings.
+  A client is told apart by its IP address scrambled with a random key that exists only in the server's memory; the address is never logged or stored. A school network usually reaches the server from one address, so the limits are sized for a few hundred devices behind it. On Vercel each running instance counts on its own, so for a shared limit also turn on rate limiting in the project's Firewall settings.
 
 - **Input:** room codes must be 5 characters of the code alphabet, cells whole numbers on the board, options one of the allowed values, and the advice block is rebuilt field by field. Database queries are built only from these checked values, so there is no NoSQL injection. Bodies are capped at 10 KB (8 MB for pictures), and a picture must really start like a PNG, JPEG or WebP file, not just claim to be one.
 - **Output:** React escapes all text and the site never inserts HTML, evaluates code, or runs shell commands. Errors from the model service are written to the server log only; visitors see a plain message.
@@ -761,6 +762,7 @@ flowchart TB
 ```
 
 - **โมเดล:** Google Gemini เรียกจาก server ลอง `gemini-robotics-er-2-preview` ก่อน แล้วใช้ `gemini-3.5-flash-lite` และ `gemini-3.1-flash-lite` เป็นตัวสำรอง ตัวแรกเป็นโมเดลที่ทำมาเพื่อหาตำแหน่งของสิ่งต่าง ๆ ในรูป เมื่อทดสอบกับรูปถ่ายจริง 28 หมาก วางหมากถูกทุกเม็ด ขณะที่ `gemini-3.5-flash-lite` ผิด 3 จุด ตัวแรกใช้ฟรีได้วันละ 20 ครั้งต่อ project เกินจากนั้นตัวสำรองจะตอบแทน และเป็นรุ่น preview ที่ Google อาจเปลี่ยนหรือเลิกให้บริการ ถ้าหายไป (404) ตัวสำรองจะทำงานแทน ถ้าโมเดลไม่ว่าง (503) ถูกจำกัดการเรียกหรือโควตาหมด (429) หรือไม่มีโมเดลนั้นแล้ว (404) จะลองตัวถัดไป ถ้าไม่ว่างทุกตัว server จะรอ 1.5 วินาทีแล้ววนอีกรอบ จากนั้นบอกหน้าเว็บให้ลองใหม่ภายหลัง โมเดลที่ไม่ตอบภายใน 25 วินาทีนับว่าไม่ว่าง ถ้า key ผิดหรือคำขอผิด (400/401/403) จะหยุดทันที แต่ 400 จะถามซ้ำหนึ่งครั้งโดยไม่ส่ง schema ของคำตอบก่อน เผื่อปัญหาอยู่ที่ตัวเลือกนั้น หน้าเว็บแสดงว่าแต่ละครั้งโมเดลไหนตอบ และการทดลองก็บันทึกไว้ ถ้าจะเปลี่ยนรายการ: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (คั่นด้วยจุลภาค ตัวแรกลองก่อน)
+- **พื้นที่ที่ให้บริการ:** เมื่อใช้โควตาฟรี เงื่อนไข Gemini API อนุญาตให้ให้บริการผู้ใช้ได้เฉพาะนอก EU/EEA สวิตเซอร์แลนด์ และสหราชอาณาจักร บน Vercel server จึงปฏิเสธการอ่านรูป (HTTP 451) สำหรับผู้ใช้จากประเทศเหล่านั้น โดยใช้ประเทศที่ edge ของ Vercel ระบุ การตั้งกระดานเองยังใช้ได้ทุกที่ ถ้า project ของ Gemini เป็นแบบเสียเงิน ให้ตั้ง `GEMINI_PAID=true` เพื่อเปิดให้ทุกที่ ก่อน deploy ควรตรวจ [เงื่อนไขเพิ่มเติมของ Gemini API](https://ai.google.dev/gemini-api/terms) ฉบับปัจจุบัน
 - **ทำไมให้ระบุตำแหน่งแทนการเขียนกระดาน:** ถ้าให้เขียนเป็นตัวอักษร 15 แถว โมเดลต้องนับเส้นเองและมักเลื่อนไป 1–2 เส้น การระบุตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้โค้ดคำนวณ เมื่อทดสอบกับ `gemini-3.5-flash-lite` รูปแคปจอจริงจากผิด 8 จุดเหลือ 0 ในการทดสอบส่วนใหญ่ และรูปถ่าย 28 หมากจากผิด 34–37 จุดเหลือ 0–4 จุด ข้อผิดพลาดที่เหลือส่วนใหญ่คือหาหมากไม่ครบ ซึ่งกฎจำนวนหมากจับได้เฉพาะเมื่อจำนวนกลายเป็นไปไม่ได้ การอ่านซ้ำแบบซูมและการตรวจของคนจึงยังสำคัญ หมากที่ห่างจุดตัดทุกจุดเกิน 0.45 ช่องจะถูกปฏิเสธ และที่ห่างเกิน 0.35 ช่องจะถูกวงให้ตรวจ ค่าทั้งสองมาจากการวัดกับรูปจริง (หมากที่ถูกห่างได้ถึง 0.48 ช่อง ที่ผิดเริ่มที่ 0.51) รูปแบบคำตอบยังถูกส่งเป็น JSON schema (structured output) ทำให้โมเดลเขียน JSON ผิดไม่ได้ ถ้าโมเดลไหนไม่รองรับ จะถามซ้ำโดยไม่ส่ง schema
 - **การตั้งค่า:** ขอ key ที่ https://aistudio.google.com/apikey แล้วใส่ `GEMINI_API_KEY=...` ใน `server/.env` บนเครื่อง และใน project backend บน Vercel (Settings → Environment Variables ประเภท **Secret**) แล้ว Redeploy backend การ์ดจะขึ้นเองเมื่อ server รายงานว่าพร้อม ไม่ต้องตั้งอะไรที่ project frontend เพราะใช้ `VITE_API_URL` ตัวเดียวกับการเล่นออนไลน์ในการหา backend ห้ามใส่ key ในตัวแปร `VITE_` เพราะตัวแปรเหล่านั้นถูกส่งไปทุกเบราว์เซอร์ ถ้าไม่มี key การ์ดจะถูกซ่อน
 - **ไม่มี key:** รัน API ด้วย `VISION_MOCK=true` (รายการ `api-mock` ใน `.claude/launch.json`) เพื่อลองทุกขั้นด้วยโมเดลจำลอง
@@ -802,14 +804,14 @@ flowchart TB
 - **ไม่ใช้คุกกี้ จึงไม่มี CSRF:** token ส่งใน header `Authorization` ซึ่งเว็บอื่นใส่ให้ไม่ได้ และ CORS ให้เฉพาะเว็บนี้อ่าน API ได้ (origin ของเครื่องที่ใช้พัฒนาถูกปฏิเสธบนเว็บจริง)
 - **จำกัดจำนวนคำขอ** (`server/src/security.ts`) ต่อหนึ่งผู้ใช้:
 
-  | อะไร            | จำกัด                                              |
-  | --------------- | ------------------------------------------------- |
-  | คำขอใด ๆ ถึง API | 3000 ครั้งต่อนาที (กันการถล่ม การดึงข้อมูลปกติใช้น้อยกว่านี้มาก) |
-  | ค้นรหัสห้องที่ไม่มีอยู่  | 60 ครั้งต่อนาที จากนั้นถูกปฏิเสธก่อนอ่านฐานข้อมูล             |
-  | สร้างห้อง         | 60 ครั้งทุก 10 นาที                                   |
-  | อ่านรูป           | 20 ครั้งทุก 10 นาที                                   |
+  | อะไร            | จำกัด                                                   |
+  | --------------- | ------------------------------------------------------ |
+  | คำขอใด ๆ ถึง API | 20,000 ครั้งต่อนาที (กันการถล่ม: ราว 300 อุปกรณ์ที่ดึงข้อมูลพร้อมกัน) |
+  | ค้นรหัสห้องที่ไม่มีอยู่  | 120 ครั้งต่อนาที จากนั้นถูกปฏิเสธก่อนอ่านฐานข้อมูล                 |
+  | สร้างห้อง         | 300 ครั้งทุก 10 นาที                                       |
+  | อ่านรูป           | 20 ครั้งทุก 10 นาที                                        |
 
-  แยกผู้ใช้ด้วย IP ที่ถูกผสมกับกุญแจสุ่มซึ่งอยู่ในหน่วยความจำของเซิร์ฟเวอร์เท่านั้น ไม่บันทึกและไม่เก็บ IP บน Vercel แต่ละ instance นับแยกกัน ถ้าต้องการขีดจำกัดรวม ให้เปิด rate limiting ในหน้า Firewall ของโปรเจกต์ด้วย
+  แยกผู้ใช้ด้วย IP ที่ถูกผสมกับกุญแจสุ่มซึ่งอยู่ในหน่วยความจำของเซิร์ฟเวอร์เท่านั้น ไม่บันทึกและไม่เก็บ IP เครือข่ายของโรงเรียนมักออกอินเทอร์เน็ตด้วย IP เดียว ขีดจำกัดจึงตั้งไว้ให้รองรับได้หลายร้อยอุปกรณ์ บน Vercel แต่ละ instance นับแยกกัน ถ้าต้องการขีดจำกัดรวม ให้เปิด rate limiting ในหน้า Firewall ของโปรเจกต์ด้วย
 
 - **ข้อมูลขาเข้า:** รหัสห้องต้องเป็นตัวอักษรของรหัสห้อง 5 ตัว ช่องต้องเป็นจำนวนเต็มบนกระดาน ตัวเลือกต้องเป็นค่าที่อนุญาต และข้อมูลคำแนะนำถูกสร้างใหม่ทีละช่อง คำสั่งฐานข้อมูลสร้างจากค่าที่ตรวจแล้วเท่านั้น จึงไม่มี NoSQL injection ขนาดคำขอจำกัด 10 KB (รูป 8 MB) และรูปต้องขึ้นต้นเหมือนไฟล์ PNG, JPEG หรือ WebP จริง ไม่ใช่แค่อ้างว่าเป็น
 - **ข้อมูลขาออก:** React escape ข้อความทั้งหมด และเว็บไม่แทรก HTML ไม่รันโค้ดจากข้อความ และไม่เรียกคำสั่ง shell ข้อผิดพลาดจากบริการโมเดลบันทึกใน log ของเซิร์ฟเวอร์เท่านั้น ผู้ใช้เห็นข้อความทั่วไป

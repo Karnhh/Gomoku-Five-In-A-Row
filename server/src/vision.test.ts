@@ -7,7 +7,7 @@ import { MOCK_BOARD, READ_FORMAT, boardToRows, mockModel } from '@gomoku/ai/neur
 import type { ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { createApp } from './app.ts';
 import { MemoryStore } from './store.ts';
-import { GEMINI, geminiModel, modelFromEnv } from './vision.ts';
+import { GEMINI, geminiModel, modelFromEnv, paidOnlyRegion } from './vision.ts';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 let model: () => ModelCall | null = () => null;
@@ -256,4 +256,20 @@ test('the model list is chosen from the environment', () => {
     modelFromEnv({ GEMINI_API_KEY: 'g', GEMINI_MODELS: ' gemini-4-hydrogen , gemini-3.5-flash-lite,' }).models,
     ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'],
   );
+});
+
+test('on its free quota, picture reading is refused where the Gemini terms require paid use', () => {
+  const req = (country?: string) =>
+    ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
+  const gemini = { VERCEL: '1', GEMINI_API_KEY: 'k' };
+  assert.equal(paidOnlyRegion(req('DE'), gemini), true);
+  assert.equal(paidOnlyRegion(req('gb'), gemini), true);
+  assert.equal(paidOnlyRegion(req('CH'), gemini), true);
+  assert.equal(paidOnlyRegion(req('TH'), gemini), false);
+  assert.equal(paidOnlyRegion(req(undefined), gemini), false);
+  // a paid account, the stand-in model, no model, or not on Vercel: nothing is refused
+  assert.equal(paidOnlyRegion(req('DE'), { ...gemini, GEMINI_PAID: 'true' }), false);
+  assert.equal(paidOnlyRegion(req('DE'), { ...gemini, VISION_MOCK: 'true' }), false);
+  assert.equal(paidOnlyRegion(req('DE'), { VERCEL: '1' }), false);
+  assert.equal(paidOnlyRegion(req('DE'), { GEMINI_API_KEY: 'k' }), false);
 });

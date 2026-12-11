@@ -13,7 +13,8 @@
 // not written to disk, the database or the logs.
 
 import { Router } from 'express';
-import type { NextFunction, Request, Response as ExpressResponse } from 'express';
+import type { Request } from 'express';
+import { safe } from './http.ts';
 import { CELLS } from '@gomoku/shared/rules';
 import { boardFromPicture, mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { ChatMessage, ModelCall, ResponseFormat } from '@gomoku/ai/neuro-symbolic';
@@ -167,12 +168,57 @@ export function modelFromEnv(env: NodeJS.ProcessEnv = process.env): {
   return { kind: 'gemini', model: geminiModel(env.GEMINI_API_KEY, { models }), models };
 }
 
-type Handler = (req: Request, res: ExpressResponse) => unknown;
-const safe = (fn: Handler) => (req: Request, res: ExpressResponse, next: NextFunction) => {
-  Promise.resolve()
-    .then(() => fn(req, res))
-    .catch(next);
-};
+/**
+ * Where the Gemini API terms allow only paid use when an app serves end users:
+ * the European Union and the rest of the EEA (Iceland, Liechtenstein, Norway),
+ * Switzerland and the United Kingdom. Country codes as ISO 3166-1 alpha-2.
+ */
+const PAID_ONLY_COUNTRIES = new Set([
+  'AT',
+  'BE',
+  'BG',
+  'HR',
+  'CY',
+  'CZ',
+  'DK',
+  'EE',
+  'FI',
+  'FR',
+  'DE',
+  'GR',
+  'HU',
+  'IE',
+  'IT',
+  'LV',
+  'LT',
+  'LU',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SK',
+  'SI',
+  'ES',
+  'SE',
+  'IS',
+  'LI',
+  'NO',
+  'CH',
+  'GB',
+]);
+
+/**
+ * Must this request be refused to keep within the Gemini API terms? Only when
+ * the real Gemini model is used on its free quota (GEMINI_PAID is not "true")
+ * and Vercel reports the visitor in one of those countries. Vercel's edge sets
+ * x-vercel-ip-country itself, so a client cannot change it; off Vercel there is
+ * no reliable country, and nothing is refused.
+ */
+export function paidOnlyRegion(req: Request, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (!env.VERCEL || env.GEMINI_PAID === 'true' || modelFromEnv(env).kind !== 'gemini') return false;
+  return PAID_ONLY_COUNTRIES.has((req.header('x-vercel-ip-country') ?? '').toUpperCase());
+}
 
 /**
  * The /api/vision routes (POST /read). `getModel` is called per request, so a
@@ -183,6 +229,8 @@ export function visionRouter(getModel: () => ModelCall | null): Router {
   router.post(
     '/read',
     safe(async (req, res) => {
+      if (paidOnlyRegion(req))
+        return res.status(451).json({ error: 'reading pictures is not available in your region on this server' });
       const model = getModel();
       if (!model)
         return res.status(503).json({ error: 'reading pictures is not set up on this server (no GEMINI_API_KEY)' });

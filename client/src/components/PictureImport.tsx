@@ -87,7 +87,7 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
   const [busy, setBusy] = useState(false);
   /** what went wrong, worded only when shown so it follows a language switch */
   const [error, setError] = useState<{
-    kind: 'file' | 'network' | 'quota' | 'timeout' | 'busy' | 'crop' | 'other';
+    kind: 'file' | 'network' | 'region' | 'quota' | 'timeout' | 'busy' | 'crop' | 'other';
     detail?: string;
   } | null>(null);
   const [camera, setCamera] = useState(false);
@@ -141,13 +141,15 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
       setError(
         err.status === 0
           ? { kind: 'network' }
-          : err.status === 429
-            ? { kind: 'quota' }
-            : err.status === 504
-              ? { kind: 'timeout' }
-              : err.status === 503
-                ? { kind: 'busy' }
-                : { kind: 'other', detail: err.message },
+          : err.status === 451
+            ? { kind: 'region' }
+            : err.status === 429
+              ? { kind: 'quota' }
+              : err.status === 504
+                ? { kind: 'timeout' }
+                : err.status === 503
+                  ? { kind: 'busy' }
+                  : { kind: 'other', detail: err.message },
       );
     } finally {
       setBusy(false);
@@ -197,6 +199,10 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
         network: t(
           'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
           'Could not reach the server. Check your connection and try again.',
+        ),
+        region: t(
+          'การอ่านรูปยังเปิดให้ใช้ในภูมิภาคของคุณไม่ได้ เพราะเงื่อนไขของบริการโมเดลแบบไม่เสียค่าใช้จ่าย ตั้งกระดานเองในหน้านี้ได้ตามปกติ',
+          'Reading pictures is not available in your region, because of the terms of the free model service. You can still set up the board by hand on this page.',
         ),
         quota: t(
           'ทุกโมเดลถูกเรียกถี่เกินไปหรือโควตาหมด รอสักครู่แล้วลองใหม่',

@@ -453,20 +453,20 @@ export default function Manual() {
         <ul className="t-list">
           <li>
             {t(
-              'การวางหมากทุกตา: ช่องที่วาง สีหมาก (หรือหมายเลขผู้เล่นในเกม 3–8 คน) ลำดับตา และเวลาที่ใช้คิด',
-              'Every stone placed: the point, the color (or the player number in a 3–8 player game), the move number and the time spent thinking.',
+              'การวางหมากทุกตา: ช่องที่วาง สีหมาก (หรือหมายเลขผู้เล่นในเกม 3–8 คน) ลำดับตา เวลาที่ใช้คิด เวลาที่เหลือบนนาฬิกา และเวลาที่เกิดขึ้น',
+              'Every stone placed: the point, the color (or the player number in a 3–8 player game), the move number, the time spent thinking, the time left on the clocks, and when it happened.',
             )}
           </li>
           <li>
             {t(
-              'การใช้คำแนะนำตาต่อไป: เปิดหรือปิด เวลาคิดที่เลือก อันดับของตาที่เลือกวาง จำนวนครั้งที่เปลี่ยนเวลาคิด และจำนวนครั้งที่กดหยุดคิด',
-              'Use of next-move advice: on or off, the thinking time chosen, the rank of the move played, how many times the thinking time was changed and how many times Stop was pressed.',
+              'การใช้คำแนะนำตาต่อไป: เปิดหรือปิด เวลาคิดที่เลือก สิ่งที่ตัวช่วยแสดงอยู่ (ตาที่แนะนำอันดับ 1 คะแนน ความลึกที่ค้น จำนวนตาที่แสดง และค้นครบเวลาหรือยัง) อันดับของตาที่เลือกวาง จำนวนครั้งที่เปลี่ยนเวลาคิด และจำนวนครั้งที่กดหยุดคิด',
+              'Use of next-move advice: on or off, the thinking time chosen, what the advisor was showing (its top suggestion, score and search depth, how many suggestions were on screen, and whether it had finished), the rank of the move played, how many times the thinking time was changed and how many times Stop was pressed.',
             )}
           </li>
           <li>
             {t(
-              'เหตุการณ์ในห้อง: สร้างห้อง เข้าห้อง ขอย้อนตาและคำตอบ ขอเวลานอกและคำตอบ ยอมแพ้ หมดเวลา ขอเล่นอีกครั้ง และผลของเกม ส่วนห้อง 3–8 คนบันทึกการเริ่มเกม การออกจากเกม การข้ามตาผู้เล่นที่หลุด และการเริ่มเกมใหม่ด้วย',
-              'Room events: creating and joining, undo requests and answers, time-out requests and answers, resignation, running out of time, rematch requests and the result; in 3–8 player rooms also the start of a game, leaving a game, turns passed for a disconnected player, and new games.',
+              'เหตุการณ์ในห้อง: สร้างห้อง เข้าห้อง ขอย้อนตาและคำตอบ ขอเวลานอกและคำตอบ ยอมแพ้ หมดเวลา ขอเล่นอีกครั้ง และผลของเกม (ใครชนะ ชนะแบบไหน ตาเดินทั้งหมด เวลาเริ่มและเวลาจบ) ส่วนห้อง 3–8 คนบันทึกการเริ่มเกม การออกจากเกม การข้ามตาผู้เล่นที่หลุด และการเริ่มเกมใหม่ด้วย แต่ละรายการระบุด้วยว่ามาจากเว็บจริงหรือเว็บทดสอบ',
+              'Room events: creating and joining, undo requests and answers, time-out requests and answers, resignation, running out of time, rematch requests and the result (who won and how, all the moves, and when the game started and ended); in 3–8 player rooms also the start of a game, leaving a game, turns passed for a disconnected player, and new games. Each record also says whether it came from the real site or a test copy.',
             )}
           </li>
           <li>
@@ -476,6 +476,13 @@ export default function Manual() {
             )}
           </li>
         </ul>
+        <h3>{t('ระหว่างที่ห้องยังอยู่', 'While a room exists')}</h3>
+        <p>
+          {t(
+            'ห้องออนไลน์เก็บไว้บนเซิร์ฟเวอร์จนไม่มีการเล่นครบ 24 ชั่วโมงแล้วจึงถูกลบ ห้องเก็บตัวเกมเอง (ตาเดิน นาฬิกา สถานะ) เวลาที่ผู้เล่นแต่ละคนเชื่อมต่อล่าสุด (สำหรับจุดสถานะออนไลน์) และรหัสยืนยันที่นั่งกับรหัสของผู้ชมในรูปที่ถูกแปลงแบบย้อนกลับไม่ได้ (SHA-256) เพื่อรู้ว่าใครถือที่นั่งไหนและมีผู้ชมกี่คน เว็บไม่เก็บรหัสเหล่านี้ในรูปเดิม และไม่มีส่วนใดของข้อมูลนี้ถูกเขียนลง log เว็บนี้ไม่มีรหัสผ่านให้เก็บ',
+            'An online room is kept on the server until it has gone 24 hours without play, then it is deleted. It holds the game itself (moves, clocks, status), when each player last checked in (for the online dot), and the seat keys and spectator keys in a form that cannot be turned back (SHA-256), only to know who holds which seat and how many are watching. The keys themselves are never stored, and none of this goes into the log. The site has no passwords to store.',
+          )}
+        </p>
         <h3>{t('สิ่งที่ไม่บันทึก', 'What is not recorded')}</h3>
         <ul className="t-list">
           <li>

@@ -64,14 +64,18 @@ export interface RateRule {
   max: number;
 }
 
-/** The limits used by the app. Generous enough for a classroom behind one shared address. */
+/**
+ * The limits used by the app. A whole school network often reaches the server
+ * from one address, so they are sized for a few hundred devices behind it:
+ * every open room page asks once a second, which is 60 requests a minute each.
+ */
 export const RATE_RULES = {
-  /** every API request: a flood guard, far above what polling tabs need */
-  all: { name: 'all', windowMs: 60_000, max: 3000 },
+  /** every API request: a flood guard, about 300 devices polling at once */
+  all: { name: 'all', windowMs: 60_000, max: 20_000 },
   /** creating rooms (both kinds) */
-  create: { name: 'create', windowMs: 10 * 60_000, max: 60 },
-  /** looking up a room code that does not exist: stops guessing codes */
-  miss: { name: 'miss', windowMs: 60_000, max: 60 },
+  create: { name: 'create', windowMs: 10 * 60_000, max: 300 },
+  /** looking up a room code that does not exist: stops guessing codes (a full scan would take months) */
+  miss: { name: 'miss', windowMs: 60_000, max: 120 },
   /** reading a picture: each one costs model quota */
   vision: { name: 'vision', windowMs: 10 * 60_000, max: 20 },
 } satisfies Record<string, RateRule>;

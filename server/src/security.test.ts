@@ -190,3 +190,38 @@ test('a flood of spectator keys cannot grow a room without bound', async () => {
   assert.equal(Object.keys(room?.watchers ?? {}).length, MAX_WATCHERS);
   assert.equal((await call('GET', `/rooms/${code}`, token)).body.spectators, MAX_WATCHERS);
 });
+
+// ---------- what is stored ----------
+
+test('the database never holds a seat key, and the log holds neither keys nor their hashes', async () => {
+  now += RATE_RULES.create.windowMs;
+  const keys: string[] = [];
+  // a two-player game with a spectator, played to the end
+  const two = (await call('POST', '/rooms', undefined, { first: 'me' })).body;
+  keys.push(two.token, hex(901), hex(902));
+  await call('POST', `/rooms/${two.code}/join`, hex(901));
+  await call('GET', `/rooms/${two.code}`, hex(902));
+  for (const [i, c] of [112, 0, 113, 1, 114, 2, 115, 3, 116].entries())
+    await call('POST', `/rooms/${two.code}/move`, i % 2 ? hex(901) : two.token, {
+      cell: c,
+      advice: { on: true, rank: 1 },
+    });
+  // a three-player game with a spectator
+  const three = (await call('POST', '/multi', undefined, { players: 3 })).body;
+  keys.push(three.token, hex(911), hex(912), hex(913));
+  await call('POST', `/multi/${three.code}/join`, hex(911));
+  await call('POST', `/multi/${three.code}/join`, hex(912));
+  await call('GET', `/multi/${three.code}`, hex(913));
+  await call('POST', `/multi/${three.code}/move`, three.token, { cell: 112 });
+  await call('POST', `/multi/${three.code}/leave`, hex(911));
+  const log = JSON.stringify([store.events, store.games]);
+  const rooms = JSON.stringify([await store.get(two.code), await store.getMulti(three.code)]);
+  assert.ok(store.events.length > 10 && store.games.length >= 1);
+  for (const k of keys) {
+    assert.equal(log.includes(k), false, 'a key in the log');
+    assert.equal(log.includes(hashToken(k)), false, 'a key hash in the log');
+    assert.equal(rooms.includes(k), false, 'a key stored as it is');
+  }
+  // the rooms hold the hashes, which is all they need to recognise a seat
+  assert.ok(rooms.includes(hashToken(two.token)) && rooms.includes(hashToken(hex(902))));
+});

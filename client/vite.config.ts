@@ -18,8 +18,8 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
     "default-src 'self'",
     "script-src 'self'",
     "worker-src 'self'",
-    "style-src 'self' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self'",
+    "font-src 'self'",
     // pictures chosen for import are shown from blob: URLs and drawn as data: URLs
     "img-src 'self' data: blob:",
     `connect-src 'self' ${api}`,
@@ -43,5 +43,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), contentSecurityPolicy(env.VITE_API_URL || 'http://localhost:3000')],
     worker: { format: 'es' },
+    build: {
+      // fonts always stay files, so the policy's font-src 'self' covers them (Vite would inline the smallest as data: URLs)
+      assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
+    },
   };
 });

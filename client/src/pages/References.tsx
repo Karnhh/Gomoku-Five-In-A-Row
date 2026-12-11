@@ -211,8 +211,11 @@ export default function References() {
       <section className="refs-block">
         <h2>{t('ฟอนต์และซอฟต์แวร์', 'Fonts and software')}</h2>
         <ul className="t-list">
-          <li>IBM Plex Sans Thai, IBM Plex Mono · SIL Open Font License · {t('ผ่าน', 'via')} Google Fonts</li>
-          <li>React, React Router, Vite, TypeScript · MIT / Apache-2.0 License</li>
+          <li>
+            IBM Plex Sans Thai, IBM Plex Mono (IBM Corp.) · SIL Open Font License 1.1 ·{' '}
+            {t('ไฟล์ฟอนต์จาก Fontsource เก็บไว้บนเว็บนี้เอง', 'font files from Fontsource, served by this site')}
+          </li>
+          <li>React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver · MIT / Apache-2.0 License</li>
           <li>
             Google Gemini API (gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite) ·{' '}
             {t(
