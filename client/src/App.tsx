@@ -1,3 +1,4 @@
+import ThemePicker from './components/ThemePicker.tsx';
 import { Icon, LearnNav } from './components/Studio.tsx';
 // The page frame (menu, footer) and the routes. The heavier pages are loaded
 // on demand (see lazyPages.ts), so the home page and the game pages stay small.
@@ -98,7 +99,7 @@ export default function App() {
       <nav className="nav" ref={navRef}>
         <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
           <svg width="34" height="34" aria-hidden="true" viewBox="0 0 34 34">
-            <rect width="34" height="34" rx="9" fill="var(--ink)" />
+            <rect width="34" height="34" rx="8" fill="var(--lacquer)" />
             {[
               [10, 10],
               [24, 24],
@@ -106,7 +107,7 @@ export default function App() {
               [10, 24],
               [24, 10],
             ].map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r="4.3" fill={i === 2 ? '#f38155' : 'var(--bg)'} />
+              <circle key={i} cx={x} cy={y} r="4.3" fill={i === 2 ? '#ffbc80' : '#fff8e9'} />
             ))}
           </svg>
           <span className="brand-text">Gomoku</span>
@@ -132,6 +133,7 @@ export default function App() {
         >
           <Icon name="help" />
         </Link>
+        <ThemePicker />
         <LangToggle />
       </nav>
       {/* Moving between pages is a React transition, so the old page stays on screen until the

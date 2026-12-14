@@ -414,29 +414,33 @@ export default function Analyze() {
           )}
 
           {myTurn && tab === 'advisor' && (
-            <section className="card panel">
-              <div className="panel-head">
-                <div className="field">
-                  <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-                  <div className="seg small fill">
-                    {THINK_TIMES.map((ms) => (
-                      <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => setTimeMs(ms)}>
-                        {ms / 1000}s
-                      </button>
-                    ))}
+            <section className="card panel advisor">
+              {busy && !shown && <ResultSkeleton />}
+              {shown && shown.moves.length > 0 && (
+                <div className={`result-block ${stale ? 'stale' : ''}`} aria-busy={stale}>
+                  <div className="best-row">
+                    <div className="pick">
+                      <span className="pick-title">
+                        <i className={'chip-stone sm ' + (turn === 1 ? 'black' : 'white')} />
+                        {t('ตาแนะนำสำหรับฝ่าย' + colorName(turn), 'Suggested for ' + colorName(turn))}
+                      </span>
+                      <strong className="best-move mono">{cellLabel(shown.best)}</strong>
+                      <span className="evaluation">
+                        {t('คะแนน', 'Score')} <b className="mono">{fmtScore(shown.score, t)}</b>
+                      </span>
+                    </div>
+                    <div className="fuji" aria-hidden="true" />
                   </div>
+                  {describe(shown.score) && <div className="best-desc">{describe(shown.score)}</div>}
+                  <button className="btn primary start" onClick={playBest} disabled={stale}>
+                    {t('วางหมากที่ ' + cellLabel(shown.best), 'Play ' + cellLabel(shown.best))}
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-                <label className="check">
-                  <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
-                  <span>{t('สีบนกระดาน (heatmap)', 'Board heatmap')}</span>
-                </label>
-              </div>
-
-              {/* the thinking row keeps its place once the search ends (it then says how long it
-                  took), so the panel never shrinks */}
+              )}
               {(busy || res) && (
                 <div className={`thinking ${busy ? '' : 'done'}`}>
-                  <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
+                  <div className="progress" role="progressbar" hidden={!busy} aria-label={t('กำลังคิด', 'Thinking')}>
                     <i
                       key={runId}
                       style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties}
@@ -463,30 +467,52 @@ export default function Analyze() {
                   </button>
                 </div>
               )}
-              {busy && !shown && <ResultSkeleton />}
-              {shown && shown.moves.length > 0 && (
-                <div className={`result-block ${stale ? 'stale' : ''}`} aria-busy={stale}>
-                  <div className="best-row">
-                    <div>
-                      <div className="muted small">
-                        {me === 0
-                          ? t(`ตาของ${colorName(turn)} · ตาที่แนะนำ`, `${colorName(turn)} to move · suggested move`)
-                          : t(
-                              `ถึงตาคุณ (${colorName(turn)}) · ตาที่แนะนำ`,
-                              `Your turn (${colorName(turn)}) · suggested move`,
-                            )}
-                      </div>
-                      <div className="best-move mono">{cellLabel(shown.best)}</div>
+
+              <details className="options">
+                <summary>
+                  {t('ตั้งค่าคำแนะนำ', 'Suggestion settings')}
+                  <span className="mono">{timeMs / 1000}s</span>
+                </summary>
+                <div className="panel-head">
+                  <div className="field">
+                    <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
+                    <div className="seg small fill">
+                      {THINK_TIMES.map((ms) => (
+                        <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => setTimeMs(ms)}>
+                          {ms / 1000}s
+                        </button>
+                      ))}
                     </div>
-                    <div>
-                      <div className="muted small">{t('คะแนนของฝ่ายที่เดิน', 'Score for the side to move')}</div>
-                      <div className="best-score mono">{fmtScore(shown.score, t)}</div>
-                    </div>
-                    {describe(shown.score) && <div className="best-desc">{describe(shown.score)}</div>}
                   </div>
-                  <button className="btn primary start" onClick={playBest} disabled={stale}>
-                    {t(`ลงตาที่แนะนำ (${cellLabel(shown.best)})`, `Play the suggested move (${cellLabel(shown.best)})`)}
-                  </button>
+                  <label className="check">
+                    <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
+                    <span>{t('แสดงอันดับบนกระดาน', 'Show move rankings')}</span>
+                  </label>
+                </div>
+              </details>
+              {shown && shown.moves.length > 0 && (
+                <>
+                  <details>
+                    <summary>{t('แนวเดินที่คาดไว้', 'Predicted lines')}</summary>
+                    <p className="muted small">
+                      {t(
+                        'แตะแถวเพื่อเดินตาแรก ตาถัดไปเป็นการคาดการณ์ของ AI',
+                        'Select a row to play its first move. The remaining moves are AI predictions.',
+                      )}
+                    </p>
+                    <ol className="move-list">
+                      {shown.moves.slice(0, 8).map((m, i) => (
+                        <li key={m.cell}>
+                          <button disabled={stale} onClick={() => play(m.cell)} title={t('เดินตานี้', 'Play this move')}>
+                            <span className="rank">{i + 1}</span>
+                            <b className="mono">{cellLabel(m.cell)}</b>
+                            <span className="pv muted small mono">{m.pv.slice(1, 5).map(cellLabel).join(' ')}</span>
+                            <span className="mono sc">{fmtScore(m.score, t)}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
                   <details>
                     <summary>{t('สถิติการค้นหา', 'Search statistics')}</summary>
                     <div className="meta-row muted small">
@@ -494,42 +520,24 @@ export default function Analyze() {
                         {t('ลึก', 'depth')} <b className="mono">{shown.depth}</b>
                       </span>
                       <span>
-                        {t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(shown.nodes)}</b>
+                        {t('ตำแหน่งที่ค้น', 'positions searched')} <b className="mono">{num(shown.nodes)}</b>
                       </span>
                       <span>
-                        {t('จำนวนครั้งที่ตัดกิ่ง (α–β)', 'α–β cutoffs')} <b className="mono">{num(shown.cutoffs)}</b>
+                        {t('ครั้งที่ตัดกิ่ง', 'α–β cutoffs')} <b className="mono">{num(shown.cutoffs)}</b>
                       </span>
                       <span>
                         <b className="mono">{Math.round(shown.timeMs)}</b> ms
                       </span>
                     </div>
                   </details>
-                  <ol className="move-list">
-                    {shown.moves.slice(0, 8).map((m, i) => (
-                      <li key={m.cell}>
-                        <button onClick={() => play(m.cell)} title={t('เดินตานี้', 'Play this move')}>
-                          <span className="rank">{i + 1}</span>
-                          <b className="mono">{cellLabel(m.cell)}</b>
-                          <span className="pv muted small mono">{m.pv.slice(1, 5).map(cellLabel).join(' ')}</span>
-                          <span className="mono sc">{fmtScore(m.score, t)}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="muted small">
-                    {t(
-                      'กระดานแสดง 5 อันดับแรก สีเข้มคือคะแนนสูง รายการนี้มีตาอื่นให้ลองด้วย · แตะแถวเพื่อเดินตานั้น · ตัวอักษรจางคือแนวที่คาดว่าจะเดินต่อ',
-                      'The board shows the top five, darker for a higher score; this list has more moves to try · tap a row to play it · the faint text is the expected continuation',
-                    )}
-                  </p>
-                </div>
+                </>
               )}
-              <div className="callout note">
+              <p className="muted small estimate">
                 {t(
-                  'นี่คือการประเมิน ไม่ใช่คำตอบที่พิสูจน์แล้ว ตัวคำนวณค้นได้ลึกจำกัดและดูเฉพาะตาที่อยู่ใกล้หมากเดิม',
-                  'This is an estimate, not a proven answer. The engine searches to a limited depth and only looks at moves near existing stones.',
+                  'AI ประเมินจากตาที่ค้นได้ ผลจริงอาจต่างออกไป',
+                  'The AI evaluates a limited set of moves. Actual play may differ.',
                 )}
-              </div>
+              </p>
             </section>
           )}
 

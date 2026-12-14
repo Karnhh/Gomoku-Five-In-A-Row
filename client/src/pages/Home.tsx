@@ -15,6 +15,14 @@ export default function Home() {
   const [step, setStep] = useState(14);
   const [running, setRunning] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pause = () => {
+      if (preference.matches) setRunning(false);
+    };
+    preference.addEventListener('change', pause);
+    return () => preference.removeEventListener('change', pause);
+  }, []);
+  useEffect(() => {
     if (!running) return;
     const timer = setTimeout(
       () => setStep((i) => (i === moves.length - 1 ? 9 : i + 1)),
@@ -23,7 +31,13 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [running, step]);
   return (
-    <main className="landing">
+    <main className={running ? 'landing' : 'landing paused'}>
+      <div className="spring" aria-hidden="true">
+        <div className="twig" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
       <div className="scenery" aria-hidden="true" />
       <div className="start-grid">
         <div className="welcome">

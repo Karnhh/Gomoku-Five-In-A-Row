@@ -218,12 +218,23 @@ function Board({
               key={cell}
               cell={cell}
               color={board[cell]}
-              cls={win.has(cell) ? 'win' : ''}
+              cls={win.has(cell) ? 'win' : cell === lastMove ? 'placed' : ''}
               text={stoneNumbers ? String(board[cell]) : undefined}
             />
           ) : null,
         )}
 
+        {winLine && winLine.length >= 5 && (
+          <line
+            className="victory"
+            key={winLine.join('-')}
+            pathLength="1"
+            x1={x(winLine[0])}
+            y1={y(winLine[0])}
+            x2={x(winLine[winLine.length - 1])}
+            y2={y(winLine[winLine.length - 1])}
+          />
+        )}
         {lastMove != null && board[lastMove] !== 0 && (
           <circle
             className={`last-mark ${isLightStone(board[lastMove]) ? 'on-white' : 'on-black'}${stoneNumbers ? ' ring' : ''}`}

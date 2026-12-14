@@ -1,13 +1,17 @@
 :root {
   --nav-h: 60px; /* replaced by the menu's measured height */
-  --bg: #f7f5f0;
-  --surface: #ffffff;
-  --surface-2: #f0ede6;
-  --border: #e2ddd2;
-  --text: #1c1b19;
-  --muted: #6b675f;
-  --accent: #7c3aed;
-  --accent-soft: #ede4fd;
+  --bg: #f8f5ed;
+  --surface: #fffef9;
+  --surface-2: #eee9df;
+  --border: #ded7ca;
+  --ink: #26221f;
+  --text: var(--ink);
+  --muted: #686158;
+  --lacquer: #aa3825;
+  --accent: #a63421;
+  --seal: var(--accent);
+  --accent-soft: #f8e9dd;
+  --wood-ink: #802712;
   --sym: #0e7490;
   --sym-soft: #e3f3f6;
   --warn: #b45309;
@@ -15,8 +19,8 @@
   --danger-soft: #fde8e6;
   --good: #15803d;
   --danger: #b42318;
-  --board: #e3c48d;
-  --board-line: #6b5330;
+  --board: #eaca91;
+  --board-line: #674722;
   --stone-b: #1d1c1a;
   --stone-b-hi: #55524c;
   --stone-w: #f4f2ec;
@@ -42,32 +46,30 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151412;
-    --surface: #1e1d1a;
-    --surface-2: #272522;
-    --border: #36332e;
-    --text: #efece6;
-    --muted: #a39e94;
-    --accent: #a78bfa;
-    --accent-soft: #2d2440;
-    --sym: #22d3ee;
-    --sym-soft: #12303a;
-    --warn: #fbbf24;
-    --warn-soft: #3a2b10;
-    --danger-soft: #3b1c19;
-    --good: #4ade80;
-    --danger: #f97066;
-    --board: #a98a58;
-    --board-line: #3a2c17;
-    --stone-b: #0e0e0d;
-    --stone-b-hi: #4a4741;
-    --stone-w: #e9e6de;
-    --stone-w-edge: #6d695f;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  --bg: #161617;
+  --surface: #212123;
+  --surface-2: #2c2c2e;
+  --border: #404043;
+  --ink: #f5f1ea;
+  --muted: #bcb9b6;
+  --accent: #ffa181;
+  --accent-soft: #402c27;
+  --sym: #22d3ee;
+  --sym-soft: #12303a;
+  --warn: #fbbf24;
+  --warn-soft: #3a2b10;
+  --danger-soft: #3b1c19;
+  --good: #4ade80;
+  --danger: #f97066;
+  --board: #c79f66;
+  --board-line: #4e3517;
+  --stone-b: #0e0e0d;
+  --stone-b-hi: #4a4741;
+  --stone-w: #e9e6de;
+  --stone-w-edge: #6d695f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
 }
 
 * {
@@ -553,11 +555,11 @@ p {
   }
 }
 .goban-dot {
-  fill: var(--accent);
+  fill: var(--wood-ink);
   opacity: 0.75;
 }
 .heat circle {
-  fill: var(--accent);
+  fill: var(--wood-ink);
 }
 .heat text {
   font-family: var(--mono);
@@ -3210,10 +3212,10 @@ details > summary {
 
 /* ---------- 3–8 players (pages/MultiPlay.tsx) ---------- */
 /* with numbers on the stones, the advice ranks become dashed rings so they never look like a numbered stone;
-   a deep violet reads on both the light and the dark wood */
+   deep red ink reads on both the light and the dark wood */
 .goban.numbered .heat circle {
   fill: none;
-  stroke: #4c1d95;
+  stroke: var(--wood-ink);
   stroke-width: 2.4;
   stroke-dasharray: 4 3;
   opacity: 0.85 !important;
@@ -3224,7 +3226,7 @@ details > summary {
   opacity: 1 !important;
 }
 .goban.numbered .heat text {
-  fill: #4c1d95;
+  fill: var(--wood-ink);
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--board);

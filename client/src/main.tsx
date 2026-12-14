@@ -15,6 +15,8 @@ import '@fontsource/ibm-plex-sans-thai/700.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import './styles.css';
 import './studio.css';
+import { applyTheme, initialTheme } from './theme.ts';
+applyTheme(initialTheme());
 
 /**
  * Fetch the fonts the first screen uses before anything is drawn, so the text never

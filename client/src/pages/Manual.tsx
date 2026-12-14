@@ -62,8 +62,8 @@ export default function Manual() {
         <h2>{t('1. การนำทางในเว็บ', '1. Getting around')}</h2>
         <p>
           {t(
-            'กดชื่อ Gomoku เพื่อกลับหน้าแรก เมนูเล่นใช้เริ่มเกม เมนูวิเคราะห์ใช้จัดหมากหรืออ่านรูป ส่วนเรียนรู้รวมทฤษฎี รูปแบบหมาก คู่มือ และแหล่งอ้างอิง เปลี่ยนภาษาด้วย TH / EN',
-            'Select Gomoku to return home. Play starts a game, Analyze opens the board editor, and Learn brings together theory, patterns, help and references. Use TH / EN to switch languages.',
+            'กดชื่อ Gomoku เพื่อกลับหน้าแรก เมนูเล่นใช้เริ่มเกม เมนูวิเคราะห์ใช้จัดหมากหรืออ่านรูป ส่วนเรียนรู้รวมทฤษฎี รูปแบบหมาก คู่มือ และแหล่งอ้างอิง เปลี่ยนภาษาด้วย TH / EN และเลือกธีมที่ไอคอนดวงอาทิตย์',
+            'Select Gomoku to return home. Play starts a game, Analyze opens the board editor, and Learn brings together theory, patterns, help and references. Use TH / EN to switch languages and the sun icon to choose a theme.',
           )}
         </p>
       </section>
@@ -184,8 +184,8 @@ export default function Manual() {
         <h3>{t('คำแนะนำตาต่อไประหว่างเล่น', 'Next-move advice during play')}</h3>
         <p>
           {t(
-            'ติ๊ก "แสดงคำแนะนำตาต่อไป" ในหน้าตั้งค่าหรือในแผงข้างกระดาน เปิดหรือปิดได้ทุกเมื่อ เมื่อเปิด กระดานจะแสดงวงกลมสีม่วงพร้อมอันดับ 1–5 สำหรับฝ่ายที่กำลังจะเดิน และเลือกเวลาคิดได้ตั้งแต่ 0.3 ถึง 30 วินาที',
-            'Tick "Show next-move advice" on the setup screen or in the panel beside the board; it can be switched at any time. When on, the board shows purple circles ranked 1–5 for the side to move, and the thinking time can be set from 0.3 to 30 seconds.',
+            'ติ๊ก "แสดงคำแนะนำตาต่อไป" ในหน้าตั้งค่าหรือในแผงข้างกระดาน เปิดหรือปิดได้ทุกเมื่อ เมื่อเปิด กระดานจะแสดงวงกลมพร้อมอันดับ 1–5 สำหรับฝ่ายที่กำลังจะเดิน และเลือกเวลาคิดได้ตั้งแต่ 0.3 ถึง 30 วินาที',
+            'Tick "Show next-move advice" on the setup screen or in the panel beside the board; it can be switched at any time. When on, the board shows circles ranked 1–5 for the side to move, and the thinking time can be set from 0.3 to 30 seconds.',
           )}
         </p>
         <p className="muted small">
@@ -209,8 +209,8 @@ export default function Manual() {
         <h3>{t('เล่น 3–8 คน', '3–8 players')}</h3>
         <p>
           {t(
-            'ในหน้า "เล่น" กด "เล่นหลายคน →" แล้วเลือกจำนวนผู้เล่น 3 ถึง 8 คน ใช้กระดาน 15×15 เหมือนเดิม แต่ละคนมีหมากสีของตัวเอง: ผู้เล่น 1 ดำ 2 ขาว 3 แดง 4 น้ำเงิน 5 เขียว 6 ม่วง 7 ส้ม 8 ฟ้า เดินตามลำดับ 1, 2, 3, … แล้ววนกลับมาที่ 1 ใครเรียงสีของตัวเองครบห้าก่อนชนะ ถ้ากระดานเต็มโดยไม่มีใครเรียงห้าเป็นเสมอ',
-            'On the "Play" page press "Play with 3–8 →" and choose 3 to 8 players. The board is the same 15×15; each player has a stone color: player 1 black, 2 white, 3 red, 4 blue, 5 green, 6 purple, 7 orange, 8 cyan. Players move in order 1, 2, 3, … and back to 1. The first to line up five of their own color wins; a full board with no five is a draw.',
+            'ในหน้า "เล่น" กด "3–8 คน" แล้วเลือกจำนวนผู้เล่น 3 ถึง 8 คน ใช้กระดาน 15×15 เหมือนเดิม แต่ละคนมีหมากสีของตัวเอง: ผู้เล่น 1 ดำ 2 ขาว 3 แดง 4 น้ำเงิน 5 เขียว 6 ม่วง 7 ส้ม 8 ฟ้า เดินตามลำดับ 1, 2, 3, … แล้ววนกลับมาที่ 1 ใครเรียงสีของตัวเองครบห้าก่อนชนะ ถ้ากระดานเต็มโดยไม่มีใครเรียงห้าเป็นเสมอ',
+            'On the "Play" page press "3–8 players" and choose 3 to 8 players. The board is the same 15×15; each player has a stone color: player 1 black, 2 white, 3 red, 4 blue, 5 green, 6 purple, 7 orange, 8 cyan. Players move in order 1, 2, 3, … and back to 1. The first to line up five of their own color wins; a full board with no five is a draw.',
           )}
         </p>
         <ul className="t-list">
@@ -278,21 +278,21 @@ export default function Manual() {
           <li>
             <b>{t('เวลาคิด', 'Time limit')}</b>{' '}
             {t(
-              'ยิ่งนาน ตัวช่วยยิ่งมองล่วงหน้าได้ลึก แถบสีม่วงแสดงเวลาที่ใช้ไป กด "หยุดคิด" เพื่อใช้คำตอบล่าสุดได้',
-              'the longer, the deeper the advisor looks ahead. The purple bar shows the time used; "Stop" keeps the latest answer.',
+              'เปิด “ตั้งค่าคำแนะนำ” เพื่อปรับเวลา ยิ่งนาน ตัวช่วยยิ่งมองล่วงหน้าได้ลึก แถบความคืบหน้าแสดงเวลาที่ใช้ไป กด "หยุดคิด" เพื่อใช้คำตอบล่าสุดได้',
+              'open “Suggestion settings” to adjust the time. A longer search can look further ahead. The progress bar shows the time used; "Stop" keeps the latest answer.',
             )}
           </li>
           <li>
-            {t('กด', 'Press')} <U th="ลงตาที่แนะนำ" en="Play the suggested move" />{' '}
+            {t('กด', 'Press')} <U th="วางหมากที่…" en="Play…" />{' '}
             {t('หรือคลิกแถวในรายการเพื่อเดินตานั้น', 'or click a row in the list to play that move.')}
           </li>
         </ol>
         <ul className="t-list">
           <li>
-            <b>{t('สีบนกระดาน (heatmap)', 'Board heatmap')}</b>{' '}
+            <b>{t('แสดงอันดับบนกระดาน', 'Show move rankings')}</b>{' '}
             {t(
-              'วงกลมสีม่วงบนกระดาน สีเข้มคือคะแนนสูง ตัวเลขคือ 5 อันดับแรก รายการในแท็บ "คำแนะนำ" มีตาอื่นให้ลองด้วย ปิดได้ด้วยช่องติ๊ก "สีบนกระดาน"',
-              'the purple circles on the board. Darker means a higher score; the numbers are the top five, and the list in the "Suggestions" tab has more moves to try. The "Board heatmap" checkbox hides them.',
+              'วงกลมบนกระดาน สีเข้มคือคะแนนสูง ตัวเลขคือ 5 อันดับแรก รายการใน “แนวเดินที่คาดไว้” มีตาอื่นให้ลองด้วย ปิดได้ด้วยช่องติ๊ก "แสดงอันดับบนกระดาน"',
+              'the circles on the board. Darker means a higher score; the numbers are the top five, and the list under “Predicted lines” has more moves to try. The "Show move rankings" checkbox hides them.',
             )}
           </li>
           <li>
@@ -381,7 +381,7 @@ export default function Manual() {
               'A dashed box marked "cut" is a branch α–β pruned without evaluating.',
             )}
           </li>
-          <li>{t('เส้นหนาสีม่วงคือแนวที่ดีที่สุดของทั้งสองฝ่าย', 'The thick purple line is best play for both sides.')}</li>
+          <li>{t('เส้นหนาคือแนวที่ดีที่สุดของทั้งสองฝ่าย', 'The thick line is best play for both sides.')}</li>
           <li>
             {t(
               'คลิก node เพื่อดูตาเดินบนกระดานเป็นหมากมีหมายเลข แล้วกด "เดินตามนี้แล้วขยายต่อ" เพื่อสร้าง tree ใหม่จากจุดนั้น',
@@ -497,7 +497,7 @@ export default function Manual() {
         </ul>
         <h3>{t('สิ่งที่เก็บในเบราว์เซอร์ของคุณ', 'What is kept in your browser')}</h3>
         <ul className="t-list">
-          <li>{t('ภาษาที่เลือก (ไทยหรืออังกฤษ)', 'The language you chose (Thai or English).')}</li>
+          <li>{t('ภาษาและธีมที่เลือก', 'Your language and theme preferences.')}</li>
           <li>
             {t(
               'รหัสยืนยันที่นั่งของห้องออนไลน์ที่คุณเข้า เพื่อให้รีเฟรชหน้าแล้วเล่นต่อได้ รหัสนี้สุ่มขึ้นใหม่ทุกห้องและไม่ผูกกับตัวคุณ',

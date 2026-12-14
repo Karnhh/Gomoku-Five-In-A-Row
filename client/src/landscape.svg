@@ -6,7 +6,6 @@
  <g id="grove"><use href="#pine" transform="translate(0 18) scale(.7)"/><use href="#pine" x="12"/><use href="#pine" transform="translate(24 27) scale(.5)"/><use href="#pine" transform="translate(32 12) scale(.8)"/></g>
  <g id="forest"><use href="#grove"/><use href="#grove" transform="translate(37 18) scale(.9)"/><use href="#grove" transform="translate(68 27) scale(.7)"/><use href="#grove" transform="translate(91 20) scale(.95)"/></g>
 </defs>
-<circle cx="806" cy="185" r="76" fill="#cf522e" opacity=".85"/>
 <g fill="url(#ink)" filter="url(#rough)">
 <path opacity=".35" d="M-20 115l193 89 94-19 126 51 82-29 28 7 75-32 33 4 84-63 43 18 79 59 365 57 194-96 120 19 124-95v355H-20Z"/>
 <path opacity=".48" d="M-20 80l64 35 37 7 78 55 46 6 45 35 106 29 86 54 97 7 92-51 64-13 91-51 120 18 180 67 186-48 233-116 120-54v370H-20Z"/>
