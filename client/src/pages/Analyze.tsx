@@ -52,7 +52,11 @@ export default function Analyze() {
   // 0 = advise both sides: every position gets a suggestion for whoever is to move
   const [me, setMe] = useState<Player | 0>(snap.turn);
   const [brush, setBrush] = useState<Brush>('auto');
-  const [tab, setTab] = useState<'advisor' | 'tree'>('advisor');
+  const [tab, setTab] = useState<'advisor' | 'tree' | 'photo'>('advisor');
+  const [dropped, setDropped] = useState<File>();
+  const [preview, setPreview] = useState<number[] | null>(null);
+  const reviewing = tab === 'photo' && preview !== null;
+
   const [timeMs, setTimeMs] = useState(1000);
   const [showHeat, setShowHeat] = useState(true);
   const [width, setWidth] = useState(4);
@@ -83,7 +87,7 @@ export default function Analyze() {
     const eng = engine.current;
     eng.cancel();
     setRes(null);
-    if (over) {
+    if (over || tab !== 'advisor') {
       setBusy(false);
       return;
     }
@@ -103,7 +107,7 @@ export default function Analyze() {
     return () => {
       alive = false;
     };
-  }, [board, turn, timeMs, over]);
+  }, [board, turn, timeMs, over, tab]);
   useEffect(() => () => engine.current?.cancel(), []);
 
   // the 2-ply tree is built on this thread, so only while its tab is open
@@ -120,6 +124,7 @@ export default function Analyze() {
   const importBoard = ({ board: b, toMove, suspects: s }: ImportedBoard) => {
     commit({ board: b, turn: toMove, last: null });
     setSuspects(s);
+    setTab('advisor');
     setMe(toMove);
     setBrush(1);
   };
@@ -212,20 +217,11 @@ export default function Analyze() {
 
   return (
     <main className="page analyze-page">
-      <span className="tag">{t('ตาต่อไป', 'Next move')}</span>
-      <h1>{t('ตาต่อไปควรวางตรงไหน', 'Where should I play next?')}</h1>
-      <p className="muted intro">
-        {t(
-          'จัดหมากตามเกมที่เล่นอยู่หรืออ่านจากรูป แล้วดูตาที่แนะนำ ตัวคำนวณค้นด้วย α–β แบบจำกัดความลึก',
-          'Set up the position from your game, or read it from a picture, and see the suggested moves. The engine runs a depth-limited α–β search.',
-        )}
-      </p>
-
-      <PictureImport onUse={importBoard} />
+      <h1>{t('วิเคราะห์กระดาน', 'Analyze board')}</h1>
       {suspects.length > 0 && (
         <div className="callout small">
           {t(
-            `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "จัดหมาก" ด้านบนกระดาน จุดที่แตะแล้วจะหายไป`,
+            `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "จัดหมาก" จุดที่แตะแล้วจะหายไป`,
             `This board came from a picture. ${suspects.length} ${suspects.length === 1 ? 'point' : 'points'} should be checked (orange rings): compare with the picture and tap to fix, choosing the stone color under "Set up". A ring disappears once its point is tapped.`,
           )}
           <button className="btn sm" onClick={() => setSuspects([])}>
@@ -235,7 +231,18 @@ export default function Analyze() {
       )}
 
       <div className="analyze-layout">
-        <div>
+        <div
+          className={reviewing ? 'workspace preview' : 'workspace'}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file?.type.startsWith('image/')) {
+              setTab('photo');
+              setDropped(file);
+            }
+          }}
+        >
           <div className="board-tools top">
             <div className="field-inline">
               <span className="field-label">{t('แนะนำให้', 'Advice for')}</span>
@@ -270,17 +277,22 @@ export default function Analyze() {
             </div>
           </div>
           <Board
-            board={board}
-            onPlay={onCell}
+            board={reviewing ? preview : board}
+            onPlay={reviewing ? undefined : onCell}
             clickOccupied
-            lastMove={last}
-            winLine={won?.line}
+            lastMove={reviewing ? null : last}
+            winLine={reviewing ? undefined : won?.line}
             heat={heat}
             ghosts={ghosts}
-            marks={suspects.map((cell) => ({ cell, kind: 'suspect' as const }))}
+            marks={reviewing ? undefined : suspects.map((cell) => ({ cell, kind: 'suspect' as const }))}
             hoverColor={brush === 'auto' ? turn : brush === 0 ? null : brush}
             label={t('กระดานวิเคราะห์', 'Analysis board')}
           />
+          {reviewing && (
+            <p role="status">
+              {t('ตัวอย่างจากรูป · กด “ใช้กระดานนี้” เพื่อยืนยัน', 'Photo preview · Select “Use this board” to confirm')}
+            </p>
+          )}
           <div className="board-tools bottom">
             <div className="turn-row">
               <span className="turn-chip">
@@ -290,61 +302,79 @@ export default function Analyze() {
               <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>
                 {t('สลับฝ่ายเดิน', 'Swap turn')}
               </button>
-            </div>
-            <div className="edit-actions">
               <button className="btn" onClick={undo} disabled={history.length === 0}>
-                ↶ {t('ย้อนการแก้ไข', 'Undo edit')}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
-                  setSuspects([]);
-                  commit({ board: emptyBoard(), turn: 1, last: null });
-                }}
-                disabled={empty}
-              >
-                {t('ล้างกระดาน', 'Clear')}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
-                  setSuspects([]);
-                  commit(sampleSnap());
-                }}
-              >
-                {t('ตัวอย่าง', 'Sample')}
-              </button>
-              <button
-                className="btn"
-                onClick={copyAsText}
-                title={t(
-                  'คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง',
-                  "Copy the board as 15 lines of text, for the experiment's answer files",
-                )}
-              >
-                {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}
+                ↶ {t('ย้อน', 'Undo')}
               </button>
             </div>
+            <details>
+              <summary>{t('เครื่องมือกระดาน', 'Board tools')}</summary>
+              <div className="edit-actions">
+                {' '}
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setSuspects([]);
+                    commit({ board: emptyBoard(), turn: 1, last: null });
+                  }}
+                  disabled={empty}
+                >
+                  {t('ล้างกระดาน', 'Clear')}
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setSuspects([]);
+                    commit(sampleSnap());
+                  }}
+                >
+                  {t('ตัวอย่าง', 'Sample')}
+                </button>
+                <button
+                  className="btn"
+                  onClick={copyAsText}
+                  title={t(
+                    'คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง',
+                    "Copy the board as 15 lines of text, for the experiment's answer files",
+                  )}
+                >
+                  {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}
+                </button>
+              </div>
+            </details>
           </div>
-          <p className="muted small help">
-            {t(
-              '"สลับสี" วางดำกับขาวสลับกันตามลำดับการเดินจริง คลิกหมากที่วางแล้วเพื่อลบ ถ้าอยากจัดกระดานเองแบบอิสระ ให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร (ดำเดินก่อน) ถ้าไม่ตรง กด "สลับฝ่ายเดิน"',
-              '"Alternate" places Black and White in turn, as in a real game. Click a stone to remove it. To set up a position freely, pick a color or "Erase"; the side to move is then worked out from the stone count (Black moves first). If that is wrong, press "Swap turn".',
-            )}
-          </p>
+          <details className="help">
+            <summary>{t('วิธีจัดหมาก', 'Editing tips')}</summary>
+            <p className="muted small">
+              {t(
+                '"สลับสี" วางดำกับขาวสลับกันตามลำดับการเดินจริง คลิกหมากที่วางแล้วเพื่อลบ ถ้าอยากจัดกระดานเองแบบอิสระ ให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร (ดำเดินก่อน) ถ้าไม่ตรง กด "สลับฝ่ายเดิน"',
+                '"Alternate" places Black and White in turn, as in a real game. Click a stone to remove it. To set up a position freely, pick a color or "Erase"; the side to move is then worked out from the stone count (Black moves first). If that is wrong, press "Swap turn".',
+              )}
+            </p>
+          </details>
         </div>
 
         <div className="analyze-side">
           <div className="seg tabs">
-            <button className={tab === 'advisor' ? 'on' : ''} onClick={() => setTab('advisor')}>
+            <button
+              aria-pressed={tab === 'advisor'}
+              className={tab === 'advisor' ? 'on' : ''}
+              onClick={() => setTab('advisor')}
+            >
               {t('คำแนะนำ', 'Suggestions')}
             </button>
-            <button className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>
+            <button aria-pressed={tab === 'tree'} className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>
               {t('ต้นไม้เกม', 'Game tree')}
             </button>
+            <button
+              aria-pressed={tab === 'photo'}
+              className={tab === 'photo' ? 'on' : ''}
+              onClick={() => setTab('photo')}
+            >
+              {t('อ่านรูป', 'Photo')}
+            </button>
           </div>
-
-          {over && (
+          <PictureImport onUse={importBoard} open={tab === 'photo'} dropped={dropped} onPreview={setPreview} />
+          {over && tab !== 'photo' && (
             <div className="callout">
               {won
                 ? t(
@@ -457,20 +487,23 @@ export default function Analyze() {
                   <button className="btn primary start" onClick={playBest} disabled={stale}>
                     {t(`ลงตาที่แนะนำ (${cellLabel(shown.best)})`, `Play the suggested move (${cellLabel(shown.best)})`)}
                   </button>
-                  <div className="meta-row muted small">
-                    <span>
-                      {t('ลึก', 'depth')} <b className="mono">{shown.depth}</b>
-                    </span>
-                    <span>
-                      {t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(shown.nodes)}</b>
-                    </span>
-                    <span>
-                      {t('กิ่งที่ตัดทิ้ง (α–β)', 'branches cut (α–β)')} <b className="mono">{num(shown.cutoffs)}</b>
-                    </span>
-                    <span>
-                      <b className="mono">{Math.round(shown.timeMs)}</b> ms
-                    </span>
-                  </div>
+                  <details>
+                    <summary>{t('สถิติการค้นหา', 'Search statistics')}</summary>
+                    <div className="meta-row muted small">
+                      <span>
+                        {t('ลึก', 'depth')} <b className="mono">{shown.depth}</b>
+                      </span>
+                      <span>
+                        {t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(shown.nodes)}</b>
+                      </span>
+                      <span>
+                        {t('จำนวนครั้งที่ตัดกิ่ง (α–β)', 'α–β cutoffs')} <b className="mono">{num(shown.cutoffs)}</b>
+                      </span>
+                      <span>
+                        <b className="mono">{Math.round(shown.timeMs)}</b> ms
+                      </span>
+                    </div>
+                  </details>
                   <ol className="move-list">
                     {shown.moves.slice(0, 8).map((m, i) => (
                       <li key={m.cell}>

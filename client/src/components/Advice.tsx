@@ -132,16 +132,21 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
       </label>
       {on && (
         <>
-          <div className="field">
-            <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-            <div className="seg small fill">
-              {THINK_TIMES.map((ms) => (
-                <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => onTime(ms)}>
-                  {ms / 1000}s
-                </button>
-              ))}
+          <details className="think-settings">
+            <summary>
+              {t('เวลาคิด', 'Thinking time')} · {timeMs / 1000}s
+            </summary>
+            <div className="field">
+              <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
+              <div className="seg small fill">
+                {THINK_TIMES.map((ms) => (
+                  <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => onTime(ms)}>
+                    {ms / 1000}s
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          </details>
           {/* One shape in every state, so the panel never changes height and the buttons under it
               never jump: a status row (thinking, how long it took, or what it is waiting for), then
               two lines (the move, then its score and depth), whatever the numbers. */}
@@ -179,7 +184,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                   {t('หยุดคิด', 'Stop')}
                 </button>
               </div>
-              <div className="hint-line">
+              <div className="hint-line" role="status">
                 {active && result && result.moves.length > 0 ? (
                   <>
                     <span>
@@ -201,7 +206,10 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               </div>
             </>
           )}
-          <p className="muted small">{note}</p>
+          <details>
+            <summary>{t('อ่านคำแนะนำอย่างไร', 'About suggestions')}</summary>
+            <p className="muted small">{note}</p>
+          </details>
         </>
       )}
     </div>

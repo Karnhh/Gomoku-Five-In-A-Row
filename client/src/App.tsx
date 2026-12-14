@@ -1,3 +1,4 @@
+import { Icon, LearnNav } from './components/Studio.tsx';
 // The page frame (menu, footer) and the routes. The heavier pages are loaded
 // on demand (see lazyPages.ts), so the home page and the game pages stay small.
 import { Suspense, useEffect, useRef } from 'react';
@@ -38,6 +39,8 @@ function MenuLink({
 export default function App() {
   const { t } = useLang();
   const { pathname, hash } = useLocation();
+  const learning = ['/theory', '/patterns', '/manual', '/references'].includes(pathname);
+  const playing = /^\/(multi|room|play)/.test(pathname);
   const navRef = useRef<HTMLElement>(null);
 
   // The menu's real height (it changes with the screen, the language and the
@@ -78,31 +81,57 @@ export default function App() {
 
   return (
     <div className="app">
+      <svg className="paint" width="0" height="0" aria-hidden="true">
+        <defs>
+          <radialGradient id="obsidian" cx="32%" cy="24%" r="75%">
+            <stop stopColor="#555655" />
+            <stop offset=".57" stopColor="#242525" />
+            <stop offset="1" stopColor="#101111" />
+          </radialGradient>
+          <radialGradient id="shell" cx="32%" cy="22%" r="80%">
+            <stop stopColor="white" />
+            <stop offset=".64" stopColor="#faf8f1" />
+            <stop offset="1" stopColor="#d3cabb" />
+          </radialGradient>
+        </defs>
+      </svg>
       <nav className="nav" ref={navRef}>
         <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
-          <span className="brand-mark">
-            <i className="b" />
-            <i className="w" />
-          </span>
-          <span className="brand-text">{t('หมากห้าตัว', 'Gomoku')}</span>
+          <svg width="34" height="34" aria-hidden="true" viewBox="0 0 34 34">
+            <rect width="34" height="34" rx="9" fill="var(--ink)" />
+            {[
+              [10, 10],
+              [24, 24],
+              [17, 17],
+              [10, 24],
+              [24, 10],
+            ].map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r="4.3" fill={i === 2 ? '#f38155' : 'var(--bg)'} />
+            ))}
+          </svg>
+          <span className="brand-text">Gomoku</span>
         </Link>
         <div className="nav-links">
-          <MenuLink to="/" end className="link home-link">
-            {t('หน้าแรก', 'Home')}
-          </MenuLink>
-          <MenuLink to="/play" className="link">
+          <MenuLink to="/play" className={playing ? 'link active' : 'link'}>
+            <Icon name="play" />
             {t('เล่น', 'Play')}
           </MenuLink>
-          <MenuLink to="/theory" className="link">
-            {t('ทฤษฎี', 'Theory')}
-          </MenuLink>
-          <MenuLink to="/patterns" className="link">
-            {t('รูปแบบหมาก', 'Patterns')}
-          </MenuLink>
           <MenuLink to="/analyze" className="link">
-            {t('ตาต่อไป', 'Next move')}
+            <Icon name="analyze" />
+            {t('วิเคราะห์', 'Analyze')}
+          </MenuLink>
+          <MenuLink to="/theory" className={learning ? 'link active' : 'link'}>
+            <Icon name="learn" />
+            {t('เรียนรู้', 'Learn')}
           </MenuLink>
         </div>
+        <Link
+          className="guide"
+          aria-label={t('คู่มือ', 'Help')}
+          to={'/manual#' + (playing ? 'play' : pathname === '/analyze' ? 'next' : 'nav')}
+        >
+          <Icon name="help" />
+        </Link>
         <LangToggle />
       </nav>
       {/* Moving between pages is a React transition, so the old page stays on screen until the
@@ -110,6 +139,7 @@ export default function App() {
           skeleton shows only if a page is opened before its file has arrived. */}
       <Suspense fallback={<PageSkeleton label={t('กำลังโหลด…', 'Loading…')} />}>
         <div className="route" key={pathname}>
+          {learning && <LearnNav />}
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/play" element={<Play />} />

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 // The pattern library (/patterns): the basic shapes and forks, each with a link that opens it on the analysis board.
 import { Link } from 'react-router-dom';
 import Board from '../components/Board.tsx';
@@ -9,6 +10,10 @@ import { useLang } from '../i18n.tsx';
 /** One pattern: its board with ★ and ✕ marks, the explanation, and the link to the analysis board. */
 function PatternCard({ p }: { p: Pattern }) {
   const { t, m } = useLang();
+  const [guess, setGuess] = useState<number | null>(null);
+  const [reveal, setReveal] = useState(false);
+  const answers = cells(p.keys ?? p.blocks ?? '');
+  const solved = guess !== null && answers.includes(guess);
   const board = setupBoard(p.setup);
   const marks: Mark[] = [
     ...cells(p.keys ?? '').map((cell) => ({ cell, kind: 'key' as const })),
@@ -17,11 +22,41 @@ function PatternCard({ p }: { p: Pattern }) {
   return (
     <article className="card pattern" id={p.id}>
       <div className="pattern-board">
-        <Board board={board} view={p.view} marks={marks} coords={false} label={m(p.name)} />
+        <Board
+          board={board}
+          view={p.view}
+          marks={reveal || solved ? marks : []}
+          onPlay={answers.length && !solved && !reveal ? setGuess : undefined}
+          lastMove={guess}
+          coords={false}
+          label={m(p.name)}
+        />
       </div>
       <div className="pattern-body">
         <h3>{m(p.name)}</h3>
-        <p className="muted">{m(p.desc)}</p>
+        {answers.length > 0 && (
+          <>
+            <p role="status">
+              {solved
+                ? t('ถูกต้อง!', 'Correct!')
+                : guess !== null && !reveal
+                  ? t('ลองจุดอื่นอีกครั้ง', 'Try another point')
+                  : p.keys
+                    ? t('ดำควรเดินตรงไหน?', 'Where should Black play?')
+                    : t('ขาวต้องกันตรงไหน?', 'Where must White block?')}
+            </p>
+            <button
+              className="btn"
+              onClick={() => {
+                setGuess(null);
+                setReveal(!solved && !reveal);
+              }}
+            >
+              {reveal || solved ? t('ลองใหม่', 'Retry') : t('ดูเฉลย', 'Show answer')}
+            </button>
+          </>
+        )}
+        {(!answers.length || reveal || solved) && <p className="muted">{m(p.desc)}</p>}
         <Link className="btn" to={analyzeLink(board, p.setup.turn)}>
           {t('ลองบนกระดานวิเคราะห์ →', 'Try on the analysis board →')}
         </Link>

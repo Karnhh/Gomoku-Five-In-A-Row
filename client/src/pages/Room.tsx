@@ -346,6 +346,15 @@ export default function Room() {
     <main className="page play-page">
       <div className="play-layout">
         <div className="play-board">
+          {room.status === 'waiting' && (
+            <div className="invite">
+              <span>{t('ส่งรหัสนี้ให้เพื่อน', 'Share this room code')}</span>
+              <strong className="mono">{code}</strong>
+              <button className="btn primary" onClick={copy}>
+                {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกลิงก์', 'Copy link')}
+              </button>
+            </div>
+          )}
           <Board
             board={pauseOn ? HIDDEN_BOARD : board}
             onPlay={myTurn ? onTap : undefined}

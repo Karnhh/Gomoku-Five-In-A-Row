@@ -1,3 +1,4 @@
+import { useLang } from '../i18n.tsx';
 // The 15×15 board as an SVG: stones, the last move, the winning line, advice
 // heat, marks and ghost stones. It can be played with a mouse, a finger, a pen
 // or the keyboard, and every point has a text label for screen readers.
@@ -114,7 +115,7 @@ function Board({
   // keyboard: the point in focus, moved with the arrow keys and placed with Enter or Space
   const [focus, setFocus] = useState<number>(lastMove ?? 7 * SIZE + 7);
   const [keyboard, setKeyboard] = useState(false);
-  const th = typeof document !== 'undefined' && document.documentElement.lang === 'th';
+  const th = useLang().lang === 'th';
   const pointText = (cell: number) => {
     const p = board[cell];
     if (!p) return `${cellLabel(cell)} ${th ? 'ว่าง' : 'empty'}`;
@@ -135,7 +136,8 @@ function Board({
     if (move[e.key]) {
       e.preventDefault();
       const [dr, dc] = move[e.key];
-      setFocus(Math.min(SIZE - 1, Math.max(0, r + dr)) * SIZE + Math.min(SIZE - 1, Math.max(0, c + dc)));
+      const [top, left, bottom, right] = view ?? [0, 0, SIZE - 1, SIZE - 1];
+      setFocus(Math.min(bottom, Math.max(top, r + dr)) * SIZE + Math.min(right, Math.max(left, c + dc)));
       setKeyboard(true);
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -167,8 +169,8 @@ function Board({
         role={onPlay ? 'application' : 'img'}
         aria-label={
           onPlay
-            ? `${label ?? 'Board'}. ${th ? 'กดลูกศรเพื่อเลือกจุด แล้วกด Enter เพื่อวาง' : 'Use the arrow keys to pick a point and Enter to place.'}`
-            : (label ?? 'Board')
+            ? `${label ?? (th ? 'กระดาน' : 'Board')}. ${th ? 'กดลูกศรเพื่อเลือกจุด แล้วกด Enter เพื่อวาง' : 'Use the arrow keys to pick a point and Enter to place.'}`
+            : (label ?? (th ? 'กระดาน' : 'Board'))
         }
         tabIndex={onPlay ? 0 : undefined}
         onKeyDown={onPlay ? onKey : undefined}
@@ -269,6 +271,11 @@ function Board({
             ) : null,
           )}
       </svg>
+      {onPlay && (
+        <span className="sr-only" aria-live="polite">
+          {lastMove != null && board[lastMove] ? pointText(lastMove) : ''}
+        </span>
+      )}
       {onPlay && keyboard && (
         <span className="sr-only" aria-live="polite">
           {pointText(focus)}

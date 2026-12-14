@@ -74,10 +74,20 @@ function PictureWithGrid({ picture, result, alt }: { picture: Picture; result: B
 }
 
 /** The import card on the analysis page. `onUse` receives the board once the person confirms it. */
-export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => void }) {
+export default function PictureImport({
+  onUse,
+  open,
+  dropped,
+  onPreview,
+}: {
+  open: boolean;
+  dropped?: File;
+  onPreview: (board: number[] | null) => void;
+  onUse: (b: ImportedBoard) => void;
+}) {
   const { t } = useLang();
   const [status, setStatus] = useState<VisionStatus | null>(knownVisionStatus);
-  const [open, setOpen] = useState(false);
+
   /** the original file, kept to cut the board out of it at full resolution */
   const [source, setSource] = useState<Blob | null>(null);
   /** the picture shown and sent: the whole picture, or the board cut out of it */
@@ -105,18 +115,35 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
   }, []);
 
   async function take(file: Blob | null | undefined) {
-    if (!file || !file.type.startsWith('image/')) return;
+    if (busy || !file || !file.type.startsWith('image/')) return;
+    setCamera(false);
+    setBusy(true);
     setError(null);
     setResult(null);
+    setSource(null);
+    setPicture(null);
     setZoomed(false);
     try {
       setPicture(await preparePicture(file));
       setSource(file);
     } catch {
       setError({ kind: 'file' });
+    } finally {
+      setBusy(false);
     }
   }
 
+  useEffect(() => {
+    if (!open) setCamera(false);
+  }, [open]);
+  useEffect(() => {
+    onPreview(result?.board ?? null);
+  }, [onPreview, result]);
+  useEffect(() => {
+    if (dropped) void take(dropped);
+    // A drop is consumed once, never replayed when a request completes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dropped]);
   // a screenshot can be pasted straight in (Ctrl/Cmd + V) while the panel is open
   useEffect(() => {
     if (!open) return;
@@ -168,21 +195,28 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
     if (!source || !corners || !result?.board) return;
     const previous = result.board;
     try {
+      setBusy(true);
       const cut = await cropToBoard(source, corners);
       setPicture(cut);
       setZoomed(true);
       setResult(null);
       await send(cut.image, previous);
     } catch {
+      setBusy(false);
       setError({ kind: 'crop' });
     }
   }
 
-  // Until the server has answered, the card is drawn as it will most likely be (its text never
-  // depends on the answer), so the page appears whole and nothing below it moves. It goes away
-  // only if the server turns out to have no model or cannot be reached.
-  if (status === 'off' || status === 'unreachable') return null;
-
+  if (!open) return null;
+  if (status === 'off' || status === 'unreachable')
+    return (
+      <p className="callout">
+        {t(
+          'ตอนนี้อ่านรูปไม่ได้ ลองจัดหมากบนกระดานด้วยตัวเอง',
+          'Photo import is unavailable. You can still place stones on the board.',
+        )}
+      </p>
+    );
   const gateName = (a: Attempt) =>
     a.failedGate === 1
       ? t('ไม่ผ่านด่าน 1: รูปแบบคำตอบ', 'Failed gate 1: answer format')
@@ -257,42 +291,16 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
           : '';
 
   return (
-    <section className={`card ns-card ${open ? '' : 'closed'}`}>
-      <div className="ns-head">
-        <div>
-          <h2>
-            {t('นำเข้ากระดานจากรูป', 'Import a board from a picture')} <span className="pill">Neuro-Symbolic</span>
-          </h2>
-          <p className="muted small">
-            {open
-              ? t(
-                  'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 โมเดลระบุตำแหน่งมุมกระดานและหมากแต่ละเม็ด (ฝั่ง neural) แล้วเรขาคณิตและกติกาของเกมคำนวณและตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้ระบุใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่แนะนำ',
-                  'Take a screenshot or a photo of a 15×15 black-and-white board. A model points at the corners of the grid and at every stone (neural side); geometry and the rules of the game work out and check the board (symbolic side) and send back any problems; and you confirm the board before the engine suggests a move.',
-                )
-              : t(
-                  'อ่านกระดานจากรูปแคปจอหรือรูปถ่าย แล้วใช้ต่อบนกระดานนี้',
-                  'Read the board from a screenshot or a photo, then use it here.',
-                )}
-            {open && (
-              <>
-                {' '}
-                <Link to="/theory#neuro">{t('ดูวิธีทำงานทีละขั้น →', 'See how it works, step by step →')}</Link>
-              </>
-            )}
-          </p>
-        </div>
-        <button
-          className="btn"
-          onClick={() => {
-            setOpen(!open);
-            setCamera(false);
-          }}
-          aria-expanded={open}
-        >
-          {open ? t('ซ่อน', 'Hide') : t('เปิด', 'Open')}
-        </button>
-      </div>
-
+    <section className="card ns-card">
+      <p>
+        {t(
+          'เลือกภาพกระดานขาวดำ 15 × 15 หรือวางรูปบนกระดาน แล้วตรวจตำแหน่งหมากก่อนใช้',
+          'Choose a photo of a 15 × 15 black and white game or drop it on the board. Check the stones before importing.',
+        )}
+      </p>
+      <Link className="small" to="/theory#neuro">
+        {t('วิธีอ่านรูป', 'How photo analysis works')}
+      </Link>
       {open && (
         <div className="ns-body">
           {status === 'mock' && (

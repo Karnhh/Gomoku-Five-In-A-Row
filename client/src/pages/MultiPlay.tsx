@@ -1,3 +1,5 @@
+import { useGameExit } from '../useGameExit.ts';
+import { Modes } from '../components/Studio.tsx';
 // The 3–8 player page (/multi): the same 15×15 board, one color per player,
 // turns in order 1, 2, …, n, and the first five in a row wins. Played on one
 // device here, or across devices through an online room (MultiRoom.tsx). The
@@ -59,6 +61,7 @@ export default function MultiPlay() {
   const board = useMemo(() => boardFromMovesN(game?.moves ?? [], n), [game?.moves, n]);
   const turn = playerOfMove(game?.moves.length ?? 0, n);
   const running = !!game && !game.result;
+  const canLeave = useGameExit(running && game.moves.length > 0);
   const { hint, hintMs } = settings;
   const advice = useAdvice(board, turn, running && hint, hintMs, n);
 
@@ -113,14 +116,8 @@ export default function MultiPlay() {
   if (!game) {
     return (
       <main className="page play-setup">
-        <span className="tag">{t('เล่นหลายคน', 'Multiplayer')}</span>
-        <h1>{t('หมากห้าตัว 3–8 คน', 'Five in a Row for 3–8 players')}</h1>
-        <p className="muted intro">
-          {t(
-            'กระดาน 15×15 เท่าเดิม แต่ละคนได้หมากคนละสี ผลัดกันวางตามลำดับ 1, 2, 3, … แล้ววนกลับมาที่ 1 ใครเรียงหมากสีของตัวเองได้ 5 ตัวติดกันก่อน (แนวนอน แนวตั้ง หรือแนวทแยง) เป็นฝ่ายชนะ ถ้ากระดานเต็มก่อนถือว่าเสมอ เล่นบนเครื่องเดียวโดยส่งต่อกัน',
-            'The same 15×15 board, one stone color per player. Players take turns in order 1, 2, 3, … and back to 1. The first to line up five of their own color (horizontally, vertically or diagonally) wins; a full board is a draw. Pass one device round.',
-          )}
-        </p>
+        <h1>{t('เริ่มเกมใหม่', 'New game')}</h1>
+        <Modes mode="multi" />
         <section className="card setup-card multi-count">
           <div className="field">
             <span className="field-label">{t('จำนวนผู้เล่น', 'Number of players')}</span>
@@ -147,37 +144,40 @@ export default function MultiPlay() {
         <div className="setup-grid">
           <section className="card setup-card">
             <h2>{t('บนเครื่องเดียว', 'One device')}</h2>
-            <label className="check">
-              <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
-              <span>
-                {t('แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)', 'Show player numbers on the stones (helps tell colors apart)')}
-              </span>
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={settings.hint}
-                onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
-              />
-              <span>
-                {t('แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)', 'Show next-move advice (can be switched during play)')}
-              </span>
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={settings.confirm}
-                onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
-              />
-              <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
-            </label>
+            <details>
+              <summary>{t('ตั้งค่าเกม', 'Game settings')}</summary>
+              <label className="check">
+                <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
+                <span>
+                  {t('แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)', 'Show player numbers on the stones (helps tell colors apart)')}
+                </span>
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={settings.hint}
+                  onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
+                />
+                <span>
+                  {t('แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)', 'Show next-move advice (can be switched during play)')}
+                </span>
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={settings.confirm}
+                  onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
+                />
+                <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
+              </label>
+            </details>
             <button className="btn primary big" onClick={start}>
               {t(`เริ่มเกม ${settings.players} คน`, `Start a ${settings.players}-player game`)}
             </button>
           </section>
           {ONLINE_ENABLED && <OnlineMulti players={settings.players} />}
-          <section className="card setup-card">
-            <h2>{t('ตัวช่วยคิดเมื่อมีหลายคน', 'The helper with many players')}</h2>
+          <details className="card setup-card">
+            <summary>{t('AI คิดอย่างไรเมื่อเล่นหลายคน', 'How multiplayer advice works')}</summary>
             <p className="muted">
               {t(
                 'minimax และ α–β ในหน้าทฤษฎีใช้กับเกมสองฝ่าย ที่ฝ่ายหนึ่งได้เท่ากับอีกฝ่ายเสีย เมื่อมี 3 คนขึ้นไป ตัวช่วยจึงใช้สมมติฐานแบบ paranoid: มองว่าผู้เล่นคนอื่นทุกคนเป็นทีมเดียวกันที่พยายามให้คนที่กำลังจะเดินแพ้ เกมจึงกลับเป็นสองฝ่าย และใช้ α–β ตัวเดิมได้',
@@ -193,7 +193,7 @@ export default function MultiPlay() {
             <Link className="inline-link" to="/play">
               {t('← กลับไปเล่น 2 คน', '← Back to two players')}
             </Link>
-          </section>
+          </details>
         </div>
       </main>
     );
@@ -201,6 +201,7 @@ export default function MultiPlay() {
 
   // ---------- game screen ----------
   const res = game.result;
+
   let status: string;
   if (!res) {
     status =
@@ -271,12 +272,18 @@ export default function MultiPlay() {
             <button className="btn" onClick={undo} disabled={game.moves.length === 0}>
               {t('ย้อนตา', 'Undo')}
             </button>
-            <button className="btn primary" onClick={start}>
+            <button
+              className="btn primary"
+              onClick={() => {
+                if (canLeave()) start();
+              }}
+            >
               {t('เกมใหม่', 'New game')}
             </button>
             <button
               className="btn wide"
               onClick={() => {
+                if (!canLeave()) return;
                 setGame(null);
                 setPending(null);
               }}

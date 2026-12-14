@@ -158,7 +158,6 @@ export function EvalDemo() {
 /** One line of the move-ordering table: a search setting and its result (null until it has run). */
 interface BenchRow {
   key: string;
-  label: string;
   res: SearchResult | null;
 }
 
@@ -170,6 +169,12 @@ export function OrderingBench() {
   const [rows, setRows] = useState<BenchRow[] | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const variants: [string, string, Partial<SearchOptions>][] = [
+    ['mm', t('Minimax ไม่ตัดกิ่ง', 'Minimax, no pruning'), { alphaBeta: false }],
+    ['worst', t('α–β ลองตาแย่ก่อน', 'α–β, worst moves first'), { order: 'worst' }],
+    ['index', t('α–β เรียงตามตำแหน่งบนกระดาน', 'α–β, board order'), { order: 'index' }],
+    ['best', t('α–β ลองตาดีก่อน (move ordering)', 'α–β, best moves first (move ordering)'), { order: 'best' }],
+  ];
   async function run() {
     const eng = getEngine();
     eng.cancel();
@@ -182,13 +187,7 @@ export function OrderingBench() {
       rootWidth: 8,
       exactRoot: false,
     };
-    const variants: [string, string, Partial<SearchOptions>][] = [
-      ['mm', t('Minimax ไม่ตัดกิ่ง', 'Minimax, no pruning'), { alphaBeta: false }],
-      ['worst', t('α–β ลองตาแย่ก่อน', 'α–β, worst moves first'), { order: 'worst' }],
-      ['index', t('α–β เรียงตามตำแหน่งบนกระดาน', 'α–β, board order'), { order: 'index' }],
-      ['best', t('α–β ลองตาดีก่อน (move ordering)', 'α–β, best moves first (move ordering)'), { order: 'best' }],
-    ];
-    const out: BenchRow[] = variants.map(([key, label]) => ({ key, label, res: null }));
+    const out: BenchRow[] = variants.map(([key]) => ({ key, res: null }));
     setRows([...out]);
     for (let i = 0; i < variants.length; i++) {
       out[i] = { ...out[i], res: await eng.run(sample, SAMPLE.turn, { ...base, ...variants[i][2] }) };
@@ -236,7 +235,7 @@ export function OrderingBench() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.key}>
-                <td>{r.label}</td>
+                <td>{variants.find(([key]) => key === r.key)?.[1]}</td>
                 <td className="mono">{r.res ? num(r.res.nodes) : '…'}</td>
                 <td className="bar-cell">
                   <div className="bar">

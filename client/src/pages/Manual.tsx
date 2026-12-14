@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Contents } from '../components/Studio.tsx';
 // The user manual (/manual): how to use each page, and what online games record (#privacy).
 import { Link } from 'react-router-dom';
 import { ONLINE_ENABLED } from '../online/flag.ts';
@@ -6,12 +8,14 @@ import { useLang } from '../i18n.tsx';
 /** The user manual. */
 export default function Manual() {
   const { t } = useLang();
+  const [query, setQuery] = useState('');
+  const [matches, setMatches] = useState<string[]>([]);
   const U = ({ th, en }: { th: string; en: string }) => <span className="ui">{t(th, en)}</span>;
   const toc: [string, string][] = [
     ['nav', t('1. การนำทางในเว็บ', '1. Getting around')],
     ['rules', t('2. กติกา', '2. Rules')],
     ['play', t('3. เล่นกับเพื่อน', '3. Play with a friend')],
-    ['next', t('4. ตาต่อไป', '4. Next move')],
+    ['next', t('4. วิเคราะห์', '4. Analyze')],
     ['score', t('5. อ่านคะแนน', '5. Reading the score')],
     ['tree', t('6. ต้นไม้เกม', '6. Game tree')],
     ['other', t('7. หน้าอื่น ๆ', '7. Other pages')],
@@ -20,69 +24,48 @@ export default function Manual() {
   ];
   return (
     <main className="page manual-page">
-      <span className="tag">{t('คู่มือการใช้งาน', 'User manual')}</span>
-      <h1>{t('วิธีใช้เว็บนี้', 'How to use this site')}</h1>
-      <p className="muted intro">
-        {t(
-          'เว็บนี้มีสองส่วนหลัก: กระดานสำหรับเล่นหมากห้าตัวกับเพื่อน และตัวช่วยที่ประเมินว่าตาต่อไปควรวางตรงไหน',
-          'This site has two main parts: a board for playing five in a row with a friend, and an advisor that estimates where to play next.',
-        )}
-      </p>
-      <nav className="toc">
-        {toc.map(([id, label]) => (
-          <a key={id} href={`#${id}`}>
-            {label}
-          </a>
-        ))}
-      </nav>
+      <h1>{t('คู่มือการเล่น', 'Help center')}</h1>
+      <input
+        type="search"
+        className="help-search"
+        value={query}
+        placeholder={t('ค้นหาในคู่มือ', 'Search help')}
+        aria-label={t('ค้นหาในคู่มือ', 'Search help')}
+        onChange={(e) => {
+          const value = e.target.value;
+          setQuery(value);
+          setMatches(
+            toc
+              .filter(([id]) =>
+                document.getElementById(id)?.textContent?.toLowerCase().includes(value.trim().toLowerCase()),
+              )
+              .map(([id]) => id),
+          );
+        }}
+      />
+      {query.trim() && (
+        <div className="toc">
+          {matches.length
+            ? toc
+                .filter(([id]) => matches.includes(id))
+                .map(([id, label]) => (
+                  <a href={'#' + id} key={id}>
+                    {label}
+                  </a>
+                ))
+            : t('ไม่พบหัวข้อที่ตรงกัน', 'No matching topics')}
+        </div>
+      )}
+      <Contents items={toc} />
 
       <section className="t-section" id="nav">
         <h2>{t('1. การนำทางในเว็บ', '1. Getting around')}</h2>
         <p>
           {t(
-            'แถบเมนูอยู่ด้านบนของทุกหน้าและติดอยู่กับจอเมื่อเลื่อนลง บนจอแคบเมนูจะอยู่แถวที่สอง ใต้ชื่อเว็บ',
-            'The menu bar sits at the top of every page and stays in view as you scroll. On a narrow screen the menu is on a second row, under the site name.',
+            'กดชื่อ Gomoku เพื่อกลับหน้าแรก เมนูเล่นใช้เริ่มเกม เมนูวิเคราะห์ใช้จัดหมากหรืออ่านรูป ส่วนเรียนรู้รวมทฤษฎี รูปแบบหมาก คู่มือ และแหล่งอ้างอิง เปลี่ยนภาษาด้วย TH / EN',
+            'Select Gomoku to return home. Play starts a game, Analyze opens the board editor, and Learn brings together theory, patterns, help and references. Use TH / EN to switch languages.',
           )}
         </p>
-        <ul className="t-list">
-          <li>
-            <b>{t('กลับหน้าแรก', 'Back to the home page')}</b>{' '}
-            {t(
-              'กดเมนู "หน้าแรก" หรือกดชื่อเว็บและรูปหมากดำ-ขาวที่มุมซ้ายบน',
-              'press the "Home" menu item, or the site name and the black-and-white stones at the top left.',
-            )}
-          </li>
-          <li>
-            <U th="เล่น" en="Play" />{' '}
-            {t('กระดานสำหรับเล่นกับเพื่อน สองคน หรือ 3–8 คน', 'the board for playing with friends: two players, or 3–8.')}
-          </li>
-          <li>
-            <U th="ทฤษฎี" en="Theory" /> {t('อธิบายวิธีคิดของตัวช่วย', 'how the advisor thinks.')}
-          </li>
-          <li>
-            <U th="รูปแบบหมาก" en="Patterns" /> {t('คลังรูปแบบที่ควรรู้', 'the shapes worth knowing.')}
-          </li>
-          <li>
-            <U th="ตาต่อไป" en="Next move" /> {t('จัดกระดานแล้วขอคำแนะนำ', 'set up a board and ask for advice.')}
-          </li>
-          <li>
-            <b>TH / EN</b> {t('มุมขวาบน สลับภาษาไทยกับอังกฤษ', 'at the top right, switches between Thai and English.')}
-          </li>
-          <li>
-            <b>{t('ท้ายหน้า', 'Page footer')}</b>{' '}
-            {t(
-              'มีลิงก์ไป "คู่มือการใช้งาน" (หน้านี้) และ "แหล่งอ้างอิง"',
-              'has links to the "User manual" (this page) and the "References".',
-            )}
-          </li>
-          <li>{t('เมนูของหน้าที่เปิดอยู่จะมีพื้นหลังเด่นกว่าเมนูอื่น', 'The menu item of the current page is highlighted.')}</li>
-          <li>
-            {t(
-              'แถบหัวข้อใต้ชื่อหน้านี้และหน้าทฤษฎีกดเพื่อกระโดดไปหัวข้อนั้นได้ และปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้ตามปกติ',
-              'The list of sections under the title of this page and of the Theory page jumps to each section, and the browser’s back button works as usual.',
-            )}
-          </li>
-        </ul>
       </section>
 
       <section className="t-section" id="rules">
@@ -123,10 +106,12 @@ export default function Manual() {
         <h2>{t('3. เล่นกับเพื่อน', '3. Play with a friend')}</h2>
         <p>
           {t(
-            'เมนู "เล่น" ใช้เล่นสองคนบนเครื่องเดียว ผลัดกันแตะกระดาน',
-            'The "Play" menu is for two players on one device, taking turns on the same screen.',
+            'เลือกจำนวนคน หรือเลือกออนไลน์ถ้าเปิดให้ใช้งาน กด “ตั้งค่าเกม” เพื่อปรับตัวเลือกก่อนเริ่ม',
+            'Choose a player count or Online when available. Open Game settings to adjust the defaults before starting.',
           )}
         </p>
+
+        <p>{t('เลือก “2 คน” เพื่อผลัดกันเล่นบนเครื่องเดียว', 'Choose “2 players” to take turns on the same screen.')}</p>
         <h3>{t('ก่อนเริ่มเกม', 'Before the game')}</h3>
         <ol className="steps">
           <li>
@@ -193,7 +178,7 @@ export default function Manual() {
           </li>
           <li>
             <b>{t('วิเคราะห์ตำแหน่งนี้', 'Analyze this position')}</b>{' '}
-            {t('เปิดกระดานปัจจุบันในหน้า "ตาต่อไป"', 'opens the current board on the "Next move" page.')}
+            {t('เปิดกระดานปัจจุบันในหน้า "วิเคราะห์"', 'opens the current board on the "Analyze" page.')}
           </li>
         </ul>
         <h3>{t('คำแนะนำตาต่อไประหว่างเล่น', 'Next-move advice during play')}</h3>
@@ -261,11 +246,17 @@ export default function Manual() {
       </section>
 
       <section className="t-section" id="next">
-        <h2>{t('4. ตาต่อไป', '4. Next move')}</h2>
+        <h2>{t('4. วิเคราะห์', '4. Analyze')}</h2>
         <p>
           {t(
-            'เมนู "ตาต่อไป" ใช้จัดกระดานตามเกมที่เล่นอยู่ (ที่นี่หรือที่อื่น) แล้วให้ตัวช่วยประเมินว่าควรวางตรงไหน หน้านี้เริ่มจากกระดานว่าง',
-            'The "Next move" menu lets you set up the board from a game you are playing (here or elsewhere) and ask the advisor where to play. It starts with an empty board.',
+            'เมนู "วิเคราะห์" ใช้จัดกระดานตามเกมที่เล่นอยู่ (ที่นี่หรือที่อื่น) แล้วให้ตัวช่วยประเมินว่าควรวางตรงไหน หน้านี้เริ่มจากกระดานว่าง',
+            'The "Analyze" menu lets you set up the board from a game you are playing (here or elsewhere) and ask the advisor where to play. It starts with an empty board.',
+          )}
+        </p>
+        <p>
+          {t(
+            'เปิด “เครื่องมือกระดาน” เพื่อล้างกระดาน โหลดตัวอย่าง หรือคัดลอกตำแหน่งเป็นข้อความ',
+            'Open “Board tools” to clear the board, load a sample or copy the position as text.',
           )}
         </p>
         <ol className="steps">
@@ -279,8 +270,8 @@ export default function Manual() {
           <li>
             <b>{t('จัดหมาก', 'Set up')}</b>{' '}
             {t(
-              '"สลับสี" วางดำกับขาวสลับกันตามลำดับการเดิน ถ้าจะจัดกระดานเองให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร "ย้อนการแก้ไข" ยกเลิกการแก้ไขครั้งล่าสุด',
-              '"Alternate" places Black and White in turn. To set up freely pick a color or "Erase"; the side to move is then worked out from the stone count. "Undo edit" takes back the last change.',
+              '"สลับสี" วางดำกับขาวสลับกันตามลำดับการเดิน ถ้าจะจัดกระดานเองให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร "ย้อน" ยกเลิกการแก้ไขครั้งล่าสุด',
+              '"Alternate" places Black and White in turn. To set up freely pick a color or "Erase"; the side to move is then worked out from the stone count. "Undo" takes back the last change.',
             )}
           </li>
           <li>{t('คลิกหมากที่วางแล้วเพื่อลบ', 'Click a stone to remove it.')}</li>
@@ -314,8 +305,8 @@ export default function Manual() {
           <li>
             <b>{t('นำเข้ากระดานจากรูป', 'Import a board from a picture')}</b>{' '}
             {t(
-              'เปิดการ์ดด้านบนกระดาน แล้วเลือกรูป ลากมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) หรือกด "เปิดกล้อง" แล้วถ่ายรูปกระดานหรือหน้าจอ (เบราว์เซอร์จะขออนุญาตใช้กล้องครั้งแรก ถ้าเครื่องมีหลายกล้อง เช่น กล้องหน้า กล้องหลังหลายเลนส์ กล้อง iPhone หรือ Desk View บน Mac เลือกได้จากรายการ "กล้อง" ถ้ากล้องรองรับ จะมีแถบปรับซูมและปุ่ม "เปิดแฟลช" ติ๊ก "ปรับแสงเอง" เพื่อปรับให้ภาพมืดหรือสว่างขึ้น (เฉพาะเบราว์เซอร์ที่รองรับ) หรือ "โหมดกลางคืน" เมื่อถ่ายในที่มืด ระบบจะรวมหลายเฟรมให้ภาพสว่างและเนียนขึ้น ต้องถือนิ่งราว 1 วินาที ตอนกดถ่ายจะมีเสียงชัตเตอร์ (ไม่มีเสียงถ้า iPhone เปิดสวิตช์ปิดเสียง) และสั่นถ้าเครื่องรองรับ ให้กระดานอยู่ในภาพครบและถ่ายตรงจากด้านบน) รูปต้องเป็นกระดานหมากดำ-ขาว 15×15 กด "อ่านกระดาน" แล้วดูผลของแต่ละด่าน เส้นสีฟ้าบนรูปคือตารางที่คำนวณจากมุมที่โมเดลระบุ ถ้าไม่ทับเส้นกระดานจริง แปลว่าโมเดลระบุมุมผิด ถ้ามีวงสีส้ม แปลว่าควรตรวจจุดนั้นกับรูป กด "ตัดเฉพาะกระดานแล้วอ่านใหม่" เพื่อให้อ่านอีกรอบจากรูปที่ตัดเฉพาะกระดานได้ กด "ใช้กระดานนี้" แล้วแตะแก้ได้ การ์ดนี้ขึ้นเฉพาะเมื่อ server ตั้งค่าโมเดลไว้แล้ว',
-              'open the card above the board, then choose, drop or paste (Ctrl/Cmd + V) a screenshot of a 15×15 black-and-white board, or press "Open the camera" and photograph the board or a screen (the browser asks for camera permission the first time; if the device has several cameras, such as front and back, several back lenses, or an iPhone or Desk View on a Mac, pick one from the "Camera" list; a zoom slider and a "Flash on" button appear when the camera supports them; tick "Adjust exposure" to make the picture darker or brighter (where the browser allows it), or "Night mode" in the dark, which combines several frames into a brighter, cleaner photo (hold still for about a second); the shutter clicks (silent when an iPhone is switched to silent) and buzzes where the device can; keep the whole board in view and shoot from straight above). Press "Read the board" and see what each gate found. The blue lines over the picture are the grid worked out from the corners the model pointed at; if they miss the real lines, the corners are wrong. Orange rings mark points to compare with the picture. "Crop to the board and read again" reads it once more from the board cut out of the picture. Press "Use this board" and tap to fix any point. The card only appears when the server has a model set up.',
+              'เปิดแท็บ “อ่านรูป” แล้วเลือกรูป ลากมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) หรือกด "เปิดกล้อง" แล้วถ่ายรูปกระดานหรือหน้าจอ (เบราว์เซอร์จะขออนุญาตใช้กล้องครั้งแรก ถ้าเครื่องมีหลายกล้อง เช่น กล้องหน้า กล้องหลังหลายเลนส์ กล้อง iPhone หรือ Desk View บน Mac เลือกได้จากรายการ "กล้อง" ถ้ากล้องรองรับ จะมีแถบปรับซูมและปุ่ม "เปิดแฟลช" ติ๊ก "ปรับแสงเอง" เพื่อปรับให้ภาพมืดหรือสว่างขึ้น (เฉพาะเบราว์เซอร์ที่รองรับ) หรือ "โหมดกลางคืน" เมื่อถ่ายในที่มืด ระบบจะรวมหลายเฟรมให้ภาพสว่างและเนียนขึ้น ต้องถือนิ่งราว 1 วินาที ตอนกดถ่ายจะมีเสียงชัตเตอร์ (ไม่มีเสียงถ้า iPhone เปิดสวิตช์ปิดเสียง) และสั่นถ้าเครื่องรองรับ ให้กระดานอยู่ในภาพครบและถ่ายตรงจากด้านบน) รูปต้องเป็นกระดานหมากดำ-ขาว 15×15 กด "อ่านกระดาน" แล้วดูผลของแต่ละด่าน เส้นสีฟ้าบนรูปคือตารางที่คำนวณจากมุมที่โมเดลระบุ ถ้าไม่ทับเส้นกระดานจริง แปลว่าโมเดลระบุมุมผิด ถ้ามีวงสีส้ม แปลว่าควรตรวจจุดนั้นกับรูป กด "ตัดเฉพาะกระดานแล้วอ่านใหม่" เพื่อให้อ่านอีกรอบจากรูปที่ตัดเฉพาะกระดานได้ กด "ใช้กระดานนี้" แล้วแตะแก้ได้ การ์ดนี้ขึ้นเฉพาะเมื่อ server ตั้งค่าโมเดลไว้แล้ว',
+              'open the Photo tab, then choose, drop or paste (Ctrl/Cmd + V) a screenshot of a 15×15 black-and-white board, or press "Open the camera" and photograph the board or a screen (the browser asks for camera permission the first time; if the device has several cameras, such as front and back, several back lenses, or an iPhone or Desk View on a Mac, pick one from the "Camera" list; a zoom slider and a "Flash on" button appear when the camera supports them; tick "Adjust exposure" to make the picture darker or brighter (where the browser allows it), or "Night mode" in the dark, which combines several frames into a brighter, cleaner photo (hold still for about a second); the shutter clicks (silent when an iPhone is switched to silent) and buzzes where the device can; keep the whole board in view and shoot from straight above). Press "Read the board" and see what each gate found. The blue lines over the picture are the grid worked out from the corners the model pointed at; if they miss the real lines, the corners are wrong. Orange rings mark points to compare with the picture. "Crop to the board and read again" reads it once more from the board cut out of the picture. Press "Use this board" and tap to fix any point. Photo import requires a configured server.',
             )}
           </li>
           <li>
@@ -373,8 +364,8 @@ export default function Manual() {
         <h2>{t('6. ต้นไม้เกม', '6. Game tree')}</h2>
         <p>
           {t(
-            'ในหน้า "ตาต่อไป" กดแท็บ "ต้นไม้เกม" เพื่อดู game tree 2 ชั้นจากตำแหน่งปัจจุบัน',
-            'On the "Next move" page, the "Game tree" tab shows a 2-ply game tree from the current position.',
+            'ในหน้า "วิเคราะห์" กดแท็บ "ต้นไม้เกม" เพื่อดู game tree 2 ชั้นจากตำแหน่งปัจจุบัน',
+            'On the "Analyze" page, the "Game tree" tab shows a 2-ply game tree from the current position.',
           )}
         </p>
         <ul className="t-list">
@@ -414,8 +405,8 @@ export default function Manual() {
               {t('รูปแบบหมาก', 'Patterns')}
             </Link>{' '}
             {t(
-              'คลังรูปแบบที่ควรรู้ เช่น สี่เปิด สามเปิด และ fork กด "ลองบนกระดานวิเคราะห์" เพื่อเปิดรูปแบบนั้นในหน้า "ตาต่อไป"',
-              'the shapes worth knowing, such as the open four, open three and forks. "Try on the analysis board" opens a shape on the "Next move" page.',
+              'คลังรูปแบบที่ควรรู้ เช่น สี่เปิด สามเปิด และ fork กด "ลองบนกระดานวิเคราะห์" เพื่อเปิดรูปแบบนั้นในหน้า "วิเคราะห์"',
+              'the shapes worth knowing, such as the open four, open three and forks. "Try on the analysis board" opens a shape on the "Analyze" page.',
             )}
           </li>
           <li>
@@ -499,8 +490,8 @@ export default function Manual() {
           </li>
           <li>
             {t(
-              'เกมที่เล่นบนเครื่องเดียว (สองคนหรือ 3–8 คน) และการใช้หน้า "ตาต่อไป" ทำงานในเบราว์เซอร์ของคุณเท่านั้น ไม่ได้ส่งออกไปที่ใด ยกเว้นเมื่อคุณนำเข้ากระดานจากรูป: รูปจะถูกส่งไปให้ผู้ให้บริการโมเดล (Google Gemini) อ่าน ถ้าใช้กล้อง ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น จะส่งเฉพาะรูปที่กดถ่าย และกล้องปิดทันทีหลังถ่ายหรือปิดการ์ด เว็บนี้ไม่เก็บและไม่บันทึกรูป แต่ผู้ให้บริการอาจนำไปปรับปรุงบริการและให้คนตรวจดูได้ จึงไม่ควรส่งรูปที่มีข้อมูลส่วนตัว',
-              'Games played on one device (two players or 3–8), and use of the "Next move" page. Both run only in your browser and nothing is sent anywhere, except when you import a board from a picture: the picture is sent to the model provider (Google Gemini) to be read. With the camera, the live view stays in your browser, only the photo you take is sent, and the camera switches off as soon as the photo is taken or the card is closed. This site does not store or log it, but the provider may use it to improve its service and people may review it, so do not send pictures with personal information.',
+              'เกมที่เล่นบนเครื่องเดียว (สองคนหรือ 3–8 คน) และการใช้หน้า "วิเคราะห์" ทำงานในเบราว์เซอร์ของคุณเท่านั้น ไม่ได้ส่งออกไปที่ใด ยกเว้นเมื่อคุณนำเข้ากระดานจากรูป: รูปจะถูกส่งไปให้ผู้ให้บริการโมเดล (Google Gemini) อ่าน ถ้าใช้กล้อง ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น จะส่งเฉพาะรูปที่กดถ่าย และกล้องปิดทันทีหลังถ่ายหรือปิดการ์ด เว็บนี้ไม่เก็บและไม่บันทึกรูป แต่ผู้ให้บริการอาจนำไปปรับปรุงบริการและให้คนตรวจดูได้ จึงไม่ควรส่งรูปที่มีข้อมูลส่วนตัว',
+              'Games played on one device (two players or 3–8), and use of the "Analyze" page. Both run only in your browser and nothing is sent anywhere, except when you import a board from a picture: the picture is sent to the model provider (Google Gemini) to be read. With the camera, the live view stays in your browser, only the photo you take is sent, and the camera switches off as soon as the photo is taken or the card is closed. This site does not store or log it, but the provider may use it to improve its service and people may review it, so do not send pictures with personal information.',
             )}
           </li>
         </ul>
@@ -565,7 +556,7 @@ export default function Manual() {
             {t('เริ่มเล่น', 'Start playing')}
           </Link>
           <Link to="/analyze" className="btn">
-            {t('ไปหน้าตาต่อไป', 'Go to Next move')}
+            {t('ไปหน้าวิเคราะห์', 'Go to Analyze')}
           </Link>
         </div>
       </section>
