@@ -61,6 +61,7 @@
       "runtimeExecutable": "env",
       "runtimeArgs": [
         "MONGODB_URI=",
+        "MONGODB_URI_DEV=",
         "VISION_MOCK=true",
         "npm",
         "run",

@@ -1,6 +1,7 @@
 // Where rooms live. On Vercel the Express app is a serverless function that
-// keeps nothing between requests, so rooms must be in MongoDB. Without
-// MONGODB_URI (local development, tests) an in-memory map is used instead.
+// keeps nothing between requests, so rooms must be in MongoDB. The real site
+// reads MONGODB_URI and everything else reads MONGODB_URI_DEV (see mongoVar);
+// without one (local development, tests) an in-memory map is used instead.
 
 import { MongoClient } from 'mongodb';
 import type { Collection } from 'mongodb';
@@ -281,8 +282,23 @@ export class MongoStore implements RoomStore {
   }
 }
 
-/** MongoDB if MONGODB_URI is set, otherwise memory. */
+/**
+ * The variable that holds this deployment's MongoDB connection string. The real site
+ * (production) reads MONGODB_URI. Everything else (Vercel previews such as the dev branch,
+ * `vercel dev`, local runs) reads MONGODB_URI_DEV only, so test data cannot reach the real
+ * database even when MONGODB_URI is set for every environment.
+ */
+export function mongoVar(env: NodeJS.ProcessEnv = process.env): 'MONGODB_URI' | 'MONGODB_URI_DEV' {
+  return deployEnv(env) === 'production' ? 'MONGODB_URI' : 'MONGODB_URI_DEV';
+}
+
+/** This deployment's connection string (from mongoVar's variable), or undefined if it is unset or blank. */
+export function mongoUri(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  return env[mongoVar(env)]?.trim() || undefined;
+}
+
+/** MongoDB if this deployment's connection string is set (see mongoVar), otherwise memory. */
 export function defaultStore(): RoomStore {
-  const uri = process.env.MONGODB_URI;
+  const uri = mongoUri();
   return uri ? new MongoStore(uri) : new MemoryStore();
 }

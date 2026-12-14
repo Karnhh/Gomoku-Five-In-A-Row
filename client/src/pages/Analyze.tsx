@@ -219,7 +219,7 @@ export default function Analyze() {
         <div className="callout small">
           {t(
             `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "จัดหมาก" ด้านบนกระดาน จุดที่แตะแล้วจะหายไป`,
-            `This board came from a picture. ${suspects.length} points should be checked (orange rings): compare with the picture and tap to fix, choosing the stone color under "Set up". A ring disappears once its point is tapped.`,
+            `This board came from a picture. ${suspects.length} ${suspects.length === 1 ? 'point' : 'points'} should be checked (orange rings): compare with the picture and tap to fix, choosing the stone color under "Set up". A ring disappears once its point is tapped.`,
           )}
           <button className="btn sm" onClick={() => setSuspects([])}>
             {t('ตรวจครบแล้ว', 'All checked')}

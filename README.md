@@ -45,7 +45,7 @@ npm run build
 
 Code style: Prettier formats every file (settings in `.prettierrc.json`, 120 columns, single quotes) and ESLint (`eslint.config.mjs`) checks the code with the TypeScript and React Hooks rules. Every file starts with a comment on what it is for, and everything a file exports has a `/** … */` comment, so editors show it on hover. Run `npm run format` and `npm run lint` before committing.
 
-To try online play without touching the database, start the `api-memory` entry of `.claude/launch.json`: the API on port 3000 with `MONGODB_URI` blanked (rooms are kept in memory and vanish on restart) and the stand-in picture model. Two browser tabs on different ports (`dev` on 5173 and `dev2` on 5174) keep separate seat keys, so they act as two devices.
+To try online play without touching the database, start the `api-memory` entry of `.claude/launch.json`: the API on port 3000 with `MONGODB_URI_DEV` blanked (rooms are kept in memory and vanish on restart) and the stand-in picture model. Two browser tabs on different ports (`dev` on 5173 and `dev2` on 5174) keep separate seat keys, so they act as two devices.
 
 ### Screens and input
 
@@ -75,7 +75,7 @@ client/   Vite + React + TypeScript (the website)
 server/   Express + TypeScript
   src/game.ts                 all room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
-  src/store.ts                room storage: MongoDB if MONGODB_URI is set, otherwise in memory
+  src/store.ts                room storage: MongoDB if MONGODB_URI (production) or MONGODB_URI_DEV (anything else) is set, otherwise in memory
   src/rooms.ts                room routes
   src/multirooms.ts           3–8 player room routes (/api/multi)
   src/http.ts                 helpers both room routers share (codes, tokens, errors)
@@ -186,7 +186,7 @@ Most problems come from the two address variables. Each one holds the **other** 
 
 Only the production branch (`main`) updates the real site. Pushing any other branch, such as `feature/multiplayer`, makes Vercel build a **Preview** of both projects at addresses of their own (`<project>-git-<branch>-<account>.vercel.app`); the real site does not change until the branch is merged into `main`. Things to know:
 
-- **Preview variables:** variables ticked for _Preview_ are used by previews too. By default that includes `MONGODB_URI`, so a preview backend writes to the same database. Every event and game record carries an `env` field (`production`, `preview`, `development` or `local`, from Vercel's `VERCEL_ENV`), so preview and local data can be filtered out: see "Looking at the data". `/api/health` shows the value too.
+- **Preview variables:** variables ticked for _Preview_ are used by previews too, but the database is the exception: only production reads `MONGODB_URI`. A preview backend (and a local run) reads `MONGODB_URI_DEV` instead, so preview data cannot reach the real database. Without `MONGODB_URI_DEV` a preview keeps rooms in memory, which loses them between requests, and `/api/health` says so. Every event and game record carries an `env` field (`production`, `preview`, `development` or `local`, from Vercel's `VERCEL_ENV`), so preview and local data can be filtered out: see "Looking at the data". `/api/health` shows the value too.
 - **Online play and picture reading on a preview:** a preview frontend still points at the production backend (`VITE_API_URL`), which only accepts requests from the addresses in `CLIENT_ORIGIN`, so these two features fail there. To test them, give the branch its own values: in the frontend project, `VITE_API_URL` = the backend's branch address (Preview, that branch only); in the backend project, add the frontend's branch address to `CLIENT_ORIGIN` for Preview. Then redeploy both previews. Play on one device (two or 3–8 players), the theory and the advice on "Next move" need no backend and work on any preview.
 - **Who can open a preview:** Vercel protects previews by default (Settings → Deployment Protection), so only people signed in to the Vercel team can open them until that is turned off.
 
@@ -550,7 +550,7 @@ npm run build
 
 รูปแบบโค้ด: Prettier จัดรูปแบบทุกไฟล์ (ตั้งค่าใน `.prettierrc.json` กว้าง 120 ตัวอักษร ใช้ single quote) และ ESLint (`eslint.config.mjs`) ตรวจโค้ดด้วยกฎของ TypeScript และ React Hooks ทุกไฟล์ขึ้นต้นด้วยคอมเมนต์ว่าไฟล์นั้นมีไว้ทำอะไร และทุกอย่างที่ export มีคอมเมนต์ `/** … */` ให้ editor แสดงเมื่อชี้เมาส์ ก่อนคอมมิตให้รัน `npm run format` และ `npm run lint`
 
-ถ้าจะลองเล่นออนไลน์โดยไม่แตะฐานข้อมูล ให้เปิดรายการ `api-memory` ใน `.claude/launch.json` คือ API ที่พอร์ต 3000 โดยล้างค่า `MONGODB_URI` (ห้องเก็บในหน่วยความจำ หายเมื่อรีสตาร์ท) และใช้โมเดลอ่านรูปจำลอง แท็บเบราว์เซอร์สองแท็บที่ต่างพอร์ตกัน (`dev` ที่ 5173 และ `dev2` ที่ 5174) เก็บกุญแจที่นั่งแยกกัน จึงใช้แทนสองเครื่องได้
+ถ้าจะลองเล่นออนไลน์โดยไม่แตะฐานข้อมูล ให้เปิดรายการ `api-memory` ใน `.claude/launch.json` คือ API ที่พอร์ต 3000 โดยล้างค่า `MONGODB_URI_DEV` (ห้องเก็บในหน่วยความจำ หายเมื่อรีสตาร์ท) และใช้โมเดลอ่านรูปจำลอง แท็บเบราว์เซอร์สองแท็บที่ต่างพอร์ตกัน (`dev` ที่ 5173 และ `dev2` ที่ 5174) เก็บกุญแจที่นั่งแยกกัน จึงใช้แทนสองเครื่องได้
 
 ### หน้าจอและการควบคุม
 
@@ -580,7 +580,7 @@ client/   Vite + React + TypeScript (ตัวเว็บ)
 server/   Express + TypeScript
   src/game.ts                 ตรรกะของห้องทั้งหมด เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
-  src/store.ts                ที่เก็บห้อง: MongoDB ถ้าตั้ง MONGODB_URI ไม่อย่างนั้นเก็บในหน่วยความจำ
+  src/store.ts                ที่เก็บห้อง: MongoDB ถ้าตั้ง MONGODB_URI (production) หรือ MONGODB_URI_DEV (ที่อื่นทั้งหมด) ไม่อย่างนั้นเก็บในหน่วยความจำ
   src/rooms.ts                route ของห้อง
   src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
   src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (รหัสห้อง token การจัดการ error)
@@ -691,7 +691,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 เว็บจริงอัปเดตจาก branch production (`main`) เท่านั้น เมื่อ push branch อื่น เช่น `feature/multiplayer` Vercel จะ build **Preview** ของทั้งสอง project ไว้ที่ที่อยู่ของ branch นั้นเอง (`<project>-git-<branch>-<account>.vercel.app`) เว็บจริงไม่เปลี่ยนจนกว่าจะ merge branch เข้า `main` สิ่งที่ควรรู้:
 
-- **ตัวแปรของ Preview:** ตัวแปรที่ติ๊ก _Preview_ ไว้จะถูกใช้ใน Preview ด้วย ซึ่งโดยค่าเริ่มต้นรวม `MONGODB_URI` backend ของ Preview จึงเขียนลงฐานข้อมูลเดียวกัน ทุกเหตุการณ์และทุกเกมที่บันทึกจึงมีฟิลด์ `env` (`production`, `preview`, `development` หรือ `local` มาจาก `VERCEL_ENV` ของ Vercel) ไว้กรองข้อมูลจาก Preview และจากเครื่องออก ดูหัวข้อการดูข้อมูล และ `/api/health` ก็แสดงค่านี้ด้วย
+- **ตัวแปรของ Preview:** ตัวแปรที่ติ๊ก _Preview_ ไว้จะถูกใช้ใน Preview ด้วย ยกเว้นฐานข้อมูล: มีแค่ production ที่อ่าน `MONGODB_URI` ส่วน backend ของ Preview (และการรันบนเครื่อง) อ่าน `MONGODB_URI_DEV` แทน ข้อมูลจาก Preview จึงไม่มีทางเข้าฐานข้อมูลจริง ถ้าไม่ได้ตั้ง `MONGODB_URI_DEV` Preview จะเก็บห้องในหน่วยความจำ ซึ่งหายระหว่างคำขอ และ `/api/health` จะบอกไว้ ทุกเหตุการณ์และทุกเกมที่บันทึกจึงมีฟิลด์ `env` (`production`, `preview`, `development` หรือ `local` มาจาก `VERCEL_ENV` ของ Vercel) ไว้กรองข้อมูลจาก Preview และจากเครื่องออก ดูหัวข้อการดูข้อมูล และ `/api/health` ก็แสดงค่านี้ด้วย
 - **เล่นออนไลน์และอ่านรูปบน Preview:** หน้าเว็บของ Preview ยังชี้ไปที่ backend ตัวจริง (`VITE_API_URL`) ซึ่งรับคำขอเฉพาะจากที่อยู่ใน `CLIENT_ORIGIN` สองฟีเจอร์นี้จึงใช้ไม่ได้บน Preview ถ้าจะทดสอบ ให้ตั้งค่าแยกสำหรับ branch: project frontend ตั้ง `VITE_API_URL` = ที่อยู่ backend ของ branch (Preview เฉพาะ branch นั้น) และ project backend เพิ่มที่อยู่ frontend ของ branch ลงใน `CLIENT_ORIGIN` ของ Preview แล้ว Redeploy ทั้งสอง Preview ส่วนการเล่นบนเครื่องเดียว (ทั้ง 2 คนและ 3–8 คน) หน้าทฤษฎี และคำแนะนำในหน้า "ตาต่อไป" ไม่ต้องใช้ backend ใช้ได้ทุก Preview
 - **ใครเปิด Preview ได้:** Vercel ล็อก Preview ไว้เป็นค่าเริ่มต้น (Settings → Deployment Protection) เปิดได้เฉพาะคนที่ล็อกอินทีม Vercel จนกว่าจะปิดการล็อกนั้น
 

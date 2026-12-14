@@ -227,7 +227,11 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
   const readingSummary = (r: BoardFromPicture) => {
     const n = r.reading.attempts.length;
     const gates = [...new Set(r.reading.attempts.map((a) => a.failedGate).filter((g) => g !== null))].join(', ');
-    if (!r.board) return t(`รายละเอียดการอ่าน · ไม่ผ่านใน ${n} ครั้ง`, `Reading details · no valid reading in ${n} tries`);
+    if (!r.board)
+      return t(
+        `รายละเอียดการอ่าน · ไม่ผ่านใน ${n} ครั้ง`,
+        `Reading details · no valid reading in ${n} ${n === 1 ? 'try' : 'tries'}`,
+      );
     if (n === 1)
       return t('รายละเอียดการอ่าน · ผ่านครบ 3 ด่านในครั้งแรก', 'Reading details · passed all 3 gates on the first try');
     return t(
@@ -243,7 +247,7 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
       : result?.board
         ? t(
             `อ่านสำเร็จ ดำ ${stones(result.board, 1)} ขาว ${stones(result.board, 2)} ควรตรวจ ${result.suspects.length} จุด`,
-            `Read: ${stones(result.board, 1)} black, ${stones(result.board, 2)} white, ${result.suspects.length} points to check`,
+            `Read: ${stones(result.board, 1)} black, ${stones(result.board, 2)} white, ${result.suspects.length} point${result.suspects.length === 1 ? '' : 's'} to check`,
           )
         : result
           ? t('อ่านกระดานจากรูปนี้ไม่สำเร็จ', 'The board could not be read from this picture')
@@ -437,14 +441,17 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
                         {t('เทียบกับการอ่านรูปเต็ม:', 'Compared with the reading of the whole picture:')}{' '}
                         {result.disagreements === 0
                           ? t('ตรงกันทุกจุด', 'they agree on every point')
-                          : t(`ไม่ตรงกัน ${result.disagreements} จุด`, `they disagree on ${result.disagreements} points`)}
+                          : t(
+                              `ไม่ตรงกัน ${result.disagreements} จุด`,
+                              `they disagree on ${result.disagreements} point${result.disagreements === 1 ? '' : 's'}`,
+                            )}
                       </p>
                     )}
                     {result.suspects.length > 0 && (
                       <div className="callout small">
                         {t(
                           `มี ${result.suspects.length} จุดที่ควรตรวจ (วงสีส้ม): หมากที่อยู่ห่างจุดตัดมากกว่าปกติ หรือจุดที่ต่างจากการอ่านรอบก่อน หลังกด "ใช้กระดานนี้" แตะแก้บนกระดานได้`,
-                          `${result.suspects.length} points to check (orange rings): stones further from their intersection than usual, or points that differ from the earlier reading. After "Use this board" you can fix them on the board.`,
+                          `${result.suspects.length} point${result.suspects.length === 1 ? '' : 's'} to check (orange rings): stones further from their intersection than usual, or points that differ from the earlier reading. After "Use this board" you can fix them on the board.`,
                         )}
                       </div>
                     )}

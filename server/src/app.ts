@@ -9,7 +9,7 @@ import { modelFromEnv, visionRouter } from './vision.ts';
 import { deployEnv } from './log.ts';
 import { multiRoomsRouter } from './multirooms.ts';
 import type { ModelCall } from '@gomoku/ai/neuro-symbolic';
-import { defaultStore } from './store.ts';
+import { defaultStore, mongoUri, mongoVar } from './store.ts';
 import type { RoomStore } from './store.ts';
 import { RATE_RULES, RateLimiter, limit, securityHeaders } from './security.ts';
 
@@ -18,7 +18,7 @@ import { RATE_RULES, RateLimiter, limit, securityHeaders } from './security.ts';
  * store, a fake clock and a scripted vision model instead.
  */
 export function createApp(
-  /** where rooms and logs are kept; by default MongoDB if MONGODB_URI is set, else memory */
+  /** where rooms and logs are kept; by default MongoDB if this deployment's connection string is set, else memory */
   store: RoomStore = defaultStore(),
   /** current time in ms; replaced by a fake clock in tests */
   clock: () => number = Date.now,
@@ -42,12 +42,12 @@ export function createApp(
   app.use('/api/vision', limit(limiter, RATE_RULES.vision), express.json({ limit: '8mb' }), visionRouter(getModel));
   app.use(express.json({ limit: '10kb' }));
   app.get('/api/health', (_req, res) => {
-    const persistent = !!process.env.MONGODB_URI;
+    const persistent = !!mongoUri();
     // A serverless function keeps nothing in memory between requests, so on Vercel
     // the in-memory fallback would lose every room. Say so instead of failing quietly.
     const warning =
       !persistent && process.env.VERCEL
-        ? 'MONGODB_URI is not set: rooms are kept in memory and will be lost between requests'
+        ? `${mongoVar()} is not set: rooms are kept in memory and will be lost between requests`
         : undefined;
     res.json({
       ok: true,
