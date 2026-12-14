@@ -17,7 +17,7 @@ export default function Home() {
       title: t('กระดานเล่นกับเพื่อน', 'Play with a friend'),
       body: t(
         'กระดาน 15×15 สองคนบนเครื่องเดียว มีนาฬิกาคนละ 5 นาที ย้อนตา และแตะสองครั้งเพื่อยืนยัน หรือเล่น 3–8 คนด้วยหมากคนละสี',
-        'A 15×15 board for two on one device, with a 5-minute clock each, undo, and tap-twice-to-confirm; or 3–8 players with a colour each.',
+        'A 15×15 board for two on one device, with a 5-minute clock each, undo, and tap-twice-to-confirm; or 3–8 players with a color each.',
       ),
     },
     {

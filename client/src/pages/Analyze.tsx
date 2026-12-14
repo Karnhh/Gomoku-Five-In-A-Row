@@ -18,7 +18,7 @@ import type { SearchResult } from '@gomoku/ai/game-playing';
 import { SAMPLE } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 
-/** What a tap does while setting up: alternate colours, always black, always white, or erase. */
+/** What a tap does while setting up: alternate colors, always black, always white, or erase. */
 type Brush = 'auto' | 1 | 2 | 0;
 /** A position on the analysis board, kept in the undo history. */
 interface Snap {
@@ -274,46 +274,50 @@ export default function Analyze() {
             hoverColor={brush === 'auto' ? turn : brush === 0 ? null : brush}
             label={t('กระดานวิเคราะห์', 'Analysis board')}
           />
-          <div className="board-tools">
-            <span className="turn-chip">
-              <span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />
-              {t(`ตาของ${colorName(turn)}`, `${colorName(turn)} to move`)}
-            </span>
-            <button className="btn" onClick={undo} disabled={history.length === 0}>
-              ↶ {t('ย้อนการแก้ไข', 'Undo edit')}
-            </button>
-            <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>
-              {t('สลับฝ่ายเดิน', 'Swap turn')}
-            </button>
-            <button
-              className="btn"
-              onClick={() => {
-                setSuspects([]);
-                commit({ board: emptyBoard(), turn: 1, last: null });
-              }}
-              disabled={empty}
-            >
-              {t('ล้างกระดาน', 'Clear')}
-            </button>
-            <button
-              className="btn"
-              onClick={() => {
-                setSuspects([]);
-                commit(sampleSnap());
-              }}
-            >
-              {t('ตัวอย่าง', 'Sample')}
-            </button>
-            <button
-              className="btn"
-              onClick={copyAsText}
-              title={t(
-                'คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง',
-                "Copy the board as 15 lines of text, for the experiment's answer files",
-              )}
-            >
-              {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}
-            </button>
+          <div className="board-tools bottom">
+            <div className="turn-row">
+              <span className="turn-chip">
+                <span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />
+                {t(`ตาของ${colorName(turn)}`, `${colorName(turn)} to move`)}
+              </span>
+              <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>
+                {t('สลับฝ่ายเดิน', 'Swap turn')}
+              </button>
+            </div>
+            <div className="edit-actions">
+              <button className="btn" onClick={undo} disabled={history.length === 0}>
+                ↶ {t('ย้อนการแก้ไข', 'Undo edit')}
+              </button>
+              <button
+                className="btn"
+                onClick={() => {
+                  setSuspects([]);
+                  commit({ board: emptyBoard(), turn: 1, last: null });
+                }}
+                disabled={empty}
+              >
+                {t('ล้างกระดาน', 'Clear')}
+              </button>
+              <button
+                className="btn"
+                onClick={() => {
+                  setSuspects([]);
+                  commit(sampleSnap());
+                }}
+              >
+                {t('ตัวอย่าง', 'Sample')}
+              </button>
+              <button
+                className="btn"
+                onClick={copyAsText}
+                title={t(
+                  'คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง',
+                  "Copy the board as 15 lines of text, for the experiment's answer files",
+                )}
+              >
+                {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}
+              </button>
+            </div>
           </div>
           <p className="muted small help">
             {t(
@@ -375,9 +379,9 @@ export default function Analyze() {
           {myTurn && tab === 'advisor' && (
             <section className="card panel">
               <div className="panel-head">
-                <div className="field-inline">
+                <div className="field">
                   <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-                  <div className="seg small">
+                  <div className="seg small fill">
                     {THINK_TIMES.map((ms) => (
                       <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => setTimeMs(ms)}>
                         {ms / 1000}s

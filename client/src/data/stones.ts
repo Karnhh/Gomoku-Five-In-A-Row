@@ -1,7 +1,7 @@
-// Stone colours for up to 8 players. 1 and 2 stay black and white, so a 3–8 player
-// game reads like the two-player one with more colours added.
+// Stone colors for up to 8 players. 1 and 2 stay black and white, so a 3–8 player
+// game reads like the two-player one with more colors added.
 
-/** [Thai, English] colour name of player p's stones (index 0 unused). */
+/** [Thai, English] color name of player p's stones (index 0 unused). */
 export const STONE_NAMES: readonly (readonly [string, string])[] = [
   ['', ''],
   ['ดำ', 'Black'],

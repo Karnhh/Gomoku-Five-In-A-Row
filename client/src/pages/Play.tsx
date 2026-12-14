@@ -245,14 +245,16 @@ export default function Play() {
             </section>
           )}
 
-          <section className="card setup-card">
-            <h2>{t('เล่น 3–8 คน', '3–8 players')}</h2>
-            <p className="muted">
-              {t(
-                'บนเครื่องเดียว หรือคนละเครื่องด้วยรหัสห้อง กระดานเดิม หมากคนละสี ผลัดกันเดินตามลำดับ พร้อมตัวช่วยคิดตาต่อไปแบบหลายผู้เล่น',
-                'On one device or each on their own with a room code: the same board, one stone colour each, turns in order, and a next-move helper built for many players.',
-              )}
-            </p>
+          <section className="card setup-card strip">
+            <div className="strip-text">
+              <h2>{t('เล่น 3–8 คน', '3–8 players')}</h2>
+              <p className="muted">
+                {t(
+                  'บนเครื่องเดียว หรือคนละเครื่องด้วยรหัสห้อง กระดานเดิม หมากคนละสี ผลัดกันเดินตามลำดับ พร้อมตัวช่วยคิดตาต่อไปแบบหลายผู้เล่น',
+                  'On one device or each on their own with a room code: the same board, one stone color each, turns in order, and a next-move helper built for many players.',
+                )}
+              </p>
+            </div>
             <Link className="btn" to="/multi">
               {t('เล่นหลายคน →', 'Play with 3–8 →')}
             </Link>

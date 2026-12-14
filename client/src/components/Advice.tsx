@@ -132,9 +132,9 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
       </label>
       {on && (
         <>
-          <div className="field-inline">
+          <div className="field">
             <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-            <div className="seg small">
+            <div className="seg small fill">
               {THINK_TIMES.map((ms) => (
                 <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => onTime(ms)}>
                   {ms / 1000}s

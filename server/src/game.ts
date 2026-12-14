@@ -15,7 +15,7 @@ export type { First, Reason, RoomView, Status };
 export interface Room {
   /** five characters, shared with the friend who joins */
   code: string;
-  /** SHA-256 hash of each colour's secret seat token ('' while the seat is empty) */
+  /** SHA-256 hash of each color's secret seat token ('' while the seat is empty) */
   tokens: { 1: string; 2: string };
   /** thinking time per player in minutes; 0 = no clock */
   minutes: number;
@@ -34,17 +34,17 @@ export interface Room {
   startedAt?: number | null;
   /** epoch ms when the side to move started thinking */
   turnStartedAt: number | null;
-  /** colour that asked to take back its last move */
+  /** color that asked to take back its last move */
   undoBy: Player | null;
-  /** colour that asked for another game */
+  /** color that asked for another game */
   rematchBy: Player | null;
-  /** last time each colour polled, for the "opponent online" dot */
+  /** last time each color polled, for the "opponent online" dot */
   seen: { 1: number; 2: number };
   /** a time-out request, or a running time-out (see pauseState) */
   pause?: Pause | null;
   /** last poll time of each spectator, keyed by their browser key */
   watchers?: Record<string, number>;
-  /** counts games played in this room (colours swap on a rematch) */
+  /** counts games played in this room (colors swap on a rematch) */
   game: number;
   /** bumped on every write; used for compare-and-swap */
   version: number;
@@ -54,7 +54,7 @@ export interface Room {
 
 /** A time-out as stored in the room. */
 export interface Pause {
-  /** colour that asked */
+  /** color that asked */
   by: Player;
   /** length asked for, PAUSE_MIN_S to PAUSE_MAX_S */
   seconds: number;
@@ -84,10 +84,10 @@ export type Result = { ok: true; room: Room } | { ok: false; status: number; err
 const fail = (status: number, error: string): Result => ({ ok: false, status, error });
 const done = (room: Room): Result => ({ ok: true, room });
 
-/** Colour to move: black after an even number of moves. */
+/** Color to move: black after an even number of moves. */
 export const turnOf = (room: Room): Player => (room.moves.length % 2 === 0 ? 1 : 2);
 
-/** The colour whose seat `token` holds, or null for a spectator. */
+/** The color whose seat `token` holds, or null for a spectator. */
 export function colorOf(room: Room, token: string | undefined): Player | null {
   if (!token) return null;
   if (tokenMatches(room.tokens[1], token)) return 1;
@@ -96,7 +96,7 @@ export function colorOf(room: Room, token: string | undefined): Player | null {
 }
 
 /**
- * A new room holding only its creator. `first` decides the creator's colour
+ * A new room holding only its creator. `first` decides the creator's color
  * ('random' uses `rnd`, so tests can fix it).
  */
 export function createRoom(
@@ -277,7 +277,7 @@ export function pause(
   return done({ ...room, clock: remaining(room, now), turnStartedAt: until, pause: { ...room.pause, until } });
 }
 
-/** Both players have to ask. The second request starts a new game with the colours swapped. */
+/** Both players have to ask. The second request starts a new game with the colors swapped. */
 export function rematch(room: Room, color: Player, now: number): Result {
   if (room.status !== 'finished') return fail(409, 'game is still in progress');
   if (room.rematchBy === null || room.rematchBy === color) return done({ ...room, rematchBy: color });

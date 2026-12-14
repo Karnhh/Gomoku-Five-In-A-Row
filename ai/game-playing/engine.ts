@@ -2,8 +2,8 @@
 // Pure TypeScript with no DOM access, so it runs in a Web Worker and in node tests.
 //
 // Everything is built on "windows": every run of 5 consecutive points on the
-// board (572 of them). A window that holds k stones of one colour and none of
-// the other is a line that colour can still complete, so counting those windows
+// board (572 of them). A window that holds k stones of one color and none of
+// the other is a line that color can still complete, so counting those windows
 // by k gives the features of the evaluation function.
 
 import { CELLS, CENTER, DIRS, SIZE, idx, inBounds } from '@gomoku/shared/rules';
@@ -76,7 +76,7 @@ export type MoveOrder = 'best' | 'index' | 'worst';
 
 /**
  * A two-player position that keeps, for every window, how many stones of each
- * colour it holds. make() and unmake() update only the windows through one
+ * color it holds. make() and unmake() update only the windows through one
  * point (at most 20), so Eval never has to rescan the board.
  */
 export class Position {
@@ -85,7 +85,7 @@ export class Position {
   counts: [Int8Array, Int8Array];
   /** near[cell] = how many stones lie within 2 steps of cell */
   near: Int16Array;
-  /** colour to move */
+  /** color to move */
   side: Player;
   /** stones on the board */
   stones: number;
@@ -479,7 +479,7 @@ export function buildTree(board: Board, turn: Player, width: number, depth = 2):
   return { root, evaluated, pruned, leaves };
 }
 
-/** Eval feature counts for both colours, for the explanation widgets. */
+/** Eval feature counts for both colors, for the explanation widgets. */
 export function evalBreakdown(board: Board, turn: Player) {
   const pos = new Position(board, turn);
   return { black: pos.features(1), white: pos.features(2), score: pos.evaluate(), candidates: pos.nearbyEmpty() };

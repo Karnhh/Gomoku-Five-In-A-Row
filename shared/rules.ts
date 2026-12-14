@@ -89,7 +89,7 @@ export function isFull(board: Board): boolean {
   return true;
 }
 
-/** Replay a move list; black always plays first and the colours alternate. */
+/** Replay a move list; black always plays first and the colors alternate. */
 export function boardFromMoves(moves: readonly number[]): number[] {
   const board = emptyBoard();
   moves.forEach((cell, i) => {

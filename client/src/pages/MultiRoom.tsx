@@ -197,9 +197,9 @@ export default function MultiRoom() {
     );
   }
 
-  const colour = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
+  const colorName = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
   const seatName = (p: number) => (p === you ? t('คุณ', 'You') : t(`ผู้เล่น ${p}`, `Player ${p}`));
-  const seatFull = (p: number) => t(`ผู้เล่น ${p} (${colour(p)})`, `Player ${p} (${colour(p)})`);
+  const seatFull = (p: number) => t(`ผู้เล่น ${p} (${colorName(p)})`, `Player ${p} (${colorName(p)})`);
   const taken = room.joined.filter(Boolean).length;
   // a room of 3 starts by itself when full, so starting early only exists for 4 or more seats
   const earlyStart = n > MIN_PLAYERS;
@@ -249,7 +249,7 @@ export default function MultiRoom() {
   } else if (playing) {
     if (pending !== null && myTurn)
       status = t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`);
-    else if (myTurn) status = t(`ตาของคุณ (${colour(room.turn)})`, `Your move (${colour(room.turn)})`);
+    else if (myTurn) status = t(`ตาของคุณ (${colorName(room.turn)})`, `Your move (${colorName(room.turn)})`);
     else if (you === null || iLeft) status = t(`ตาของ${seatFull(room.turn)}`, `${seatFull(room.turn)} to move`);
     else status = t(`รอ${seatFull(room.turn)} เดิน…`, `Waiting for ${seatFull(room.turn)}…`);
   } else if (room.winner === 0) {
@@ -358,7 +358,7 @@ export default function MultiRoom() {
                         ? t('ยังไม่เข้าห้อง', 'not here yet')
                         : out
                           ? t('ออกจากเกมแล้ว', 'left the game')
-                          : colour(p)}
+                          : colorName(p)}
                       {room.first === p && playing && !out ? t(' · เดินก่อน', ' · first') : ''}
                     </span>
                   </div>

@@ -1,4 +1,4 @@
-// The 3–8 player page (/multi): the same 15×15 board, one colour per player,
+// The 3–8 player page (/multi): the same 15×15 board, one color per player,
 // turns in order 1, 2, …, n, and the first five in a row wins. Played on one
 // device here, or across devices through an online room (MultiRoom.tsx). The
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
@@ -62,7 +62,7 @@ export default function MultiPlay() {
   const { hint, hintMs } = settings;
   const advice = useAdvice(board, turn, running && hint, hintMs, n);
 
-  const colour = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
+  const colorName = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
   const playerName = (p: number) => t(`ผู้เล่น ${p}`, `Player ${p}`);
 
   function start() {
@@ -118,7 +118,7 @@ export default function MultiPlay() {
         <p className="muted intro">
           {t(
             'กระดาน 15×15 เท่าเดิม แต่ละคนได้หมากคนละสี ผลัดกันวางตามลำดับ 1, 2, 3, … แล้ววนกลับมาที่ 1 ใครเรียงหมากสีของตัวเองได้ 5 ตัวติดกันก่อน (แนวนอน แนวตั้ง หรือแนวทแยง) เป็นฝ่ายชนะ ถ้ากระดานเต็มก่อนถือว่าเสมอ เล่นบนเครื่องเดียวโดยส่งต่อกัน',
-            'The same 15×15 board, one stone colour per player. Players take turns in order 1, 2, 3, … and back to 1. The first to line up five of their own colour (horizontally, vertically or diagonally) wins; a full board is a draw. Pass one device round.',
+            'The same 15×15 board, one stone color per player. Players take turns in order 1, 2, 3, … and back to 1. The first to line up five of their own color (horizontally, vertically or diagonally) wins; a full board is a draw. Pass one device round.',
           )}
         </p>
         <section className="card setup-card multi-count">
@@ -136,10 +136,10 @@ export default function MultiPlay() {
               ))}
             </div>
           </div>
-          <ol className="multi-roster" aria-label={t('สีของผู้เล่นแต่ละคน', 'Each player’s colour')}>
+          <ol className="multi-roster" aria-label={t('สีของผู้เล่นแต่ละคน', 'Each player’s color')}>
             {Array.from({ length: settings.players }, (_, i) => i + 1).map((p) => (
               <li key={p}>
-                <span className={`chip-stone sm ${stoneClass(p)}`} /> {playerName(p)} · {colour(p)}
+                <span className={`chip-stone sm ${stoneClass(p)}`} /> {playerName(p)} · {colorName(p)}
               </li>
             ))}
           </ol>
@@ -150,7 +150,7 @@ export default function MultiPlay() {
             <label className="check">
               <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
               <span>
-                {t('แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)', 'Show player numbers on the stones (helps tell colours apart)')}
+                {t('แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)', 'Show player numbers on the stones (helps tell colors apart)')}
               </span>
             </label>
             <label className="check">
@@ -206,13 +206,13 @@ export default function MultiPlay() {
     status =
       pending !== null
         ? t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`)
-        : t(`ตาของ${playerName(turn)} (${colour(turn)})`, `${playerName(turn)} to move (${colour(turn)})`);
+        : t(`ตาของ${playerName(turn)} (${colorName(turn)})`, `${playerName(turn)} to move (${colorName(turn)})`);
   } else if (res.winner === 0) {
     status = t('เสมอ กระดานเต็ม', 'Draw: the board is full');
   } else {
     status = t(
-      `${playerName(res.winner)} (${colour(res.winner)}) ชนะ · เรียงครบ 5 ตัว`,
-      `${playerName(res.winner)} (${colour(res.winner)}) wins · five in a row`,
+      `${playerName(res.winner)} (${colorName(res.winner)}) ชนะ · เรียงครบ 5 ตัว`,
+      `${playerName(res.winner)} (${colorName(res.winner)}) wins · five in a row`,
     );
   }
 
@@ -243,7 +243,7 @@ export default function MultiPlay() {
                 <span className={`chip-stone ${stoneClass(p)}`} />
                 <div className="player-info">
                   <b>{playerName(p)}</b>
-                  <span className="muted small">{colour(p)}</span>
+                  <span className="muted small">{colorName(p)}</span>
                 </div>
               </div>
             ))}

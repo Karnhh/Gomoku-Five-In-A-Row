@@ -39,7 +39,7 @@ test('the host picks who moves first', () => {
   assert.equal(colorOf(createRoom('A', 'h', 'random', 5, 0, 0.9), 'h'), 2);
 });
 
-test('joining seats the guest in the other colour and starts the game', () => {
+test('joining seats the guest in the other color and starts the game', () => {
   const waiting = createRoom('A', 'h', 'opponent', 5, 0);
   assert.equal(waiting.status, 'waiting');
   const room = ok(join(waiting, 'g', 500));
@@ -132,7 +132,7 @@ test('undo needs the opponent to agree, and rewinds one move', () => {
   assert.equal(err(undo(accepted, 2, 'accept', 5000)).status, 409); // nothing pending
 });
 
-test('a rematch needs both players and swaps colours', () => {
+test('a rematch needs both players and swaps colors', () => {
   let room = ok(resign(started(), 2, 5000));
   assert.equal(err(rematch(started(), 1, 1)).status, 409); // game still running
   room = ok(rematch(room, 1, 6000));

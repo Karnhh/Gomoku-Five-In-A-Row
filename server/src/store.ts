@@ -33,7 +33,7 @@ export interface RoomStore {
   getMulti(code: string): Promise<MultiRoom | null>;
   /** like replace() */
   replaceMulti(room: MultiRoom): Promise<boolean>;
-  /** like touch(), with a seat number instead of a colour */
+  /** like touch(), with a seat number instead of a color */
   touchMulti(code: string, seat: number, now: number): Promise<void>;
   /** like watch() */
   watchMulti(code: string, key: string, now: number, drop: string[]): Promise<void>;

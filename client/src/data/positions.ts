@@ -4,7 +4,7 @@ import { boardFromLabels, cellLabel, parseLabel } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 import type { Msg } from '../i18n.tsx';
 
-/** A position written as labels: space-separated black and white points, and the colour to move. */
+/** A position written as labels: space-separated black and white points, and the color to move. */
 export interface Setup {
   blacks: string;
   whites: string;

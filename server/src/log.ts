@@ -57,7 +57,7 @@ export interface LogEvent {
   /** when it happened */
   at: Date;
   /**
-   * colour of the player who acted, or whose turn was passed ('skip'); in a 3–8 player
+   * color of the player who acted, or whose turn was passed ('skip'); in a 3–8 player
    * room their seat, 1–8; null when the server acted ('finish', a full room starting by itself)
    */
   color: number | null;
@@ -110,7 +110,7 @@ export interface GameRecord {
   labels: string[];
   /** number of moves played */
   plies: number;
-  /** colour (two players) or seat (3–8 players); 0 = draw */
+  /** color (two players) or seat (3–8 players); 0 = draw */
   winner: number;
   /** 'last' (3–8 players): everyone else left */
   reason: Reason | 'last';

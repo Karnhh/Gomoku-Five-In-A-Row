@@ -135,7 +135,7 @@ export type Gate2 =
   { ok: true; board: number[]; stones: PlacedStone[]; suspects: number[] } | { ok: false; errors: string[] };
 
 const where = (p: Point) => `[${Math.round(p[0])}, ${Math.round(p[1])}]`;
-const colourName = (c: Player) => (c === 1 ? 'black' : 'white');
+const colorName = (c: Player) => (c === 1 ? 'black' : 'white');
 
 /** Gate 2: put every stone on an intersection, or explain why that is not possible. */
 export function placeStones(reading: PointReading): Gate2 {
@@ -159,7 +159,7 @@ export function placeStones(reading: PointReading): Gate2 {
     const [u, v] = toGrid(point);
     if (!(u > -0.5 && u < LAST + 0.5 && v > -0.5 && v < LAST + 0.5)) {
       errors.push(
-        `The ${colourName(color)} stone at ${where(point)} is outside the grid. Leave out stones that are not on the grid, or check the corners.`,
+        `The ${colorName(color)} stone at ${where(point)} is outside the grid. Leave out stones that are not on the grid, or check the corners.`,
       );
       continue;
     }
@@ -169,7 +169,7 @@ export function placeStones(reading: PointReading): Gate2 {
     const offset = Math.hypot(u - col, v - row);
     if (offset > MAX_OFFSET) {
       errors.push(
-        `The ${colourName(color)} stone at ${where(point)} is between intersections (the nearest is ${cellLabel(cell)}, ${offset.toFixed(2)} of a square away). ` +
+        `The ${colorName(color)} stone at ${where(point)} is between intersections (the nearest is ${cellLabel(cell)}, ${offset.toFixed(2)} of a square away). ` +
           'Stones sit exactly on intersections: check where this stone is, and whether the corners are the corners of the grid.',
       );
       continue;

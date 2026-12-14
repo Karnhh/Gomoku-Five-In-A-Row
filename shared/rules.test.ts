@@ -78,7 +78,7 @@ test('lines do not wrap around the board edge', () => {
   assert.equal(findWinner(b3), null);
 });
 
-test('findWinner reports the colour', () => {
+test('findWinner reports the color', () => {
   const b = boardFromLabels('A1 B1 C1', 'D4 E5 F6 G7 H8');
   assert.equal(findWinner(b)?.winner, 2);
 });

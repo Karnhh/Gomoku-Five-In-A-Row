@@ -85,7 +85,7 @@ export function roomsRouter(
       if (!r.ok) return res.status(r.status).json({ error: r.error, room: view(room, color, now) });
       if (await store.replace(r.room)) {
         await recordChange(store, room, r.room, describe(room, r.room, color, now), now);
-        // colours swap on a rematch, so look the caller up again in the new state
+        // colors swap on a rematch, so look the caller up again in the new state
         return res.json(view({ ...r.room, version: r.room.version + 1 }, colorOf(r.room, tokenOf(req)), now));
       }
     }

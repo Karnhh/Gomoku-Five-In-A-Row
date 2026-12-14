@@ -599,8 +599,9 @@ p {
   flex-wrap: wrap;
   margin-top: 20px;
 }
+/* on the right edge of the page, so it lines up with the cards below */
 .hero-board {
-  justify-self: center;
+  justify-self: end;
   width: min(340px, 100%);
 }
 .features {
@@ -651,12 +652,16 @@ p {
 }
 
 /* ---------- play ---------- */
+/* Cards side by side share one height, so a row reads as one block. */
 .setup-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   margin-top: 24px;
-  align-items: start;
+}
+/* A last card left alone in its row takes the whole row instead of leaving a hole beside it. */
+.setup-grid > .setup-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .setup-card {
   display: flex;
@@ -666,6 +671,50 @@ p {
 }
 .setup-card h2 {
   margin: 0;
+}
+.setup-card p {
+  max-width: 75ch;
+} /* A full-width card with its text on the left and its one button on the right. */
+.setup-card.strip {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.strip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.strip-text p {
+  margin: 0;
+}
+.setup-card.strip > .btn {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .setup-card.strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+/* On a phone the choices stay on one row across the card's width, so none is left alone on a
+   second row; a long label wraps inside its own button, in balanced lines. */
+@media (max-width: 520px) {
+  .setup-card .field {
+    align-self: stretch;
+  }
+  .setup-card .seg {
+    display: grid;
+    grid-auto-flow: column;
+  }
+  .setup-card .seg button {
+    padding: 7px 6px;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+  }
 }
 .setup-card.soon {
   opacity: 0.85;
@@ -1185,12 +1234,41 @@ kbd,
   align-items: center;
   margin-top: 12px;
 }
+/* the two pickers above the board share one label column, so their choices start at the same place */
 .board-tools.top {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 10px;
   margin: 0 0 12px;
-  gap: 8px 16px;
 }
 .board-tools.top .field-inline {
-  flex-wrap: nowrap;
+  display: contents;
+}
+.board-tools.top .seg {
+  justify-self: start;
+}
+/* under the board: whose move it is with the button that changes it, then the edit buttons in even columns */
+.board-tools.bottom {
+  display: grid;
+  gap: 10px;
+}
+.turn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.edit-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.edit-actions .btn {
+  padding-inline: 8px;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
 }
 .board-tools .gap {
   margin-left: 8px;
@@ -1240,6 +1318,20 @@ kbd,
   gap: 10px 16px;
   align-items: center;
   justify-content: space-between;
+}
+.panel-head > .field {
+  flex: 1 1 100%;
+}
+/* one row of equal choices across the whole width (the thinking time), so none wraps onto a row of its own */
+.seg.fill {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.seg.fill button {
+  padding-inline: 2px;
+  white-space: nowrap;
+  text-align: center;
 }
 .thinking {
   display: grid;
@@ -1420,7 +1512,7 @@ kbd,
   text-anchor: middle;
   dominant-baseline: central;
 }
-/* a halo the colour of the panel, so an edge passing under a move label never runs through its letters */
+/* a halo the color of the panel, so an edge passing under a move label never runs through its letters */
 .tnode .tmove {
   paint-order: stroke;
   stroke: var(--surface-2);
@@ -1533,16 +1625,19 @@ kbd,
 .theory-page {
   max-width: 920px;
 }
+/* the sections in two even columns that read downwards, so no chip is left alone on a row */
 .toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  columns: 2;
+  column-gap: 8px;
   margin: 16px 0 8px;
 }
 .toc a {
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 6px;
   text-decoration: none;
-  padding: 5px 12px;
-  border-radius: 999px;
+  padding: 7px 12px;
+  border-radius: 10px;
   background: var(--surface-2);
   font-size: 14px;
   font-weight: 500;
@@ -2673,6 +2768,12 @@ kbd,
   .pattern-grid {
     grid-template-columns: 1fr 1fr;
   }
+  /* an odd card out sits centered under the pair above it, not beside an empty cell */
+  .pattern-grid > .pattern:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 8px);
+  }
   .analyze-layout {
     grid-template-columns: 1fr;
   }
@@ -2689,6 +2790,7 @@ kbd,
     gap: 24px;
   }
   .hero-board {
+    justify-self: center;
     width: min(300px, 100%);
   }
   .stats {
@@ -2784,6 +2886,25 @@ kbd,
   .pattern-grid {
     grid-template-columns: 1fr;
   }
+  .pattern-grid > .pattern:last-child:nth-child(odd) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: auto;
+  }
+  /* the home page's buttons: the main one across the row, the other two side by side */
+  .hero .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero .hero-actions .btn.primary {
+    grid-column: 1 / -1;
+  }
+  .toc {
+    columns: 1;
+  }
+  .edit-actions {
+    grid-template-columns: 1fr 1fr;
+  }
   .stat {
     padding: 12px;
   }
@@ -2838,6 +2959,34 @@ kbd,
   .data-table th,
   .data-table td {
     padding: 5px 4px;
+  }
+  /* long figures may wrap here rather than push the table past the screen */
+  .data-table td.num,
+  .data-table td.mono {
+    white-space: normal;
+  }
+  .hero-actions .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+/* phones: the pickers above the analysis board get tighter buttons so each fits beside its label… */
+@media (max-width: 400px) {
+  .board-tools.top .seg button {
+    padding-inline: 7px;
+  }
+}
+/* …and on the narrowest screens the label goes above its picker, which then fills the row */
+@media (max-width: 340px) {
+  .board-tools.top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .board-tools.top .seg {
+    display: grid;
+    grid-auto-flow: column;
+    justify-self: stretch;
+    margin-bottom: 6px;
   }
 }
 /* short portrait screens (the first iPhones, square screens): the status line
@@ -2933,7 +3082,7 @@ kbd,
 /* ---------- hover: mouse, trackpad, and Apple Pencil hovering over an iPad ----------
    Only once such a pointer has been seen (App adds .can-hover), so a finger tap
    on a phone never leaves an effect stuck. Everything here moves with transform,
-   colour or shadow, which the browser animates at the screen's own rate. */
+   color or shadow, which the browser animates at the screen's own rate. */
 .btn,
 .seg button,
 .lang-toggle button,
@@ -3006,7 +3155,7 @@ details > summary {
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.1);
 }
 
-/* the board: a faint stone of the colour a tap would place, under a mouse or a hovering Pencil */
+/* the board: a faint stone of the color a tap would place, under a mouse or a hovering Pencil */
 .stone.hover-ghost {
   opacity: 0.45;
   pointer-events: none;

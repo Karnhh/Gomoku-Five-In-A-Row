@@ -38,7 +38,7 @@ export interface Mark {
   cell: number;
   kind: 'key' | 'block' | 'suspect';
 }
-/** `color` is the player number: 1 black, 2 white, 3–8 the colours of a 3–8 player game. */
+/** `color` is the player number: 1 black, 2 white, 3–8 the colors of a 3–8 player game. */
 export interface Ghost {
   cell: number;
   color: number;
@@ -72,11 +72,11 @@ interface Props {
   /** accessible name of the board */
   label?: string;
   /**
-   * The colour a tap would place. With it, a mouse or a hovering Apple Pencil
+   * The color a tap would place. With it, a mouse or a hovering Apple Pencil
    * shows a faint stone on the point below it (fingers never do).
    */
   hoverColor?: number | null;
-  /** write each stone's player number on it (helps tell 8 colours apart) */
+  /** write each stone's player number on it (helps tell 8 colors apart) */
   stoneNumbers?: boolean;
 }
 

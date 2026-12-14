@@ -8,7 +8,7 @@ import type { Board } from './rules.ts';
 
 /** Fewest players in a 3–8 player game (two players use the two-player rules and rooms). */
 export const MIN_PLAYERS = 3;
-/** Most players: one per stone colour. */
+/** Most players: one per stone color. */
 export const MAX_PLAYERS = 8;
 
 /** Who places the stone of move number `index` (0-based) in an n-player game. */

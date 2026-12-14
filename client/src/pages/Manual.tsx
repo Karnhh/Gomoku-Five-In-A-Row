@@ -79,7 +79,7 @@ export default function Manual() {
           <li>
             {t(
               'แถบหัวข้อใต้ชื่อหน้านี้และหน้าทฤษฎีกดเพื่อกระโดดไปหัวข้อนั้นได้ และปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้ตามปกติ',
-              'The row of chips under the title of this page and of the Theory page jumps to each section, and the browser’s back button works as usual.',
+              'The list of sections under the title of this page and of the Theory page jumps to each section, and the browser’s back button works as usual.',
             )}
           </li>
         </ul>
@@ -225,7 +225,7 @@ export default function Manual() {
         <p>
           {t(
             'ในหน้า "เล่น" กด "เล่นหลายคน →" แล้วเลือกจำนวนผู้เล่น 3 ถึง 8 คน ใช้กระดาน 15×15 เหมือนเดิม แต่ละคนมีหมากสีของตัวเอง: ผู้เล่น 1 ดำ 2 ขาว 3 แดง 4 น้ำเงิน 5 เขียว 6 ม่วง 7 ส้ม 8 ฟ้า เดินตามลำดับ 1, 2, 3, … แล้ววนกลับมาที่ 1 ใครเรียงสีของตัวเองครบห้าก่อนชนะ ถ้ากระดานเต็มโดยไม่มีใครเรียงห้าเป็นเสมอ',
-            'On the "Play" page press "Play with 3–8 →" and choose 3 to 8 players. The board is the same 15×15; each player has a stone colour: player 1 black, 2 white, 3 red, 4 blue, 5 green, 6 purple, 7 orange, 8 cyan. Players move in order 1, 2, 3, … and back to 1. The first to line up five of their own colour wins; a full board with no five is a draw.',
+            'On the "Play" page press "Play with 3–8 →" and choose 3 to 8 players. The board is the same 15×15; each player has a stone color: player 1 black, 2 white, 3 red, 4 blue, 5 green, 6 purple, 7 orange, 8 cyan. Players move in order 1, 2, 3, … and back to 1. The first to line up five of their own color wins; a full board with no five is a draw.',
           )}
         </p>
         <ul className="t-list">
@@ -233,7 +233,7 @@ export default function Manual() {
             <b>{t('เลขบนหมาก', 'Numbers on the stones')}</b>{' '}
             {t(
               'แสดงหมายเลขผู้เล่นบนหมากแต่ละเม็ด ช่วยแยกสีที่คล้ายกัน เปิดไว้เป็นค่าเริ่มต้น และเปลี่ยนได้ระหว่างเล่น',
-              'shows each stone’s player number, which helps tell similar colours apart. On by default; it can be switched during play.',
+              'shows each stone’s player number, which helps tell similar colors apart. On by default; it can be switched during play.',
             )}
           </li>
           <li>

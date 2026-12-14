@@ -21,7 +21,7 @@ export type Reason = 'five' | 'time' | 'resign' | 'draw';
 export interface RoomView {
   code: string;
   status: Status;
-  /** your colour, or null for a spectator */
+  /** your color, or null for a spectator */
   you: Player | null;
   /** cells in the order played; black always plays first */
   moves: number[];
@@ -34,11 +34,11 @@ export interface RoomView {
   minutes: number;
   /** ms left for [black, white] at the time of this response */
   clock: [number, number];
-  /** colour that asked to take back its last move */
+  /** color that asked to take back its last move */
   undoBy: Player | null;
-  /** colour that asked for another game */
+  /** color that asked for another game */
   rematchBy: Player | null;
-  /** did each colour poll recently: [black, white] */
+  /** did each color poll recently: [black, white] */
   online: [boolean, boolean];
   /** a time-out that was asked for or is running; null otherwise */
   pause: PauseView | null;
@@ -56,7 +56,7 @@ export interface RoomView {
  * the board is hidden until the time is up.
  */
 export interface PauseView {
-  /** colour that asked */
+  /** color that asked */
   by: Player;
   /** length of the time-out that was asked for, in seconds */
   seconds: number;
@@ -66,13 +66,13 @@ export interface PauseView {
   msLeft: number;
 }
 
-/** Reply to creating a room: its code, and the creator's secret token and colour. */
+/** Reply to creating a room: its code, and the creator's secret token and color. */
 export interface CreateRoomReply {
   code: string;
   token: string;
   color: Player;
 }
-/** Reply to joining: a seat (secret token and colour), or `spectator` when both seats are taken. */
+/** Reply to joining: a seat (secret token and color), or `spectator` when both seats are taken. */
 export type JoinRoomReply = { token: string; color: Player } | { spectator: true };
 
 /**

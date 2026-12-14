@@ -85,7 +85,7 @@ test('a full game between two players, with a spectator watching', async () => {
   assert.equal(won.body.winner, 1);
   assert.equal(won.body.winLine.length, 5);
 
-  // rematch: both ask, colours swap
+  // rematch: both ask, colors swap
   assert.equal((await call('POST', `/rooms/${code}/rematch`, guest)).body.rematchBy, 2);
   const again = await call('POST', `/rooms/${code}/rematch`, host);
   assert.equal(again.body.status, 'playing');

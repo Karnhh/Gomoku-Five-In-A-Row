@@ -128,17 +128,17 @@ export function parseReading(raw: string): Gate1 {
       if (!isPoint(c[n])) errors.push(`"corners.${n}" must be [y, x] with two numbers from 0 to 1000.`);
 
   const lists: Record<'black' | 'white', Point[]> = { black: [], white: [] };
-  for (const colour of ['black', 'white'] as const) {
-    const list = data[colour];
+  for (const color of ['black', 'white'] as const) {
+    const list = data[color];
     if (!Array.isArray(list)) {
-      errors.push(`The JSON has no "${colour}" list (use [] if there are no ${colour} stones).`);
+      errors.push(`The JSON has no "${color}" list (use [] if there are no ${color} stones).`);
       continue;
     }
     list.forEach((p, i) => {
-      if (isPoint(p)) lists[colour].push([p[0], p[1]]);
+      if (isPoint(p)) lists[color].push([p[0], p[1]]);
       else
         errors.push(
-          `"${colour}" item ${i + 1} must be [y, x] with two numbers from 0 to 1000, but it is ${JSON.stringify(p)}.`,
+          `"${color}" item ${i + 1} must be [y, x] with two numbers from 0 to 1000, but it is ${JSON.stringify(p)}.`,
         );
     });
   }

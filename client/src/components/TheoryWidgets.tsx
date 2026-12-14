@@ -623,7 +623,7 @@ type ArchId =
   | 'reread'
   | 'engine'
   | 'move';
-/** Colour family of a box: the model, the symbolic checks, the person, the feedback loop, or neither. */
+/** Color family of a box: the model, the symbolic checks, the person, the feedback loop, or neither. */
 type ArchTone = 'neural' | 'sym' | 'person' | 'loop' | 'plain';
 /** A gate's verdict during the play-through. */
 type ArchMark = 'pass' | 'fail' | 'warn';
