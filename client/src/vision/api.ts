@@ -7,8 +7,7 @@ import { API } from '../online/api.ts';
 /** What the server says about reading pictures, or 'unreachable' if it did not answer. */
 export type VisionStatus = 'gemini' | 'mock' | 'off' | 'unreachable';
 
-/** Is reading pictures available on the server? */
-export async function visionStatus(): Promise<VisionStatus> {
+async function askServer(): Promise<VisionStatus> {
   try {
     const res = await fetch(`${API}/api/health`, { cache: 'no-store' });
     const data = await res.json();
@@ -16,6 +15,30 @@ export async function visionStatus(): Promise<VisionStatus> {
   } catch {
     return 'unreachable';
   }
+}
+
+/** The server's answer once it has come, kept in memory for the rest of the visit (never stored). */
+let known: VisionStatus | null = null;
+let asking: Promise<VisionStatus> | null = null;
+
+/**
+ * Is reading pictures available on the server? Asked once per visit (the app asks as soon
+ * as it starts, so the answer is usually here before the "Next move" page opens); a server
+ * that did not answer is asked again next time.
+ */
+export function visionStatus(): Promise<VisionStatus> {
+  if (known) return Promise.resolve(known);
+  asking ??= askServer().then((s) => {
+    asking = null;
+    if (s !== 'unreachable') known = s;
+    return s;
+  });
+  return asking;
+}
+
+/** The answer if it is already known, without asking. */
+export function knownVisionStatus(): VisionStatus | null {
+  return known;
 }
 
 /** Longest side of the pictures sent: enough to see the stones, small enough to upload quickly. */

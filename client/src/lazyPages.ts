@@ -1,0 +1,51 @@
+// The heavier pages are separate files the browser loads on demand. This module
+// can start those loads ahead of time (for the page being opened, on hovering a
+// menu item, and for all of them once the browser is idle), so moving between
+// pages never waits on the network or shows a loading screen.
+import { lazy } from 'react';
+
+const load = {
+  theory: () => import('./pages/Theory.tsx'),
+  analyze: () => import('./pages/Analyze.tsx'),
+  multi: () => import('./pages/MultiPlay.tsx'),
+  multiRoom: () => import('./pages/MultiRoom.tsx'),
+};
+
+/** The Theory page (loaded on demand). */
+export const Theory = lazy(load.theory);
+/** The "Next move" page (loaded on demand). */
+export const Analyze = lazy(load.analyze);
+/** The 3–8 player setup page (loaded on demand). */
+export const MultiPlay = lazy(load.multi);
+/** An online 3–8 player room (loaded on demand). */
+export const MultiRoom = lazy(load.multiRoom);
+
+/** The loader for the page at this path, or null for pages that are part of the main file. */
+function loaderFor(path: string): (() => Promise<unknown>) | null {
+  if (path.startsWith('/theory')) return load.theory;
+  if (path.startsWith('/analyze')) return load.analyze;
+  if (path.startsWith('/multi/')) return load.multiRoom;
+  if (path.startsWith('/multi')) return load.multi;
+  return null;
+}
+
+/**
+ * Start loading the page at this path. Resolves once it is ready (at once for pages in
+ * the main file) and never rejects: a failed load is retried when the page is opened.
+ */
+export function preloadPage(path: string): Promise<void> {
+  const loader = loaderFor(path);
+  return loader
+    ? loader().then(
+        () => undefined,
+        () => undefined,
+      )
+    : Promise.resolve();
+}
+
+/** Load every page in the background once the browser has nothing else to do. */
+export function preloadAllPages(): void {
+  const all = () => Object.values(load).forEach((l) => void l().catch(() => undefined));
+  if ('requestIdleCallback' in window) window.requestIdleCallback(all, { timeout: 3000 });
+  else setTimeout(all, 1200);
+}

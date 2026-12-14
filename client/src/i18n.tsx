@@ -3,25 +3,14 @@
 // localStorage; the first visit follows the browser's language.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-/** The site's languages. */
-export type Lang = 'th' | 'en';
+import { LANG_STORAGE_KEY as STORAGE_KEY, initialLang } from './lang.ts';
+import type { Lang } from './lang.ts';
+
+export type { Lang };
 /** A message in both languages. Used by the engine so it stays UI-agnostic. */
 export interface Msg {
   th: string;
   en: string;
-}
-
-const STORAGE_KEY = 'gomoku-handbook-lang';
-
-function initialLang(): Lang {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'th' || saved === 'en') return saved;
-  } catch {
-    /* storage unavailable */
-  }
-  const nav = typeof navigator !== 'undefined' ? navigator.language : 'th';
-  return nav.toLowerCase().startsWith('th') ? 'th' : 'en';
 }
 
 const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'th', setLang: () => {} });

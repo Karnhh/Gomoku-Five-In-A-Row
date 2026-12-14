@@ -142,42 +142,65 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               ))}
             </div>
           </div>
-          {active && thinking && (
-            <div className="thinking">
-              <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
-                <i key={runId} style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties} />
+          {/* One shape in every state, so the panel never changes height and the buttons under it
+              never jump: a status row (thinking, how long it took, or what it is waiting for), then
+              two lines (the move, then its score and depth), whatever the numbers. */}
+          {(active || idleText) && (
+            <>
+              <div className={`thinking ${active && thinking ? '' : 'done'}`}>
+                <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
+                  <i
+                    key={runId}
+                    style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties}
+                  />
+                </div>
+                <span className="muted small">
+                  {!active
+                    ? idleText
+                    : !thinking && result
+                      ? t(
+                          `คิดเสร็จใน ${(result.timeMs / 1000).toFixed(1)} วินาที`,
+                          `Done in ${(result.timeMs / 1000).toFixed(1)} s`,
+                        )
+                      : result
+                        ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${result.depth}`, `Thinking… depth ${result.depth} finished`)
+                        : t('กำลังคิด…', 'Thinking…')}
+                </span>
+                <button
+                  className="btn sm"
+                  onClick={() => {
+                    advice.stop();
+                    onStop?.();
+                  }}
+                  disabled={!active || !result || !thinking}
+                  aria-hidden={!active || !thinking}
+                  tabIndex={active && thinking ? undefined : -1}
+                >
+                  {t('หยุดคิด', 'Stop')}
+                </button>
               </div>
-              <span className="muted small">
-                {result
-                  ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${result.depth}`, `Thinking… depth ${result.depth} finished`)
-                  : t('กำลังคิด…', 'Thinking…')}
-              </span>
-              <button
-                className="btn sm"
-                onClick={() => {
-                  advice.stop();
-                  onStop?.();
-                }}
-                disabled={!result}
-              >
-                {t('หยุดคิด', 'Stop')}
-              </button>
-            </div>
+              <div className="hint-line">
+                {active && result && result.moves.length > 0 ? (
+                  <>
+                    <span>
+                      {t('แนะนำ', 'Suggested')} <b className="mono">{cellLabel(result.best)}</b>
+                    </span>
+                    <span className="muted small">
+                      {t('คะแนน', 'score')} <span className="mono">{fmtScore(result.score)}</span> · {t('ลึก', 'depth')}{' '}
+                      <span className="mono">{result.depth}</span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="muted">{active ? t('กำลังคิด…', 'Thinking…') : `${t('แนะนำ', 'Suggested')} —`}</span>
+                    <span className="muted small">
+                      {active ? '\u00a0' : `${t('คะแนน', 'score')} — · ${t('ลึก', 'depth')} —`}
+                    </span>
+                  </>
+                )}
+              </div>
+            </>
           )}
-          {active && (
-            <div className="hint-line">
-              {result && result.moves.length > 0 ? (
-                <>
-                  {t('แนะนำ', 'Suggested')} <b className="mono">{cellLabel(result.best)}</b> · {t('คะแนน', 'score')}{' '}
-                  <span className="mono">{fmtScore(result.score)}</span> · {t('ลึก', 'depth')}{' '}
-                  <span className="mono">{result.depth}</span>
-                </>
-              ) : (
-                <span className="muted">{t('กำลังคิด…', 'Thinking…')}</span>
-              )}
-            </div>
-          )}
-          {!active && idleText && <div className="hint-line muted">{idleText}</div>}
           <p className="muted small">{note}</p>
         </>
       )}

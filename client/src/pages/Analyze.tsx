@@ -8,6 +8,7 @@ import { boardFromLabels, cellLabel, emptyBoard, findWinner, isFull, other } fro
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import PictureImport from '../components/PictureImport.tsx';
+import { ResultSkeleton } from '../components/Skeleton.tsx';
 import type { ImportedBoard } from '../components/PictureImport.tsx';
 import { boardToRows } from '@gomoku/ai/neuro-symbolic';
 import type { Ghost, HeatCell } from '../components/Board.tsx';
@@ -395,8 +396,10 @@ export default function Analyze() {
                 </label>
               </div>
 
-              {busy && (
-                <div className="thinking">
+              {/* the thinking row keeps its place once the search ends (it then says how long it
+                  took), so the panel never shrinks */}
+              {(busy || res) && (
+                <div className={`thinking ${busy ? '' : 'done'}`}>
                   <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
                     <i
                       key={runId}
@@ -404,15 +407,27 @@ export default function Analyze() {
                     />
                   </div>
                   <span className="muted small">
-                    {res
-                      ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${res.depth}`, `Thinking… depth ${res.depth} finished`)
-                      : t('กำลังคิด…', 'Thinking…')}
+                    {!busy && res
+                      ? t(
+                          `คิดเสร็จใน ${(res.timeMs / 1000).toFixed(1)} วินาที`,
+                          `Done in ${(res.timeMs / 1000).toFixed(1)} s`,
+                        )
+                      : res
+                        ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${res.depth}`, `Thinking… depth ${res.depth} finished`)
+                        : t('กำลังคิด…', 'Thinking…')}
                   </span>
-                  <button className="btn sm" onClick={stop} disabled={!res}>
+                  <button
+                    className="btn sm"
+                    onClick={stop}
+                    disabled={!res || !busy}
+                    aria-hidden={!busy}
+                    tabIndex={busy ? undefined : -1}
+                  >
                     {t('หยุดคิด', 'Stop')}
                   </button>
                 </div>
               )}
+              {busy && !res && <ResultSkeleton />}
               {res && res.moves.length > 0 && (
                 <>
                   <div className="best-row">

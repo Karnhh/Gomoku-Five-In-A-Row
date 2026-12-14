@@ -21,6 +21,7 @@ import {
 } from '../online/multiApi.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
 import { useLang } from '../i18n.tsx';
+import { PlaySkeleton } from '../components/Skeleton.tsx';
 
 /** How often the room is read from the server. */
 const POLL_MS = 1000;
@@ -186,14 +187,15 @@ export default function MultiRoom() {
     );
   }
   if (!room) {
+    // the room's layout in grey until the server answers, so the board and panel appear in place
     return (
-      <main className="page">
-        <div className="loading">
-          {problem === 'network'
+      <PlaySkeleton
+        message={
+          problem === 'network'
             ? t('ติดต่อ server ไม่ได้ กำลังลองใหม่…', 'Could not reach the server. Retrying…')
-            : t('กำลังเข้าห้อง…', 'Entering the room…')}
-        </div>
-      </main>
+            : t('กำลังเข้าห้อง…', 'Entering the room…')
+        }
+      />
     );
   }
 

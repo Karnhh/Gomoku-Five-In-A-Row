@@ -10,7 +10,7 @@ import type { Attempt, BoardFromPicture } from '@gomoku/ai/neuro-symbolic';
 import type { Player } from '@gomoku/shared/rules';
 import Board from './Board.tsx';
 import CameraCapture, { canUseLiveCamera } from './CameraCapture.tsx';
-import { cropToBoard, preparePicture, readBoardFromPicture, visionStatus } from '../vision/api.ts';
+import { cropToBoard, knownVisionStatus, preparePicture, readBoardFromPicture, visionStatus } from '../vision/api.ts';
 import type { Picture, VisionStatus, VisionError } from '../vision/api.ts';
 import { useLang } from '../i18n.tsx';
 
@@ -76,7 +76,7 @@ function PictureWithGrid({ picture, result, alt }: { picture: Picture; result: B
 /** The import card on the analysis page. `onUse` receives the board once the person confirms it. */
 export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => void }) {
   const { t } = useLang();
-  const [status, setStatus] = useState<VisionStatus | null>(null);
+  const [status, setStatus] = useState<VisionStatus | null>(knownVisionStatus);
   const [open, setOpen] = useState(false);
   /** the original file, kept to cut the board out of it at full resolution */
   const [source, setSource] = useState<Blob | null>(null);
@@ -178,7 +178,10 @@ export default function PictureImport({ onUse }: { onUse: (b: ImportedBoard) => 
     }
   }
 
-  if (status === null || status === 'off' || status === 'unreachable') return null;
+  // Until the server has answered, the card is drawn as it will most likely be (its text never
+  // depends on the answer), so the page appears whole and nothing below it moves. It goes away
+  // only if the server turns out to have no model or cannot be reached.
+  if (status === 'off' || status === 'unreachable') return null;
 
   const gateName = (a: Attempt) =>
     a.failedGate === 1
