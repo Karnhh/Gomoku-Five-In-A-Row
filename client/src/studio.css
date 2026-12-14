@@ -4,10 +4,10 @@
   --gutter: max(5vw, (100vw - 1280px)/2);
 }
 :root[data-theme='dark'] .scenery {
-  filter: grayscale(1) brightness(1.25);
+  filter: grayscale(1) brightness(1.12);
 }
 :root[data-theme='dark'] .landing {
-  background: radial-gradient(ellipse at 52% 76%, #373338 0, transparent 59%), linear-gradient(#161617, #202025);
+  background: radial-gradient(ellipse at 50% 80%, #393741, transparent 62%), linear-gradient(#141417, #212129);
 }
 .scenery::before {
   content: '';
@@ -1019,10 +1019,9 @@ summary::marker {
   bottom: 0;
   left: 20%;
   right: 20%;
-  height: 3px;
+  height: 2px;
   background: currentColor;
-  border-radius: 90% 15% 85% 20%;
-  transform: rotate(-1.7deg);
+  border-radius: 1px;
 }
 @media (min-width: 901px) and (max-width: 1040px) {
   .nav-links {
@@ -1125,17 +1124,6 @@ summary::marker {
 }
 .play-setup h1 {
   justify-content: center;
-}
-.play-setup h1:before,
-.analyze-page h1:before {
-  content: '';
-  display: inline-block;
-  width: 1.18em;
-  height: 1.18em;
-  border-radius: 50%;
-  background:
-    linear-gradient(transparent 64%, var(--bg) 64% 69%, transparent 69% 79%, var(--bg) 79% 86%, transparent 86%),
-    linear-gradient(#c93d2c, #f39454);
 }
 .analyze-page h1:after {
   content: '';
@@ -1357,6 +1345,11 @@ summary::marker {
 .landing {
   background: radial-gradient(ellipse at 69% 30%, color-mix(in srgb, #dd9c5d 8%, transparent), transparent 62%);
 }
+:root[data-theme='dark'] .spring,
+:root:not([data-theme='dark']) .night {
+  display: none;
+}
+.night,
 .spring {
   overflow: hidden;
   position: absolute;
@@ -1377,8 +1370,8 @@ summary::marker {
   position: absolute;
   left: 87%;
   top: -3%;
-  width: 14px;
-  height: 9px;
+  width: 17px;
+  height: 11px;
   border-radius: 90% 9% 75% 15%;
   background: linear-gradient(25deg, #b44639, #ffa792 65%);
   opacity: 0;
@@ -1434,7 +1427,7 @@ summary::marker {
     animation: draw-five 0.5s ease-out;
   }
   .twig {
-    animation: sway 9s ease-in-out infinite alternate;
+    animation: sway 5.8s ease-in-out infinite alternate;
   }
   .spring i {
     animation: fall 13s linear infinite;
@@ -1466,7 +1459,9 @@ summary::marker {
     animation-delay: -11s;
     animation-duration: 14s;
   }
-  .paused .spring * {
+  .paused .spring *,
+  .paused .night *,
+  .paused .night .lantern::after {
     animation-play-state: paused;
   }
   .fuji {
@@ -1553,5 +1548,315 @@ summary::marker {
   100% {
     opacity: 0;
     transform: translate(-37vw, 88vh) rotate(680deg) rotateX(405deg);
+  }
+}
+
+/* Night festival. The two cords swing from the top edge at different rates. */
+.lantern {
+  position: absolute;
+  top: 0;
+  width: var(--diameter);
+  padding-top: var(--cord);
+  transform-origin: 50% 0;
+  background: linear-gradient(#745341, #b67948) center top / 1.5px calc(var(--cord) + 5px) no-repeat;
+}
+.lantern.near {
+  --diameter: clamp(48px, 5.2vw, 84px);
+  --cord: clamp(36px, 4vw, 72px);
+  right: 1.85%;
+}
+.lantern.far {
+  /* Keep the tassel inside the 60px margin above the board. */
+  --diameter: 30px;
+  --cord: 7px;
+  right: 9%;
+}
+.lantern::before {
+  content: '';
+  display: block;
+  aspect-ratio: 100/155;
+  background: url('./lantern.svg') center / contain no-repeat;
+}
+.lantern::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 310%;
+  aspect-ratio: 1;
+  left: -105%;
+  top: calc(var(--cord) - var(--diameter) * 0.85);
+  background: radial-gradient(ellipse closest-side, #ff962d91, #f672262b 48%, transparent);
+}
+.night i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff6b9;
+  box-shadow:
+    0 0 4px 1px #ffd16f,
+    0 0 13px 4px #ffbb4870;
+  opacity: 0.7;
+}
+.night i:nth-of-type(3n) {
+  width: 3px;
+  height: 3px;
+}
+.night i:nth-of-type(1) {
+  left: 4%;
+  top: 22%;
+}
+.night i:nth-of-type(2) {
+  left: 9%;
+  top: 83%;
+}
+.night i:nth-of-type(3) {
+  left: 24%;
+  top: 90%;
+}
+.night i:nth-of-type(4) {
+  left: 41%;
+  top: 79%;
+}
+.night i:nth-of-type(5) {
+  left: 48%;
+  top: 34%;
+}
+.night i:nth-of-type(6) {
+  left: 44%;
+  top: 13%;
+}
+.night i:nth-of-type(7) {
+  left: 96%;
+  top: 68%;
+}
+.night i:nth-of-type(8) {
+  left: 92%;
+  top: 81%;
+}
+.night i:nth-of-type(9) {
+  left: 94%;
+  top: 50%;
+}
+.night i:nth-of-type(10) {
+  left: 6%;
+  top: 66%;
+}
+.night i:nth-of-type(11) {
+  left: 35%;
+  top: 9%;
+}
+.night i:nth-of-type(12) {
+  left: 76%;
+  top: 92%;
+}
+@media (min-width: 781px) and (max-width: 960px) {
+  .lantern.near {
+    --diameter: 27px;
+    right: 1%;
+    --cord: 25px;
+  }
+  .lantern.far {
+    --diameter: 25px;
+    right: 6%;
+    --cord: 5px;
+  }
+}
+@media (max-width: 780px) and (min-height: 561px) {
+  .lantern.near {
+    --diameter: clamp(32px, 8.5vw, 53px);
+    right: 3%;
+    --cord: clamp(24px, 6vw, 42px);
+  }
+  .lantern.far {
+    --diameter: clamp(21px, 5.2vw, 36px);
+    right: 13%;
+    --cord: 7px;
+  }
+  /* The replay occupies the lower center in portrait, so raise the moon above it. */
+  :root[data-theme='dark'] .scenery::before {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 26%;
+    height: auto;
+    width: clamp(36px, 8vw, 54px);
+    transform: translateX(-50%);
+  }
+  :root[data-theme='dark'] .landing .scenery {
+    height: calc(100% - 92px);
+  }
+  :root[data-theme='dark'] .scenery:after {
+    top: auto;
+    height: 52%;
+  }
+  .night i:nth-of-type(3) {
+    left: 7%;
+    top: 36%;
+  }
+  .night i:nth-of-type(4) {
+    left: 88%;
+    top: 43%;
+  }
+  .night i:nth-of-type(5) {
+    left: 96%;
+    top: 25%;
+  }
+  .night i:nth-of-type(6) {
+    left: 14%;
+    top: 49%;
+  }
+  .night i:nth-of-type(11) {
+    left: 23%;
+    top: 4%;
+  }
+  .night i:nth-of-type(12) {
+    left: 84%;
+    top: 94%;
+  }
+}
+@media (max-height: 560px) and (max-width: 780px) {
+  .lantern.near {
+    right: 1%;
+  }
+}
+@media (max-width: 380px), (max-height: 560px) and (max-width: 780px) {
+  .lantern.far {
+    display: none;
+  }
+  .lantern.near {
+    --diameter: 28px;
+    --cord: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lantern {
+    animation: lantern-sway 4s ease-in-out infinite alternate;
+  }
+  .lantern.far {
+    animation-duration: 3.1s;
+    animation-delay: -2.5s;
+  }
+  .lantern::after {
+    animation: lantern-light 3.2s ease-in-out infinite alternate;
+  }
+  .night i {
+    animation:
+      drift 9s ease-in-out infinite alternate,
+      glimmer 3.6s ease-in-out infinite;
+  }
+  .night i:nth-of-type(even) {
+    animation-duration: 7s, 4.5s;
+    animation-direction: alternate-reverse, normal;
+  }
+  .night i:nth-of-type(3n) {
+    animation-delay:
+      -4s,
+      -2s;
+  }
+  .night i:nth-of-type(3n + 1) {
+    animation-delay:
+      -6.2s,
+      -1.3s;
+  }
+  .night i:nth-of-type(4n) {
+    animation-delay:
+      -2.8s,
+      -3s;
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate(-1vw, 2vh);
+  }
+  30% {
+    transform: translate(1.8vw, -2vh);
+  }
+  65% {
+    transform: translate(0, -6vh);
+  }
+  100% {
+    transform: translate(-2vw, -4vh);
+  }
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0.07;
+  }
+  38% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.32;
+  }
+  76% {
+    opacity: 0.54;
+  }
+}
+@keyframes lantern-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes lantern-light {
+  from {
+    opacity: 0.52;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A soft circular wash from the sun button. The board and text stay in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-changing::view-transition-old(root),
+  .theme-changing::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  .theme-changing::view-transition-new(root) {
+    animation: change-light 620ms cubic-bezier(0.36, 0, 0.25, 1) both;
+    mask-image: radial-gradient(circle closest-side, black 68%, transparent 100%);
+    mask-position: calc(50% + var(--reveal-x) - 50vw) calc(50% + var(--reveal-y) - 50vh);
+    mask-repeat: no-repeat;
+  }
+  .theme-trigger svg {
+    transition: transform 0.55s cubic-bezier(0.22, 0.7, 0.27, 1);
+  }
+  :root[data-theme='dark'] .theme-trigger svg {
+    transform: rotate(180deg);
+  }
+
+  @supports not selector(::view-transition-new(root)) {
+    body,
+    .nav,
+    .card,
+    .seg,
+    .footer {
+      transition:
+        background-color 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease;
+    }
+    .night,
+    .spring {
+      animation: route-in 0.35s ease-out;
+    }
+  }
+}
+@keyframes change-light {
+  from {
+    mask-size: 1px 1px;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    mask-size: var(--reveal-size) var(--reveal-size);
+    opacity: 1;
   }
 }

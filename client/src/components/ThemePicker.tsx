@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { initialTheme, applyTheme, saveTheme, darkScreen } from '../theme.ts';
+import { initialTheme, applyTheme, rememberTheme, darkScreen } from '../theme.ts';
 import { useLang } from '../i18n.tsx';
 
 export default function ThemePicker() {
@@ -15,9 +15,9 @@ export default function ThemePicker() {
   };
   const title = t('ธีม', 'Theme');
   useEffect(() => {
-    if (theme !== 'system') return;
-    const update = () => applyTheme('system');
+    const update = () => applyTheme(theme, trigger.current);
     update();
+    if (theme !== 'system') return;
     darkScreen.addEventListener('change', update);
     return () => darkScreen.removeEventListener('change', update);
   }, [theme]);
@@ -76,7 +76,7 @@ export default function ThemePicker() {
               aria-pressed={theme === mode}
               onClick={() => {
                 select(mode);
-                saveTheme(mode);
+                rememberTheme(mode);
                 setOpen(false);
                 trigger.current?.focus();
               }}

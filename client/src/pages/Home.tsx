@@ -39,6 +39,13 @@ export default function Home() {
         ))}
       </div>
       <div className="scenery" aria-hidden="true" />
+      <div className="night" aria-hidden="true">
+        <div className="lantern near" />
+        <div className="lantern far" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
       <div className="start-grid">
         <div className="welcome">
           <div className="eyebrow">{t('หมากห้าตัว', 'Five in a row')}</div>
