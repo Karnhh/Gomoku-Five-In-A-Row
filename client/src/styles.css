@@ -236,6 +236,19 @@ button {
   gap: 20px;
   margin-top: 24px;
 }
+/* the answer under the thinking row; the previous one, dimmed, holds its place while a new search starts */
+.result-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.result-block > p {
+  margin: 0;
+}
+.result-block.stale {
+  opacity: 0.5;
+  pointer-events: none;
+}
 .result-skeleton {
   display: flex;
   flex-direction: column;

@@ -59,6 +59,12 @@ export default function Analyze() {
   const [path, setPath] = useState<number[]>([]);
   const [res, setRes] = useState<SearchResult | null>(null);
   const [busy, setBusy] = useState(false);
+  // The last answer stays on screen (dimmed) while the next search starts, so the panel keeps
+  // its size from move to move instead of collapsing and growing again.
+  const [lastRes, setLastRes] = useState<SearchResult | null>(null);
+  if (res && res !== lastRes) setLastRes(res);
+  const shown = res ?? (busy ? lastRes : null);
+  const stale = !res && shown !== null;
   const [runId, setRunId] = useState(0);
   /** points a picture import marked for checking; each one clears once that point is edited */
   const [suspects, setSuspects] = useState<number[]>([]);
@@ -427,9 +433,9 @@ export default function Analyze() {
                   </button>
                 </div>
               )}
-              {busy && !res && <ResultSkeleton />}
-              {res && res.moves.length > 0 && (
-                <>
+              {busy && !shown && <ResultSkeleton />}
+              {shown && shown.moves.length > 0 && (
+                <div className={`result-block ${stale ? 'stale' : ''}`} aria-busy={stale}>
                   <div className="best-row">
                     <div>
                       <div className="muted small">
@@ -440,33 +446,33 @@ export default function Analyze() {
                               `Your turn (${colorName(turn)}) · suggested move`,
                             )}
                       </div>
-                      <div className="best-move mono">{cellLabel(res.best)}</div>
+                      <div className="best-move mono">{cellLabel(shown.best)}</div>
                     </div>
                     <div>
                       <div className="muted small">{t('คะแนนของฝ่ายที่เดิน', 'Score for the side to move')}</div>
-                      <div className="best-score mono">{fmtScore(res.score, t)}</div>
+                      <div className="best-score mono">{fmtScore(shown.score, t)}</div>
                     </div>
-                    {describe(res.score) && <div className="best-desc">{describe(res.score)}</div>}
+                    {describe(shown.score) && <div className="best-desc">{describe(shown.score)}</div>}
                   </div>
-                  <button className="btn primary start" onClick={playBest}>
-                    {t(`ลงตาที่แนะนำ (${cellLabel(res.best)})`, `Play the suggested move (${cellLabel(res.best)})`)}
+                  <button className="btn primary start" onClick={playBest} disabled={stale}>
+                    {t(`ลงตาที่แนะนำ (${cellLabel(shown.best)})`, `Play the suggested move (${cellLabel(shown.best)})`)}
                   </button>
                   <div className="meta-row muted small">
                     <span>
-                      {t('ลึก', 'depth')} <b className="mono">{res.depth}</b>
+                      {t('ลึก', 'depth')} <b className="mono">{shown.depth}</b>
                     </span>
                     <span>
-                      {t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(res.nodes)}</b>
+                      {t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(shown.nodes)}</b>
                     </span>
                     <span>
-                      {t('กิ่งที่ตัดทิ้ง (α–β)', 'branches cut (α–β)')} <b className="mono">{num(res.cutoffs)}</b>
+                      {t('กิ่งที่ตัดทิ้ง (α–β)', 'branches cut (α–β)')} <b className="mono">{num(shown.cutoffs)}</b>
                     </span>
                     <span>
-                      <b className="mono">{Math.round(res.timeMs)}</b> ms
+                      <b className="mono">{Math.round(shown.timeMs)}</b> ms
                     </span>
                   </div>
                   <ol className="move-list">
-                    {res.moves.slice(0, 8).map((m, i) => (
+                    {shown.moves.slice(0, 8).map((m, i) => (
                       <li key={m.cell}>
                         <button onClick={() => play(m.cell)} title={t('เดินตานี้', 'Play this move')}>
                           <span className="rank">{i + 1}</span>
@@ -483,7 +489,7 @@ export default function Analyze() {
                       'The board shows the top five, darker for a higher score; this list has more moves to try · tap a row to play it · the faint text is the expected continuation',
                     )}
                   </p>
-                </>
+                </div>
               )}
               <div className="callout note">
                 {t(
