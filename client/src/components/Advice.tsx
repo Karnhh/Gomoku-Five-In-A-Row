@@ -124,12 +124,46 @@ interface Props {
 export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, idleText, note }: Props) {
   const { t } = useLang();
   const { result, thinking, runId } = advice;
+  // On a phone the box folds to one row (the switch, the suggested move, and a button that opens
+  // the rest), with the progress as a thin line, so the board, the advice and the buttons under
+  // it fit on one screen. Wider screens always show everything and never see the fold button.
+  const [open, setOpen] = useState(false);
+  const best = active && result && result.moves.length > 0 ? result : null;
+  const peek = !active
+    ? (idleText ?? '')
+    : best
+      ? `${cellLabel(best.best)} · ${fmtScore(best.score)}`
+      : t('กำลังคิด…', 'Thinking…');
   return (
-    <div className="card hint-box">
-      <label className="check">
-        <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
-        <span>{t('แสดงคำแนะนำตาต่อไป', 'Show next-move advice')}</span>
-      </label>
+    <div className={`card hint-box ${open ? 'open' : ''}`}>
+      <div className="hint-head">
+        <label className="check">
+          <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
+          <span className="label-long">{t('แสดงคำแนะนำตาต่อไป', 'Show next-move advice')}</span>
+          {/* the folded row on a phone has room for a word, not a sentence */}
+          <span className="label-short" aria-hidden="true">
+            {t('คำแนะนำ', 'Advice')}
+          </span>
+        </label>
+        {on && (
+          <>
+            {/* the same news as the status line below, which screen readers already hear */}
+            <span className={`hint-peek ${best ? 'mono' : 'muted'}`} aria-hidden="true">
+              {peek}
+            </span>
+            <button
+              className="hint-more"
+              aria-expanded={open}
+              aria-label={t('รายละเอียดคำแนะนำ', 'Advice details')}
+              onClick={() => setOpen(!open)}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
       {on && (
         <>
           <details className="think-settings">
@@ -206,7 +240,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               </div>
             </>
           )}
-          <details>
+          <details className="hint-about">
             <summary>{t('อ่านคำแนะนำอย่างไร', 'About suggestions')}</summary>
             <p className="muted small">{note}</p>
           </details>

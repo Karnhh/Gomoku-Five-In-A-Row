@@ -4,11 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f8f5ed" />
+    <!-- the site draws its own light and dark themes, so browsers should not repaint it in dark -->
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
       content="Play five in a row (Gomoku) with a friend on a 15×15 board, get next-move advice, and learn the key shapes and how the AI thinks. / เล่นหมากห้าตัวกับเพื่อน ขอคำแนะนำตาต่อไป และเรียนรู้รูปแบบหมากกับวิธีคิดของ AI"
     />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- a new file name, so browsers that kept the previous icon fetch this one -->
+    <link rel="icon" href="/icon-stones.svg" type="image/svg+xml" />
     <title>Gomoku</title>
   </head>
   <body>

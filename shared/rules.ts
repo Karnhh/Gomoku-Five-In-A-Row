@@ -32,7 +32,7 @@ export const colOf = (cell: number): number => cell % SIZE;
 export const inBounds = (r: number, c: number): boolean => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
 /** The opponent in a two-player game. */
 export const other = (p: Player): Player => (p === 1 ? 2 : 1);
-/** The centre point, H8. */
+/** The center point, H8. */
 export const CENTER = idx(7, 7);
 
 /** A new board with every cell empty. */

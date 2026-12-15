@@ -12,6 +12,7 @@ import { HintBox, useAdvice } from '../components/Advice.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
+import { useBoardFit } from '../components/useBoardFit.ts';
 
 /** Who plays black: player 1, player 2, or a coin toss. */
 type First = 'p1' | 'p2' | 'random';
@@ -56,6 +57,7 @@ const fmt = (ms: number) => {
 
 /** The play page: a local two-player game, or the lobbies for online play. */
 export default function Play() {
+  const fitBoard = useBoardFit();
   const { t } = useLang();
   const [params, setParams] = useSearchParams();
   const online = ONLINE_ENABLED && params.has('online');
@@ -291,7 +293,7 @@ export default function Play() {
   );
 
   return (
-    <main className="page play-page">
+    <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">
         <div className="play-board">
           <Board

@@ -1,6 +1,7 @@
 // A 3–8 player game across devices. The server (server/src/multigame.ts) is the
 // judge; this page joins a seat, polls once a second and sends moves. Like the
 // two-player room, the next-move helper runs on this device only.
+import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { cellLabel } from '@gomoku/shared/rules';
@@ -22,12 +23,14 @@ import {
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
 import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
+import { useBoardFit } from '../components/useBoardFit.ts';
 
 /** How often the room is read from the server. */
 const POLL_MS = 1000;
 
 /** A 3–8 player online room, for a player or a spectator. */
 export default function MultiRoom() {
+  const fitBoard = useBoardFit();
   const { t } = useLang();
   const navigate = useNavigate();
   const code = (useParams().code ?? '').toUpperCase();
@@ -187,7 +190,7 @@ export default function MultiRoom() {
     );
   }
   if (!room) {
-    // the room's layout in grey until the server answers, so the board and panel appear in place
+    // the room's layout in gray until the server answers, so the board and panel appear in place
     return (
       <PlaySkeleton
         message={
@@ -267,7 +270,7 @@ export default function MultiRoom() {
   }
 
   return (
-    <main className="page play-page">
+    <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">
         <div className="play-board">
           {room.status === 'waiting' && (
@@ -346,19 +349,23 @@ export default function MultiRoom() {
             </div>
           )}
 
-          <div className="players multi" role="list">
+          <div
+            className={`players multi room n${n}`}
+            style={{ '--half': Math.ceil(n / 2) } as CSSProperties}
+            role="list"
+          >
             {seats.map((p) => {
               const out = room.out.includes(p);
               return (
                 <div
                   key={p}
                   role="listitem"
-                  className={`player ${playing && room.turn === p ? 'active' : ''} ${room.status === 'finished' && room.winner === p ? 'winner' : ''} ${out ? 'out' : ''}`}
+                  className={`player ${p === you ? 'me' : ''} ${room.joined[p] ? '' : 'empty'} ${playing && room.turn === p ? 'active' : ''} ${room.status === 'finished' && room.winner === p ? 'winner' : ''} ${out ? 'out' : ''}`}
                 >
-                  <span className={`chip-stone ${stoneClass(p)}`} />
+                  <span className={`chip-stone ${stoneClass(p)}`} data-seat={p} />
                   <div className="player-info">
                     <b>
-                      {seatName(p)}{' '}
+                      <span className="seat-name">{seatName(p)}</span>{' '}
                       <i
                         className={`dot ${room.online[p] ? 'on' : ''}`}
                         title={room.online[p] ? t('ออนไลน์', 'online') : t('ไม่ได้เชื่อมต่อ', 'not connected')}

@@ -40,26 +40,33 @@ export default function OnlineLobby() {
   return (
     <section className="card setup-card">
       <h2>{t('เล่นออนไลน์ด้วยรหัสห้อง', 'Online with a room code')}</h2>
-      <div className="field">
-        <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
-        <div className="seg">
-          {firstOptions.map(([v, label]) => (
-            <button key={v} className={first === v ? 'on' : ''} onClick={() => setFirst(v)}>
-              {label}
-            </button>
-          ))}
+      {/* folded like the pass-and-play card's settings, so the main button is on screen */}
+      <details>
+        <summary>
+          {t('ตั้งค่าเกม', 'Game settings')} ·{' '}
+          {minutes ? t('คนละ ' + minutes + ' นาที', minutes + ' min each') : t('ไม่จับเวลา', 'Untimed')}
+        </summary>
+        <div className="field">
+          <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
+          <div className="seg">
+            {firstOptions.map(([v, label]) => (
+              <button key={v} className={first === v ? 'on' : ''} onClick={() => setFirst(v)}>
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <div className="field">
-        <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
-        <div className="seg">
-          {[0, 3, 5, 10].map((m) => (
-            <button key={m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>
-              {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
-            </button>
-          ))}
+        <div className="field">
+          <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
+          <div className="seg">
+            {[0, 3, 5, 10].map((m) => (
+              <button key={m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>
+                {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </details>
       <button className="btn primary big" onClick={create} disabled={busy}>
         {busy ? t('กำลังสร้าง…', 'Creating…') : t('สร้างห้อง', 'Create room')}
       </button>

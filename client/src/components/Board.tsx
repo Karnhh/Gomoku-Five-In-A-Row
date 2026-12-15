@@ -2,7 +2,7 @@ import { useLang } from '../i18n.tsx';
 // The 15×15 board as an SVG: stones, the last move, the winning line, advice
 // heat, marks and ghost stones. It can be played with a mouse, a finger, a pen
 // or the keyboard, and every point has a text label for screen readers.
-import { memo, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { CELLS, SIZE, cellLabel, colOf, rowOf } from '@gomoku/shared/rules';
 import type { Board as BoardData } from '@gomoku/shared/rules';
 import { STONE_NAMES, isLightStone, stoneClass } from '../data/stones.ts';
@@ -112,6 +112,13 @@ function Board({
   stoneNumbers,
 }: Props) {
   const [hover, setHover] = useState<number | null>(null);
+  // A finger's or pen's tap is taken on pointerup, not click: Safari on iOS swallows the second
+  // of two quick taps (a move and its confirming tap) as a double-tap gesture, but always sends
+  // the pointer events. Any click right after is skipped: once a confirmed stone takes its point
+  // away, Safari moves that click to the nearest point still open, which would start a move
+  // nobody tapped. A finger that moves is scrolling the page, not playing.
+  const touch = useRef<{ id: number; cell: number; x: number; y: number } | null>(null);
+  const tookTouchAt = useRef(-Infinity);
   // keyboard: the point in focus, moved with the arrow keys and placed with Enter or Space
   const [focus, setFocus] = useState<number>(lastMove ?? 7 * SIZE + 7);
   const [keyboard, setKeyboard] = useState(false);
@@ -271,7 +278,24 @@ function Board({
                 cx={x(cell)}
                 cy={y(cell)}
                 r={STEP / 2}
-                onClick={() => onPlay(cell)}
+                onClick={() => {
+                  if (performance.now() - tookTouchAt.current < 800) return;
+                  onPlay(cell);
+                }}
+                onPointerDown={(e) => {
+                  if (e.pointerType !== 'mouse') touch.current = { id: e.pointerId, cell, x: e.clientX, y: e.clientY };
+                }}
+                onPointerUp={(e) => {
+                  const t = touch.current;
+                  touch.current = null;
+                  if (!t || e.pointerType === 'mouse' || t.id !== e.pointerId || t.cell !== cell) return;
+                  if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
+                  tookTouchAt.current = performance.now();
+                  onPlay(cell);
+                }}
+                onPointerCancel={() => {
+                  touch.current = null;
+                }}
                 onPointerEnter={(e) => {
                   if (e.pointerType !== 'touch') setHover(cell);
                 }}

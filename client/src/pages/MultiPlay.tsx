@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useGameExit } from '../useGameExit.ts';
 import { Modes } from '../components/Studio.tsx';
 // The 3–8 player page (/multi): the same 15×15 board, one color per player,
@@ -16,6 +17,7 @@ import { ONLINE_ENABLED } from '../online/flag.ts';
 import { ApiError, saveToken } from '../online/api.ts';
 import { createMulti } from '../online/multiApi.ts';
 import { useLang } from '../i18n.tsx';
+import { useBoardFit } from '../components/useBoardFit.ts';
 
 /** Choices made before the game. */
 interface Settings {
@@ -46,6 +48,7 @@ const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => M
 
 /** The 3–8 player page: choose the number of players, then play on one device or create an online room. */
 export default function MultiPlay() {
+  const fitBoard = useBoardFit();
   const { t } = useLang();
   const [settings, setSettings] = useState<Settings>({
     players: 4,
@@ -115,7 +118,7 @@ export default function MultiPlay() {
   // ---------- setup screen ----------
   if (!game) {
     return (
-      <main className="page play-setup">
+      <main className="page play-setup multi-setup">
         <h1>{t('เริ่มเกมใหม่', 'New game')}</h1>
         <Modes mode="multi" />
         <section className="card setup-card multi-count">
@@ -144,36 +147,51 @@ export default function MultiPlay() {
         <div className="setup-grid">
           <section className="card setup-card">
             <h2>{t('บนเครื่องเดียว', 'One device')}</h2>
-            <details>
-              <summary>{t('ตั้งค่าเกม', 'Game settings')}</summary>
-              <label className="check">
-                <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
-                <span>
-                  {t('แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)', 'Show player numbers on the stones (helps tell colors apart)')}
-                </span>
-              </label>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={settings.hint}
-                  onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
-                />
-                <span>
-                  {t('แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)', 'Show next-move advice (can be switched during play)')}
-                </span>
-              </label>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={settings.confirm}
-                  onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
-                />
-                <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
-              </label>
-            </details>
+            <p className="muted">
+              {t(
+                'ผลัดกันเล่นบนเครื่องนี้ ส่งต่อให้คนถัดไปทุกตาตามลำดับสี ใครเรียงได้ 5 ตัวก่อนชนะ',
+                'Take turns on this device, passing it on in color order. First to five in a row wins.',
+              )}
+            </p>
             <button className="btn primary big" onClick={start}>
               {t(`เริ่มเกม ${settings.players} คน`, `Start a ${settings.players}-player game`)}
             </button>
+            {/* the extras sit under the main button, level with the room-code row beside it */}
+            <div className="card-extra">
+              <details>
+                <summary>{t('ตั้งค่าเกม', 'Game settings')}</summary>
+                <label className="check">
+                  <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
+                  <span>
+                    {t(
+                      'แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)',
+                      'Show player numbers on the stones (helps tell colors apart)',
+                    )}
+                  </span>
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={settings.hint}
+                    onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
+                  />
+                  <span>
+                    {t(
+                      'แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)',
+                      'Show next-move advice (can be switched during play)',
+                    )}
+                  </span>
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={settings.confirm}
+                    onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
+                  />
+                  <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
+                </label>
+              </details>
+            </div>
           </section>
           {ONLINE_ENABLED && <OnlineMulti players={settings.players} />}
           <details className="card setup-card">
@@ -218,7 +236,7 @@ export default function MultiPlay() {
   }
 
   return (
-    <main className="page play-page">
+    <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">
         <div className="play-board">
           <Board
@@ -234,14 +252,14 @@ export default function MultiPlay() {
           />
         </div>
         <aside className="play-side">
-          <div className="players multi" role="list">
+          <div className={`players multi n${n}`} style={{ '--half': Math.ceil(n / 2) } as CSSProperties} role="list">
             {Array.from({ length: n }, (_, i) => i + 1).map((p) => (
               <div
                 key={p}
                 role="listitem"
                 className={`player ${!res && turn === p ? 'active' : ''} ${res && res.winner === p ? 'winner' : ''}`}
               >
-                <span className={`chip-stone ${stoneClass(p)}`} />
+                <span className={`chip-stone ${stoneClass(p)}`} data-seat={p} />
                 <div className="player-info">
                   <b>{playerName(p)}</b>
                   <span className="muted small">{colorName(p)}</span>
@@ -326,7 +344,7 @@ function OnlineMulti({ players }: { players: number }) {
 
   const clean = code.trim().toUpperCase();
   return (
-    <section className="card setup-card">
+    <section className="card setup-card online-card">
       <h2>{t('คนละเครื่อง (ออนไลน์)', 'Separate devices (online)')}</h2>
       <p className="muted">
         {t(
@@ -343,49 +361,51 @@ function OnlineMulti({ players }: { players: number }) {
       <button className="btn primary big" onClick={create} disabled={busy}>
         {busy ? t('กำลังสร้าง…', 'Creating…') : t(`สร้างห้อง ${players} คน`, `Create a ${players}-player room`)}
       </button>
-      {failed && (
-        <p className="notice small" role="alert">
-          {failed === 'network'
-            ? t(
-                'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
-                'Could not reach the server. Check your connection and try again.',
-              )
-            : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
+      <div className="card-extra">
+        {failed && (
+          <p className="notice small" role="alert">
+            {failed === 'network'
+              ? t(
+                  'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
+                  'Could not reach the server. Check your connection and try again.',
+                )
+              : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
+          </p>
+        )}
+        <p className="muted small">
+          {t(
+            'เว็บบันทึกตาเดินและการใช้คำแนะนำในเกมออนไลน์เพื่อการวิเคราะห์ บันทึกของเว็บไม่มีชื่อหรือ IP',
+            'The site records moves and use of advice in online games for analysis. Its records hold no names or IP addresses.',
+          )}{' '}
+          <Link className="inline-link" to="/manual#privacy">
+            {t('รายละเอียด', 'Details')}
+          </Link>
         </p>
-      )}
-      <p className="muted small">
-        {t(
-          'เว็บบันทึกตาเดินและการใช้คำแนะนำในเกมออนไลน์เพื่อการวิเคราะห์ บันทึกของเว็บไม่มีชื่อหรือ IP',
-          'The site records moves and use of advice in online games for analysis. Its records hold no names or IP addresses.',
-        )}{' '}
-        <Link className="inline-link" to="/manual#privacy">
-          {t('รายละเอียด', 'Details')}
-        </Link>
-      </p>
-      <form
-        className="join-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (isRoomCode(clean)) navigate(`/multi/${clean}`);
-        }}
-      >
-        <label className="field">
-          <span className="field-label">{t('หรือใส่รหัสห้องของเพื่อน', 'Or enter your friend’s room code')}</span>
-          <input
-            className="code-input mono"
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
-            placeholder="K7P2Q"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            aria-label={t('รหัสห้อง', 'Room code')}
-          />
-        </label>
-        <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
-          {t('เข้าห้อง', 'Join')}
-        </button>
-      </form>
+        <form
+          className="join-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (isRoomCode(clean)) navigate(`/multi/${clean}`);
+          }}
+        >
+          <label className="field">
+            <span className="field-label">{t('หรือใส่รหัสห้องของเพื่อน', 'Or enter your friend’s room code')}</span>
+            <input
+              className="code-input mono"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
+              placeholder="K7P2Q"
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label={t('รหัสห้อง', 'Room code')}
+            />
+          </label>
+          <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
+            {t('เข้าห้อง', 'Join')}
+          </button>
+        </form>
+      </div>
     </section>
   );
 }

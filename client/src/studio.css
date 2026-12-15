@@ -1,3 +1,15 @@
+/* Gomoku stylesheet, part 2 of 2: the redesign layer (loaded after styles.css, which it
+   overrides where both set the same thing). Sections, top to bottom:
+     theme tokens, the landing page and its scenery, the menu
+     stones and chips (3D light for every color), the replay pill
+     shared controls and game tables, the setup cards, the game screens
+     the analysis page (portrait, landscape and wide), the Learn pages
+     the color picker, palettes (paper and charcoal), spring blossom, night lanterns
+     the theme reveal (compositor-only), hand-set lines (components/Lines.tsx)
+     game screens on any width: player cards, action bar, setup choices, running text
+     the next-move advice box (folds to one row on phones)
+     the 3–8 player setup page, hover for mouse and Apple Pencil, the logo
+     narrow side columns (phones held sideways, open foldables) */
 :root {
   --radius: 18px;
   --shadow: 0 6px 22px #3e362409;
@@ -43,9 +55,12 @@
 .paint {
   position: absolute;
 }
+/* Side padding never less than the safe area: the page reaches the screen's edges
+   (viewport-fit=cover), so on a phone held sideways it runs under the camera and the Dynamic
+   Island, and on a folded iPhone Duo under the status column down the right edge. */
 .nav,
 .footer {
-  padding-inline: var(--gutter);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
 .nav {
   padding-block: max(16px, env(safe-area-inset-top)) 16px;
@@ -74,6 +89,8 @@
 .guide {
   width: 44px;
   color: var(--muted);
+  /* round like the theme button beside it, so their hover fills match */
+  border-radius: 50%;
 }
 .lang-toggle {
   margin: 0;
@@ -98,6 +115,9 @@
   flex: 1;
   display: grid;
   align-items: center;
+  /* the welcome text and board center inside the safe area (clear of the camera on a phone
+     held sideways); the scenery behind them still runs edge to edge */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .scenery,
 .route:has(.play-setup):before {
@@ -248,6 +268,86 @@
 .wood .stone circle {
   filter: drop-shadow(1px 2px 1.2px #44230f77);
 }
+/* Colored stones (3–8 players): lit like the black and white ones, a soft highlight at the
+   top left and a deeper rim, from each player's own color. */
+.glaze.p3 {
+  --c: var(--p3);
+}
+.glaze.p4 {
+  --c: var(--p4);
+}
+.glaze.p5 {
+  --c: var(--p5);
+}
+.glaze.p6 {
+  --c: var(--p6);
+}
+.glaze.p7 {
+  --c: var(--p7);
+}
+.glaze.p8 {
+  --c: var(--p8);
+}
+.glaze .hi {
+  stop-color: color-mix(in srgb, var(--c) 52%, #fff);
+}
+.glaze .mid {
+  stop-color: var(--c);
+}
+.glaze .lo {
+  stop-color: color-mix(in srgb, var(--c) 62%, #000);
+}
+.stone.p3 circle {
+  fill: url(#glaze-p3);
+}
+.stone.p4 circle {
+  fill: url(#glaze-p4);
+}
+.stone.p5 circle {
+  fill: url(#glaze-p5);
+}
+.stone.p6 circle {
+  fill: url(#glaze-p6);
+}
+.stone.p7 circle {
+  fill: url(#glaze-p7);
+}
+.stone.p8 circle {
+  fill: url(#glaze-p8);
+}
+.chip-stone:is(.p3, .p4, .p5, .p6, .p7, .p8) {
+  background: radial-gradient(
+    circle at 32% 24%,
+    color-mix(in srgb, var(--c) 52%, #fff),
+    var(--c) 55%,
+    color-mix(in srgb, var(--c) 62%, #000)
+  );
+}
+.chip-stone.p3 {
+  --c: var(--p3);
+}
+.chip-stone.p4 {
+  --c: var(--p4);
+}
+.chip-stone.p5 {
+  --c: var(--p5);
+}
+.chip-stone.p6 {
+  --c: var(--p6);
+}
+.chip-stone.p7 {
+  --c: var(--p7);
+}
+.chip-stone.p8 {
+  --c: var(--p8);
+}
+/* the black and white chips match the obsidian and shell stones on the board */
+.chip-stone.black {
+  background: radial-gradient(circle at 32% 24%, #555655, #242525 57%, #101111);
+}
+.chip-stone.white {
+  background: radial-gradient(circle at 32% 22%, #fff, #faf8f1 64%, #d3cabb);
+}
 .replay {
   position: absolute;
   top: calc(100% + 30px);
@@ -272,6 +372,10 @@
   cursor: pointer;
   width: 44px;
   height: 44px;
+  /* a circle exactly as tall as the pill, so its hover fill is the pill's own rounded end */
+  border-radius: 50%;
+  margin-left: -4px;
+  color: var(--ink);
 }
 .replay span {
   color: var(--seal);
@@ -296,7 +400,7 @@
 }
 @media (max-width: 780px) {
   .nav {
-    padding-inline: 16px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
     row-gap: 0;
   }
   .nav-links {
@@ -597,10 +701,8 @@ summary::marker {
     background: var(--bg);
     z-index: 2;
     padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   }
   .play-actions .btn {
-    font-size: 14px;
     padding-inline: 4px;
   }
   .play-side .hint-box {
@@ -629,6 +731,14 @@ summary::marker {
   padding: 16px;
   margin: 0;
 }
+/* in the side panel the title and its explanation read top to bottom */
+.analyze-side .ns-head {
+  flex-direction: column;
+  gap: 4px;
+}
+.workspace > p[role='status'] {
+  margin: 12px 0 0;
+}
 .analyze-side .ns-final {
   display: flex;
   flex-direction: column;
@@ -649,7 +759,7 @@ summary::marker {
 @media (min-width: 1080px) {
   .analyze-page {
     max-width: 1440px;
-    padding-inline: 4vw;
+    padding-inline: max(4vw, env(safe-area-inset-left)) max(4vw, env(safe-area-inset-right));
   }
   .analyze-layout {
     grid-template-columns: minmax(0, 1.6fr) minmax(380px, 1fr);
@@ -683,21 +793,88 @@ summary::marker {
   .analyze-page {
     padding-top: 12px;
   }
+  /* On an upright screen the advice comes straight under the board, so the answer is in
+     view without scrolling past the editing tools, which follow it. The workspace box
+     steps aside (display: contents) so its board and tools can be ordered around the
+     advice; the board column's width container moves up to the layout. */
   .analyze-layout {
-    margin-top: 8px;
-    gap: 12px;
-  }
-  .workspace {
     display: flex;
     flex-direction: column;
+    margin-top: 8px;
+    gap: 12px;
+    container: board-col / inline-size;
   }
-  .workspace .goban {
-    order: -1;
-    margin-bottom: 14px;
+  .analyze-layout > .workspace {
+    display: contents;
   }
+  .analyze-layout > .workspace > :not(.sr-only),
   .analyze-side {
     width: min(100%, 560px);
-    margin: auto;
+    margin-inline: auto;
+  }
+  .workspace .goban {
+    order: -2;
+    max-width: min(560px, calc(100dvh - var(--nav-h) - 16px));
+  }
+  .workspace > p[role='status'] {
+    order: -2;
+  }
+  .analyze-side {
+    order: -1;
+  }
+}
+/* A phone held sideways (or another short landscape screen): the board fills the height on
+   the left and stays there while the page scrolls; the advice and then the editing tools
+   go in the column beside it, so no tool pushes the board below the fold. */
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+  /* The page title would push the board below the fold. The menu already marks Analyze,
+     so the title stays only for screen readers here. */
+  .analyze-page > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .analyze-layout {
+    margin-top: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto) 1fr;
+    gap: 0 16px;
+    align-items: start;
+  }
+  .analyze-layout > .workspace {
+    display: contents;
+  }
+  .workspace .goban {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: calc(100dvh - var(--nav-h) - 24px);
+    max-width: max(55vw, calc(100vw - 320px));
+    margin: 0;
+    position: sticky;
+    top: calc(var(--nav-h) + 12px);
+  }
+  .analyze-layout > .workspace > :not(.goban, .sr-only),
+  .analyze-side {
+    grid-column: 2;
+    margin: 0 0 14px;
+  }
+  .analyze-side {
+    order: -1;
+  }
+  /* the column is narrow, so each picker goes under its label and fills the row */
+  .workspace .board-tools.top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .workspace .board-tools.top .seg {
+    display: grid;
+    grid-auto-flow: column;
+    justify-self: stretch;
+    margin-bottom: 6px;
   }
 }
 /* Learning library */
@@ -803,7 +980,7 @@ summary::marker {
 }
 @media (max-width: 600px) {
   .page:not(.play-page) {
-    padding-inline: 14px;
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
   }
   .learn-nav {
     gap: 12px;
@@ -879,7 +1056,6 @@ summary::marker {
   }
   .play-side .play-actions {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
   }
   .play-actions .btn {
     font-size: 13px;
@@ -915,11 +1091,6 @@ summary::marker {
 }
 
 @media (max-width: 380px) {
-  .play-setup .multi-count .seg {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(44px, 1fr));
-    width: 100%;
-  }
   .play-setup .multi-count .field {
     width: 100%;
   }
@@ -1053,7 +1224,8 @@ summary::marker {
     gap: 6px;
   }
   .brand svg {
-    width: 28px;
+    width: 36px;
+    height: auto;
   }
   .nav {
     padding-inline: 10px;
@@ -1461,7 +1633,7 @@ summary::marker {
   }
   .paused .spring *,
   .paused .night *,
-  .paused .night .lantern::after {
+  .paused .night .glow::before {
     animation-play-state: paused;
   }
   .fuji {
@@ -1560,12 +1732,12 @@ summary::marker {
   transform-origin: 50% 0;
   background: linear-gradient(#745341, #b67948) center top / 1.5px calc(var(--cord) + 5px) no-repeat;
 }
-.lantern.near {
+:is(.lantern, .glow).near {
   --diameter: clamp(48px, 5.2vw, 84px);
   --cord: clamp(36px, 4vw, 72px);
   right: 1.85%;
 }
-.lantern.far {
+:is(.lantern, .glow).far {
   /* Keep the tassel inside the 60px margin above the board. */
   --diameter: 30px;
   --cord: 7px;
@@ -1577,15 +1749,38 @@ summary::marker {
   aspect-ratio: 100/155;
   background: url('./lantern.svg') center / contain no-repeat;
 }
-.lantern::after {
+/* The light of each lantern is its own layer behind both lanterns, and the two add up
+   (plus-lighter) the way real light does: where they overlap the air is simply brighter,
+   with no edge between them. Each falls off smoothly to nothing well inside its box, so no
+   rim ever shows. A light swings with its lantern (same box, same pivot, same timing). */
+.glow {
+  position: absolute;
+  top: 0;
+  width: var(--diameter);
+  height: calc(var(--cord) + var(--diameter) * 1.55);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+}
+.glow::before {
   content: '';
   position: absolute;
-  z-index: -1;
-  width: 310%;
+  left: 50%;
+  top: calc(var(--cord) + var(--diameter) * 0.775);
+  width: calc(var(--diameter) * 4.6);
   aspect-ratio: 1;
-  left: -105%;
-  top: calc(var(--cord) - var(--diameter) * 0.85);
-  background: radial-gradient(ellipse closest-side, #ff962d91, #f672262b 48%, transparent);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgb(255 172 84 / 0.5) 0%,
+    rgb(255 152 68 / 0.37) 14%,
+    rgb(250 132 56 / 0.23) 31%,
+    rgb(246 117 50 / 0.12) 49%,
+    rgb(242 107 46 / 0.05) 67%,
+    rgb(240 104 45 / 0.014) 84%,
+    rgb(240 104 45 / 0) 100%
+  );
 }
 .night i {
   position: absolute;
@@ -1651,36 +1846,41 @@ summary::marker {
   top: 92%;
 }
 @media (min-width: 781px) and (max-width: 960px) {
-  .lantern.near {
+  :is(.lantern, .glow).near {
     --diameter: 27px;
     right: 1%;
     --cord: 25px;
   }
-  .lantern.far {
+  :is(.lantern, .glow).far {
     --diameter: 25px;
     right: 6%;
     --cord: 5px;
   }
 }
 @media (max-width: 780px) and (min-height: 561px) {
-  .lantern.near {
+  :is(.lantern, .glow).near {
     --diameter: clamp(32px, 8.5vw, 53px);
     right: 3%;
     --cord: clamp(24px, 6vw, 42px);
   }
-  .lantern.far {
+  :is(.lantern, .glow).far {
     --diameter: clamp(21px, 5.2vw, 36px);
     right: 13%;
     --cord: 7px;
   }
-  /* The replay occupies the lower center in portrait, so raise the moon above it. */
+  /* The replay occupies the lower center in portrait, so raise the moon above it, into the
+     top-left corner of the sky. The scenery starts 92px below the top of the landing and
+     is 160% wide from −30%, so 23% sits just in from the left edge of the screen. */
   :root[data-theme='dark'] .scenery::before {
     top: auto;
-    bottom: calc(100% + 8px);
-    left: 26%;
+    bottom: calc(100% + 92px - 6px - var(--moon));
+    left: 23%;
     height: auto;
-    width: clamp(36px, 8vw, 54px);
+    width: var(--moon);
     transform: translateX(-50%);
+  }
+  :root[data-theme='dark'] .landing {
+    --moon: clamp(26px, 7vw, 44px);
   }
   :root[data-theme='dark'] .landing .scenery {
     height: calc(100% - 92px);
@@ -1715,28 +1915,28 @@ summary::marker {
   }
 }
 @media (max-height: 560px) and (max-width: 780px) {
-  .lantern.near {
+  :is(.lantern, .glow).near {
     right: 1%;
   }
 }
 @media (max-width: 380px), (max-height: 560px) and (max-width: 780px) {
-  .lantern.far {
+  :is(.lantern, .glow).far {
     display: none;
   }
-  .lantern.near {
+  :is(.lantern, .glow).near {
     --diameter: 28px;
     --cord: 12px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lantern {
+  :is(.lantern, .glow) {
     animation: lantern-sway 4s ease-in-out infinite alternate;
   }
-  .lantern.far {
+  :is(.lantern, .glow).far {
     animation-duration: 3.1s;
     animation-delay: -2.5s;
   }
-  .lantern::after {
+  .glow::before {
     animation: lantern-light 3.2s ease-in-out infinite alternate;
   }
   .night i {
@@ -1810,7 +2010,10 @@ summary::marker {
   }
 }
 
-/* A soft circular wash from the sun button. The board and text stay in place. */
+/* A circular wash from the sun button. The board and text stay in place.
+   The circle is a clip-path, not a growing mask: Chrome runs clip-path and opacity
+   animations on the compositor, while a mask-size animation repaints the whole
+   screen on every frame and can't keep up at 120 Hz. */
 @media (prefers-reduced-motion: no-preference) {
   .theme-changing::view-transition-old(root),
   .theme-changing::view-transition-new(root) {
@@ -1818,10 +2021,15 @@ summary::marker {
     mix-blend-mode: normal;
   }
   .theme-changing::view-transition-new(root) {
-    animation: change-light 620ms cubic-bezier(0.36, 0, 0.25, 1) both;
-    mask-image: radial-gradient(circle closest-side, black 68%, transparent 100%);
-    mask-position: calc(50% + var(--reveal-x) - 50vw) calc(50% + var(--reveal-y) - 50vh);
-    mask-repeat: no-repeat;
+    /* two animations: Chrome composites a clip-path animation only when it moves nothing else */
+    animation:
+      change-light 620ms cubic-bezier(0.36, 0, 0.25, 1) both,
+      change-light-fade 124ms linear both;
+  }
+  /* Color transitions (menu links, language buttons) would repaint the live page
+     under the reveal on every frame; let the reveal carry the change instead. */
+  .theme-changing * {
+    transition-property: transform, opacity !important;
   }
   .theme-trigger svg {
     transition: transform 0.55s cubic-bezier(0.22, 0.7, 0.27, 1);
@@ -1849,14 +2057,928 @@ summary::marker {
 }
 @keyframes change-light {
   from {
-    mask-size: 1px 1px;
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
   }
   to {
-    mask-size: var(--reveal-size) var(--reveal-size);
-    opacity: 1;
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
+}
+@keyframes change-light-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Lines set by hand (components/Lines.tsx): every line stays whole and the type follows the
+   width it is given, so resizing never moves a line break. */
+.lines {
+  container-type: inline-size;
+}
+.lines > span {
+  display: block;
+  white-space: nowrap;
+}
+.lines.fitted > span {
+  /* never larger than the element's own size (1em here is the parent's), smaller when it must be */
+  font-size: clamp(var(--lines-min), calc(100cqi / var(--lines-k)), 1em);
+}
+.welcome .tagline {
+  max-width: 470px;
+}
+@media (max-width: 780px) {
+  .welcome .tagline {
+    max-width: min(100%, 360px);
+  }
+}
+
+/* ---------- Game screens on any width (Play, Room, 3–8 players, online rooms) ---------- */
+/* Players of a 3–8 player game: one row when every card fits at a readable width, otherwise
+   two even rows (8 = 4 + 4, never 7 + 1). Each card is as wide as its share of the row and
+   its name is never wider than the card. */
+.play-side .players.multi {
+  container: players / inline-size;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+  padding: 2px;
+}
+.players.multi .player {
+  --cols: var(--half, 4);
+  flex: 0 0 calc((100% - (var(--cols) - 1) * 6px) / var(--cols));
+  min-width: 0;
+}
+.players.multi .player-info {
+  min-width: 0;
+  max-width: 100%;
+}
+.players.multi .player-info > * {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container players (min-width: 260px) {
+  .players.multi.n3 .player {
+    --cols: 3;
+  }
+}
+@container players (min-width: 350px) {
+  .players.multi.n4 .player {
+    --cols: 4;
+  }
+}
+@container players (min-width: 440px) {
+  .players.multi.n5 .player {
+    --cols: 5;
+  }
+}
+@container players (min-width: 530px) {
+  .players.multi.n6 .player {
+    --cols: 6;
+  }
+}
+@container players (min-width: 620px) {
+  .players.multi.n7 .player {
+    --cols: 7;
+  }
+}
+@container players (min-width: 710px) {
+  .players.multi.n8 .player {
+    --cols: 8;
+  }
+}
+/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone), and on
+   short upright screens the two rows of five to eight cards, show their stone a size up with
+   the player's number on it, instead of "Play…" or a board squeezed under the fade. The
+   number says what "Player 8" said; the turn line still names whoever is to move, and every
+   word stays in the page for screen readers. In an online room your own card keeps "You"
+   and every card keeps its online dot; "not here yet" and "left" show as a faded card. */
+@container players (max-width: 337px) {
+  .players.multi:is(.n7, .n8) .player {
+    padding: 6px 2px;
+  }
+  .players.multi:is(.n7, .n8) .chip-stone[data-seat] {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi:is(.n7, .n8) .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:is(.n7, .n8):not(.room) .player-info,
+  .players.multi:is(.n7, .n8).room .player:not(.me) .seat-name,
+  .players.multi:is(.n7, .n8).room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi:is(.n7, .n8).room .player-info b {
+    font-size: 13px;
+  }
+  .players.multi:is(.n7, .n8).room .player.empty {
+    opacity: 0.55;
+  }
+}
+@container players (max-width: 251px) {
+  .players.multi:is(.n5, .n6) .player {
+    padding: 6px 2px;
+  }
+  .players.multi:is(.n5, .n6) .chip-stone[data-seat] {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi:is(.n5, .n6) .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:is(.n5, .n6):not(.room) .player-info,
+  .players.multi:is(.n5, .n6).room .player:not(.me) .seat-name,
+  .players.multi:is(.n5, .n6).room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi:is(.n5, .n6).room .player-info b {
+    font-size: 13px;
+  }
+  .players.multi:is(.n5, .n6).room .player.empty {
+    opacity: 0.55;
+  }
+}
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+  .players.multi:is(.n5, .n6, .n7, .n8) .player {
+    padding: 6px 2px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8) .chip-stone[data-seat] {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8) .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8):not(.room) .player-info,
+  .players.multi:is(.n5, .n6, .n7, .n8).room .player:not(.me) .seat-name,
+  .players.multi:is(.n5, .n6, .n7, .n8).room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8).room .player-info b {
+    font-size: 13px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8).room .player.empty {
+    opacity: 0.55;
+  }
+}
+/* the number on a numbered chip: white on dark stones, ink on the light ones */
+.chip-stone[data-seat]::after {
+  font: 700 15px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.chip-stone:is(.white, .light)[data-seat]::after {
+  color: #2a2622;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+/* Buttons under the board fill their row: as many as fit side by side, each label on one line,
+   the rest on a second row that they fill too (no half-empty rows). */
+.play-side .play-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.play-side .play-actions > .btn {
+  flex: 1 1 auto;
+  min-width: max-content;
+  white-space: nowrap;
+}
+/* Choices in the setup cards never wrap inside a button: when a row of them no longer fits,
+   they go two to a row (an odd last one takes the whole row). The player count is six short
+   numbers, so it always fits on one row of equal cells. */
+/* the container is the choice's own field, not the card: a size container on the card would
+   stop the cards of the 3–8 player page from sharing rows (subgrid) */
+.setup-card .field:has(> .seg) {
+  container: setup / inline-size;
+  align-self: stretch;
+}
+.setup-card .seg button {
+  white-space: nowrap;
+}
+/* the player count: six equal cells across the whole card */
+.multi-count .field {
+  align-self: stretch;
+}
+.play-setup .multi-count .seg {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: 100%;
+}
+.multi-roster li {
+  white-space: nowrap;
+  min-width: 0;
+}
+@media (max-width: 380px) {
+  .multi-roster li {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+.play-setup .multi-count .seg button {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 0;
+}
+@container setup (max-width: 400px) {
+  .setup-card:not(.multi-count) .seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    width: 100%;
+  }
+  .setup-card:not(.multi-count) .seg button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
+.workspace .edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+.workspace .edit-actions .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+/* Running text: no word left alone on a last line, headings in even lines. */
+p,
+li,
+dd,
+.callout,
+.check span,
+.muted {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+.status,
+.field-label {
+  text-wrap: balance;
+}
+
+/* Next-move advice box (components/Advice.tsx, HintBox) */
+.hint-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.hint-head .check {
+  flex: 1;
+  min-width: 0;
+}
+.hint-peek,
+.hint-more,
+.hint-head .label-short {
+  display: none;
+}
+/* the folded advice box: upright phones, and short landscape screens (phones held sideways,
+   a folded or open iPhone Duo) where the column beside the board is too short for it open */
+@media (max-width: 860px) and (orientation: portrait), (orientation: landscape) and (max-height: 560px) {
+  .play-side .hint-box {
+    gap: 8px;
+  }
+  .play-side .hint-box:has(.hint-more) .label-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .play-side .hint-box:has(.hint-more) .label-short {
+    display: inline;
+    white-space: nowrap;
+  }
+  .play-side .hint-peek {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 45%;
+    font-weight: 600;
+  }
+  .play-side .hint-peek.mono {
+    color: var(--accent);
+  }
+  .play-side .hint-more {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .play-side .hint-more svg {
+    transition: transform 0.2s ease;
+  }
+  .play-side .hint-box.open .hint-more svg {
+    transform: rotate(180deg);
+  }
+  /* folded: only the switch row and a thin progress line */
+  .play-side .hint-box:not(.open) :is(.think-settings, .hint-about, .thinking > span, .thinking > .btn) {
+    display: none;
+  }
+  .play-side .hint-box:not(.open) .thinking {
+    display: block;
+  }
+  .play-side .hint-box:not(.open) .progress {
+    height: 3px;
+  }
+  .play-side .hint-box:not(.open) .hint-line {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  /* the action bar under the board reads as one bar along the bottom of the screen: whatever
+     scrolls behind it fades into it (like an iOS toolbar, without a costly blur) instead of
+     showing as a card cut in half */
+  .play-side .play-actions {
+    border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+  .play-side .play-actions::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 28px;
+    background: linear-gradient(to top, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
+    pointer-events: none;
+  }
+}
+/* when the search ends, the finished bar runs the full width (Stop keeps its place unseen) */
+.thinking.done .progress {
+  grid-column: 1 / -1;
+}
+
+/* ---------- The 3–8 player setup page ---------- */
+/* Phones: one column. Wider: the player count across the top, the two ways to play side by
+   side at one height with their main buttons on one line at the bottom, the note under both. */
+.multi-roster {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 760px) {
+  .play-setup.multi-setup {
+    max-width: 900px;
+  }
+  .multi-setup > h1,
+  .multi-setup > .seg.modes {
+    max-width: 572px;
+    margin-inline: auto;
+  }
+  .multi-roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* the two cards share their rows (title, text, main button, extras), so both main buttons
+     sit on one line whatever the length of the text above them */
+  .multi-setup .setup-grid:has(.online-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto) auto;
+    gap: 0 16px;
+  }
+  .multi-setup .setup-grid:has(.online-card) > section.setup-card {
+    grid-row: 1 / span 4;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 14px;
+    align-items: start;
+  }
+  .multi-setup .setup-grid > details {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+  }
+}
+.card-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+/* Player cards of a 3–8 player game: the stone above a short name, on every screen, so eight
+   of them fit one row on a laptop and two even rows on a phone. */
+.players.multi .player {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 15px;
+}
+.players.multi .player-info .muted {
+  font-size: 12.5px;
+}
+
+/* ---------- Hover (a mouse, or an Apple Pencil held above the screen) ----------
+   App adds .can-hover once such a pointer is seen, so a finger tap never leaves a control
+   lit. Every control answers the same way: its surface lightens a step and its text comes up
+   to full ink; buttons and cards also rise a little. Only colors and transforms change,
+   so it all runs on the compositor or as a tiny repaint. */
+:is(
+  .btn,
+  .seg button,
+  .seg a,
+  .modes a,
+  .tabs button,
+  .nav a.link,
+  .brand svg,
+  .learn-nav a,
+  .index-nav a,
+  .toc a,
+  .replay button,
+  .hint-more,
+  .theme-trigger,
+  .guide,
+  .launch a,
+  .card.pattern,
+  .inline-link,
+  main a:not(.btn),
+  .check input,
+  .check span,
+  summary
+) {
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    filter 0.16s ease,
+    text-decoration-color 0.16s ease;
+}
+.can-hover .btn:not(.primary):not(:disabled):hover {
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--border));
+  color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -8px #0009;
+}
+.can-hover .btn.primary:not(:disabled):hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--seal) 75%, transparent);
+}
+.can-hover :is(.btn, .seg button, .modes a, .tabs button, .replay button, .hint-more):not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+.can-hover :is(.seg button, .seg a, .modes a, .tabs button):not(.on):not(:disabled):hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+.can-hover :is(.nav a.link, .index-nav a, .toc a):not(.active):not([aria-current]):hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+/* tabs drawn as an underline (the analysis panel, the Learn pages) answer in their own
+   language: darker text and a faint underline where the chosen one has a full one */
+.can-hover :is(.analyze-side .seg.tabs button, .learn-nav a):not(.on):not(.active):hover {
+  background: none;
+  color: var(--ink);
+  border-bottom-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+/* the language switch: both halves are capsules, so the chosen one and a hovered one match
+   the rounded switch around them */
+.lang-toggle button {
+  border-radius: 999px;
+}
+.can-hover .nav a.link:hover {
+  transform: translateY(-1px);
+}
+.can-hover .brand:hover svg {
+  transform: rotate(-12deg) scale(1.08);
+}
+.can-hover :is(.replay button, .hint-more, .theme-trigger, .guide):hover {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+.can-hover .check:hover input {
+  transform: scale(1.12);
+}
+.can-hover .check:hover span {
+  color: var(--ink);
+}
+.can-hover summary:hover {
+  color: var(--seal);
+}
+.can-hover :is(.inline-link, main p a, main li a, .footer a):hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.can-hover .card.pattern:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -16px #000a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .can-hover :is(.btn, .nav a.link, .brand svg, .card.pattern, .check input):hover {
+    transform: none;
+  }
+}
+
+/* the logo's stones: a thin edge so the white one reads on paper and the black one on charcoal */
+.brand-stones .logo-w {
+  stroke: #b9ad99;
+  stroke-width: 0.7;
+}
+:root[data-theme='dark'] .brand-stones .logo-b {
+  stroke: #ffffff2e;
+  stroke-width: 0.8;
+}
+
+/* Two-player cards in the narrow column beside the board (phones held sideways, open
+   foldables): one card per row, the name on one line with the clock at its end. */
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+  .play-side .players:not(.multi) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .play-side .players:not(.multi) .player {
+    min-width: 0;
+    padding: 8px 10px;
+  }
+  .play-side .players:not(.multi) .player-info {
+    min-width: 0;
+  }
+  .play-side .players:not(.multi) .player-info > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .play-side .players:not(.multi) .clock {
+    margin-left: auto;
+  }
+}
+/* Thinking-time choices: one row when each fits, otherwise two rows of four and three. */
+.hint-box .think-settings .field {
+  container: think / inline-size;
+}
+@container think (max-width: 280px) {
+  .hint-box .think-settings .seg.fill {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+}
+
+/* On an upright phone the action bar stays on screen along the bottom, so the board leaves
+   room for it as well as for the players above: the whole board and the buttons fit on one
+   screen without scrolling, even on short screens (a folded iPhone Duo, an iPhone SE). On
+   short screens the turn line sits under the board too, so it gets its room there. The game
+   pages measure both (--board-top, --board-below: useBoardFit.ts); the guesses after them
+   only hold until then. */
+@media (max-width: 860px) and (orientation: portrait) {
+  .play-board {
+    max-width: min(
+      640px,
+      calc(
+        100dvh - var(--board-top, calc(var(--nav-h) + var(--above-board, 150px))) -
+          var(--board-below, var(--below-board, 76px))
+      )
+    );
+  }
+}
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+  .play-page {
+    --below-board: 112px;
+  }
+}
+
+/* Book layout for short landscape screens (phones held sideways, open foldables such as the
+   iPhone Duo). A fold, where there is one, runs down the middle, and Safari does not tell a
+   page where it is or how far the device is bent, so the screen is split into two equal
+   halves: the board keeps to the left half, hugging the middle, and everything else to the
+   right, with a gap over the middle. Nothing ever sits across a fold, folded or flat. */
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+  .play-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .play-layout .play-board {
+    width: min(100%, calc(100dvh - var(--nav-h) - 24px));
+    max-width: 100%;
+    justify-self: end;
+  }
+  .analyze-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .analyze-layout .workspace .goban {
+    width: min(100%, calc(100dvh - var(--nav-h) - 24px));
+    max-width: 100%;
+    justify-self: end;
+  }
+}
+
+/* The column beside the board on a short landscape screen is short: who is playing and whose
+   turn it is come first, then the buttons, then the (folded) advice and the rest, so the
+   buttons are always on screen without scrolling the column. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .play-side > * {
+    order: 3;
+  }
+  .play-side > :is(.room-head, .room-wait, .players, .status) {
+    order: 0;
+  }
+  .play-side > .play-actions {
+    order: 1;
+  }
+  .play-side > .hint-box {
+    order: 2;
+  }
+  .play-side .status {
+    font-size: 17px;
+    padding: 0;
+  }
+  .play-side .players:not(.multi) .player {
+    padding: 6px 10px;
+  }
+  .play-side .players:not(.multi) .clock {
+    font-size: 18px;
+  }
+  .play-side .play-actions .btn {
+    min-height: 40px;
+    padding-block: 6px;
+    font-size: 15px;
+  }
+}
+
+/* Double-tapping never zooms the page: on a game you tap fast and often (a move, then its
+   confirming tap, then the next move), and Safari read two quick taps as "zoom in". Pinch
+   zoom still works everywhere. */
+html {
+  touch-action: manipulation;
+}
+
+/* Phones held sideways (and the open iPhone Duo): the sun, or the moon at night, rose in the
+   valley at the bottom middle of the scenery, right behind the column of buttons. Here it
+   rises in the gap between the welcome column and the board instead, as wide as that gap
+   allows, at the same height behind the hills. Anchor positioning finds the gap; a browser
+   without it keeps the sun in the valley. */
+@media (orientation: landscape) and (max-height: 560px) {
+  @supports (anchor-name: --gap-side) {
+    .landing .welcome {
+      anchor-name: --welcome;
+    }
+    .landing .showcase {
+      anchor-name: --showcase;
+    }
+    .landing .scenery::before {
+      display: none;
+    }
+    .landing::after {
+      content: '';
+      position: absolute;
+      z-index: -2;
+      left: anchor(--welcome right, 46%);
+      right: anchor(--showcase left, 46%);
+      top: calc(100% - 0.5698 * min(40vw, 48vh));
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translateY(-50%) scale(0.7);
+      background: linear-gradient(#d74625, #de6e3a);
+      opacity: 0.84;
+      pointer-events: none;
+    }
+    :root[data-theme='dark'] .landing::after {
+      background: linear-gradient(#fff9e8, #c5bfb2);
+      box-shadow: 0 0 52px #fff4cf47;
+    }
+  }
+}
+
+/* The New game pages on a short landscape screen: two columns, so the start button is on
+   screen without scrolling. The title, the mode switch and (for 3–8 players) the player
+   count sit on the left; the ways to start sit on the right, one card above another. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .play-setup {
+    max-width: 960px;
+    padding-block: 16px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .play-setup > h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 14px;
+  }
+  .play-setup > .seg.modes {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .play-setup > :not(h1, .seg.modes) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .play-setup.multi-setup > .multi-count {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 14px;
+  }
+  .play-setup.multi-setup > .setup-grid {
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+  .multi-setup .setup-grid:has(.online-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .multi-setup .setup-grid:has(.online-card) > section.setup-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .multi-setup .setup-grid > details {
+    margin-top: 0;
+  }
+  .play-setup .setup-card {
+    padding: 18px;
+    gap: 10px;
+  }
+  /* each player's color: as many to a row as fit whole */
+  .multi-roster {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+/* the narrowest of them (a folded iPhone Duo, an iPhone SE or mini held sideways): the three
+   ways to play stack in the left column instead of squeezing into one row. Measured on the
+   page itself, so the room taken beside a notch counts too. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .play-setup {
+    container: setup-page / inline-size;
+  }
+}
+@container setup-page (max-width: 720px) {
+  .play-setup > .seg.modes {
+    flex-direction: column;
+  }
+  .play-setup > .seg.modes :is(a, button) {
+    min-height: 40px;
+  }
+}
+
+/* The New game pages on a short upright screen (a folded iPhone Duo, small Android phones):
+   the spacing closes up, so the 3–8 player page's start button is on screen without
+   scrolling (with the usual four players; more players add rows of colors above it, and the
+   very smallest phones, 320 × 568, still scroll a little). */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+  .play-setup {
+    padding-block: 10px 24px;
+  }
+  .play-setup h1 {
+    margin-bottom: 10px;
+  }
+  .play-setup > .seg.modes {
+    margin-bottom: 10px;
+  }
+  .play-setup .multi-count {
+    margin-top: 0;
+  }
+  .play-setup .multi-count + .setup-grid {
+    margin-top: 10px;
+    gap: 12px;
+  }
+  .play-setup .setup-card {
+    padding: 16px 18px;
+    gap: 10px;
+  }
+}
+/* the shortest of them, about 550 px of page in Safari on an iPhone SE: closer still */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 600px) {
+  .play-setup {
+    padding-top: 6px;
+  }
+  .play-setup h1 {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .play-setup > .seg.modes {
+    margin-bottom: 8px;
+  }
+  .play-setup .setup-card {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+  .play-setup .multi-count .field {
+    gap: 4px;
+  }
+  .play-setup .multi-count + .setup-grid {
+    margin-top: 8px;
+  }
+}
+
+/* The shortest sideways screens: Safari on an iPhone SE or mini held sideways, with its tab
+   bar showing, leaves about 265 px for the page. Everything beside the board closes up so
+   the buttons stay on screen: the two players sit side by side (the stone shows the color
+   and the turn line says who moves), three to eight players show numbered stones, up to
+   four in a row, and the New game cards tighten. */
+@media (orientation: landscape) and (max-height: 300px) {
+  .play-side .players:not(.multi) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .play-side .players:not(.multi) .player {
+    gap: 6px;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .play-side .players:not(.multi) .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .play-side .players:not(.multi) .chip-stone {
+    width: 22px;
+    height: 22px;
+  }
+  .play-side .players:not(.multi) .clock {
+    font-size: 15px;
+  }
+  .players.multi.n3 .player {
+    --cols: 3;
+  }
+  .players.multi.n4 .player {
+    --cols: 4;
+  }
+  .players.multi .player {
+    padding: 6px 2px;
+  }
+  .players.multi .chip-stone[data-seat] {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:not(.room) .player-info,
+  .players.multi.room .player:not(.me) .seat-name,
+  .players.multi.room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi.room .player-info b {
+    font-size: 13px;
+  }
+  .players.multi.room .player.empty {
+    opacity: 0.55;
+  }
+  .play-setup {
+    padding-top: 8px;
+  }
+  .play-setup .setup-card {
+    padding: 12px 16px;
+    gap: 6px;
+  }
+  .play-setup .setup-card h2 {
+    font-size: 18px;
   }
 }

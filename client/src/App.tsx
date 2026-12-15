@@ -94,21 +94,32 @@ export default function App() {
             <stop offset=".64" stopColor="#faf8f1" />
             <stop offset="1" stopColor="#d3cabb" />
           </radialGradient>
+          {/* the 3–8 player colors get the same lit-from-the-top-left glaze; each stop's color
+              comes from the player's color variable in CSS (.glaze), so the themes still apply */}
+          {[3, 4, 5, 6, 7, 8].map((p) => (
+            <radialGradient key={p} id={`glaze-p${p}`} className={`glaze p${p}`} cx="32%" cy="24%" r="78%">
+              <stop className="hi" />
+              <stop className="mid" offset=".55" />
+              <stop className="lo" offset="1" />
+            </radialGradient>
+          ))}
         </defs>
       </svg>
       <nav className="nav" ref={navRef}>
         <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
-          <svg width="34" height="34" aria-hidden="true" viewBox="0 0 34 34">
-            <rect width="34" height="34" rx="8" fill="var(--lacquer)" />
-            {[
-              [10, 10],
-              [24, 24],
-              [17, 17],
-              [10, 24],
-              [24, 10],
-            ].map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r="4.3" fill={i === 2 ? '#ffbc80' : '#fff8e9'} />
-            ))}
+          {/* the mark of the first site: a black and a white stone side by side, now lit like
+              the stones on the board (top-left highlight, deep rim, a soft shadow under each) */}
+          <svg className="brand-stones" width="44" height="30" aria-hidden="true" viewBox="0 0 44 30">
+            <defs>
+              <radialGradient id="logo-shadow">
+                <stop offset="0.35" stopColor="#000" stopOpacity="0.32" />
+                <stop offset="1" stopColor="#000" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="15.5" cy="25.5" rx="12" ry="4" fill="url(#logo-shadow)" />
+            <ellipse cx="29.5" cy="26.5" rx="12" ry="4" fill="url(#logo-shadow)" />
+            <circle className="logo-b" cx="14" cy="13.5" r="11.5" fill="url(#obsidian)" />
+            <circle className="logo-w" cx="29" cy="15" r="11.5" fill="url(#shell)" />
           </svg>
           <span className="brand-text">Gomoku</span>
         </Link>

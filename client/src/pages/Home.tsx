@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { boardFromMoves } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import { Icon } from '../components/Studio.tsx';
+import { Lines } from '../components/Lines.tsx';
 import { cells } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 
@@ -40,6 +41,8 @@ export default function Home() {
       </div>
       <div className="scenery" aria-hidden="true" />
       <div className="night" aria-hidden="true">
+        <div className="glow far" />
+        <div className="glow near" />
         <div className="lantern near" />
         <div className="lantern far" />
         {Array.from({ length: 12 }, (_, i) => (
@@ -52,12 +55,19 @@ export default function Home() {
           <h1>
             Gomoku<span>.</span>
           </h1>
-          <p>
-            {t(
-              'ผลัดกันวางหมากบนกระดาน 15 × 15 ใครเรียงได้ 5 ตัวก่อนชนะ',
-              'Take turns placing stones on a 15 × 15 board. Line up five in any direction to win.',
+          {/* line breaks chosen by hand: resizing the window scales these lines, never re-breaks them */}
+          <Lines
+            className="tagline"
+            wide={t(
+              ['ผลัดกันวางหมากบนกระดาน 15 × 15', 'ใครเรียงได้ 5 ตัวก่อนชนะ'],
+              ['Take turns placing stones on a 15 × 15 board.', 'Line up five in any direction to win.'],
             )}
-          </p>
+            narrow={t(
+              ['ผลัดกันวางหมาก', 'บนกระดาน 15 × 15', 'ใครเรียงได้ 5 ตัวก่อนชนะ'],
+              ['Take turns placing stones', 'on a 15 × 15 board.', 'Line up five in any', 'direction to win.'],
+            )}
+            min={15}
+          />
           <div className="launch">
             <Link to="/play">
               <Icon name="play" />

@@ -23,7 +23,7 @@ test('board is 15×15', () => {
   assert.equal(emptyBoard().length, 225);
 });
 
-test('labels round-trip (H8 is the centre, A1 bottom-left)', () => {
+test('labels round-trip (H8 is the center, A1 bottom-left)', () => {
   assert.equal(parseLabel('H8'), idx(7, 7));
   assert.equal(parseLabel('A1'), idx(14, 0));
   assert.equal(parseLabel('O15'), idx(0, 14));

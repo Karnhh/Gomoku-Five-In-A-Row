@@ -1,3 +1,10 @@
+/* Gomoku stylesheet, part 1 of 2: the base (loaded first, by main.tsx).
+   Design tokens (colors, sizes, stone colors), the shared components (buttons, segmented
+   choices, cards, checkboxes, callouts), the board, and the layout of every page as first built.
+   Part 2, studio.css, is loaded after this one and wins wherever both set the same thing: it
+   holds the redesign (palettes, the landing page, scenery and motion, newer layouts, hover).
+   When changing how something looks, search both files for its class. Declarations that part 2
+   always overrides have been removed from here, so what is left still takes effect somewhere. */
 :root {
   --nav-h: 60px; /* replaced by the menu's measured height */
   --bg: #f8f5ed;
@@ -39,8 +46,6 @@
   --p7-edge: #a8510a;
   --p8: #22b5d0;
   --p8-edge: #127487;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.05);
   --font: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   color-scheme: light;
@@ -109,7 +114,6 @@ button {
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 8px;
   padding: max(10px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 10px
     max(24px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -125,27 +129,8 @@ button {
   margin-right: auto;
   white-space: nowrap;
 }
-.brand-mark {
-  display: inline-flex;
-}
-.brand-mark i {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: block;
-}
-.brand-mark .b {
-  background: var(--stone-b);
-  border: 1px solid var(--stone-b-hi);
-}
-.brand-mark .w {
-  background: var(--stone-w);
-  border: 1px solid var(--stone-w-edge);
-  margin-left: -5px;
-}
 .nav-links {
   display: flex;
-  gap: 2px;
 }
 .nav a.link {
   text-decoration: none;
@@ -159,23 +144,16 @@ button {
   color: var(--text);
   background: var(--surface-2);
 }
-.nav a.link.active {
-  color: var(--text);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
 .lang-toggle {
   display: inline-flex;
   border: 1px solid var(--border);
   border-radius: 999px;
   overflow: hidden;
-  margin-left: 6px;
   flex: none;
 }
 .lang-toggle button {
   border: 0;
   background: transparent;
-  padding: 4px 10px;
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
@@ -209,7 +187,7 @@ button {
     opacity: 0;
   }
 }
-/* a grey shape in the place of content still on its way, with a sheen moving across it
+/* a gray shape in the place of content still on its way, with a sheen moving across it
    (a transform on its own layer: no repaint per frame) */
 .skeleton {
   position: relative;
@@ -329,7 +307,6 @@ p {
   cursor: pointer;
   font-weight: 500;
   text-decoration: none;
-  white-space: nowrap;
 }
 .btn:hover {
   background: var(--surface-2);
@@ -453,11 +430,9 @@ p {
   stroke-width: 0.8;
 }
 .stone.black circle {
-  fill: var(--stone-b);
   stroke: #000;
 }
 .stone.white circle {
-  fill: var(--stone-w);
   stroke: var(--stone-w-edge);
 }
 .stone.black circle,
@@ -466,27 +441,21 @@ p {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
 }
 .stone.p3 circle {
-  fill: var(--p3);
   stroke: var(--p3-edge);
 }
 .stone.p4 circle {
-  fill: var(--p4);
   stroke: var(--p4-edge);
 }
 .stone.p5 circle {
-  fill: var(--p5);
   stroke: var(--p5-edge);
 }
 .stone.p6 circle {
-  fill: var(--p6);
   stroke: var(--p6-edge);
 }
 .stone.p7 circle {
-  fill: var(--p7);
   stroke: var(--p7-edge);
 }
 .stone.p8 circle {
-  fill: var(--p8);
   stroke: var(--p8-edge);
 }
 .stone.win circle {
@@ -614,11 +583,9 @@ p {
   height: 16px;
 }
 .chip-stone.black {
-  background: var(--stone-b);
   border: 1px solid var(--stone-b-hi);
 }
 .chip-stone.white {
-  background: var(--stone-w);
   border: 1px solid var(--stone-w-edge);
 }
 .chip-stone.p3 {
@@ -670,30 +637,6 @@ p {
 .setup-card p {
   max-width: 75ch;
 } /* A full-width card with its text on the left and its one button on the right. */
-.setup-card.strip {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-.strip-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.strip-text p {
-  margin: 0;
-}
-.setup-card.strip > .btn {
-  flex-shrink: 0;
-}
-@media (max-width: 640px) {
-  .setup-card.strip {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-}
 /* On a phone the choices stay on one row across the card's width, so none is left alone on a
    second row; a long label wraps inside its own button, in balanced lines. */
 @media (max-width: 520px) {
@@ -765,10 +708,6 @@ p {
   border: 2px solid var(--border);
   background: var(--surface);
 }
-.player.active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
 .player.winner {
   border-color: var(--good);
 }
@@ -787,9 +726,7 @@ p {
   color: var(--danger);
 }
 .status {
-  padding: 10px 14px;
   border-radius: 10px;
-  background: var(--surface-2);
   font-weight: 600;
 }
 .status.over {
@@ -799,14 +736,11 @@ p {
 .play-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
 }
 
 .hint-box {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
 }
 .hint-box p {
   margin: 0;
@@ -1218,9 +1152,6 @@ kbd,
   .ns-final {
     grid-template-columns: 1fr;
   }
-  .ns-final-board {
-    max-width: 320px;
-  }
 }
 
 /* ---------- analyze ---------- */
@@ -1399,8 +1330,7 @@ kbd,
   gap: 8px 24px;
   align-items: center;
 }
-.best-move,
-.best-score {
+.best-move {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.2;
@@ -2288,7 +2218,7 @@ kbd,
   --tone: var(--accent);
   --tone-soft: color-mix(in srgb, var(--accent-soft) 60%, transparent);
 }
-/* the box the ring is on stays still, so the ring stays centred on its icon */
+/* the box the ring is on stays still, so the ring stays centered on its icon */
 .can-hover .anode:hover:not(.is-active) {
   transform: translateY(-2px);
 }
@@ -2754,8 +2684,6 @@ kbd,
   color: var(--muted);
 }
 .footer a {
-  color: var(--accent);
-  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -2879,7 +2807,6 @@ kbd,
 }
 @media (max-width: 560px) {
   .nav {
-    gap: 4px;
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
   }
@@ -2930,23 +2857,17 @@ kbd,
   .data-table td {
     padding: 6px;
   }
-  .lang-toggle button {
-    padding: 4px 7px;
-  }
 }
 /* narrow screens: the menu drops to its own row, so the site name always fits */
 @media (max-width: 780px) {
   .nav {
     flex-wrap: wrap;
-    row-gap: 6px;
     padding-top: 8px;
     padding-bottom: 8px;
   }
   .nav-links {
     order: 3;
     width: 100%;
-    justify-content: center;
-    gap: 2px;
   }
 }
 @media (max-width: 380px) {
@@ -3056,10 +2977,6 @@ kbd,
   .analyze-page {
     max-width: none;
   }
-  .analyze-layout {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 16px;
-  }
   .analyze-layout > div:first-child {
     width: calc(100dvh - var(--nav-h) - 24px);
     max-width: max(55vw, calc(100vw - 320px));
@@ -3091,7 +3008,6 @@ kbd,
 .nav a.link,
 .toc a,
 .move-list button,
-.brand-mark,
 .check input,
 .ns-camera-pick select,
 .ns-drop,
@@ -3122,21 +3038,9 @@ details > summary {
   background: var(--surface-2);
   color: var(--text);
 }
-.can-hover .nav a.link:hover {
-  transform: translateY(-1px);
-}
 .can-hover .toc a:hover,
 .can-hover .move-list button:hover {
   transform: translateX(2px);
-}
-.can-hover .brand:hover .brand-mark {
-  transform: rotate(-14deg) scale(1.08);
-}
-.can-hover .check:hover input {
-  transform: scale(1.12);
-}
-.can-hover .check:hover span {
-  color: var(--text);
 }
 .can-hover .ns-camera-pick select:hover:not(:disabled),
 .can-hover .ns-drop:hover {
@@ -3151,10 +3055,6 @@ details > summary {
 }
 details > summary {
   cursor: pointer;
-}
-.can-hover .card.pattern:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.1);
 }
 
 /* the board: a faint stone of the color a tap would place, under a mouse or a hovering Pencil */
@@ -3238,7 +3138,6 @@ details > summary {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 6px 14px;
   width: 100%;
 }
@@ -3252,11 +3151,6 @@ details > summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-}
-.players.multi .player {
-  padding: 8px 10px;
-  gap: 8px;
-  min-width: 0;
 }
 .players.multi .chip-stone {
   width: 22px;
@@ -3287,12 +3181,6 @@ details > summary {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
   }
-  .players.multi .player {
-    flex-direction: column;
-    gap: 2px;
-    padding: 6px 4px;
-    text-align: center;
-  }
   .players.multi .player-info .muted {
     display: none;
   }
@@ -3313,10 +3201,10 @@ sup {
   margin-left: 0.03em;
 }
 
-/* ---------- glyphs centred in circles and on shapes ----------
+/* ---------- glyphs centered in circles and on shapes ----------
    IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centring
    a line box (or SVG's dominant-baseline: central) leaves a digit about 0.09em high: 1 px in
-   the 18 px circles. Where the browser can, centre the glyph's cap height instead, which is
+   the 18 px circles. Where the browser can, center the glyph's cap height instead, which is
    exact for whatever font is in use. */
 .anode-n {
   --badge: 18px;

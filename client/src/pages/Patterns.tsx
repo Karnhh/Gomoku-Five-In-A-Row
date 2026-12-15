@@ -1,19 +1,24 @@
+// The pattern library (/patterns): the basic shapes and forks. Each is a small puzzle (find the
+// point, or show the answer), and every answer can be shown at once to read the page as a reference.
 import { useState } from 'react';
-// The pattern library (/patterns): the basic shapes and forks, each with a link that opens it on the analysis board.
 import { Link } from 'react-router-dom';
 import Board from '../components/Board.tsx';
-import type { Mark } from '../components/Board.tsx';
+import type { Ghost, Mark } from '../components/Board.tsx';
 import { PATTERNS, analyzeLink, cells, setupBoard } from '../data/positions.ts';
 import type { Pattern } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 
 /** One pattern: its board with ★ and ✕ marks, the explanation, and the link to the analysis board. */
-function PatternCard({ p }: { p: Pattern }) {
+function PatternCard({ p, showAll }: { p: Pattern; showAll: boolean }) {
   const { t, m } = useLang();
   const [guess, setGuess] = useState<number | null>(null);
-  const [reveal, setReveal] = useState(false);
+  const [own, setOwn] = useState(false);
   const answers = cells(p.keys ?? p.blocks ?? '');
   const solved = guess !== null && answers.includes(guess);
+  const reveal = showAll || own;
+  // a wrong try stays on the board as a faint stone, so it is clear which point was tried
+  const tried: Ghost[] | undefined =
+    guess !== null && !solved && !reveal ? [{ cell: guess, color: p.keys ? 1 : 2 }] : undefined;
   const board = setupBoard(p.setup);
   const marks: Mark[] = [
     ...cells(p.keys ?? '').map((cell) => ({ cell, kind: 'key' as const })),
@@ -27,14 +32,14 @@ function PatternCard({ p }: { p: Pattern }) {
           view={p.view}
           marks={reveal || solved ? marks : []}
           onPlay={answers.length && !solved && !reveal ? setGuess : undefined}
-          lastMove={guess}
+          ghosts={tried}
           coords={false}
           label={m(p.name)}
         />
       </div>
       <div className="pattern-body">
         <h3>{m(p.name)}</h3>
-        {answers.length > 0 && (
+        {answers.length > 0 && !showAll && (
           <>
             <p role="status">
               {solved
@@ -49,7 +54,7 @@ function PatternCard({ p }: { p: Pattern }) {
               className="btn"
               onClick={() => {
                 setGuess(null);
-                setReveal(!solved && !reveal);
+                setOwn(!solved && !own);
               }}
             >
               {reveal || solved ? t('ลองใหม่', 'Retry') : t('ดูเฉลย', 'Show answer')}
@@ -68,6 +73,7 @@ function PatternCard({ p }: { p: Pattern }) {
 /** The pattern library, grouped into basic shapes and forks. */
 export default function Patterns() {
   const { t } = useLang();
+  const [showAll, setShowAll] = useState(false);
   return (
     <main className="page">
       <span className="tag">{t('รูปแบบหมาก', 'Patterns')}</span>
@@ -85,12 +91,20 @@ export default function Patterns() {
         <span>
           <i className="lg block">✕</i> {t('จุดที่ฝ่ายขาวต้องกัน', 'where White must block')}
         </span>
+        <span>
+          {showAll
+            ? t('เครื่องหมายแสดงอยู่ทุกกระดาน', 'The marks show on every board.')
+            : t('เครื่องหมายขึ้นเมื่อตอบถูกหรือกดดูเฉลย', 'The marks appear once you find the point or show the answer.')}
+        </span>
+        <button className="btn sm" aria-pressed={showAll} onClick={() => setShowAll(!showAll)}>
+          {showAll ? t('เล่นเป็นโจทย์', 'Play as puzzles') : t('แสดงเฉลยทั้งหมด', 'Show all answers')}
+        </button>
       </div>
 
       <h2 className="section-title">{t('รูปแบบพื้นฐาน', 'Basic shapes')}</h2>
       <div className="pattern-grid">
         {PATTERNS.filter((p) => p.group === 'basic').map((p) => (
-          <PatternCard key={p.id} p={p} />
+          <PatternCard key={p.id} p={p} showAll={showAll} />
         ))}
       </div>
 
@@ -103,7 +117,7 @@ export default function Patterns() {
       </p>
       <div className="pattern-grid">
         {PATTERNS.filter((p) => p.group === 'fork').map((p) => (
-          <PatternCard key={p.id} p={p} />
+          <PatternCard key={p.id} p={p} showAll={showAll} />
         ))}
       </div>
 

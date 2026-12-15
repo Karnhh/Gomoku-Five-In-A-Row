@@ -3,6 +3,7 @@
 // localStorage; the first visit follows the browser's language.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { keepTogether } from '@gomoku/shared/text';
 import { LANG_STORAGE_KEY as STORAGE_KEY, initialLang } from './lang.ts';
 import type { Lang } from './lang.ts';
 
@@ -44,8 +45,15 @@ export function LangProvider({ children }: { children: ReactNode }) {
  */
 export function useLang() {
   const { lang, setLang } = useContext(LangCtx);
-  const t = useCallback(<T,>(th: T, en: T): T => (lang === 'th' ? th : en), [lang]);
-  const m = useCallback((msg: Msg) => msg[lang], [lang]);
+  // strings come back with numbers glued to their units ("5 ตัว", "15 × 15"), so no line breaks between them
+  const t = useCallback(
+    <T,>(th: T, en: T): T => {
+      const v = lang === 'th' ? th : en;
+      return (typeof v === 'string' ? keepTogether(v) : v) as T;
+    },
+    [lang],
+  );
+  const m = useCallback((msg: Msg) => keepTogether(msg[lang]), [lang]);
   const num = useCallback((n: number) => n.toLocaleString(lang === 'th' ? 'th-TH' : 'en-US'), [lang]);
   return { lang, setLang, t, m, num };
 }

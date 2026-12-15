@@ -23,6 +23,7 @@ import {
 import { getMulti } from '../online/multiApi.ts';
 import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
+import { useBoardFit } from '../components/useBoardFit.ts';
 
 /** How often the room is read from the server. */
 const POLL_MS = 1000;
@@ -37,6 +38,7 @@ const fmt = (ms: number) => {
 
 /** A two-player online room, for a player or a spectator. */
 export default function Room() {
+  const fitBoard = useBoardFit();
   const { t } = useLang();
   const navigate = useNavigate();
   const code = (useParams().code ?? '').toUpperCase();
@@ -216,7 +218,7 @@ export default function Room() {
     );
   }
   if (!room) {
-    // the room's layout in grey until the server answers, so the board and panel appear in place
+    // the room's layout in gray until the server answers, so the board and panel appear in place
     return (
       <PlaySkeleton
         message={
@@ -343,7 +345,7 @@ export default function Room() {
   );
 
   return (
-    <main className="page play-page">
+    <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">
         <div className="play-board">
           {room.status === 'waiting' && (

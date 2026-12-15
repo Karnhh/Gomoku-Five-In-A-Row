@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { plainSpaces } from '@gomoku/shared/text';
 import { Contents } from '../components/Studio.tsx';
 // The user manual (/manual): how to use each page, and what online games record (#privacy).
 import { Link } from 'react-router-dom';
@@ -37,25 +38,26 @@ export default function Manual() {
           setMatches(
             toc
               .filter(([id]) =>
-                document.getElementById(id)?.textContent?.toLowerCase().includes(value.trim().toLowerCase()),
+                plainSpaces(document.getElementById(id)?.textContent ?? '')
+                  .toLowerCase()
+                  .includes(plainSpaces(value).trim().toLowerCase()),
               )
               .map(([id]) => id),
           );
         }}
       />
-      {query.trim() && (
-        <div className="toc">
-          {matches.length
-            ? toc
-                .filter(([id]) => matches.includes(id))
-                .map(([id, label]) => (
-                  <a href={'#' + id} key={id}>
-                    {label}
-                  </a>
-                ))
-            : t('ไม่พบหัวข้อที่ตรงกัน', 'No matching topics')}
-        </div>
-      )}
+      {/* Every topic is a button from the start; typing narrows them down to the topics that match. */}
+      <nav className="toc" aria-label={t('หัวข้อในคู่มือ', 'Help topics')}>
+        {query.trim() && !matches.length
+          ? t('ไม่พบหัวข้อที่ตรงกัน', 'No matching topics')
+          : toc
+              .filter(([id]) => !query.trim() || matches.includes(id))
+              .map(([id, label]) => (
+                <a href={'#' + id} key={id}>
+                  {label}
+                </a>
+              ))}
+      </nav>
       <Contents items={toc} />
 
       <section className="t-section" id="nav">

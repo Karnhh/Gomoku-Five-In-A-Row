@@ -38,14 +38,14 @@ export function applyTheme(theme: Theme, trigger?: HTMLElement | null) {
     return;
   }
 
-  // Center a feathered reveal on the theme button, including on narrow screens.
+  // Center the circular reveal on the theme button, including on narrow screens.
   const rect = trigger.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   root.style.setProperty('--reveal-x', x + 'px');
   root.style.setProperty('--reveal-y', y + 'px');
-  root.style.setProperty('--reveal-size', Math.ceil(radius * 3) + 'px');
+  root.style.setProperty('--reveal-r', Math.ceil(radius) + 'px');
   root.classList.add('theme-changing');
   const transition = document.startViewTransition(() => {
     // Skipped transitions still run their callback. Only use the last choice.
@@ -58,7 +58,7 @@ export function applyTheme(theme: Theme, trigger?: HTMLElement | null) {
     root.classList.remove('theme-changing');
     root.style.removeProperty('--reveal-x');
     root.style.removeProperty('--reveal-y');
-    root.style.removeProperty('--reveal-size');
+    root.style.removeProperty('--reveal-r');
   });
 }
 

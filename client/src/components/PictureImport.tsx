@@ -110,9 +110,25 @@ export default function PictureImport({
     else snapRef.current?.click();
   }
 
+  // Asked again each time the tab opens while the server could not be reached, so a server
+  // that comes up later (or a dropped connection that comes back) needs no page reload.
+  const [retry, setRetry] = useState(0);
+  const [checking, setChecking] = useState(false);
   useEffect(() => {
-    visionStatus().then(setStatus);
-  }, []);
+    if (status !== null && status !== 'unreachable') return;
+    if (!open && status === 'unreachable') return;
+    let live = true;
+    setChecking(true);
+    void visionStatus().then((s) => {
+      if (!live) return;
+      setStatus(s);
+      setChecking(false);
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, retry]);
 
   async function take(file: Blob | null | undefined) {
     if (busy || !file || !file.type.startsWith('image/')) return;
@@ -208,14 +224,28 @@ export default function PictureImport({
   }
 
   if (!open) return null;
-  if (status === 'off' || status === 'unreachable')
+  if (status === 'off')
     return (
       <p className="callout">
         {t(
-          'ตอนนี้อ่านรูปไม่ได้ ลองจัดหมากบนกระดานด้วยตัวเอง',
-          'Photo import is unavailable. You can still place stones on the board.',
+          'server นี้ยังไม่ได้เปิดใช้โมเดลอ่านรูป (Neuro-Symbolic) ลองจัดหมากบนกระดานด้วยตัวเอง',
+          'This server has no picture-reading model (Neuro-Symbolic) set up. You can still place stones on the board.',
         )}
       </p>
+    );
+  if (status === 'unreachable')
+    return (
+      <div className="callout">
+        <p>
+          {t(
+            'ติดต่อ server อ่านรูป (Neuro-Symbolic) ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง หรือจัดหมากบนกระดานด้วยตัวเอง',
+            'The picture-reading server (Neuro-Symbolic) cannot be reached. Check the connection and try again, or place stones on the board yourself.',
+          )}
+        </p>
+        <button className="btn sm" onClick={() => setRetry((n) => n + 1)} disabled={checking}>
+          {checking ? t('กำลังตรวจ…', 'Checking…') : t('ลองอีกครั้ง', 'Try again')}
+        </button>
+      </div>
     );
   const gateName = (a: Attempt) =>
     a.failedGate === 1
@@ -292,15 +322,18 @@ export default function PictureImport({
 
   return (
     <section className="card ns-card">
-      <p>
-        {t(
-          'เลือกภาพกระดานขาวดำ 15 × 15 หรือวางรูปบนกระดาน แล้วตรวจตำแหน่งหมากก่อนใช้',
-          'Choose a photo of a 15 × 15 black and white game or drop it on the board. Check the stones before importing.',
-        )}
-      </p>
-      <Link className="small" to="/theory#neuro">
-        {t('วิธีอ่านรูป', 'How photo analysis works')}
-      </Link>
+      <div className="ns-head">
+        <h2>
+          {t('นำเข้ากระดานจากรูป', 'Import a board from a picture')} <span className="pill">Neuro-Symbolic</span>
+        </h2>
+        <p className="muted small">
+          {t(
+            'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 หรือวางรูปบนกระดานได้เลย โมเดลระบุตำแหน่งมุมกระดานและหมากแต่ละเม็ด (ฝั่ง neural) แล้วเรขาคณิตและกติกาของเกมคำนวณและตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้ระบุใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่แนะนำ',
+            'Take a screenshot or a photo of a 15×15 black-and-white board, or drop it on the board. A model points at the corners of the grid and at every stone (neural side); geometry and the rules of the game work out and check the board (symbolic side) and send back any problems; and you confirm the board before the engine suggests a move.',
+          )}{' '}
+          <Link to="/theory#neuro">{t('ดูวิธีทำงานทีละขั้น →', 'See how it works, step by step →')}</Link>
+        </p>
+      </div>
       {open && (
         <div className="ns-body">
           {status === 'mock' && (

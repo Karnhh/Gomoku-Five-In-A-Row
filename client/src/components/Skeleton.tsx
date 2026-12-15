@@ -1,9 +1,9 @@
-// Skeleton screens: grey shapes in the place and size of content that is still on
+// Skeleton screens: gray shapes in the place and size of content that is still on
 // its way, with a soft sheen moving across them. The page keeps its final layout
 // from the first frame, so nothing jumps when the real content arrives.
 import type { CSSProperties } from 'react';
 
-/** One grey shape. Width and height take any CSS length; the default is a line of text. */
+/** One gray shape. Width and height take any CSS length; the default is a line of text. */
 export function Bone({
   w = '100%',
   h = 14,
