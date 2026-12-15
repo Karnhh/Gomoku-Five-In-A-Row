@@ -1,4 +1,3 @@
-import { useLang } from '../i18n.tsx';
 // The 15×15 board as an SVG: stones, the last move, the winning line, advice
 // heat, marks and ghost stones. It can be played with a mouse, a finger, a pen
 // or the keyboard, and every point has a text label for screen readers.
@@ -6,6 +5,7 @@ import { memo, useRef, useState } from 'react';
 import { CELLS, SIZE, cellLabel, colOf, rowOf } from '@gomoku/shared/rules';
 import type { Board as BoardData } from '@gomoku/shared/rules';
 import { STONE_NAMES, isLightStone, stoneClass } from '../data/stones.ts';
+import { useLang } from '../i18n.tsx';
 
 /** Distance between two lines, in SVG units. */
 const STEP = 32;

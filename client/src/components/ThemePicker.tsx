@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
-import { initialTheme, applyTheme, rememberTheme, darkScreen } from '../theme.ts';
+// Theme controls in the main menu.
+import { useEffect, useRef, useState } from 'react';
+import { applyTheme, darkScreen, initialTheme, rememberTheme } from '../theme.ts';
 import { useLang } from '../i18n.tsx';
 
+/** Saves explicit choices and follows system changes only while the system option is selected. */
 export default function ThemePicker() {
   const { t } = useLang();
-  const [theme, select] = useState(initialTheme);
+  const [theme, setTheme] = useState(initialTheme);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -75,7 +77,7 @@ export default function ThemePicker() {
               key={mode}
               aria-pressed={theme === mode}
               onClick={() => {
-                select(mode);
+                setTheme(mode);
                 rememberTheme(mode);
                 setOpen(false);
                 trigger.current?.focus();

@@ -1,6 +1,7 @@
+// Shared navigation for the main menu, play modes and learning pages.
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useLang } from '../i18n.tsx';
-import { useEffect, useState } from 'react';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 
 const paths = {
@@ -12,6 +13,8 @@ const paths = {
   resume: 'M6 4l13 8-13 8z',
   help: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14 M12 17h.01',
 };
+
+/** Decorative icon. The enclosing link or button supplies its accessible name. */
 export function Icon({ name }: { name: keyof typeof paths }) {
   return (
     <svg
@@ -30,6 +33,7 @@ export function Icon({ name }: { name: keyof typeof paths }) {
   );
 }
 
+/** Links between the four sections of Learn. */
 export function LearnNav() {
   const { t } = useLang();
   return (
@@ -42,6 +46,7 @@ export function LearnNav() {
   );
 }
 
+/** Switches modes in place on the two-player page and links back to it from multiplayer. */
 export function Modes({ mode, change }: { mode: 'local' | 'online' | 'multi'; change?: (online: boolean) => void }) {
   const { t } = useLang();
   return (
@@ -68,6 +73,7 @@ export function Modes({ mode, change }: { mode: 'local' | 'online' | 'multi'; ch
   );
 }
 
+/** Tracks the visible section and highlights its link in the table of contents. */
 export function Contents({ items }: { items: [string, string][] }) {
   const { t } = useLang();
   const [active, setActive] = useState('');

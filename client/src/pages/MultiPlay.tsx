@@ -1,23 +1,23 @@
-import type { CSSProperties } from 'react';
-import { useGameExit } from '../useGameExit.ts';
-import { Modes } from '../components/Studio.tsx';
 // The 3–8 player page (/multi): the same 15×15 board, one color per player,
 // turns in order 1, 2, …, n, and the first five in a row wins. Played on one
 // device here, or across devices through an online room (MultiRoom.tsx). The
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
 import { useCallback, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cellLabel, isValidMove } from '@gomoku/shared/rules';
 import { MAX_PLAYERS, MIN_PLAYERS, boardFromMovesN, outcomeAfter, playerOfMove } from '@gomoku/shared/multi';
 import { isRoomCode } from '@gomoku/shared/room';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { Modes } from '../components/Studio.tsx';
+import { useBoardFit } from '../components/useBoardFit.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { ApiError, saveToken } from '../online/api.ts';
 import { createMulti } from '../online/multiApi.ts';
 import { useLang } from '../i18n.tsx';
-import { useBoardFit } from '../components/useBoardFit.ts';
+import { useGameExit } from '../useGameExit.ts';
 
 /** Choices made before the game. */
 interface Settings {

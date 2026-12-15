@@ -1,16 +1,12 @@
+// Measure the space available for a game board on portrait screens.
 import { useCallback, useRef } from 'react';
 
 /** How far the action bar's fade (studio.css, .play-actions::before) reaches above the bar. */
 const FADE = 28;
 
 /**
- * Ref for a game page's <main>. On an upright phone the board takes the height left between
- * what sits above it and the button bar pinned to the bottom (studio.css), and those differ by
- * screen: the player cards and the turn line are taller on wider screens and with more
- * players, and Safari pads the bar for the home indicator. So the page measures them and
- * keeps the results on <main> as --board-top (where the board starts on the page) and
- * --board-below (the bar, its fade and the turn line when that sits under the board), and the
- * whole board and the buttons fit on one screen.
+ * Attach this ref to the game page's <main>. CSS uses --board-top and --board-below
+ * to leave room for the player cards, turn indicator and sticky action bar.
  */
 export function useBoardFit() {
   const stop = useRef<(() => void) | null>(null);

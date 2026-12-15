@@ -1,5 +1,3 @@
-import { useGameExit } from '../useGameExit.ts';
-import { Modes } from '../components/Studio.tsx';
 // The play page (/play): a two-player game on one device (clock, undo, advice),
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -9,10 +7,12 @@ import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import OnlineLobby from '../components/OnlineLobby.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { Modes } from '../components/Studio.tsx';
+import { useBoardFit } from '../components/useBoardFit.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
-import { useBoardFit } from '../components/useBoardFit.ts';
+import { useGameExit } from '../useGameExit.ts';
 
 /** Who plays black: player 1, player 2, or a coin toss. */
 type First = 'p1' | 'p2' | 'random';

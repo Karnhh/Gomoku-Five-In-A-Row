@@ -1,20 +1,20 @@
-import ThemePicker from './components/ThemePicker.tsx';
-import { Icon, LearnNav } from './components/Studio.tsx';
 // The page frame (menu, footer) and the routes. The heavier pages are loaded
 // on demand (see lazyPages.ts), so the home page and the game pages stay small.
 import { Suspense, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import ThemePicker from './components/ThemePicker.tsx';
+import { Icon, LearnNav } from './components/Studio.tsx';
+import { PageSkeleton } from './components/Skeleton.tsx';
 import Home from './pages/Home.tsx';
 import Play from './pages/Play.tsx';
 import Room from './pages/Room.tsx';
 import Manual from './pages/Manual.tsx';
-import { ONLINE_ENABLED } from './online/flag.ts';
 import Patterns from './pages/Patterns.tsx';
 import References from './pages/References.tsx';
+import { ONLINE_ENABLED } from './online/flag.ts';
 import { LangToggle, useLang } from './i18n.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
-import { PageSkeleton } from './components/Skeleton.tsx';
 
 /** A menu item that starts loading its page as soon as a pointer, a finger or the keyboard reaches it. */
 function MenuLink({

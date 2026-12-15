@@ -1,11 +1,4 @@
-// Text set in lines chosen by hand. Each line is kept whole, and the type shrinks with the space
-// it has (from the size the stylesheet gives the element down to `min`), so widening or narrowing
-// the window never moves a line break. Only when even `min` is too big for the wide set does the narrow set take over,
-// and its breaks were chosen by hand too.
-//
-// The width of each line is measured once per text and font (on a canvas, so it costs no layout),
-// and the size itself is pure CSS (container query units), so resizing does no work in JavaScript
-// beyond one ResizeObserver check of which set fits.
+// Keep hand-picked line breaks while CSS scales the type to the available width.
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ElementType } from 'react';
 
@@ -19,6 +12,7 @@ function widestEm(el: HTMLElement, lines: readonly string[]): number {
   return Math.max(...lines.map((l) => ctx.measureText(l).width / 100 + spacing * l.length));
 }
 
+/** Switch to the shorter lines when the wide set no longer fits at the minimum font size. */
 export function Lines({
   wide,
   narrow = wide,
@@ -38,22 +32,23 @@ export function Lines({
   const ref = useRef<HTMLElement>(null);
   const [em, setEm] = useState<{ wide: number; narrow: number } | null>(null);
   const [useNarrow, setUseNarrow] = useState(false);
-  const key = wide.join('\n') + '\n\n' + narrow.join('\n');
 
-  // measure the lines (again once the web fonts are in, if they were not yet)
+  // Measure again after the web fonts load if the initial render used fallback fonts.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     let live = true;
-    const measure = () => live && setEm({ wide: widestEm(el, wide), narrow: widestEm(el, narrow) });
+    const measure = () => {
+      if (!live) return;
+      const wideEm = widestEm(el, wide);
+      setEm({ wide: wideEm, narrow: narrow === wide ? wideEm : widestEm(el, narrow) });
+    };
     measure();
     if (document.fonts.status !== 'loaded') void document.fonts.ready.then(measure);
     return () => {
       live = false;
     };
-    // the text itself is the dependency
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [wide, narrow]);
 
   // the wide set is used while it fits at `min` px or more
   useLayoutEffect(() => {
@@ -67,10 +62,10 @@ export function Lines({
   }, [em, min]);
 
   const lines = useNarrow ? narrow : wide;
-  const k = (useNarrow ? em?.narrow : em?.wide) || 0;
-  const style = (k ? { '--lines-k': k, '--lines-min': `${min}px` } : {}) as CSSProperties;
+  const widthEm = useNarrow ? em?.narrow : em?.wide;
+  const style = (widthEm ? { '--lines-k': widthEm, '--lines-min': `${min}px` } : {}) as CSSProperties;
   return (
-    <Tag ref={ref} className={`lines ${k ? 'fitted' : ''} ${className}`} style={style}>
+    <Tag ref={ref} className={`lines ${widthEm ? 'fitted' : ''} ${className}`} style={style}>
       {lines.map((line, i) => (
         <span key={i}>{line}</span>
       ))}

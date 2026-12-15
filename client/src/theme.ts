@@ -1,9 +1,13 @@
-export type Theme = 'system' | 'light' | 'dark';
-const key = 'gomoku-theme';
+// Resolve the saved theme and apply it to the page and browser chrome.
+const THEME_STORAGE_KEY = 'gomoku-theme';
 
+/** The user's preference. The system option resolves to light or dark at runtime. */
+export type Theme = 'system' | 'light' | 'dark';
+
+/** Follow the system if storage is unavailable or contains no valid override. */
 export function initialTheme(): Theme {
   try {
-    const value = localStorage.getItem(key);
+    const value = localStorage.getItem(THEME_STORAGE_KEY);
     if (value === 'dark' || value === 'light') return value;
   } catch {
     // Storage can be disabled. The current tab still supports switching.
@@ -11,16 +15,17 @@ export function initialTheme(): Theme {
   return 'system';
 }
 
+/** System preference shared by the initial render and the theme picker. */
 export const darkScreen = window.matchMedia('(prefers-color-scheme: dark)');
 
 let currentTransition: ViewTransition | undefined;
 
+/** Apply the palette, optionally animating from the button that triggered the change. */
 export function applyTheme(theme: Theme, trigger?: HTMLElement | null) {
   const dark = theme === 'system' ? darkScreen.matches : theme === 'dark';
   const next = dark ? 'dark' : 'light';
   const root = document.documentElement;
-  const previous = currentTransition;
-  previous?.skipTransition();
+  currentTransition?.skipTransition();
   currentTransition = undefined;
 
   const paint = () => {
@@ -28,12 +33,12 @@ export function applyTheme(theme: Theme, trigger?: HTMLElement | null) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#161617' : '#f8f5ed');
   };
 
-  // The first paint and changes that keep the same palette need no animation.
-  if (!trigger || root.dataset.theme === next || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    paint();
-    return;
-  }
-  if (!document.startViewTransition) {
+  if (
+    !trigger ||
+    root.dataset.theme === next ||
+    !document.startViewTransition ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
     paint();
     return;
   }
@@ -62,9 +67,10 @@ export function applyTheme(theme: Theme, trigger?: HTMLElement | null) {
   });
 }
 
+/** Save the preference for future visits without changing the current palette. */
 export function rememberTheme(theme: Theme) {
   try {
-    localStorage.setItem(key, theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Keep the in-memory preference.
   }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { MOCK_BOARD, READ_FORMAT, boardToRows, mockModel } from '@gomoku/ai/neuro-symbolic';
-import type { ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
+import type { BoardFromPicture, ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { createApp } from './app.ts';
 import { MemoryStore } from './store.ts';
 import { GEMINI, geminiModel, modelFromEnv, paidOnlyRegion } from './vision.ts';
@@ -23,17 +23,21 @@ before(async () => {
 });
 after(() => server.close());
 
-const read = (body: unknown) =>
-  fetch(`${base}/read`, {
+async function read(body: unknown) {
+  const response = await fetch(`${base}/read`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  }).then(async (r) => ({ status: r.status, body: (await r.json()) as any })); // eslint-disable-line @typescript-eslint/no-explicit-any
+  });
+  const result = (await response.json()) as BoardFromPicture | { error: string };
+  return { status: response.status, body: result };
+}
 
 test('without a model the feature says it is not set up', async () => {
   model = () => null;
   const r = await read({ image: PNG });
   assert.equal(r.status, 503);
+  assert.ok('error' in r.body);
   assert.match(r.body.error, /GEMINI_API_KEY/);
 });
 
@@ -104,9 +108,10 @@ test('the route runs the whole pipeline and returns every attempt', async () => 
   model = mockModel;
   const r = await read({ image: PNG });
   assert.equal(r.status, 200);
+  assert.ok('reading' in r.body);
   assert.deepEqual(r.body.board, MOCK_BOARD);
   assert.deepEqual(
-    r.body.reading.attempts.map((a: { failedGate: number | null }) => a.failedGate),
+    r.body.reading.attempts.map((attempt) => attempt.failedGate),
     [2, 3, null],
   );
   assert.equal(r.body.reading.stones.length, 12);
@@ -121,6 +126,7 @@ test('a second reading sent with the previous board is compared with it', async 
   previous[0] = 1;
   const r = await read({ image: PNG, previous });
   assert.equal(r.status, 200);
+  assert.ok('reading' in r.body);
   assert.equal(r.body.disagreements, 1);
   assert.ok(r.body.suspects.includes(0));
 });

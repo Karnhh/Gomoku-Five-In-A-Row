@@ -1,8 +1,8 @@
-import { useEffect, useCallback } from 'react';
+// Local games lose their position when the player leaves the page.
+import { useCallback, useEffect } from 'react';
 import { useLang } from './i18n.tsx';
 
-// Local games live on the current page. Protect ordinary internal links and
-// reloads as well as the two controls that discard the position.
+/** Guards navigation and reloads. Returns the same confirmation check for in-game controls. */
 export function useGameExit(inProgress: boolean) {
   const { t } = useLang();
   const canLeave = useCallback(

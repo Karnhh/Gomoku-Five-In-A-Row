@@ -2363,7 +2363,9 @@ h3,
   .play-side .hint-box {
     gap: 8px;
   }
-  .play-side .hint-box:has(.hint-more) .label-long {
+  /* Keep the full label and the folded move announcement available to screen readers. */
+  .play-side .hint-box:has(.hint-more) .label-long,
+  .play-side .hint-box:not(.open) .hint-line {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2413,14 +2415,6 @@ h3,
   }
   .play-side .hint-box:not(.open) .progress {
     height: 3px;
-  }
-  .play-side .hint-box:not(.open) .hint-line {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 }
 @media (max-width: 860px) and (orientation: portrait) {
@@ -2687,19 +2681,12 @@ h3,
    halves: the board keeps to the left half, hugging the middle, and everything else to the
    right, with a gap over the middle. Nothing ever sits across a fold, folded or flat. */
 @media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
-  .play-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 28px;
-  }
-  .play-layout .play-board {
-    width: min(100%, calc(100dvh - var(--nav-h) - 24px));
-    max-width: 100%;
-    justify-self: end;
-  }
+  .play-layout,
   .analyze-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 28px;
   }
+  .play-layout .play-board,
   .analyze-layout .workspace .goban {
     width: min(100%, calc(100dvh - var(--nav-h) - 24px));
     max-width: 100%;
@@ -2922,14 +2909,6 @@ html {
     padding: 6px;
     font-size: 14px;
   }
-  .play-side .players:not(.multi) .player-info .muted {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
   .play-side .players:not(.multi) .chip-stone {
     width: 22px;
     height: 22px;
@@ -2955,6 +2934,7 @@ html {
   .players.multi .chip-stone[data-seat]::after {
     content: attr(data-seat);
   }
+  .play-side .players:not(.multi) .player-info .muted,
   .players.multi:not(.room) .player-info,
   .players.multi.room .player:not(.me) .seat-name,
   .players.multi.room .player-info .muted {

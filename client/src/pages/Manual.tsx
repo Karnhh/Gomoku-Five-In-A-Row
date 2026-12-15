@@ -1,8 +1,8 @@
+// The user manual (/manual): how to use each page and what online games record (#privacy).
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { plainSpaces } from '@gomoku/shared/text';
 import { Contents } from '../components/Studio.tsx';
-// The user manual (/manual): how to use each page, and what online games record (#privacy).
-import { Link } from 'react-router-dom';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { useLang } from '../i18n.tsx';
 

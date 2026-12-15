@@ -1,6 +1,6 @@
-import { Contents } from '../components/Studio.tsx';
 // The theory page (/theory): how the AI chooses a move, from minimax to the board reader, with interactive figures.
 import { Link } from 'react-router-dom';
+import { Contents } from '../components/Studio.tsx';
 import MinimaxDemo from '../components/MinimaxDemo.tsx';
 import {
   CandidateDemo,
