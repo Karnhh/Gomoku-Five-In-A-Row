@@ -10,7 +10,7 @@ import type { Attempt, BoardFromPicture } from '@gomoku/ai/neuro-symbolic';
 import type { Player } from '@gomoku/shared/rules';
 import Board from './Board.tsx';
 import CameraCapture, { canUseLiveCamera } from './CameraCapture.tsx';
-import { cropToBoard, knownVisionStatus, preparePicture, readBoardFromPicture, visionStatus } from '../vision/api.ts';
+import { cropToBoard, preparePicture, readBoardFromPicture, visionStatus } from '../vision/api.ts';
 import type { Picture, VisionStatus, VisionError } from '../vision/api.ts';
 import { useLang } from '../i18n.tsx';
 
@@ -86,7 +86,7 @@ export default function PictureImport({
   onUse: (b: ImportedBoard) => void;
 }) {
   const { t } = useLang();
-  const [status, setStatus] = useState<VisionStatus | null>(knownVisionStatus);
+  const [status, setStatus] = useState<VisionStatus | null>(null);
 
   /** the original file, kept to cut the board out of it at full resolution */
   const [source, setSource] = useState<Blob | null>(null);
@@ -94,11 +94,13 @@ export default function PictureImport({
   const [picture, setPicture] = useState<Picture | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [result, setResult] = useState<BoardFromPicture | null>(null);
-  const [busy, setBusy] = useState(false);
+  const resultMode = useRef<VisionStatus | null>(null);
+  const [phase, setPhase] = useState<'idle' | 'preparing' | 'reading'>('idle');
+  const busy = phase !== 'idle';
+  const request = useRef<AbortController | null>(null);
   /** what went wrong, worded only when shown so it follows a language switch */
   const [error, setError] = useState<{
-    kind: 'file' | 'network' | 'region' | 'quota' | 'timeout' | 'busy' | 'crop' | 'other';
-    detail?: string;
+    kind: 'file' | 'network' | 'region' | 'quota' | 'timeout' | 'busy' | 'crop' | 'reread' | 'changed' | 'other';
   } | null>(null);
   const [camera, setCamera] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -110,31 +112,44 @@ export default function PictureImport({
     else snapRef.current?.click();
   }
 
-  // Asked again each time the tab opens while the server could not be reached, so a server
-  // that comes up later (or a dropped connection that comes back) needs no page reload.
   const [retry, setRetry] = useState(0);
-  const [checking, setChecking] = useState(false);
   useEffect(() => {
-    if (status !== null && status !== 'unreachable') return;
-    if (!open && status === 'unreachable') return;
+    if (!open) {
+      setStatus(null);
+      setCamera(false);
+      return;
+    }
+    const controller = new AbortController();
+    setStatus(null);
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
     let live = true;
-    setChecking(true);
-    void visionStatus().then((s) => {
+    void visionStatus(controller.signal).then((s) => {
+      clearTimeout(timeout);
       if (!live) return;
+      // A sample or derived crop must never appear as a result of a different service.
+      if (resultMode.current && resultMode.current !== s) {
+        resultMode.current = null;
+        setResult(null);
+        setSource(null);
+        setPicture(null);
+        setZoomed(false);
+      }
       setStatus(s);
-      setChecking(false);
     });
     return () => {
       live = false;
+      clearTimeout(timeout);
+      controller.abort();
+      request.current?.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, retry]);
 
   async function take(file: Blob | null | undefined) {
     if (busy || !file || !file.type.startsWith('image/')) return;
     setCamera(false);
-    setBusy(true);
+    setPhase('preparing');
     setError(null);
+    resultMode.current = null;
     setResult(null);
     setSource(null);
     setPicture(null);
@@ -145,16 +160,14 @@ export default function PictureImport({
     } catch {
       setError({ kind: 'file' });
     } finally {
-      setBusy(false);
+      setPhase('idle');
     }
   }
 
+  const reviewing = open && !camera && (status === 'mock' || status === 'gemini');
   useEffect(() => {
-    if (!open) setCamera(false);
-  }, [open]);
-  useEffect(() => {
-    onPreview(result?.board ?? null);
-  }, [onPreview, result]);
+    onPreview(reviewing ? (result?.board ?? null) : null);
+  }, [onPreview, reviewing, result]);
   useEffect(() => {
     if (dropped) void take(dropped);
     // A drop is consumed once, never replayed when a request completes.
@@ -174,76 +187,91 @@ export default function PictureImport({
     return () => window.removeEventListener('paste', onPaste);
   });
 
-  async function send(image: string, previous: number[] | null) {
-    setBusy(true);
+  async function read(crop = false) {
+    if (!open || camera || !picture || busy || request.current || (status !== 'mock' && status !== 'gemini')) return;
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = window.setTimeout(() => controller.abort('timeout'), 65_000);
     setError(null);
+    let preparing = crop;
     try {
-      setResult(await readBoardFromPicture(image, previous));
+      let current = picture;
+      let previous = null;
+      if (crop) {
+        if (!source || !result?.reading.corners || !result.board) return;
+        setPhase('preparing');
+        current = await cropToBoard(source, result.reading.corners);
+        if (controller.signal.aborted) return;
+        previous = result.board;
+        preparing = false;
+      }
+      setPhase('reading');
+      const next = await readBoardFromPicture(current.image, previous, status, controller.signal);
+      if (controller.signal.aborted) return;
+      if (crop) {
+        if (!next.board) {
+          setError({ kind: 'reread' });
+          return;
+        }
+        setPicture(current);
+        setZoomed(true);
+      }
+      resultMode.current = status;
+      setResult(next);
     } catch (e) {
-      const err = e as VisionError;
-      setError(
-        err.status === 0
-          ? { kind: 'network' }
-          : err.status === 451
-            ? { kind: 'region' }
-            : err.status === 429
-              ? { kind: 'quota' }
-              : err.status === 504
-                ? { kind: 'timeout' }
-                : err.status === 503
-                  ? { kind: 'busy' }
-                  : { kind: 'other', detail: err.message },
-      );
+      if (controller.signal.aborted) return;
+      const code = (e as VisionError).status;
+      if (code === 409) setRetry((n) => n + 1);
+      setError({
+        kind: preparing
+          ? 'crop'
+          : code === 409
+            ? 'changed'
+            : code === 0
+              ? 'network'
+              : code === 451
+                ? 'region'
+                : code === 429
+                  ? 'quota'
+                  : code === 504
+                    ? 'timeout'
+                    : code === 503
+                      ? 'busy'
+                      : 'other',
+      });
     } finally {
-      setBusy(false);
-    }
-  }
-
-  function read() {
-    if (!picture) return;
-    setResult(null);
-    void send(picture.image, null);
-  }
-
-  /** Read again from the board cut out of the original file; the new reading is compared with this one. */
-  async function readZoomed() {
-    const corners = result?.reading.corners;
-    if (!source || !corners || !result?.board) return;
-    const previous = result.board;
-    try {
-      setBusy(true);
-      const cut = await cropToBoard(source, corners);
-      setPicture(cut);
-      setZoomed(true);
-      setResult(null);
-      await send(cut.image, previous);
-    } catch {
-      setBusy(false);
-      setError({ kind: 'crop' });
+      clearTimeout(timeout);
+      if (controller.signal.reason === 'timeout') setError({ kind: 'timeout' });
+      request.current = null;
+      setPhase('idle');
     }
   }
 
   if (!open) return null;
-  if (status === 'off')
+  if (status === null)
     return (
-      <p className="callout">
-        {t(
-          'server นี้ยังไม่ได้เปิดใช้โมเดลอ่านรูป (Neuro-Symbolic) ลองจัดหมากบนกระดานด้วยตัวเอง',
-          'This server has no picture-reading model (Neuro-Symbolic) set up. You can still place stones on the board.',
-        )}
+      <p className="muted" role="status">
+        {t('กำลังตรวจบริการอ่านรูป…', 'Checking photo import…')}
       </p>
     );
-  if (status === 'unreachable')
+  if (status === 'off' || status === 'unreachable' || status === 'restricted')
     return (
       <div className="callout">
-        <p>
-          {t(
-            'ติดต่อ server อ่านรูป (Neuro-Symbolic) ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง หรือจัดหมากบนกระดานด้วยตัวเอง',
-            'The picture-reading server (Neuro-Symbolic) cannot be reached. Check the connection and try again, or place stones on the board yourself.',
-          )}
+        <p role="status">
+          {status === 'off'
+            ? t('ยังไม่เปิดบริการอ่านรูป คุณวางหมากเองได้', 'Photo import is off. You can still place stones manually.')
+            : status === 'restricted'
+              ? t(
+                  'บริการอ่านรูปไม่พร้อมใช้ในพื้นที่นี้ คุณวางหมากเองได้',
+                  'Photo import is unavailable in this region. You can still place stones manually.',
+                )
+              : t(
+                  'ติดต่อบริการอ่านรูปไม่ได้ ลองอีกครั้งหรือวางหมากเอง',
+                  'Photo import is unreachable. Try again or place stones manually.',
+                )}
         </p>
-        <button className="btn sm" onClick={() => setRetry((n) => n + 1)} disabled={checking}>
-          {checking ? t('กำลังตรวจ…', 'Checking…') : t('ลองอีกครั้ง', 'Try again')}
+        <button className="btn sm" onClick={() => setRetry((n) => n + 1)}>
+          {t('ลองอีกครั้ง', 'Try again')}
         </button>
       </div>
     );
@@ -262,6 +290,10 @@ export default function PictureImport({
   const errorText = !error
     ? ''
     : {
+        changed: t(
+          'บริการอ่านรูปเปลี่ยนไป โปรดตรวจสอบผู้รับรูปก่อนกดอ่านอีกครั้ง',
+          'The photo service changed. Check who will receive the picture before trying again.',
+        ),
         file: t('เปิดไฟล์นี้เป็นรูปไม่ได้ ลองรูปอื่น', 'This file could not be opened as a picture. Try another one.'),
         network: t(
           'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
@@ -279,6 +311,10 @@ export default function PictureImport({
         busy: t(
           'โมเดลไม่ว่างทุกตัว หรือ server ยังไม่ได้ตั้งค่าการอ่านรูป รอสักครู่แล้วลองใหม่',
           'Every model is busy, or reading pictures is not set up on this server. Wait a moment and try again.',
+        ),
+        reread: t(
+          'อ่านรูปที่ตัดไม่สำเร็จ ยังใช้ผลจากรูปเดิมได้',
+          'The crop could not be read. Your original result is still available.',
         ),
         crop: t(
           'ตัดรูปไม่สำเร็จ ลองอ่านรูปเต็มอีกครั้ง',
@@ -307,8 +343,12 @@ export default function PictureImport({
     );
   };
 
+  const progress =
+    phase === 'preparing'
+      ? t('กำลังเตรียมรูปในเครื่อง…', 'Preparing the picture on this device…')
+      : t('กำลังอ่านกระดาน…', 'Reading the board…');
   const announce = busy
-    ? t('กำลังอ่านรูป…', 'Reading the picture…')
+    ? progress
     : error
       ? errorText
       : result?.board
@@ -328,8 +368,8 @@ export default function PictureImport({
         </h2>
         <p className="muted small">
           {t(
-            'แคปจอหรือถ่ายรูปกระดานหมากดำ-ขาว 15×15 หรือวางรูปบนกระดานได้เลย โมเดลระบุตำแหน่งมุมกระดานและหมากแต่ละเม็ด (ฝั่ง neural) แล้วเรขาคณิตและกติกาของเกมคำนวณและตรวจคำตอบ (ฝั่ง symbolic) ถ้าผิดจะส่งเหตุผลกลับให้ระบุใหม่ แล้วคุณยืนยันกระดานก่อนให้ engine หาตาที่แนะนำ',
-            'Take a screenshot or a photo of a 15×15 black-and-white board, or drop it on the board. A model points at the corners of the grid and at every stone (neural side); geometry and the rules of the game work out and check the board (symbolic side) and send back any problems; and you confirm the board before the engine suggests a move.',
+            'เลือกรูปกระดาน 15 × 15 ให้เห็นครบทั้งสี่มุม อ่านแล้วตรวจตำแหน่งหมากก่อนใช้กระดาน',
+            'Show all four corners of a 15 × 15 board. Check the stones after reading the picture.',
           )}{' '}
           <Link to="/theory#neuro">{t('ดูวิธีทำงานทีละขั้น →', 'See how it works, step by step →')}</Link>
         </p>
@@ -339,8 +379,8 @@ export default function PictureImport({
           {status === 'mock' && (
             <div className="callout note small">
               {t(
-                'โหมดจำลอง: server ใช้โมเดลจำลองที่ไม่ได้ดูรูปจริง ใช้สำหรับทดสอบขั้นตอนเท่านั้น',
-                'Mock mode: the server uses a stand-in model that does not look at the picture. For trying the steps only.',
+                'โหมดจำลอง เมื่อกดอ่าน รูปจะส่งไปยังเซิร์ฟเวอร์ของเว็บเท่านั้น ระบบจะแสดงกระดานตัวอย่าง',
+                'Mock mode. Reading sends the picture only to this site’s server and returns a sample board.',
               )}
             </div>
           )}
@@ -418,42 +458,24 @@ export default function PictureImport({
                 {picture ? t('ถ่ายใหม่ด้วยกล้อง', 'Take another photo') : t('เปิดกล้อง', 'Open the camera')}
               </button>
             )}
-            <button className="btn primary" onClick={read} disabled={!picture || busy || camera}>
-              {busy ? t('กำลังอ่าน…', 'Reading…') : t('อ่านกระดาน', 'Read the board')}
+            <button className="btn primary" onClick={() => void read()} disabled={!picture || busy || camera}>
+              {busy ? progress : t('อ่านกระดาน', 'Read the board')}
             </button>
-            {busy && (
-              <span className="muted small">
-                {t(
-                  'กำลังให้โมเดลอ่านรูป อาจใช้เวลา 5–40 วินาที',
-                  'The model is reading the picture; this can take 5–40 seconds.',
-                )}
-              </span>
-            )}
           </div>
-          {status !== 'mock' && picture && !result && !camera && (
+          {status === 'gemini' && picture && !camera && (
             <p className="muted small">
               {t(
-                'เมื่อกด "อ่านกระดาน" เว็บจะส่งรูปนี้ให้ Google Gemini อ่าน เว็บไม่เก็บรูป แต่ผู้ให้บริการอาจนำไปปรับปรุงบริการและให้คนตรวจดูได้ จึงไม่ควรส่งรูปที่มีข้อมูลส่วนตัว',
-                'When you press "Read the board", this picture is sent to Google Gemini to be read. This site does not keep it, but the provider may use it to improve its service and people may review it, so do not send pictures with personal information.',
+                'เมื่อกดอ่านหรืออ่านซ้ำ เซิร์ฟเวอร์จะส่งรูปไปยัง Google Gemini ซึ่งอาจใช้รูปปรับปรุงบริการและให้คนตรวจดูได้ กรุณาใช้เฉพาะรูปกระดานที่ไม่มีข้อมูลส่วนตัว',
+                'Reading or rereading sends the picture through our server to Google Gemini. Google may use it to improve services and people may review it. Use a board-only picture without personal information.',
               )}
             </p>
           )}
-          {error && (
-            <div className="notice small">
-              {errorText}
-              {error.detail && (
-                <details>
-                  <summary className="muted small">{t('รายละเอียดทางเทคนิค', 'Technical details')}</summary>
-                  <code className="small">{error.detail}</code>
-                </details>
-              )}
-            </div>
-          )}
+          {error && <div className="notice small">{errorText}</div>}
           <p className="sr-only" role="status" aria-live="polite">
             {announce}
           </p>
 
-          {result && (
+          {result && !camera && (
             <div className="ns-result">
               {result.board ? (
                 <div className="ns-final">
@@ -508,6 +530,7 @@ export default function PictureImport({
                     <div className="widget-controls">
                       <button
                         className="btn primary"
+                        disabled={busy || camera}
                         onClick={() =>
                           onUse({
                             board: result.board as number[],
@@ -519,7 +542,7 @@ export default function PictureImport({
                         {t('ใช้กระดานนี้', 'Use this board')}
                       </button>
                       {!zoomed && result.reading.corners && source && (
-                        <button className="btn" onClick={() => void readZoomed()} disabled={busy}>
+                        <button className="btn" onClick={() => void read(true)} disabled={busy}>
                           {t('ตัดเฉพาะกระดานแล้วอ่านใหม่', 'Crop to the board and read again')}
                         </button>
                       )}
@@ -527,8 +550,8 @@ export default function PictureImport({
                     {!zoomed && result.reading.corners && source && (
                       <p className="muted small">
                         {t(
-                          'ตัดเฉพาะกระดานจากรูปเดิมแล้วให้โมเดลอ่านอีกครั้ง (เรียกโมเดลเพิ่ม) จุดที่สองรอบไม่ตรงกันจะถูกวงไว้ให้ตรวจ',
-                          'Cuts the board out of the original picture and has the model read it once more (one more model call); points where the two readings differ are ringed for you to check.',
+                          'ส่งรูปที่ครอบแล้วไปอ่านใหม่ ระบบอาจลองหลายครั้งและจะวงจุดที่ต่างจากครั้งแรกไว้ให้ตรวจ',
+                          'Sends the cropped board for another reading. The service may retry. Differences are marked for review.',
                         )}
                       </p>
                     )}

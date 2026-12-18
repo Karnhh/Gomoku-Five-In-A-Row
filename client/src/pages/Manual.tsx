@@ -1,16 +1,56 @@
 // The user manual (/manual): how to use each page and what online games record (#privacy).
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { plainSpaces } from '@gomoku/shared/text';
 import { Contents } from '../components/Studio.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { useLang } from '../i18n.tsx';
 
+const searchable = (text: string) => plainSpaces(text).trim().toLowerCase();
+
+/** Index the translated sections after they render. Typing only filters this small list. */
+function HelpSearch({ items }: { items: [string, string][] }) {
+  const { t } = useLang();
+  const [query, setQuery] = useState('');
+  const [sections, setSections] = useState<string[]>([]);
+  useLayoutEffect(() => {
+    setSections(items.map(([id]) => searchable(document.getElementById(id)?.textContent ?? '')));
+  }, [items]);
+  const term = searchable(query);
+  const matches = term ? items.filter((_, i) => sections[i]?.includes(term)) : items;
+  return (
+    <>
+      <input
+        type="search"
+        className="help-search"
+        value={query}
+        placeholder={t('ค้นหาในคู่มือ', 'Search help')}
+        aria-label={t('ค้นหาในคู่มือ', 'Search help')}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <nav className="toc" aria-label={t('หัวข้อในคู่มือ', 'Help topics')}>
+        <span role="status" className={matches.length ? 'sr-only' : undefined}>
+          {term &&
+            (matches.length
+              ? t(
+                  `พบ ${matches.length} หัวข้อ`,
+                  `${matches.length} matching ${matches.length === 1 ? 'topic' : 'topics'}`,
+                )
+              : t('ไม่พบหัวข้อที่ตรงกัน', 'No matching topics'))}
+        </span>
+        {matches.map(([id, label]) => (
+          <a href={'#' + id} key={id}>
+            {label}
+          </a>
+        ))}
+      </nav>
+    </>
+  );
+}
+
 /** The user manual. */
 export default function Manual() {
   const { t } = useLang();
-  const [query, setQuery] = useState('');
-  const [matches, setMatches] = useState<string[]>([]);
   const U = ({ th, en }: { th: string; en: string }) => <span className="ui">{t(th, en)}</span>;
   const toc: [string, string][] = [
     ['nav', t('1. การนำทางในเว็บ', '1. Getting around')],
@@ -26,38 +66,7 @@ export default function Manual() {
   return (
     <main className="page manual-page">
       <h1>{t('คู่มือการเล่น', 'Help center')}</h1>
-      <input
-        type="search"
-        className="help-search"
-        value={query}
-        placeholder={t('ค้นหาในคู่มือ', 'Search help')}
-        aria-label={t('ค้นหาในคู่มือ', 'Search help')}
-        onChange={(e) => {
-          const value = e.target.value;
-          setQuery(value);
-          setMatches(
-            toc
-              .filter(([id]) =>
-                plainSpaces(document.getElementById(id)?.textContent ?? '')
-                  .toLowerCase()
-                  .includes(plainSpaces(value).trim().toLowerCase()),
-              )
-              .map(([id]) => id),
-          );
-        }}
-      />
-      {/* Every topic is a button from the start; typing narrows them down to the topics that match. */}
-      <nav className="toc" aria-label={t('หัวข้อในคู่มือ', 'Help topics')}>
-        {query.trim() && !matches.length
-          ? t('ไม่พบหัวข้อที่ตรงกัน', 'No matching topics')
-          : toc
-              .filter(([id]) => !query.trim() || matches.includes(id))
-              .map(([id, label]) => (
-                <a href={'#' + id} key={id}>
-                  {label}
-                </a>
-              ))}
-      </nav>
+      <HelpSearch items={toc} />
       <Contents items={toc} />
 
       <section className="t-section" id="nav">
@@ -177,6 +186,12 @@ export default function Manual() {
           <li>
             <U th="เกมใหม่" en="New game" /> {t('เริ่มใหม่ด้วยการตั้งค่าเดิม', 'starts again with the same settings.')} ·{' '}
             <U th="ตั้งค่า" en="Settings" /> {t('กลับไปหน้าตั้งค่า', 'goes back to the setup screen.')}
+          </li>
+          <li>
+            {t(
+              'เมื่อวางหมากแล้วและเกมยังไม่จบ เว็บจะถามก่อนออกจากเกมบนเครื่องนี้ รวมถึงเมื่อกดย้อนหน้า เลือก “เล่นต่อ” เพื่อรักษากระดานไว้ นาฬิกายังคงเดินระหว่างตัดสินใจ หากปิดหรือโหลดหน้าใหม่ เกมจะหายไป',
+              'Once you have played a move in a local game, leaving before it ends asks for confirmation, including when you go back. Choose “Keep playing” to stay. The clock keeps running. Closing or reloading the page discards the game.',
+            )}
           </li>
           <li>
             <b>{t('วิเคราะห์ตำแหน่งนี้', 'Analyze this position')}</b>{' '}
@@ -307,9 +322,24 @@ export default function Manual() {
           <li>
             <b>{t('นำเข้ากระดานจากรูป', 'Import a board from a picture')}</b>{' '}
             {t(
-              'เปิดแท็บ “อ่านรูป” แล้วเลือกรูป ลากมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) หรือกด "เปิดกล้อง" แล้วถ่ายรูปกระดานหรือหน้าจอ (เบราว์เซอร์จะขออนุญาตใช้กล้องครั้งแรก ถ้าเครื่องมีหลายกล้อง เช่น กล้องหน้า กล้องหลังหลายเลนส์ กล้อง iPhone หรือ Desk View บน Mac เลือกได้จากรายการ "กล้อง" ถ้ากล้องรองรับ จะมีแถบปรับซูมและปุ่ม "เปิดแฟลช" ติ๊ก "ปรับแสงเอง" เพื่อปรับให้ภาพมืดหรือสว่างขึ้น (เฉพาะเบราว์เซอร์ที่รองรับ) หรือ "โหมดกลางคืน" เมื่อถ่ายในที่มืด ระบบจะรวมหลายเฟรมให้ภาพสว่างและเนียนขึ้น ต้องถือนิ่งราว 1 วินาที ตอนกดถ่ายจะมีเสียงชัตเตอร์ (ไม่มีเสียงถ้า iPhone เปิดสวิตช์ปิดเสียง) และสั่นถ้าเครื่องรองรับ ให้กระดานอยู่ในภาพครบและถ่ายตรงจากด้านบน) รูปต้องเป็นกระดานหมากดำ-ขาว 15×15 กด "อ่านกระดาน" แล้วดูผลของแต่ละด่าน เส้นสีฟ้าบนรูปคือตารางที่คำนวณจากมุมที่โมเดลระบุ ถ้าไม่ทับเส้นกระดานจริง แปลว่าโมเดลระบุมุมผิด ถ้ามีวงสีส้ม แปลว่าควรตรวจจุดนั้นกับรูป กด "ตัดเฉพาะกระดานแล้วอ่านใหม่" เพื่อให้อ่านอีกรอบจากรูปที่ตัดเฉพาะกระดานได้ กด "ใช้กระดานนี้" แล้วแตะแก้ได้ การ์ดนี้ขึ้นเฉพาะเมื่อ server ตั้งค่าโมเดลไว้แล้ว',
-              'open the Photo tab, then choose, drop or paste (Ctrl/Cmd + V) a screenshot of a 15×15 black-and-white board, or press "Open the camera" and photograph the board or a screen (the browser asks for camera permission the first time; if the device has several cameras, such as front and back, several back lenses, or an iPhone or Desk View on a Mac, pick one from the "Camera" list; a zoom slider and a "Flash on" button appear when the camera supports them; tick "Adjust exposure" to make the picture darker or brighter (where the browser allows it), or "Night mode" in the dark, which combines several frames into a brighter, cleaner photo (hold still for about a second); the shutter clicks (silent when an iPhone is switched to silent) and buzzes where the device can; keep the whole board in view and shoot from straight above). Press "Read the board" and see what each gate found. The blue lines over the picture are the grid worked out from the corners the model pointed at; if they miss the real lines, the corners are wrong. Orange rings mark points to compare with the picture. "Crop to the board and read again" reads it once more from the board cut out of the picture. Press "Use this board" and tap to fix any point. Photo import requires a configured server.',
+              'เปิดแท็บ “อ่านรูป” เลือกรูป ลากมาวาง วางจากคลิปบอร์ด หรือเปิดกล้อง ให้เห็นครบสี่มุมของกระดาน 15 × 15 จากนั้นตรวจผู้รับรูปแล้วกด “อ่านกระดาน” หากปิดบริการอยู่ คุณยังวางหมากเองได้',
+              'In Photo, choose, drop or paste a picture, or open the camera. Include all four corners of the 15 × 15 board. Check who will receive the picture, then select “Read the board”. You can place stones manually if the service is off.',
             )}
+            <details>
+              <summary>{t('การใช้กล้องและตรวจผล', 'Camera tips and checking the result')}</summary>
+              <p>
+                {t(
+                  'อนุญาตให้ใช้กล้องแล้วถ่ายจากด้านบน เลือกเลนส์ ซูม เปิดไฟ หรือปรับแสงได้ตามที่อุปกรณ์รองรับ หากใช้โหมดกลางคืนให้ถือกล้องนิ่งประมาณ 1 วินาที',
+                  'Allow camera access and shoot from above. Lens, zoom, torch and exposure controls depend on your device. Hold still for about a second in night mode.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'ตรวจว่าเส้นสีฟ้าทับตารางจริง และดูจุดที่วงสีส้มก่อนกด “ใช้กระดานนี้” คุณแก้จุดที่อ่านผิดได้ หรือครอบเฉพาะกระดานแล้วส่งรูปไปอ่านอีกครั้ง',
+                  'Check that the blue grid lines up with the board and review the orange rings before choosing “Use this board”. You can correct mistakes or crop and send the board for another reading.',
+                )}
+              </p>
+            </details>
           </li>
           <li>
             <U th="สลับฝ่ายเดิน" en="Swap turn" />{' '}
@@ -430,7 +460,12 @@ export default function Manual() {
               'the top-right buttons switch language; the choice is remembered.',
             )}
           </li>
-          <li>{t('โหมดมืดเปลี่ยนตามการตั้งค่าของเครื่องโดยอัตโนมัติ', 'Dark mode follows your device setting automatically.')}</li>
+          <li>
+            {t(
+              'กดปุ่มธีมเพื่อเลือกกระดาษ (สว่าง) ถ่าน (มืด) หรือเปลี่ยนตามระบบ',
+              'Use the theme button to choose Paper (light), Charcoal (dark) or System to follow your device.',
+            )}
+          </li>
         </ul>
       </section>
 
@@ -438,8 +473,8 @@ export default function Manual() {
         <h2>{t('8. ข้อมูลที่เว็บเก็บ', '8. What the site records')}</h2>
         <p>
           {t(
-            'เว็บนี้เก็บ log เฉพาะการเล่นเกมออนไลน์ เพื่อดูสถิติว่าเกมถูกเล่นอย่างไร ไม่มีการเก็บข้อมูลส่วนตัว',
-            'This site keeps a log of online games only, to see how the game is played. It does not store personal data.',
+            'เกมบนเครื่องนี้และการคำนวณตาแนะนำทำในเบราว์เซอร์ เมื่อเล่นออนไลน์ เว็บจะบันทึกข้อมูลเกมเพื่อให้เล่นต่อได้และวิเคราะห์การเล่น ส่วนการอ่านรูปจะส่งข้อมูลเมื่อคุณสั่งอ่าน',
+            'Local games and move suggestions run in your browser. Online play records game data to keep the game running and analyze play. Pictures are sent when you request a reading.',
           )}
         </p>
         <h3>{t('สิ่งที่บันทึก (เฉพาะเกมออนไลน์)', 'What is recorded (online games only)')}</h3>
@@ -469,55 +504,53 @@ export default function Manual() {
             )}
           </li>
         </ul>
-        <h3>{t('ระหว่างที่ห้องยังอยู่', 'While a room exists')}</h3>
+        <h3>{t('ข้อมูลห้องและประวัติ', 'Room data and game history')}</h3>
         <p>
           {t(
-            'ห้องออนไลน์เก็บไว้บนเซิร์ฟเวอร์จนไม่มีการเล่นครบ 24 ชั่วโมงแล้วจึงถูกลบ ห้องเก็บตัวเกมเอง (ตาเดิน นาฬิกา สถานะ) เวลาที่ผู้เล่นแต่ละคนเชื่อมต่อล่าสุด (สำหรับจุดสถานะออนไลน์) และรหัสยืนยันที่นั่งกับรหัสของผู้ชมในรูปที่ถูกแปลงแบบย้อนกลับไม่ได้ (SHA-256) เพื่อรู้ว่าใครถือที่นั่งไหนและมีผู้ชมกี่คน เว็บไม่เก็บรหัสเหล่านี้ในรูปเดิม และไม่มีส่วนใดของข้อมูลนี้ถูกเขียนลง log เว็บนี้ไม่มีรหัสผ่านให้เก็บ',
-            'An online room is kept on the server until it has gone 24 hours without play, then it is deleted. It holds the game itself (moves, clocks, status), when each player last checked in (for the online dot), and the seat keys and spectator keys in a form that cannot be turned back (SHA-256), only to know who holds which seat and how many are watching. The keys themselves are never stored, and none of this goes into the log. The site has no passwords to store.',
+            'เซิร์ฟเวอร์ใช้รหัสห้อง สถานะเกม เวลาเชื่อมต่อล่าสุด และข้อมูลยืนยันที่นั่งเพื่อให้คุณกลับเข้าเล่นได้ ห้องในฐานข้อมูลจะเริ่มเข้าเกณฑ์ลบหลังอัปเดตครั้งสุดท้าย 24 ชั่วโมง การลบจริงอาจช้ากว่านั้น',
+            'The server uses the room code, game state, last connection times and seat credentials to let you rejoin. Rooms in the database become eligible for deletion 24 hours after their last update. Removal can take longer.',
           )}
         </p>
-        <h3>{t('สิ่งที่ไม่บันทึก', 'What is not recorded')}</h3>
-        <ul className="t-list">
-          <li>
-            {t(
-              'ชื่อ อีเมล หรือบัญชีผู้ใช้ เว็บนี้ไม่มีระบบสมัครสมาชิก',
-              'Names, e-mail addresses or accounts. The site has no sign-up.',
-            )}
-          </li>
-          <li>
-            {t(
-              'IP address และข้อมูลอุปกรณ์หรือเบราว์เซอร์ (เพื่อกันการใช้งานในทางที่ผิด เซิร์ฟเวอร์นับจำนวนคำขอต่อการเชื่อมต่อเป็นเวลาไม่กี่นาที โดยใช้ IP ที่ถูกแปลงจนย้อนกลับไม่ได้และอยู่ในหน่วยความจำเท่านั้น ไม่ถูกเขียนลง log หรือฐานข้อมูล)',
-              'IP addresses, and device or browser details. (To stop abuse, the server counts requests per connection for a few minutes, using a scrambled form of the IP address that exists only in memory; it is never written to the log or the database.)',
-            )}
-          </li>
-          <li>
-            {t(
-              'เกมที่เล่นบนเครื่องเดียว (สองคนหรือ 3–8 คน) และการใช้หน้า "วิเคราะห์" ทำงานในเบราว์เซอร์ของคุณเท่านั้น ไม่ได้ส่งออกไปที่ใด ยกเว้นเมื่อคุณนำเข้ากระดานจากรูป: รูปจะถูกส่งไปให้ผู้ให้บริการโมเดล (Google Gemini) อ่าน ถ้าใช้กล้อง ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น จะส่งเฉพาะรูปที่กดถ่าย และกล้องปิดทันทีหลังถ่ายหรือปิดการ์ด เว็บนี้ไม่เก็บและไม่บันทึกรูป แต่ผู้ให้บริการอาจนำไปปรับปรุงบริการและให้คนตรวจดูได้ จึงไม่ควรส่งรูปที่มีข้อมูลส่วนตัว',
-              'Games played on one device (two players or 3–8), and use of the "Analyze" page. Both run only in your browser and nothing is sent anywhere, except when you import a board from a picture: the picture is sent to the model provider (Google Gemini) to be read. With the camera, the live view stays in your browser, only the photo you take is sent, and the camera switches off as soon as the photo is taken or the card is closed. This site does not store or log it, but the provider may use it to improve its service and people may review it, so do not send pictures with personal information.',
-            )}
-          </li>
-        </ul>
-        <h3>{t('สิ่งที่เก็บในเบราว์เซอร์ของคุณ', 'What is kept in your browser')}</h3>
-        <ul className="t-list">
-          <li>{t('ภาษาและธีมที่เลือก', 'Your language and theme preferences.')}</li>
-          <li>
-            {t(
-              'รหัสยืนยันที่นั่งของห้องออนไลน์ที่คุณเข้า เพื่อให้รีเฟรชหน้าแล้วเล่นต่อได้ รหัสนี้สุ่มขึ้นใหม่ทุกห้องและไม่ผูกกับตัวคุณ',
-              'A seat key for each online room you join, so a refresh keeps your seat. It is random for every room and is not tied to you.',
-            )}
-          </li>
-        </ul>
-        <p className="muted small">
+        <p>
           {t(
-            'log ผูกกับรหัสห้องแบบสุ่มเท่านั้น จึงระบุตัวผู้เล่นไม่ได้ ห้องที่ไม่มีการเล่นจะถูกลบใน 24 ชั่วโมง ส่วน log ถูกเก็บไว้เพื่อการวิเคราะห์ ผู้ให้บริการโฮสต์เว็บและฐานข้อมูลประมวลผล IP เพื่อรับส่งข้อมูลตามปกติของอินเทอร์เน็ต แต่เว็บนี้ไม่ได้บันทึก IP ลงใน log ของตัวเอง',
-            'The log is tied only to a random room code, so it cannot identify a player. Idle rooms are deleted after 24 hours; the log is kept for analysis. The hosting and database providers handle IP addresses to deliver traffic, as on any website, but this site does not write IP addresses into its own log.',
+            'ประวัติเหตุการณ์และผลเกมที่ใช้วิเคราะห์แยกจากห้องและไม่ได้ตั้งเวลาลบอัตโนมัติ แม้ไม่ต้องสมัครบัญชี รหัสห้องและเวลาเล่นอาจเชื่อมโยงกับผู้เล่นได้ อย่าเผยแพร่ลิงก์ห้องที่ต้องการให้เฉพาะเพื่อนเข้า',
+            'Event logs and game summaries are kept separately for analysis and have no automatic expiry. No account is required, but a room code and timestamps may link play to an individual. Share a private game link only with invited players.',
+          )}
+        </p>
+        <h3>{t('รูปกระดาน', 'Board pictures')}</h3>
+        <p>
+          {t(
+            'เมื่อเปิดแท็บอ่านรูป เว็บจะตรวจว่าบริการพร้อมหรือไม่ รูปที่เลือกหรือถ่ายจะเตรียมในเครื่อง เมื่อกดอ่านหรือครอบแล้วอ่านซ้ำ รูปจะส่งไปยังเซิร์ฟเวอร์ของเว็บ ในโหมดจำลองจะได้กระดานตัวอย่าง ในโหมด Gemini เซิร์ฟเวอร์จะส่งรูปต่อไปยัง Google และอาจลองหลายครั้ง',
+            'Opening Photo checks service availability. Your picture is prepared on this device. Reading or rereading a crop sends the picture to our server. Mock mode returns a sample board. Gemini mode forwards the picture to Google and may retry.',
+          )}
+        </p>
+        <p>
+          {t(
+            'ฐานข้อมูลเกมไม่เก็บรูป Google อาจใช้รูปเพื่อปรับปรุงบริการและให้คนตรวจดูได้ตามเงื่อนไขที่ใช้ กรุณาเลือกภาพที่มีเฉพาะกระดานและไม่มีข้อมูลส่วนตัว',
+            'Pictures are not saved in the game database. Depending on the service terms, Google may use them to improve its services and people may review them. Only send pictures of the board without personal information.',
+          )}{' '}
+          <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">
+            {t('เงื่อนไขของ Google', 'Google’s terms')}
+          </a>
+        </p>
+        <h3>{t('เบราว์เซอร์และการเชื่อมต่อ', 'Browser storage and connections')}</h3>
+        <p>
+          {t(
+            'เบราว์เซอร์จะพยายามจำภาษา ธีม และรหัสยืนยันที่นั่งของแต่ละห้อง ปุ่ม “ลืมที่นั่ง” จะลบรหัสบนเครื่องนี้และออกจากห้อง หากใช้เครื่องร่วมกันให้ปิดแท็บห้องอื่นด้วย การล้างข้อมูลเว็บไซต์จะลบค่าที่จำไว้และอาจทำให้กลับเข้าที่นั่งเดิมไม่ได้',
+            'The browser tries to remember your language, theme and a key for each room. “Forget seat” removes the saved key on this device and leaves the room. On shared devices, close other room tabs too. Clearing site data removes saved preferences and may prevent you from reclaiming your seat.',
+          )}
+        </p>
+        <p>
+          {t(
+            'เซิร์ฟเวอร์ใช้ค่าที่แปลงจาก IP ในหน่วยความจำเพื่อจำกัดจำนวนคำขอ ประวัติเกมไม่บันทึก IP โดยตรง ผู้ให้บริการโฮสต์และฐานข้อมูลอาจประมวลผลข้อมูลการเชื่อมต่อตามนโยบายของตน',
+            'The server uses a value derived from your IP address in memory to limit requests. Game history omits raw IP addresses. Hosting and database providers may process connection data under their own policies.',
           )}
         </p>
         {!ONLINE_ENABLED && (
           <div className="callout note">
             {t(
-              'ตอนนี้โหมดออนไลน์ยังไม่เปิด จึงยังไม่มีการบันทึกใด ๆ',
-              'Online play is not open yet, so nothing is being recorded at the moment.',
+              'โหมดออนไลน์ปิดอยู่ เว็บยังจำภาษาและธีมบนอุปกรณ์นี้ได้',
+              'Online play is off. This device can still remember your language and theme.',
             )}
           </div>
         )}

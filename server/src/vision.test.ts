@@ -1,5 +1,5 @@
 // End-to-end over real HTTP: the picture-reading route with a scripted model in place of Gemini.
-import { test, before, after } from 'node:test';
+import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -11,11 +11,24 @@ import { GEMINI, geminiModel, modelFromEnv, paidOnlyRegion } from './vision.ts';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 let model: () => ModelCall | null = () => null;
+let mode: 'mock' | 'gemini' = 'mock';
 let server: Server;
 let base = '';
 
+// Isolate the route's rate-limit window between independent test cases.
+let now = 0;
+beforeEach(() => {
+  now += 11 * 60_000;
+});
 before(async () => {
-  const app = createApp(new MemoryStore(), Date.now, () => model());
+  const app = createApp(
+    new MemoryStore(),
+    () => now,
+    () => {
+      const call = model();
+      return call ? { kind: mode, model: call, models: ['fixture'] } : { kind: 'off', model: null, models: [] };
+    },
+  );
   await new Promise<void>((resolve) => {
     server = app.listen(0, resolve);
   });
@@ -33,12 +46,88 @@ async function read(body: unknown) {
   return { status: response.status, body: result };
 }
 
+test('disabling both room APIs preserves mock reading and reports the disabled store', async (t) => {
+  const app = createApp(null, Date.now, () => modelFromEnv({ VISION_MOCK: 'true' }));
+  const isolated = app.listen(0, '127.0.0.1');
+  t.after(() => {
+    isolated.close();
+  });
+  await new Promise<void>((resolve, reject) => {
+    isolated.once('listening', resolve);
+    isolated.once('error', reject);
+  });
+  const url = `http://127.0.0.1:${(isolated.address() as AddressInfo).port}/api`;
+  const health = (await (await fetch(url + '/health')).json()) as { store: string; vision: string };
+  assert.equal(health.store, 'disabled');
+  assert.equal(health.vision, 'mock');
+  for (const path of ['/rooms', '/multi', '/rooms/ABCDE/join', '/multi/ABCDE/join']) {
+    const response = await fetch(url + path, { method: 'POST' });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: 'online rooms are unavailable' });
+  }
+  const reading = await fetch(url + '/vision/read', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image: PNG, expectedMode: 'mock' }),
+  });
+  assert.equal(reading.status, 200);
+  assert.deepEqual(((await reading.json()) as BoardFromPicture).board, MOCK_BOARD);
+});
+
 test('without a model the feature says it is not set up', async () => {
   model = () => null;
   const r = await read({ image: PNG });
   assert.equal(r.status, 503);
   assert.ok('error' in r.body);
-  assert.match(r.body.error, /GEMINI_API_KEY/);
+  assert.match(r.body.error, /not set up/);
+});
+
+test('an absent or stale mode cannot send a mock upload to a live provider', async () => {
+  let calls = 0;
+  mode = 'gemini';
+  model = () => async () => {
+    calls++;
+    return '';
+  };
+  try {
+    assert.equal((await read({ image: PNG })).status, 409);
+    assert.equal((await read({ image: PNG, expectedMode: 'mock' })).status, 409);
+    assert.equal(calls, 0);
+  } finally {
+    mode = 'mock';
+  }
+  assert.equal((await read({ image: PNG, expectedMode: 'gemini' })).status, 409);
+  assert.equal(calls, 0);
+});
+
+test('the shared abort signal stops retries across models and feedback rounds', async () => {
+  const controller = new AbortController();
+  let sent = 0;
+  const call = geminiModel('fixture', {
+    fetchImpl: async () => {
+      sent++;
+      controller.abort();
+      return new Response('unavailable', { status: 503 });
+    },
+  });
+  await assert.rejects(call([], READ_FORMAT, controller.signal), { name: 'AbortError' });
+  assert.equal(sent, 1);
+  const next = new AbortController();
+  const { boardFromPicture } = await import('@gomoku/ai/neuro-symbolic');
+  await assert.rejects(
+    boardFromPicture(
+      PNG,
+      async (_messages, _format, signal) => {
+        assert.equal(signal, next.signal);
+        sent++;
+        next.abort();
+        return '';
+      },
+      { signal: next.signal },
+    ),
+    { name: 'AbortError' },
+  );
+  assert.equal(sent, 2);
 });
 
 test('pictures are validated before anything is sent to the model', async () => {
@@ -258,6 +347,8 @@ test('the model list is chosen from the environment', () => {
   assert.equal(modelFromEnv({ VISION_MOCK: 'true', GEMINI_API_KEY: 'g' }).kind, 'mock');
   assert.deepEqual(modelFromEnv({ GEMINI_API_KEY: 'g' }).models, GEMINI.models);
   assert.equal(modelFromEnv({ GEMINI_API_KEY: 'g' }).kind, 'gemini');
+  assert.equal(modelFromEnv({ VERCEL_ENV: 'preview', GEMINI_API_KEY: 'g' }).kind, 'off');
+  assert.equal(modelFromEnv({ VERCEL_ENV: 'preview', GEMINI_API_KEY: 'g', VISION_MOCK: 'true' }).kind, 'mock');
   assert.deepEqual(
     modelFromEnv({ GEMINI_API_KEY: 'g', GEMINI_MODELS: ' gemini-4-hydrogen , gemini-3.5-flash-lite,' }).models,
     ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'],
@@ -272,7 +363,8 @@ test('on its free quota, picture reading is refused where the Gemini terms requi
   assert.equal(paidOnlyRegion(req('gb'), gemini), true);
   assert.equal(paidOnlyRegion(req('CH'), gemini), true);
   assert.equal(paidOnlyRegion(req('TH'), gemini), false);
-  assert.equal(paidOnlyRegion(req(undefined), gemini), false);
+  for (const country of [undefined, '', 'ZZ', 'EU', 'XX', 'not-a-country'])
+    assert.equal(paidOnlyRegion(req(country), gemini), true);
   // a paid account, the stand-in model, no model, or not on Vercel: nothing is refused
   assert.equal(paidOnlyRegion(req('DE'), { ...gemini, GEMINI_PAID: 'true' }), false);
   assert.equal(paidOnlyRegion(req('DE'), { ...gemini, VISION_MOCK: 'true' }), false);

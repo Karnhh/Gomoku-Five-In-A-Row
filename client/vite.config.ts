@@ -1,5 +1,7 @@
 // Vite build settings for the client. The engine worker is built as an ES module,
 // and the built page gets a Content Security Policy naming exactly what it may load.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -13,7 +15,7 @@ import react from '@vitejs/plugin-react';
  * vercel.json), since a <meta> policy cannot do that.
  */
 function contentSecurityPolicy(apiUrl: string): Plugin {
-  const api = new URL(apiUrl).origin;
+  const api = apiUrl ? new URL(apiUrl).origin : '';
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
@@ -38,10 +40,59 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_');
+/** Ship the exact notices from packages Vite loaded, including the locally hosted fonts. */
+function bundledNotices(): Plugin {
   return {
-    plugins: [react(), contentSecurityPolicy(env.VITE_API_URL || 'http://localhost:3000')],
+    name: 'bundled-notices',
+    apply: 'build',
+    generateBundle() {
+      const roots = new Set<string>();
+      for (const id of this.getModuleIds()) {
+        if (id.startsWith('\0')) continue;
+        const root = id.match(/^(.+\/node_modules\/(?:@[^/]+\/)?[^/]+)\//)?.[1];
+        if (root) roots.add(root);
+      }
+      const sections = [...roots].map((root) => {
+        const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+        const file = ['LICENSE', 'LICENSE.md', 'LICENSE.txt'].find((f) => existsSync(join(root, f)));
+        if (!file) throw new Error(`Review the license for ${pkg.name} before distributing it`);
+        return `${pkg.name} ${pkg.version}\n\n${readFileSync(join(root, file), 'utf8').trim()}`;
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'THIRD_PARTY_NOTICES.txt',
+        source: sections.sort().join('\n\n---------\n\n') + '\n',
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode, command }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  // Never inherit the production API in a preview because a shared VITE_API_URL was set.
+  const preview = process.env.VERCEL_ENV === 'preview';
+  const api =
+    (preview ? env.VITE_PREVIEW_API_URL : env.VITE_API_URL)?.trim() ||
+    (command === 'serve' ? 'http://localhost:3000' : '');
+  if (api) {
+    const url = new URL(api);
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      (url.protocol !== 'https:' && !(local && url.protocol === 'http:' && !process.env.VERCEL))
+    ) {
+      throw new Error('Use an HTTPS API URL without credentials, query or fragment');
+    }
+  }
+  return {
+    define: {
+      'import.meta.env.VITE_API_URL': JSON.stringify(api),
+      'import.meta.env.VITE_ONLINE': JSON.stringify(api ? env.VITE_ONLINE || 'false' : 'false'),
+    },
+    plugins: [react(), contentSecurityPolicy(api), bundledNotices()],
     worker: { format: 'es' },
     build: {
       // fonts always stay files, so the policy's font-src 'self' covers them (Vite would inline the smallest as data: URLs)

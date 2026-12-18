@@ -50,9 +50,9 @@ export function LearnNav() {
 export function Modes({ mode, change }: { mode: 'local' | 'online' | 'multi'; change?: (online: boolean) => void }) {
   const { t } = useLang();
   return (
-    <div className="seg modes">
+    <div className="seg modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
       {change ? (
-        <button className={mode === 'local' ? 'on' : ''} onClick={() => change(false)}>
+        <button aria-pressed={mode === 'local'} className={mode === 'local' ? 'on' : ''} onClick={() => change(false)}>
           {t('2 คน', '2 players')}
         </button>
       ) : (
@@ -60,13 +60,17 @@ export function Modes({ mode, change }: { mode: 'local' | 'online' | 'multi'; ch
       )}
       {ONLINE_ENABLED &&
         (change ? (
-          <button className={mode === 'online' ? 'on' : ''} onClick={() => change(true)}>
+          <button
+            aria-pressed={mode === 'online'}
+            className={mode === 'online' ? 'on' : ''}
+            onClick={() => change(true)}
+          >
             {t('ออนไลน์', 'Online')}
           </button>
         ) : (
           <Link to="/play?online=1">{t('ออนไลน์', 'Online')}</Link>
         ))}
-      <Link className={mode === 'multi' ? 'on' : ''} to="/multi">
+      <Link aria-current={mode === 'multi' ? 'page' : undefined} className={mode === 'multi' ? 'on' : ''} to="/multi">
         {t('3–8 คน', '3–8 players')}
       </Link>
     </div>

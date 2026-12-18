@@ -2,31 +2,22 @@
 // judge; this page joins a seat (or watches), polls once a second and sends actions.
 // The next-move advice runs on this device only.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel, emptyBoard, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import type { AdviceInfo, RoomView } from '@gomoku/shared/room';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
 import type { ApiError } from '../online/api.ts';
-import {
-  getRoom,
-  joinRoom,
-  saveToken,
-  seatKey,
-  sendMove,
-  sendPause,
-  sendRematch,
-  sendResign,
-  sendUndo,
-} from '../online/api.ts';
+import { getRoom, joinRoom, sendMove, sendPause, sendRematch, sendResign, sendUndo } from '../online/api.ts';
+import Modal from '../components/Modal.tsx';
+import { useRoomConnection } from '../online/useRoomConnection.ts';
+import { RoomEntry, ForgetSeat, RoomsDisabled } from '../online/SeatControls.tsx';
 import { getMulti } from '../online/multiApi.ts';
 import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 
-/** How often the room is read from the server. */
-const POLL_MS = 1000;
 /** shown instead of the position during a time-out, so nobody can study it */
 const HIDDEN_BOARD = emptyBoard();
 
@@ -38,14 +29,18 @@ const fmt = (ms: number) => {
 
 /** A two-player online room, for a player or a spectator. */
 export default function Room() {
+  const code = (useParams().code ?? '').toUpperCase();
+  return (
+    <RoomEntry key={code} code={code}>
+      <JoinedRoom code={code} />
+    </RoomEntry>
+  );
+}
+
+function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t } = useLang();
-  const navigate = useNavigate();
-  const code = (useParams().code ?? '').toUpperCase();
-  const [token, setToken] = useState<string>(() => seatKey(code));
-  const [joined, setJoined] = useState(false);
   const [room, setRoom] = useState<RoomView | null>(null);
-  const [problem, setProblem] = useState<'notfound' | 'network' | null>(null);
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
@@ -66,82 +61,17 @@ export default function Room() {
   const accept = useCallback((v: RoomView) => {
     syncedAt.current = performance.now();
     setRoom((prev) => (prev && prev.game === v.game && prev.version > v.version ? prev : v)); // ignore stale polls
-    setProblem(null);
   }, []);
 
-  // take a seat (or learn that we are a spectator), then start polling
-  // Every attempt carries the same seat key, so asking twice (React's development
-  // double-run, a retry after a lost answer, a refresh) always lands on the same seat.
-  useEffect(() => {
-    let alive = true;
-    let retry: ReturnType<typeof setTimeout> | undefined;
-    const key = seatKey(code);
-    const attempt = () => {
-      joinRoom(code, key)
-        .then((r) => {
-          if (!alive) return;
-          if ('token' in r) {
-            saveToken(code, r.token);
-            setToken(r.token);
-          } else setToken(key);
-          setJoined(true);
-        })
-        .catch((e: ApiError) => {
-          if (!alive) return;
-          if (e.status === 404) {
-            // the code may belong to a 3–8 player room
-            getMulti(code, null)
-              .then(() => {
-                if (alive) navigate(`/multi/${code}`, { replace: true });
-              })
-              .catch((e2: ApiError) => {
-                if (!alive) return;
-                // only a second 404 means there is no room; anything else is a connection problem
-                if (e2.status === 404) {
-                  setProblem('notfound');
-                  return;
-                }
-                setProblem('network');
-                retry = setTimeout(attempt, 2000);
-              });
-            return;
-          }
-          setProblem('network');
-          retry = setTimeout(attempt, 2000);
-        });
-    };
-    attempt();
-    return () => {
-      alive = false;
-      clearTimeout(retry);
-    };
-  }, [code, navigate]);
-
-  useEffect(() => {
-    if (!joined) return;
-    let alive = true;
-    const poll = () => {
-      if (acting.current) return; // an action's reply is fresher than a poll
-      getRoom(code, token)
-        .then((v) => {
-          if (alive) accept(v);
-        })
-        .catch((e: ApiError) => {
-          if (!alive) return;
-          if (e.status === 404) {
-            // the room is gone (expired or removed): stop asking, so a forgotten tab costs the server nothing
-            clearInterval(id);
-            setProblem('notfound');
-          } else setProblem('network');
-        });
-    };
-    const id = setInterval(poll, POLL_MS);
-    poll();
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, [joined, code, token, accept]);
+  const { token, saved, problem, retry } = useRoomConnection(
+    code,
+    joinRoom,
+    getRoom,
+    getMulti,
+    '/multi/',
+    acting,
+    accept,
+  );
 
   // repaint the running clock a few times a second
   // (a time-out counts down too, even in a game without clocks)
@@ -201,6 +131,7 @@ export default function Room() {
     [pending, turn],
   );
 
+  if (problem === 'disabled') return <RoomsDisabled retry={retry} />;
   if (problem === 'notfound') {
     return (
       <main className="page">
@@ -377,6 +308,14 @@ export default function Room() {
             </button>
             {you === null && <span className="pill">{t('กำลังดู', 'Watching')}</span>}
           </div>
+          {!saved && you !== null && (
+            <p className="notice small" role="status">
+              {t(
+                'บันทึกที่นั่งในเบราว์เซอร์ไม่ได้ โปรดเปิดหน้านี้ไว้ หากโหลดใหม่อาจกลับมานั่งที่เดิมไม่ได้',
+                'Your browser could not save this seat. Keep this tab open. Refreshing may lose your seat.',
+              )}
+            </p>
+          )}
           {room.spectators > 0 && (
             <p className="spectators small">
               <i className="eye" aria-hidden="true" />
@@ -623,13 +562,14 @@ export default function Room() {
             {' · '}
             <Link className="inline-link" to="/play">
               {t('ออกจากห้อง', 'Leave room')}
-            </Link>
+            </Link>{' '}
+            {you !== null && <ForgetSeat code={code} token={token} back="/play" />}
           </p>
         </aside>
       </div>
       {pauseOn && pause && (
-        <div className="pause-overlay" role="dialog" aria-modal="true" aria-label={t('เวลานอก', 'Time-out')}>
-          <div className="pause-card">
+        <Modal className="pause-overlay" description="pause-message" label={t('เวลานอก', 'Time-out')}>
+          <div className="pause-card" id="pause-message" tabIndex={-1}>
             <span className="tag">{t('เวลานอก', 'Time-out')}</span>
             <div className="pause-count mono" aria-live="off">
               {pauseSecs}
@@ -654,7 +594,7 @@ export default function Room() {
               )}
             </p>
           </div>
-        </div>
+        </Modal>
       )}
     </main>
   );

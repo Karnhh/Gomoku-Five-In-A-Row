@@ -1,7 +1,7 @@
 // Tests for the MongoDB store's connection handling, against an address where no database answers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MongoStore, mongoUri, mongoVar } from './store.ts';
+import { defaultStore, MemoryStore, mongoDatabase, MongoStore, mongoUri, mongoVar } from './store.ts';
 
 test('an unreachable database fails each request, retries on the next, and never stops the process', async () => {
   const unhandled: unknown[] = [];
@@ -9,7 +9,7 @@ test('an unreachable database fails each request, retries on the next, and never
   process.on('unhandledRejection', onUnhandled);
   try {
     // port 1 refuses connections at once; the short timeout keeps the test quick
-    const store = new MongoStore('mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=300');
+    const store = new MongoStore('mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=300', 'test');
     const started = Date.now();
     await assert.rejects(store.get('ABCDE'));
     // the failure is forgotten, so this is a new attempt rather than the same cached error
@@ -21,7 +21,6 @@ test('an unreachable database fails each request, retries on the next, and never
     assert.deepEqual(unhandled, []);
   } finally {
     process.off('unhandledRejection', onUnhandled);
-    delete (globalThis as { _gomokuMongo?: unknown })._gomokuMongo;
   }
 });
 
@@ -42,4 +41,17 @@ test('a deployment never falls back to the other database', () => {
   assert.equal(mongoUri({ VERCEL_ENV: 'production', MONGODB_URI_DEV: 'mongodb://dev' }), undefined);
   // a blank value counts as unset
   assert.equal(mongoUri({ MONGODB_URI_DEV: '  ' }), undefined);
+});
+test('a test URI without an isolated database cannot write to production', () => {
+  const preview = { VERCEL_ENV: 'preview', MONGODB_URI_DEV: 'mongodb://example/gomoku' };
+  assert.equal(mongoDatabase({ VERCEL_ENV: 'production', MONGODB_DB_DEV: 'elsewhere' }), 'gomoku');
+  for (const name of [undefined, '', 'GoMoKu', 'admin', 'test/foo']) {
+    assert.equal(defaultStore({ ...preview, MONGODB_DB_DEV: name }), null);
+  }
+  const ready = { ...preview, MONGODB_DB_DEV: 'gomoku_dev' };
+  assert.equal(mongoDatabase(ready), 'gomoku_dev');
+  assert.ok(defaultStore(ready) instanceof MongoStore);
+  assert.equal(defaultStore({ ...ready, ROOMS_DISABLED: 'true' }), null);
+  assert.equal(defaultStore({ VERCEL_ENV: 'preview' }), null);
+  assert.ok(defaultStore({}) instanceof MemoryStore);
 });

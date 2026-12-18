@@ -1,9 +1,10 @@
 // The "online with a room code" card on the Play page, for two-player rooms.
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { isRoomCode } from '@gomoku/shared/room';
 import type { First } from '@gomoku/shared/room';
-import { ApiError, createRoom, saveToken } from '../online/api.ts';
+import { ApiError, roomProblem, createRoom, saveToken, seatKey } from '../online/api.ts';
+import { OnlineNotice } from '../online/SeatControls.tsx';
 import { useLang } from '../i18n.tsx';
 
 /** Create a room (choosing who moves first and the thinking time) or enter a friend's room code. */
@@ -15,7 +16,7 @@ export default function OnlineLobby() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   /** why creating a room failed; turned into words when shown, so it follows the language */
-  const [failed, setFailed] = useState<'network' | 'other' | null>(null);
+  const [failed, setFailed] = useState<'network' | 'disabled' | 'other' | null>(null);
 
   const firstOptions: [First, string][] = [
     ['me', t('ฉันเดินก่อน', 'Me')],
@@ -31,7 +32,9 @@ export default function OnlineLobby() {
       saveToken(r.code, r.token);
       navigate(`/room/${r.code}`);
     } catch (e) {
-      setFailed(e instanceof ApiError && e.status === 0 ? 'network' : 'other');
+      setFailed(
+        roomProblem(e) === 'disabled' ? 'disabled' : e instanceof ApiError && e.status === 0 ? 'network' : 'other',
+      );
       setBusy(false);
     }
   }
@@ -48,9 +51,14 @@ export default function OnlineLobby() {
         </summary>
         <div className="field">
           <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
-          <div className="seg">
+          <div className="seg" role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
             {firstOptions.map(([v, label]) => (
-              <button key={v} className={first === v ? 'on' : ''} onClick={() => setFirst(v)}>
+              <button
+                key={v}
+                aria-pressed={first === v}
+                className={first === v ? 'on' : ''}
+                onClick={() => setFirst(v)}
+              >
                 {label}
               </button>
             ))}
@@ -58,9 +66,14 @@ export default function OnlineLobby() {
         </div>
         <div className="field">
           <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
-          <div className="seg">
+          <div className="seg" role="group" aria-label={t('เวลาคิดต่อคน', 'Time per player')}>
             {[0, 3, 5, 10].map((m) => (
-              <button key={m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>
+              <button
+                key={m}
+                aria-pressed={minutes === m}
+                className={minutes === m ? 'on' : ''}
+                onClick={() => setMinutes(m)}
+              >
                 {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
               </button>
             ))}
@@ -72,29 +85,26 @@ export default function OnlineLobby() {
       </button>
       {failed && (
         <p className="notice small" role="alert">
-          {failed === 'network'
-            ? t(
-                'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
-                'Could not reach the server. Check your connection and try again.',
-              )
-            : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
+          {failed === 'disabled'
+            ? t('ปิดบริการห้องออนไลน์ชั่วคราว', 'Online rooms are unavailable.')
+            : failed === 'network'
+              ? t(
+                  'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
+                  'Could not reach the server. Check your connection and try again.',
+                )
+              : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
         </p>
       )}
-      <p className="muted small">
-        {t(
-          'เว็บบันทึกตาเดิน เวลาที่ใช้ และการใช้คำแนะนำในเกมออนไลน์เพื่อการวิเคราะห์ บันทึกของเว็บไม่มีชื่อหรือ IP',
-          'The site records moves, timing and use of advice in online games for analysis. Its records hold no names or IP addresses.',
-        )}{' '}
-        <Link className="inline-link" to="/manual#privacy">
-          {t('รายละเอียด', 'Details')}
-        </Link>
-      </p>
+      <OnlineNotice />
 
       <form
         className="join-row"
         onSubmit={(e) => {
           e.preventDefault();
-          if (isRoomCode(clean)) navigate(`/room/${clean}`);
+          if (isRoomCode(clean)) {
+            seatKey(clean);
+            navigate(`/room/${clean}`);
+          }
         }}
       >
         <label className="field">

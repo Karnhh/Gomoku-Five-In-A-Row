@@ -12,7 +12,7 @@ import { useBoardFit } from '../components/useBoardFit.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
-import { useGameExit } from '../useGameExit.ts';
+import { useGameExit } from '../useGameExit.tsx';
 
 /** Who plays black: player 1, player 2, or a coin toss. */
 type First = 'p1' | 'p2' | 'random';
@@ -76,7 +76,7 @@ export default function Play() {
   const turn: Player = game && game.moves.length % 2 === 1 ? 2 : 1;
   const timed = settings.minutes > 0;
   const running = !!game && !game.result;
-  const canLeave = useGameExit(running && game.moves.length > 0);
+  const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
 
   // chess clock: only the side to move loses time
   useEffect(() => {
@@ -190,11 +190,14 @@ export default function Play() {
                   : t('ไม่จับเวลา', 'Untimed')}
               </summary>
               <div className="field">
-                <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
-                <div className="seg">
+                <span className="field-label" id="first-player">
+                  {t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}
+                </span>
+                <div className="seg" role="group" aria-labelledby="first-player">
                   {firstOptions.map(([v, label]) => (
                     <button
                       key={v}
+                      aria-pressed={settings.first === v}
                       className={settings.first === v ? 'on' : ''}
                       onClick={() => setSettings((s) => ({ ...s, first: v }))}
                     >
@@ -204,11 +207,14 @@ export default function Play() {
                 </div>
               </div>
               <div className="field">
-                <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
-                <div className="seg">
+                <span className="field-label" id="game-time">
+                  {t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}
+                </span>
+                <div className="seg" role="group" aria-labelledby="game-time">
                   {[0, 3, 5, 10].map((m) => (
                     <button
                       key={m}
+                      aria-pressed={settings.minutes === m}
                       className={settings.minutes === m ? 'on' : ''}
                       onClick={() => setSettings((s) => ({ ...s, minutes: m }))}
                     >
@@ -334,21 +340,17 @@ export default function Play() {
             <button className="btn" onClick={resign} disabled={!!res}>
               {t('ยอมแพ้', 'Resign')}
             </button>
-            <button
-              className="btn primary"
-              onClick={() => {
-                if (canLeave()) start();
-              }}
-            >
+            <button className="btn primary" onClick={() => requestExit(start)}>
               {t('เกมใหม่', 'New game')}
             </button>
             <button
               className="btn"
-              onClick={() => {
-                if (!canLeave()) return;
-                setGame(null);
-                setPending(null);
-              }}
+              onClick={() =>
+                requestExit(() => {
+                  setGame(null);
+                  setPending(null);
+                })
+              }
             >
               {t('ตั้งค่า', 'Settings')}
             </button>
@@ -370,6 +372,7 @@ export default function Play() {
           </p>
         </aside>
       </div>
+      {exitDialog}
     </main>
   );
 }

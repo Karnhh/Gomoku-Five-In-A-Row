@@ -5,7 +5,7 @@
 import type { AdviceInfo, CreateRoomReply, First, JoinRoomReply, RoomView } from '@gomoku/shared/room';
 
 /** Base URL of the API server, without a trailing slash. */
-export const API = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+export const API = (import.meta.env?.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
 /** A failed call: the HTTP status (0 = the server could not be reached) and the server's message. */
 export class ApiError extends Error {
@@ -19,6 +19,15 @@ export class ApiError extends Error {
   }
 }
 
+/** A deployment's HTML error page must never cause a saved seat to be removed. */
+export function roomProblem(error: unknown) {
+  if (error instanceof ApiError) {
+    if (error.status === 404 && error.message === 'room not found') return 'notfound';
+    if (error.status === 503 && error.message === 'online rooms are unavailable') return 'disabled';
+  }
+  return 'network';
+}
+
 /** Send one request to /api`path` and return the JSON reply; throws ApiError on failure. */
 export async function call<T>(method: string, path: string, token?: string | null, body?: unknown): Promise<T> {
   let res: Response;
@@ -28,53 +37,18 @@ export async function call<T>(method: string, path: string, token?: string | nul
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
+      redirect: 'error',
     });
   } catch {
     throw new ApiError(0, 'network');
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, data.error ?? 'error', data.room);
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'error', data?.room);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new ApiError(0, 'invalid response');
   return data as T;
 }
 
-// The token is this browser's proof of which seat it holds. No login needed.
-const key = (code: string) => `gomoku-room-${code.toUpperCase()}`;
-
-/** This browser's saved seat token for a room, or null. */
-export function loadToken(code: string): string | null {
-  try {
-    return localStorage.getItem(key(code));
-  } catch {
-    return null;
-  }
-}
-/** Remember this browser's seat token for a room (silently skipped if storage is unavailable). */
-export function saveToken(code: string, token: string): void {
-  try {
-    localStorage.setItem(key(code), token);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-/** when storage is unavailable the key still has to stay the same for the whole visit */
-const sessionKeys = new Map<string, string>();
-
-/**
- * This browser's seat key for a room: the stored one, or a new random one that
- * is saved before the first request. Sending the same key on every attempt makes
- * joining repeatable: a second request gets the same seat instead of "room full".
- */
-export function seatKey(code: string): string {
-  const id = code.toUpperCase();
-  const known = loadToken(id) ?? sessionKeys.get(id);
-  if (known) return known;
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  const fresh = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  sessionKeys.set(id, fresh);
-  saveToken(id, fresh);
-  return fresh;
-}
+export { loadToken, saveToken, seatKey } from './seat.ts';
 
 /** Create a two-player room. */
 export const createRoom = (first: First, minutes: number) =>

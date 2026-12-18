@@ -1,12 +1,11 @@
 // Browser entry point: mounts the app inside the language provider and the router.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App.tsx';
 import { LangProvider } from './i18n.tsx';
 import { initialLang } from './lang.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
-import { visionStatus } from './vision/api.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
 import '@fontsource/ibm-plex-sans-thai/400.css';
 import '@fontsource/ibm-plex-sans-thai/500.css';
@@ -34,19 +33,17 @@ function loadFonts(text = initialLang() === 'th' ? 'กa' : 'a'): Promise<unknow
 const MAX_WAIT_MS = 600;
 
 function start() {
+  // A data router can block Back and Forward as well as in-app links during a game.
+  const router = createBrowserRouter([{ path: '*', element: <App /> }]);
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <LangProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </LangProvider>
     </React.StrictMode>,
   );
-  // then, while the visitor reads: the other pages, whether pictures can be read, and the
-  // other language's letters, so moving to any page or switching language later is instant
+  // Warm up local assets only. Check the photo service when the player needs it.
   preloadAllPages();
-  void visionStatus();
   setTimeout(() => void loadFonts('กa'), 1500);
 }
 

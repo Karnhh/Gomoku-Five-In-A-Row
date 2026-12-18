@@ -30,7 +30,7 @@ import type { ChatMessage, Corners, ResponseFormat } from './reader.ts';
 /** The model's answer, and which model gave it (a server may fall back to another model). */
 export type ModelReply = string | { text: string; model: string };
 /** Ask the model; `format` is the answer shape, for providers that can enforce it. */
-export type ModelCall = (messages: ChatMessage[], format?: ResponseFormat) => Promise<ModelReply>;
+export type ModelCall = (messages: ChatMessage[], format?: ResponseFormat, signal?: AbortSignal) => Promise<ModelReply>;
 
 const textOf = (r: ModelReply) => (typeof r === 'string' ? r : r.text);
 const modelOf = (r: ModelReply) => (typeof r === 'string' ? null : r.model);
@@ -81,6 +81,7 @@ export async function readWithFeedback(
   imageDataUrl: string,
   model: ModelCall,
   maxTries = MAX_TRIES,
+  signal?: AbortSignal,
 ): Promise<ReadOutcome> {
   const messages: ChatMessage[] = [firstMessage(imageDataUrl)];
   const attempts: Attempt[] = [];
@@ -90,7 +91,9 @@ export async function readWithFeedback(
     messages.push({ role: 'assistant', content: raw }, { role: 'user', content: feedback });
   };
   for (let t = 0; t < maxTries; t++) {
-    const reply = await model(messages, READ_FORMAT);
+    signal?.throwIfAborted();
+    const reply = await model(messages, READ_FORMAT, signal);
+    signal?.throwIfAborted();
     const raw = textOf(reply);
     const by = modelOf(reply);
     const g1 = parseReading(raw);
@@ -148,9 +151,9 @@ export interface BoardFromPicture {
 export async function boardFromPicture(
   image: string,
   model: ModelCall,
-  options: { previous?: ArrayLike<number> | null; maxTries?: number } = {},
+  options: { previous?: ArrayLike<number> | null; maxTries?: number; signal?: AbortSignal } = {},
 ): Promise<BoardFromPicture> {
-  const reading = await readWithFeedback(image, model, options.maxTries ?? MAX_TRIES);
+  const reading = await readWithFeedback(image, model, options.maxTries ?? MAX_TRIES, options.signal);
   if (!reading.board || !reading.facts) {
     return { board: null, toMove: null, winner: null, suspects: [], disagreements: null, reading };
   }

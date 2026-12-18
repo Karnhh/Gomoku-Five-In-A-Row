@@ -3,7 +3,7 @@
 // two-player room, the next-move helper runs on this device only.
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { cellLabel } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import type { AdviceInfo } from '@gomoku/shared/room';
@@ -11,7 +11,9 @@ import type { MultiRoomView } from '@gomoku/shared/multiroom';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
 import type { ApiError } from '../online/api.ts';
-import { getRoom, saveToken, seatKey } from '../online/api.ts';
+import { useRoomConnection } from '../online/useRoomConnection.ts';
+import { RoomEntry, ForgetSeat, RoomsDisabled } from '../online/SeatControls.tsx';
+import { getRoom } from '../online/api.ts';
 import {
   getMulti,
   joinMulti,
@@ -25,19 +27,20 @@ import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 
-/** How often the room is read from the server. */
-const POLL_MS = 1000;
-
 /** A 3–8 player online room, for a player or a spectator. */
 export default function MultiRoom() {
+  const code = (useParams().code ?? '').toUpperCase();
+  return (
+    <RoomEntry key={code} code={code}>
+      <JoinedRoom code={code} />
+    </RoomEntry>
+  );
+}
+
+function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t } = useLang();
-  const navigate = useNavigate();
-  const code = (useParams().code ?? '').toUpperCase();
-  const [token, setToken] = useState<string>(() => seatKey(code));
-  const [joined, setJoined] = useState(false);
   const [room, setRoom] = useState<MultiRoomView | null>(null);
-  const [problem, setProblem] = useState<'notfound' | 'network' | null>(null);
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
@@ -52,79 +55,17 @@ export default function MultiRoom() {
 
   const accept = useCallback((v: MultiRoomView) => {
     setRoom((prev) => (prev && prev.game === v.game && prev.version > v.version ? prev : v)); // ignore stale polls
-    setProblem(null);
   }, []);
 
-  // Take a seat (or learn that we watch). A code that belongs to a two-player room goes there instead.
-  useEffect(() => {
-    let alive = true;
-    let retry: ReturnType<typeof setTimeout> | undefined;
-    const key = seatKey(code);
-    const attempt = () => {
-      joinMulti(code, key)
-        .then((r) => {
-          if (!alive) return;
-          if ('token' in r) {
-            saveToken(code, r.token);
-            setToken(r.token);
-          } else setToken(key);
-          setJoined(true);
-        })
-        .catch((e: ApiError) => {
-          if (!alive) return;
-          if (e.status === 404) {
-            // the code may belong to a two-player room; only a second 404 means there is no room
-            getRoom(code, null)
-              .then(() => {
-                if (alive) navigate(`/room/${code}`, { replace: true });
-              })
-              .catch((e2: ApiError) => {
-                if (!alive) return;
-                if (e2.status === 404) {
-                  setProblem('notfound');
-                  return;
-                }
-                setProblem('network');
-                retry = setTimeout(attempt, 2000);
-              });
-            return;
-          }
-          setProblem('network');
-          retry = setTimeout(attempt, 2000);
-        });
-    };
-    attempt();
-    return () => {
-      alive = false;
-      clearTimeout(retry);
-    };
-  }, [code, navigate]);
-
-  useEffect(() => {
-    if (!joined) return;
-    let alive = true;
-    const poll = () => {
-      if (acting.current) return;
-      getMulti(code, token)
-        .then((v) => {
-          if (alive) accept(v);
-        })
-        .catch((e: ApiError) => {
-          if (!alive) return;
-          if (e.status === 404) {
-            // the room is gone (expired or removed): stop asking, so a forgotten tab costs the server nothing
-            clearInterval(id);
-            setProblem('notfound');
-          } else setProblem('network');
-        });
-    };
-    const id = setInterval(poll, POLL_MS);
-    poll();
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, [joined, code, token, accept]);
+  const { token, saved, problem, retry } = useRoomConnection(
+    code,
+    joinMulti,
+    getMulti,
+    getRoom,
+    '/room/',
+    acting,
+    accept,
+  );
 
   // a new array arrives with every poll: key the board on its contents so the helper does not restart each second
   const movesKey = room ? `${room.moves.join(',')}|${room.by.join(',')}` : '';
@@ -173,6 +114,7 @@ export default function MultiRoom() {
     [pending, turn],
   );
 
+  if (problem === 'disabled') return <RoomsDisabled retry={retry} />;
   if (problem === 'notfound') {
     return (
       <main className="page">
@@ -303,6 +245,14 @@ export default function MultiRoom() {
             </button>
             {you === null && <span className="pill">{t('กำลังดู', 'Watching')}</span>}
           </div>
+          {!saved && you !== null && (
+            <p className="notice small" role="status">
+              {t(
+                'บันทึกที่นั่งในเบราว์เซอร์ไม่ได้ โปรดเปิดหน้านี้ไว้ หากโหลดใหม่อาจกลับมานั่งที่เดิมไม่ได้',
+                'Your browser could not save this seat. Keep this tab open. Refreshing may lose your seat.',
+              )}
+            </p>
+          )}
           {room.spectators > 0 && (
             <p className="spectators small">
               <i className="eye" aria-hidden="true" />
@@ -489,7 +439,8 @@ export default function MultiRoom() {
             {' · '}
             <Link className="inline-link" to="/multi">
               {t('ออกจากห้อง', 'Leave room')}
-            </Link>
+            </Link>{' '}
+            {you !== null && <ForgetSeat code={code} token={token} back="/multi" />}
           </p>
           <p className="muted small">
             {t(

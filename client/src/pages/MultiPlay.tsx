@@ -14,10 +14,11 @@ import { Modes } from '../components/Studio.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
-import { ApiError, saveToken } from '../online/api.ts';
+import { ApiError, roomProblem, saveToken, seatKey } from '../online/api.ts';
+import { OnlineNotice } from '../online/SeatControls.tsx';
 import { createMulti } from '../online/multiApi.ts';
 import { useLang } from '../i18n.tsx';
-import { useGameExit } from '../useGameExit.ts';
+import { useGameExit } from '../useGameExit.tsx';
 
 /** Choices made before the game. */
 interface Settings {
@@ -64,7 +65,7 @@ export default function MultiPlay() {
   const board = useMemo(() => boardFromMovesN(game?.moves ?? [], n), [game?.moves, n]);
   const turn = playerOfMove(game?.moves.length ?? 0, n);
   const running = !!game && !game.result;
-  const canLeave = useGameExit(running && game.moves.length > 0);
+  const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
   const { hint, hintMs } = settings;
   const advice = useAdvice(board, turn, running && hint, hintMs, n);
 
@@ -123,11 +124,14 @@ export default function MultiPlay() {
         <Modes mode="multi" />
         <section className="card setup-card multi-count">
           <div className="field">
-            <span className="field-label">{t('จำนวนผู้เล่น', 'Number of players')}</span>
-            <div className="seg">
+            <span className="field-label" id="player-count">
+              {t('จำนวนผู้เล่น', 'Number of players')}
+            </span>
+            <div className="seg" role="group" aria-labelledby="player-count">
               {COUNTS.map((k) => (
                 <button
                   key={k}
+                  aria-pressed={settings.players === k}
                   className={settings.players === k ? 'on' : ''}
                   onClick={() => setSettings((s) => ({ ...s, players: k }))}
                 >
@@ -290,21 +294,17 @@ export default function MultiPlay() {
             <button className="btn" onClick={undo} disabled={game.moves.length === 0}>
               {t('ย้อนตา', 'Undo')}
             </button>
-            <button
-              className="btn primary"
-              onClick={() => {
-                if (canLeave()) start();
-              }}
-            >
+            <button className="btn primary" onClick={() => requestExit(start)}>
               {t('เกมใหม่', 'New game')}
             </button>
             <button
               className="btn wide"
-              onClick={() => {
-                if (!canLeave()) return;
-                setGame(null);
-                setPending(null);
-              }}
+              onClick={() =>
+                requestExit(() => {
+                  setGame(null);
+                  setPending(null);
+                })
+              }
             >
               {t('ตั้งค่า', 'Settings')}
             </button>
@@ -317,6 +317,7 @@ export default function MultiPlay() {
           </p>
         </aside>
       </div>
+      {exitDialog}
     </main>
   );
 }
@@ -327,7 +328,7 @@ function OnlineMulti({ players }: { players: number }) {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<'network' | 'other' | null>(null);
+  const [failed, setFailed] = useState<'network' | 'disabled' | 'other' | null>(null);
 
   async function create() {
     setBusy(true);
@@ -337,7 +338,9 @@ function OnlineMulti({ players }: { players: number }) {
       saveToken(r.code, r.token);
       navigate(`/multi/${r.code}`);
     } catch (e) {
-      setFailed(e instanceof ApiError && e.status === 0 ? 'network' : 'other');
+      setFailed(
+        roomProblem(e) === 'disabled' ? 'disabled' : e instanceof ApiError && e.status === 0 ? 'network' : 'other',
+      );
       setBusy(false);
     }
   }
@@ -364,28 +367,25 @@ function OnlineMulti({ players }: { players: number }) {
       <div className="card-extra">
         {failed && (
           <p className="notice small" role="alert">
-            {failed === 'network'
-              ? t(
-                  'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
-                  'Could not reach the server. Check your connection and try again.',
-                )
-              : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
+            {failed === 'disabled'
+              ? t('ปิดบริการห้องออนไลน์ชั่วคราว', 'Online rooms are unavailable.')
+              : failed === 'network'
+                ? t(
+                    'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
+                    'Could not reach the server. Check your connection and try again.',
+                  )
+                : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
           </p>
         )}
-        <p className="muted small">
-          {t(
-            'เว็บบันทึกตาเดินและการใช้คำแนะนำในเกมออนไลน์เพื่อการวิเคราะห์ บันทึกของเว็บไม่มีชื่อหรือ IP',
-            'The site records moves and use of advice in online games for analysis. Its records hold no names or IP addresses.',
-          )}{' '}
-          <Link className="inline-link" to="/manual#privacy">
-            {t('รายละเอียด', 'Details')}
-          </Link>
-        </p>
+        <OnlineNotice />
         <form
           className="join-row"
           onSubmit={(e) => {
             e.preventDefault();
-            if (isRoomCode(clean)) navigate(`/multi/${clean}`);
+            if (isRoomCode(clean)) {
+              seatKey(clean);
+              navigate(`/multi/${clean}`);
+            }
           }}
         >
           <label className="field">
