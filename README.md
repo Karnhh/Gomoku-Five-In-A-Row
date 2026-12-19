@@ -215,7 +215,7 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 
 "Play" → "3–8 players" (`/multi`), on one device or each on their own device. The same 15×15 board; players take turns in order 1, 2, …, n and back to 1; the first five in a row of one color wins, and a full board is a draw. Players 1 and 2 keep black and white; 3–8 are red, blue, green, purple, orange and cyan. Each stone can carry its player number (on by default), so players can be told apart without relying on color alone; with numbers on, the advice ranks are drawn as dashed rings so they never look like a stone.
 
-- **Joining online.** Create a room under “Separate devices (online)” and share the code or link. Seats are assigned in order of arrival. Everyone, including the creator, taps “Ready”. Select “Not ready” to cancel before play starts. A full room starts automatically when all players are ready. Anyone who joins a full room or a game in progress watches as a spectator.
+- **Joining online.** Create a room under “Separate devices (online)” and share the code or link. Seats are assigned in order of arrival. Everyone, including the creator, taps “Ready”. Select “Cancel” to undo your confirmation before play starts. A full room starts automatically when all players are ready. Anyone who joins a full room or a game in progress watches as a spectator.
 - **Starting early.** With at least 3 players and seats still open, the creator (seat 1) can start once every seated player has confirmed. If the creator has been offline for 30 seconds, another seated player can start under the same conditions. The room shrinks to the number of players who joined.
 - **During play.** No clocks, take-backs or time-outs. Suggestions run on each player’s device. Leaving a game keeps your stones in place and skips your turns. The last remaining player wins. A player offline for 30 seconds misses a turn once it has waited 15 seconds and can play again after reconnecting.
 - **Playing again.** The result stays visible until every player selects “Ready for next game”. The next seat in turn order goes first.
@@ -279,7 +279,7 @@ What it offers once enabled:
 
 - Create a room and send the 5-character code or the link to a friend. A third visitor becomes a spectator.
 - The room creator chooses who moves first (me / my friend / random) and the thinking time.
-- Joining reserves a seat. The game and clock start only when both players, including the room creator, tap “Ready”. Either player can tap “Not ready” while waiting. Spectators do not vote.
+- Joining reserves a seat. The game and clock start only when both players, including the room creator, tap “Ready”. Either player can tap “Cancel” to undo their confirmation before the game starts. Spectators do not vote.
 - The server decides everything: whose turn it is, whether a point is free, who won and whose clock ran out.
 - A player may ask to take back the move they just played; the opponent has to accept.
 - A rematch needs both players to agree, and swaps colors.
@@ -737,7 +737,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 หน้า "เล่น" → "เล่น 3–8 คน" (`/multi`) บนเครื่องเดียวหรือคนละเครื่อง ใช้กระดาน 15×15 เดิม ผู้เล่นผลัดกันวางตามลำดับ 1, 2, …, n แล้ววนกลับมาที่ 1 ใครเรียงหมากสีของตัวเองได้ 5 ตัวติดกันก่อนชนะ ถ้ากระดานเต็มถือว่าเสมอ ผู้เล่น 1 และ 2 ยังเป็นดำและขาว ผู้เล่น 3–8 เป็นแดง น้ำเงิน เขียว ม่วง ส้ม และฟ้า หมากแต่ละเม็ดแสดงหมายเลขผู้เล่นได้ (เปิดไว้เป็นค่าเริ่มต้น) จะได้แยกผู้เล่นได้โดยไม่ต้องอาศัยสีอย่างเดียว และเมื่อเปิดหมายเลขไว้ อันดับคำแนะนำจะเป็นวงเส้นประ ไม่ดูเหมือนหมาก
 
-- **เข้าห้องออนไลน์** สร้างห้องในส่วน “คนละเครื่อง (ออนไลน์)” แล้วส่งรหัสหรือลิงก์ให้เพื่อน ผู้เล่นได้ที่นั่งตามลำดับที่เข้าห้อง ทุกคนรวมถึงผู้สร้างห้องต้องกด “พร้อมเล่น” และกด “ยกเลิกความพร้อม” ได้ระหว่างรอ เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนพร้อม ผู้ที่เข้ามาเมื่อห้องเต็มหรือเริ่มเกมแล้วจะเป็นผู้ชม
+- **เข้าห้องออนไลน์** สร้างห้องในส่วน “คนละเครื่อง (ออนไลน์)” แล้วส่งรหัสหรือลิงก์ให้เพื่อน ผู้เล่นได้ที่นั่งตามลำดับที่เข้าห้อง ทุกคนรวมถึงผู้สร้างห้องต้องกด “พร้อมเล่น” หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนพร้อม ผู้ที่เข้ามาเมื่อห้องเต็มหรือเริ่มเกมแล้วจะเป็นผู้ชม
 - **เริ่มก่อนห้องเต็ม** เมื่อมีผู้เล่นอย่างน้อย 3 คนและทุกคนที่เข้ามาเล่นกดพร้อมแล้ว ผู้สร้างห้อง (ผู้เล่น 1) กดเริ่มได้ ถ้าผู้สร้างห้องออฟไลน์ครบ 30 วินาที ผู้เล่นคนอื่นกดเริ่มแทนได้ภายใต้เงื่อนไขเดียวกัน ห้องจะลดจำนวนที่นั่งลงเท่ากับจำนวนผู้เล่นที่เข้ามา
 - **ระหว่างเล่น** ไม่มีนาฬิกา การย้อนตา หรือเวลานอก คำแนะนำคำนวณบนเครื่องของแต่ละคน เมื่อผู้เล่นออกจากเกม หมากจะยังอยู่บนกระดานและระบบจะข้ามตาของคนนั้น ถ้าเหลือผู้เล่นคนเดียว คนนั้นชนะ ผู้เล่นที่ออฟไลน์ครบ 30 วินาทีจะถูกข้ามตาเมื่อคนอื่นรอตานั้นมาแล้ว 15 วินาที และกลับมาเล่นต่อได้เมื่อเชื่อมต่อใหม่
 - **เล่นอีกครั้ง** ผลเกมจะแสดงอยู่จนทุกคนกด “พร้อมเล่นเกมถัดไป” จากนั้นเกมใหม่จะเริ่มโดยเลื่อนคนเดินก่อนไปหนึ่งที่นั่ง
@@ -801,7 +801,7 @@ flowchart TB
 
 - สร้างห้องแล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน คนที่สามที่เปิดลิงก์จะเป็นคนดู
 - คนสร้างห้องเลือกผู้เดินก่อน (ฉัน / เพื่อน / สุ่ม) และเวลาคิด
-- การเข้าห้องเป็นการจองที่นั่ง เกมและนาฬิกาจะเริ่มเมื่อผู้สร้างห้องและเพื่อนกด “พร้อมเล่น” ทั้งคู่ ระหว่างรอ กด “ยกเลิกความพร้อม” ได้ ผู้ชมไม่ต้องยืนยัน
+- การเข้าห้องเป็นการจองที่นั่ง เกมและนาฬิกาจะเริ่มเมื่อผู้สร้างห้องและเพื่อนกด “พร้อมเล่น” ทั้งคู่ หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม ผู้ชมไม่ต้องยืนยัน
 - server เป็นผู้ตัดสินทุกอย่าง: ตาใคร ช่องว่างไหม ใครชนะ และใครหมดเวลา
 - ขอย้อนตาได้เฉพาะตาที่เพิ่งเดิน และอีกฝ่ายต้องยอมรับ
 - ขอเล่นอีกครั้งได้ โดยต้องตอบรับทั้งสองฝ่าย แล้วสลับสีหมาก

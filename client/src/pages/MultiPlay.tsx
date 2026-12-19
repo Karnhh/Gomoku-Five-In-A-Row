@@ -362,7 +362,9 @@ function OnlineMulti({ players }: { players: number }) {
           : null}
       </p>
       <button className="btn primary big" onClick={create} disabled={busy}>
-        {busy ? t('กำลังสร้าง…', 'Creating…') : t(`สร้างห้อง ${players} คน`, `Create a ${players}-player room`)}
+        {busy
+          ? t('กำลังสร้าง…', 'Creating…')
+          : t(`สร้างห้อง ${players} คน`, `Create ${players === 8 ? 'an' : 'a'} ${players}-player room`)}
       </button>
       <div className="card-extra">
         {failed && (

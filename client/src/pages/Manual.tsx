@@ -216,8 +216,8 @@ export default function Manual() {
             <h3>{t('ห้องออนไลน์ 2 คน', 'Two-player online rooms')}</h3>
             <div className="callout note">
               {t(
-                'ไปที่ “เล่น” → “ออนไลน์” สร้างห้อง แล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน ทั้งคุณและเพื่อนต้องกด “พร้อมเล่น” เกมและนาฬิกาจึงจะเริ่ม ระหว่างรอ กด “ยกเลิกความพร้อม” ได้ ผู้ชมไม่ต้องยืนยัน',
-                'Go to Play → Online, create a room and send your friend the five-character code or link. The game and clock start when both of you tap “Ready”. You can tap “Not ready” while you wait. Spectators don’t need to confirm.',
+                'ไปที่ “เล่น” → “ออนไลน์” สร้างห้อง แล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน ทั้งคุณและเพื่อนต้องกด “พร้อมเล่น” เกมและนาฬิกาจึงจะเริ่ม หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม ผู้ชมไม่ต้องยืนยัน',
+                'Go to Play → Online, create a room and send your friend the five-character code or link. The game and clock start when both of you tap “Ready”. Tap “Cancel” to undo your confirmation before the game starts. Spectators don’t need to confirm.',
               )}
             </div>
             <ul className="t-list">
@@ -286,8 +286,8 @@ export default function Manual() {
           <>
             <div className="callout note">
               {t(
-                'เลือก “คนละเครื่อง (ออนไลน์)” สร้างห้อง แล้วส่งรหัสหรือลิงก์ให้เพื่อน เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนรวมถึงผู้สร้างห้องกด “พร้อมเล่น” ระหว่างรอ กด “ยกเลิกความพร้อม” ได้ ผู้ที่เข้ามาเมื่อห้องเต็มหรือเกมเริ่มแล้วจะเป็นผู้ชม',
-                'Choose “Separate devices (online)”, create a room and share the code or link. Play starts automatically when the room is full and everyone, including the host, has tapped “Ready”. Tap “Not ready” to cancel while you wait. Anyone joining a full room or a game in progress watches as a spectator.',
+                'เลือก “คนละเครื่อง (ออนไลน์)” สร้างห้อง แล้วส่งรหัสหรือลิงก์ให้เพื่อน เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนรวมถึงผู้สร้างห้องกด “พร้อมเล่น” หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม ผู้ที่เข้ามาเมื่อห้องเต็มหรือเกมเริ่มแล้วจะเป็นผู้ชม',
+                'Choose “Separate devices (online)”, create a room and share the code or link. Play starts automatically when the room is full and everyone, including the host, has tapped “Ready”. Tap “Cancel” to undo your confirmation before the game starts. Anyone joining a full room or a game in progress watches as a spectator.',
               )}
             </div>
             <ul className="t-list">

@@ -195,12 +195,7 @@ function JoinedRoom({ code }: { code: string }) {
 
   let status: string;
   if (room.status === 'waiting') {
-    if (allSeatedReady && !canStartEarly)
-      status = t('รอเจ้าของห้องเริ่มเกมหรือรอเพื่อนเพิ่ม', 'Waiting for the host to start or more players to join');
-    else if (taken < n) status = t(`เข้าห้องแล้ว ${taken} จาก ${n} คน`, `${taken} of ${n} players joined`);
-    else if (you !== null && !room.ready.includes(you))
-      status = t('ผู้เล่นครบแล้ว รอคุณยืนยัน', 'Everyone’s here. Confirm to play.');
-    else status = t('รอผู้เล่นคนอื่นยืนยัน', 'Waiting for the other players to confirm');
+    status = taken < n ? t(`เข้าห้องแล้ว ${taken}/${n} คน`, `${taken}/${n} players joined`) : '';
   } else if (playing) {
     if (pending !== null && myTurn)
       status = t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`);
@@ -223,15 +218,16 @@ function JoinedRoom({ code }: { code: string }) {
     <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">
         <div className="play-board">
-          {room.status === 'waiting' && (
-            <ReadyPanel
-              ready={room.ready}
-              you={you}
-              players={n}
-              onChange={(ready) => act(() => sendMultiReady(code, token, ready, room.game))}
-              onStartEarly={canStartEarly ? () => act(() => sendMultiStart(code, token)) : undefined}
-            />
-          )}
+          <ReadyPanel
+            open={room.status === 'waiting'}
+            joined={taken}
+            waitingForHost={allSeatedReady && !canStartEarly}
+            ready={room.ready}
+            you={you}
+            players={n}
+            onChange={(ready) => act(() => sendMultiReady(code, token, ready, room.game))}
+            onStartEarly={canStartEarly ? () => act(() => sendMultiStart(code, token)) : undefined}
+          />
           <Board
             board={board}
             onPlay={myTurn ? onTap : undefined}
@@ -287,10 +283,12 @@ function JoinedRoom({ code }: { code: string }) {
                   <div className="player-info">
                     <b>
                       <span className="seat-name">{seatName(p)}</span>{' '}
-                      <i
-                        className={`dot ${room.online[p] ? 'on' : ''}`}
-                        title={room.online[p] ? t('ออนไลน์', 'online') : t('ไม่ได้เชื่อมต่อ', 'not connected')}
-                      />
+                      {room.joined[p] && (
+                        <i
+                          className={`dot ${room.online[p] ? 'on' : ''}`}
+                          title={room.online[p] ? t('ออนไลน์', 'Online') : t('ไม่ได้เชื่อมต่อ', 'Offline')}
+                        />
+                      )}
                     </b>
                     <span className="muted small">
                       {!room.joined[p]
@@ -305,19 +303,21 @@ function JoinedRoom({ code }: { code: string }) {
               );
             })}
           </div>
-          <div className={`status ${room.status === 'finished' ? 'over' : ''}`} role="status" aria-live="polite">
-            {status}
-          </div>
-
-          {room.status === 'finished' && (
-            <ReadyPanel
-              ready={room.ready}
-              you={you}
-              players={n}
-              nextFirst={(room.first % n) + 1}
-              onChange={(ready) => act(() => sendMultiReady(code, token, ready, room.game + 1))}
-            />
+          {status && (
+            <div className={`status ${room.status === 'finished' ? 'over' : ''}`} role="status">
+              {status}
+            </div>
           )}
+
+          <ReadyPanel
+            open={room.status === 'finished'}
+            ready={room.ready}
+            joined={taken}
+            you={you}
+            players={n}
+            nextFirst={(room.first % n) + 1}
+            onChange={(ready) => act(() => sendMultiReady(code, token, ready, room.game + 1))}
+          />
           {leaveAsk && playing && you !== null && token && (
             <div className="callout ask danger">
               <span>

@@ -224,13 +224,7 @@ function JoinedRoom({ code }: { code: string }) {
 
   let status: string;
   if (room.status === 'waiting') {
-    status = room.joined.includes(false)
-      ? t('ส่งรหัสห้องหรือลิงก์ให้เพื่อน', 'Share the code or link with a friend')
-      : you === null
-        ? t('รอผู้เล่นยืนยัน', 'Waiting for players to confirm')
-        : room.ready.includes(you)
-          ? t('คุณพร้อมแล้ว รอเพื่อนยืนยัน', 'You’re ready. Waiting for your friend.')
-          : t('เพื่อนเข้าห้องแล้ว รอคุณยืนยัน', 'Your friend has joined. Confirm to play.');
+    status = room.joined.includes(false) ? t('ส่งรหัสห้องหรือลิงก์ให้เพื่อน', 'Share the code or link with a friend') : '';
   } else if (playing) {
     if (pending !== null && myTurn)
       status = t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`);
@@ -268,17 +262,19 @@ function JoinedRoom({ code }: { code: string }) {
       <div className="player-info">
         <b>
           {room.joined[c - 1] ? who(c) : t('ว่าง', 'Open seat')}{' '}
-          {room.status === 'waiting' && room.joined[c - 1] && <ReadyMark ready={room.ready.includes(c)} />}
-          <i
-            className={`dot ${room.online[c - 1] ? 'on' : ''}`}
-            title={room.online[c - 1] ? t('ออนไลน์', 'online') : t('ไม่ได้เชื่อมต่อ', 'not connected')}
-          />
+          {room.joined[c - 1] && (
+            <i
+              className={`dot ${room.online[c - 1] ? 'on' : ''}`}
+              title={room.online[c - 1] ? t('ออนไลน์', 'Online') : t('ไม่ได้เชื่อมต่อ', 'Offline')}
+            />
+          )}
         </b>
         <span className="muted small">
           {colorName(c)}
           {c === 1 ? t(' · เดินก่อน', ' · moves first') : ''}
         </span>
       </div>
+      {room.status === 'waiting' && room.joined[c - 1] && <ReadyMark ready={room.ready.includes(c)} />}
       {room.minutes > 0 && (
         <span className={`clock mono ${clock[c - 1] < 30_000 ? 'low' : ''}`}>{fmt(clock[c - 1])}</span>
       )}
@@ -289,15 +285,15 @@ function JoinedRoom({ code }: { code: string }) {
     <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">
         <div className="play-board">
-          {room.status === 'waiting' && (
-            <ReadyPanel
-              ready={room.ready}
-              you={you}
-              players={2}
-              timed={room.minutes > 0}
-              onChange={(ready) => act(() => sendReady(code, token, ready, room.game))}
-            />
-          )}
+          <ReadyPanel
+            open={room.status === 'waiting'}
+            joined={room.joined.filter(Boolean).length}
+            ready={room.ready}
+            you={you}
+            players={2}
+            timed={room.minutes > 0}
+            onChange={(ready) => act(() => sendReady(code, token, ready, room.game))}
+          />
           <Board
             board={pauseOn ? HIDDEN_BOARD : board}
             onPlay={myTurn ? onTap : undefined}
@@ -343,9 +339,11 @@ function JoinedRoom({ code }: { code: string }) {
             {playerCard(1)}
             {playerCard(2)}
           </div>
-          <div className={`status ${room.status === 'finished' ? 'over' : ''}`} role="status" aria-live="polite">
-            {status}
-          </div>
+          {status && (
+            <div className={`status ${room.status === 'finished' ? 'over' : ''}`} role="status">
+              {status}
+            </div>
+          )}
 
           {playing &&
             room.undoBy !== null &&
