@@ -38,9 +38,40 @@ async function call(method: string, path: string, token?: string, body?: unknown
   return { status: res.status, body: (await res.json()) as any };
 }
 
+const confirm = (code: string, token: string, game = 1, ready = true) =>
+  call('POST', `/${code}/ready`, token, { ready, game });
+
 test('players must be 3 to 8', async () => {
   assert.equal((await call('POST', '', undefined, { players: 2 })).status, 400);
   assert.equal((await call('POST', '', undefined, { players: 9 })).status, 400);
+});
+
+test('readiness is per seat, cancellable, and scoped to the requested game', async () => {
+  const { code, token } = (await call('POST', '', undefined, { players: 3 })).body;
+  const path = `/${code}/ready`;
+  for (const body of [{}, { ready: true }, { ready: 1, game: 1 }, { ready: false, game: 0 }])
+    assert.equal((await call('POST', path, token, body)).status, 400);
+  assert.equal((await confirm(code, token, 2)).status, 409);
+  assert.equal((await call('POST', `/${code}/new-game`, token)).status, 409);
+  const first = (await confirm(code, token)).body;
+  assert.deepEqual(first.ready, [1]);
+  assert.equal((await confirm(code, token)).body.version, first.version);
+  assert.deepEqual((await confirm(code, token, 1, false)).body.ready, []);
+  assert.equal((await confirm(code, key(4))).status, 403);
+});
+
+test('eight players can confirm concurrently with exactly one start', async () => {
+  const { code, token } = (await call('POST', '', undefined, { players: 8 })).body;
+  const tokens = [token];
+  for (let seat = 2; seat <= 8; seat++) {
+    const joined = await call('POST', `/${code}/join`, key(seat));
+    tokens.push(joined.body.token);
+  }
+  const results = await Promise.all(tokens.map((token) => confirm(code, token)));
+  for (const result of results) assert.equal(result.status, 200, result.body.error);
+  assert.equal(results.filter((r) => r.body.status === 'playing').length, 1);
+  assert.equal((await call('GET', `/${code}`, token)).body.status, 'playing');
+  assert.equal(store.events.filter((e) => e.code === code && e.type === 'start').length, 1);
 });
 
 test('a 3-player game from creation to a five, with a spectator', async () => {
@@ -59,10 +90,16 @@ test('a 3-player game from creation to a five, with a spectator', async () => {
   assert.deepEqual((await call('POST', `/${code}/join`, key(4))).body, { spectator: true });
 
   let v = (await call('GET', `/${code}`, key(4))).body;
+  assert.deepEqual([v.status, v.turn, v.you, v.ready], ['waiting', 0, null, []]);
+  assert.equal((await confirm(code, key(4))).status, 403);
+  assert.equal((await call('POST', `/${code}/move`, t1, { cell: L('H8') })).status, 409);
+  assert.ok(!store.events.some((e) => e.code === code && e.type === 'start'));
+  const tok = [t1, key(2), key(3)];
+  for (const token of tok) await confirm(code, token);
+  v = (await call('GET', `/${code}`, key(4))).body;
   assert.deepEqual([v.status, v.turn, v.you, v.players], ['playing', 1, null, 3]);
   assert.equal((await call('POST', `/${code}/move`, key(2), { cell: L('H8') })).status, 409); // not seat 2's turn
 
-  const tok = [t1, key(2), key(3)];
   const plan = [['A1', 'J4', 'H8'], ['B1', 'B6', 'K12'], ['C1', 'M9', 'C14'], ['D1', 'E13', 'N3'], ['E1']];
   for (const round of plan) {
     for (let s = 0; s < round.length; s++) {
@@ -82,9 +119,17 @@ test('a 3-player game from creation to a five, with a spectator', async () => {
   const move = store.events.find((e) => e.code === code && e.type === 'move');
   assert.deepEqual([move?.mode, move?.players, move?.color, move?.advice?.rank], ['multi', 3, 1, 1]);
 
-  // anyone seated starts the next game; seat 2 moves first this time
+  // The old endpoint can confirm for one seat only, even if a client repeats its request.
+  await call('POST', `/${code}/new-game`, key(3));
   v = (await call('POST', `/${code}/new-game`, key(3))).body;
+  assert.deepEqual([v.status, v.game, v.ready, v.moves.length], ['finished', 1, [3], game.plies]);
+  assert.equal((await confirm(code, t1)).status, 409);
+  await confirm(code, t1, 2);
+  assert.ok(!store.events.some((e) => e.code === code && e.type === 'new_game'));
+  v = (await confirm(code, key(2), 2)).body;
   assert.deepEqual([v.status, v.game, v.turn, v.moves.length], ['playing', 2, 2, 0]);
+  assert.equal(store.events.filter((e) => e.code === code && e.type === 'new_game').length, 1);
+  assert.equal(store.events.filter((e) => e.code === code && e.type === 'finish').length, 1);
 });
 
 test('the creator can start early; leaving and offline players are skipped', async () => {
@@ -94,6 +139,9 @@ test('the creator can start early; leaving and offline players are skipped', asy
   await call('POST', `/${code}/join`, key(6));
   await call('POST', `/${code}/join`, key(7));
   assert.equal((await call('POST', `/${code}/start`, key(5))).status, 403); // not the creator
+  for (const token of [t1, key(5), key(6)]) await confirm(code, token);
+  assert.equal((await call('POST', `/${code}/start`, t1)).status, 409);
+  await confirm(code, key(7));
   let v = (await call('POST', `/${code}/start`, t1)).body;
   assert.deepEqual([v.status, v.players, v.turn], ['playing', 4, 1]);
 
@@ -115,6 +163,7 @@ test('a player who moves without polling is not skipped as offline', async () =>
   const { code, token: t1 } = (await call('POST', '', undefined, { players: 3 })).body;
   await call('POST', `/${code}/join`, key(8));
   await call('POST', `/${code}/join`, key(9));
+  for (const token of [t1, key(8), key(9)]) await confirm(code, token);
   now += OFFLINE_SKIP_MS + 1000; // nobody has polled for a long time
   let v = (await call('POST', `/${code}/move`, t1, { cell: L('H8') })).body;
   assert.equal(v.turn, 2);

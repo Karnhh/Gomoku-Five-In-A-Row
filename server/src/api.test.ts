@@ -36,9 +36,48 @@ async function call(method: string, path: string, token?: string, body?: unknown
 }
 const L = (s: string) => parseLabel(s)!;
 
+const ready = (code: string, token: string, value = true) =>
+  call('POST', `/rooms/${code}/ready`, token, { ready: value, game: 1 });
+
+async function startGame(minutes: number) {
+  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes })).body;
+  const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
+  assert.equal((await ready(code, host)).body.status, 'waiting');
+  assert.equal((await ready(code, guest)).body.status, 'playing');
+  return { code, host, guest };
+}
+
 test('health', async () => {
   const r = await call('GET', '/health');
   assert.deepEqual(r.body, { ok: true, store: 'memory', env: 'local', vision: 'off', visionModels: [] });
+});
+
+test('only seated players can confirm, cancel or start the game by confirming together', async () => {
+  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 3 })).body;
+  const path = `/rooms/${code}`;
+  const guest = (await call('POST', path + '/join')).body.token;
+  for (const body of [{}, { ready: 'false', game: 1 }, { ready: true }, { ready: true, game: 1.5 }]) {
+    assert.equal((await call('POST', path + '/ready', host, body)).status, 400);
+  }
+  assert.equal((await call('POST', path + '/ready', host, { ready: true, game: 2 })).status, 409);
+  assert.equal((await ready(code, 'a'.repeat(32))).status, 403);
+
+  const first = await ready(code, guest);
+  assert.deepEqual(first.body.ready, [2]);
+  assert.equal((await ready(code, guest)).body.version, first.body.version);
+  assert.deepEqual((await call('GET', path)).body.ready, [2]);
+  assert.deepEqual((await ready(code, guest, false)).body.ready, []);
+  now += 200_000;
+  const waiting = (await call('GET', path, host)).body;
+  assert.equal(waiting.status, 'waiting');
+  assert.deepEqual(waiting.clock, [180_000, 180_000]);
+  assert.equal((await call('POST', path + '/move', host, { cell: L('H8') })).status, 409);
+
+  const replies = await Promise.all([ready(code, host), ready(code, guest)]);
+  assert.deepEqual(replies.map((r) => r.body.status).sort(), ['playing', 'waiting']);
+  assert.equal((await ready(code, guest)).status, 409);
+  assert.deepEqual((await call('GET', path, guest)).body.clock, [180_000, 180_000]);
+  assert.equal(store.events.filter((event) => event.code === code && event.type === 'start').length, 1);
 });
 
 test('a full game between two players, with a spectator watching', async () => {
@@ -60,6 +99,8 @@ test('a full game between two players, with a spectator watching', async () => {
   assert.deepEqual((await call('POST', `/rooms/${code}/join`, guest)).body, { token: guest, color: 2 });
   // a third visitor only watches
   assert.deepEqual((await call('POST', `/rooms/${code}/join`)).body, { spectator: true });
+  await ready(code, host);
+  await ready(code, guest);
 
   // the spectator and a stranger with a made-up token cannot move
   assert.equal((await call('POST', `/rooms/${code}/move`, undefined, { cell: L('H8') })).status, 403);
@@ -98,8 +139,7 @@ test('a full game between two players, with a spectator watching', async () => {
 });
 
 test('undo request and answer over HTTP', async () => {
-  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 0 })).body;
-  const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
+  const { code, host, guest } = await startGame(0);
   await call('POST', `/rooms/${code}/move`, host, { cell: L('H8') });
   assert.equal((await call('POST', `/rooms/${code}/undo`, host, { action: 'what' })).status, 400);
   assert.equal((await call('POST', `/rooms/${code}/undo`, host, { action: 'request' })).body.undoBy, 1);
@@ -110,8 +150,7 @@ test('undo request and answer over HTTP', async () => {
 });
 
 test('the clock is enforced by the server, even if nobody moves', async () => {
-  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 3 })).body;
-  const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
+  const { code, host, guest } = await startGame(3);
   now += 179_000;
   assert.equal((await call('GET', `/rooms/${code}`, guest)).body.status, 'playing');
   now += 2000;
@@ -140,8 +179,7 @@ test('bad options fall back to defaults', async () => {
 });
 
 test('every stone placed is logged, with what the advisor was showing', async () => {
-  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 5 })).body;
-  const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
+  const { code, host, guest } = await startGame(5);
   const mine = () => store.events.filter((e) => e.code === code);
 
   // black follows the top suggestion after 3 s of thinking
@@ -238,7 +276,7 @@ test('every stone placed is logged, with what the advisor was showing', async ()
   await call('POST', `/rooms/${code}/resign`, host);
   assert.deepEqual(
     mine().map((e) => e.type),
-    ['create', 'join', 'move', 'move', 'move', 'move', 'undo_request', 'undo_accept', 'resign', 'finish'],
+    ['create', 'join', 'start', 'move', 'move', 'move', 'move', 'undo_request', 'undo_accept', 'resign', 'finish'],
   );
   const text = JSON.stringify(mine());
   assert.equal(text.includes(host) || text.includes(guest) || text.includes('secret'), false);
@@ -273,13 +311,12 @@ test('every stone placed is logged, with what the advisor was showing', async ()
 });
 
 test('a game lost on time is logged even though nobody moved', async () => {
-  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 3 })).body;
-  await call('POST', `/rooms/${code}/join`);
+  const { code, host } = await startGame(3);
   now += 200_000;
   await call('GET', `/rooms/${code}`, host);
   await call('GET', `/rooms/${code}`, host); // a second poll must not log it twice
   const types = store.events.filter((e) => e.code === code).map((e) => e.type);
-  assert.deepEqual(types, ['create', 'join', 'timeout', 'finish']);
+  assert.deepEqual(types, ['create', 'join', 'start', 'timeout', 'finish']);
   const game = store.games.find((g) => g.code === code)!;
   assert.equal(game.reason, 'time');
   assert.equal(game.winner, 2);
@@ -317,8 +354,7 @@ test('a malformed browser key is replaced by a server-made token', async () => {
 
 test('either player can resign at any time, on their turn or not', async () => {
   for (const who of ['host', 'guest'] as const) {
-    const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 0 })).body;
-    const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
+    const { code, host, guest } = await startGame(0);
     // black (host) is to move; with one stone down it is white's turn
     if (who === 'guest') await call('POST', `/rooms/${code}/move`, host, { cell: L('H8') });
     const quitter = who === 'host' ? host : guest;
@@ -330,15 +366,13 @@ test('either player can resign at any time, on their turn or not', async () => {
     assert.equal(r.body.winner, who === 'host' ? 2 : 1);
   }
   // the player who is NOT to move can resign too
-  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 0 })).body;
-  const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
+  const { code, host, guest } = await startGame(0);
   assert.equal((await call('POST', `/rooms/${code}/resign`, guest)).body.winner, 1);
   assert.equal((await call('GET', `/rooms/${code}`, host)).body.reason, 'resign');
 });
 
 test('time-out over HTTP: ask, agree, the board is frozen, then play resumes', async () => {
-  const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 5 })).body;
-  const guest = (await call('POST', `/rooms/${code}/join`)).body.token;
+  const { code, host, guest } = await startGame(5);
   now += 4000;
   assert.equal((await call('POST', `/rooms/${code}/pause`, guest, { action: 'nap' })).status, 400);
   assert.equal((await call('POST', `/rooms/${code}/pause`, guest, { action: 'request', seconds: 500 })).status, 400);

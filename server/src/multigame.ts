@@ -3,15 +3,15 @@
 // take-backs and no time-outs, since those would need everyone to agree.
 //
 //   - Seats 1..n move in turn. Seat 1 created the room.
-//   - The game starts when every seat is taken, or earlier when seat 1 starts it
-//     with at least 3 players (the room then shrinks to the players present). If
-//     seat 1 has been away for OFFLINE_SKIP_MS, anyone seated may start it instead.
+//   - A full room starts once every player confirms. With at least 3 players, all
+//     ready, seat 1 can start early (the room shrinks to the players present).
+//     If seat 1 has been away for OFFLINE_SKIP_MS, anyone seated may do it instead.
 //   - A player may leave: their stones stay and their turns are skipped. When one
 //     player is left, they win.
 //   - A player who has been offline for OFFLINE_SKIP_MS loses their turn once it has
 //     waited TURN_GRACE_MS, so one closed tab cannot stall everyone, yet a player
 //     who just stepped away (to send the code, say) gets a moment to come back.
-//   - Anyone seated may start the next game; the first mover moves round one seat.
+//   - Every seat confirms again for the next game; the first mover moves round one seat.
 
 import { CELLS, emptyBoard, isFull, isValidMove, winningLine } from '@gomoku/shared/rules';
 import { MAX_PLAYERS, MIN_PLAYERS } from '@gomoku/shared/multi';
@@ -30,6 +30,8 @@ export interface MultiRoom {
   /** tokens[s] = SHA-256 hash of seat s's secret token, '' while empty (index 0 unused) */
   tokens: string[];
   status: Status;
+  /** Seats confirmed for the upcoming game. Older rooms start with no confirmations. */
+  ready?: number[];
   /** cells in the order played */
   moves: number[];
   /** seat that placed each move */
@@ -115,6 +117,7 @@ export function createMultiRoom(code: string, hostToken: string, players: number
     players,
     tokens,
     status: 'waiting',
+    ready: [],
     moves: [],
     by: [],
     turn: 0,
@@ -136,12 +139,13 @@ export function createMultiRoom(code: string, hostToken: string, players: number
 const begin = (room: MultiRoom, now: number): MultiRoom => ({
   ...room,
   status: 'playing',
+  ready: [],
   turn: room.first,
   startedAt: now,
   turnStartedAt: now,
 });
 
-/** Take the lowest empty seat; the game starts when the last seat is taken. */
+/** Take the lowest empty seat. Joining never confirms readiness. */
 export function joinMulti(room: MultiRoom, token: string, now: number): MultiResult {
   if (room.status !== 'waiting') return fail(409, 'the game has started');
   const seat = room.tokens.findIndex((t, s) => s >= 1 && t === '');
@@ -150,8 +154,37 @@ export function joinMulti(room: MultiRoom, token: string, now: number): MultiRes
   tokens[seat] = hashToken(token);
   const seen = [...room.seen];
   seen[seat] = now;
-  const next = { ...room, tokens, seen };
-  return done(joinedCount(next) === room.players ? begin(next, now) : next);
+  return done({ ...room, tokens, seen });
+}
+
+/** Confirm or cancel for a specific round, keeping the previous result until everyone agrees. */
+export function setMultiReady(room: MultiRoom, seat: number, ready: boolean, game: number, now: number): MultiResult {
+  if (!room.tokens[seat]) return fail(403, 'you are not a player in this room');
+  if (room.status === 'playing') return fail(409, 'the game has already started');
+  const rematch = room.status === 'finished';
+  if (game !== (rematch ? room.game + 1 : room.game)) return fail(409, 'wrong game number');
+  const confirmed = room.ready ?? [];
+  if (confirmed.includes(seat) === ready) return done(room);
+  const next = { ...room, ready: ready ? [...confirmed, seat] : confirmed.filter((s) => s !== seat) };
+  if (next.ready.length < room.players) return done(next);
+  if (!rematch) return done(begin(next, now));
+  return done(
+    begin(
+      {
+        ...next,
+        moves: [],
+        by: [],
+        out: [],
+        winner: null,
+        reason: null,
+        winLine: null,
+        first: (room.first % room.players) + 1,
+        skipped: 0,
+        game,
+      },
+      now,
+    ),
+  );
 }
 
 /** Seat 1 has not polled for OFFLINE_SKIP_MS (they may have closed the page). */
@@ -166,6 +199,7 @@ export function startMulti(room: MultiRoom, seat: number, now: number): MultiRes
   if (seat !== 1 && !hostAway(room, now)) return fail(403, 'only the player who created the room can start it');
   const n = joinedCount(room);
   if (n < MIN_PLAYERS) return fail(409, `at least ${MIN_PLAYERS} players are needed`);
+  if (room.ready?.length !== n) return fail(409, 'all players must be ready');
   // seats fill from the lowest number and nobody leaves while waiting, so 1..n are the ones taken
   return done(
     begin({ ...room, players: n, tokens: room.tokens.slice(0, n + 1), seen: room.seen.slice(0, n + 1) }, now),
@@ -242,27 +276,10 @@ export function skipOffline(room: MultiRoom, now: number): { room: MultiRoom; sk
   };
 }
 
-/** After a game ends, anyone seated starts the next one; the first mover moves round one seat. */
-export function newGameMulti(room: MultiRoom, _seat: number, now: number): MultiResult {
+/** Older clients can opt into the next game, just like confirming through /ready. */
+export function newGameMulti(room: MultiRoom, seat: number, now: number): MultiResult {
   if (room.status !== 'finished') return fail(409, 'game is still in progress');
-  const first = (room.first % room.players) + 1;
-  return done(
-    begin(
-      {
-        ...room,
-        moves: [],
-        by: [],
-        out: [],
-        winner: null,
-        reason: null,
-        winLine: null,
-        first,
-        skipped: 0,
-        game: room.game + 1,
-      },
-      now,
-    ),
-  );
+  return setMultiReady(room, seat, true, room.game + 1, now);
 }
 
 /** Spectators who polled recently. */
@@ -278,6 +295,7 @@ export function multiView(room: MultiRoom, you: number | null, now: number): Mul
   return {
     code: room.code,
     status: room.status,
+    ready: room.ready ?? [],
     players: room.players,
     you,
     host: 1,

@@ -57,6 +57,9 @@ export const createRoom = (first: First, minutes: number) =>
 export const joinRoom = (code: string, key: string) => call<JoinRoomReply>('POST', `/rooms/${code}/join`, key);
 /** The room as this player (or a spectator, with a null or unknown token) sees it. */
 export const getRoom = (code: string, token: string | null) => call<RoomView>('GET', `/rooms/${code}`, token);
+/** Set the desired state explicitly so a retry cannot toggle it back. */
+export const sendReady = (code: string, token: string, ready: boolean, game: number) =>
+  call<RoomView>('POST', `/rooms/${code}/ready`, token, { ready, game });
 /** Place a stone, with what the advisor was showing. */
 export const sendMove = (code: string, token: string, cell: number, advice: AdviceInfo) =>
   call<RoomView>('POST', `/rooms/${code}/move`, token, { cell, advice });

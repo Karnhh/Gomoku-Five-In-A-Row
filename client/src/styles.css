@@ -2830,10 +2830,6 @@ kbd,
   .play-side > .status {
     order: 1;
   }
-  /* while a room waits, its code, link and start button come before the empty board */
-  .play-side > .room-wait {
-    order: 1;
-  }
   .play-board {
     order: 2;
   }
@@ -3230,13 +3226,6 @@ details > summary {
 }
 .multi-count + .setup-grid {
   margin-top: 20px;
-}
-.callout-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
 }
 @media (max-width: 860px) {
   /* above the board on narrow screens: up to 4 players a row, names only */

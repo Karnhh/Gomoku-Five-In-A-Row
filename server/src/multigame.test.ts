@@ -13,6 +13,7 @@ import {
   multiView,
   newGameMulti,
   seatOf,
+  setMultiReady,
   skipOffline,
   startMulti,
 } from './multigame.ts';
@@ -33,19 +34,37 @@ const err = (r: MultiResult): string => {
 function full(n: number): MultiRoom {
   let room = createMultiRoom('ABCDE', 't1', n, T0);
   for (let s = 2; s <= n; s++) room = ok(joinMulti(room, `t${s}`, T0));
+  for (let s = 1; s <= n; s++) room = ok(setMultiReady(room, s, true, 1, T0));
   return room;
 }
 
-test('seats fill in order and the game starts when the last one is taken', () => {
+test('joining reserves a seat; only the last confirmation starts a full room', () => {
   let room = createMultiRoom('ABCDE', 't1', 4, T0);
+  delete room.ready; // waiting room created before readiness was introduced
+  assert.deepEqual(multiView(room, null, T0).ready, []);
+  assert.match(err(setMultiReady(room, 2, true, 1, T0)), /not a player/);
+  room = ok(setMultiReady(room, 1, true, 1, T0));
+  assert.equal(ok(setMultiReady(room, 1, true, 1, T0)), room);
   room = ok(joinMulti(room, 't2', T0));
   room = ok(joinMulti(room, 't3', T0));
-  assert.equal(room.status, 'waiting');
+  room = ok(setMultiReady(room, 2, true, 1, T0));
+  room = ok(setMultiReady(room, 3, true, 1, T0));
   room = ok(joinMulti(room, 't4', T0));
-  assert.equal(room.status, 'playing');
-  assert.equal(room.turn, 1);
+  assert.deepEqual([room.status, room.turn, room.startedAt, room.turnStartedAt], ['waiting', 0, null, null]);
+  assert.deepEqual(multiView(room, null, T0).ready, [1, 2, 3]);
   assert.deepEqual([seatOf(room, 't1'), seatOf(room, 't3'), seatOf(room, 'nope')], [1, 3, null]);
-  assert.match(err(joinMulti(room, 't5', T0)), /started/);
+  assert.match(err(joinMulti(room, 't5', T0)), /full/);
+  assert.match(err(moveMulti(room, 1, L('H8'), T0)), /not in progress/);
+  assert.match(err(startMulti(room, 1, T0)), /ready/);
+  room = ok(setMultiReady(room, 2, false, 1, T0));
+  room = ok(setMultiReady(room, 4, true, 1, T0));
+  assert.deepEqual([room.status, room.ready], ['waiting', [1, 3, 4]]);
+  room = ok(setMultiReady(room, 2, true, 1, T0 + 5000));
+  assert.deepEqual([room.status, room.turn, room.ready], ['playing', 1, []]);
+  assert.equal(room.startedAt, T0 + 5000);
+  assert.equal(room.turnStartedAt, T0 + 5000);
+  assert.match(err(setMultiReady(room, 2, false, 1, T0 + 5001)), /started/);
+  assert.match(err(joinMulti(room, 't5', T0 + 5001)), /started/);
 });
 
 test('seat 1 can start early with 3 or more; the room shrinks to them', () => {
@@ -53,9 +72,14 @@ test('seat 1 can start early with 3 or more; the room shrinks to them', () => {
   room = ok(joinMulti(room, 't2', T0));
   assert.match(err(startMulti(room, 1, T0)), /at least 3/);
   room = ok(joinMulti(room, 't3', T0));
+  room = ok(setMultiReady(room, 1, true, 1, T0));
+  room = ok(setMultiReady(room, 2, true, 1, T0));
+  assert.match(err(startMulti(room, 1, T0)), /ready/);
+  room = ok(setMultiReady(room, 3, true, 1, T0));
   assert.match(err(startMulti(room, 2, T0)), /created the room/);
   room = ok(startMulti(room, 1, T0));
   assert.deepEqual([room.status, room.players, room.tokens.length], ['playing', 3, 4]);
+  assert.deepEqual(room.ready, []);
 });
 
 test('turns go round the seats; only the player to move may move', () => {
@@ -116,32 +140,46 @@ test('the turn of a player offline for 30 s passes on, one turn at a time after 
 });
 
 test('a player who stepped away keeps their first turn for the grace period', () => {
-  // seat 1 was away for 40 s (sharing the code) when the last seat was taken just now
+  // Seat 1 confirmed and stepped away for 40 s while the other seats joined and confirmed.
   let room = createMultiRoom('ABCDE', 't1', 3, T0);
+  room = ok(setMultiReady(room, 1, true, 1, T0));
   room = ok(joinMulti(room, 't2', T0 + 40_000));
   room = ok(joinMulti(room, 't3', T0 + 40_000));
+  room = ok(setMultiReady(room, 2, true, 1, T0 + 40_000));
+  room = ok(setMultiReady(room, 3, true, 1, T0 + 40_000));
   // seats 2 and 3 keep polling; seat 1 is still away
   const at = (t: number) => ({ ...room, seen: [0, T0, t, t] });
   assert.equal(skipOffline(at(T0 + 41_000), T0 + 41_000), null);
   assert.equal(skipOffline(at(T0 + 40_000 + TURN_GRACE_MS), T0 + 40_000 + TURN_GRACE_MS)?.skipped[0], 1);
 });
 
-test('if seat 1 is gone, anyone seated may start the waiting room', () => {
+test('if seat 1 is gone, anyone seated may start only with all confirmations including the host', () => {
   let room = createMultiRoom('ABCDE', 't1', 6, T0);
   room = ok(joinMulti(room, 't2', T0));
   room = ok(joinMulti(room, 't3', T0));
+  room = ok(setMultiReady(room, 2, true, 1, T0));
+  room = ok(setMultiReady(room, 3, true, 1, T0));
+  assert.match(err(startMulti(room, 2, T0 + OFFLINE_SKIP_MS)), /ready/);
+  room = ok(setMultiReady(room, 1, true, 1, T0));
   assert.match(err(startMulti(room, 2, T0 + 1000)), /created the room/);
   assert.equal(multiView(room, 2, T0 + OFFLINE_SKIP_MS).hostAway, true);
   room = ok(startMulti(room, 2, T0 + OFFLINE_SKIP_MS));
   assert.deepEqual([room.status, room.players], ['playing', 3]);
 });
 
-test('a new game clears the board and the first mover moves round', () => {
+test('the result remains until all seats opt in again, then the board clears and the first mover rotates', () => {
   let room = full(3);
+  room = ok(moveMulti(room, 1, L('H8'), T0));
   room = ok(leaveMulti(room, 2, T0));
   room = ok(leaveMulti(room, 3, T0));
   assert.equal(room.status, 'finished');
+  assert.match(err(setMultiReady(room, 1, true, 1, T0)), /wrong game/);
   room = ok(newGameMulti(room, 2, T0 + 5));
+  room = ok(setMultiReady(room, 1, true, 2, T0 + 6));
+  assert.deepEqual([room.status, room.game, room.moves, room.winner], ['finished', 1, [L('H8')], 1]);
+  room = ok(setMultiReady(room, 3, true, 2, T0 + 7));
+  assert.deepEqual(room.ready, []);
+  assert.equal(room.startedAt, T0 + 7);
   assert.deepEqual(
     [room.status, room.game, room.first, room.turn, room.out.length, room.moves.length],
     ['playing', 2, 2, 2, 0, 0],
