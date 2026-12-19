@@ -76,6 +76,8 @@ test('a 3-player game from creation to a five, with a spectator', async () => {
   }
   assert.deepEqual([v.status, v.winner, v.reason, v.winLine.length, v.you], ['finished', 1, 'five', 5, 1]);
   const game = store.games.find((g) => g.code === code);
+  assert.ok(game?.roomId);
+  assert.ok(store.events.filter((e) => e.code === code).every((e) => e.roomId === game.roomId));
   assert.deepEqual([game?.mode, game?.players, game?.winner, game?.by?.slice(0, 3)], ['multi', 3, 1, [1, 2, 3]]);
   const move = store.events.find((e) => e.code === code && e.type === 'move');
   assert.deepEqual([move?.mode, move?.players, move?.color, move?.advice?.rank], ['multi', 3, 1, 1]);

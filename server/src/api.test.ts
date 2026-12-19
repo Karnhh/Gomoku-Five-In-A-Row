@@ -13,7 +13,11 @@ let base = '';
 let now = 1_000_000;
 
 before(async () => {
-  const app = createApp(store, () => now);
+  const app = createApp(
+    store,
+    () => now,
+    () => ({ kind: 'off', model: null, models: [] }),
+  );
   await new Promise<void>((resolve) => {
     server = app.listen(0, resolve);
   });
@@ -240,6 +244,13 @@ test('every stone placed is logged, with what the advisor was showing', async ()
   assert.equal(text.includes(host) || text.includes(guest) || text.includes('secret'), false);
 
   const game = store.games.find((g) => g.code === code)!;
+  assert.ok(game.roomId);
+  assert.ok(store.events.filter((e) => e.code === code).every((e) => e.roomId === game.roomId));
+  const history = new MemoryStore();
+  await history.saveGame(game);
+  await history.saveGame({ ...game, roomId: 'new-room' });
+  await history.saveGame({ ...game, roomId: 'new-room' });
+  assert.equal(history.games.length, 2);
   assert.deepEqual(game.labels, ['H8', 'H9', 'A1']); // the undone H10 is gone from the final record
   assert.equal(game.winner, 2);
   assert.equal(game.reason, 'resign');

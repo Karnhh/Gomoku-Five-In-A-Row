@@ -1,4 +1,5 @@
 // The small game tree under the analysis board, and the score format used everywhere advice is shown.
+import { useRef, useState } from 'react';
 import { cellLabel } from '@gomoku/shared/rules';
 import { WIN_THRESHOLD } from '@gomoku/ai/game-playing';
 import type { SubTree, TreeNode } from '@gomoku/ai/game-playing';
@@ -35,6 +36,8 @@ export default function SubTreeView({
   onSelect: (path: number[]) => void;
 }) {
   const { t } = useLang();
+  const buttons = useRef<(SVGGElement | null)[]>([]);
+  const [focusPath, setFocusPath] = useState('');
   const placed: Placed[] = [];
   let slot = 0;
   const kids: Placed[] = [];
@@ -58,9 +61,59 @@ export default function SubTreeView({
   const isSel = (p: Placed) =>
     p.path.length > 0 && p.path.every((m, i) => selected[i] === m) && p.path.length <= selected.length;
 
+  // One tab stop for the whole tree, even at the widest setting (43 nodes).
+  const tabStop = Math.max(
+    0,
+    all.findIndex((p) => p.path.join('-') === focusPath),
+  );
+  const navigate = (e: React.KeyboardEvent<SVGGElement>, p: Placed, index: number) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onSelect(p.path);
+      return;
+    }
+    let next: number;
+    switch (e.key) {
+      case 'ArrowLeft':
+        next = index - 1;
+        break;
+      case 'ArrowRight':
+        next = index + 1;
+        break;
+      case 'ArrowUp':
+        next = p.parent ? all.indexOf(p.parent) : 0;
+        break;
+      case 'ArrowDown':
+        next = all.findIndex((child) => child.parent === p);
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = all.length - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    const button = buttons.current[next];
+    button?.focus();
+    button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+
   return (
     <div className="subtree-scroll">
-      <svg className="subtree" viewBox={`0 0 ${width} 262`} style={{ minWidth: Math.min(width, 1400) * 0.8 }}>
+      <svg
+        className="subtree"
+        viewBox={`0 0 ${width} 262`}
+        style={{ minWidth: Math.min(width, 1400) * 0.8 }}
+        role="toolbar"
+        aria-label={t(
+          'ต้นไม้เกม ใช้ปุ่มลูกศรแล้วกด Enter เพื่อดูแนวเดิน',
+          'Game tree. Use the arrow keys, then Enter to preview a line.',
+        )}
+      >
         {all
           .filter((p) => p.parent)
           .map((p) => (
@@ -73,15 +126,28 @@ export default function SubTreeView({
               y2={p.y - 14}
             />
           ))}
-        {all.map((p) => {
+        {all.map((p, index) => {
           const depth = p.path.length;
           const n = p.node;
+          const id = p.path.join('-');
+          const label = depth
+            ? p.path.map(cellLabel).join(t(' ต่อด้วย ', ' then '))
+            : t('ตำแหน่งปัจจุบัน', 'Current position');
           const cls = `tnode d${depth} ${n.pruned ? 'pruned' : ''} ${n.best ? 'best' : ''} ${isSel(p) ? 'sel' : ''} ${n.win ? 'win' : ''}`;
           const val = n.pruned ? t('ตัด', 'cut') : fmtScore(n.value ?? 0, t);
           return (
             <g
-              key={`n${p.path.join('-')}`}
+              key={`n${id}`}
               className={cls}
+              ref={(button) => {
+                buttons.current[index] = button;
+              }}
+              role="button"
+              tabIndex={index === tabStop ? 0 : -1}
+              aria-pressed={depth === selected.length && (depth === 0 || isSel(p))}
+              aria-label={`${label}, ${n.pruned ? t('ไม่ได้ประเมิน', 'pruned') : t('คะแนน ', 'score ') + val}${n.best && depth ? t(', แนวที่ดีที่สุด', ', best line') : ''}`}
+              onFocus={() => setFocusPath(id)}
+              onKeyDown={(e) => navigate(e, p, index)}
               onClick={() => onSelect(p.path)}
               transform={`translate(${p.x} ${p.y})`}
             >

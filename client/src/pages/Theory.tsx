@@ -1,5 +1,6 @@
 // The theory page (/theory): how the AI chooses a move, from minimax to the board reader, with interactive figures.
 import { Link } from 'react-router-dom';
+import { Contents } from '../components/Studio.tsx';
 import MinimaxDemo from '../components/MinimaxDemo.tsx';
 import {
   CandidateDemo,
@@ -29,21 +30,14 @@ export default function Theory() {
   ];
   return (
     <main className="page theory-page">
-      <span className="tag">{t('ทฤษฎี', 'Theory')}</span>
       <h1>{t('AI เลือกตาเดินอย่างไร', 'How the AI chooses a move')}</h1>
-      <p className="muted intro">
+      <p className="muted">
         {t(
-          'หน้านี้อธิบายวิธีคิดของตัวช่วยแนะนำตาตั้งแต่ต้น ข้อ 1–3 คือพื้นฐานที่ใช้ได้กับเกมสองคนที่ผลัดกันเดิน เห็นกระดานครบทั้งสองฝ่าย และฝ่ายหนึ่งได้เท่าที่อีกฝ่ายเสีย ข้อ 4–8 คือสิ่งที่ต้องเพิ่มเมื่อเกมใหญ่เกินกว่าจะคิดไปจนจบเกมได้ ข้อ 10 อธิบาย AI อีกส่วนของเว็บนี้ คือการอ่านกระดานจากรูปด้วยวิธี Neuro-Symbolic ไม่ต้องมีพื้นมาก่อน',
-          'This page explains how the move advisor thinks, from the beginning. Sections 1–3 are the basics, which apply to two-player games where the players take turns, both see the whole board, and one side’s gain is the other’s loss. Sections 4–8 are what has to be added when a game is too big to think through to the end. Section 10 is the other AI part of this site: reading a board from a picture, the neuro-symbolic way. No background is needed.',
+          'ลองเดินหมาก เปรียบเทียบวิธีค้นหา แล้วดูว่า AI อ่านกระดานจากภาพได้อย่างไร',
+          'Try a move, compare search strategies and see how AI reads a board from a photo.',
         )}
       </p>
-      <nav className="toc">
-        {toc.map(([id, label]) => (
-          <a key={id} href={`#${id}`}>
-            {label}
-          </a>
-        ))}
-      </nav>
+      <Contents items={toc} />
 
       <section className="t-section" id="tree">
         <h2>{t('1. เกมในสายตาของ AI', '1. The game as an AI sees it')}</h2>

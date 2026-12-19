@@ -2,6 +2,7 @@
 // load, apply one pure function from multigame.ts, write back with
 // compare-and-swap, and log what happened.
 
+import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { cellLabel } from '@gomoku/shared/rules';
@@ -42,6 +43,7 @@ import { RATE_RULES, RateLimiter, limit } from './security.ts';
 const ev = (room: MultiRoom, type: EventType, seat: number | null, now: number): LogEvent => ({
   type,
   code: room.code,
+  roomId: room.roomId,
   game: room.game,
   at: new Date(now),
   color: seat,
@@ -78,6 +80,7 @@ function finish(before: MultiRoom, after: MultiRoom, now: number): { event: LogE
     event: { ...ev(after, 'finish', null, now), winner: after.winner, reason: after.reason },
     game: {
       code: after.code,
+      roomId: after.roomId,
       game: after.game,
       minutes: 0,
       mode: 'multi',
@@ -107,8 +110,8 @@ async function record(
     const fin = before ? finish(before, after, now) : null;
     for (const e of fin ? [...events, fin.event] : events) await store.log(e);
     if (fin) await store.saveGame(fin.game);
-  } catch (err) {
-    console.error('log write failed', err);
+  } catch {
+    console.error('log write failed');
   }
 }
 
@@ -180,6 +183,7 @@ export function multiRoomsRouter(
         if (await store.get(code)) continue;
         const now = clock();
         const room = createMultiRoom(code, token, players, now);
+        room.roomId = randomUUID();
         if (await store.insertMulti(room)) {
           await record(store, null, room, [ev(room, 'create', 1, now)], now);
           return res.status(201).json({ code, token, seat: 1 });

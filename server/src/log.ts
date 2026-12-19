@@ -1,7 +1,7 @@
-// What gets logged for later analysis. Two collections:
+// What gets logged for later analysis:
 //   events: one document per thing that happened, in order (every stone placed is one)
-//   games:  one summary document per finished game
-// Nothing here identifies a person: no IP address, no token, no user agent.
+//   gamesV2: one summary per finished game (legacy rooms still write to games)
+// These records omit raw IP addresses, tokens and user agents.
 
 import { CELLS, cellLabel } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -11,7 +11,7 @@ import type { Reason, Room } from './game.ts';
 
 /**
  * Where a record was made, so data from previews and local runs can be told apart
- * from the real site even though they share one database: Vercel sets VERCEL_ENV
+ * from the real site: Vercel sets VERCEL_ENV
  * to production (the main branch), preview (any other branch) or development
  * (vercel dev); anything else, such as npm run dev, is 'local'.
  */
@@ -52,6 +52,7 @@ export interface LogEvent {
   type: EventType;
   /** room code */
   code: string;
+  roomId?: string;
   /** game number inside the room (a rematch starts the next one) */
   game: number;
   /** when it happened */
@@ -96,10 +97,11 @@ export interface LogEvent {
   env?: DeployEnv;
 }
 
-/** Summary of one finished game (one document in the `games` collection). */
+/** Summary of one finished game. */
 export interface GameRecord {
   /** room code */
   code: string;
+  roomId?: string;
   /** game number inside the room */
   game: number;
   /** thinking time per player in minutes; 0 = no clock (always 0 for 3–8 players) */
@@ -167,6 +169,7 @@ export function sanitizeAdvice(raw: unknown): AdviceInfo {
 const base = (room: Room, type: EventType, color: Player | null, now: number): LogEvent => ({
   type,
   code: room.code,
+  roomId: room.roomId,
   game: room.game,
   at: new Date(now),
   color,
@@ -224,6 +227,7 @@ export function finishRecords(before: Room, after: Room, now: number): { event: 
     },
     game: {
       code: after.code,
+      roomId: after.roomId,
       game: after.game,
       minutes: after.minutes,
       moves: after.moves,

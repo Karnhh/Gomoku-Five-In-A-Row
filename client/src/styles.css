@@ -1,13 +1,24 @@
+/* Gomoku stylesheet, part 1 of 2: the base (loaded first, by main.tsx).
+   Design tokens (colors, sizes, stone colors), the shared components (buttons, segmented
+   choices, cards, checkboxes, callouts), the board, and the layout of every page as first built.
+   Part 2, studio.css, is loaded after this one and wins wherever both set the same thing: it
+   holds the redesign (palettes, the landing page, scenery and motion, newer layouts, hover).
+   When changing how something looks, search both files for its class. Declarations that part 2
+   always overrides have been removed from here, so what is left still takes effect somewhere. */
 :root {
   --nav-h: 60px; /* replaced by the menu's measured height */
-  --bg: #f7f5f0;
-  --surface: #ffffff;
-  --surface-2: #f0ede6;
-  --border: #e2ddd2;
-  --text: #1c1b19;
-  --muted: #6b675f;
-  --accent: #7c3aed;
-  --accent-soft: #ede4fd;
+  --bg: #f8f5ed;
+  --surface: #fffef9;
+  --surface-2: #eee9df;
+  --border: #ded7ca;
+  --ink: #26221f;
+  --text: var(--ink);
+  --muted: #686158;
+  --lacquer: #aa3825;
+  --accent: #a63421;
+  --seal: var(--accent);
+  --accent-soft: #f8e9dd;
+  --wood-ink: #802712;
   --sym: #0e7490;
   --sym-soft: #e3f3f6;
   --warn: #b45309;
@@ -15,8 +26,8 @@
   --danger-soft: #fde8e6;
   --good: #15803d;
   --danger: #b42318;
-  --board: #e3c48d;
-  --board-line: #6b5330;
+  --board: #eaca91;
+  --board-line: #674722;
   --stone-b: #1d1c1a;
   --stone-b-hi: #55524c;
   --stone-w: #f4f2ec;
@@ -35,39 +46,35 @@
   --p7-edge: #a8510a;
   --p8: #22b5d0;
   --p8-edge: #127487;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.05);
   --font: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151412;
-    --surface: #1e1d1a;
-    --surface-2: #272522;
-    --border: #36332e;
-    --text: #efece6;
-    --muted: #a39e94;
-    --accent: #a78bfa;
-    --accent-soft: #2d2440;
-    --sym: #22d3ee;
-    --sym-soft: #12303a;
-    --warn: #fbbf24;
-    --warn-soft: #3a2b10;
-    --danger-soft: #3b1c19;
-    --good: #4ade80;
-    --danger: #f97066;
-    --board: #a98a58;
-    --board-line: #3a2c17;
-    --stone-b: #0e0e0d;
-    --stone-b-hi: #4a4741;
-    --stone-w: #e9e6de;
-    --stone-w-edge: #6d695f;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  --bg: #161617;
+  --surface: #212123;
+  --surface-2: #2c2c2e;
+  --border: #404043;
+  --ink: #f5f1ea;
+  --muted: #bcb9b6;
+  --accent: #ffa181;
+  --accent-soft: #402c27;
+  --sym: #22d3ee;
+  --sym-soft: #12303a;
+  --warn: #fbbf24;
+  --warn-soft: #3a2b10;
+  --danger-soft: #3b1c19;
+  --good: #4ade80;
+  --danger: #f97066;
+  --board: #c79f66;
+  --board-line: #4e3517;
+  --stone-b: #0e0e0d;
+  --stone-b-hi: #4a4741;
+  --stone-w: #e9e6de;
+  --stone-w-edge: #6d695f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
 }
 
 * {
@@ -107,7 +114,6 @@ button {
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 8px;
   padding: max(10px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 10px
     max(24px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -123,27 +129,8 @@ button {
   margin-right: auto;
   white-space: nowrap;
 }
-.brand-mark {
-  display: inline-flex;
-}
-.brand-mark i {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: block;
-}
-.brand-mark .b {
-  background: var(--stone-b);
-  border: 1px solid var(--stone-b-hi);
-}
-.brand-mark .w {
-  background: var(--stone-w);
-  border: 1px solid var(--stone-w-edge);
-  margin-left: -5px;
-}
 .nav-links {
   display: flex;
-  gap: 2px;
 }
 .nav a.link {
   text-decoration: none;
@@ -157,23 +144,16 @@ button {
   color: var(--text);
   background: var(--surface-2);
 }
-.nav a.link.active {
-  color: var(--text);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
 .lang-toggle {
   display: inline-flex;
   border: 1px solid var(--border);
   border-radius: 999px;
   overflow: hidden;
-  margin-left: 6px;
   flex: none;
 }
 .lang-toggle button {
   border: 0;
   background: transparent;
-  padding: 4px 10px;
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
@@ -207,7 +187,7 @@ button {
     opacity: 0;
   }
 }
-/* a grey shape in the place of content still on its way, with a sheen moving across it
+/* a gray shape in the place of content still on its way, with a sheen moving across it
    (a transform on its own layer: no repaint per frame) */
 .skeleton {
   position: relative;
@@ -327,7 +307,6 @@ p {
   cursor: pointer;
   font-weight: 500;
   text-decoration: none;
-  white-space: nowrap;
 }
 .btn:hover {
   background: var(--surface-2);
@@ -441,21 +420,19 @@ p {
 }
 .goban-coords text {
   font-family: var(--mono);
-  font-size: 10px;
-  fill: var(--board-line);
+  font-size: 12px;
+  /* Fully opaque against both the light and the darker wood grain. */
+  fill: #38230f;
   text-anchor: middle;
   dominant-baseline: central;
-  opacity: 0.8;
 }
 .stone circle {
   stroke-width: 0.8;
 }
 .stone.black circle {
-  fill: var(--stone-b);
   stroke: #000;
 }
 .stone.white circle {
-  fill: var(--stone-w);
   stroke: var(--stone-w-edge);
 }
 .stone.black circle,
@@ -464,27 +441,21 @@ p {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
 }
 .stone.p3 circle {
-  fill: var(--p3);
   stroke: var(--p3-edge);
 }
 .stone.p4 circle {
-  fill: var(--p4);
   stroke: var(--p4-edge);
 }
 .stone.p5 circle {
-  fill: var(--p5);
   stroke: var(--p5-edge);
 }
 .stone.p6 circle {
-  fill: var(--p6);
   stroke: var(--p6-edge);
 }
 .stone.p7 circle {
-  fill: var(--p7);
   stroke: var(--p7-edge);
 }
 .stone.p8 circle {
-  fill: var(--p8);
   stroke: var(--p8-edge);
 }
 .stone.win circle {
@@ -553,11 +524,11 @@ p {
   }
 }
 .goban-dot {
-  fill: var(--accent);
+  fill: var(--wood-ink);
   opacity: 0.75;
 }
 .heat circle {
-  fill: var(--accent);
+  fill: var(--wood-ink);
 }
 .heat text {
   font-family: var(--mono);
@@ -612,11 +583,9 @@ p {
   height: 16px;
 }
 .chip-stone.black {
-  background: var(--stone-b);
   border: 1px solid var(--stone-b-hi);
 }
 .chip-stone.white {
-  background: var(--stone-w);
   border: 1px solid var(--stone-w-edge);
 }
 .chip-stone.p3 {
@@ -644,77 +613,6 @@ p {
   border: 1px solid var(--p8-edge);
 }
 
-/* ---------- home ---------- */
-.hero {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 40px;
-  align-items: center;
-  margin-bottom: 48px;
-}
-.hero p.lead {
-  font-size: 18px;
-  color: var(--muted);
-  max-width: 56ch;
-}
-.hero-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 20px;
-}
-/* on the right edge of the page, so it lines up with the cards below */
-.hero-board {
-  justify-self: end;
-  width: min(340px, 100%);
-}
-.features {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 40px;
-}
-.feature {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-decoration: none;
-  transition: transform 0.15s ease;
-}
-.feature:hover {
-  transform: translateY(-2px);
-}
-.feature h3 {
-  margin: 0;
-}
-.feature p {
-  margin: 0;
-  font-size: 15px;
-}
-.feature .go {
-  margin-top: auto;
-  padding-top: 8px;
-  font-weight: 600;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 40px;
-}
-.stat {
-  padding: 16px;
-}
-.stat .num {
-  font-size: 24px;
-  font-weight: 700;
-  font-family: var(--mono);
-}
-.stat .lbl {
-  font-size: 13px;
-  color: var(--muted);
-}
-
 /* ---------- play ---------- */
 /* Cards side by side share one height, so a row reads as one block. */
 .setup-grid {
@@ -739,30 +637,6 @@ p {
 .setup-card p {
   max-width: 75ch;
 } /* A full-width card with its text on the left and its one button on the right. */
-.setup-card.strip {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-.strip-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.strip-text p {
-  margin: 0;
-}
-.setup-card.strip > .btn {
-  flex-shrink: 0;
-}
-@media (max-width: 640px) {
-  .setup-card.strip {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-}
 /* On a phone the choices stay on one row across the card's width, so none is left alone on a
    second row; a long label wraps inside its own button, in balanced lines. */
 @media (max-width: 520px) {
@@ -834,10 +708,6 @@ p {
   border: 2px solid var(--border);
   background: var(--surface);
 }
-.player.active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
 .player.winner {
   border-color: var(--good);
 }
@@ -856,9 +726,7 @@ p {
   color: var(--danger);
 }
 .status {
-  padding: 10px 14px;
   border-radius: 10px;
-  background: var(--surface-2);
   font-weight: 600;
 }
 .status.over {
@@ -868,14 +736,11 @@ p {
 .play-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
 }
 
 .hint-box {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
 }
 .hint-box p {
   margin: 0;
@@ -1046,10 +911,45 @@ kbd,
 .pause-range small {
   font-weight: 400;
 }
-.pause-overlay {
+.exit-dialog {
+  color: var(--text);
+  background: var(--surface);
+  width: min(390px, calc(100% - 32px));
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.exit-dialog::backdrop {
+  background: rgb(15 12 10 / 55%);
+}
+.exit-dialog h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.exit-dialog p {
+  margin: 6px 0 20px;
+  color: var(--muted);
+}
+.exit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.exit-actions .btn {
+  flex: 1 0 auto;
+}
+.pause-overlay[open] {
   position: fixed;
   inset: 0;
   z-index: 50;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: var(--text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1059,7 +959,12 @@ kbd,
   background: color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter: blur(10px);
 }
+.pause-overlay::backdrop {
+  background: transparent;
+}
 .pause-card {
+  max-height: 100%;
+  overflow: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -1287,9 +1192,6 @@ kbd,
   .ns-final {
     grid-template-columns: 1fr;
   }
-  .ns-final-board {
-    max-width: 320px;
-  }
 }
 
 /* ---------- analyze ---------- */
@@ -1468,8 +1370,7 @@ kbd,
   gap: 8px 24px;
   align-items: center;
 }
-.best-move,
-.best-score {
+.best-move {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.2;
@@ -1530,6 +1431,7 @@ kbd,
 
 .subtree-scroll {
   overflow-x: auto;
+  scroll-padding: 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-2);
@@ -1585,6 +1487,15 @@ kbd,
 }
 .tnode.win rect {
   stroke: var(--good);
+}
+.tnode:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tnode:focus-visible :is(polygon, rect) {
+  stroke: var(--text);
+  stroke-width: 2.5;
+  opacity: 1;
 }
 .tnode .tval {
   font-family: var(--mono);
@@ -2357,7 +2268,7 @@ kbd,
   --tone: var(--accent);
   --tone-soft: color-mix(in srgb, var(--accent-soft) 60%, transparent);
 }
-/* the box the ring is on stays still, so the ring stays centred on its icon */
+/* the box the ring is on stays still, so the ring stays centered on its icon */
 .can-hover .anode:hover:not(.is-active) {
   transform: translateY(-2px);
 }
@@ -2823,8 +2734,6 @@ kbd,
   color: var(--muted);
 }
 .footer a {
-  color: var(--accent);
-  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -2861,9 +2770,6 @@ kbd,
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
-  .features {
-    grid-template-columns: 1fr 1fr;
-  }
   .pattern-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -2884,17 +2790,6 @@ kbd,
   }
 }
 @media (max-width: 860px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .hero-board {
-    justify-self: center;
-    width: min(300px, 100%);
-  }
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
   .setup-grid {
     grid-template-columns: 1fr;
   }
@@ -2962,7 +2857,6 @@ kbd,
 }
 @media (max-width: 560px) {
   .nav {
-    gap: 4px;
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
   }
@@ -2981,7 +2875,6 @@ kbd,
   h1 {
     font-size: 28px;
   }
-  .features,
   .pattern-grid {
     grid-template-columns: 1fr;
   }
@@ -2990,25 +2883,11 @@ kbd,
     justify-self: stretch;
     width: auto;
   }
-  /* the home page's buttons: the main one across the row, the other two side by side */
-  .hero .hero-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .hero .hero-actions .btn.primary {
-    grid-column: 1 / -1;
-  }
   .toc {
     columns: 1;
   }
   .edit-actions {
     grid-template-columns: 1fr 1fr;
-  }
-  .stat {
-    padding: 12px;
-  }
-  .stat .num {
-    font-size: 20px;
   }
   .widget {
     padding: 14px;
@@ -3028,23 +2907,17 @@ kbd,
   .data-table td {
     padding: 6px;
   }
-  .lang-toggle button {
-    padding: 4px 7px;
-  }
 }
 /* narrow screens: the menu drops to its own row, so the site name always fits */
 @media (max-width: 780px) {
   .nav {
     flex-wrap: wrap;
-    row-gap: 6px;
     padding-top: 8px;
     padding-bottom: 8px;
   }
   .nav-links {
     order: 3;
     width: 100%;
-    justify-content: center;
-    gap: 2px;
   }
 }
 @media (max-width: 380px) {
@@ -3063,10 +2936,6 @@ kbd,
   .data-table td.num,
   .data-table td.mono {
     white-space: normal;
-  }
-  .hero-actions .btn {
-    white-space: normal;
-    text-align: center;
   }
 }
 /* The pickers above the analysis board follow the width of the board's own column, which is
@@ -3158,10 +3027,6 @@ kbd,
   .analyze-page {
     max-width: none;
   }
-  .analyze-layout {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 16px;
-  }
   .analyze-layout > div:first-child {
     width: calc(100dvh - var(--nav-h) - 24px);
     max-width: max(55vw, calc(100vw - 320px));
@@ -3193,7 +3058,6 @@ kbd,
 .nav a.link,
 .toc a,
 .move-list button,
-.brand-mark,
 .check input,
 .ns-camera-pick select,
 .ns-drop,
@@ -3224,21 +3088,9 @@ details > summary {
   background: var(--surface-2);
   color: var(--text);
 }
-.can-hover .nav a.link:hover {
-  transform: translateY(-1px);
-}
 .can-hover .toc a:hover,
 .can-hover .move-list button:hover {
   transform: translateX(2px);
-}
-.can-hover .brand:hover .brand-mark {
-  transform: rotate(-14deg) scale(1.08);
-}
-.can-hover .check:hover input {
-  transform: scale(1.12);
-}
-.can-hover .check:hover span {
-  color: var(--text);
 }
 .can-hover .ns-camera-pick select:hover:not(:disabled),
 .can-hover .ns-drop:hover {
@@ -3253,10 +3105,6 @@ details > summary {
 }
 details > summary {
   cursor: pointer;
-}
-.can-hover .card.pattern:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.1);
 }
 
 /* the board: a faint stone of the color a tap would place, under a mouse or a hovering Pencil */
@@ -3314,10 +3162,10 @@ details > summary {
 
 /* ---------- 3–8 players (pages/MultiPlay.tsx) ---------- */
 /* with numbers on the stones, the advice ranks become dashed rings so they never look like a numbered stone;
-   a deep violet reads on both the light and the dark wood */
+   deep red ink reads on both the light and the dark wood */
 .goban.numbered .heat circle {
   fill: none;
-  stroke: #4c1d95;
+  stroke: var(--wood-ink);
   stroke-width: 2.4;
   stroke-dasharray: 4 3;
   opacity: 0.85 !important;
@@ -3328,7 +3176,7 @@ details > summary {
   opacity: 1 !important;
 }
 .goban.numbered .heat text {
-  fill: #4c1d95;
+  fill: var(--wood-ink);
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--board);
@@ -3340,7 +3188,6 @@ details > summary {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 6px 14px;
   width: 100%;
 }
@@ -3354,11 +3201,6 @@ details > summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-}
-.players.multi .player {
-  padding: 8px 10px;
-  gap: 8px;
-  min-width: 0;
 }
 .players.multi .chip-stone {
   width: 22px;
@@ -3389,12 +3231,6 @@ details > summary {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
   }
-  .players.multi .player {
-    flex-direction: column;
-    gap: 2px;
-    padding: 6px 4px;
-    text-align: center;
-  }
   .players.multi .player-info .muted {
     display: none;
   }
@@ -3415,10 +3251,10 @@ sup {
   margin-left: 0.03em;
 }
 
-/* ---------- glyphs centred in circles and on shapes ----------
+/* ---------- glyphs centered in circles and on shapes ----------
    IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centring
    a line box (or SVG's dominant-baseline: central) leaves a digit about 0.09em high: 1 px in
-   the 18 px circles. Where the browser can, centre the glyph's cap height instead, which is
+   the 18 px circles. Where the browser can, center the glyph's cap height instead, which is
    exact for whatever font is in use. */
 .anode-n {
   --badge: 18px;

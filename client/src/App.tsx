@@ -3,16 +3,18 @@
 import { Suspense, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import ThemePicker from './components/ThemePicker.tsx';
+import { Icon, LearnNav } from './components/Studio.tsx';
+import { PageSkeleton } from './components/Skeleton.tsx';
 import Home from './pages/Home.tsx';
 import Play from './pages/Play.tsx';
 import Room from './pages/Room.tsx';
 import Manual from './pages/Manual.tsx';
-import { ONLINE_ENABLED } from './online/flag.ts';
 import Patterns from './pages/Patterns.tsx';
 import References from './pages/References.tsx';
+import { ONLINE_ENABLED } from './online/flag.ts';
 import { LangToggle, useLang } from './i18n.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
-import { PageSkeleton } from './components/Skeleton.tsx';
 
 /** A menu item that starts loading its page as soon as a pointer, a finger or the keyboard reaches it. */
 function MenuLink({
@@ -38,6 +40,8 @@ function MenuLink({
 export default function App() {
   const { t } = useLang();
   const { pathname, hash } = useLocation();
+  const learning = ['/theory', '/patterns', '/manual', '/references'].includes(pathname);
+  const playing = /^\/(multi|room|play)/.test(pathname);
   const navRef = useRef<HTMLElement>(null);
 
   // The menu's real height (it changes with the screen, the language and the
@@ -78,31 +82,69 @@ export default function App() {
 
   return (
     <div className="app">
+      <svg className="paint" width="0" height="0" aria-hidden="true">
+        <defs>
+          <radialGradient id="obsidian" cx="32%" cy="24%" r="75%">
+            <stop stopColor="#555655" />
+            <stop offset=".57" stopColor="#242525" />
+            <stop offset="1" stopColor="#101111" />
+          </radialGradient>
+          <radialGradient id="shell" cx="32%" cy="22%" r="80%">
+            <stop stopColor="white" />
+            <stop offset=".64" stopColor="#faf8f1" />
+            <stop offset="1" stopColor="#d3cabb" />
+          </radialGradient>
+          {/* the 3–8 player colors get the same lit-from-the-top-left glaze; each stop's color
+              comes from the player's color variable in CSS (.glaze), so the themes still apply */}
+          {[3, 4, 5, 6, 7, 8].map((p) => (
+            <radialGradient key={p} id={`glaze-p${p}`} className={`glaze p${p}`} cx="32%" cy="24%" r="78%">
+              <stop className="hi" />
+              <stop className="mid" offset=".55" />
+              <stop className="lo" offset="1" />
+            </radialGradient>
+          ))}
+        </defs>
+      </svg>
       <nav className="nav" ref={navRef}>
         <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
-          <span className="brand-mark">
-            <i className="b" />
-            <i className="w" />
-          </span>
-          <span className="brand-text">{t('หมากห้าตัว', 'Gomoku')}</span>
+          {/* the mark of the first site: a black and a white stone side by side, now lit like
+              the stones on the board (top-left highlight, deep rim, a soft shadow under each) */}
+          <svg className="brand-stones" width="44" height="30" aria-hidden="true" viewBox="0 0 44 30">
+            <defs>
+              <radialGradient id="logo-shadow">
+                <stop offset="0.35" stopColor="#000" stopOpacity="0.32" />
+                <stop offset="1" stopColor="#000" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="15.5" cy="25.5" rx="12" ry="4" fill="url(#logo-shadow)" />
+            <ellipse cx="29.5" cy="26.5" rx="12" ry="4" fill="url(#logo-shadow)" />
+            <circle className="logo-b" cx="14" cy="13.5" r="11.5" fill="url(#obsidian)" />
+            <circle className="logo-w" cx="29" cy="15" r="11.5" fill="url(#shell)" />
+          </svg>
+          <span className="brand-text">Gomoku</span>
         </Link>
         <div className="nav-links">
-          <MenuLink to="/" end className="link home-link">
-            {t('หน้าแรก', 'Home')}
-          </MenuLink>
-          <MenuLink to="/play" className="link">
+          <MenuLink to="/play" className={playing ? 'link active' : 'link'}>
+            <Icon name="play" />
             {t('เล่น', 'Play')}
           </MenuLink>
-          <MenuLink to="/theory" className="link">
-            {t('ทฤษฎี', 'Theory')}
-          </MenuLink>
-          <MenuLink to="/patterns" className="link">
-            {t('รูปแบบหมาก', 'Patterns')}
-          </MenuLink>
           <MenuLink to="/analyze" className="link">
-            {t('ตาต่อไป', 'Next move')}
+            <Icon name="analyze" />
+            {t('วิเคราะห์', 'Analyze')}
+          </MenuLink>
+          <MenuLink to="/theory" className={learning ? 'link active' : 'link'}>
+            <Icon name="learn" />
+            {t('เรียนรู้', 'Learn')}
           </MenuLink>
         </div>
+        <Link
+          className="guide"
+          aria-label={t('คู่มือ', 'Help')}
+          to={'/manual#' + (playing ? 'play' : pathname === '/analyze' ? 'next' : 'nav')}
+        >
+          <Icon name="help" />
+        </Link>
+        <ThemePicker />
         <LangToggle />
       </nav>
       {/* Moving between pages is a React transition, so the old page stays on screen until the
@@ -110,6 +152,7 @@ export default function App() {
           skeleton shows only if a page is opened before its file has arrived. */}
       <Suspense fallback={<PageSkeleton label={t('กำลังโหลด…', 'Loading…')} />}>
         <div className="route" key={pathname}>
+          {learning && <LearnNav />}
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/play" element={<Play />} />

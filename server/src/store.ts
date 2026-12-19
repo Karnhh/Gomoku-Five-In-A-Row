@@ -1,7 +1,7 @@
 // Where rooms live. On Vercel the Express app is a serverless function that
 // keeps nothing between requests, so rooms must be in MongoDB. The real site
 // reads MONGODB_URI and everything else reads MONGODB_URI_DEV (see mongoVar);
-// without one (local development, tests) an in-memory map is used instead.
+// An in-memory map is available only in local development and tests.
 
 import { MongoClient } from 'mongodb';
 import type { Collection } from 'mongodb';
@@ -65,7 +65,7 @@ export class MemoryStore implements RoomStore {
 
   async replace(room: Room): Promise<boolean> {
     const current = this.rooms.get(room.code);
-    if (!current || current.version !== room.version) return false;
+    if (!current || current.roomId !== room.roomId || current.version !== room.version) return false;
     this.rooms.set(room.code, structuredClone({ ...room, version: room.version + 1, updatedAt: new Date() }));
     return true;
   }
@@ -96,7 +96,7 @@ export class MemoryStore implements RoomStore {
 
   async replaceMulti(room: MultiRoom): Promise<boolean> {
     const current = this.multis.get(room.code);
-    if (!current || current.version !== room.version) return false;
+    if (!current || current.roomId !== room.roomId || current.version !== room.version) return false;
     this.multis.set(room.code, structuredClone({ ...room, version: room.version + 1, updatedAt: new Date() }));
     return true;
   }
@@ -119,22 +119,23 @@ export class MemoryStore implements RoomStore {
   }
 
   async saveGame(game: GameRecord): Promise<void> {
-    const i = this.games.findIndex((g) => g.code === game.code && g.game === game.game);
+    const i = this.games.findIndex((g) => g.roomId === game.roomId && g.code === game.code && g.game === game.game);
     if (i >= 0) this.games[i] = structuredClone(game);
     else this.games.push(structuredClone(game));
   }
 }
 
-/** The four collections the app uses. */
+/** Legacy game summaries retain their original unique index. */
 interface Collections {
   rooms: Collection<Room>;
   multis: Collection<MultiRoom>;
   events: Collection<LogEvent>;
   games: Collection<GameRecord>;
+  gamesV2: Collection<GameRecord>;
 }
 
 /** Connect, and make sure every index exists; on failure the client is closed again. */
-async function open(uri: string): Promise<Collections> {
+async function open(uri: string, database: string): Promise<Collections> {
   // fail within 10 s rather than the driver's 30 s, well inside a serverless request's time limit
   // (a connection string that sets its own timeout keeps it)
   const client = new MongoClient(
@@ -143,12 +144,13 @@ async function open(uri: string): Promise<Collections> {
   );
   try {
     await client.connect();
-    const db = client.db('gomoku');
+    const db = client.db(database);
     const rooms = db.collection<Room>('rooms');
     const multis = db.collection<MultiRoom>('multirooms');
-    // logs are kept: no TTL on these two collections
+    // No automatic expiry for logs. Old code + game keys may collide after a room expires.
     const events = db.collection<LogEvent>('events');
     const games = db.collection<GameRecord>('games');
+    const gamesV2 = db.collection<GameRecord>('gamesV2');
     await Promise.all([
       rooms.createIndex({ code: 1 }, { unique: true }),
       rooms.createIndex({ updatedAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 }),
@@ -158,53 +160,43 @@ async function open(uri: string): Promise<Collections> {
       events.createIndex({ type: 1, at: 1 }),
       games.createIndex({ code: 1, game: 1 }, { unique: true }),
       games.createIndex({ endedAt: 1 }),
+      gamesV2.createIndex({ roomId: 1, game: 1 }, { unique: true }),
+      gamesV2.createIndex({ endedAt: 1 }),
     ]);
-    return { rooms, multis, events, games };
+    return { rooms, multis, events, games, gamesV2 };
   } catch (e) {
     await client.close().catch(() => {});
     throw e;
   }
 }
 
-/**
- * One connection per process, reused by every request (vital on serverless).
- * If connecting fails, the requests waiting for it answer 500 and the failure
- * is forgotten, so the next request tries again. It is always handled: an
- * unhandled failure would stop the whole server, and with it every room.
- */
-function connect(uri: string): Promise<Collections> {
-  const g = globalThis as unknown as { _gomokuMongo?: Promise<Collections> };
-  if (!g._gomokuMongo) {
-    const attempt = open(uri);
-    g._gomokuMongo = attempt;
-    attempt.catch(() => {
-      if (g._gomokuMongo === attempt) g._gomokuMongo = undefined;
-    });
-  }
-  return g._gomokuMongo;
-}
-
-/** MongoDB: rooms, 3–8 player rooms, events and games, each in its own collection. */
+/** Keep the connection scoped to one store and retry after failed initialization. */
 export class MongoStore implements RoomStore {
   private uri: string;
+  private database: string;
+  private pending?: Promise<Collections>;
 
-  constructor(uri: string) {
+  constructor(uri: string, database: string) {
     this.uri = uri;
-    // start connecting now, so the first request does not wait for all of it
-    connect(uri).catch(() => {});
+    this.database = database;
+  }
+
+  private connect() {
+    this.pending ??= open(this.uri, this.database).catch((error: unknown) => {
+      this.pending = undefined;
+      throw error;
+    });
+    return this.pending;
   }
 
   private get col(): Promise<Collection<Room>> {
-    return connect(this.uri).then((c) => c.rooms);
+    return this.connect().then((c) => c.rooms);
   }
   private get multis(): Promise<Collection<MultiRoom>> {
-    return connect(this.uri).then((c) => c.multis);
+    return this.connect().then((c) => c.multis);
   }
   private get events(): Promise<Collection<LogEvent>> {
-    return connect(this.uri).then((c) => c.events);
-  }
-  private get games(): Promise<Collection<GameRecord>> {
-    return connect(this.uri).then((c) => c.games);
+    return this.connect().then((c) => c.events);
   }
 
   async insert(room: Room): Promise<boolean> {
@@ -223,7 +215,9 @@ export class MongoStore implements RoomStore {
 
   async replace(room: Room): Promise<boolean> {
     const next: Room = { ...room, version: room.version + 1, updatedAt: new Date() };
-    const r = await (await this.col).replaceOne({ code: room.code, version: room.version }, next);
+    const r = await (
+      await this.col
+    ).replaceOne({ code: room.code, roomId: room.roomId ?? { $exists: false }, version: room.version }, next);
     return r.matchedCount === 1;
   }
 
@@ -255,7 +249,9 @@ export class MongoStore implements RoomStore {
 
   async replaceMulti(room: MultiRoom): Promise<boolean> {
     const next: MultiRoom = { ...room, version: room.version + 1, updatedAt: new Date() };
-    const r = await (await this.multis).replaceOne({ code: room.code, version: room.version }, next);
+    const r = await (
+      await this.multis
+    ).replaceOne({ code: room.code, roomId: room.roomId ?? { $exists: false }, version: room.version }, next);
     return r.matchedCount === 1;
   }
 
@@ -276,9 +272,10 @@ export class MongoStore implements RoomStore {
   }
 
   async saveGame(game: GameRecord): Promise<void> {
-    await (
-      await this.games
-    ).replaceOne({ code: game.code, game: game.game }, { ...game, env: deployEnv() }, { upsert: true });
+    const { games, gamesV2 } = await this.connect();
+    const collection = game.roomId ? gamesV2 : games;
+    const filter = game.roomId ? { roomId: game.roomId, game: game.game } : { code: game.code, game: game.game };
+    await collection.replaceOne(filter, { ...game, env: deployEnv() }, { upsert: true });
   }
 }
 
@@ -297,8 +294,22 @@ export function mongoUri(env: NodeJS.ProcessEnv = process.env): string | undefin
   return env[mongoVar(env)]?.trim() || undefined;
 }
 
-/** MongoDB if this deployment's connection string is set (see mongoVar), otherwise memory. */
-export function defaultStore(): RoomStore {
-  const uri = mongoUri();
-  return uri ? new MongoStore(uri) : new MemoryStore();
+/** Only use a separate, explicitly named test database. Never silently switch a live deployment. */
+export function mongoDatabase(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  if (deployEnv(env) === 'production') return 'gomoku';
+  const name = env.MONGODB_DB_DEV?.trim();
+  return name &&
+    /^[a-z0-9_-]{1,63}$/i.test(name) &&
+    !['gomoku', 'admin', 'local', 'config'].includes(name.toLowerCase())
+    ? name
+    : undefined;
+}
+
+/** A disabled online service must not prevent offline games or the photo service. */
+export function defaultStore(env: NodeJS.ProcessEnv = process.env): RoomStore | null {
+  if (env.ROOMS_DISABLED === 'true') return null;
+  const uri = mongoUri(env);
+  if (!uri) return deployEnv(env) === 'local' && !env.VERCEL ? new MemoryStore() : null;
+  const database = mongoDatabase(env);
+  return database ? new MongoStore(uri, database) : null;
 }
