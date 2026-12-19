@@ -911,6 +911,19 @@ kbd,
 .pause-range small {
   font-weight: 400;
 }
+.room-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.room-footer > .btn,
+.room-footer .check input {
+  flex-shrink: 0;
+}
+.room-footer .check {
+  margin-bottom: 20px;
+}
 .exit-dialog {
   color: var(--text);
   background: var(--surface);

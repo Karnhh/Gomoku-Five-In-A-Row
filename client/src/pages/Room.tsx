@@ -12,7 +12,7 @@ import type { ApiError } from '../online/api.ts';
 import { getRoom, joinRoom, sendMove, sendPause, sendRematch, sendResign, sendUndo } from '../online/api.ts';
 import Modal from '../components/Modal.tsx';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
-import { RoomEntry, ForgetSeat, RoomsDisabled } from '../online/SeatControls.tsx';
+import { RoomEntry, RoomFooter, RoomsDisabled } from '../online/SeatControls.tsx';
 import { getMulti } from '../online/multiApi.ts';
 import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
@@ -554,17 +554,18 @@ function JoinedRoom({ code }: { code: string }) {
             />
             <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
           </label>
-          <p className="muted small">
+          <RoomFooter
+            code={code}
+            token={you === null ? null : token}
+            saved={saved}
+            back="/play?online=1"
+            timed={playing && room.minutes > 0}
+          >
             {t(
               `เดินไปแล้ว ${room.moves.length} ตา`,
               `${room.moves.length} move${room.moves.length === 1 ? '' : 's'} played`,
             )}
-            {' · '}
-            <Link className="inline-link" to="/play">
-              {t('ออกจากห้อง', 'Leave room')}
-            </Link>{' '}
-            {you !== null && <ForgetSeat code={code} token={token} back="/play" />}
-          </p>
+          </RoomFooter>
         </aside>
       </div>
       {pauseOn && pause && (
