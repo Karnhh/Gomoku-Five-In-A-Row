@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 240">
+<defs>
+ <path id="p" d="M0 1Q-13-6-6-14L-2-16 0-12 3-16Q15-11 0 1" stroke="#b44941" stroke-width=".4"/>
+ <g id="s"><use href="#p"/><use href="#p" transform="rotate(72)"/><use href="#p" transform="rotate(144)"/><use href="#p" transform="rotate(216)"/><use href="#p" transform="rotate(288)"/><circle r="4" fill="#b93c2a"/><path stroke="#ffd99a" d="M0-8V8M-8 0H8M-6-6 6 6M-6 6 6-6"/></g>
+ <g id="b"><use href="#s" fill="#da7970" transform="translate(-17 -9) scale(.75)"/><use href="#s" fill="#f0a799" transform="translate(8 -14) rotate(12) scale(.8)"/><use href="#s" fill="#ffcebe" transform="rotate(-15)"/><use href="#s" fill="#ed9788" transform="translate(20 7) scale(.55)"/><path d="M-12 0q-25-8-20 4Q-25 10-12 0" fill="#d06458"/></g>
+</defs>
+<g fill="#593832">
+ <path d="M463 36Q414 74 364 78l-58 16-43-2-71 23-47-3-44 9-86-11 81 8 48-12 42 2 76-25 43 1 53-16 52-23 53-40Z"/>
+ <path d="M423 55l-39 57-56 22-45 50-21 11 37-39 14-23 57-31 32-55M357 75l-43-24-49-6-36-32 39 26 50 7 52 23M195 109l-51-29-15-31-11-6 16 38 47 32M211 106l-38 45-28 9-57 36 62-35 29-5 43-52M372 98l-26 48 11 33-8-33 34-48M94 119l-40 29-26 3 25-6 35-29M279 85l-57-12-32-23 30 26 56 14"/>
+</g>
+<use href="#b" transform="translate(396 49) scale(1.35)"/><use href="#b" transform="translate(440 60) rotate(-40)"/><use href="#b" transform="translate(356 79) rotate(24)"/><use href="#b" transform="translate(323 55) scale(.75)"/><use href="#b" transform="translate(256 40) scale(.9)"/><use href="#s" fill="#ef9889" transform="translate(222 20) scale(.67)"/>
+<use href="#b" transform="translate(286 102)"/><use href="#b" transform="translate(320 136) rotate(-25)"/><use href="#b" transform="translate(278 185) scale(.73)"/><use href="#s" fill="#ef9486" transform="translate(355 180)"/>
+<use href="#b" transform="translate(222 88) scale(.7)"/><use href="#s" fill="#e79790" transform="translate(189 49) scale(.55)"/><use href="#b" transform="translate(155 103) rotate(-23)"/><use href="#b" transform="translate(128 65) scale(.77)"/><use href="#b" transform="translate(167 158) scale(.84)"/><use href="#b" transform="translate(90 116) scale(.65)"/><use href="#s" fill="#faa694" transform="translate(40 148) scale(.62)"/><use href="#s" fill="#faa694" transform="translate(109 185) scale(.52)"/>
+</svg>

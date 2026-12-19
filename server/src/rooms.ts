@@ -2,6 +2,7 @@
 // applies one pure function from game.ts, and writes the result back with
 // compare-and-swap, so two requests at once can never both win.
 
+import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type { Player } from '@gomoku/shared/rules';
@@ -28,8 +29,8 @@ async function record(store: RoomStore, events: LogEvent[], game?: GameRecord): 
   try {
     for (const e of events) await store.log(e);
     if (game) await store.saveGame(game);
-  } catch (err) {
-    console.error('log write failed', err);
+  } catch {
+    console.error('log write failed');
   }
 }
 
@@ -101,6 +102,7 @@ export function roomsRouter(
       const token = newToken();
       for (let attempt = 0; attempt < 5; attempt++) {
         const room = createRoom(newCode(), token, first, minutes, clock());
+        room.roomId = randomUUID();
         // one code space for both kinds of room: skip codes a 3–8 player room is using.
         // Two-player rooms must never depend on the 3–8 player storage, so a failed look-up counts as free.
         const taken = await store.getMulti(room.code).catch(() => null);

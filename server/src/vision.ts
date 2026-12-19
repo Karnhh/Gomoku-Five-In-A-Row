@@ -14,6 +14,7 @@
 
 import { Router } from 'express';
 import type { Request } from 'express';
+import { setTimeout as wait } from 'node:timers/promises';
 import { safe } from './http.ts';
 import { CELLS } from '@gomoku/shared/rules';
 import { boardFromPicture, mockModel } from '@gomoku/ai/neuro-symbolic';
@@ -38,18 +39,12 @@ const MAX_IMAGE_CHARS = 3_500_000;
 /** A PNG, JPEG or WebP picture as a base64 data URL. */
 const IMAGE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 
-/**
- * A failure to report to the browser, with the HTTP status to answer with.
- * `message` is shown to the person; `detail` (what the model service said) goes
- * to the server log only, since it can name the project or the account.
- */
+/** Only public, fixed messages belong here. Provider bodies and thrown errors may contain user data. */
 export class VisionError extends Error {
   status: number;
-  detail: string;
-  constructor(status: number, message: string, detail = '') {
+  constructor(status: number, message: string) {
     super(message);
     this.status = status;
-    this.detail = detail;
   }
 }
 
@@ -71,13 +66,14 @@ export function isRealPicture(dataUrl: string): boolean {
 /** Busy, out of quota for now, briefly broken, or this model does not exist (any more): another model may work. */
 const worthTryingAnother = (status: number) => status === 404 || status === 408 || status === 429 || status >= 500;
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** A whole read shares one budget, leaving time for a reply within the 60 s function limit. */
+const READ_BUDGET_MS = 50_000;
 
 /**
  * A model call that walks the model list. If every model is busy, it waits a
  * moment and walks the list once more before giving up. A model that has not
- * answered within `timeoutMs` counts as busy, so a stuck model cannot hold the
- * request until the host cuts it off (60 s on Vercel).
+ * answered within `timeoutMs` counts as busy. The caller's signal can stop all
+ * attempts, including the wait between rounds and the feedback loop.
  *
  * The answer shape is sent as a JSON schema ("structured output"), so the
  * model cannot write broken JSON. A model that refuses that option (400) is
@@ -92,74 +88,64 @@ export function geminiModel(
   const pauseMs = options.pauseMs ?? 1500;
   const timeoutMs = options.timeoutMs ?? 25_000;
   const noSchema = new Set<string>();
-  return async (messages: ChatMessage[], format?: ResponseFormat) => {
-    let last = { status: 503, detail: '' };
+  return async (messages: ChatMessage[], format?: ResponseFormat, signal?: AbortSignal) => {
+    let lastStatus = 503;
     for (let round = 0; round < 2; round++) {
-      if (round > 0) await sleep(pauseMs);
+      if (round > 0) await wait(pauseMs, undefined, { signal });
       for (const model of models) {
         let res: Response;
-        let text: string;
         try {
           const withSchema = !!format && !noSchema.has(model);
-          const send = (schema: boolean) =>
-            fetchImpl(GEMINI.url, {
+          const send = (schema: boolean) => {
+            signal?.throwIfAborted();
+            const attempt = AbortSignal.timeout(timeoutMs);
+            return fetchImpl(GEMINI.url, {
               method: 'POST',
+              redirect: 'error',
               headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
               body: JSON.stringify({ model, messages, ...(schema ? { response_format: format } : {}) }),
-              signal: AbortSignal.timeout(timeoutMs),
+              signal: signal ? AbortSignal.any([signal, attempt]) : attempt,
             });
+          };
           res = await send(withSchema);
-          text = await res.text();
           if (res.status === 400 && withSchema) {
+            await res.body?.cancel();
             noSchema.add(model);
             res = await send(false);
-            text = await res.text();
           }
-        } catch (e) {
-          const slow = (e as Error).name === 'TimeoutError';
-          last = {
-            status: 503,
-            detail: `${model}: ${slow ? `no answer within ${timeoutMs / 1000} s` : (e as Error).message}`,
-          };
+          if (res.ok) {
+            const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+            const content = data.choices?.[0]?.message?.content;
+            return { text: typeof content === 'string' ? content : '', model };
+          }
+          await res.body?.cancel();
+        } catch {
+          signal?.throwIfAborted();
+          lastStatus = 503;
           continue;
         }
-        if (res.ok) {
-          try {
-            const data = JSON.parse(text) as { choices?: { message?: { content?: string } }[] };
-            return { text: data.choices?.[0]?.message?.content ?? '', model };
-          } catch {
-            last = { status: 503, detail: `${model}: the answer was not JSON` };
-            continue;
-          }
-        }
-        last = { status: res.status, detail: `${model} (${res.status}) ${text.slice(0, 200)}` };
+        lastStatus = res.status;
         if (!worthTryingAnother(res.status))
-          throw new VisionError(
-            502,
-            'the picture-reading service refused the request',
-            `model request failed: ${last.detail}`,
-          );
+          throw new VisionError(502, 'the picture-reading service refused the request');
       }
     }
     throw new VisionError(
-      last.status === 429 ? 429 : 503,
+      lastStatus === 429 ? 429 : 503,
       'every model is busy or out of quota for now; try again later',
-      `every model is busy or out of quota: ${last.detail}`,
     );
   };
 }
 
 /** Which model the server uses: Gemini (an API key is set), the mock (VISION_MOCK=true), or none. */
 export type VisionKind = 'gemini' | 'mock' | 'off';
+export type VisionConfig =
+  { kind: 'off'; model: null; models: [] } | { kind: 'gemini' | 'mock'; model: ModelCall; models: string[] };
 
 /** Which model this server uses, from its environment. */
-export function modelFromEnv(env: NodeJS.ProcessEnv = process.env): {
-  kind: VisionKind;
-  model: ModelCall | null;
-  models: string[];
-} {
+export function modelFromEnv(env: NodeJS.ProcessEnv = process.env): VisionConfig {
   if (env.VISION_MOCK === 'true') return { kind: 'mock', model: mockModel(), models: ['mock'] };
-  if (!env.GEMINI_API_KEY) return { kind: 'off', model: null, models: [] };
+  if (!env.GEMINI_API_KEY || (env.VERCEL_ENV === 'preview' && env.GEMINI_PREVIEW_ENABLED !== 'true'))
+    return { kind: 'off', model: null, models: [] };
   const listed = (env.GEMINI_MODELS ?? '')
     .split(',')
     .map((s) => s.trim())
@@ -208,32 +194,37 @@ const PAID_ONLY_COUNTRIES = new Set([
   'GB',
 ]);
 
-/**
- * Must this request be refused to keep within the Gemini API terms? Only when
- * the real Gemini model is used on its free quota (GEMINI_PAID is not "true")
- * and Vercel reports the visitor in one of those countries. Vercel's edge sets
- * x-vercel-ip-country itself, so a client cannot change it; off Vercel there is
- * no reliable country, and nothing is refused.
- */
-export function paidOnlyRegion(req: Request, env: NodeJS.ProcessEnv = process.env): boolean {
-  if (!env.VERCEL || env.GEMINI_PAID === 'true' || modelFromEnv(env).kind !== 'gemini') return false;
-  return PAID_ONLY_COUNTRIES.has((req.header('x-vercel-ip-country') ?? '').toUpperCase());
+const regions = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
+
+/** Only trust Vercel's country header on Vercel. Don't use the free tier there if location is unknown. */
+export function paidOnlyRegion(
+  req: Request,
+  env: NodeJS.ProcessEnv = process.env,
+  kind: VisionKind = modelFromEnv(env).kind,
+): boolean {
+  if (!env.VERCEL || env.GEMINI_PAID === 'true' || kind !== 'gemini') return false;
+  const country = (req.header('x-vercel-ip-country') ?? '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(country) || ['ZZ', 'EU', 'UN'].includes(country) || !regions.of(country)) return true;
+  return PAID_ONLY_COUNTRIES.has(new Intl.Locale('en-' + country).region ?? country);
 }
 
 /**
- * The /api/vision routes (POST /read). `getModel` is called per request, so a
+ * The /api/vision routes (POST /read). `getVision` is called per request, so a
  * fresh mock (which counts its tries) is used each time.
  */
-export function visionRouter(getModel: () => ModelCall | null): Router {
+export function visionRouter(getVision: () => VisionConfig): Router {
   const router = Router();
   router.post(
     '/read',
     safe(async (req, res) => {
-      if (paidOnlyRegion(req))
+      const { kind, model } = getVision();
+      const expected = req.body?.expectedMode;
+      // Old clients can still try the mock. No request can reach Google without explicit intent.
+      if (expected !== kind && !(expected === undefined && kind !== 'gemini'))
+        return res.status(409).json({ error: 'picture-reading mode changed, confirm the new mode before reading' });
+      if (!model) return res.status(503).json({ error: 'reading pictures is not set up on this server' });
+      if (paidOnlyRegion(req, process.env, kind))
         return res.status(451).json({ error: 'reading pictures is not available in your region on this server' });
-      const model = getModel();
-      if (!model)
-        return res.status(503).json({ error: 'reading pictures is not set up on this server (no GEMINI_API_KEY)' });
       const image = req.body?.image;
       if (typeof image !== 'string')
         return res.status(400).json({ error: 'image must be a PNG, JPEG or WebP data URL' });
@@ -249,16 +240,25 @@ export function visionRouter(getModel: () => ModelCall | null): Router {
       ) {
         return res.status(400).json({ error: `previous must be a list of ${CELLS} numbers, each 0, 1 or 2` });
       }
+      const controller = new AbortController();
+      const stop = () => controller.abort();
+      const timer = setTimeout(stop, READ_BUDGET_MS);
+      res.once('close', stop);
       try {
-        const result = await boardFromPicture(image, model, { previous });
+        const result = await boardFromPicture(image, model, { previous, signal: controller.signal });
         return res.json(result);
       } catch (e) {
-        if (e instanceof VisionError) {
-          // one line in the server log, to see quota or model problems; no picture, no key
-          console.warn(`vision: ${e.status} ${e.message}${e.detail ? ` (${e.detail})` : ''}`);
-          return res.status(e.status).json({ error: e.message });
-        }
-        throw e;
+        if (res.destroyed) return;
+        const failure = controller.signal.aborted
+          ? new VisionError(504, 'reading the picture timed out, try again')
+          : e instanceof VisionError
+            ? e
+            : new VisionError(500, 'reading the picture failed');
+        console.warn('vision read failed', failure.status);
+        return res.status(failure.status).json({ error: failure.message });
+      } finally {
+        clearTimeout(timer);
+        res.off('close', stop);
       }
     }),
   );

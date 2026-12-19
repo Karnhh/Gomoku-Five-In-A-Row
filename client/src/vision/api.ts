@@ -4,41 +4,21 @@
 import type { BoardFromPicture, Corners } from '@gomoku/ai/neuro-symbolic';
 import { API } from '../online/api.ts';
 
-/** What the server says about reading pictures, or 'unreachable' if it did not answer. */
-export type VisionStatus = 'gemini' | 'mock' | 'off' | 'unreachable';
+export type VisionMode = 'mock' | 'gemini';
+export type VisionStatus = VisionMode | 'off' | 'unreachable' | 'restricted';
 
-async function askServer(): Promise<VisionStatus> {
+/** A transient failure must not turn into a cached "off" for the rest of the visit. */
+export async function visionStatus(signal?: AbortSignal): Promise<VisionStatus> {
+  if (!API) return 'off';
   try {
-    const res = await fetch(`${API}/api/health`, { cache: 'no-store' });
+    const res = await fetch(`${API}/api/health`, { cache: 'no-store', redirect: 'error', signal });
+    if (!res.ok) return 'unreachable';
     const data = await res.json();
-    return data.vision === 'gemini' || data.vision === 'mock' ? data.vision : 'off';
+    if (data.visionRestricted) return 'restricted';
+    return ['mock', 'gemini', 'off'].includes(data.vision) ? data.vision : 'unreachable';
   } catch {
     return 'unreachable';
   }
-}
-
-/** The server's answer once it has come, kept in memory for the rest of the visit (never stored). */
-let known: VisionStatus | null = null;
-let asking: Promise<VisionStatus> | null = null;
-
-/**
- * Is reading pictures available on the server? Asked once per visit (the app asks as soon
- * as it starts, so the answer is usually here before the "Next move" page opens); a server
- * that did not answer is asked again next time.
- */
-export function visionStatus(): Promise<VisionStatus> {
-  if (known) return Promise.resolve(known);
-  asking ??= askServer().then((s) => {
-    asking = null;
-    if (s !== 'unreachable') known = s;
-    return s;
-  });
-  return asking;
-}
-
-/** The answer if it is already known, without asking. */
-export function knownVisionStatus(): VisionStatus | null {
-  return known;
 }
 
 /** Longest side of the pictures sent: enough to see the stones, small enough to upload quickly. */
@@ -119,18 +99,69 @@ export class VisionError extends Error {
  * Send a picture to the server to be read. `previous`: the board from an
  * earlier reading of the same position, to compare with.
  */
-export async function readBoardFromPicture(image: string, previous: number[] | null = null): Promise<BoardFromPicture> {
+export async function readBoardFromPicture(
+  image: string,
+  previous: number[] | null,
+  expectedMode: VisionMode,
+  signal?: AbortSignal,
+): Promise<BoardFromPicture> {
+  // The UI may have been left open through a deployment. Check before sending any bytes.
+  const mode = await visionStatus(signal);
+  if (mode === 'unreachable') throw new VisionError(0, 'network');
+  if (mode !== expectedMode) throw new VisionError(409, 'mode changed');
   let res: Response;
   try {
     res = await fetch(`${API}/api/vision/read`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image, previous }),
+      body: JSON.stringify({ image, previous, expectedMode }),
+      redirect: 'error',
+      signal,
     });
   } catch {
     throw new VisionError(0, 'network');
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new VisionError(res.status, data.error ?? 'error');
-  return data as BoardFromPicture;
+  if (!res.ok) throw new VisionError(res.status, 'read failed');
+  const data = await res.json().catch(() => null);
+  if (!validResult(data)) throw new VisionError(502, 'unexpected reply');
+  return data;
+}
+
+const cellIndex = (value: number) => Number.isInteger(value) && value >= 0 && value < 225;
+const point = (value: unknown) => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+
+/** Check the fields used by the board, grid overlay and reading details before rendering. */
+function validResult(data: BoardFromPicture | null): data is BoardFromPicture {
+  const reading = data?.reading;
+  if (!data || !reading) return false;
+  const { attempts, corners, stones } = reading;
+  return (
+    (data.board === null ||
+      (Array.isArray(data.board) &&
+        data.board.length === 225 &&
+        data.board.every((value) => value === 0 || value === 1 || value === 2))) &&
+    [null, 1, 2].includes(data.toMove) &&
+    [null, 1, 2].includes(data.winner) &&
+    (data.disagreements === null || Number.isInteger(data.disagreements)) &&
+    Array.isArray(data.suspects) &&
+    data.suspects.every(cellIndex) &&
+    Array.isArray(attempts) &&
+    attempts.every(
+      (a) =>
+        a &&
+        Array.isArray(a.errors) &&
+        a.errors.every((message) => typeof message === 'string') &&
+        typeof a.raw === 'string' &&
+        (a.model === null || typeof a.model === 'string') &&
+        [null, 1, 2, 3].includes(a.failedGate),
+    ) &&
+    (corners === null ||
+      (corners != null &&
+        point(corners.topLeft) &&
+        point(corners.topRight) &&
+        point(corners.bottomLeft) &&
+        point(corners.bottomRight))) &&
+    Array.isArray(stones) &&
+    stones.every((s) => s && cellIndex(s.cell) && point(s.point) && (s.color === 1 || s.color === 2))
+  );
 }

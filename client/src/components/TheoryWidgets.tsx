@@ -57,8 +57,8 @@ export function CandidateDemo() {
         </div>
         <p className="muted">
           {t(
-            'จุดสีม่วงคือตาที่ตัวคำนวณพิจารณา ช่องที่อยู่ไกลจากหมากทุกตัวแทบไม่มีผลกับเกม จึงตัดทิ้งได้ จากนั้นจัดอันดับด้วยคะแนนแบบเร็ว แล้วเก็บไว้แค่ 10–14 ตาแรกต่อ node',
-            'Purple dots are the moves the engine considers. Points far from every stone hardly matter, so they are dropped. The rest are ranked with a quick score and only the top 10–14 per node are kept.',
+            'จุดสีแดงอิฐคือตาที่ตัวคำนวณพิจารณา ช่องที่อยู่ไกลจากหมากทุกตัวแทบไม่มีผลกับเกม จึงตัดทิ้งได้ จากนั้นจัดอันดับด้วยคะแนนแบบเร็ว แล้วเก็บไว้แค่ 10–14 ตาแรกต่อ node',
+            'Brick-red dots are the moves the engine considers. Points far from every stone hardly matter, so they are dropped. The rest are ranked with a quick score and only the top 10–14 per node are kept.',
           )}
         </p>
         <p className="muted small">
@@ -158,7 +158,6 @@ export function EvalDemo() {
 /** One line of the move-ordering table: a search setting and its result (null until it has run). */
 interface BenchRow {
   key: string;
-  label: string;
   res: SearchResult | null;
 }
 
@@ -170,6 +169,12 @@ export function OrderingBench() {
   const [rows, setRows] = useState<BenchRow[] | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const variants: [string, string, Partial<SearchOptions>][] = [
+    ['mm', t('Minimax ไม่ตัดกิ่ง', 'Minimax, no pruning'), { alphaBeta: false }],
+    ['worst', t('α–β ลองตาแย่ก่อน', 'α–β, worst moves first'), { order: 'worst' }],
+    ['index', t('α–β เรียงตามตำแหน่งบนกระดาน', 'α–β, board order'), { order: 'index' }],
+    ['best', t('α–β ลองตาดีก่อน (move ordering)', 'α–β, best moves first (move ordering)'), { order: 'best' }],
+  ];
   async function run() {
     const eng = getEngine();
     eng.cancel();
@@ -182,13 +187,7 @@ export function OrderingBench() {
       rootWidth: 8,
       exactRoot: false,
     };
-    const variants: [string, string, Partial<SearchOptions>][] = [
-      ['mm', t('Minimax ไม่ตัดกิ่ง', 'Minimax, no pruning'), { alphaBeta: false }],
-      ['worst', t('α–β ลองตาแย่ก่อน', 'α–β, worst moves first'), { order: 'worst' }],
-      ['index', t('α–β เรียงตามตำแหน่งบนกระดาน', 'α–β, board order'), { order: 'index' }],
-      ['best', t('α–β ลองตาดีก่อน (move ordering)', 'α–β, best moves first (move ordering)'), { order: 'best' }],
-    ];
-    const out: BenchRow[] = variants.map(([key, label]) => ({ key, label, res: null }));
+    const out: BenchRow[] = variants.map(([key]) => ({ key, res: null }));
     setRows([...out]);
     for (let i = 0; i < variants.length; i++) {
       out[i] = { ...out[i], res: await eng.run(sample, SAMPLE.turn, { ...base, ...variants[i][2] }) };
@@ -236,7 +235,7 @@ export function OrderingBench() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.key}>
-                <td>{r.label}</td>
+                <td>{variants.find(([key]) => key === r.key)?.[1]}</td>
                 <td className="mono">{r.res ? num(r.res.nodes) : '…'}</td>
                 <td className="bar-cell">
                   <div className="bar">
@@ -1454,8 +1453,8 @@ export function NeuroArchitecture() {
 
       <figcaption className="muted small">
         {t(
-          'ตัวเลขตรงกับขั้นตอนด้านล่าง สีม่วงคือส่วน neural ซึ่งเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก ทุกคำตอบจากส่วนนี้จึงต้องผ่านส่วน symbolic สีเขียวอมฟ้าก่อนถึงมือคน',
-          'Numbers match the steps below. Purple is the neural part, the only one with no guarantee of being right, so every answer from it must pass the teal symbolic part before a person sees it.',
+          'ตัวเลขตรงกับขั้นตอนด้านล่าง สีแดงอ่อนคือส่วน neural ซึ่งเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก ทุกคำตอบจากส่วนนี้จึงต้องผ่านส่วน symbolic สีเขียวอมฟ้าก่อนถึงมือคน',
+          'Numbers match the steps below. The warm red tone marks the neural part, the only one with no guarantee of being right, so every answer from it must pass the teal symbolic part before a person sees it.',
         )}
       </figcaption>
     </figure>

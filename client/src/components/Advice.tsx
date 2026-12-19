@@ -124,24 +124,68 @@ interface Props {
 export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, idleText, note }: Props) {
   const { t } = useLang();
   const { result, thinking, runId } = advice;
+  // On a phone the box folds to one row (the switch, the suggested move, and a button that opens
+  // the rest), with the progress as a thin line, so the board, the advice and the buttons under
+  // it fit on one screen. Wider screens always show everything and never see the fold button.
+  const [open, setOpen] = useState(false);
+  const best = active && result && result.moves.length > 0 ? result : null;
+  const peek = !active
+    ? (idleText ?? '')
+    : best
+      ? `${cellLabel(best.best)} · ${fmtScore(best.score)}`
+      : t('กำลังคิด…', 'Thinking…');
   return (
-    <div className="card hint-box">
-      <label className="check">
-        <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
-        <span>{t('แสดงคำแนะนำตาต่อไป', 'Show next-move advice')}</span>
-      </label>
+    <div className={`card hint-box ${open ? 'open' : ''}`}>
+      <div className="hint-head">
+        <label className="check">
+          <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
+          <span className="label-long">{t('แสดงคำแนะนำตาต่อไป', 'Show next-move advice')}</span>
+          {/* the folded row on a phone has room for a word, not a sentence */}
+          <span className="label-short" aria-hidden="true">
+            {t('คำแนะนำ', 'Advice')}
+          </span>
+        </label>
+        {on && (
+          <>
+            {/* the same news as the status line below, which screen readers already hear */}
+            <span className={`hint-peek ${best ? 'mono' : 'muted'}`} aria-hidden="true">
+              {peek}
+            </span>
+            <button
+              className="hint-more"
+              aria-expanded={open}
+              aria-label={t('รายละเอียดคำแนะนำ', 'Advice details')}
+              onClick={() => setOpen(!open)}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
       {on && (
         <>
-          <div className="field">
-            <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-            <div className="seg small fill">
-              {THINK_TIMES.map((ms) => (
-                <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => onTime(ms)}>
-                  {ms / 1000}s
-                </button>
-              ))}
+          <details className="think-settings">
+            <summary>
+              {t('เวลาคิด', 'Thinking time')} · {timeMs / 1000}s
+            </summary>
+            <div className="field">
+              <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
+              <div className="seg small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
+                {THINK_TIMES.map((ms) => (
+                  <button
+                    key={ms}
+                    aria-pressed={timeMs === ms}
+                    className={timeMs === ms ? 'on' : ''}
+                    onClick={() => onTime(ms)}
+                  >
+                    {ms / 1000}s
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          </details>
           {/* One shape in every state, so the panel never changes height and the buttons under it
               never jump: a status row (thinking, how long it took, or what it is waiting for), then
               two lines (the move, then its score and depth), whatever the numbers. */}
@@ -179,7 +223,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                   {t('หยุดคิด', 'Stop')}
                 </button>
               </div>
-              <div className="hint-line">
+              <div className="hint-line" role="status">
                 {active && result && result.moves.length > 0 ? (
                   <>
                     <span>
@@ -201,7 +245,10 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               </div>
             </>
           )}
-          <p className="muted small">{note}</p>
+          <details className="hint-about">
+            <summary>{t('อ่านคำแนะนำอย่างไร', 'About suggestions')}</summary>
+            <p className="muted small">{note}</p>
+          </details>
         </>
       )}
     </div>

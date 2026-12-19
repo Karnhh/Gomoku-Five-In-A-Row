@@ -15,6 +15,8 @@ export type { First, Reason, RoomView, Status };
 export interface Room {
   /** five characters, shared with the friend who joins */
   code: string;
+  /** Stable for the lifetime of this room. Absent on rooms created before this field existed. */
+  roomId?: string;
   /** SHA-256 hash of each color's secret seat token ('' while the seat is empty) */
   tokens: { 1: string; 2: string };
   /** thinking time per player in minutes; 0 = no clock */

@@ -31,29 +31,32 @@ The site is bilingual (Thai / English) and supports dark mode.
 
 ### Getting started
 
-Requires Node.js 22 or newer.
+Use the Node.js version in `.nvmrc` (`nvm use`). Run these commands from the repository root.
 
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run dev          # frontend  http://localhost:5173
-npm test             # unit tests for the rules, the AI (engine, picture reading) and the server
+npm test             # game, engine, API and client tests
 npm run typecheck
 npm run lint         # ESLint: code-quality rules for every package
-npm run format       # Prettier: rewrites every file in the project's style (format:check only reports)
+npm run format:check # npm run format rewrites files
 npm run build
+npm run bundle -w server
 ```
 
 Code style: Prettier formats every file (settings in `.prettierrc.json`, 120 columns, single quotes) and ESLint (`eslint.config.mjs`) checks the code with the TypeScript and React Hooks rules. Every file starts with a comment on what it is for, and everything a file exports has a `/** … */` comment, so editors show it on hover. Run `npm run format` and `npm run lint` before committing.
 
-To try online play without touching the database, start the `api-memory` entry of `.claude/launch.json`: the API on port 3000 with `MONGODB_URI_DEV` blanked (rooms are kept in memory and vanish on restart) and the stand-in picture model. Two browser tabs on different ports (`dev` on 5173 and `dev2` on 5174) keep separate seat keys, so they act as two devices.
+For an isolated local run, leave `MONGODB_URI_DEV` empty, set `VISION_MOCK=true` on the API, and check `/api/health` for `local`, `memory` and `mock`. Restarting clears in-memory data. Use synthetic boards only.
+
+The workflow in `.github/workflows/checks.yml` checks pull requests to `dev` and pushes to `dev`. The web build emits `THIRD_PARTY_NOTICES.txt` for bundled packages and fonts. Check the link from References after deploying. Before merging, test Back → Keep playing in both local modes, toggle TH/EN with a help search, play the game tree with the keyboard, and test joining, refreshing and forgetting a seat in separate browser profiles.
 
 ### Screens and input
 
-- **Every screen size:** checked against every Apple screen from the first iPhone (320×480 points) to the iPhone 18 Pro Max, iPhone Duo (inner and outer screens, also with its side menu open), every iPad, Macs, iMac, Studio Display, Pro Display XDR (3008×1692), HomeView (1:1) and Vision Pro, in portrait and landscape: no page scrolls sideways and the whole board fits on the screen.
+- **Responsive layout** — test small and large viewports in both orientations, zoomed text and landscape safe areas on the target devices.
 - **Landscape:** on landscape screens that are short or under 860 points wide, the board sits on the left as large as the height allows, and the rest beside it scrolls on its own. The menu's real height is measured (`--nav-h`), so boards are sized to the room actually left under it.
 - **Safe areas:** content stays clear of notches, the Dynamic Island, the home bar and side menus on every edge.
 - **Hover:** with a mouse, a trackpad, or an Apple Pencil hovering over an iPad, buttons respond and the board shows a faint stone in the color to move. Hover effects switch on only once such a pointer is seen, so taps on phones never leave one stuck.
-- **120 Hz and up:** animations use transform and opacity, which the browser runs at the screen's own rate; the board is not redrawn on clock ticks; the engine runs in a Web Worker. Measured on a 120 Hz MacBook Pro: 118–120 fps while playing and while the engine searches. Safari on iPhone keeps web pages at 60 Hz by default, which a page cannot change. With "Reduce motion" on, animations are switched off except the thinking bar.
+- **High refresh rates** — the browser schedules animation frames. Measure frame pacing on real hardware with advice running and with reduced motion enabled. Display refresh rate alone does not predict frame rate.
 
 ### Project layout (monorepo, npm workspaces)
 
@@ -75,7 +78,7 @@ client/   Vite + React + TypeScript (the website)
 server/   Express + TypeScript
   src/game.ts                 all room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
-  src/store.ts                room storage: MongoDB if MONGODB_URI (production) or MONGODB_URI_DEV (anything else) is set, otherwise in memory
+  src/store.ts                room storage and deployment-specific database selection
   src/rooms.ts                room routes
   src/multirooms.ts           3–8 player room routes (/api/multi)
   src/http.ts                 helpers both room routers share (codes, tokens, errors)
@@ -105,7 +108,7 @@ In the examples below the frontend ends up at `https://my-gomoku.vercel.app` and
 3. Set **Root Directory** to `client` and **Framework Preset** to **Vite**.
 4. Leave everything else alone, add no environment variables, and press **Deploy**.
 
-That is all. The site works, and the Play page shows online play as "Coming soon".
+With no API configured in the build, local play and on-device analysis work. Online rooms and photo reading are unavailable.
 
 #### Part 2: switching online play on
 
@@ -114,17 +117,17 @@ Do the steps in this order. Turning online play on before the backend exists giv
 **Step 1. Create the database (MongoDB Atlas)**
 
 1. Create a free **M0** cluster. Any name is fine.
-2. **Database Access:** create a user and keep its password.
-3. **Network Access:** add `0.0.0.0/0`. Vercel's addresses change all the time, so a fixed list does not work.
+2. Create a dedicated database user for each environment. Limit access to the intended database and the operations the app needs, including index creation.
+3. Restrict the [Atlas IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/) to trusted egress addresses or use private networking. Verify connectivity from the backend before enabling rooms.
 4. **Connect → Drivers:** copy the connection string, which starts with `mongodb+srv://`, and put the real password in place of `<db_password>`.
 
-Do not create a database or collection by hand. The server creates everything the first time it is used.
+The API initializes collections and indexes on first use. Check permissions with a disposable room in an isolated test environment.
 
 **Step 2. Create the backend project**
 
 1. On Vercel: **Add New → Project** and pick the **same repo** again.
 2. Set **Root Directory** to `server` and **Framework Preset** to **Other**.
-3. Add the environment variables (the third is optional):
+3. Scope these settings to **Production**. Leave Gemini off until its audience, terms and data handling have been reviewed.
 
    | Name             | Value                                                       | Type   |
    | ---------------- | ----------------------------------------------------------- | ------ |
@@ -136,19 +139,19 @@ Do not create a database or collection by hand. The server creates everything th
 
 **Step 3. Check the backend**
 
-Open `https://my-gomoku-api.vercel.app/api/health` in a browser. You should see:
+Open `https://my-gomoku-api.vercel.app/api/health`. Example with online rooms configured and photo reading off
 
 ```json
 {
   "ok": true,
   "store": "mongodb",
   "env": "production",
-  "vision": "gemini",
-  "visionModels": ["gemini-robotics-er-2-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+  "vision": "off",
+  "visionModels": []
 }
 ```
 
-If you see `"store":"memory"`, the `MONGODB_URI` variable did not arrive. Fix that before going on. `"vision":"off"` only means `GEMINI_API_KEY` is not set: everything else works, and the picture card stays hidden.
+Health reports configuration. `store: mongodb` does not test connectivity. `disabled` means rooms are switched off or missing configuration. Only a local run without a database can use `memory`. Verify storage by creating and rejoining a test room. Photo reading has its own `vision` status.
 
 **Step 4. Tell the frontend about the backend**
 
@@ -165,7 +168,7 @@ Vercel warns that `VITE_` values are visible in the browser. For these two that 
 
 **Deployments →** the `⋯` menu of the latest one **→ Redeploy**, with the environment set to Production. Without this step nothing changes, because `VITE_` values are fixed into the site when it is built.
 
-Open the Play page: the "Create room" form is there.
+Open Play → Online and verify Create room in a test environment.
 
 #### Rules for the addresses
 
@@ -177,32 +180,32 @@ Most problems come from the two address variables. Each one holds the **other** 
 
 #### After the first deployment
 
-- **A new commit:** just push. Vercel rebuilds and publishes both projects by itself, at the same addresses. Nothing to do on Vercel.
+- **Release order** — deploy the API first, then the frontend. Clients predating `expectedMode` cannot submit to Gemini after the API upgrade. Refresh old tabs. If reverting, keep photo reading off until both versions agree.
 - **A changed environment variable:** redeploy that project. For the frontend this is always needed; for the backend a redeploy is also the reliable way to pick the change up.
 - **A changed database password:** update `MONGODB_URI` in the backend project and redeploy it.
-- **Switching online play off again:** remove `VITE_ONLINE` from the frontend project and redeploy.
+- **Disable online play** — set `ROOMS_DISABLED=true` on the backend and redeploy. The room endpoints respond with HTTP 503. Remove `VITE_ONLINE` and rebuild the frontend to hide the controls.
 
 #### Branches and previews
 
-Only the production branch (`main`) updates the real site. Pushing any other branch, such as `feature/multiplayer`, makes Vercel build a **Preview** of both projects at addresses of their own (`<project>-git-<branch>-<account>.vercel.app`); the real site does not change until the branch is merged into `main`. Things to know:
+Check the production branch and deployment environment for both projects. A branch name alone does not prove which data or services it uses.
 
-- **Preview variables:** variables ticked for _Preview_ are used by previews too, but the database is the exception: only production reads `MONGODB_URI`. A preview backend (and a local run) reads `MONGODB_URI_DEV` instead, so preview data cannot reach the real database. Without `MONGODB_URI_DEV` a preview keeps rooms in memory, which loses them between requests, and `/api/health` says so. Every event and game record carries an `env` field (`production`, `preview`, `development` or `local`, from Vercel's `VERCEL_ENV`), so preview and local data can be filtered out: see "Looking at the data". `/api/health` shows the value too.
-- **Online play and picture reading on a preview:** a preview frontend still points at the production backend (`VITE_API_URL`), which only accepts requests from the addresses in `CLIENT_ORIGIN`, so these two features fail there. To test them, give the branch its own values: in the frontend project, `VITE_API_URL` = the backend's branch address (Preview, that branch only); in the backend project, add the frontend's branch address to `CLIENT_ORIGIN` for Preview. Then redeploy both previews. Play on one device (two or 3–8 players), the theory and the advice on "Next move" need no backend and work on any preview.
-- **Who can open a preview:** Vercel protects previews by default (Settings → Deployment Protection), so only people signed in to the Vercel team can open them until that is turned off.
+- **Data** — Production uses `MONGODB_URI` and database `gomoku`. For other environments, configure both `MONGODB_URI_DEV` and `MONGODB_DB_DEV` (e.g. `gomoku_dev`). Use a separate test account. Verify any previous data location before switching. Incomplete Preview configuration disables rooms.
+- **Preview** — with `VERCEL_ENV=preview`, the frontend uses only `VITE_PREVIEW_API_URL` (the HTTPS test API). Leave it blank to disable API features. Set `VITE_ONLINE=true` for rooms and `CLIENT_ORIGIN` on the test API to the matching frontend origin. Use `VISION_MOCK=true` or leave reading off. Live Gemini on Preview needs a separate key and `GEMINI_PREVIEW_ENABLED=true`.
+- **Access** — verify deployment protection on both projects while signed out. Check the built API target, CORS and health before testing. Confirm synthetic room data stays in the test database. Review retention, deletion, privacy contacts, quotas and access to logs before opening to the public.
 
 #### If something goes wrong
 
-| What you see                                                    | Likely cause                                                                                                                                  |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Play page still says "Coming soon"                          | the frontend was not redeployed after Step 4, or `VITE_ONLINE` is not exactly `true`                                                          |
-| "Create room" says it cannot reach the server                   | `VITE_API_URL` is wrong, or the backend is not deployed                                                                                       |
-| The browser console shows a CORS error                          | `CLIENT_ORIGIN` does not match the frontend's address character for character                                                                 |
-| Creating a room hangs for a long time, then fails               | Atlas Network Access lacks `0.0.0.0/0`, or the password inside `MONGODB_URI` is wrong                                                         |
-| `/api/health` shows `"store":"memory"`                          | `MONGODB_URI` is missing from the backend project                                                                                             |
-| Online play works on the main address but not on a preview link | preview addresses are not in `CLIENT_ORIGIN`; add them, separated by commas, if you need them                                                 |
-| "Import a board from a picture" does not appear on "Next move"  | `/api/health` shows `"vision":"off"`: `GEMINI_API_KEY` is missing from the backend project, or the backend was not redeployed after adding it |
-| Reading a picture says every model is busy or out of quota      | Gemini is crowded, or the free daily quota is used up. Wait and try again, or add another model to `GEMINI_MODELS`                            |
-| Reading a picture says it took too long                         | the request ran past Vercel's 60-second limit (`maxDuration` in `server/vercel.json`); try again                                              |
+| What you see                                               | Likely cause                                                                                                                                  |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Online play is missing                                     | Check `VITE_ONLINE=true` and the API address for this build. Rebuild the frontend.                                                            |
+| "Create room" says it cannot reach the server              | `VITE_API_URL` is wrong, or the backend is not deployed                                                                                       |
+| The browser console shows a CORS error                     | `CLIENT_ORIGIN` does not match the frontend's address character for character                                                                 |
+| Room creation stalls                                       | Check Atlas access, credentials, database permissions and index creation from the backend.                                                    |
+| Health shows `store: disabled`                             | Check `ROOMS_DISABLED`, the environment and its database configuration.                                                                       |
+| Preview cannot reach the API                               | Check `VITE_PREVIEW_API_URL`, protection on each project and `CLIENT_ORIGIN` on the test API.                                                 |
+| Photo reading unavailable                                  | On Analyze → Photo, check the status and retry. Check the API origin, `vision` and `visionRestricted` in health.                              |
+| Reading a picture says every model is busy or out of quota | Gemini is crowded, or the free daily quota is used up. Wait and try again, or add another model to `GEMINI_MODELS`                            |
+| Reading times out                                          | The API gives the model calls a combined 50 seconds. The client aborts the read after 65 seconds. Check platform limits and provider latency. |
 
 #### How the backend build works
 
@@ -219,7 +222,7 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 
 ### Reading a board from a picture (neuro-symbolic)
 
-On "Next move", "Import a board from a picture" takes a screenshot of a 15×15 black-and-white board (choose, drop or paste it), or a photo taken with the camera ("Open the camera": the back camera on a phone, any webcam on a computer). A vision model points at the four corners of the grid and at every stone; exact geometry (a homography) puts each stone on its intersection; the geometry and the rules of the game check the answer and send any problems back for another try; and the person confirms the board before the engine looks for the best move. The grid worked out from the corners is drawn over the picture, and the picture can be read a second time, cropped to the board ("Crop to the board and read again"), with every difference between the two readings marked. How it works, and how it maps to the course's neuro-symbolic lab: [`ai/README.md`](ai/README.md).
+In Analyze → Photo, choose, drop or paste a picture of a 15×15 board, or take one using the camera. Review the selected picture and recipient before pressing Read. Check the resulting stones before using the board.
 
 **Architecture** (what runs where; the numbers match the steps in section 10 of `/theory`):
 
@@ -257,17 +260,17 @@ flowchart TB
 ```
 
 - **Model:** Google Gemini, called from the server: `gemini-robotics-er-2-preview` first, then `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` as fallbacks. The first is built for locating things in pictures: on a real 28-stone photo it placed every stone right, where `gemini-3.5-flash-lite` got 3 points wrong. Its free tier allows only 20 requests a day per project, after which the fallbacks answer. It is a preview model, so Google may change or withdraw it; if it disappears (404) the fallbacks take over. When a model is busy (503), rate-limited or out of quota (429), or gone (404), the next one is tried; if all are busy, the server waits 1.5 s and goes round once more, then tells the page to try again later. A model that has not answered within 25 s counts as busy. A bad key or a bad request (400/401/403) stops at once; a 400 is first asked once more without the answer schema, in case that option was the problem. The page shows which model answered each try, and the experiment records it. To change the list: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (comma-separated, first is tried first).
-- **Where it is offered:** on the free quota, the Gemini API terms allow serving end users only outside the EU/EEA, Switzerland and the UK, so on Vercel the server refuses picture reading (HTTP 451) to visitors from those countries, using the country Vercel's edge reports. Setting up a board by hand still works everywhere. If the Gemini project is on a paid plan, set `GEMINI_PAID=true` to offer it everywhere. Check the current [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms) before deploying.
+- **Before enabling Gemini** — review the [Gemini API terms](https://ai.google.dev/gemini-api/terms), including intended use, age restrictions, regions and billing. Keep it off for an audience likely to include minors. On Vercel, without `GEMINI_PAID=true`, the API rejects Gemini reads in the EEA, Switzerland and the UK, and when it cannot identify the country. Set that flag only for a verified paid project. This check alone cannot establish eligibility.
 - **Why it points instead of writing the board:** asked to write 15 rows of `.` `X` `O`, models have to count lines and put stones one or two lines off. Pointing at positions is what they do well, and the counting is done by exact arithmetic. With `gemini-3.5-flash-lite`, this took a real screenshot from 8 wrong points to none in most runs, and a 28-stone photo from 34–37 wrong points to 0–4. The mistakes left are mostly missed stones: the stone-count rule catches them only when the counts become impossible, so the zoomed second reading and the person's check still matter. A stone more than 0.45 of a square from every intersection is rejected and one more than 0.35 away is marked for checking; both values come from measurements on real pictures (correct stones were up to 0.48 away, wrong ones 0.51 and more). The answer shape is also sent as a JSON schema (structured output), so the model cannot write broken JSON; a model that refuses that option is asked again without it.
-- **Set up:** get a key at https://aistudio.google.com/apikey and add `GEMINI_API_KEY=...` to `server/.env` locally, and to the backend project on Vercel (Settings → Environment Variables, type **Secret**), then redeploy the backend. The card appears on its own once the server reports it is set up; nothing is needed on the frontend project, which finds the backend through the same `VITE_API_URL` as online play. Never put the key in a `VITE_` variable: those are sent to every browser. Without a key the card is hidden.
+- **Configuration** — keep `GEMINI_API_KEY` on the backend. Remove it to turn off real model calls. `VISION_MOCK=true` takes precedence over the key. Rebuild or redeploy after changes.
 - **Without a key:** run the API with `VISION_MOCK=true` (the `api-mock` entry in `.claude/launch.json`) to try every step with a stand-in model.
-- **Camera:** it starts on the main back lens. Asked for "a back camera", iPhones give a virtual camera made of several lenses ("Back Dual Wide Camera" and the like) that often starts on the ultra-wide lens, whose curved edges spoil the grid geometry, so once the camera names are known the view moves to the plain main lens. When the device has several cameras (front and back, several back lenses, sometimes several front ones), a "Camera" list shows every camera the browser reports, by the names the device gives them (main lens first, marked as recommended, each with a short note such as "several lenses in one" or "extra wide, curved edges"); the choice is kept until the page is closed. Some phones show browsers fewer lenses than their camera app has. On a Mac, an iPhone nearby with Continuity Camera turned on appears in the list by itself (the list refreshes when cameras come and go), and so does Desk View when macOS and the browser offer it. A Mac names an iPhone camera after the phone ("Pat Camera", not "iPhone Camera"); it is recognised by its Desk View partner of the same name. macOS may offer Desk View while the browser does not pass it on to web pages; the card then explains the way round: copy a screenshot of the Desk View app's window (⌘⇧4, Space, Control-click) and paste it with ⌘V. A web page cannot turn these on itself, and through Continuity Camera macOS, not the page, decides which iPhone lens is used. A zoom slider appears when the camera can zoom (on an iPhone's multi-lens camera, zooming also moves between lenses), and a "Flash on" button when the browser can switch the camera's light on; the light stays on until it is switched off or the camera closes. Web pages can only switch the light on or off: its brightness and beam width are kept for native apps. Two options stay off until the user ticks them: "Adjust exposure" (a slider from darker to brighter than the camera's automatic choice, shown only when the browser can change it, for example Chrome on Android) and "Night mode", which works in every browser: the photo is made from the frames of about one second (at most 30, spread evenly), averaged to remove noise and then brightened (at most 3×), so the device must be held still. Gathering for a fixed time keeps the light collected the same at any frame rate. Real long exposures are not available to web pages in most browsers. The camera tries to move to more detail, up to 4K, then to a higher frame rate that keeps that detail, up to 120 fps, as far as the browser allows (detail comes first; a try counts only if it really improves, and anything that would lower the resolution is undone); the format in use is shown under the picture, e.g. "3840×2160 · 60 fps". The photo sent to be read is still shrunk to 1280 px, but the second reading ("Crop to the board and read again") cuts the board out of the full-size photo. Pressing the shutter makes a short click, generated in the page, and a short buzz: on iPhones the page asks to be treated as ambient sound, so the silent switch mutes the click (other phones do not tell web pages whether they are on silent, so there it follows the media volume); the buzz uses the Vibration API on Android and, on iPhones, the haptic tap of a switch control (Safari 18 and later; a widely used workaround that a future iOS could stop). The lens aperture cannot be set from a web page: phones with a variable aperture (such as the iPhone 18 Pro) offer that only to native apps. The live view stays in the browser; only the photo taken is sent, like an uploaded picture, and the camera switches off right after the photo, on "Close the camera", or when the card is hidden. Browsers only allow the camera on `https://` addresses and on `localhost`; elsewhere (such as testing on a phone through the computer's `http://` network address) the button opens the phone's own camera app instead. Photos read less reliably than screenshots: keep the whole board in view and shoot from straight above.
-- **Where pictures go:** in the browser the picture stays in the page's memory until the page is closed or reloaded. The server holds it in memory only while the request runs: it is not written to disk, the database or the logs. When a reading fails, the server prints one line to the hosting log (Vercel → Logs) with the status and the reason, never the picture. It is sent to Google to be read. On Gemini's free tier, Google may use what is sent to improve its products and people may review it (the paid tier does not), so the card asks users not to send pictures with personal information. Gemini's terms also require users to be 18 or older.
+- **Camera** — supported controls depend on the camera, OS and browser. Check lens selection, focus, resolution, orientation, permission denial and camera release on physical devices.
+- **Picture handling** — the browser prepares the JPEG locally and checks the API mode before a read. The initial read sends the entire resized picture. A crop retry sends a crop and the earlier board. Mock reads send data to the app server only. Gemini reads forward the picture to Google and can involve retries. The app does not write pictures to MongoDB. Review provider policies, host logs and retention separately. Avoid identifiable people or private information in the frame.
 - **Experiment:** put screenshots and their right answers in `experiments/vision/` and run `npm run vision:eval`; add `-- --max-calls=6` to cap how many times the model is called (see the README there).
 
 ### Online mode
 
-Online play is off by default, because it needs the backend and a database. With no configuration, `/play` shows a "Coming soon" card and `/room/:code` redirects to `/play`. It switches on when the website is built with `VITE_ONLINE=true`.
+Online play requires `VITE_ONLINE=true` and an API endpoint. Development uses `http://localhost:3000` by default. Built sites require the environment-specific URL. Without online play, shared room routes return to local setup.
 
 What it offers once enabled:
 
@@ -279,8 +282,8 @@ What it offers once enabled:
 - A player may ask for a time-out of 5 to 60 seconds. The opponent has 5 seconds to answer, and play simply goes on meanwhile. If they agree, both clocks stop, the board is hidden from everyone (spectators included) and a countdown is shown; then play resumes by itself. No answer, or a refusal, changes nothing.
 - Players see how many spectators are watching.
 - Next-move advice is available in a room: it is computed on the player's own device and shown on their own turns only; the opponent does not see it.
-- No login: each browser keeps its room token in `localStorage`.
-- It polls once a second, and rooms idle for 24 hours are deleted.
+- The browser saves a seat key in `localStorage` when possible. If saving fails, the key lasts only for this page session. Forget seat removes the local key. Close other open tabs on shared devices.
+- Active rooms poll about once a second. MongoDB can expire room state 24 hours after its last update. Deletion is asynchronous.
 
 **Trying it locally**
 
@@ -296,7 +299,7 @@ To put online play on the internet, follow [Deploying to Vercel](#deploying-to-v
 The site has no accounts and no passwords; what it protects is who holds which seat, the database, and the picture-reading quota. Checked against the OWASP Top 10 and the DVWA list (brute force, injection, CSRF, file inclusion and upload, weak session IDs, XSS, weak cryptography).
 
 - **Seats:** a seat is opened by a 128-bit random token (made with Node's `crypto` or the browser's `crypto.getRandomValues`). The database stores only its SHA-256 hash, and tokens are compared in constant time, so a copy of the database hands out no seats. Rooms created before this change keep working until they expire.
-- **No cookies, so no CSRF:** the token travels in an `Authorization` header that another site cannot add, and CORS lets only the site itself read the API (the local development origins are refused on the real site).
+- **Access** — seat keys travel in an `Authorization` header. CORS limits browser origins. Protect the API separately. Scripts on this origin can read persisted keys. See [OWASP guidance on local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage).
 - **Rate limits** (`server/src/security.ts`), per client:
 
   | What                                       | Limit                                                              |
@@ -306,30 +309,31 @@ The site has no accounts and no passwords; what it protects is who holds which s
   | Creating rooms                             | 300 every 10 minutes                                               |
   | Reading a picture                          | 20 every 10 minutes                                                |
 
-  A client is told apart by its IP address scrambled with a random key that exists only in the server's memory; the address is never logged or stored. A school network usually reaches the server from one address, so the limits are sized for a few hundred devices behind it. On Vercel each running instance counts on its own, so for a shared limit also turn on rate limiting in the project's Firewall settings.
+  The limiter uses a keyed digest of the IP address in process memory. Users on a shared network can share a limit. Instances and restarts have independent counters. Configure shared quotas and provider spending limits before public use.
 
 - **Input:** room codes must be 5 characters of the code alphabet, cells whole numbers on the board, options one of the allowed values, and the advice block is rebuilt field by field. Database queries are built only from these checked values, so there is no NoSQL injection. Bodies are capped at 10 KB (8 MB for pictures), and a picture must really start like a PNG, JPEG or WebP file, not just claim to be one.
 - **Output:** React escapes all text and the site never inserts HTML, evaluates code, or runs shell commands. Errors from the model service are written to the server log only; visitors see a plain message.
 - **Headers:** the API sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, a CSP that allows nothing, and HSTS on Vercel; it does not name its framework. The built site carries a Content Security Policy (scripts from the site only; data only to the site and its API) and `client/vercel.json` adds framing protection, `Permissions-Policy` (the camera for this site only), `Referrer-Policy`, `Cross-Origin-Opener-Policy` and HSTS.
-- **Availability:** if MongoDB cannot be reached, requests fail with a 500 and the next one tries again; the server stays up. Spectator lists are capped at 100 per room, so they cannot grow a room without limit.
-- **Dependencies:** `npm audit` reports no known vulnerabilities (mongodb 7.10, react-router 7.18, vite 6.4, esbuild 0.25, as of December 2026). New holes are found all the time: run `npm audit` before each release, or turn on Dependabot alerts on GitHub. Holes nobody knows about yet (zero-days) cannot be patched in advance; the policy, headers, checks and limits above are there so that one would be hard to use.
+- **Availability** — if a database connection fails the API can retry on a later request. A disabled room service returns 503 independently of photo reading. The client stops automatic retries on that response and retains the seat key.
+- **Dependencies** — use the lockfile and check `npm audit`, runtime advisories and provider runtime versions before release. CI fails for high or critical npm advisories.
 - **Secrets** live only in `server/.env` (never committed) and in Vercel's environment variables. If one has ever been shown somewhere else, change it in MongoDB Atlas or Google AI Studio and update Vercel.
 
 ### Logging
 
-Online games are logged so that play can be analysed later. Local games (two players on one device) and the "Next move" page run entirely in the browser, never reach the server, and are not logged. The one exception is importing a board from a picture: the picture goes to the server to be read, and that is not logged either.
+The API logs online play for analysis. Local games and move searches run in the browser. Photo reading uses the configured API as described above.
 
-**What is never stored:** names, accounts, e-mail addresses, IP addresses, user agents or device details, and player tokens. A log entry is tied only to a random 5-character room code. The site says so on the `/manual#privacy` section and under the "Create room" button.
+Events and summaries contain room identifiers, moves, timing and advice metadata. Raw seat keys are excluded from game logs. Live rooms hold hashes. Check infrastructure and provider logs separately. Document access, a retention period, deletion procedures and a privacy contact before launch.
 
-**Where:** two collections in the `gomoku` database, written by `server/src/log.ts` through `server/src/store.ts`.
+MongoDB collections used by `server/src/store.ts`
 
-| Collection | One document per                     | Deleted automatically          |
-| ---------- | ------------------------------------ | ------------------------------ |
-| `events`   | thing that happened, in time order   | never                          |
-| `games`    | finished game                        | never                          |
-| `rooms`    | room in play (live state, not a log) | 24 hours after the last change |
+| Collection            | One document per                                           | Deleted automatically                |
+| --------------------- | ---------------------------------------------------------- | ------------------------------------ |
+| `events`              | thing that happened, in time order                         | never                                |
+| `gamesV2`             | finished game in a new room, unique by `roomId` and `game` | no TTL                               |
+| `games`               | finished game in a legacy room without `roomId`            | no TTL                               |
+| `rooms`, `multirooms` | live room state, including seat hashes                     | TTL of 24 hours from the last update |
 
-**When it is written:** right after the room change is saved, inside the same request. A rejected action (wrong turn, occupied point) is not logged. If a log write fails, the error is printed and the game carries on: logging never blocks play.
+Logging is best effort after a room change. A write failure can leave incomplete event or summary data. The upgrade leaves existing records and indexes in place. Use `roomId` to distinguish rooms that reused the same short code. Review legacy records separately.
 
 #### Event types
 
@@ -350,7 +354,7 @@ Online games are logged so that play can be analysed later. Local games (two pla
 | `timeout`         | the server finds that a clock has run out                                              | the side that ran out                         | `ply`                                                              |
 | `rematch_request` | the first player asks for another game                                                 | the asker                                     | `ply`                                                              |
 | `rematch_start`   | the second player agrees; colors swap                                                  | the one who agreed                            | `game` is already the new game number                              |
-| `finish`          | a game ends, for any reason (exactly one per game)                                     | `null` (written by the server)                | `ply`, `winner`, `reason`, `clock`                                 |
+| `finish`          | a game ends, for any reason                                                            | `null` (written by the server)                | `ply`, `winner`, `reason`, `clock`                                 |
 | `start`           | a 3–8 player game starts: all seats taken, or started early by player 1                | player 1 when started early, otherwise `null` | `players`                                                          |
 | `leave`           | a player leaves a 3–8 player game                                                      | the one who left                              | `ply`                                                              |
 | `skip`            | a turn passes because the player to move was offline for 30 s and the turn waited 15 s | the player skipped                            | `ply`                                                              |
@@ -360,14 +364,15 @@ Events from 3–8 player rooms also carry `mode: 'multi'` and `players` (3–8),
 
 #### Fields common to every event
 
-| Field   | Meaning                                                                                                                                                                                         |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`  | one of the types above                                                                                                                                                                          |
-| `code`  | room code, such as `JARZ5`                                                                                                                                                                      |
-| `game`  | game number inside the room; starts at 1 and goes up on each rematch                                                                                                                            |
-| `at`    | when it happened, as a UTC date (Thailand is UTC+7)                                                                                                                                             |
-| `color` | `1` = black, `2` = white, `null` = the server                                                                                                                                                   |
-| `env`   | where it was recorded: `production` (the real site), `preview` (a branch preview), `development` or `local`. Records made before this field existed have none; they all came from the real site |
+| Field    | Meaning                                                                                                                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`   | one of the types above                                                                                                                                                                          |
+| `code`   | short room code, reusable after expiry                                                                                                                                                          |
+| `roomId` | random ID assigned when a new room is created, absent in legacy records                                                                                                                         |
+| `game`   | game number inside the room; starts at 1 and goes up on each rematch                                                                                                                            |
+| `at`     | when it happened, as a UTC date (Thailand is UTC+7)                                                                                                                                             |
+| `color`  | `1` = black, `2` = white, `null` = the server                                                                                                                                                   |
+| `env`    | where it was recorded: `production` (the real site), `preview` (a branch preview), `development` or `local`. Records made before this field existed have none; they all came from the real site |
 
 #### Fields of a `move` event
 
@@ -392,11 +397,11 @@ Events from 3–8 player rooms also carry `mode: 'multi'` and `players` (3–8),
 
 When advice is off, `advice.on` is `false` and every other `advice` field is `null`.
 
-#### A `games` document
+#### A `gamesV2` document
 
 | Field                                | Meaning                                                                                                                    |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `code`, `game`                       | which room and which game in it (unique together)                                                                          |
+| `roomId`, `game`, `code`             | unique room ID and game number, plus a reusable short code                                                                 |
 | `minutes`                            | thinking time per player; `0` = no clock                                                                                   |
 | `moves`, `labels`                    | the final move list, as cell numbers and as labels; moves that were taken back are not in it                               |
 | `plies`                              | number of moves                                                                                                            |
@@ -423,20 +428,20 @@ The fourth line reads: Black placed the 5th stone on G9 after 5.6 s. Advice was 
 - **The `advice` block is reported by the browser.** The server keeps only well-formed values but cannot check that they are true. Everything else (`thinkMs`, `clock`, the moves, the result) is decided by the server.
 - **`rank: null` has two causes:** the player ignored the list, or moved before it appeared. `advice.shown` tells them apart.
 - **`advice.done` can be `true` before the time is up**, when the search ends early because it found a forced result or reached its depth limit.
-- **Undo rewrites the game, not the log.** The `move` event of a move that was taken back stays in `events`; only `games.moves` reflects the final game.
+- **Undo rewrites the game, not the log.** The `move` event of a move that was taken back stays in `events`; only `gamesV2.moves` reflects the final game.
 - **A time-out request with no `pause_accept`, `pause_decline` or `pause_cancel` after it lapsed unanswered** (5 seconds). Lapsing writes no event of its own.
 - **`thinkMs` after a time-out counts only the time since play resumed,** not the thinking done before it.
-- **Count games with `finish`,** not `resign` or `timeout`: every finished game has exactly one. A game still in progress, or abandoned, has none.
+- Use `finish` for recorded completions. Check for missing data when reconciling events with summaries.
 - **Advice is per player.** Each player switches it on for themselves; filter by `color` to follow one side.
-- **Size.** A `move` event is about 400 bytes, so a 40-move game is roughly 20 KB. The free 512 MB cluster holds on the order of 25,000 games.
+- Measure storage including indexes and logs. Volume varies with game length and advice use.
 
 #### Looking at the data
 
-Records written from a preview or a local run have `env` set to `preview`, `development` or `local`. To keep only the real site, start a query with `{ $match: { env: { $in: ['production', null] } } }` (`null` also matches records made before the field existed, which all came from the real site), or delete test data with `db.events.deleteMany({ env: { $in: ['preview', 'development', 'local'] } })` and the same on `games`.
+Filter by `env: 'production'` when examining production records. Check the source of records without `env` before including them.
 
 Records of 3–8 player rooms carry `mode: 'multi'`; two-player records have no `mode`. The examples below look at two-player games only (`mode: { $exists: false }`); use `mode: 'multi'` for the others, where `color` and `winner` are seats 1–8 and there is no clock.
 
-In Atlas: Data Explorer → `gomoku` → `events` or `games`. The Aggregations tab, or `mongosh`, runs queries such as:
+Select the intended database in Atlas or `mongosh`. These examples use `events` and `gamesV2`.
 
 ```js
 // How often is advice used?
@@ -468,7 +473,7 @@ db.events.aggregate([
 ]);
 
 // Who wins, and how do games end?
-db.games.aggregate([
+db.gamesV2.aggregate([
   { $match: { mode: { $exists: false } } },
   { $group: { _id: { winner: '$winner', reason: '$reason' }, games: { $sum: 1 } } },
 ]);
@@ -477,31 +482,31 @@ db.games.aggregate([
 db.events.find({ code: 'JARZ5', game: 1 }).sort({ at: 1 });
 ```
 
-To export for Python or a spreadsheet, use Atlas's export button on a collection, or `mongoexport --uri "$MONGODB_URI" --db gomoku --collection events --out events.json`. To start over, drop the `events` and `games` collections; they are recreated on the next game.
+Export only the data needed for the analysis, restrict access to the export and follow the retention policy.
 
 ### API
 
 The token goes in the `Authorization: Bearer <token>` header.
 
-| Method | Path                        | Purpose                                                                                                                                                                                                          |
-| ------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/api/rooms`                | Create a room `{ first, minutes }` → `{ code, token, color }`                                                                                                                                                    |
-| POST   | `/api/rooms/:code/join`     | Join → `{ token, color }` or `{ spectator: true }`                                                                                                                                                               |
-| GET    | `/api/rooms/:code`          | Room state (polled)                                                                                                                                                                                              |
-| POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                                                                                       |
-| POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                                                                                                |
-| POST   | `/api/rooms/:code/resign`   | Resign                                                                                                                                                                                                           |
-| POST   | `/api/rooms/:code/pause`    | Time-out: `{ action: request / accept / decline / cancel, seconds }`                                                                                                                                             |
-| POST   | `/api/rooms/:code/rematch`  | Ask for a rematch                                                                                                                                                                                                |
-| POST   | `/api/multi`                | Create a 3–8 player room: `{ players }` → `{ code, token, seat }`                                                                                                                                                |
-| POST   | `/api/multi/:code/join`     | Take the next free seat (`{ token, seat }`), or watch once the game has started (`{ spectator: true }`)                                                                                                          |
-| GET    | `/api/multi/:code`          | Room state; also counts as being online                                                                                                                                                                          |
-| POST   | `/api/multi/:code/start`    | Start before every seat is taken (at least 3 players): player 1, or anyone seated once player 1 has been away for 30 s                                                                                           |
-| POST   | `/api/multi/:code/move`     | Place a stone: `{ cell, advice }`                                                                                                                                                                                |
-| POST   | `/api/multi/:code/leave`    | Leave the current game                                                                                                                                                                                           |
-| POST   | `/api/multi/:code/new-game` | Start the next game once this one is over                                                                                                                                                                        |
-| POST   | `/api/vision/read`          | Read a board from a picture: `{ image, previous? }` (a data URL, and optionally the board from an earlier reading to compare with) → the board, the corners and stones found, every try and what each gate found |
-| GET    | `/api/health`               | Check that the API is up, which environment it runs in (`env`), and whether picture reading is set up                                                                                                            |
+| Method | Path                        | Purpose                                                                                                                                                                                                               |
+| ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/rooms`                | Create a room `{ first, minutes }` → `{ code, token, color }`                                                                                                                                                         |
+| POST   | `/api/rooms/:code/join`     | Join → `{ token, color }` or `{ spectator: true }`                                                                                                                                                                    |
+| GET    | `/api/rooms/:code`          | Room state (polled)                                                                                                                                                                                                   |
+| POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                                                                                            |
+| POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                                                                                                     |
+| POST   | `/api/rooms/:code/resign`   | Resign                                                                                                                                                                                                                |
+| POST   | `/api/rooms/:code/pause`    | Time-out: `{ action: request / accept / decline / cancel, seconds }`                                                                                                                                                  |
+| POST   | `/api/rooms/:code/rematch`  | Ask for a rematch                                                                                                                                                                                                     |
+| POST   | `/api/multi`                | Create a 3–8 player room: `{ players }` → `{ code, token, seat }`                                                                                                                                                     |
+| POST   | `/api/multi/:code/join`     | Take the next free seat (`{ token, seat }`), or watch once the game has started (`{ spectator: true }`)                                                                                                               |
+| GET    | `/api/multi/:code`          | Room state; also counts as being online                                                                                                                                                                               |
+| POST   | `/api/multi/:code/start`    | Start before every seat is taken (at least 3 players): player 1, or anyone seated once player 1 has been away for 30 s                                                                                                |
+| POST   | `/api/multi/:code/move`     | Place a stone: `{ cell, advice }`                                                                                                                                                                                     |
+| POST   | `/api/multi/:code/leave`    | Leave the current game                                                                                                                                                                                                |
+| POST   | `/api/multi/:code/new-game` | Start the next game once this one is over                                                                                                                                                                             |
+| POST   | `/api/vision/read`          | `{ image, previous?, expectedMode }` with a data URL and optional previous board. Send `mock` or `gemini` as shown to the user. A mode mismatch returns 409, regional restrictions 451 and an exhausted deadline 504. |
+| GET    | `/api/health`               | Configuration including `env`, `store`, `vision` and optional `visionRestricted`. No live database or model probe.                                                                                                    |
 
 ### Sources
 
@@ -536,29 +541,32 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ### เริ่มใช้งาน
 
-ต้องใช้ Node.js 22 ขึ้นไป
+ใช้ Node.js รุ่นที่ระบุใน `.nvmrc` (`nvm use`) แล้วรันคำสั่งต่อไปนี้จากโฟลเดอร์หลักของโปรเจกต์
 
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run dev          # frontend  http://localhost:5173
-npm test             # unit test ของกติกา ส่วน AI (ตัวคำนวณ การอ่านรูป) และ server
+npm test             # ทดสอบกติกา AI เซิร์ฟเวอร์ และโค้ดฝั่งเว็บ
 npm run typecheck
 npm run lint         # ESLint: ตรวจคุณภาพโค้ดทุกแพ็กเกจ
-npm run format       # Prettier: จัดรูปแบบทุกไฟล์ตามสไตล์ของโปรเจกต์ (format:check แค่รายงาน)
+npm run format:check # ใช้ npm run format เมื่อต้องการเขียนทับไฟล์
 npm run build
+npm run bundle -w server
 ```
 
 รูปแบบโค้ด: Prettier จัดรูปแบบทุกไฟล์ (ตั้งค่าใน `.prettierrc.json` กว้าง 120 ตัวอักษร ใช้ single quote) และ ESLint (`eslint.config.mjs`) ตรวจโค้ดด้วยกฎของ TypeScript และ React Hooks ทุกไฟล์ขึ้นต้นด้วยคอมเมนต์ว่าไฟล์นั้นมีไว้ทำอะไร และทุกอย่างที่ export มีคอมเมนต์ `/** … */` ให้ editor แสดงเมื่อชี้เมาส์ ก่อนคอมมิตให้รัน `npm run format` และ `npm run lint`
 
-ถ้าจะลองเล่นออนไลน์โดยไม่แตะฐานข้อมูล ให้เปิดรายการ `api-memory` ใน `.claude/launch.json` คือ API ที่พอร์ต 3000 โดยล้างค่า `MONGODB_URI_DEV` (ห้องเก็บในหน่วยความจำ หายเมื่อรีสตาร์ท) และใช้โมเดลอ่านรูปจำลอง แท็บเบราว์เซอร์สองแท็บที่ต่างพอร์ตกัน (`dev` ที่ 5173 และ `dev2` ที่ 5174) เก็บกุญแจที่นั่งแยกกัน จึงใช้แทนสองเครื่องได้
+ทดสอบในเครื่องโดยเว้น `MONGODB_URI_DEV` ว่าง ตั้ง `VISION_MOCK=true` ฝั่ง API แล้วตรวจ `/api/health` ให้ได้ `local`, `memory` และ `mock` ข้อมูลในหน่วยความจำจะหายเมื่อรีสตาร์ต ใช้เฉพาะภาพกระดานจำลอง
+
+ไฟล์ `.github/workflows/checks.yml` กำหนดการตรวจ PR ที่จะเข้า `dev` และการ push ไปยัง `dev` เมื่อ build เว็บจะได้ `THIRD_PARTY_NOTICES.txt` รวมใบอนุญาตของแพ็กเกจและฟอนต์ ตรวจลิงก์จากหน้าอ้างอิงหลัง deploy ก่อนรวมงานให้ลองกดย้อนแล้วเลือกเล่นต่อทั้งสองโหมดในเครื่อง สลับภาษาเมื่อค้นหาในคู่มือ ใช้คีย์บอร์ดเลือกตาเดินในต้นไม้เกม และทดสอบเข้าห้อง รีโหลด ลืมที่นั่งด้วยโปรไฟล์เบราว์เซอร์แยกกัน
 
 ### หน้าจอและการควบคุม
 
-- **ทุกขนาดหน้าจอ:** ตรวจกับหน้าจอ Apple ทุกรุ่น ตั้งแต่ iPhone รุ่นแรก (320×480 point) ถึง iPhone 18 Pro Max, iPhone Duo (จอในและจอนอก รวมตอนเปิดเมนูด้านข้าง), iPad ทุกรุ่น, Mac, iMac, Studio Display, Pro Display XDR (3008×1692), HomeView (1:1) และ Vision Pro ทั้งแนวตั้งและแนวนอน ไม่มีหน้าไหนล้นจอด้านข้าง และเห็นกระดานเต็มทั้งกระดาน
+- **ขนาดหน้าจอ** ควรทดสอบจอเล็กและใหญ่ทั้งแนวตั้งและแนวนอน รวมถึงการขยายข้อความและพื้นที่ปลอดภัยบนเครื่องจริง
 - **แนวนอน:** บนจอแนวนอนที่เตี้ยหรือกว้างไม่ถึง 860 point กระดานอยู่ซ้ายใหญ่เท่าความสูงจอ ส่วนอื่นอยู่ขวาและเลื่อนแยกได้ ระบบวัดความสูงจริงของเมนู (`--nav-h`) เพื่อคำนวณขนาดกระดานจากพื้นที่ที่เหลือจริง
 - **ขอบจอ:** เนื้อหาไม่ถูกรอยบาก Dynamic Island แถบโฮม หรือเมนูด้านข้างบังทุกด้าน
 - **การชี้ (hover):** เมื่อใช้เมาส์ แทร็กแพด หรือยก Apple Pencil ลอยเหนือ iPad ปุ่มต่าง ๆ จะตอบสนอง และกระดานแสดงหมากจาง ๆ สีของฝ่ายที่กำลังจะเดิน เอฟเฟกต์จะเปิดเมื่อพบอุปกรณ์แบบนี้เท่านั้น การแตะบนมือถือจึงไม่ทิ้งเอฟเฟกต์ค้าง
-- **จอ 120 Hz ขึ้นไป:** แอนิเมชันใช้ transform และ opacity ซึ่งเบราว์เซอร์วาดตามรอบจอเอง กระดานไม่ถูกวาดใหม่ทุกครั้งที่นาฬิกาเดิน และ engine คิดใน Web Worker วัดบน MacBook Pro 120 Hz ได้ 118–120 fps ทั้งตอนเล่นและตอน engine คิด Safari บน iPhone ตั้งให้หน้าเว็บวาดที่ 60 Hz เป็นค่าเริ่มต้น ซึ่งหน้าเว็บเปลี่ยนไม่ได้ ถ้าเปิด "ลดการเคลื่อนไหว" แอนิเมชันจะปิด ยกเว้นแถบเวลาคิด
+- **จอรีเฟรชเรตสูง** เบราว์เซอร์กำหนดจังหวะวาดภาพ ควรวัดความสม่ำเสมอของเฟรมบนเครื่องจริงขณะเปิดคำแนะนำ และลองเปิดโหมดลดการเคลื่อนไหวด้วย อัตรารีเฟรชจออย่างเดียวบอกเฟรมเรตที่ได้จริงไม่ได้
 
 ### โครงโปรเจกต์ (monorepo, npm workspaces)
 
@@ -580,7 +588,7 @@ client/   Vite + React + TypeScript (ตัวเว็บ)
 server/   Express + TypeScript
   src/game.ts                 ตรรกะของห้องทั้งหมด เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
-  src/store.ts                ที่เก็บห้อง: MongoDB ถ้าตั้ง MONGODB_URI (production) หรือ MONGODB_URI_DEV (ที่อื่นทั้งหมด) ไม่อย่างนั้นเก็บในหน่วยความจำ
+  src/store.ts                เก็บห้องและเลือกฐานข้อมูลตามสภาพแวดล้อม
   src/rooms.ts                route ของห้อง
   src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
   src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (รหัสห้อง token การจัดการ error)
@@ -610,7 +618,7 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 3. ตั้ง **Root Directory** เป็น `client` และ **Framework Preset** เป็น **Vite**
 4. ที่เหลือไม่ต้องแก้ ไม่ต้องใส่ Environment Variables แล้วกด **Deploy**
 
-เสร็จแล้ว เว็บใช้งานได้ โดยหน้า "เล่น" จะแสดงการเล่นออนไลน์เป็น "เร็ว ๆ นี้"
+ถ้าไม่ได้ตั้ง API ตอน build จะเล่นบนเครื่องและวิเคราะห์ตาเดินได้ ส่วนห้องออนไลน์และการอ่านรูปจะใช้ไม่ได้
 
 #### ส่วนที่ 2: เปิดการเล่นออนไลน์
 
@@ -619,17 +627,17 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 **ขั้นที่ 1 สร้างฐานข้อมูล (MongoDB Atlas)**
 
 1. สร้าง cluster ฟรีแบบ **M0** ตั้งชื่ออะไรก็ได้
-2. เมนู **Database Access:** สร้าง user หนึ่งคน แล้วเก็บรหัสผ่านไว้
-3. เมนู **Network Access:** เพิ่ม `0.0.0.0/0` เพราะ IP ของ Vercel เปลี่ยนตลอด จะระบุเป็นรายการตายตัวไม่ได้
+2. สร้างผู้ใช้ฐานข้อมูลแยกตามสภาพแวดล้อม ให้สิทธิ์เฉพาะฐานและงานที่จำเป็น รวมถึงการสร้างดัชนี
+3. จำกัด [IP access list ของ Atlas](https://www.mongodb.com/docs/atlas/security/ip-access-list/) ให้รับเฉพาะ IP ขาออกที่เชื่อถือได้ หรือใช้เครือข่ายส่วนตัว ตรวจว่า backend เชื่อมต่อได้ก่อนเปิดห้อง
 4. กด **Connect → Drivers:** copy connection string ที่ขึ้นต้นด้วย `mongodb+srv://` แล้วแทน `<db_password>` ด้วยรหัสผ่านจริง
 
-ไม่ต้องสร้าง database หรือ collection เอง server จะสร้างให้ทั้งหมดตอนถูกใช้ครั้งแรก
+API จะเตรียมคอลเลกชันและดัชนีเมื่อเริ่มใช้งาน ตรวจสิทธิ์โดยสร้างห้องชั่วคราวในระบบทดสอบที่แยกไว้
 
 **ขั้นที่ 2 สร้าง project backend**
 
 1. ใน Vercel กด **Add New → Project** แล้วเลือก **repo เดิม**อีกครั้ง
 2. ตั้ง **Root Directory** เป็น `server` และ **Framework Preset** เป็น **Other**
-3. ใส่ Environment Variables (ตัวที่สามไม่บังคับ):
+3. ตั้งค่าต่อไปนี้เฉพาะ **Production** ปิด Gemini ไว้จนกว่าจะตรวจกลุ่มผู้ใช้ เงื่อนไขบริการ และการจัดการข้อมูลเรียบร้อย
 
    | ชื่อ               | ค่า                                                   | ประเภท |
    | ---------------- | ---------------------------------------------------- | ------ |
@@ -641,19 +649,19 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 
 **ขั้นที่ 3 ตรวจ backend**
 
-เปิด `https://my-gomoku-api.vercel.app/api/health` ในเบราว์เซอร์ ต้องเห็น:
+เปิด `https://my-gomoku-api.vercel.app/api/health` ตัวอย่างนี้ตั้งค่าห้องออนไลน์แล้วและปิดการอ่านรูปไว้
 
 ```json
 {
   "ok": true,
   "store": "mongodb",
   "env": "production",
-  "vision": "gemini",
-  "visionModels": ["gemini-robotics-er-2-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+  "vision": "off",
+  "visionModels": []
 }
 ```
 
-ถ้าเห็น `"store":"memory"` แปลว่าตัวแปร `MONGODB_URI` ไปไม่ถึง ให้แก้ก่อนทำขั้นต่อไป ส่วน `"vision":"off"` แปลว่าแค่ยังไม่ได้ตั้ง `GEMINI_API_KEY` อย่างอื่นใช้ได้ตามปกติ แต่การ์ดอ่านรูปจะถูกซ่อน
+Health แสดงค่าที่ระบบเลือกใช้ แม้เห็น `store: mongodb` ก็ยังต้องทดสอบการเชื่อมต่อโดยสร้างห้องและกลับเข้าห้องทดสอบ `disabled` หมายถึงปิดห้องไว้หรือตั้งค่าไม่ครบ `memory` ใช้ได้เฉพาะตอนรันในเครื่องโดยไม่มีฐานข้อมูล ส่วนสถานะอ่านรูปดูที่ `vision`
 
 **ขั้นที่ 4 บอก frontend ว่า backend อยู่ที่ไหน**
 
@@ -670,7 +678,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 เข้า **Deployments →** กด `⋯` ที่รายการล่าสุด **→ Redeploy** โดยเลือก environment เป็น Production ถ้าข้ามขั้นนี้ เว็บจะไม่เปลี่ยน เพราะค่า `VITE_` ถูกฝังลงในเว็บตอน build
 
-เปิดหน้า "เล่น" จะเห็นฟอร์ม "สร้างห้อง"
+เปิด เล่น → ออนไลน์ แล้วลองสร้างห้องในระบบทดสอบ
 
 #### กติกาของที่อยู่ (URL)
 
@@ -682,32 +690,32 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 #### หลัง deploy ครั้งแรก
 
-- **มี commit ใหม่:** push อย่างเดียวพอ Vercel จะ build และขึ้นเว็บให้ทั้งสอง project เอง ที่อยู่เดิม ไม่ต้องไปทำอะไรที่ Vercel
+- **ลำดับการปล่อยรุ่น** ลง API ก่อนแล้วตามด้วยหน้าเว็บ ไคลเอนต์เก่าที่ไม่ส่ง `expectedMode` จะอ่านรูปผ่าน Gemini ไม่ได้หลังเปลี่ยน API ให้รีเฟรชแท็บเก่า หากย้อนรุ่น ให้ปิดการอ่านรูปจนกว่าทั้งสองฝั่งจะใช้สัญญา API ตรงกัน
 - **แก้ Environment Variables:** ต้อง Redeploy project นั้น ฝั่ง frontend ต้องทำทุกครั้ง ส่วนฝั่ง backend การ Redeploy ก็เป็นวิธีที่แน่นอนที่สุดให้ค่าใหม่มีผล
 - **เปลี่ยนรหัสผ่านฐานข้อมูล:** แก้ `MONGODB_URI` ที่ project backend แล้ว Redeploy
-- **ปิดการเล่นออนไลน์:** ลบ `VITE_ONLINE` ออกจาก project frontend แล้ว Redeploy
+- **ปิดห้องออนไลน์** ตั้ง `ROOMS_DISABLED=true` ที่ backend แล้ว deploy ใหม่ API ห้องจะตอบ HTTP 503 หากต้องการซ่อนเมนูด้วย ให้ลบ `VITE_ONLINE` แล้ว build หน้าเว็บใหม่
 
 #### branch และ Preview
 
-เว็บจริงอัปเดตจาก branch production (`main`) เท่านั้น เมื่อ push branch อื่น เช่น `feature/multiplayer` Vercel จะ build **Preview** ของทั้งสอง project ไว้ที่ที่อยู่ของ branch นั้นเอง (`<project>-git-<branch>-<account>.vercel.app`) เว็บจริงไม่เปลี่ยนจนกว่าจะ merge branch เข้า `main` สิ่งที่ควรรู้:
+ตรวจชื่อบรานช์ที่กำหนดเป็น Production และสภาพแวดล้อมของทั้งสองโปรเจกต์ ชื่อบรานช์อย่างเดียวระบุฐานข้อมูลหรือบริการที่ใช้งานจริงไม่ได้
 
-- **ตัวแปรของ Preview:** ตัวแปรที่ติ๊ก _Preview_ ไว้จะถูกใช้ใน Preview ด้วย ยกเว้นฐานข้อมูล: มีแค่ production ที่อ่าน `MONGODB_URI` ส่วน backend ของ Preview (และการรันบนเครื่อง) อ่าน `MONGODB_URI_DEV` แทน ข้อมูลจาก Preview จึงไม่มีทางเข้าฐานข้อมูลจริง ถ้าไม่ได้ตั้ง `MONGODB_URI_DEV` Preview จะเก็บห้องในหน่วยความจำ ซึ่งหายระหว่างคำขอ และ `/api/health` จะบอกไว้ ทุกเหตุการณ์และทุกเกมที่บันทึกจึงมีฟิลด์ `env` (`production`, `preview`, `development` หรือ `local` มาจาก `VERCEL_ENV` ของ Vercel) ไว้กรองข้อมูลจาก Preview และจากเครื่องออก ดูหัวข้อการดูข้อมูล และ `/api/health` ก็แสดงค่านี้ด้วย
-- **เล่นออนไลน์และอ่านรูปบน Preview:** หน้าเว็บของ Preview ยังชี้ไปที่ backend ตัวจริง (`VITE_API_URL`) ซึ่งรับคำขอเฉพาะจากที่อยู่ใน `CLIENT_ORIGIN` สองฟีเจอร์นี้จึงใช้ไม่ได้บน Preview ถ้าจะทดสอบ ให้ตั้งค่าแยกสำหรับ branch: project frontend ตั้ง `VITE_API_URL` = ที่อยู่ backend ของ branch (Preview เฉพาะ branch นั้น) และ project backend เพิ่มที่อยู่ frontend ของ branch ลงใน `CLIENT_ORIGIN` ของ Preview แล้ว Redeploy ทั้งสอง Preview ส่วนการเล่นบนเครื่องเดียว (ทั้ง 2 คนและ 3–8 คน) หน้าทฤษฎี และคำแนะนำในหน้า "ตาต่อไป" ไม่ต้องใช้ backend ใช้ได้ทุก Preview
-- **ใครเปิด Preview ได้:** Vercel ล็อก Preview ไว้เป็นค่าเริ่มต้น (Settings → Deployment Protection) เปิดได้เฉพาะคนที่ล็อกอินทีม Vercel จนกว่าจะปิดการล็อกนั้น
+- **ข้อมูล** Production ใช้ `MONGODB_URI` กับฐาน `gomoku` ส่วนระบบอื่นให้ตั้งทั้ง `MONGODB_URI_DEV` และ `MONGODB_DB_DEV` เช่น `gomoku_dev` ใช้บัญชีทดสอบแยกและตรวจที่เก็บข้อมูลเดิมก่อนเปลี่ยน หากตั้งค่า Preview ไม่ครบ ระบบจะปิดห้องออนไลน์
+- **Preview** เมื่อ `VERCEL_ENV=preview` หน้าเว็บใช้เฉพาะ `VITE_PREVIEW_API_URL` ซึ่งต้องชี้ไปที่ API ทดสอบผ่าน HTTPS เว้นว่างเพื่อปิดส่วนที่ต้องใช้ API ตั้ง `VITE_ONLINE=true` เพื่อเปิดห้อง และตั้ง `CLIENT_ORIGIN` ที่ API ทดสอบให้ตรงกับหน้าเว็บ ใช้ `VISION_MOCK=true` หรือปิดอ่านรูปไว้ หากจะใช้ Gemini จริงใน Preview ต้องตั้งคีย์แยกและ `GEMINI_PREVIEW_ENABLED=true`
+- **การเข้าถึง** ลองเปิดทั้งเว็บและ API โดยไม่ลงชื่อเข้าใช้เพื่อตรวจการจำกัดสิทธิ์ ตรวจปลายทาง API ที่ build แล้ว CORS และ health จากนั้นยืนยันว่าห้องจำลองถูกเขียนเฉพาะในฐานทดสอบ ก่อนเปิดสาธารณะให้กำหนดอายุข้อมูล วิธีลบ ช่องทางติดต่อ โควตา และสิทธิ์เข้าถึงบันทึก
 
 #### ถ้ามีปัญหา
 
-| อาการ                                   | สาเหตุที่น่าจะเป็น                                                                                            |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| หน้า "เล่น" ยังขึ้น "เร็ว ๆ นี้"                | ยังไม่ได้ Redeploy frontend หลังขั้นที่ 4 หรือค่า `VITE_ONLINE` ไม่ใช่ `true` พอดี                                    |
-| กด "สร้างห้อง" แล้วขึ้นว่าติดต่อ server ไม่ได้    | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend                                                               |
-| console ของเบราว์เซอร์ขึ้น CORS error       | `CLIENT_ORIGIN` ไม่ตรงกับที่อยู่ของ frontend ทุกตัวอักษร                                                          |
-| กดสร้างห้องแล้วค้างนาน จากนั้นล้มเหลว          | Network Access ของ Atlas ไม่มี `0.0.0.0/0` หรือรหัสผ่านใน `MONGODB_URI` ผิด                                    |
-| `/api/health` ขึ้น `"store":"memory"`     | project backend ไม่มีตัวแปร `MONGODB_URI`                                                                   |
-| เล่นออนไลน์ได้ที่ที่อยู่หลัก แต่ไม่ได้ที่ลิงก์ preview   | ที่อยู่ของ preview ไม่อยู่ใน `CLIENT_ORIGIN` ถ้าต้องใช้ ให้เพิ่มโดยคั่นด้วยจุลภาค                                         |
-| หน้า "ตาต่อไป" ไม่มีการ์ด "นำเข้ากระดานจากรูป" | `/api/health` ขึ้น `"vision":"off"`: project backend ไม่มี `GEMINI_API_KEY` หรือยังไม่ได้ Redeploy backend หลังใส่ |
-| อ่านรูปแล้วขึ้นว่าโมเดลไม่ว่างทุกตัวหรือโควตาหมด   | Gemini มีคนใช้เยอะ หรือโควตาฟรีรายวันหมด รอแล้วลองใหม่ หรือเพิ่มโมเดลใน `GEMINI_MODELS`                            |
-| อ่านรูปแล้วขึ้นว่าใช้เวลานานเกินไป              | คำขอเกินเวลา 60 วินาทีของ Vercel (`maxDuration` ใน `server/vercel.json`) ลองใหม่อีกครั้ง                        |
+| อาการ                                 | สาเหตุที่น่าจะเป็น                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| ไม่มีเมนูออนไลน์                          | ตรวจ `VITE_ONLINE=true` และที่อยู่ API ของสภาพแวดล้อมนี้ แล้ว build หน้าเว็บใหม่                                  |
+| กด "สร้างห้อง" แล้วขึ้นว่าติดต่อ server ไม่ได้  | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend                                                             |
+| console ของเบราว์เซอร์ขึ้น CORS error     | `CLIENT_ORIGIN` ไม่ตรงกับที่อยู่ของ frontend ทุกตัวอักษร                                                        |
+| สร้างห้องแล้วค้าง                         | ตรวจการเข้าถึง Atlas บัญชี สิทธิ์ฐานข้อมูล และการสร้างดัชนีจาก backend                                             |
+| Health แสดง `store: disabled`         | ตรวจ `ROOMS_DISABLED` สภาพแวดล้อม และการตั้งค่าฐานข้อมูล                                                     |
+| Preview ติดต่อ API ไม่ได้                 | ตรวจ `VITE_PREVIEW_API_URL` สิทธิ์เข้าถึงทั้งสองโปรเจกต์ และ `CLIENT_ORIGIN` ที่ API ทดสอบ                       |
+| อ่านรูปไม่ได้                             | ดูสถานะที่ วิเคราะห์ → อ่านรูป แล้วลองใหม่ ตรวจที่อยู่ API ค่า `vision` และ `visionRestricted` ใน health             |
+| อ่านรูปแล้วขึ้นว่าโมเดลไม่ว่างทุกตัวหรือโควตาหมด | Gemini มีคนใช้เยอะ หรือโควตาฟรีรายวันหมด รอแล้วลองใหม่ หรือเพิ่มโมเดลใน `GEMINI_MODELS`                          |
+| อ่านรูปหมดเวลา                          | API ให้เวลาเรียกโมเดลรวม 50 วินาที หน้าเว็บยกเลิกคำขอเมื่อครบ 65 วินาที ตรวจเวลาที่แพลตฟอร์มกำหนดและความล่าช้าของบริการ |
 
 #### backend ถูก build อย่างไร
 
@@ -724,7 +732,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 ### อ่านกระดานจากรูป (neuro-symbolic)
 
-ในหน้า "ตาต่อไป" การ์ด "นำเข้ากระดานจากรูป" รับรูปแคปจอกระดานหมากดำ-ขาว 15×15 (เลือกไฟล์ ลากมาวาง หรือวางจากคลิปบอร์ด) หรือรูปที่ถ่ายด้วยกล้อง ("เปิดกล้อง": กล้องหลังบนมือถือ หรือ webcam บนคอมพิวเตอร์) โมเดลระบุตำแหน่งมุมทั้งสี่ของตารางและหมากแต่ละเม็ด เรขาคณิต (homography) วางหมากลงจุดตัด เรขาคณิตและกติกาของเกมตรวจคำตอบ ถ้าผิดจะส่งเหตุผลกลับให้ระบุใหม่ แล้วให้คนยืนยันกระดานก่อนให้ engine หาตาที่ดีที่สุด ตารางที่คำนวณจากมุมจะถูกวาดทับบนรูป และอ่านซ้ำแบบตัดเฉพาะกระดานได้ โดยจุดที่สองรอบไม่ตรงกันจะถูกวงไว้ รายละเอียดและการเทียบกับ lab Neuro-Symbolic ของวิชา: [`ai/README.md`](ai/README.md)
+ในหน้าวิเคราะห์ เลือกแท็บอ่านรูป แล้วเลือกไฟล์ ลาก วางจากคลิปบอร์ด หรือถ่ายรูปกระดานขาวดำ 15×15 ตรวจภาพและผู้รับก่อนกดอ่าน ตรวจตำแหน่งหมากอีกครั้งก่อนใช้กระดาน
 
 **สถาปัตยกรรม** (แต่ละส่วนทำงานที่ไหน ตัวเลขตรงกับขั้นตอนในข้อ 10 ของหน้า `/theory`):
 
@@ -762,17 +770,17 @@ flowchart TB
 ```
 
 - **โมเดล:** Google Gemini เรียกจาก server ลอง `gemini-robotics-er-2-preview` ก่อน แล้วใช้ `gemini-3.5-flash-lite` และ `gemini-3.1-flash-lite` เป็นตัวสำรอง ตัวแรกเป็นโมเดลที่ทำมาเพื่อหาตำแหน่งของสิ่งต่าง ๆ ในรูป เมื่อทดสอบกับรูปถ่ายจริง 28 หมาก วางหมากถูกทุกเม็ด ขณะที่ `gemini-3.5-flash-lite` ผิด 3 จุด ตัวแรกใช้ฟรีได้วันละ 20 ครั้งต่อ project เกินจากนั้นตัวสำรองจะตอบแทน และเป็นรุ่น preview ที่ Google อาจเปลี่ยนหรือเลิกให้บริการ ถ้าหายไป (404) ตัวสำรองจะทำงานแทน ถ้าโมเดลไม่ว่าง (503) ถูกจำกัดการเรียกหรือโควตาหมด (429) หรือไม่มีโมเดลนั้นแล้ว (404) จะลองตัวถัดไป ถ้าไม่ว่างทุกตัว server จะรอ 1.5 วินาทีแล้ววนอีกรอบ จากนั้นบอกหน้าเว็บให้ลองใหม่ภายหลัง โมเดลที่ไม่ตอบภายใน 25 วินาทีนับว่าไม่ว่าง ถ้า key ผิดหรือคำขอผิด (400/401/403) จะหยุดทันที แต่ 400 จะถามซ้ำหนึ่งครั้งโดยไม่ส่ง schema ของคำตอบก่อน เผื่อปัญหาอยู่ที่ตัวเลือกนั้น หน้าเว็บแสดงว่าแต่ละครั้งโมเดลไหนตอบ และการทดลองก็บันทึกไว้ ถ้าจะเปลี่ยนรายการ: `GEMINI_MODELS=gemini-robotics-er-2-preview,gemini-3.5-flash` (คั่นด้วยจุลภาค ตัวแรกลองก่อน)
-- **พื้นที่ที่ให้บริการ:** เมื่อใช้โควตาฟรี เงื่อนไข Gemini API อนุญาตให้ให้บริการผู้ใช้ได้เฉพาะนอก EU/EEA สวิตเซอร์แลนด์ และสหราชอาณาจักร บน Vercel server จึงปฏิเสธการอ่านรูป (HTTP 451) สำหรับผู้ใช้จากประเทศเหล่านั้น โดยใช้ประเทศที่ edge ของ Vercel ระบุ การตั้งกระดานเองยังใช้ได้ทุกที่ ถ้า project ของ Gemini เป็นแบบเสียเงิน ให้ตั้ง `GEMINI_PAID=true` เพื่อเปิดให้ทุกที่ ก่อน deploy ควรตรวจ [เงื่อนไขเพิ่มเติมของ Gemini API](https://ai.google.dev/gemini-api/terms) ฉบับปัจจุบัน
+- **ก่อนเปิด Gemini** ตรวจ [เงื่อนไข Gemini API](https://ai.google.dev/gemini-api/terms) ทั้งวัตถุประสงค์ อายุ พื้นที่ และการคิดค่าบริการ หากกลุ่มผู้ใช้มีแนวโน้มรวมผู้ที่อายุต่ำกว่า 18 ปี ให้ปิด Gemini ไว้ บน Vercel ถ้าไม่ได้ตั้ง `GEMINI_PAID=true` ระบบจะปฏิเสธคำขอจาก EEA สวิตเซอร์แลนด์ สหราชอาณาจักร และกรณีระบุประเทศไม่ได้ ตั้งค่านี้เฉพาะเมื่อยืนยันแผนแบบชำระเงินแล้ว การตรวจประเทศเพียงอย่างเดียวยังยืนยันสิทธิ์ใช้งานไม่ได้
 - **ทำไมให้ระบุตำแหน่งแทนการเขียนกระดาน:** ถ้าให้เขียนเป็นตัวอักษร 15 แถว โมเดลต้องนับเส้นเองและมักเลื่อนไป 1–2 เส้น การระบุตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้โค้ดคำนวณ เมื่อทดสอบกับ `gemini-3.5-flash-lite` รูปแคปจอจริงจากผิด 8 จุดเหลือ 0 ในการทดสอบส่วนใหญ่ และรูปถ่าย 28 หมากจากผิด 34–37 จุดเหลือ 0–4 จุด ข้อผิดพลาดที่เหลือส่วนใหญ่คือหาหมากไม่ครบ ซึ่งกฎจำนวนหมากจับได้เฉพาะเมื่อจำนวนกลายเป็นไปไม่ได้ การอ่านซ้ำแบบซูมและการตรวจของคนจึงยังสำคัญ หมากที่ห่างจุดตัดทุกจุดเกิน 0.45 ช่องจะถูกปฏิเสธ และที่ห่างเกิน 0.35 ช่องจะถูกวงให้ตรวจ ค่าทั้งสองมาจากการวัดกับรูปจริง (หมากที่ถูกห่างได้ถึง 0.48 ช่อง ที่ผิดเริ่มที่ 0.51) รูปแบบคำตอบยังถูกส่งเป็น JSON schema (structured output) ทำให้โมเดลเขียน JSON ผิดไม่ได้ ถ้าโมเดลไหนไม่รองรับ จะถามซ้ำโดยไม่ส่ง schema
-- **การตั้งค่า:** ขอ key ที่ https://aistudio.google.com/apikey แล้วใส่ `GEMINI_API_KEY=...` ใน `server/.env` บนเครื่อง และใน project backend บน Vercel (Settings → Environment Variables ประเภท **Secret**) แล้ว Redeploy backend การ์ดจะขึ้นเองเมื่อ server รายงานว่าพร้อม ไม่ต้องตั้งอะไรที่ project frontend เพราะใช้ `VITE_API_URL` ตัวเดียวกับการเล่นออนไลน์ในการหา backend ห้ามใส่ key ในตัวแปร `VITE_` เพราะตัวแปรเหล่านั้นถูกส่งไปทุกเบราว์เซอร์ ถ้าไม่มี key การ์ดจะถูกซ่อน
+- **การตั้งค่า** เก็บ `GEMINI_API_KEY` ไว้ที่ backend เท่านั้น ลบคีย์เพื่อปิดการเรียกโมเดลจริง `VISION_MOCK=true` มีผลก่อนคีย์เสมอ หลังเปลี่ยนค่าให้ build หรือ deploy ใหม่
 - **ไม่มี key:** รัน API ด้วย `VISION_MOCK=true` (รายการ `api-mock` ใน `.claude/launch.json`) เพื่อลองทุกขั้นด้วยโมเดลจำลอง
-- **กล้อง:** เริ่มที่เลนส์หลักด้านหลัง เมื่อขอ "กล้องหลัง" iPhone จะให้กล้องเสมือนที่รวมหลายเลนส์ (เช่น "กล้องคู่ด้านหลังมุมกว้าง") ซึ่งมักเริ่มที่เลนส์อัลตร้าไวด์ ขอบภาพโค้งทำให้การคำนวณตารางคลาดเคลื่อน พอรู้ชื่อกล้องแล้วจึงสลับไปเลนส์หลักให้เอง ถ้าเครื่องมีหลายกล้อง (กล้องหน้าและหลัง กล้องหลังหลายเลนส์ บางเครื่องมีกล้องหน้าหลายตัว) จะมีรายการ "กล้อง" แสดงทุกกล้องที่เบราว์เซอร์รายงาน ตามชื่อที่อุปกรณ์ตั้ง (เลนส์หลักอยู่บนสุดพร้อมคำว่าแนะนำ และแต่ละตัวมีคำอธิบายสั้น ๆ เช่น "รวมหลายเลนส์" หรือ "มุมกว้างพิเศษ ขอบภาพโค้ง") กล้องที่เลือกจะถูกจำไว้จนกว่าจะปิดหน้าเว็บ บางรุ่นให้เบราว์เซอร์เห็นเลนส์น้อยกว่าแอปกล้องของเครื่อง บน Mac ถ้ามี iPhone อยู่ใกล้และเปิด Continuity Camera ไว้ กล้อง iPhone จะขึ้นในรายการเอง (รายการอัปเดตเมื่อกล้องเพิ่มหรือหายไป) และ Desk View ก็ขึ้นด้วยถ้า macOS และเบราว์เซอร์ส่งมาให้ Mac ตั้งชื่อกล้อง iPhone ตามชื่อเครื่อง (เช่น "Pat Camera" ไม่ใช่ "iPhone Camera") ระบบจึงจำจากกล้อง Desk View ที่มีชื่อเดียวกัน บางครั้ง macOS มี Desk View แต่เบราว์เซอร์ไม่ส่งต่อให้หน้าเว็บ การ์ดจะบอกวิธีอ้อม: แคปหน้าต่างแอป Desk View (⌘⇧4, Space, กด Control ค้างแล้วคลิก) แล้ววางด้วย ⌘V หน้าเว็บสั่งเปิดสิ่งเหล่านี้เองไม่ได้ และเมื่อใช้ผ่าน Continuity Camera macOS เป็นผู้เลือกเลนส์ของ iPhone ไม่ใช่หน้าเว็บ ถ้ากล้องซูมได้จะมีแถบปรับซูม (กล้องรวมหลายเลนส์ของ iPhone จะสลับเลนส์ตามระดับซูมด้วย) และถ้าเบราว์เซอร์เปิดไฟของกล้องได้จะมีปุ่ม "เปิดแฟลช" ไฟจะติดค้างจนกว่าจะปิดหรือปิดกล้อง หน้าเว็บสั่งไฟได้แค่เปิดหรือปิด ส่วนระดับความสว่างและความกว้างของลำแสงสงวนไว้ให้แอปของเครื่อง มีตัวเลือก 2 อย่างที่ปิดไว้จนกว่าผู้ใช้จะติ๊กเปิด: "ปรับแสงเอง" (แถบปรับให้มืดหรือสว่างกว่าที่กล้องเลือกอัตโนมัติ ขึ้นเฉพาะเมื่อเบราว์เซอร์ปรับได้ เช่น Chrome บน Android) และ "โหมดกลางคืน" ซึ่งใช้ได้ทุกเบราว์เซอร์: รูปจะทำจากทุกเฟรมในเวลาราว 1 วินาที (สูงสุด 30 เฟรม กระจายเท่า ๆ กัน) เฉลี่ยกันเพื่อลดจุดรบกวนแล้วปรับให้สว่างขึ้น (ไม่เกิน 3 เท่า) จึงต้องถือให้นิ่ง การเก็บภาพตามเวลาทำให้ได้แสงเท่ากันไม่ว่า fps เท่าไร การเปิดหน้ากล้องค้างนานจริง ๆ (long exposure) หน้าเว็บส่วนใหญ่ทำไม่ได้ กล้องจะพยายามขยับไปความละเอียดที่สูงขึ้นถึง 4K แล้วจึงขยับ fps ให้สูงขึ้นถึง 120 fps โดยยังคงความละเอียดนั้น เท่าที่เบราว์เซอร์ยอมให้ (ความละเอียดมาก่อน นับเฉพาะครั้งที่ดีขึ้นจริง และอะไรที่ทำให้ความละเอียดลดลงจะถูกย้อนกลับ) รูปแบบที่ใช้อยู่แสดงใต้ภาพ เช่น "3840×2160 · 60 fps" รูปที่ส่งให้โมเดลยังถูกย่อเหลือ 1280 px แต่การอ่านรอบสอง ("ตัดเฉพาะกระดานแล้วอ่านใหม่") จะตัดกระดานจากรูปขนาดเต็ม ตอนกดชัตเตอร์จะมีเสียงสั้น ๆ ที่สร้างในหน้าเว็บ และสั่นสั้น ๆ บน iPhone หน้าเว็บขอให้นับเป็นเสียงแบบ ambient สวิตช์ปิดเสียงจึงปิดเสียงชัตเตอร์ได้ (มือถืออื่นไม่บอกหน้าเว็บว่าเปิดโหมดเงียบอยู่หรือไม่ เสียงจึงตามระดับเสียงสื่อ) การสั่นใช้ Vibration API บน Android ส่วนบน iPhone ใช้การสั่นตอนสลับสวิตช์ (Safari 18 ขึ้นไป เป็นวิธีอ้อมที่ใช้กันทั่วไป iOS รุ่นหน้าอาจปิดได้) ส่วนรูรับแสงของเลนส์หน้าเว็บปรับไม่ได้ มือถือที่ปรับรูรับแสงได้ (เช่น iPhone 18 Pro) เปิดให้เฉพาะแอปของเครื่อง ภาพจากกล้องอยู่ในเบราว์เซอร์เท่านั้น ส่งเฉพาะรูปที่กดถ่ายเหมือนรูปที่อัปโหลด และกล้องปิดทันทีหลังถ่าย เมื่อกด "ปิดกล้อง" หรือเมื่อซ่อนการ์ด เบราว์เซอร์อนุญาตให้ใช้กล้องเฉพาะที่อยู่ `https://` และ `localhost` ที่อื่น (เช่น ทดสอบบนมือถือผ่านที่อยู่ `http://` ของคอมพิวเตอร์ในวงแลน) ปุ่มจะเปิดแอปกล้องของมือถือแทน รูปถ่ายอ่านได้แม่นน้อยกว่ารูปแคปจอ ให้กระดานอยู่ในภาพครบและถ่ายตรงจากด้านบน
-- **รูปไปอยู่ที่ไหน:** ในเบราว์เซอร์ รูปอยู่ในหน่วยความจำของหน้าเว็บจนกว่าจะปิดหรือรีเฟรชหน้า server ถือรูปไว้ในหน่วยความจำเฉพาะระหว่างที่คำขอทำงาน ไม่เขียนลงดิสก์ ฐานข้อมูล หรือ log เมื่ออ่านไม่สำเร็จ server จะพิมพ์หนึ่งบรรทัดลง log ของโฮสต์ (Vercel → Logs) บอกสถานะและสาเหตุ โดยไม่มีรูป รูปถูกส่งไปให้ Google อ่าน ใน Gemini แบบฟรี Google อาจนำสิ่งที่ส่งไปปรับปรุงผลิตภัณฑ์และให้คนตรวจดูได้ (แบบเสียเงินไม่นำไปใช้) การ์ดจึงขอให้ผู้ใช้ไม่ส่งรูปที่มีข้อมูลส่วนตัว และเงื่อนไขของ Gemini กำหนดให้ผู้ใช้อายุ 18 ปีขึ้นไป
+- **กล้อง** ตัวเลือกขึ้นกับกล้อง ระบบปฏิบัติการ และเบราว์เซอร์ ควรตรวจการเลือกเลนส์ โฟกัส ความละเอียด การหมุนเครื่อง การปฏิเสธสิทธิ์ และการปิดกล้องบนเครื่องจริง
+- **การส่งภาพ** เบราว์เซอร์เตรียม JPEG ในเครื่องและตรวจโหมด API ก่อนส่ง ครั้งแรกส่งภาพเต็มที่ย่อแล้ว เมื่ออ่านแบบครอบซ้ำจะส่งส่วนที่ตัดพร้อมกระดานเดิม โหมดจำลองส่งถึงเซิร์ฟเวอร์ของเว็บเท่านั้น ส่วน Gemini ส่งภาพต่อไปยัง Google และอาจเรียกซ้ำ เว็บไม่เขียนภาพลง MongoDB ควรตรวจนโยบายของผู้ให้บริการ บันทึกโฮสต์ และอายุข้อมูลแยกกัน หลีกเลี่ยงการถ่ายติดคนหรือข้อมูลส่วนตัว
 - **การทดลอง:** ใส่รูปแคปจอพร้อมเฉลยใน `experiments/vision/` แล้วรัน `npm run vision:eval` เพิ่ม `-- --max-calls=6` เพื่อจำกัดจำนวนครั้งที่เรียกโมเดล (ดู README ในโฟลเดอร์นั้น)
 
 ### โหมดออนไลน์
 
-การเล่นออนไลน์ปิดไว้เป็นค่าเริ่มต้น เพราะต้องมี backend และฐานข้อมูล ถ้าไม่ตั้งค่าอะไร หน้า `/play` จะแสดงการ์ด "เร็ว ๆ นี้" และ `/room/:code` จะพากลับไป `/play` จะเปิดได้เมื่อ build ตัวเว็บด้วย `VITE_ONLINE=true`
+การเล่นออนไลน์ต้องมี `VITE_ONLINE=true` และปลายทาง API โหมดพัฒนาใช้ `http://localhost:3000` เป็นค่าเริ่มต้น ส่วนเว็บที่ build ต้องกำหนด URL ตามสภาพแวดล้อม หากปิดออนไลน์ ลิงก์ห้องจะพากลับไปตั้งค่าเกมในเครื่อง
 
 สิ่งที่มีเมื่อเปิดใช้:
 
@@ -784,8 +792,8 @@ flowchart TB
 - ขอเวลานอกได้ 5 ถึง 60 วินาที อีกฝ่ายมีเวลาตอบ 5 วินาที ระหว่างนั้นเกมเดินต่อตามปกติ ถ้าตกลง นาฬิกาทั้งสองฝ่ายจะหยุด กระดานจะถูกซ่อนจากทุกคน (รวมผู้ชม) และมีตัวนับถอยหลัง จากนั้นเกมเดินต่อเอง ถ้าไม่ตอบหรือปฏิเสธ ทุกอย่างเป็นไปตามเดิม
 - ผู้เล่นเห็นจำนวนผู้ชมที่กำลังดูอยู่
 - เปิดคำแนะนำตาต่อไปได้ในห้อง: คำนวณบนเครื่องของผู้เล่นเอง แสดงเฉพาะตาของตัวเอง อีกฝ่ายไม่เห็น
-- ไม่ต้อง login: แต่ละเครื่องเก็บ token ของห้องไว้ใน `localStorage`
-- ใช้ polling ทุก 1 วินาที และห้องที่เงียบเกิน 24 ชั่วโมงจะถูกลบ
+- เบราว์เซอร์พยายามเก็บกุญแจที่นั่งใน `localStorage` หากบันทึกไม่ได้จะใช้ได้แค่ระหว่างเปิดหน้านี้ ปุ่มลืมที่นั่งลบกุญแจในเครื่อง เมื่อใช้เครื่องร่วมกันควรปิดแท็บห้องอื่นด้วย
+- ขณะอยู่ในห้อง เว็บถามสถานะประมาณวินาทีละครั้ง MongoDB จะทยอยลบสถานะห้องหลังอัปเดตล่าสุด 24 ชั่วโมง
 
 **ลองบนเครื่อง**
 
@@ -801,7 +809,7 @@ flowchart TB
 เว็บนี้ไม่มีบัญชีผู้ใช้และไม่มีรหัสผ่าน สิ่งที่ต้องป้องกันคือใครถือที่นั่งไหน ฐานข้อมูล และโควตาการอ่านรูป ตรวจตาม OWASP Top 10 และรายการของ DVWA (brute force, injection, CSRF, file inclusion และ upload, session ID ที่เดาได้, XSS, การเข้ารหัสที่อ่อน)
 
 - **ที่นั่ง:** เปิดด้วย token สุ่มขนาด 128 บิต (สร้างด้วย `crypto` ของ Node หรือ `crypto.getRandomValues` ของเบราว์เซอร์) ฐานข้อมูลเก็บเฉพาะค่า SHA-256 ของ token และเทียบค่าด้วยเวลาคงที่ ถ้าข้อมูลในฐานข้อมูลรั่ว ก็เอาไปนั่งแทนใครไม่ได้ ห้องที่สร้างก่อนการเปลี่ยนนี้ยังใช้ได้จนหมดอายุ
-- **ไม่ใช้คุกกี้ จึงไม่มี CSRF:** token ส่งใน header `Authorization` ซึ่งเว็บอื่นใส่ให้ไม่ได้ และ CORS ให้เฉพาะเว็บนี้อ่าน API ได้ (origin ของเครื่องที่ใช้พัฒนาถูกปฏิเสธบนเว็บจริง)
+- **การเข้าถึง** ส่งกุญแจที่นั่งใน header `Authorization` ส่วน CORS จำกัดต้นทางในเบราว์เซอร์ ต้องควบคุมการเข้าถึง API แยกด้วย สคริปต์จากต้นทางเดียวกับเว็บอ่านกุญแจที่เก็บไว้ได้ ดู [คำแนะนำ OWASP เรื่อง local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage)
 - **จำกัดจำนวนคำขอ** (`server/src/security.ts`) ต่อหนึ่งผู้ใช้:
 
   | อะไร            | จำกัด                                                   |
@@ -811,30 +819,31 @@ flowchart TB
   | สร้างห้อง         | 300 ครั้งทุก 10 นาที                                       |
   | อ่านรูป           | 20 ครั้งทุก 10 นาที                                        |
 
-  แยกผู้ใช้ด้วย IP ที่ถูกผสมกับกุญแจสุ่มซึ่งอยู่ในหน่วยความจำของเซิร์ฟเวอร์เท่านั้น ไม่บันทึกและไม่เก็บ IP เครือข่ายของโรงเรียนมักออกอินเทอร์เน็ตด้วย IP เดียว ขีดจำกัดจึงตั้งไว้ให้รองรับได้หลายร้อยอุปกรณ์ บน Vercel แต่ละ instance นับแยกกัน ถ้าต้องการขีดจำกัดรวม ให้เปิด rate limiting ในหน้า Firewall ของโปรเจกต์ด้วย
+  ระบบจำกัดคำขอใช้ค่าแฮชของ IP ร่วมกับกุญแจในหน่วยความจำ ผู้ใช้เครือข่ายเดียวกันอาจใช้โควตาร่วมกัน แต่ละอินสแตนซ์นับแยกและเริ่มใหม่เมื่อรีสตาร์ต ก่อนเปิดสาธารณะให้กำหนดโควตารวมและเพดานค่าใช้จ่ายกับผู้ให้บริการ
 
 - **ข้อมูลขาเข้า:** รหัสห้องต้องเป็นตัวอักษรของรหัสห้อง 5 ตัว ช่องต้องเป็นจำนวนเต็มบนกระดาน ตัวเลือกต้องเป็นค่าที่อนุญาต และข้อมูลคำแนะนำถูกสร้างใหม่ทีละช่อง คำสั่งฐานข้อมูลสร้างจากค่าที่ตรวจแล้วเท่านั้น จึงไม่มี NoSQL injection ขนาดคำขอจำกัด 10 KB (รูป 8 MB) และรูปต้องขึ้นต้นเหมือนไฟล์ PNG, JPEG หรือ WebP จริง ไม่ใช่แค่อ้างว่าเป็น
 - **ข้อมูลขาออก:** React escape ข้อความทั้งหมด และเว็บไม่แทรก HTML ไม่รันโค้ดจากข้อความ และไม่เรียกคำสั่ง shell ข้อผิดพลาดจากบริการโมเดลบันทึกใน log ของเซิร์ฟเวอร์เท่านั้น ผู้ใช้เห็นข้อความทั่วไป
 - **Header:** API ส่ง `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, CSP ที่ไม่อนุญาตอะไรเลย และ HSTS บน Vercel และไม่บอกชื่อ framework เว็บที่ build แล้วมี Content Security Policy (สคริปต์จากเว็บนี้เท่านั้น ส่งข้อมูลได้เฉพาะเว็บนี้และ API) และ `client/vercel.json` เพิ่มการกันฝังเว็บใน frame, `Permissions-Policy` (กล้องใช้ได้เฉพาะเว็บนี้), `Referrer-Policy`, `Cross-Origin-Opener-Policy` และ HSTS
-- **ความพร้อมใช้งาน:** ถ้าติดต่อ MongoDB ไม่ได้ คำขอนั้นตอบ 500 และคำขอถัดไปจะลองเชื่อมต่อใหม่ เซิร์ฟเวอร์ไม่ล่ม รายชื่อผู้ชมจำกัด 100 คนต่อห้อง จึงทำให้ข้อมูลห้องโตไม่สิ้นสุดไม่ได้
-- **Dependency:** `npm audit` ไม่พบช่องโหว่ที่รู้จัก (mongodb 7.10, react-router 7.18, vite 6.4, esbuild 0.25 ณ ธันวาคม 2026) ช่องโหว่ใหม่ถูกพบอยู่เสมอ ให้รัน `npm audit` ก่อนปล่อยทุกครั้ง หรือเปิด Dependabot alerts บน GitHub ส่วนช่องโหว่ที่ยังไม่มีใครรู้ (zero-day) แก้ล่วงหน้าไม่ได้ policy, header, การตรวจ และการจำกัดข้างต้นมีไว้ให้ใช้ช่องโหว่แบบนั้นได้ยาก
+- **ความพร้อมใช้งาน** ถ้าเชื่อมฐานข้อมูลล้มเหลว API จะลองใหม่ได้ในคำขอถัดไป เมื่อปิดห้องไว้ API ห้องจะตอบ 503 แยกจากการอ่านรูป หน้าเว็บจะหยุดลองซ้ำอัตโนมัติและเก็บกุญแจที่นั่งไว้
+- **แพ็กเกจ** ใช้ lockfile และตรวจ `npm audit` ประกาศด้านความปลอดภัยของ Node.js รวมถึงรุ่นที่โฮสต์ใช้งานก่อนปล่อยแต่ละรุ่น CI จะไม่ผ่านเมื่อ npm พบประกาศระดับสูงหรือวิกฤต
 - **ความลับ** อยู่ใน `server/.env` (ไม่เคยคอมมิต) และตัวแปรของ Vercel เท่านั้น ถ้าค่าใดเคยถูกแสดงที่อื่น ให้เปลี่ยนใน MongoDB Atlas หรือ Google AI Studio แล้วอัปเดตใน Vercel
 
 ### การเก็บ log
 
-เกมออนไลน์ถูกบันทึกไว้เพื่อวิเคราะห์การเล่นภายหลัง ส่วนเกมบนเครื่องเดียว (สองคนบนจอเดียว) และหน้า "ตาต่อไป" ทำงานในเบราว์เซอร์ทั้งหมด ไม่ผ่าน server จึงไม่ถูกบันทึก ยกเว้นการนำเข้ากระดานจากรูป ซึ่งส่งรูปไปให้ server อ่าน และก็ไม่ถูกบันทึกเช่นกัน
+API บันทึกการเล่นออนไลน์เพื่อวิเคราะห์ เกมในเครื่องและการค้นหาตาเดินทำงานในเบราว์เซอร์ ส่วนการอ่านรูปใช้ API ที่ตั้งไว้ตามรายละเอียดข้างต้น
 
-**สิ่งที่ไม่เก็บเด็ดขาด:** ชื่อ บัญชีผู้ใช้ อีเมล IP address ข้อมูลเบราว์เซอร์หรืออุปกรณ์ และ token ของผู้เล่น รายการใน log ผูกกับรหัสห้องสุ่ม 5 ตัวเท่านั้น เว็บแจ้งเรื่องนี้ไว้ที่หัวข้อ `/manual#privacy` และใต้ปุ่ม "สร้างห้อง"
+บันทึกเหตุการณ์และสรุปเกมมีตัวระบุห้อง ตาเดิน เวลา และข้อมูลการใช้คำแนะนำ บันทึกเกมไม่เก็บกุญแจที่นั่งดิบ สถานะห้องเก็บค่าแฮช ตรวจบันทึกของโฮสต์และผู้ให้บริการแยกกัน ก่อนเปิดใช้งานให้ระบุผู้มีสิทธิ์เข้าถึง ระยะเวลาเก็บ วิธีลบ และช่องทางติดต่อเรื่องข้อมูล
 
-**เก็บที่ไหน:** สอง collection ในฐานข้อมูล `gomoku` เขียนโดย `server/src/log.ts` ผ่าน `server/src/store.ts`
+คอลเลกชัน MongoDB ที่ `server/src/store.ts` ใช้งาน
 
-| Collection | หนึ่งเอกสารต่อ                          | ถูกลบอัตโนมัติ                      |
-| ---------- | ------------------------------------ | ------------------------------- |
-| `events`   | หนึ่งเหตุการณ์ เรียงตามเวลา               | ไม่ลบ                            |
-| `games`    | หนึ่งเกมที่จบ                            | ไม่ลบ                            |
-| `rooms`    | หนึ่งห้องที่กำลังเล่น (สถานะปัจจุบัน ไม่ใช่ log) | 24 ชั่วโมงหลังการเปลี่ยนแปลงครั้งสุดท้าย |
+| Collection            | หนึ่งเอกสารต่อ                               | ถูกลบอัตโนมัติ               |
+| --------------------- | ----------------------------------------- | ------------------------ |
+| `events`              | หนึ่งเหตุการณ์ เรียงตามเวลา                    | ไม่ลบ                     |
+| `gamesV2`             | เกมที่จบในห้องใหม่ แยกด้วย `roomId` และ `game` | ไม่มี TTL                  |
+| `games`               | เกมที่จบในห้องรุ่นเก่าที่ไม่มี `roomId`             | ไม่มี TTL                  |
+| `rooms`, `multirooms` | สถานะห้องและแฮชกุญแจที่นั่ง                     | TTL 24 ชั่วโมงหลังอัปเดตล่าสุด |
 
-**เขียนตอนไหน:** ทันทีหลังบันทึกการเปลี่ยนแปลงของห้องสำเร็จ ภายในคำขอเดียวกัน การกระทำที่ถูกปฏิเสธ (เดินผิดตา วางช่องที่มีหมากแล้ว) ไม่ถูกบันทึก ถ้าเขียน log ไม่สำเร็จ ระบบจะพิมพ์ข้อผิดพลาดแล้วเล่นต่อได้ตามปกติ การเก็บ log ไม่ทำให้เกมสะดุด
+ระบบพยายามเขียนบันทึกหลังบันทึกสถานะห้องสำเร็จ หากเขียนล้มเหลว เหตุการณ์หรือสรุปเกมอาจไม่ครบ การอัปเกรดจะคงข้อมูลและดัชนีเดิมไว้ ใช้ `roomId` แยกห้องใหม่ที่นำรหัสสั้นมาใช้ซ้ำ ตรวจข้อมูลเก่าแยกต่างหาก
 
 #### ประเภทของเหตุการณ์
 
@@ -855,7 +864,7 @@ flowchart TB
 | `timeout`         | server พบว่านาฬิกาหมด                                            | ฝ่ายที่หมดเวลา                    | `ply`                                                              |
 | `rematch_request` | คนแรกขอเล่นอีกครั้ง                                                | ผู้ขอ                            | `ply`                                                              |
 | `rematch_start`   | คนที่สองตอบรับ สลับสีหมาก                                           | ผู้ตอบรับ                         | `game` เป็นเลขเกมใหม่แล้ว                                             |
-| `finish`          | เกมจบ ไม่ว่าด้วยเหตุใด (หนึ่งรายการต่อเกมเสมอ)                        | `null` (server เป็นผู้บันทึก)       | `ply`, `winner`, `reason`, `clock`                                 |
+| `finish`          | เกมจบ ไม่ว่าด้วยเหตุใด                                             | `null` (server เป็นผู้บันทึก)       | `ply`, `winner`, `reason`, `clock`                                 |
 | `start`           | เกม 3–8 คนเริ่ม: ครบทุกที่นั่ง หรือผู้เล่น 1 กดเริ่มก่อน                     | ผู้เล่น 1 ถ้ากดเริ่มก่อน นอกนั้น `null` | `players`                                                          |
 | `leave`           | ผู้เล่นออกจากเกม 3–8 คน                                           | คนที่ออก                         | `ply`                                                              |
 | `skip`            | ข้ามตาเพราะผู้ที่ถึงตาหลุดการเชื่อมต่อเกิน 30 วินาที และตานั้นรอมาแล้ว 15 วินาที | คนที่ถูกข้าม                       | `ply`                                                              |
@@ -865,14 +874,15 @@ flowchart TB
 
 #### ฟิลด์ที่มีในทุกเหตุการณ์
 
-| ฟิลด์     | ความหมาย                                                                                                                                |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`  | ประเภทตามตารางข้างบน                                                                                                                     |
-| `code`  | รหัสห้อง เช่น `JARZ5`                                                                                                                      |
-| `game`  | เกมที่เท่าไรในห้อง เริ่มที่ 1 และเพิ่มขึ้นทุกครั้งที่เล่นอีกครั้ง                                                                                            |
-| `at`    | เวลาที่เกิด เป็นเวลาสากล UTC (เวลาไทยคือ UTC+7)                                                                                              |
-| `color` | `1` = ดำ, `2` = ขาว, `null` = server                                                                                                    |
-| `env`   | บันทึกจากที่ไหน: `production` (เว็บจริง), `preview` (Preview ของ branch), `development` หรือ `local` ข้อมูลที่บันทึกก่อนมีฟิลด์นี้จะไม่มี ซึ่งมาจากเว็บจริงทั้งหมด |
+| ฟิลด์      | ความหมาย                                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`   | ประเภทตามตารางข้างบน                                                                                                                     |
+| `code`   | รหัสห้องแบบสั้น อาจนำกลับมาใช้หลังห้องหมดอายุ                                                                                                    |
+| `roomId` | รหัสสุ่มที่กำหนดเมื่อสร้างห้องใหม่ ข้อมูลเก่าไม่มีฟิลด์นี้                                                                                                 |
+| `game`   | เกมที่เท่าไรในห้อง เริ่มที่ 1 และเพิ่มขึ้นทุกครั้งที่เล่นอีกครั้ง                                                                                            |
+| `at`     | เวลาที่เกิด เป็นเวลาสากล UTC (เวลาไทยคือ UTC+7)                                                                                              |
+| `color`  | `1` = ดำ, `2` = ขาว, `null` = server                                                                                                    |
+| `env`    | บันทึกจากที่ไหน: `production` (เว็บจริง), `preview` (Preview ของ branch), `development` หรือ `local` ข้อมูลที่บันทึกก่อนมีฟิลด์นี้จะไม่มี ซึ่งมาจากเว็บจริงทั้งหมด |
 
 #### ฟิลด์ของเหตุการณ์ `move`
 
@@ -897,11 +907,11 @@ flowchart TB
 
 เมื่อปิดคำแนะนำ `advice.on` เป็น `false` และฟิลด์อื่นของ `advice` เป็น `null` ทั้งหมด
 
-#### เอกสารใน `games`
+#### เอกสารใน `gamesV2`
 
 | ฟิลด์                                  | ความหมาย                                                                                                        |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `code`, `game`                       | ห้องไหน และเกมที่เท่าไรในห้อง (คู่นี้ไม่ซ้ำกัน)                                                                             |
+| `roomId`, `game`, `code`             | รหัสประจำห้องและลำดับเกม พร้อมรหัสสั้นที่อาจใช้ซ้ำ                                                                         |
 | `minutes`                            | เวลาคิดต่อคน `0` = ไม่จับเวลา                                                                                       |
 | `moves`, `labels`                    | ลำดับตาเดินสุดท้าย เป็นเลขช่องและเป็นชื่อช่อง ไม่รวมตาที่ถูกย้อน                                                               |
 | `plies`                              | จำนวนตา                                                                                                         |
@@ -917,46 +927,46 @@ flowchart TB
 - **ข้อมูล `advice` ส่งมาจากเบราว์เซอร์** server เก็บเฉพาะค่าที่รูปแบบถูกต้อง แต่ตรวจไม่ได้ว่าเป็นความจริง ส่วนค่าอื่นทั้งหมด (`thinkMs`, `clock`, ตาเดิน, ผลเกม) server เป็นผู้ตัดสิน
 - **`rank: null` มีสองสาเหตุ:** ผู้เล่นไม่ทำตามรายการ หรือวางก่อนที่รายการจะขึ้น ใช้ `advice.shown` แยกได้
 - **`advice.done` เป็น `true` ได้ก่อนครบเวลา** เมื่อการค้นจบเร็วเพราะเจอผลบังคับหรือถึงความลึกสูงสุด
-- **การย้อนตาแก้เกม แต่ไม่แก้ log** เหตุการณ์ `move` ของตาที่ถูกย้อนยังอยู่ใน `events` มีเพียง `games.moves` ที่แสดงเกมสุดท้าย
+- **การย้อนตาแก้เกม แต่ไม่แก้ log** เหตุการณ์ `move` ของตาที่ถูกย้อนยังอยู่ใน `events` มีเพียง `gamesV2.moves` ที่แสดงเกมสุดท้าย
 - **คำขอเวลานอกที่ไม่มี `pause_accept`, `pause_decline` หรือ `pause_cancel` ตามมา คือคำขอที่หมดอายุโดยไม่มีคนตอบ** (5 วินาที) การหมดอายุไม่มีเหตุการณ์ของตัวเอง
 - **`thinkMs` ของตาที่เดินหลังเวลานอก นับเฉพาะเวลาหลังเกมเดินต่อ** ไม่รวมเวลาที่คิดไปก่อนหน้า
-- **นับจำนวนเกมจาก `finish`** ไม่ใช่ `resign` หรือ `timeout` เพราะทุกเกมที่จบมีหนึ่งรายการเสมอ เกมที่ยังเล่นอยู่หรือถูกทิ้งกลางคันจะไม่มี
+- ใช้ `finish` นับเกมจบที่บันทึกได้ ตรวจข้อมูลที่อาจตกหล่นเมื่อเทียบกับสรุปเกม
 - **คำแนะนำเป็นของแต่ละคน** ผู้เล่นแต่ละฝ่ายเปิดปิดเอง ใช้ `color` กรองเพื่อดูทีละฝ่าย
-- **ขนาด** เหตุการณ์ `move` ราว 400 ไบต์ เกม 40 ตาจึงราว 20 KB cluster ฟรี 512 MB เก็บได้ประมาณ 25,000 เกม
+- วัดพื้นที่ที่ใช้จริงรวมดัชนีและบันทึก ขนาดขึ้นกับความยาวเกมและการใช้คำแนะนำ
 
 #### การดูข้อมูล
 
-ข้อมูลที่บันทึกจาก Preview หรือจากเครื่องจะมี `env` เป็น `preview`, `development` หรือ `local` ถ้าจะดูเฉพาะเว็บจริง ให้ขึ้นต้นคำสั่งด้วย `{ $match: { env: { $in: ['production', null] } } }` (`null` ครอบคลุมข้อมูลก่อนมีฟิลด์นี้ ซึ่งมาจากเว็บจริงทั้งหมด) หรือลบข้อมูลทดสอบด้วย `db.events.deleteMany({ env: { $in: ['preview', 'development', 'local'] } })` และทำแบบเดียวกันกับ `games`
+กรอง `env: 'production'` เมื่อต้องการเฉพาะข้อมูล Production ตรวจที่มาของรายการที่ไม่มี `env` ก่อนนำมารวม
 
 ข้อมูลจากห้อง 3–8 คนมี `mode: 'multi'` ส่วนข้อมูลห้อง 2 คนไม่มี `mode` ตัวอย่างคำสั่งในส่วนภาษาอังกฤษกรองเอาเฉพาะเกม 2 คน (`mode: { $exists: false }`) ถ้าจะดูเกม 3–8 คนให้ใช้ `mode: 'multi'` ซึ่ง `color` และ `winner` เป็นเลขที่นั่ง 1–8 และไม่มีนาฬิกา
 
-ใน Atlas: Data Explorer → `gomoku` → `events` หรือ `games` ตัวอย่างคำสั่งวิเคราะห์อยู่ในส่วนภาษาอังกฤษ (หัวข้อ Looking at the data) ใช้ได้ทั้งในแท็บ Aggregations และใน `mongosh`
+เลือกฐานข้อมูลที่ต้องการใน Atlas หรือ `mongosh` ดูตัวอย่างการใช้ `events` และ `gamesV2` ในส่วนภาษาอังกฤษ
 
-ถ้าจะนำไปใช้กับ Python หรือสเปรดชีต ใช้ปุ่ม export ของ Atlas หรือคำสั่ง `mongoexport --uri "$MONGODB_URI" --db gomoku --collection events --out events.json` ถ้าต้องการเริ่มเก็บใหม่ ให้ลบ collection `events` และ `games` ระบบจะสร้างใหม่เองเมื่อมีเกมถัดไป
+ส่งออกเฉพาะข้อมูลที่ต้องใช้วิเคราะห์ จำกัดสิทธิ์เข้าถึงไฟล์ และปฏิบัติตามนโยบายอายุข้อมูล
 
 ### API
 
 token ส่งผ่าน header `Authorization: Bearer <token>`
 
-| Method | Path                        | ทำอะไร                                                                                                                                |
-| ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/api/rooms`                | สร้างห้อง `{ first, minutes }` → `{ code, token, color }`                                                                               |
-| POST   | `/api/rooms/:code/join`     | เข้าห้อง → `{ token, color }` หรือ `{ spectator: true }`                                                                                 |
-| GET    | `/api/rooms/:code`          | สถานะห้อง (ใช้ polling)                                                                                                                 |
-| POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                            |
-| POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                     |
-| POST   | `/api/rooms/:code/resign`   | ยอมแพ้                                                                                                                                 |
-| POST   | `/api/rooms/:code/pause`    | เวลานอก: `{ action: request / accept / decline / cancel, seconds }`                                                                   |
-| POST   | `/api/rooms/:code/rematch`  | ขอเล่นอีกครั้ง                                                                                                                            |
-| POST   | `/api/multi`                | สร้างห้อง 3–8 คน: `{ players }` → `{ code, token, seat }`                                                                               |
-| POST   | `/api/multi/:code/join`     | นั่งที่นั่งว่างถัดไป (`{ token, seat }`) หรือดูเกมถ้าเกมเริ่มแล้ว (`{ spectator: true }`)                                                           |
-| GET    | `/api/multi/:code`          | สถานะห้อง และนับว่าผู้เล่นออนไลน์อยู่                                                                                                          |
-| POST   | `/api/multi/:code/start`    | เริ่มเกมก่อนครบ (อย่างน้อย 3 คน): ผู้เล่น 1 หรือใครในห้องก็ได้ถ้าผู้เล่น 1 หายไปเกิน 30 วินาที                                                           |
-| POST   | `/api/multi/:code/move`     | วางหมาก: `{ cell, advice }`                                                                                                           |
-| POST   | `/api/multi/:code/leave`    | ออกจากเกมปัจจุบัน                                                                                                                        |
-| POST   | `/api/multi/:code/new-game` | เริ่มเกมถัดไปเมื่อเกมนี้จบแล้ว                                                                                                                |
-| POST   | `/api/vision/read`          | อ่านกระดานจากรูป: `{ image, previous? }` (data URL และกระดานจากการอ่านครั้งก่อนเพื่อเทียบ ถ้ามี) → กระดาน มุมและหมากที่พบ ทุกครั้งที่อ่าน และผลของแต่ละด่าน |
-| GET    | `/api/health`               | เช็คว่า API ทำงาน รันอยู่ที่ environment ไหน (`env`) และตั้งค่าการอ่านรูปแล้วหรือยัง                                                                 |
+| Method | Path                        | ทำอะไร                                                                                                                                          |
+| ------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/rooms`                | สร้างห้อง `{ first, minutes }` → `{ code, token, color }`                                                                                         |
+| POST   | `/api/rooms/:code/join`     | เข้าห้อง → `{ token, color }` หรือ `{ spectator: true }`                                                                                           |
+| GET    | `/api/rooms/:code`          | สถานะห้อง (ใช้ polling)                                                                                                                           |
+| POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                      |
+| POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                               |
+| POST   | `/api/rooms/:code/resign`   | ยอมแพ้                                                                                                                                           |
+| POST   | `/api/rooms/:code/pause`    | เวลานอก: `{ action: request / accept / decline / cancel, seconds }`                                                                             |
+| POST   | `/api/rooms/:code/rematch`  | ขอเล่นอีกครั้ง                                                                                                                                      |
+| POST   | `/api/multi`                | สร้างห้อง 3–8 คน: `{ players }` → `{ code, token, seat }`                                                                                         |
+| POST   | `/api/multi/:code/join`     | นั่งที่นั่งว่างถัดไป (`{ token, seat }`) หรือดูเกมถ้าเกมเริ่มแล้ว (`{ spectator: true }`)                                                                     |
+| GET    | `/api/multi/:code`          | สถานะห้อง และนับว่าผู้เล่นออนไลน์อยู่                                                                                                                    |
+| POST   | `/api/multi/:code/start`    | เริ่มเกมก่อนครบ (อย่างน้อย 3 คน): ผู้เล่น 1 หรือใครในห้องก็ได้ถ้าผู้เล่น 1 หายไปเกิน 30 วินาที                                                                     |
+| POST   | `/api/multi/:code/move`     | วางหมาก: `{ cell, advice }`                                                                                                                     |
+| POST   | `/api/multi/:code/leave`    | ออกจากเกมปัจจุบัน                                                                                                                                  |
+| POST   | `/api/multi/:code/new-game` | เริ่มเกมถัดไปเมื่อเกมนี้จบแล้ว                                                                                                                          |
+| POST   | `/api/vision/read`          | `{ image, previous?, expectedMode }` ส่ง data URL กระดานเดิมถ้ามี และ `mock` หรือ `gemini` ตามที่แจ้งผู้ใช้ หากโหมดเปลี่ยนจะได้ 409 จำกัดภูมิภาค 451 หมดเวลา 504 |
+| GET    | `/api/health`               | แสดงการตั้งค่า `env`, `store`, `vision` และ `visionRestricted` ถ้ามี โดยไม่ทดสอบการเชื่อมต่อฐานข้อมูลหรือโมเดลจริง                                           |
 
 ### ที่มาของเนื้อหา
 

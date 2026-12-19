@@ -5,11 +5,11 @@ import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import { roomsRouter } from './rooms.ts';
-import { modelFromEnv, visionRouter } from './vision.ts';
+import { modelFromEnv, paidOnlyRegion, visionRouter } from './vision.ts';
 import { deployEnv } from './log.ts';
 import { multiRoomsRouter } from './multirooms.ts';
-import type { ModelCall } from '@gomoku/ai/neuro-symbolic';
-import { defaultStore, mongoUri, mongoVar } from './store.ts';
+import type { VisionConfig } from './vision.ts';
+import { defaultStore, MongoStore } from './store.ts';
 import type { RoomStore } from './store.ts';
 import { RATE_RULES, RateLimiter, limit, securityHeaders } from './security.ts';
 
@@ -19,11 +19,11 @@ import { RATE_RULES, RateLimiter, limit, securityHeaders } from './security.ts';
  */
 export function createApp(
   /** where rooms and logs are kept; by default MongoDB if this deployment's connection string is set, else memory */
-  store: RoomStore = defaultStore(),
+  store: RoomStore | null = defaultStore(),
   /** current time in ms; replaced by a fake clock in tests */
   clock: () => number = Date.now,
   /** the vision model; by default chosen from the environment (Gemini, the mock, or none) */
-  getModel: () => ModelCall | null = () => modelFromEnv().model,
+  getVision: () => VisionConfig = modelFromEnv,
 ) {
   const app = express();
   // do not advertise the framework
@@ -39,34 +39,36 @@ export function createApp(
   app.use(cors({ origin: origins }));
   // Pictures are large, so the vision route gets its own body limit, ahead of the small
   // default. Its rate limit comes first, so a refused request is never read in full.
-  app.use('/api/vision', limit(limiter, RATE_RULES.vision), express.json({ limit: '8mb' }), visionRouter(getModel));
+  app.use('/api/vision', limit(limiter, RATE_RULES.vision), express.json({ limit: '8mb' }), visionRouter(getVision));
   app.use(express.json({ limit: '10kb' }));
   app.get('/api/health', (_req, res) => {
-    const persistent = !!mongoUri();
-    // A serverless function keeps nothing in memory between requests, so on Vercel
-    // the in-memory fallback would lose every room. Say so instead of failing quietly.
-    const warning =
-      !persistent && process.env.VERCEL
-        ? `${mongoVar()} is not set: rooms are kept in memory and will be lost between requests`
-        : undefined;
+    const vision = getVision();
+    // Reports configuration only. An actual room operation verifies DB access.
     res.json({
       ok: true,
-      store: persistent ? 'mongodb' : 'memory',
+      store: !store ? 'disabled' : store instanceof MongoStore ? 'mongodb' : 'memory',
       env: deployEnv(),
-      vision: modelFromEnv().kind,
-      visionModels: modelFromEnv().models,
-      ...(warning ? { warning } : {}),
+      vision: vision.kind,
+      visionModels: vision.models,
+      ...(paidOnlyRegion(_req, process.env, vision.kind) ? { visionRestricted: true } : {}),
+      ...(!store ? { warning: 'Online rooms are disabled or missing their database configuration' } : {}),
     });
   });
-  app.use('/api/rooms', roomsRouter(store, clock, limiter));
-  app.use('/api/multi', multiRoomsRouter(store, clock, limiter));
+  if (store) {
+    app.use('/api/rooms', roomsRouter(store, clock, limiter));
+    app.use('/api/multi', multiRoomsRouter(store, clock, limiter));
+  } else {
+    app.use(['/api/rooms', '/api/multi'], (_req, res) =>
+      res.status(503).json({ error: 'online rooms are unavailable' }),
+    );
+  }
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     // Errors from the JSON body reader carry the raw request body, which can be a
     // whole picture: answer them plainly and never print them.
-    const e = err as { type?: string; stack?: string; message?: string };
+    const e = err as { type?: string };
     if (e?.type === 'entity.too.large') return res.status(413).json({ error: 'request is too large' });
     if (e?.type === 'entity.parse.failed') return res.status(400).json({ error: 'request body is not valid JSON' });
-    console.error(e?.stack ?? e?.message ?? String(err));
+    console.error('API request failed', _req.method, 500);
     res.status(500).json({ error: 'server error' });
   });
   return app;

@@ -1,15 +1,18 @@
 // The play page (/play): a two-player game on one device (clock, undo, advice),
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel, isFull, isValidMove, winningLine } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import OnlineLobby from '../components/OnlineLobby.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { Modes } from '../components/Studio.tsx';
+import { useBoardFit } from '../components/useBoardFit.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
+import { useGameExit } from '../useGameExit.tsx';
 
 /** Who plays black: player 1, player 2, or a coin toss. */
 type First = 'p1' | 'p2' | 'random';
@@ -54,7 +57,10 @@ const fmt = (ms: number) => {
 
 /** The play page: a local two-player game, or the lobbies for online play. */
 export default function Play() {
+  const fitBoard = useBoardFit();
   const { t } = useLang();
+  const [params, setParams] = useSearchParams();
+  const online = ONLINE_ENABLED && params.has('online');
   const [settings, setSettings] = useState<Settings>({
     first: 'random',
     minutes: 5,
@@ -70,6 +76,7 @@ export default function Play() {
   const turn: Player = game && game.moves.length % 2 === 1 ? 2 : 1;
   const timed = settings.minutes > 0;
   const running = !!game && !game.result;
+  const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
 
   // chess clock: only the side to move loses time
   useEffect(() => {
@@ -162,104 +169,84 @@ export default function Play() {
     ];
     return (
       <main className="page play-setup">
-        <span className="tag">{t('เล่นกับเพื่อน', 'Play with a friend')}</span>
-        <h1>{t('หมากห้าตัว', 'Five in a Row')}</h1>
-        <p className="muted intro">
-          {t(
-            'กระดาน 15×15 วางหมากบนจุดตัดของเส้น หมากดำเดินก่อน ใครเรียงได้ 5 ตัวติดกันก่อน (แนวนอน แนวตั้ง หรือแนวทแยง) เป็นฝ่ายชนะ',
-            'A 15×15 board; stones go on the line intersections. Black moves first. The first to line up five (horizontally, vertically or diagonally) wins.',
-          )}
-        </p>
-
-        <div className="setup-grid">
+        <h1>{t('เริ่มเกมใหม่', 'New game')}</h1>
+        <Modes
+          mode={online ? 'online' : 'local'}
+          change={(v) => setParams(v ? { online: '1' } : {}, { replace: true })}
+        />
+        {online ? (
+          <OnlineLobby />
+        ) : (
           <section className="card setup-card">
-            <h2>{t('สองคนบนเครื่องเดียว', 'Two players, one device')}</h2>
-            <div className="field">
-              <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
-              <div className="seg">
-                {firstOptions.map(([v, label]) => (
-                  <button
-                    key={v}
-                    className={settings.first === v ? 'on' : ''}
-                    onClick={() => setSettings((s) => ({ ...s, first: v }))}
-                  >
-                    {label}
-                  </button>
-                ))}
+            <h2>{t('เล่นบนเครื่องนี้', 'Pass and play')}</h2>
+            <p className="muted">
+              {t('ผลัดกันวางหมาก ใครเรียงได้ 5 ตัวก่อนชนะ', 'Take turns on this device. First to five in a row wins.')}
+            </p>
+            <details>
+              <summary>
+                {t('ตั้งค่าเกม', 'Game settings')} ·{' '}
+                {settings.minutes
+                  ? t('คนละ ' + settings.minutes + ' นาที', settings.minutes + ' min each')
+                  : t('ไม่จับเวลา', 'Untimed')}
+              </summary>
+              <div className="field">
+                <span className="field-label" id="first-player">
+                  {t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}
+                </span>
+                <div className="seg" role="group" aria-labelledby="first-player">
+                  {firstOptions.map(([v, label]) => (
+                    <button
+                      key={v}
+                      aria-pressed={settings.first === v}
+                      className={settings.first === v ? 'on' : ''}
+                      onClick={() => setSettings((s) => ({ ...s, first: v }))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="field">
-              <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
-              <div className="seg">
-                {[0, 3, 5, 10].map((m) => (
-                  <button
-                    key={m}
-                    className={settings.minutes === m ? 'on' : ''}
-                    onClick={() => setSettings((s) => ({ ...s, minutes: m }))}
-                  >
-                    {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
-                  </button>
-                ))}
+              <div className="field">
+                <span className="field-label" id="game-time">
+                  {t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}
+                </span>
+                <div className="seg" role="group" aria-labelledby="game-time">
+                  {[0, 3, 5, 10].map((m) => (
+                    <button
+                      key={m}
+                      aria-pressed={settings.minutes === m}
+                      className={settings.minutes === m ? 'on' : ''}
+                      onClick={() => setSettings((s) => ({ ...s, minutes: m }))}
+                    >
+                      {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={settings.hint}
-                onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
-              />
-              <span>
-                {t('แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)', 'Show next-move advice (can be switched during play)')}
-              </span>
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={settings.confirm}
-                onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
-              />
-              <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
-            </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={settings.hint}
+                  onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
+                />
+                <span>
+                  {t('แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)', 'Show next-move advice (can be switched during play)')}
+                </span>
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={settings.confirm}
+                  onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
+                />
+                <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
+              </label>
+            </details>
             <button className="btn primary big" onClick={start}>
               {t('เริ่มเกม', 'Start game')}
             </button>
           </section>
-
-          {ONLINE_ENABLED ? (
-            <OnlineLobby />
-          ) : (
-            <section className="card setup-card soon">
-              <h2>
-                {t('เล่นออนไลน์ด้วยรหัสห้อง', 'Online with a room code')}{' '}
-                <span className="pill">{t('เร็ว ๆ นี้', 'Coming soon')}</span>
-              </h2>
-              <p className="muted">
-                {t(
-                  'สร้างห้องแล้วส่งรหัสให้เพื่อนเพื่อเล่นจากคนละเครื่อง ส่วนนี้ยังไม่เปิดให้ใช้',
-                  'Create a room and send the code to a friend to play from two devices. This is not open yet.',
-                )}
-              </p>
-              <button className="btn" disabled>
-                {t('สร้างห้อง', 'Create room')}
-              </button>
-            </section>
-          )}
-
-          <section className="card setup-card strip">
-            <div className="strip-text">
-              <h2>{t('เล่น 3–8 คน', '3–8 players')}</h2>
-              <p className="muted">
-                {t(
-                  'บนเครื่องเดียว หรือคนละเครื่องด้วยรหัสห้อง กระดานเดิม หมากคนละสี ผลัดกันเดินตามลำดับ พร้อมตัวช่วยคิดตาต่อไปแบบหลายผู้เล่น',
-                  'On one device or each on their own with a room code: the same board, one stone color each, turns in order, and a next-move helper built for many players.',
-                )}
-              </p>
-            </div>
-            <Link className="btn" to="/multi">
-              {t('เล่นหลายคน →', 'Play with 3–8 →')}
-            </Link>
-          </section>
-        </div>
+        )}
       </main>
     );
   }
@@ -269,6 +256,7 @@ export default function Play() {
   const nameOf = (color: Player) => names[color === 1 ? game.blackIs : 1 - game.blackIs];
   const colorName = (color: Player) => (color === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
   const res = game.result;
+
   const canUndo = game.moves.length > 0 && (!res || res.reason === 'five' || res.reason === 'draw');
 
   let status: string;
@@ -311,7 +299,7 @@ export default function Play() {
   );
 
   return (
-    <main className="page play-page">
+    <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">
         <div className="play-board">
           <Board
@@ -352,15 +340,17 @@ export default function Play() {
             <button className="btn" onClick={resign} disabled={!!res}>
               {t('ยอมแพ้', 'Resign')}
             </button>
-            <button className="btn primary" onClick={start}>
+            <button className="btn primary" onClick={() => requestExit(start)}>
               {t('เกมใหม่', 'New game')}
             </button>
             <button
               className="btn"
-              onClick={() => {
-                setGame(null);
-                setPending(null);
-              }}
+              onClick={() =>
+                requestExit(() => {
+                  setGame(null);
+                  setPending(null);
+                })
+              }
             >
               {t('ตั้งค่า', 'Settings')}
             </button>
@@ -382,6 +372,7 @@ export default function Play() {
           </p>
         </aside>
       </div>
+      {exitDialog}
     </main>
   );
 }

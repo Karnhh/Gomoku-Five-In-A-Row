@@ -1,126 +1,116 @@
-// The home page (/): what the site is, and a card for each part of it.
+// Home page with a replay of a short game and links to the main sections.
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { boardFromMoves } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
-import { HOME_POSITION, setupBoard } from '../data/positions.ts';
-import { sup } from '../components/Sup.tsx';
+import { Icon } from '../components/Studio.tsx';
+import { Lines } from '../components/Lines.tsx';
+import { cells } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 
-const board = setupBoard(HOME_POSITION);
+// A short replay, ending with Black's diagonal five.
+const moves = cells('H8 H9 G9 I7 I9 J9 J10 K11 G8 F8 H7 H6 I8 J8 H10 G10 F6 F9 G6 E6 G7');
+const winningFive = cells('F6 G7 H8 I9 J10');
+const frames = moves.map((_, i) => boardFromMoves(moves.slice(0, i + 1)));
 
-/** The home page. */
+// Keep the same line arrays across replay frames so only language changes require a new measurement.
+const tagline = {
+  th: {
+    wide: ['ผลัดกันวางหมากบนกระดาน 15 × 15', 'ใครเรียงได้ 5 ตัวก่อนชนะ'],
+    narrow: ['ผลัดกันวางหมาก', 'บนกระดาน 15 × 15', 'ใครเรียงได้ 5 ตัวก่อนชนะ'],
+  },
+  en: {
+    wide: ['Take turns placing stones on a 15 × 15 board.', 'Line up five in any direction to win.'],
+    narrow: ['Take turns placing stones', 'on a 15 × 15 board.', 'Line up five in any', 'direction to win.'],
+  },
+};
+
+/** Pauses the replay and scenery together when the user requests reduced motion. */
 export default function Home() {
-  const { t } = useLang();
-  const features = [
-    {
-      to: '/play',
-      tag: t('เล่น', 'Play'),
-      title: t('กระดานเล่นกับเพื่อน', 'Play with a friend'),
-      body: t(
-        'กระดาน 15×15 สองคนบนเครื่องเดียว มีนาฬิกาคนละ 5 นาที ย้อนตา และแตะสองครั้งเพื่อยืนยัน หรือเล่น 3–8 คนด้วยหมากคนละสี',
-        'A 15×15 board for two on one device, with a 5-minute clock each, undo, and tap-twice-to-confirm; or 3–8 players with a color each.',
-      ),
-    },
-    {
-      to: '/theory',
-      tag: t('ทฤษฎี', 'Theory'),
-      title: t('AI เลือกตาเดินอย่างไร', 'How the AI chooses a move'),
-      body: t(
-        'เริ่มจากพื้นฐาน minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วย cutoff + Eval, move ordering, iterative deepening และการอ่านกระดานจากรูปด้วยวิธี Neuro-Symbolic',
-        'From the basics, minimax and α–β with a tree you can step through, on to cutoff + Eval, move ordering, iterative deepening, and reading a board from a picture the neuro-symbolic way.',
-      ),
-    },
-    {
-      to: '/patterns',
-      tag: t('รูปแบบหมาก', 'Patterns'),
-      title: t('คลังรูปแบบหมาก', 'Pattern library'),
-      body: t(
-        'สี่เปิด สามเปิด สามแยก และ fork แบบ 4-3, 4-4, 3-3 เปิดบนกระดานวิเคราะห์เพื่อลองเดินต่อได้',
-        'Open four, open three, split three and the 4-3, 4-4, 3-3 forks. Open any of them on the analysis board.',
-      ),
-    },
-    {
-      to: '/analyze',
-      tag: t('ตาต่อไป', 'Next move'),
-      title: t('คำแนะนำ + heatmap + ต้นไม้เกม', 'Suggestions, heatmap and game tree'),
-      body: t(
-        'ตัวคำนวณ α–β ใน Web Worker ให้คะแนนทุกตาที่น่าสนใจ และแสดง tree 2 ชั้นพร้อมกิ่งที่ถูกตัด',
-        'An α–β engine in a Web Worker scores every promising move and draws a 2-ply tree with its pruned branches.',
-      ),
-    },
-  ];
-  const stats = [
-    ['5', t('ตัวติดกันเพื่อชนะ', 'in a row to win')],
-    ['225', t('จุดตัดบนกระดาน 15×15', 'points on the 15×15 board')],
-    ['572', t('แนว 5 ช่องที่เป็นไปได้', 'possible lines of five')],
-    ['~10⁷⁰', t('ขนาด game tree โดยประมาณ', 'estimated game-tree size')],
-  ];
-
+  const { lang, t } = useLang();
+  const [step, setStep] = useState(14);
+  const [running, setRunning] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pause = () => {
+      if (preference.matches) setRunning(false);
+    };
+    preference.addEventListener('change', pause);
+    return () => preference.removeEventListener('change', pause);
+  }, []);
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(
+      () => setStep((i) => (i === moves.length - 1 ? 9 : i + 1)),
+      step === moves.length - 1 ? 3600 : 1550,
+    );
+    return () => clearTimeout(timer);
+  }, [running, step]);
   return (
-    <main className="page">
-      <section className="hero">
-        <div>
-          <h1>{t('หมากห้าตัว', 'Five in a Row')}</h1>
-          <p className="lead">
-            {t(
-              'เกมกระดาน 15×15 ที่ใครเรียงหมากได้ห้าตัวติดกันก่อนเป็นฝ่ายชนะ เล่นกับเพื่อน ขอคำแนะนำว่าตาต่อไปควรวางตรงไหน และเรียนรู้รูปแบบหมากกับวิธีคิดของ AI ได้ในเว็บนี้',
-              'A 15×15 board game where the first to line up five stones wins. Play with a friend, ask where to play next, and learn the key shapes and how the AI thinks.',
-            )}
-          </p>
-          <div className="hero-actions">
-            <Link to="/play" className="btn primary">
-              {t('เริ่มเล่น', 'Start playing')}
+    <main className={running ? 'landing' : 'landing paused'}>
+      <div className="spring" aria-hidden="true">
+        <div className="twig" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
+      <div className="scenery" aria-hidden="true" />
+      <div className="night" aria-hidden="true">
+        <div className="glow far" />
+        <div className="glow near" />
+        <div className="lantern near" />
+        <div className="lantern far" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
+      <div className="start-grid">
+        <div className="welcome">
+          <div className="eyebrow">{t('หมากห้าตัว', 'Five in a row')}</div>
+          <h1>
+            Gomoku<span>.</span>
+          </h1>
+          <Lines className="tagline" {...tagline[lang]} min={15} />
+          <div className="launch">
+            <Link to="/play">
+              <Icon name="play" />
+              {t('เริ่มเล่น', 'Play now')}
+              <Icon name="arrow" />
             </Link>
-            <Link to="/theory" className="btn">
-              {t('อ่านทฤษฎี', 'Read the theory')}
+            <Link to="/analyze">
+              <Icon name="analyze" />
+              {t('วิเคราะห์', 'Analyze')}
             </Link>
-            <Link to="/manual" className="btn">
-              {t('คู่มือการใช้งาน', 'User manual')}
+            <Link to="/theory">
+              <Icon name="learn" />
+              {t('เรียนรู้', 'Learn')}
             </Link>
           </div>
         </div>
-        <div className="hero-board">
-          <Board board={board} view={[3, 3, 11, 11]} coords={false} />
-        </div>
-      </section>
-
-      <section className="features">
-        {features.map((f) => (
-          <Link key={f.to} to={f.to} className="card feature">
-            <span className="tag">{f.tag}</span>
-            <h3>{f.title}</h3>
-            <p className="muted">{f.body}</p>
-            <span className="go">{t('เปิด →', 'Open →')}</span>
-          </Link>
-        ))}
-      </section>
-
-      <section className="stats">
-        {stats.map(([n, l]) => (
-          <div key={l} className="card stat">
-            <div className="num">{sup(n)}</div>
-            <div className="lbl">{l}</div>
+        <div className="showcase">
+          <div className="wood">
+            <Board
+              board={frames[step]}
+              lastMove={moves[step]}
+              winLine={step === moves.length - 1 ? winningFive : undefined}
+              view={[2, 2, 12, 12]}
+              coords={false}
+              label={t('ตัวอย่างการเดินหมาก', 'Example game')}
+            />
           </div>
-        ))}
-      </section>
-
-      <section className="card rules-card">
-        <h2>{t('กติกาโดยย่อ', 'Rules in brief')}</h2>
-        <ul className="t-list">
-          <li>
-            {t('กระดานมีเส้น 15×15 วางหมากบนจุดตัดของเส้น', 'The board has 15×15 lines; stones go on the intersections.')}
-          </li>
-          <li>
-            {t('หมากดำเดินก่อน แล้วสลับกันวางทีละตัว', 'Black moves first, then the players alternate, one stone each.')}
-          </li>
-          <li>
-            {t(
-              'ใครเรียงหมากสีตัวเองได้ 5 ตัวติดกันก่อน ในแนวนอน แนวตั้ง หรือแนวทแยง เป็นฝ่ายชนะ และเกมจบทันที',
-              'The first to get five of their stones in a row, horizontally, vertically or diagonally, wins and the game ends at once.',
-            )}
-          </li>
-          <li>{t('ถ้ากระดานเต็มโดยไม่มีใครเรียงได้ ถือว่าเสมอ', 'If the board fills up with no five, the game is a draw.')}</li>
-        </ul>
-      </section>
+          <div className="replay">
+            <button
+              onClick={() => setRunning(!running)}
+              aria-label={running ? t('หยุดชั่วคราว', 'Pause') : t('เล่นต่อ', 'Resume')}
+            >
+              <Icon name={running ? 'pause' : 'resume'} />
+            </button>
+            {t('เกมตัวอย่าง', 'Game replay')}
+            <span>·</span>
+            {t('ตาที่', 'Move')} {step + 1}
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

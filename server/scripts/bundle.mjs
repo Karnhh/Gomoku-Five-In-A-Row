@@ -23,7 +23,7 @@ const result = await build({
   target: 'node20',
   format: 'cjs',
   sourcemap: false,
-  legalComments: 'none',
+  legalComments: 'eof',
   logLevel: 'warning',
   metafile: true,
   // optional native add-ons of the MongoDB driver: loaded only if installed, and we use none of them

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 430" preserveAspectRatio="none">
+<defs>
+ <filter id="rough" x="-10%" width="120%" y="-10%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".047 .08" numOctaves="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="23"/></filter>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#485b58"/><stop offset="1" stop-color="#a4aaa0" stop-opacity=".08"/></linearGradient>
+ <path id="pine" d="M0 0l-3 14 2-1-6 10 5-2-8 12 6-2-9 12 10-3-11 13 12-4v7h4v-7l11 4-10-13 9 3-9-12 6 2-8-12 5 2-6-10 2 1Z"/>
+ <g id="grove"><use href="#pine" transform="translate(0 18) scale(.7)"/><use href="#pine" x="12"/><use href="#pine" transform="translate(24 27) scale(.5)"/><use href="#pine" transform="translate(32 12) scale(.8)"/></g>
+ <g id="forest"><use href="#grove"/><use href="#grove" transform="translate(37 18) scale(.9)"/><use href="#grove" transform="translate(68 27) scale(.7)"/><use href="#grove" transform="translate(91 20) scale(.95)"/></g>
+</defs>
+<g fill="url(#ink)" filter="url(#rough)">
+<path opacity=".35" d="M-20 115l193 89 94-19 126 51 82-29 28 7 75-32 33 4 84-63 43 18 79 59 365 57 194-96 120 19 124-95v355H-20Z"/>
+<path opacity=".48" d="M-20 80l64 35 37 7 78 55 46 6 45 35 106 29 86 54 97 7 92-51 64-13 91-51 120 18 180 67 186-48 233-116 120-54v370H-20Z"/>
+<path opacity=".68" d="M-20 199l131 38 48 33 47 9 119 65 157 35 108-14 117-51 41-5 61-28 119 11 116 29 329-29 111-79 148-83v320H-20Z"/>
+<path opacity=".86" d="M-20 295l90 25 65 8 70 45 163 65H-20ZM1090 441l233-59 169-63 127-92v230Z"/>
+</g>
+<g fill="#384d49" opacity=".65"><use href="#forest" transform="translate(-16 235) scale(1.42)"/><use href="#forest" transform="translate(137 305) rotate(9)"/><use href="#forest" transform="translate(245 364) scale(.68)"/><use href="#forest" transform="translate(1620 137) scale(-2 2) rotate(20)"/><use href="#forest" transform="translate(1500 250) scale(-1.3 1.3) rotate(9)"/></g>
+<path fill="#38423f" d="M625 88q10-4 17 2 5-10 17-12-12 5-16 17-9-8-18-7M670 61q9-4 15 1 5-7 14-7-11 3-13 11-8-6-16-5M689 105q7-3 12 1 3-6 11-6-7 2-10 9-7-5-13-4"/>
+</svg>

@@ -23,6 +23,8 @@ import { hashToken, tokenMatches } from './security.ts';
 export interface MultiRoom {
   /** five characters; unique across two-player and 3–8 player rooms */
   code: string;
+  /** Stable for the lifetime of this room. Absent on rooms created before this field existed. */
+  roomId?: string;
   /** number of seats (shrinks to the players present if the game is started early) */
   players: number;
   /** tokens[s] = SHA-256 hash of seat s's secret token, '' while empty (index 0 unused) */

@@ -52,7 +52,11 @@ export default function Analyze() {
   // 0 = advise both sides: every position gets a suggestion for whoever is to move
   const [me, setMe] = useState<Player | 0>(snap.turn);
   const [brush, setBrush] = useState<Brush>('auto');
-  const [tab, setTab] = useState<'advisor' | 'tree'>('advisor');
+  const [tab, setTab] = useState<'advisor' | 'tree' | 'photo'>('advisor');
+  const [dropped, setDropped] = useState<File>();
+  const [preview, setPreview] = useState<number[] | null>(null);
+  const reviewing = tab === 'photo' && preview !== null;
+
   const [timeMs, setTimeMs] = useState(1000);
   const [showHeat, setShowHeat] = useState(true);
   const [width, setWidth] = useState(4);
@@ -83,7 +87,7 @@ export default function Analyze() {
     const eng = engine.current;
     eng.cancel();
     setRes(null);
-    if (over) {
+    if (over || tab !== 'advisor') {
       setBusy(false);
       return;
     }
@@ -103,7 +107,7 @@ export default function Analyze() {
     return () => {
       alive = false;
     };
-  }, [board, turn, timeMs, over]);
+  }, [board, turn, timeMs, over, tab]);
   useEffect(() => () => engine.current?.cancel(), []);
 
   // the 2-ply tree is built on this thread, so only while its tab is open
@@ -120,6 +124,7 @@ export default function Analyze() {
   const importBoard = ({ board: b, toMove, suspects: s }: ImportedBoard) => {
     commit({ board: b, turn: toMove, last: null });
     setSuspects(s);
+    setTab('advisor');
     setMe(toMove);
     setBrush(1);
   };
@@ -212,20 +217,11 @@ export default function Analyze() {
 
   return (
     <main className="page analyze-page">
-      <span className="tag">{t('ตาต่อไป', 'Next move')}</span>
-      <h1>{t('ตาต่อไปควรวางตรงไหน', 'Where should I play next?')}</h1>
-      <p className="muted intro">
-        {t(
-          'จัดหมากตามเกมที่เล่นอยู่หรืออ่านจากรูป แล้วดูตาที่แนะนำ ตัวคำนวณค้นด้วย α–β แบบจำกัดความลึก',
-          'Set up the position from your game, or read it from a picture, and see the suggested moves. The engine runs a depth-limited α–β search.',
-        )}
-      </p>
-
-      <PictureImport onUse={importBoard} />
+      <h1>{t('วิเคราะห์กระดาน', 'Analyze board')}</h1>
       {suspects.length > 0 && (
         <div className="callout small">
           {t(
-            `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "จัดหมาก" ด้านบนกระดาน จุดที่แตะแล้วจะหายไป`,
+            `กระดานนี้มาจากรูป มี ${suspects.length} จุดที่ควรตรวจ (วงสีส้ม) เทียบกับรูปแล้วแตะแก้ เลือกสีหมากที่แถบ "จัดหมาก" จุดที่แตะแล้วจะหายไป`,
             `This board came from a picture. ${suspects.length} ${suspects.length === 1 ? 'point' : 'points'} should be checked (orange rings): compare with the picture and tap to fix, choosing the stone color under "Set up". A ring disappears once its point is tapped.`,
           )}
           <button className="btn sm" onClick={() => setSuspects([])}>
@@ -235,52 +231,82 @@ export default function Analyze() {
       )}
 
       <div className="analyze-layout">
-        <div>
+        <div
+          className={reviewing ? 'workspace preview' : 'workspace'}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file?.type.startsWith('image/')) {
+              setTab('photo');
+              setDropped(file);
+            }
+          }}
+        >
           <div className="board-tools top">
             <div className="field-inline">
               <span className="field-label">{t('แนะนำให้', 'Advice for')}</span>
-              <div className="seg small">
-                <button className={me === 1 ? 'on' : ''} onClick={() => setMe(1)}>
+              <div className="seg small" role="group" aria-label={t('แนะนำให้', 'Advice for')}>
+                <button aria-pressed={me === 1} className={me === 1 ? 'on' : ''} onClick={() => setMe(1)}>
                   <span className="chip-stone sm black" /> {t('ดำ', 'Black')}
                 </button>
-                <button className={me === 2 ? 'on' : ''} onClick={() => setMe(2)}>
+                <button aria-pressed={me === 2} className={me === 2 ? 'on' : ''} onClick={() => setMe(2)}>
                   <span className="chip-stone sm white" /> {t('ขาว', 'White')}
                 </button>
-                <button className={me === 0 ? 'on' : ''} onClick={() => setMe(0)}>
+                <button aria-pressed={me === 0} className={me === 0 ? 'on' : ''} onClick={() => setMe(0)}>
                   {t('ทั้งสองฝ่าย', 'Both sides')}
                 </button>
               </div>
             </div>
             <div className="field-inline">
               <span className="field-label">{t('จัดหมาก', 'Set up')}</span>
-              <div className="seg small">
-                <button className={brush === 'auto' ? 'on' : ''} onClick={() => setBrush('auto')}>
+              <div className="seg small" role="group" aria-label={t('จัดหมาก', 'Set up')}>
+                <button
+                  aria-pressed={brush === 'auto'}
+                  className={brush === 'auto' ? 'on' : ''}
+                  onClick={() => setBrush('auto')}
+                >
                   {t('สลับสี', 'Alternate')}
                 </button>
-                <button className={brush === 1 ? 'on' : ''} onClick={() => setBrush(1)} aria-label={t('ดำ', 'Black')}>
+                <button
+                  aria-pressed={brush === 1}
+                  className={brush === 1 ? 'on' : ''}
+                  onClick={() => setBrush(1)}
+                  aria-label={t('ดำ', 'Black')}
+                >
                   <span className="chip-stone sm black" />
                 </button>
-                <button className={brush === 2 ? 'on' : ''} onClick={() => setBrush(2)} aria-label={t('ขาว', 'White')}>
+                <button
+                  aria-pressed={brush === 2}
+                  className={brush === 2 ? 'on' : ''}
+                  onClick={() => setBrush(2)}
+                  aria-label={t('ขาว', 'White')}
+                >
                   <span className="chip-stone sm white" />
                 </button>
-                <button className={brush === 0 ? 'on' : ''} onClick={() => setBrush(0)}>
+                <button aria-pressed={brush === 0} className={brush === 0 ? 'on' : ''} onClick={() => setBrush(0)}>
                   {t('ลบ', 'Erase')}
                 </button>
               </div>
             </div>
           </div>
           <Board
-            board={board}
-            onPlay={onCell}
+            board={reviewing ? preview : board}
+            onPlay={reviewing ? undefined : onCell}
             clickOccupied
-            lastMove={last}
-            winLine={won?.line}
+            lastMove={reviewing ? null : last}
+            winLine={reviewing ? undefined : won?.line}
             heat={heat}
             ghosts={ghosts}
-            marks={suspects.map((cell) => ({ cell, kind: 'suspect' as const }))}
+            marks={reviewing ? undefined : suspects.map((cell) => ({ cell, kind: 'suspect' as const }))}
             hoverColor={brush === 'auto' ? turn : brush === 0 ? null : brush}
             label={t('กระดานวิเคราะห์', 'Analysis board')}
           />
+          {reviewing && (
+            <p role="status">
+              {t('ตัวอย่างจากรูป · กด “ใช้กระดานนี้” เพื่อยืนยัน', 'Photo preview · Select “Use this board” to confirm')}
+            </p>
+          )}
           <div className="board-tools bottom">
             <div className="turn-row">
               <span className="turn-chip">
@@ -290,68 +316,89 @@ export default function Analyze() {
               <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>
                 {t('สลับฝ่ายเดิน', 'Swap turn')}
               </button>
-            </div>
-            <div className="edit-actions">
               <button className="btn" onClick={undo} disabled={history.length === 0}>
-                ↶ {t('ย้อนการแก้ไข', 'Undo edit')}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
-                  setSuspects([]);
-                  commit({ board: emptyBoard(), turn: 1, last: null });
-                }}
-                disabled={empty}
-              >
-                {t('ล้างกระดาน', 'Clear')}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
-                  setSuspects([]);
-                  commit(sampleSnap());
-                }}
-              >
-                {t('ตัวอย่าง', 'Sample')}
-              </button>
-              <button
-                className="btn"
-                onClick={copyAsText}
-                title={t(
-                  'คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง',
-                  "Copy the board as 15 lines of text, for the experiment's answer files",
-                )}
-              >
-                {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}
+                ↶ {t('ย้อน', 'Undo')}
               </button>
             </div>
+            <details>
+              <summary>{t('เครื่องมือกระดาน', 'Board tools')}</summary>
+              <div className="edit-actions">
+                {' '}
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setSuspects([]);
+                    commit({ board: emptyBoard(), turn: 1, last: null });
+                  }}
+                  disabled={empty}
+                >
+                  {t('ล้างกระดาน', 'Clear')}
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setSuspects([]);
+                    commit(sampleSnap());
+                  }}
+                >
+                  {t('ตัวอย่าง', 'Sample')}
+                </button>
+                <button
+                  className="btn"
+                  onClick={copyAsText}
+                  title={t(
+                    'คัดลอกกระดานเป็นข้อความ 15 บรรทัด ใช้ทำไฟล์เฉลยของการทดลอง',
+                    "Copy the board as 15 lines of text, for the experiment's answer files",
+                  )}
+                >
+                  {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกเป็นข้อความ', 'Copy as text')}
+                </button>
+              </div>
+            </details>
           </div>
-          <p className="muted small help">
-            {t(
-              '"สลับสี" วางดำกับขาวสลับกันตามลำดับการเดินจริง คลิกหมากที่วางแล้วเพื่อลบ ถ้าอยากจัดกระดานเองแบบอิสระ ให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร (ดำเดินก่อน) ถ้าไม่ตรง กด "สลับฝ่ายเดิน"',
-              '"Alternate" places Black and White in turn, as in a real game. Click a stone to remove it. To set up a position freely, pick a color or "Erase"; the side to move is then worked out from the stone count (Black moves first). If that is wrong, press "Swap turn".',
-            )}
-          </p>
+          <details className="help">
+            <summary>{t('วิธีจัดหมาก', 'Editing tips')}</summary>
+            <p className="muted small">
+              {t(
+                '"สลับสี" วางดำกับขาวสลับกันตามลำดับการเดินจริง คลิกหมากที่วางแล้วเพื่อลบ ถ้าอยากจัดกระดานเองแบบอิสระ ให้เลือกสีหมากหรือ "ลบ" แล้วระบบจะนับจำนวนหมากเพื่อดูว่าถึงตาใคร (ดำเดินก่อน) ถ้าไม่ตรง กด "สลับฝ่ายเดิน"',
+                '"Alternate" places Black and White in turn, as in a real game. Click a stone to remove it. To set up a position freely, pick a color or "Erase"; the side to move is then worked out from the stone count (Black moves first). If that is wrong, press "Swap turn".',
+              )}
+            </p>
+          </details>
         </div>
 
         <div className="analyze-side">
-          <div className="seg tabs">
-            <button className={tab === 'advisor' ? 'on' : ''} onClick={() => setTab('advisor')}>
+          <div className="seg tabs" role="group" aria-label={t('เครื่องมือวิเคราะห์', 'Analysis tools')}>
+            <button
+              aria-pressed={tab === 'advisor'}
+              className={tab === 'advisor' ? 'on' : ''}
+              onClick={() => setTab('advisor')}
+            >
               {t('คำแนะนำ', 'Suggestions')}
             </button>
-            <button className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>
+            <button aria-pressed={tab === 'tree'} className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>
               {t('ต้นไม้เกม', 'Game tree')}
             </button>
+            <button
+              aria-pressed={tab === 'photo'}
+              className={tab === 'photo' ? 'on' : ''}
+              onClick={() => setTab('photo')}
+            >
+              {t('อ่านรูป', 'Photo')}
+            </button>
           </div>
-
-          {over && (
+          <PictureImport onUse={importBoard} open={tab === 'photo'} dropped={dropped} onPreview={setPreview} />
+          {over && tab !== 'photo' && (
             <div className="callout">
               {won
-                ? t(
-                    `${colorName(won.winner)}เรียงครบ 5 ตัวแล้ว เกมจบ กดย้อนตาหรือล้างกระดานเพื่อวิเคราะห์ต่อ`,
-                    `${colorName(won.winner)} already has five. Undo or clear the board to keep analyzing.`,
-                  )
-                : t('กระดานเต็มแล้ว', 'The board is full.')}
+                ? t(`${colorName(won.winner)}เรียงครบ 5 ตัวแล้ว`, `${colorName(won.winner)} already has five.`)
+                : t('กระดานเต็มแล้ว', 'The board is full.')}{' '}
+              {history.length
+                ? t('กดย้อนตาหรือล้างกระดานเพื่อวิเคราะห์ต่อ', 'Undo or clear the board to keep analyzing.')
+                : t(
+                    'เปิด “เครื่องมือกระดาน” แล้วเลือกล้างกระดานเพื่อเริ่มใหม่',
+                    'Open Board tools and clear the board to start again.',
+                  )}
             </div>
           )}
 
@@ -384,29 +431,33 @@ export default function Analyze() {
           )}
 
           {myTurn && tab === 'advisor' && (
-            <section className="card panel">
-              <div className="panel-head">
-                <div className="field">
-                  <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-                  <div className="seg small fill">
-                    {THINK_TIMES.map((ms) => (
-                      <button key={ms} className={timeMs === ms ? 'on' : ''} onClick={() => setTimeMs(ms)}>
-                        {ms / 1000}s
-                      </button>
-                    ))}
+            <section className="card panel advisor">
+              {busy && !shown && <ResultSkeleton />}
+              {shown && shown.moves.length > 0 && (
+                <div className={`result-block ${stale ? 'stale' : ''}`} aria-busy={stale}>
+                  <div className="best-row">
+                    <div className="pick">
+                      <span className="pick-title">
+                        <i className={'chip-stone sm ' + (turn === 1 ? 'black' : 'white')} />
+                        {t('ตาแนะนำสำหรับฝ่าย' + colorName(turn), 'Suggested for ' + colorName(turn))}
+                      </span>
+                      <strong className="best-move mono">{cellLabel(shown.best)}</strong>
+                      <span className="evaluation">
+                        {t('คะแนน', 'Score')} <b className="mono">{fmtScore(shown.score, t)}</b>
+                      </span>
+                    </div>
+                    <div className="fuji" aria-hidden="true" />
                   </div>
+                  {describe(shown.score) && <div className="best-desc">{describe(shown.score)}</div>}
+                  <button className="btn primary start" onClick={playBest} disabled={stale}>
+                    {t('วางหมากที่ ' + cellLabel(shown.best), 'Play ' + cellLabel(shown.best))}
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-                <label className="check">
-                  <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
-                  <span>{t('สีบนกระดาน (heatmap)', 'Board heatmap')}</span>
-                </label>
-              </div>
-
-              {/* the thinking row keeps its place once the search ends (it then says how long it
-                  took), so the panel never shrinks */}
+              )}
               {(busy || res) && (
                 <div className={`thinking ${busy ? '' : 'done'}`}>
-                  <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
+                  <div className="progress" role="progressbar" hidden={!busy} aria-label={t('กำลังคิด', 'Thinking')}>
                     <i
                       key={runId}
                       style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties}
@@ -433,70 +484,82 @@ export default function Analyze() {
                   </button>
                 </div>
               )}
-              {busy && !shown && <ResultSkeleton />}
-              {shown && shown.moves.length > 0 && (
-                <div className={`result-block ${stale ? 'stale' : ''}`} aria-busy={stale}>
-                  <div className="best-row">
-                    <div>
-                      <div className="muted small">
-                        {me === 0
-                          ? t(`ตาของ${colorName(turn)} · ตาที่แนะนำ`, `${colorName(turn)} to move · suggested move`)
-                          : t(
-                              `ถึงตาคุณ (${colorName(turn)}) · ตาที่แนะนำ`,
-                              `Your turn (${colorName(turn)}) · suggested move`,
-                            )}
-                      </div>
-                      <div className="best-move mono">{cellLabel(shown.best)}</div>
-                    </div>
-                    <div>
-                      <div className="muted small">{t('คะแนนของฝ่ายที่เดิน', 'Score for the side to move')}</div>
-                      <div className="best-score mono">{fmtScore(shown.score, t)}</div>
-                    </div>
-                    {describe(shown.score) && <div className="best-desc">{describe(shown.score)}</div>}
-                  </div>
-                  <button className="btn primary start" onClick={playBest} disabled={stale}>
-                    {t(`ลงตาที่แนะนำ (${cellLabel(shown.best)})`, `Play the suggested move (${cellLabel(shown.best)})`)}
-                  </button>
-                  <div className="meta-row muted small">
-                    <span>
-                      {t('ลึก', 'depth')} <b className="mono">{shown.depth}</b>
-                    </span>
-                    <span>
-                      {t('ตำแหน่งที่ค้น (node)', 'positions searched')} <b className="mono">{num(shown.nodes)}</b>
-                    </span>
-                    <span>
-                      {t('กิ่งที่ตัดทิ้ง (α–β)', 'branches cut (α–β)')} <b className="mono">{num(shown.cutoffs)}</b>
-                    </span>
-                    <span>
-                      <b className="mono">{Math.round(shown.timeMs)}</b> ms
-                    </span>
-                  </div>
-                  <ol className="move-list">
-                    {shown.moves.slice(0, 8).map((m, i) => (
-                      <li key={m.cell}>
-                        <button onClick={() => play(m.cell)} title={t('เดินตานี้', 'Play this move')}>
-                          <span className="rank">{i + 1}</span>
-                          <b className="mono">{cellLabel(m.cell)}</b>
-                          <span className="pv muted small mono">{m.pv.slice(1, 5).map(cellLabel).join(' ')}</span>
-                          <span className="mono sc">{fmtScore(m.score, t)}</span>
+
+              <details className="options">
+                <summary>
+                  {t('ตั้งค่าคำแนะนำ', 'Suggestion settings')}
+                  <span className="mono">{timeMs / 1000}s</span>
+                </summary>
+                <div className="panel-head">
+                  <div className="field">
+                    <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
+                    <div className="seg small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
+                      {THINK_TIMES.map((ms) => (
+                        <button
+                          key={ms}
+                          aria-pressed={timeMs === ms}
+                          className={timeMs === ms ? 'on' : ''}
+                          onClick={() => setTimeMs(ms)}
+                        >
+                          {ms / 1000}s
                         </button>
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="muted small">
-                    {t(
-                      'กระดานแสดง 5 อันดับแรก สีเข้มคือคะแนนสูง รายการนี้มีตาอื่นให้ลองด้วย · แตะแถวเพื่อเดินตานั้น · ตัวอักษรจางคือแนวที่คาดว่าจะเดินต่อ',
-                      'The board shows the top five, darker for a higher score; this list has more moves to try · tap a row to play it · the faint text is the expected continuation',
-                    )}
-                  </p>
+                      ))}
+                    </div>
+                  </div>
+                  <label className="check">
+                    <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
+                    <span>{t('แสดงอันดับบนกระดาน', 'Show move rankings')}</span>
+                  </label>
                 </div>
+              </details>
+              {shown && shown.moves.length > 0 && (
+                <>
+                  <details>
+                    <summary>{t('แนวเดินที่คาดไว้', 'Predicted lines')}</summary>
+                    <p className="muted small">
+                      {t(
+                        'แตะแถวเพื่อเดินตาแรก ตาถัดไปเป็นการคาดการณ์ของ AI',
+                        'Select a row to play its first move. The remaining moves are AI predictions.',
+                      )}
+                    </p>
+                    <ol className="move-list">
+                      {shown.moves.slice(0, 8).map((m, i) => (
+                        <li key={m.cell}>
+                          <button disabled={stale} onClick={() => play(m.cell)} title={t('เดินตานี้', 'Play this move')}>
+                            <span className="rank">{i + 1}</span>
+                            <b className="mono">{cellLabel(m.cell)}</b>
+                            <span className="pv muted small mono">{m.pv.slice(1, 5).map(cellLabel).join(' ')}</span>
+                            <span className="mono sc">{fmtScore(m.score, t)}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                  <details>
+                    <summary>{t('สถิติการค้นหา', 'Search statistics')}</summary>
+                    <div className="meta-row muted small">
+                      <span>
+                        {t('ลึก', 'depth')} <b className="mono">{shown.depth}</b>
+                      </span>
+                      <span>
+                        {t('ตำแหน่งที่ค้น', 'positions searched')} <b className="mono">{num(shown.nodes)}</b>
+                      </span>
+                      <span>
+                        {t('ครั้งที่ตัดกิ่ง', 'α–β cutoffs')} <b className="mono">{num(shown.cutoffs)}</b>
+                      </span>
+                      <span>
+                        <b className="mono">{Math.round(shown.timeMs)}</b> ms
+                      </span>
+                    </div>
+                  </details>
+                </>
               )}
-              <div className="callout note">
+              <p className="muted small estimate">
                 {t(
-                  'นี่คือการประเมิน ไม่ใช่คำตอบที่พิสูจน์แล้ว ตัวคำนวณค้นได้ลึกจำกัดและดูเฉพาะตาที่อยู่ใกล้หมากเดิม',
-                  'This is an estimate, not a proven answer. The engine searches to a limited depth and only looks at moves near existing stones.',
+                  'AI ประเมินจากตาที่ค้นได้ ผลจริงอาจต่างออกไป',
+                  'The AI evaluates a limited set of moves. Actual play may differ.',
                 )}
-              </div>
+              </p>
             </section>
           )}
 
@@ -504,10 +567,15 @@ export default function Analyze() {
             <section className="card panel">
               <div className="panel-head">
                 <div className="field-inline">
-                  <span className="field-label">{t('ตาที่พิจารณาต่อ node', 'Moves per node')}</span>
-                  <div className="seg small">
+                  <span className="field-label">{t('จำนวนตาที่พิจารณาต่อจุด', 'Moves per node')}</span>
+                  <div className="seg small" role="group" aria-label={t('จำนวนตาที่พิจารณาต่อจุด', 'Moves per node')}>
                     {[3, 4, 5, 6].map((w) => (
-                      <button key={w} className={width === w ? 'on' : ''} onClick={() => setWidth(w)}>
+                      <button
+                        key={w}
+                        aria-pressed={width === w}
+                        className={width === w ? 'on' : ''}
+                        onClick={() => setWidth(w)}
+                      >
                         {w}
                       </button>
                     ))}
@@ -544,13 +612,15 @@ export default function Analyze() {
                 {path.length === 0 ? (
                   <span className="muted small">
                     {t(
-                      'คลิก node เพื่อดูตาเดินบนกระดาน แล้วเดินตามเพื่อขยาย tree ต่อจากจุดนั้น',
-                      'Click a node to preview its moves on the board, then follow it to grow the tree from there.',
+                      'เลือกจุดบนต้นไม้เพื่อดูแนวเดิน หรือใช้ปุ่มลูกศรแล้วกด Enter เพื่อเลือก',
+                      'Choose a node to preview its moves, or use the arrow keys and press Enter.',
                     )}
                   </span>
                 ) : (
                   <>
-                    <span className="mono">{path.map(cellLabel).join(' → ')}</span>
+                    <span className="mono" role="status">
+                      {path.map(cellLabel).join(' → ')}
+                    </span>
                     <button className="btn primary" onClick={followPath}>
                       {t('เดินตามนี้แล้วขยายต่อ', 'Follow and expand')}
                     </button>

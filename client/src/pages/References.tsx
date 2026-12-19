@@ -216,6 +216,13 @@ export default function References() {
             {t('ไฟล์ฟอนต์จาก Fontsource เก็บไว้บนเว็บนี้เอง', 'font files from Fontsource, served by this site')}
           </li>
           <li>React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver · MIT / Apache-2.0 License</li>
+          {import.meta.env.PROD && (
+            <li>
+              <a className="inline-link" href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">
+                {t('ใบอนุญาตซอฟต์แวร์และฟอนต์ที่ใช้บนหน้าเว็บ', 'Licenses for the browser app and fonts')}
+              </a>
+            </li>
+          )}
           <li>
             Google Gemini API (gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite) ·{' '}
             {t(
