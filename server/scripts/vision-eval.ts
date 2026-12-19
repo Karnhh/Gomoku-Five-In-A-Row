@@ -21,7 +21,12 @@ import type { ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { modelFromEnv } from '../src/vision.ts';
 
 const DIR = resolve(import.meta.dirname, '../../experiments/vision');
-const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const MIME: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
 
 const useMock = process.argv.includes('--mock');
 const maxCalls = Number(process.argv.find((a) => a.startsWith('--max-calls='))?.split('=')[1] ?? Infinity);
@@ -46,7 +51,8 @@ const makeModel = (): ModelCall => {
   };
 };
 
-const dataUrl = (file: string) => `data:${MIME[extname(file).toLowerCase()]};base64,${readFileSync(file).toString('base64')}`;
+const dataUrl = (file: string) =>
+  `data:${MIME[extname(file).toLowerCase()]};base64,${readFileSync(file).toString('base64')}`;
 
 function parseTruth(file: string): number[] {
   const board = rowsToBoard(readFileSync(file, 'utf8').split(/\r?\n/));
@@ -61,14 +67,20 @@ const wrongCells = (a: ArrayLike<number> | null, truth: number[]) => {
   return out;
 };
 
-if (!existsSync(DIR)) { console.error(`No folder ${DIR}`); process.exit(1); }
+if (!existsSync(DIR)) {
+  console.error(`No folder ${DIR}`);
+  process.exit(1);
+}
 const pictures = readdirSync(DIR)
   .filter((f) => MIME[extname(f).toLowerCase()])
   // the sample pair only makes sense with the mock model, which always "sees" that position
   .filter((f) => useMock === f.startsWith('sample-mock'))
   .filter((f) => existsSync(join(DIR, f.slice(0, -extname(f).length) + '.txt')))
   .sort();
-if (!pictures.length) { console.error(`No picture + .txt pairs in ${DIR}`); process.exit(1); }
+if (!pictures.length) {
+  console.error(`No picture + .txt pairs in ${DIR}`);
+  process.exit(1);
+}
 
 interface Row {
   picture: string;
@@ -96,7 +108,10 @@ for (const pic of pictures) {
   try {
     out = await boardFromPicture(dataUrl(file), makeModel());
   } catch (e) {
-    if (e instanceof OutOfCalls) { console.log(e.message); break; }
+    if (e instanceof OutOfCalls) {
+      console.log(e.message);
+      break;
+    }
     throw e;
   }
   const attempts = out.reading.attempts;
@@ -125,22 +140,27 @@ for (const pic of pictures) {
   });
   console.log('done');
 }
-if (!rows.length) { console.error('No picture was read.'); process.exit(1); }
+if (!rows.length) {
+  console.error('No picture was read.');
+  process.exit(1);
+}
 
-console.table(rows.map((r) => ({
-  picture: r.picture,
-  'try 1 usable': r.firstTryValid,
-  'try 1 wrong points': r.firstTryWrong ?? '-',
-  tries: r.tries,
-  'gate 1 fails': r.failedGate1,
-  'gate 2 fails': r.failedGate2,
-  'gate 3 fails': r.failedGate3,
-  'final ok': r.finalValid,
-  'final wrong points': r.finalWrong ?? '-',
-  suspects: r.suspects,
-  'wrong & flagged': r.wrongFlagged ?? '-',
-  'wrong & missed': r.wrongMissed ?? '-',
-})));
+console.table(
+  rows.map((r) => ({
+    picture: r.picture,
+    'try 1 usable': r.firstTryValid,
+    'try 1 wrong points': r.firstTryWrong ?? '-',
+    tries: r.tries,
+    'gate 1 fails': r.failedGate1,
+    'gate 2 fails': r.failedGate2,
+    'gate 3 fails': r.failedGate3,
+    'final ok': r.finalValid,
+    'final wrong points': r.finalWrong ?? '-',
+    suspects: r.suspects,
+    'wrong & flagged': r.wrongFlagged ?? '-',
+    'wrong & missed': r.wrongMissed ?? '-',
+  })),
+);
 
 const n = rows.length;
 const sum = (f: (r: Row) => number | null) => rows.reduce((s, r) => s + (f(r) ?? 0), 0);
@@ -149,8 +169,14 @@ const summary = {
   pictures: n,
   model: useMock ? 'mock' : `${modelFromEnv().kind}: ${modelFromEnv().models.join(' → ')}`,
   modelsThatAnswered: [...new Set(answeredBy)].join(', '),
-  firstTryExactBoards: exact((r) => r.firstTryWrong, (r) => r.firstTryValid),
-  finalExactBoards: exact((r) => r.finalWrong, (r) => r.finalValid),
+  firstTryExactBoards: exact(
+    (r) => r.firstTryWrong,
+    (r) => r.firstTryValid,
+  ),
+  finalExactBoards: exact(
+    (r) => r.finalWrong,
+    (r) => r.finalValid,
+  ),
   readingsRejectedByGates: sum((r) => r.failedGate1 + r.failedGate2 + r.failedGate3),
   modelCalls: calls,
   wrongPointsAfterChecks: sum((r) => r.finalWrong),
@@ -161,5 +187,8 @@ console.log(summary);
 
 writeFileSync(join(DIR, 'results.json'), JSON.stringify({ summary, rows }, null, 2) + '\n');
 const header = Object.keys(rows[0]) as (keyof Row)[];
-writeFileSync(join(DIR, 'results.csv'), [header.join(','), ...rows.map((r) => header.map((h) => JSON.stringify(r[h] ?? '')).join(','))].join('\n') + '\n');
+writeFileSync(
+  join(DIR, 'results.csv'),
+  [header.join(','), ...rows.map((r) => header.map((h) => JSON.stringify(r[h] ?? '')).join(','))].join('\n') + '\n',
+);
 console.log(`saved ${join(DIR, 'results.json')} and results.csv`);

@@ -1,3 +1,4 @@
+// Unit tests for the two-player search and evaluation in engine.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boardFromLabels, emptyBoard, parseLabel, CENTER } from '@gomoku/shared/rules';
@@ -19,7 +20,10 @@ test('make/unmake restores the position', () => {
   const pos = new Position(boardFromLabels('H8 I9', 'G8'), 1);
   const before = pos.evaluate();
   const snapshot = [...pos.counts[0], ...pos.counts[1], ...pos.near];
-  for (const m of pos.candidates(8)) { pos.make(m); pos.unmake(m); }
+  for (const m of pos.candidates(8)) {
+    pos.make(m);
+    pos.unmake(m);
+  }
   assert.equal(pos.evaluate(), before);
   assert.deepEqual([...pos.counts[0], ...pos.counts[1], ...pos.near], snapshot);
 });

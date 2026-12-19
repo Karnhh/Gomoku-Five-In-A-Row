@@ -1,3 +1,4 @@
+// The pattern library (/patterns): the basic shapes and forks, each with a link that opens it on the analysis board.
 import { Link } from 'react-router-dom';
 import Board from '../components/Board.tsx';
 import type { Mark } from '../components/Board.tsx';
@@ -5,6 +6,7 @@ import { PATTERNS, analyzeLink, cells, setupBoard } from '../data/positions.ts';
 import type { Pattern } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 
+/** One pattern: its board with ★ and ✕ marks, the explanation, and the link to the analysis board. */
 function PatternCard({ p }: { p: Pattern }) {
   const { t, m } = useLang();
   const board = setupBoard(p.setup);
@@ -20,12 +22,15 @@ function PatternCard({ p }: { p: Pattern }) {
       <div className="pattern-body">
         <h3>{m(p.name)}</h3>
         <p className="muted">{m(p.desc)}</p>
-        <Link className="btn" to={analyzeLink(board, p.setup.turn)}>{t('ลองบนกระดานวิเคราะห์ →', 'Try on the analysis board →')}</Link>
+        <Link className="btn" to={analyzeLink(board, p.setup.turn)}>
+          {t('ลองบนกระดานวิเคราะห์ →', 'Try on the analysis board →')}
+        </Link>
       </div>
     </article>
   );
 }
 
+/** The pattern library, grouped into basic shapes and forks. */
 export default function Patterns() {
   const { t } = useLang();
   return (
@@ -39,13 +44,19 @@ export default function Patterns() {
         )}
       </p>
       <div className="legend-row muted small">
-        <span><i className="lg key">★</i> {t('จุดที่ฝ่ายดำควรเดิน', 'where Black should play')}</span>
-        <span><i className="lg block">✕</i> {t('จุดที่ฝ่ายขาวต้องกัน', 'where White must block')}</span>
+        <span>
+          <i className="lg key">★</i> {t('จุดที่ฝ่ายดำควรเดิน', 'where Black should play')}
+        </span>
+        <span>
+          <i className="lg block">✕</i> {t('จุดที่ฝ่ายขาวต้องกัน', 'where White must block')}
+        </span>
       </div>
 
       <h2 className="section-title">{t('รูปแบบพื้นฐาน', 'Basic shapes')}</h2>
       <div className="pattern-grid">
-        {PATTERNS.filter((p) => p.group === 'basic').map((p) => <PatternCard key={p.id} p={p} />)}
+        {PATTERNS.filter((p) => p.group === 'basic').map((p) => (
+          <PatternCard key={p.id} p={p} />
+        ))}
       </div>
 
       <h2 className="section-title">{t('Fork: บีบให้กันสองทางพร้อมกัน', 'Forks: two threats at once')}</h2>
@@ -56,7 +67,9 @@ export default function Patterns() {
         )}
       </p>
       <div className="pattern-grid">
-        {PATTERNS.filter((p) => p.group === 'fork').map((p) => <PatternCard key={p.id} p={p} />)}
+        {PATTERNS.filter((p) => p.group === 'fork').map((p) => (
+          <PatternCard key={p.id} p={p} />
+        ))}
       </div>
 
       <div className="callout note">

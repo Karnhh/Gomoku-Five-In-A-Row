@@ -28,16 +28,16 @@ The rules of the game themselves (five in a row, legal moves) are in `shared/rul
 
 Finds the best move for the side to move. Used by the "Next move" page and the advice in games, run in a Web Worker (`client/src/ai-worker/`) so the page does not freeze.
 
-| Idea | Where in `engine.ts` |
-| --- | --- |
-| Minimax, written in negamax form (one function for both sides, the score's sign flips each ply) | `search()` → inner `negamax()` |
-| α–β pruning (`alpha >= beta` → stop looking at this node's other moves) | `negamax()`; switch off with `alphaBeta: false` to compare |
-| Cutoff test: stop at a depth limit | `depth === 0` in `negamax()` |
-| Evaluation function: weighted sum of features (lines of five holding 1, 2, 3, 4 own stones; weights 1, 12, 120, 1500) | `Position.evaluate()`, `EVAL_WEIGHTS` |
-| Limiting the moves considered: only points within 2 steps of a stone, best 10–14 | `Position.candidates()` |
-| Move ordering: try the most promising moves first | `Position.quick()` + `order: 'best'` |
-| Iterative deepening: depth 1, 2, 3 … until the time is up | the loop in `search()` |
-| The 2-ply tree shown on the page, with pruned branches | `buildTree()` |
+| Idea                                                                                                                  | Where in `engine.ts`                                       |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Minimax, written in negamax form (one function for both sides, the score's sign flips each ply)                       | `search()` → inner `negamax()`                             |
+| α–β pruning (`alpha >= beta` → stop looking at this node's other moves)                                               | `negamax()`; switch off with `alphaBeta: false` to compare |
+| Cutoff test: stop at a depth limit                                                                                    | `depth === 0` in `negamax()`                               |
+| Evaluation function: weighted sum of features (lines of five holding 1, 2, 3, 4 own stones; weights 1, 12, 120, 1500) | `Position.evaluate()`, `EVAL_WEIGHTS`                      |
+| Limiting the moves considered: only points within 2 steps of a stone, best 10–14                                      | `Position.candidates()`                                    |
+| Move ordering: try the most promising moves first                                                                     | `Position.quick()` + `order: 'best'`                       |
+| Iterative deepening: depth 1, 2, 3 … until the time is up                                                             | the loop in `search()`                                     |
+| The 2-ply tree shown on the page, with pruned branches                                                                | `buildTree()`                                              |
 
 ---
 
@@ -78,19 +78,20 @@ person's check. Counting is left to exact arithmetic on the symbolic side.
 
 **ทำไมให้โมเดลระบุตำแหน่งแทนการเขียนกระดาน** เดิมให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้นับเส้น และโมเดลนับพลาด (เลื่อนไป 1–2 เส้น) การระบุตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้ฝั่ง symbolic คำนวณแทน
 
-| Course lab (legal reasoning) | This project (board reading) | File |
-| --- | --- | --- |
-| LLM translates a story into facts | the vision model points at the four grid corners and every stone, as positions in the picture | `reader.ts` → `READ_PROMPT` |
-| Gate 1: syntax and signature (known predicates, right number of arguments) | Gate 1: valid JSON with four corners and two lists of [y, x], numbers from 0 to 1000 (also sent as a JSON schema the model must follow) | `reader.ts` → `parseReading()`, `READ_FORMAT` |
-| Facts are turned into a formal model for the solver | the corners fix a homography; every stone is mapped onto the grid and put on the nearest intersection | `geometry.ts` → `pictureToGrid()`, `placeStones()` |
-| (no counterpart: a story has no geometry) | Gate 2: the corners form a real board, every stone is on the grid, close to an intersection, and alone on it | `geometry.ts` → `placeStones()` |
-| Gate 2: Z3 proves TRUE / FALSE | Gate 3: the position must obey the rules: black has as many stones as white or one more; at most one side has five, and that side moved last | `checks.ts` → `checkPosition()` |
-| Gate 3: find missing facts, send feedback | the problems found are sent back to the model, which points again | `pipeline.ts` → `readWithFeedback()` |
-| Consistency test (same question asked differently should give the same answer) | the picture cut down to the board must give the same board as the whole picture; differences are suspects | `checks.ts` → `compareReadings()` |
-| Unsat core: which facts the proof used | each error names the stone or the rule involved | `geometry.ts`, `checks.ts` |
-| Limit: a hallucinated fact passes every gate | Limit: a stone pointed at on the wrong intersection, in a still-legal position, passes every gate; stones far from an intersection and differences between two readings are marked, the rest needs the person's check | shown on the page |
+| Course lab (legal reasoning)                                                   | This project (board reading)                                                                                                                                                                                          | File                                               |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| LLM translates a story into facts                                              | the vision model points at the four grid corners and every stone, as positions in the picture                                                                                                                         | `reader.ts` → `READ_PROMPT`                        |
+| Gate 1: syntax and signature (known predicates, right number of arguments)     | Gate 1: valid JSON with four corners and two lists of [y, x], numbers from 0 to 1000 (also sent as a JSON schema the model must follow)                                                                               | `reader.ts` → `parseReading()`, `READ_FORMAT`      |
+| Facts are turned into a formal model for the solver                            | the corners fix a homography; every stone is mapped onto the grid and put on the nearest intersection                                                                                                                 | `geometry.ts` → `pictureToGrid()`, `placeStones()` |
+| (no counterpart: a story has no geometry)                                      | Gate 2: the corners form a real board, every stone is on the grid, close to an intersection, and alone on it                                                                                                          | `geometry.ts` → `placeStones()`                    |
+| Gate 2: Z3 proves TRUE / FALSE                                                 | Gate 3: the position must obey the rules: black has as many stones as white or one more; at most one side has five, and that side moved last                                                                          | `checks.ts` → `checkPosition()`                    |
+| Gate 3: find missing facts, send feedback                                      | the problems found are sent back to the model, which points again                                                                                                                                                     | `pipeline.ts` → `readWithFeedback()`               |
+| Consistency test (same question asked differently should give the same answer) | the picture cut down to the board must give the same board as the whole picture; differences are suspects                                                                                                             | `checks.ts` → `compareReadings()`                  |
+| Unsat core: which facts the proof used                                         | each error names the stone or the rule involved                                                                                                                                                                       | `geometry.ts`, `checks.ts`                         |
+| Limit: a hallucinated fact passes every gate                                   | Limit: a stone pointed at on the wrong intersection, in a still-legal position, passes every gate; stones far from an intersection and differences between two readings are marked, the rest needs the person's check | shown on the page                                  |
 
 **Why each side is needed / ทำไมต้องมีทั้งสองฝั่ง**
+
 - The engine cannot see a picture; the vision model can. / engine มองรูปไม่ได้ โมเดลมองได้
 - The vision model gives no guarantee that what it writes is right; the rules can prove some readings wrong, and the engine, not the model, chooses the move. / โมเดลไม่รับประกันว่าอ่านถูก กติกาพิสูจน์ได้ว่าคำตอบบางแบบผิดแน่ และ engine เป็นผู้เลือกตา ไม่ใช่โมเดล
 
@@ -98,10 +99,10 @@ person's check. Counting is left to exact arithmetic on the symbolic side.
 
 ### Where the other pieces are
 
-| What | File |
-| --- | --- |
-| Calls Gemini, and falls back to the next model when one is busy (the API key stays on the server) | `server/src/vision.ts` |
-| Shrinks the picture, and cuts the board out of it for the zoomed second reading | `client/src/vision/api.ts` |
-| The page: upload / paste, the grid the model found drawn over the picture, the gates' results, confirming the board | `client/src/components/PictureImport.tsx` |
-| The camera: live view, choice of camera (front, back, each lens the device reports, an iPhone or Desk View on a Mac), zoom and flash when supported, opt-in exposure and night mode (frames averaged in the page), up to 4K and 120 fps, shutter click and buzz, one photo, camera off afterwards | `client/src/components/CameraCapture.tsx` |
-| The experiment for the report: accuracy with and without the checks | `server/scripts/vision-eval.ts`, data in `experiments/vision/` |
+| What                                                                                                                                                                                                                                                                                              | File                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Calls Gemini, and falls back to the next model when one is busy (the API key stays on the server)                                                                                                                                                                                                 | `server/src/vision.ts`                                         |
+| Shrinks the picture, and cuts the board out of it for the zoomed second reading                                                                                                                                                                                                                   | `client/src/vision/api.ts`                                     |
+| The page: upload / paste, the grid the model found drawn over the picture, the gates' results, confirming the board                                                                                                                                                                               | `client/src/components/PictureImport.tsx`                      |
+| The camera: live view, choice of camera (front, back, each lens the device reports, an iPhone or Desk View on a Mac), zoom and flash when supported, opt-in exposure and night mode (frames averaged in the page), up to 4K and 120 fps, shutter click and buzz, one photo, camera off afterwards | `client/src/components/CameraCapture.tsx`                      |
+| The experiment for the report: accuracy with and without the checks                                                                                                                                                                                                                               | `server/scripts/vision-eval.ts`, data in `experiments/vision/` |

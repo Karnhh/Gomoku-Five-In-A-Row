@@ -55,6 +55,19 @@
         "dev:server"
       ],
       "port": 3000
+    },
+    {
+      "name": "api-memory",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "MONGODB_URI=",
+        "MONGODB_URI_DEV=",
+        "VISION_MOCK=true",
+        "npm",
+        "run",
+        "dev:server"
+      ],
+      "port": 3000
     }
   ]
 }

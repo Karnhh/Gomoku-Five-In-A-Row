@@ -1,10 +1,12 @@
+// The "online with a room code" card on the Play page, for two-player rooms.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { isRoomCode } from '@gomoku/shared/room';
 import type { First } from '@gomoku/shared/room';
 import { ApiError, createRoom, saveToken } from '../online/api.ts';
 import { useLang } from '../i18n.tsx';
 
-/** Create a room (choosing who moves first) or enter a friend's room code. */
+/** Create a room (choosing who moves first and the thinking time) or enter a friend's room code. */
 export default function OnlineLobby() {
   const { t } = useLang();
   const navigate = useNavigate();
@@ -42,7 +44,9 @@ export default function OnlineLobby() {
         <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
         <div className="seg">
           {firstOptions.map(([v, label]) => (
-            <button key={v} className={first === v ? 'on' : ''} onClick={() => setFirst(v)}>{label}</button>
+            <button key={v} className={first === v ? 'on' : ''} onClick={() => setFirst(v)}>
+              {label}
+            </button>
           ))}
         </div>
       </div>
@@ -56,11 +60,16 @@ export default function OnlineLobby() {
           ))}
         </div>
       </div>
-      <button className="btn primary big" onClick={create} disabled={busy}>{busy ? t('กำลังสร้าง…', 'Creating…') : t('สร้างห้อง', 'Create room')}</button>
+      <button className="btn primary big" onClick={create} disabled={busy}>
+        {busy ? t('กำลังสร้าง…', 'Creating…') : t('สร้างห้อง', 'Create room')}
+      </button>
       {failed && (
         <p className="notice small" role="alert">
           {failed === 'network'
-            ? t('ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง', 'Could not reach the server. Check your connection and try again.')
+            ? t(
+                'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
+                'Could not reach the server. Check your connection and try again.',
+              )
             : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
         </p>
       )}
@@ -69,10 +78,18 @@ export default function OnlineLobby() {
           'เว็บบันทึกตาเดิน เวลาที่ใช้ และการใช้คำแนะนำในเกมออนไลน์เพื่อการวิเคราะห์ บันทึกของเว็บไม่มีชื่อหรือ IP',
           'The site records moves, timing and use of advice in online games for analysis. Its records hold no names or IP addresses.',
         )}{' '}
-        <Link className="inline-link" to="/manual#privacy">{t('รายละเอียด', 'Details')}</Link>
+        <Link className="inline-link" to="/manual#privacy">
+          {t('รายละเอียด', 'Details')}
+        </Link>
       </p>
 
-      <form className="join-row" onSubmit={(e) => { e.preventDefault(); if (clean.length === 5) navigate(`/room/${clean}`); }}>
+      <form
+        className="join-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (isRoomCode(clean)) navigate(`/room/${clean}`);
+        }}
+      >
         <label className="field">
           <span className="field-label">{t('หรือใส่รหัสห้องของเพื่อน', 'Or enter your friend’s room code')}</span>
           <input
@@ -86,7 +103,9 @@ export default function OnlineLobby() {
             aria-label={t('รหัสห้อง', 'Room code')}
           />
         </label>
-        <button className="btn" type="submit" disabled={clean.length !== 5}>{t('เข้าห้อง', 'Join')}</button>
+        <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
+          {t('เข้าห้อง', 'Join')}
+        </button>
       </form>
     </section>
   );

@@ -1,17 +1,27 @@
-// Types of the online-room API, shared by the server (which produces them)
-// and the client (which renders them).
+// Types of the two-player room API (/api/rooms), shared by the server (which
+// produces them) and the client (which renders them).
 import type { Player } from './rules.ts';
+
+/** Letters and digits of room codes: no 0/O or 1/I, which are easy to confuse when read aloud. */
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** Characters in a room code. */
+export const ROOM_CODE_LENGTH = 5;
+const ROOM_CODE = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
+/** True if `s` can be a room code (two-player or 3–8 player; both kinds share one code space). */
+export const isRoomCode = (s: string): boolean => ROOM_CODE.test(s);
 
 /** Who moves first, chosen by the player who creates the room. */
 export type First = 'me' | 'opponent' | 'random';
+/** Where a room is: waiting for players, in a game, or between games. */
 export type Status = 'waiting' | 'playing' | 'finished';
+/** How a game ended: five in a row, a clock ran out, a resignation, or a full board. */
 export type Reason = 'five' | 'time' | 'resign' | 'draw';
 
 /** What a client may see of a room: everything except the players' tokens. */
 export interface RoomView {
   code: string;
   status: Status;
-  /** your colour, or null for a spectator */
+  /** your color, or null for a spectator */
   you: Player | null;
   /** cells in the order played; black always plays first */
   moves: number[];
@@ -24,17 +34,19 @@ export interface RoomView {
   minutes: number;
   /** ms left for [black, white] at the time of this response */
   clock: [number, number];
-  /** colour that asked to take back its last move */
+  /** color that asked to take back its last move */
   undoBy: Player | null;
-  /** colour that asked for another game */
+  /** color that asked for another game */
   rematchBy: Player | null;
-  /** did each colour poll recently: [black, white] */
+  /** did each color poll recently: [black, white] */
   online: [boolean, boolean];
   /** a time-out that was asked for or is running; null otherwise */
   pause: PauseView | null;
   /** how many spectators are watching right now */
   spectators: number;
+  /** number of the current game in this room, from 1; goes up with every rematch */
   game: number;
+  /** goes up with every change, so the client can ignore replies older than what it has */
   version: number;
 }
 
@@ -44,7 +56,7 @@ export interface RoomView {
  * the board is hidden until the time is up.
  */
 export interface PauseView {
-  /** colour that asked */
+  /** color that asked */
   by: Player;
   /** length of the time-out that was asked for, in seconds */
   seconds: number;
@@ -54,7 +66,13 @@ export interface PauseView {
   msLeft: number;
 }
 
-export interface CreateRoomReply { code: string; token: string; color: Player }
+/** Reply to creating a room: its code, and the creator's secret token and color. */
+export interface CreateRoomReply {
+  code: string;
+  token: string;
+  color: Player;
+}
+/** Reply to joining: a seat (secret token and color), or `spectator` when both seats are taken. */
 export type JoinRoomReply = { token: string; color: Player } | { spectator: true };
 
 /**
@@ -66,7 +84,7 @@ export interface AdviceInfo {
   on: boolean;
   /** thinking time the player had chosen, in ms */
   timeMs: number | null;
-  /** rank of the cell they played among the suggestions (1 = the top suggestion); null if it was not suggested */
+  /** rank of the cell they played among the suggestions (1 = the top one); null if it was not suggested */
   rank: number | null;
   /** how many suggestions were on screen */
   shown: number | null;

@@ -15,14 +15,20 @@ import type { Corners, Point } from './reader.ts';
 /** The position the mock always sees. */
 export const MOCK_BOARD = boardFromLabels('H8 I9 G9 H10 J8 F8', 'H9 G8 J10 I8 G10 I7');
 /** Where the mock says the grid's corners are: a little tilted, like a photo. */
-export const MOCK_CORNERS: Corners = { topLeft: [120, 150], topRight: [110, 860], bottomRight: [880, 890], bottomLeft: [895, 120] };
+export const MOCK_CORNERS: Corners = {
+  topLeft: [120, 150],
+  topRight: [110, 860],
+  bottomRight: [880, 890],
+  bottomLeft: [895, 120],
+};
 
 const toPicture = gridToPicture(MOCK_CORNERS);
 const round = ([y, x]: Point): Point => [Math.round(y * 10) / 10, Math.round(x * 10) / 10];
 
 /** The answer for a board; `nudge` moves single stones by a fraction of a square (column, row). */
 function answer(board: number[], nudge: Record<number, [number, number]> = {}): ModelReply {
-  const black: Point[] = [], white: Point[] = [];
+  const black: Point[] = [];
+  const white: Point[] = [];
   for (let cell = 0; cell < CELLS; cell++) {
     if (!board[cell]) continue;
     const [dc, dr] = nudge[cell] ?? [0, 0];
@@ -30,10 +36,16 @@ function answer(board: number[], nudge: Record<number, [number, number]> = {}): 
     (board[cell] === 1 ? black : white).push(p);
   }
   const c = MOCK_CORNERS;
-  const corners = { top_left: c.topLeft, top_right: c.topRight, bottom_right: c.bottomRight, bottom_left: c.bottomLeft };
+  const corners = {
+    top_left: c.topLeft,
+    top_right: c.topRight,
+    bottom_right: c.bottomRight,
+    bottom_left: c.bottomLeft,
+  };
   return { text: JSON.stringify({ corners, black, white }), model: 'mock' };
 }
 
+/** A fresh mock model. It counts its own earlier answers in the conversation to know which try it is on. */
 export function mockModel(): ModelCall {
   return async (messages) => {
     const tries = messages.filter((m) => m.role === 'assistant').length;

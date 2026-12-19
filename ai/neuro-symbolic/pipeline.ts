@@ -35,8 +35,10 @@ export type ModelCall = (messages: ChatMessage[], format?: ResponseFormat) => Pr
 const textOf = (r: ModelReply) => (typeof r === 'string' ? r : r.text);
 const modelOf = (r: ModelReply) => (typeof r === 'string' ? null : r.model);
 
+/** Answers asked for per picture before giving up. */
 export const MAX_TRIES = 3;
 
+/** One answer from the model and what the gates made of it. */
 export interface Attempt {
   /** the model's raw answer */
   raw: string;
@@ -44,11 +46,13 @@ export interface Attempt {
   model: string | null;
   /** which gate stopped it, or null if it passed all three */
   failedGate: 1 | 2 | 3 | null;
+  /** that gate's reasons, empty if it passed */
   errors: string[];
   /** the text sent back to the model for its next try */
   feedback: string | null;
 }
 
+/** Result of reading one picture: the accepted answer, if any, and every attempt. */
 export interface ReadOutcome {
   /** the accepted board, or null if every try failed */
   board: number[] | null;
@@ -58,17 +62,26 @@ export interface ReadOutcome {
   stones: PlacedStone[];
   /** stones a little far from their intersection */
   suspects: number[];
+  /** what gate 3 worked out about the accepted board */
   facts: PositionFacts | null;
+  /** every answer, in order, including the accepted one */
   attempts: Attempt[];
 }
 
 function feedbackText(errors: string[]): string {
-  return 'Your answer cannot be right:\n- ' + errors.join('\n- ')
-    + '\nLook at the picture again and send the whole corrected JSON, in the same shape.';
+  return (
+    'Your answer cannot be right:\n- ' +
+    errors.join('\n- ') +
+    '\nLook at the picture again and send the whole corrected JSON, in the same shape.'
+  );
 }
 
 /** Read one picture, checking every answer and sending the problems back, up to `maxTries` times. */
-export async function readWithFeedback(imageDataUrl: string, model: ModelCall, maxTries = MAX_TRIES): Promise<ReadOutcome> {
+export async function readWithFeedback(
+  imageDataUrl: string,
+  model: ModelCall,
+  maxTries = MAX_TRIES,
+): Promise<ReadOutcome> {
   const messages: ChatMessage[] = [firstMessage(imageDataUrl)];
   const attempts: Attempt[] = [];
   const reject = (raw: string, by: string | null, gate: 1 | 2 | 3, errors: string[]) => {
@@ -81,13 +94,29 @@ export async function readWithFeedback(imageDataUrl: string, model: ModelCall, m
     const raw = textOf(reply);
     const by = modelOf(reply);
     const g1 = parseReading(raw);
-    if (!g1.ok) { reject(raw, by, 1, g1.errors); continue; }
+    if (!g1.ok) {
+      reject(raw, by, 1, g1.errors);
+      continue;
+    }
     const g2 = placeStones(g1.reading);
-    if (!g2.ok) { reject(raw, by, 2, g2.errors); continue; }
+    if (!g2.ok) {
+      reject(raw, by, 2, g2.errors);
+      continue;
+    }
     const g3 = checkPosition(g2.board);
-    if (!g3.ok) { reject(raw, by, 3, g3.errors); continue; }
+    if (!g3.ok) {
+      reject(raw, by, 3, g3.errors);
+      continue;
+    }
     attempts.push({ raw, model: by, failedGate: null, errors: [], feedback: null });
-    return { board: g2.board, corners: g1.reading.corners, stones: g2.stones, suspects: g2.suspects, facts: g3.facts, attempts };
+    return {
+      board: g2.board,
+      corners: g1.reading.corners,
+      stones: g2.stones,
+      suspects: g2.suspects,
+      facts: g3.facts,
+      attempts,
+    };
   }
   // the last feedback was never sent
   const last = attempts[attempts.length - 1];
@@ -95,15 +124,19 @@ export async function readWithFeedback(imageDataUrl: string, model: ModelCall, m
   return { board: null, corners: null, stones: [], suspects: [], facts: null, attempts };
 }
 
+/** What the site shows after reading a picture. */
 export interface BoardFromPicture {
   /** the board to show the person, or null if it could not be read */
   board: number[] | null;
+  /** whose move it is on that board, if the game is still going */
   toMove: Player | null;
+  /** the side that already has five, if any */
   winner: Player | null;
   /** points a person should check: stones far from their intersection, and differences from the previous reading */
   suspects: number[];
   /** how many points differ from the previous reading; null if there was none */
   disagreements: number | null;
+  /** the full record of the reading, for the details view */
   reading: ReadOutcome;
 }
 

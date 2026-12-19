@@ -1,0 +1,8 @@
+# build output
+dist/
+server/public/
+*.tsbuildinfo
+
+# generated or tool-owned files
+package-lock.json
+.claude/
