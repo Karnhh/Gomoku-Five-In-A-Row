@@ -68,6 +68,8 @@ export function RoomFooter({
   token,
   saved,
   back,
+  busy,
+  cancelReady,
   timed = false,
   children,
 }: {
@@ -75,6 +77,8 @@ export function RoomFooter({
   token: string | null;
   saved: boolean;
   back: string;
+  busy: boolean;
+  cancelReady?: () => Promise<boolean>;
   timed?: boolean;
   children: ReactNode;
 }) {
@@ -86,7 +90,12 @@ export function RoomFooter({
   const label = t('ออกจากห้อง', 'Leave room');
   const title = t(`ออกจากห้อง ${code} ไหม?`, `Leave room ${code}?`);
 
-  function leave() {
+  async function leave() {
+    // Keep the seat and stay in the room if the game started or the request failed.
+    if (cancelReady && !(await cancelReady())) {
+      cancel();
+      return;
+    }
     if (remove && token && !forgetToken(code, token)) {
       window.alert(
         t(
@@ -106,18 +115,23 @@ export function RoomFooter({
           {label}
         </Link>
       ) : (
-        <button className="btn sm" onClick={() => setChoice('leave')}>
+        <button className="btn sm" disabled={busy} onClick={() => setChoice('leave')}>
           {label}
         </button>
       )}
       {token !== null && choice !== 'stay' && (
-        <Modal className="exit-dialog" label={title} description="room-exit-message" onCancel={cancel}>
+        <Modal
+          className="exit-dialog"
+          label={title}
+          description="room-exit-message"
+          onCancel={busy ? undefined : cancel}
+        >
           <h2>{title}</h2>
           <p id="room-exit-message" aria-live="polite">
             {remove
               ? t(
-                  'รหัสห้องอย่างเดียวใช้กลับมาเล่นต่อไม่ได้ ปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย',
-                  'The room code alone won’t get your seat back. Close any other tabs with this room open, too.',
+                  'ที่นั่งยังถูกจองอยู่ แต่ใช้แค่รหัสห้องกลับมาเล่นไม่ได้ เพื่อนอาจต้องสร้างห้องใหม่ ปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย',
+                  'Your seat stays reserved. The code alone won’t get it back, so others may need a new room. Close other tabs for this room too.',
                 )
               : saved
                 ? t(
@@ -128,21 +142,23 @@ export function RoomFooter({
                     'เบราว์เซอร์บันทึกข้อมูลไม่ได้ หากปิดหรือโหลดแท็บนี้ใหม่ คุณอาจกลับมาเล่นต่อไม่ได้',
                     'Your browser couldn’t save your seat. Closing or reloading this tab may lose it.',
                   )}
+            {cancelReady && t(' เมื่อออกจากห้อง ระบบจะยกเลิกการยืนยันของคุณ', ' Leaving cancels your confirmation.')}
             {timed && t(' นาฬิกาเกมยังเดินต่อ', ' The game clock keeps running.')}
           </p>
           <label className="check">
             <input
               type="checkbox"
+              disabled={busy}
               checked={remove}
               onChange={(event) => setChoice(event.target.checked ? 'forget' : 'leave')}
             />
             <span>{t('ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้', 'Remove my saved access on this device')}</span>
           </label>
           <div className="exit-actions">
-            <button className="btn" onClick={cancel}>
+            <button className="btn" disabled={busy} onClick={cancel}>
               {t('ยกเลิก', 'Cancel')}
             </button>
-            <button className="btn primary" onClick={leave}>
+            <button className="btn primary" disabled={busy} onClick={leave}>
               {remove ? t('ลบสิทธิ์และออก', 'Remove and leave') : label}
             </button>
           </div>

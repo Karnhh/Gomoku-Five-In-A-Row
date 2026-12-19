@@ -151,8 +151,12 @@ export function join(room: Room, token: string, now: number): Result {
 
 /** Only the second distinct confirmation starts the game and the first turn's clock. */
 export function setReady(room: Room, color: Player, ready: boolean, game: number, now: number): Result {
-  if (room.status !== 'waiting' || room.game !== game) return fail(409, 'not waiting for this game');
+  const cancelRematch = room.status === 'finished' && !ready && game === room.game + 1;
+  if (!cancelRematch && (room.status !== 'waiting' || room.game !== game))
+    return fail(409, 'not waiting for this game');
   if (!room.tokens[color]) return fail(403, 'seat is empty');
+  // Leaving can withdraw only your own request. Accepting still requires the rematch endpoint.
+  if (cancelRematch) return done(room.rematchBy === color ? { ...room, rematchBy: null } : room);
   const confirmed = room.ready ?? [];
   if (confirmed.includes(color) === ready) return done(room);
   const seen = { ...room.seen, [color]: now };

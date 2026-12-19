@@ -36,8 +36,8 @@ async function call(method: string, path: string, token?: string, body?: unknown
 }
 const L = (s: string) => parseLabel(s)!;
 
-const ready = (code: string, token: string, value = true) =>
-  call('POST', `/rooms/${code}/ready`, token, { ready: value, game: 1 });
+const ready = (code: string, token: string, value = true, game = 1) =>
+  call('POST', `/rooms/${code}/ready`, token, { ready: value, game });
 
 async function startGame(minutes: number) {
   const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes })).body;
@@ -78,6 +78,22 @@ test('only seated players can confirm, cancel or start the game by confirming to
   assert.equal((await ready(code, guest)).status, 409);
   assert.deepEqual((await call('GET', path, guest)).body.clock, [180_000, 180_000]);
   assert.equal(store.events.filter((event) => event.code === code && event.type === 'start').length, 1);
+});
+
+test('only the requester can cancel a pending rematch for the next game', async () => {
+  const { code, host, guest } = await startGame(0);
+  const path = `/rooms/${code}`;
+  await call('POST', path + '/resign', guest);
+  await call('POST', path + '/rematch', host);
+  assert.equal((await ready(code, host, false, 1)).status, 409);
+  assert.equal((await ready(code, guest, true, 2)).status, 409);
+  assert.equal((await ready(code, 'a'.repeat(32), false, 2)).status, 403);
+  assert.equal((await ready(code, guest, false, 2)).body.rematchBy, 1);
+  const cancelled = (await ready(code, host, false, 2)).body;
+  assert.deepEqual([cancelled.status, cancelled.game, cancelled.rematchBy], ['finished', 1, null]);
+  assert.equal((await ready(code, host, false, 2)).body.version, cancelled.version);
+  const next = (await call('POST', path + '/rematch', guest)).body;
+  assert.deepEqual([next.status, next.rematchBy], ['finished', 2]);
 });
 
 test('a full game between two players, with a spectator watching', async () => {

@@ -10,7 +10,6 @@ import type { AdviceInfo } from '@gomoku/shared/room';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
-import type { ApiError } from '../online/api.ts';
 import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
 import { RoomEntry, RoomFooter, RoomsDisabled } from '../online/SeatControls.tsx';
@@ -42,7 +41,6 @@ function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t } = useLang();
   const [room, setRoom] = useState<MultiRoomView | null>(null);
-  const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
   const [numbers, setNumbers] = useState(true);
@@ -53,19 +51,17 @@ function JoinedRoom({ code }: { code: string }) {
   const [hintMs, setHintMs] = useState(1000);
   const timeChanges = useRef(0);
   const stopPresses = useRef(0);
-  const acting = useRef(false);
 
   const accept = useCallback((v: MultiRoomView) => {
     setRoom((prev) => (prev && prev.version > v.version ? prev : v)); // ignore stale polls
   }, []);
 
-  const { token, saved, problem, retry } = useRoomConnection(
+  const { token, saved, problem, retry, act, busy, notice } = useRoomConnection(
     code,
     joinMulti,
     getMulti,
     getRoom,
     '/room/',
-    acting,
     accept,
   );
 
@@ -88,25 +84,6 @@ function JoinedRoom({ code }: { code: string }) {
   const moveCount = room?.moves.length ?? 0;
   useEffect(() => setPending(null), [moveCount, room?.game, room?.turn]);
   useEffect(() => setLeaveAsk(false), [room?.status, room?.game]);
-
-  async function act(fn: () => Promise<MultiRoomView>) {
-    if (acting.current) return;
-    acting.current = true;
-    setNotice('');
-    try {
-      accept(await fn());
-    } catch (e) {
-      const err = e as ApiError;
-      if (err.room) accept(err.room as unknown as MultiRoomView);
-      setNotice(
-        err.status === 0
-          ? t('ติดต่อ server ไม่ได้ ลองอีกครั้ง', 'Could not reach the server. Try again.')
-          : t('ทำรายการไม่สำเร็จ สถานะของห้องเปลี่ยนไปแล้ว', 'That did not go through: the room has changed.'),
-      );
-    } finally {
-      acting.current = false;
-    }
-  }
 
   const tapRef = useRef<(cell: number) => void>(() => {});
   const onTap = useCallback((cell: number) => tapRef.current(cell), []);
@@ -149,6 +126,8 @@ function JoinedRoom({ code }: { code: string }) {
   const colorName = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
   const seatName = (p: number) => (p === you ? t('คุณ', 'You') : t(`ผู้เล่น ${p}`, `Player ${p}`));
   const seatFull = (p: number) => t(`ผู้เล่น ${p} (${colorName(p)})`, `Player ${p} (${colorName(p)})`);
+  const readyGame = room.status === 'finished' ? room.game + 1 : room.game;
+  const setReady = (ready: boolean) => act(() => sendMultiReady(code, token, ready, readyGame));
   const taken = room.joined.filter(Boolean).length;
   const allSeatedReady = taken >= MIN_PLAYERS && taken < n && room.ready.length === taken;
   const canStartEarly = allSeatedReady && you !== null && (you === room.host || room.hostAway);
@@ -219,13 +198,14 @@ function JoinedRoom({ code }: { code: string }) {
       <div className="play-layout">
         <div className="play-board">
           <ReadyPanel
+            busy={busy}
             open={room.status === 'waiting'}
             joined={taken}
             waitingForHost={allSeatedReady && !canStartEarly}
             ready={room.ready}
             you={you}
             players={n}
-            onChange={(ready) => act(() => sendMultiReady(code, token, ready, room.game))}
+            onChange={setReady}
             onStartEarly={canStartEarly ? () => act(() => sendMultiStart(code, token)) : undefined}
           />
           <Board
@@ -271,7 +251,7 @@ function JoinedRoom({ code }: { code: string }) {
             role="list"
           >
             {seats.map((p) => {
-              const out = room.out.includes(p);
+              const out = playing && room.out.includes(p);
               return (
                 <div
                   key={p}
@@ -310,13 +290,14 @@ function JoinedRoom({ code }: { code: string }) {
           )}
 
           <ReadyPanel
+            busy={busy}
             open={room.status === 'finished'}
             ready={room.ready}
             joined={taken}
             you={you}
             players={n}
             nextFirst={(room.first % n) + 1}
-            onChange={(ready) => act(() => sendMultiReady(code, token, ready, room.game + 1))}
+            onChange={setReady}
           />
           {leaveAsk && playing && you !== null && token && (
             <div className="callout ask danger">
@@ -340,7 +321,11 @@ function JoinedRoom({ code }: { code: string }) {
               </button>
             </div>
           )}
-          {notice && <p className="notice small">{notice}</p>}
+          {notice && (
+            <p className="notice small" role="alert">
+              {notice}
+            </p>
+          )}
           {problem === 'network' && (
             <p className="notice small">{t('การเชื่อมต่อมีปัญหา กำลังลองใหม่…', 'Connection problem. Retrying…')}</p>
           )}
@@ -393,7 +378,15 @@ function JoinedRoom({ code }: { code: string }) {
             />
             <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
           </label>
-          <RoomFooter code={code} token={you === null ? null : token} saved={saved} back="/multi">
+          <RoomFooter
+            key={room.status}
+            code={code}
+            token={you === null ? null : token}
+            saved={saved}
+            back="/multi"
+            busy={busy}
+            cancelReady={you !== null && room.ready.includes(you) ? () => setReady(false) : undefined}
+          >
             {t(
               `เดินไปแล้ว ${room.moves.length} ตา · ${n} คน`,
               `${room.moves.length} move${room.moves.length === 1 ? '' : 's'} played · ${n} players`,

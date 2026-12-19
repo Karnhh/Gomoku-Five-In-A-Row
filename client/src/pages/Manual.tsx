@@ -600,8 +600,8 @@ export default function Manual() {
         <h3>{t('เบราว์เซอร์และการเชื่อมต่อ', 'Browser storage and connections')}</h3>
         <p>
           {t(
-            'เบราว์เซอร์จะพยายามจำภาษา ธีม และสิทธิ์เข้าเล่นในแต่ละห้อง เมื่อกด “ออกจากห้อง” คุณใช้รหัสห้องเดิมในเบราว์เซอร์นี้เพื่อกลับเข้าเล่นได้ หากใช้เครื่องร่วมกัน ให้เลือก “ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้” ก่อนยืนยันและปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย เมื่อลบสิทธิ์หรือล้างข้อมูลเว็บไซต์แล้ว รหัสห้องอย่างเดียวจะใช้กลับมาเป็นผู้เล่นคนเดิมไม่ได้',
-            'Your browser tries to remember your language, theme and seat in each room. “Leave room” keeps your seat so you can return with the room code in the same browser. On a shared device, select “Remove my saved access on this device” before confirming and close other tabs for that room. After removing access or clearing site data, the room code alone won’t restore your seat.',
+            'เบราว์เซอร์จะพยายามจำภาษา ธีม และสิทธิ์เข้าเล่นในแต่ละห้อง เมื่อกด “ออกจากห้อง” ระบบจะยกเลิกความพร้อมหรือคำขอเล่นอีกครั้งของคุณ คุณยังกลับมาที่นั่งเดิมได้ด้วยรหัสห้องในเบราว์เซอร์นี้ หากใช้เครื่องร่วมกัน ให้เลือก “ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้” ก่อนยืนยันและปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย เมื่อลบสิทธิ์หรือล้างข้อมูลเว็บไซต์แล้ว รหัสห้องอย่างเดียวจะใช้กลับมาเป็นผู้เล่นคนเดิมไม่ได้',
+            'Your browser tries to remember your language, theme and seat in each room. “Leave room” cancels your readiness or pending rematch request. Your seat stays reserved so you can return with the room code in the same browser. On a shared device, select “Remove my saved access on this device” before confirming and close other tabs for that room. After removing access or clearing site data, the room code alone won’t restore your seat.',
           )}
         </p>
         <p>

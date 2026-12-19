@@ -8,7 +8,6 @@ import type { Player } from '@gomoku/shared/rules';
 import type { AdviceInfo, RoomView } from '@gomoku/shared/room';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
-import type { ApiError } from '../online/api.ts';
 import { getRoom, joinRoom, sendMove, sendPause, sendReady, sendRematch, sendResign, sendUndo } from '../online/api.ts';
 import Modal from '../components/Modal.tsx';
 import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
@@ -42,7 +41,6 @@ function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t } = useLang();
   const [room, setRoom] = useState<RoomView | null>(null);
-  const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -58,20 +56,18 @@ function JoinedRoom({ code }: { code: string }) {
   const [, setTick] = useState(0);
   /** performance.now() when `room` arrived, to run the clocks between polls */
   const syncedAt = useRef(0);
-  const acting = useRef(false);
 
   const accept = useCallback((v: RoomView) => {
     syncedAt.current = performance.now();
     setRoom((prev) => (prev && prev.version > v.version ? prev : v)); // ignore stale polls
   }, []);
 
-  const { token, saved, problem, retry } = useRoomConnection(
+  const { token, saved, problem, retry, act, busy, notice } = useRoomConnection(
     code,
     joinRoom,
     getRoom,
     getMulti,
     '/multi/',
-    acting,
     accept,
   );
 
@@ -103,25 +99,6 @@ function JoinedRoom({ code }: { code: string }) {
     setResignAsk(false);
     setPauseAsk(false);
   }, [room?.status, room?.game]);
-
-  async function act(fn: () => Promise<RoomView>) {
-    if (acting.current) return;
-    acting.current = true;
-    setNotice('');
-    try {
-      accept(await fn());
-    } catch (e) {
-      const err = e as ApiError;
-      if (err.room) accept(err.room);
-      setNotice(
-        err.status === 0
-          ? t('ติดต่อ server ไม่ได้ ลองอีกครั้ง', 'Could not reach the server. Try again.')
-          : t('ทำรายการไม่สำเร็จ สถานะของห้องเปลี่ยนไปแล้ว', 'That did not go through: the room has changed.'),
-      );
-    } finally {
-      acting.current = false;
-    }
-  }
 
   // stable references, so the board is not redrawn on every clock tick
   // (hooks, so they come before the early returns below)
@@ -165,6 +142,8 @@ function JoinedRoom({ code }: { code: string }) {
 
   const you = room.you;
   const playing = room.status === 'playing';
+  const rematchPending = room.status === 'finished' && you !== null && room.rematchBy === you;
+  const cancelReady = () => act(() => sendReady(code, token, false, rematchPending ? room.game + 1 : room.game));
   // time-out: count down locally between polls
   const pause = room.pause;
   const pauseLeft = pause ? pause.msLeft - (performance.now() - syncedAt.current) : 0;
@@ -286,6 +265,7 @@ function JoinedRoom({ code }: { code: string }) {
       <div className="play-layout">
         <div className="play-board">
           <ReadyPanel
+            busy={busy}
             open={room.status === 'waiting'}
             joined={room.joined.filter(Boolean).length}
             ready={room.ready}
@@ -416,7 +396,12 @@ function JoinedRoom({ code }: { code: string }) {
           {room.status === 'finished' && you !== null && token && (
             <div className="callout ask">
               {room.rematchBy === you ? (
-                <span>{t('ขอเล่นอีกครั้งแล้ว รอเพื่อนตอบรับ', 'Rematch requested. Waiting for your friend.')}</span>
+                <>
+                  <span>{t('ขอเล่นอีกครั้งแล้ว รอเพื่อนตอบรับ', 'Rematch requested. Waiting for your friend.')}</span>
+                  <button className="btn sm" disabled={busy} onClick={cancelReady}>
+                    {t('ยกเลิกคำขอ', 'Cancel request')}
+                  </button>
+                </>
               ) : (
                 <>
                   <span>
@@ -504,7 +489,11 @@ function JoinedRoom({ code }: { code: string }) {
               </button>
             </div>
           )}
-          {notice && <p className="notice small">{notice}</p>}
+          {notice && (
+            <p className="notice small" role="alert">
+              {notice}
+            </p>
+          )}
           {problem === 'network' && (
             <p className="notice small">{t('การเชื่อมต่อมีปัญหา กำลังลองใหม่…', 'Connection problem. Retrying…')}</p>
           )}
@@ -554,10 +543,13 @@ function JoinedRoom({ code }: { code: string }) {
             <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
           </label>
           <RoomFooter
+            key={room.status}
             code={code}
             token={you === null ? null : token}
             saved={saved}
             back="/play?online=1"
+            busy={busy}
+            cancelReady={you !== null && (room.ready.includes(you) || rematchPending) ? cancelReady : undefined}
             timed={playing && room.minutes > 0}
           >
             {t(

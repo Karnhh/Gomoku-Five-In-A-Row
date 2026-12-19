@@ -125,8 +125,11 @@ test('a 3-player game from creation to a five, with a spectator', async () => {
   assert.deepEqual([v.status, v.game, v.ready, v.moves.length], ['finished', 1, [3], game.plies]);
   assert.equal((await confirm(code, t1)).status, 409);
   await confirm(code, t1, 2);
-  assert.ok(!store.events.some((e) => e.code === code && e.type === 'new_game'));
+  assert.deepEqual((await confirm(code, key(3), 2, false)).body.ready, [1]);
   v = (await confirm(code, key(2), 2)).body;
+  assert.deepEqual([v.status, v.ready, v.moves.length], ['finished', [1, 2], game.plies]);
+  assert.ok(!store.events.some((e) => e.code === code && e.type === 'new_game'));
+  v = (await confirm(code, key(3), 2)).body;
   assert.deepEqual([v.status, v.game, v.turn, v.moves.length], ['playing', 2, 2, 0]);
   assert.equal(store.events.filter((e) => e.code === code && e.type === 'new_game').length, 1);
   assert.equal(store.events.filter((e) => e.code === code && e.type === 'finish').length, 1);

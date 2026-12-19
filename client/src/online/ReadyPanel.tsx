@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useLang } from '../i18n.tsx';
 
 /** A check is distinct from the presence dot, even on the compact player cards. */
@@ -14,6 +13,7 @@ export function ReadyMark({ ready }: { ready: boolean }) {
 
 type ReadyPanelProps = {
   open: boolean;
+  busy: boolean;
   ready: readonly number[];
   you: number | null;
   players: number;
@@ -21,13 +21,14 @@ type ReadyPanelProps = {
   timed?: boolean;
   nextFirst?: number;
   waitingForHost?: boolean;
-  onChange: (ready: boolean) => Promise<void>;
-  onStartEarly?: () => Promise<void>;
+  onChange: (ready: boolean) => void;
+  onStartEarly?: () => void;
 };
 
 /** Display only confirmations received from the server. Spectators see the same count. */
 export function ReadyPanel({
   open,
+  busy,
   ready,
   you,
   players,
@@ -39,7 +40,6 @@ export function ReadyPanel({
   onStartEarly,
 }: ReadyPanelProps) {
   const { t } = useLang();
-  const [busy, setBusy] = useState(false);
   const confirmed = you !== null && ready.includes(you);
   const total = `${ready.length}/${players}`;
   const count = t(confirmed ? `ยืนยันแล้ว ${total} คน` : `พร้อมแล้ว ${total} คน`, `${total} players ready`);
@@ -61,15 +61,6 @@ export function ReadyPanel({
   else if (timed) hint = t('เริ่มเกมและจับเวลาเมื่อทั้งคู่พร้อม', 'The game and timer start when both players are ready.');
   else hint = t('เกมจะเริ่มเมื่อทุกคนพร้อม', 'The game starts when everyone is ready.');
 
-  async function submit(action: () => Promise<void>) {
-    setBusy(true);
-    try {
-      await action();
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <div className="ready-panel" hidden={!open} aria-hidden={!open}>
       <div className="ready-message" role="status" aria-atomic="true">
@@ -84,14 +75,14 @@ export function ReadyPanel({
       {you !== null && (
         <>
           {onStartEarly && (
-            <button className="btn primary" disabled={busy || !open} onClick={() => submit(onStartEarly)}>
+            <button className="btn primary" disabled={busy || !open} onClick={onStartEarly}>
               {t(`เริ่มเกมกับ ${ready.length} คน`, `Start with ${ready.length} players`)}
             </button>
           )}
           <button
             className={confirmed ? 'btn' : 'btn primary'}
             disabled={busy || !open}
-            onClick={() => submit(() => onChange(!confirmed))}
+            onClick={() => onChange(!confirmed)}
           >
             {confirmed
               ? t('ยกเลิก', 'Cancel')

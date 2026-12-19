@@ -286,7 +286,7 @@ What it offers once enabled:
 - A player may ask for a time-out of 5 to 60 seconds. The opponent has 5 seconds to answer, and play simply goes on meanwhile. If they agree, both clocks stop, the board is hidden from everyone (spectators included) and a countdown is shown; then play resumes by itself. No answer, or a refusal, changes nothing.
 - Players see how many spectators are watching.
 - Next-move advice is available in a room: it is computed on the player's own device and shown on their own turns only; the opponent does not see it.
-- The browser saves a seat key in `localStorage` when possible. If saving fails, the key lasts only for this page session. “Leave room” keeps the key by default. On a shared device, select “Remove my saved access on this device” before confirming and close other tabs for this room. Removing the local key does not free the seat on the server.
+- The browser saves a seat key in `localStorage` when possible. If saving fails, the key lasts only for this page session. “Leave room” cancels your readiness or pending rematch request and keeps the key by default. On a shared device, select “Remove my saved access on this device” before confirming and close other tabs for this room. Removing the local key does not free the seat on the server.
 - Active rooms poll about once a second. MongoDB can expire room state 24 hours after its last update. Deletion is asynchronous.
 
 **Trying it locally**
@@ -496,14 +496,14 @@ The token goes in the `Authorization: Bearer <token>` header.
 
 The room view lists confirmed players in `ready` by color (1 for black, 2 for white) or seat number for 3–8 players. In two-player rooms, `joined` is a pair of booleans in `[black, white]` order. For 3–8 players, `joined[seat]` uses seat numbers starting at 1.
 
-Only seated players can post to `/ready`. Send `{ ready: boolean, game: number }` with `true` to confirm or `false` to cancel. Use `room.game` while waiting for the first game and `room.game + 1` for the next game in a finished 3–8 player room. Two-player rematches still use `/rematch`.
+Only seated players can post to `/ready`. Send `{ ready: boolean, game: number }` with `true` to confirm or `false` to cancel. Use `room.game` while waiting for the first game and `room.game + 1` for the next game in a finished 3–8 player room. In two-player rooms, request or accept a rematch via `/rematch`. To cancel your own pending request, send `ready: false` with `room.game + 1` to `/ready`.
 
 | Method | Path                        | Purpose                                                                                                                                                                                                               |
 | ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | POST   | `/api/rooms`                | Create a room `{ first, minutes }` → `{ code, token, color }`                                                                                                                                                         |
 | POST   | `/api/rooms/:code/join`     | Join → `{ token, color }` or `{ spectator: true }`                                                                                                                                                                    |
 | GET    | `/api/rooms/:code`          | Room state (polled)                                                                                                                                                                                                   |
-| POST   | `/api/rooms/:code/ready`    | Confirm or cancel readiness for the first game                                                                                                                                                                        |
+| POST   | `/api/rooms/:code/ready`    | Confirm or cancel readiness for the first game, or cancel your own rematch request                                                                                                                                    |
 | POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                                                                                            |
 | POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                                                                                                     |
 | POST   | `/api/rooms/:code/resign`   | Resign                                                                                                                                                                                                                |
@@ -808,7 +808,7 @@ flowchart TB
 - ขอเวลานอกได้ 5 ถึง 60 วินาที อีกฝ่ายมีเวลาตอบ 5 วินาที ระหว่างนั้นเกมเดินต่อตามปกติ ถ้าตกลง นาฬิกาทั้งสองฝ่ายจะหยุด กระดานจะถูกซ่อนจากทุกคน (รวมผู้ชม) และมีตัวนับถอยหลัง จากนั้นเกมเดินต่อเอง ถ้าไม่ตอบหรือปฏิเสธ ทุกอย่างเป็นไปตามเดิม
 - ผู้เล่นเห็นจำนวนผู้ชมที่กำลังดูอยู่
 - เปิดคำแนะนำตาต่อไปได้ในห้อง: คำนวณบนเครื่องของผู้เล่นเอง แสดงเฉพาะตาของตัวเอง อีกฝ่ายไม่เห็น
-- เบราว์เซอร์พยายามเก็บกุญแจที่นั่งใน `localStorage` หากบันทึกไม่ได้จะใช้ได้แค่ระหว่างเปิดหน้านี้ ปุ่ม “ออกจากห้อง” จะเก็บกุญแจไว้ตามปกติ หากใช้เครื่องร่วมกัน ให้เลือก “ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้” ก่อนยืนยันและปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย การลบกุญแจบนเครื่องไม่ได้คืนที่นั่งให้ผู้เล่นอื่น
+- เบราว์เซอร์พยายามเก็บกุญแจที่นั่งใน `localStorage` หากบันทึกไม่ได้จะใช้ได้แค่ระหว่างเปิดหน้านี้ ปุ่ม “ออกจากห้อง” จะยกเลิกความพร้อมหรือคำขอเล่นอีกครั้งของคุณ และเก็บกุญแจไว้ตามปกติ หากใช้เครื่องร่วมกัน ให้เลือก “ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้” ก่อนยืนยันและปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย การลบกุญแจบนเครื่องไม่ได้คืนที่นั่งให้ผู้เล่นอื่น
 - ขณะอยู่ในห้อง เว็บถามสถานะประมาณวินาทีละครั้ง MongoDB จะทยอยลบสถานะห้องหลังอัปเดตล่าสุด 24 ชั่วโมง
 
 **ลองบนเครื่อง**
@@ -968,14 +968,14 @@ token ส่งผ่าน header `Authorization: Bearer <token>`
 
 ในสถานะห้อง `ready` เป็นรายการผู้ที่กดพร้อมแล้ว ใช้เลขสีหมากในห้อง 2 คน (1 ดำ 2 ขาว) หรือเลขที่นั่งในห้อง 3–8 คน ส่วน `joined` ระบุว่ามีผู้เล่นนั่งแล้วหรือยัง ห้อง 2 คนเรียงค่าบูลีนตาม `[ดำ, ขาว]` ห้อง 3–8 คนใช้ `joined[seat]` โดยเริ่มที่ที่นั่ง 1
 
-เฉพาะผู้เล่นที่มีที่นั่งส่ง `{ ready: boolean, game: number }` ไปที่ `/ready` ได้ ใช้ `true` เพื่อยืนยันหรือ `false` เพื่อยกเลิก ระหว่างรอเกมแรกให้ส่ง `game` เท่ากับ `room.game` หลังเกมจบในห้อง 3–8 คนให้ส่ง `room.game + 1` สำหรับเกมถัดไป ส่วนการเล่นอีกครั้งในห้อง 2 คนยังใช้ `/rematch`
+เฉพาะผู้เล่นที่มีที่นั่งส่ง `{ ready: boolean, game: number }` ไปที่ `/ready` ได้ ใช้ `true` เพื่อยืนยันหรือ `false` เพื่อยกเลิก ระหว่างรอเกมแรกให้ส่ง `game` เท่ากับ `room.game` หลังเกมจบในห้อง 3–8 คนให้ส่ง `room.game + 1` สำหรับเกมถัดไป ห้อง 2 คนใช้ `/rematch` เพื่อขอหรือตอบรับการเล่นอีกครั้ง หากต้องการยกเลิกคำขอของตัวเอง ให้ส่ง `ready: false` และ `game` เท่ากับ `room.game + 1` ไปที่ `/ready`
 
 | Method | Path                        | ทำอะไร                                                                                                                                          |
 | ------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | POST   | `/api/rooms`                | สร้างห้อง `{ first, minutes }` → `{ code, token, color }`                                                                                         |
 | POST   | `/api/rooms/:code/join`     | เข้าห้อง → `{ token, color }` หรือ `{ spectator: true }`                                                                                           |
 | GET    | `/api/rooms/:code`          | สถานะห้อง (ใช้ polling)                                                                                                                           |
-| POST   | `/api/rooms/:code/ready`    | ยืนยันหรือยกเลิกความพร้อมสำหรับเกมแรก                                                                                                                 |
+| POST   | `/api/rooms/:code/ready`    | ยืนยันหรือยกเลิกความพร้อมสำหรับเกมแรก หรือยกเลิกคำขอเล่นอีกครั้งของตัวเอง                                                                                    |
 | POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                      |
 | POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                               |
 | POST   | `/api/rooms/:code/resign`   | ยอมแพ้                                                                                                                                           |
