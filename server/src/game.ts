@@ -19,6 +19,8 @@ export interface Room {
   roomId?: string;
   /** SHA-256 hash of each color's secret seat token ('' while the seat is empty) */
   tokens: { 1: string; 2: string };
+  /** Colors that confirmed the start. Rooms saved before this field existed start with no confirmations. */
+  ready?: Player[];
   /** thinking time per player in minutes; 0 = no clock */
   minutes: number;
   /** cells in the order played; black always plays first */
@@ -32,7 +34,7 @@ export interface Room {
   winLine: number[] | null;
   /** ms left for [black, white] as of turnStartedAt */
   clock: [number, number];
-  /** epoch ms when the current game started (second player joined, or rematch) */
+  /** epoch ms when both players confirmed the start or agreed to a rematch */
   startedAt?: number | null;
   /** epoch ms when the side to move started thinking */
   turnStartedAt: number | null;
@@ -116,6 +118,7 @@ export function createRoom(
   return {
     code,
     tokens,
+    ready: [],
     minutes,
     moves: [],
     status: 'waiting',
@@ -134,19 +137,29 @@ export function createRoom(
   };
 }
 
-/** Take the empty seat. The clock starts the moment the second player arrives. */
+/** Reserve the empty seat. A full room can still be waiting for confirmations. */
 export function join(room: Room, token: string, now: number): Result {
-  if (room.status !== 'waiting') return fail(409, 'room is full');
+  if (room.status !== 'waiting' || (room.tokens[1] && room.tokens[2])) return fail(409, 'room is full');
   const seat: Player = room.tokens[1] === '' ? 1 : 2;
   const tokens = { ...room.tokens, [seat]: hashToken(token) };
   return done({
     ...room,
     tokens,
-    status: 'playing',
-    startedAt: now,
-    turnStartedAt: now,
     seen: { ...room.seen, [seat]: now },
   });
+}
+
+/** Only the second distinct confirmation starts the game and the first turn's clock. */
+export function setReady(room: Room, color: Player, ready: boolean, game: number, now: number): Result {
+  if (room.status !== 'waiting' || room.game !== game) return fail(409, 'not waiting for this game');
+  if (!room.tokens[color]) return fail(403, 'seat is empty');
+  const confirmed = room.ready ?? [];
+  if (confirmed.includes(color) === ready) return done(room);
+  const seen = { ...room.seen, [color]: now };
+  if (ready && room.tokens[other(color)] && confirmed.includes(other(color))) {
+    return done({ ...room, seen, ready: [], status: 'playing', startedAt: now, turnStartedAt: now });
+  }
+  return done({ ...room, seen, ready: ready ? [...confirmed, color] : confirmed.filter((c) => c !== color) });
 }
 
 /** Time left right now for [black, white]. */
@@ -327,6 +340,8 @@ export function view(room: Room, you: Player | null, now: number): RoomView {
   return {
     code: room.code,
     status: room.status,
+    joined: [room.tokens[1] !== '', room.tokens[2] !== ''],
+    ready: room.ready ?? [],
     you,
     moves: room.moves,
     turn: turnOf(room),

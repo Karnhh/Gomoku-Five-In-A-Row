@@ -200,6 +200,8 @@ test('the database never holds a seat key, and the log holds neither keys nor th
   const two = (await call('POST', '/rooms', undefined, { first: 'me' })).body;
   keys.push(two.token, hex(901), hex(902));
   await call('POST', `/rooms/${two.code}/join`, hex(901));
+  for (const key of [two.token, hex(901)])
+    assert.equal((await call('POST', `/rooms/${two.code}/ready`, key, { ready: true, game: 1 })).status, 200);
   await call('GET', `/rooms/${two.code}`, hex(902));
   for (const [i, c] of [112, 0, 113, 1, 114, 2, 115, 3, 116].entries())
     await call('POST', `/rooms/${two.code}/move`, i % 2 ? hex(901) : two.token, {
@@ -211,6 +213,8 @@ test('the database never holds a seat key, and the log holds neither keys nor th
   keys.push(three.token, hex(911), hex(912), hex(913));
   await call('POST', `/multi/${three.code}/join`, hex(911));
   await call('POST', `/multi/${three.code}/join`, hex(912));
+  for (const key of [three.token, hex(911), hex(912)])
+    assert.equal((await call('POST', `/multi/${three.code}/ready`, key, { ready: true, game: 1 })).status, 200);
   await call('GET', `/multi/${three.code}`, hex(913));
   await call('POST', `/multi/${three.code}/move`, three.token, { cell: 112 });
   await call('POST', `/multi/${three.code}/leave`, hex(911));

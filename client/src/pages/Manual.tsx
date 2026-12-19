@@ -211,17 +211,47 @@ export default function Manual() {
             'Both players see the same advice, since they share a screen, and the clock keeps running while the advisor thinks.',
           )}
         </p>
-        <div className="callout note">
-          {ONLINE_ENABLED
-            ? t(
-                'เล่นออนไลน์: สร้างห้องจากหน้า "เล่น" แล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน ในห้องออนไลน์เปิดคำแนะนำตาต่อไปได้เช่นกัน โดยจะแสดงเฉพาะตาของคุณและเฉพาะบนเครื่องของคุณ เพื่อนไม่เห็น ระหว่างเล่นกด "ขอเวลานอก" เพื่อขอหยุดนาฬิกา 5 ถึง 60 วินาทีได้ เพื่อนมีเวลา 5 วินาทีในการตอบและเกมเดินต่อระหว่างนั้น ถ้าเพื่อนตกลง นาฬิกาทั้งสองฝ่ายจะหยุดและกระดานจะถูกซ่อนจนหมดเวลา ถ้ามีผู้ชม จะเห็นจำนวนผู้ชมใต้รหัสห้อง เกมออนไลน์ถูกบันทึกแบบไม่ระบุตัวตนเพื่อการวิเคราะห์ (ตาเดิน เวลาที่ใช้ และการใช้คำแนะนำ)',
-                'Online: create a room from the "Play" page and send the 5-character code or the link to your friend. Next-move advice works in an online room too: it shows on your turns only and on your device only, so your friend does not see it. During play, "Ask for a time-out" requests a stop of 5 to 60 seconds: your friend has 5 seconds to answer while play goes on, and if they agree both clocks stop and the board is hidden until the time is up. If anyone is watching, the number of spectators is shown under the room code. Online games are logged anonymously for analysis (moves, time taken and use of advice).',
-              )
-            : t(
-                'การเล่นออนไลน์จากคนละเครื่องด้วยรหัสห้องยังไม่เปิดให้ใช้',
-                'Playing online from two devices with a room code is not open yet.',
+        {ONLINE_ENABLED ? (
+          <>
+            <h3>{t('ห้องออนไลน์ 2 คน', 'Two-player online rooms')}</h3>
+            <div className="callout note">
+              {t(
+                'ไปที่ “เล่น” → “ออนไลน์” สร้างห้อง แล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน ทั้งคุณและเพื่อนต้องกด “พร้อมเล่น” เกมและนาฬิกาจึงจะเริ่ม ระหว่างรอ กด “ยกเลิกความพร้อม” ได้ ผู้ชมไม่ต้องยืนยัน',
+                'Go to Play → Online, create a room and send your friend the five-character code or link. The game and clock start when both of you tap “Ready”. You can tap “Not ready” while you wait. Spectators don’t need to confirm.',
               )}
-        </div>
+            </div>
+            <ul className="t-list">
+              <li>
+                {t(
+                  'คำแนะนำจะแสดงเฉพาะตาของคุณบนเครื่องของคุณ จำนวนผู้ชมจะแสดงใต้รหัสห้อง',
+                  'Only you see your move suggestions, on your own turns. The spectator count appears below the room code.',
+                )}
+              </li>
+              <li>
+                {t(
+                  'กด “ขอเวลานอก” เพื่อหยุดนาฬิกา 5–60 วินาที เพื่อนมีเวลาตอบ 5 วินาที ระหว่างนั้นเกมยังเดินต่อ ถ้าเพื่อนตกลง นาฬิกาทั้งสองฝ่ายจะหยุดและกระดานจะซ่อนจนหมดเวลานอก',
+                  'Tap “Ask for a time-out” to request a 5–60 second break. Your friend has 5 seconds to respond while play continues. If they agree, both clocks stop and the board stays hidden until the break ends.',
+                )}
+              </li>
+              <li>
+                {t(
+                  'เมื่อทั้งคู่ตกลงเล่นอีกครั้ง เกมถัดไปจะเริ่มโดยสลับสีหมาก',
+                  'When both of you agree to a rematch, the next game starts with colors swapped.',
+                )}
+              </li>
+            </ul>
+            <p className="muted small">
+              {t(
+                'เกมออนไลน์บันทึกตาเดิน เวลา และการใช้คำแนะนำเพื่อวิเคราะห์การเล่น',
+                'Online games record moves, timing and use of suggestions for analysis.',
+              )}
+            </p>
+          </>
+        ) : (
+          <div className="callout note">
+            {t('ยังไม่เปิดให้เล่นออนไลน์ด้วยรหัสห้อง', 'Online rooms are currently unavailable.')}
+          </div>
+        )}
 
         <h3>{t('เล่น 3–8 คน', '3–8 players')}</h3>
         <p>
@@ -253,12 +283,46 @@ export default function Manual() {
           </li>
         </ul>
         {ONLINE_ENABLED && (
-          <div className="callout note">
-            {t(
-              'เล่นคนละเครื่อง: ในการ์ด "คนละเครื่อง (ออนไลน์)" กดปุ่มสร้างห้อง แล้วส่งรหัสหรือลิงก์ให้เพื่อน ทุกคนเล่นจากเครื่องของตัวเอง เกมเริ่มเองเมื่อครบทุกที่นั่ง หรือผู้เล่น 1 (คนสร้างห้อง) กดเริ่มก่อนได้เมื่อมีอย่างน้อย 3 คน (ห้องตั้งแต่ 4 คนขึ้นไป) ถ้าผู้เล่น 1 หลุดไปเกิน 30 วินาที ใครในห้องก็กดเริ่มได้ กด "ออกจากเกมนี้" เพื่อออก: หมากของคุณยังอยู่บนกระดานแต่จะไม่ได้เดินอีก และถ้าเหลือผู้เล่นคนเดียว คนนั้นชนะ ผู้เล่นที่หลุดการเชื่อมต่อเกิน 30 วินาทีจะถูกข้ามตาเมื่อตานั้นรอมาแล้ว 15 วินาที และกลับมาเล่นต่อได้เมื่อเชื่อมต่อใหม่ จบเกมแล้วใครก็กด "เริ่มเกมใหม่" ได้ และคนเดินก่อนจะวนไปทีละที่นั่ง คนที่เข้าห้องหลังเกมเริ่มหรือหลังห้องเต็มจะเป็นผู้ชม ห้องหลายคนไม่มีนาฬิกา ไม่มีการย้อนตาและเวลานอก คำแนะนำตาต่อไปแสดงเฉพาะตาของคุณและเฉพาะบนเครื่องของคุณ',
-              'Separate devices: in the "Separate devices (online)" card press the create button, then send the code or the link to your friends; everyone plays on their own device. The game starts by itself when every seat is taken, or player 1 (who created the room) can start it early once at least 3 are in (rooms of 4 or more). If player 1 has been away for 30 seconds, anyone in the room can start it. "Leave this game" takes you out: your stones stay on the board but you move no more, and if one player is left, they win. A player who has been disconnected for 30 seconds loses their turn once it has waited 15 seconds, and can carry on when they are back. After a game anyone can press "New game", and the first mover moves round one seat. Anyone who opens the room after the game has started or once it is full watches as a spectator. Rooms for 3–8 players have no clocks, no take-backs and no time-outs. Next-move advice shows on your turns only and on your device only.',
-            )}
-          </div>
+          <>
+            <div className="callout note">
+              {t(
+                'เลือก “คนละเครื่อง (ออนไลน์)” สร้างห้อง แล้วส่งรหัสหรือลิงก์ให้เพื่อน เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนรวมถึงผู้สร้างห้องกด “พร้อมเล่น” ระหว่างรอ กด “ยกเลิกความพร้อม” ได้ ผู้ที่เข้ามาเมื่อห้องเต็มหรือเกมเริ่มแล้วจะเป็นผู้ชม',
+                'Choose “Separate devices (online)”, create a room and share the code or link. Play starts automatically when the room is full and everyone, including the host, has tapped “Ready”. Tap “Not ready” to cancel while you wait. Anyone joining a full room or a game in progress watches as a spectator.',
+              )}
+            </div>
+            <ul className="t-list">
+              <li>
+                {t(
+                  'ถ้าห้องยังไม่เต็ม ผู้สร้างห้องเริ่มก่อนได้เมื่อมีผู้เล่นอย่างน้อย 3 คนและทุกคนในห้องกดพร้อมแล้ว หากผู้สร้างห้องออฟไลน์ครบ 30 วินาที ผู้เล่นคนอื่นกดเริ่มแทนได้ภายใต้เงื่อนไขเดียวกัน',
+                  'If seats are still open, the host can start early with at least 3 players once every seated player is ready. After the host has been offline for 30 seconds, another player can start under the same conditions.',
+                )}
+              </li>
+              <li>
+                {t(
+                  'ห้องนี้ไม่มีนาฬิกา การย้อนตา หรือเวลานอก คำแนะนำจะแสดงเฉพาะตาของคุณบนเครื่องของคุณ',
+                  'There are no clocks, take-backs or time-outs. Only you see your suggestions, on your own turns.',
+                )}
+              </li>
+              <li>
+                {t(
+                  'ถ้าคุณออฟไลน์ครบ 30 วินาทีและคนอื่นรอตาคุณมาแล้ว 15 วินาที ระบบจะข้ามตานั้น เมื่อเชื่อมต่อใหม่คุณยังเล่นต่อได้',
+                  'If you’re offline for 30 seconds and your turn has been waiting for 15 seconds, you miss that turn. Reconnect to keep playing.',
+                )}
+              </li>
+              <li>
+                {t(
+                  'เมื่อกด “ออกจากเกมนี้” หมากของคุณจะยังอยู่บนกระดาน แต่คุณจะไม่ได้เดินอีกในเกมนี้ ถ้าเหลือผู้เล่นคนเดียว คนนั้นชนะ',
+                  'Choose “Leave this game” to stop playing for the rest of this game. Your stones stay on the board. If only one player remains, they win.',
+                )}
+              </li>
+              <li>
+                {t(
+                  'เมื่อจบเกม ทุกคนต้องกด “พร้อมเล่นเกมถัดไป” จึงจะเริ่มเกมใหม่ ผู้เล่นที่เดินก่อนจะเลื่อนไปหนึ่งที่นั่ง',
+                  'After the game ends, everyone must tap “Ready for next game” to play again. The next seat in turn order goes first.',
+                )}
+              </li>
+            </ul>
+          </>
         )}
       </section>
 
@@ -493,8 +557,8 @@ export default function Manual() {
           </li>
           <li>
             {t(
-              'เหตุการณ์ในห้อง: สร้างห้อง เข้าห้อง ขอย้อนตาและคำตอบ ขอเวลานอกและคำตอบ ยอมแพ้ หมดเวลา ขอเล่นอีกครั้ง และผลของเกม (ใครชนะ ชนะแบบไหน ตาเดินทั้งหมด เวลาเริ่มและเวลาจบ) ส่วนห้อง 3–8 คนบันทึกการเริ่มเกม การออกจากเกม การข้ามตาผู้เล่นที่หลุด และการเริ่มเกมใหม่ด้วย แต่ละรายการระบุด้วยว่ามาจากเว็บจริงหรือเว็บทดสอบ',
-              'Room events: creating and joining, undo requests and answers, time-out requests and answers, resignation, running out of time, rematch requests and the result (who won and how, all the moves, and when the game started and ended); in 3–8 player rooms also the start of a game, leaving a game, turns passed for a disconnected player, and new games. Each record also says whether it came from the real site or a test copy.',
+              'ระบบบันทึกการสร้างห้อง การเข้าห้อง การเริ่มเกม คำขอและคำตอบเรื่องย้อนตาหรือเวลานอก การยอมแพ้ การหมดเวลา และการขอเล่นอีกครั้ง ผลเกมระบุผู้ชนะ วิธีชนะ ตาเดินทั้งหมด เวลาเริ่มและเวลาจบ ห้อง 3–8 คนยังบันทึกการออกจากเกม การข้ามตา และการเริ่มเกมถัดไป แต่ละรายการระบุว่ามาจากเว็บจริงหรือเว็บทดสอบ',
+              'The event log covers room creation, joining, game starts, undo and time-out requests and responses, resignations, expired clocks and rematch requests. Results include who won and how, every move and the start and end times. Rooms for 3–8 players also record players leaving a game, skipped turns and new games. Each record identifies the live or test site.',
             )}
           </li>
           <li>
@@ -507,8 +571,8 @@ export default function Manual() {
         <h3>{t('ข้อมูลห้องและประวัติ', 'Room data and game history')}</h3>
         <p>
           {t(
-            'เซิร์ฟเวอร์ใช้รหัสห้อง สถานะเกม เวลาเชื่อมต่อล่าสุด และข้อมูลยืนยันที่นั่งเพื่อให้คุณกลับเข้าเล่นได้ ห้องในฐานข้อมูลจะเริ่มเข้าเกณฑ์ลบหลังอัปเดตครั้งสุดท้าย 24 ชั่วโมง การลบจริงอาจช้ากว่านั้น',
-            'The server uses the room code, game state, last connection times and seat credentials to let you rejoin. Rooms in the database become eligible for deletion 24 hours after their last update. Removal can take longer.',
+            'เซิร์ฟเวอร์เก็บสถานะความพร้อมไว้ในห้องโดยไม่บันทึกการกดแต่ละครั้งลงในประวัติ ข้อมูลห้องยังมีรหัสห้อง สถานะเกม เวลาเชื่อมต่อล่าสุด และข้อมูลยืนยันที่นั่งเพื่อให้คุณกลับเข้าเล่นได้ ห้องจะเริ่มเข้าเกณฑ์ลบหลังอัปเดตครั้งสุดท้าย 24 ชั่วโมง การลบจริงอาจช้ากว่านั้น',
+            'The server keeps readiness in the room without logging each tap. It also stores the room code, game state, last connection times and seat credentials so you can rejoin. Rooms become eligible for deletion 24 hours after their last update. Removal can take longer.',
           )}
         </p>
         <p>

@@ -5,6 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import { cellLabel } from '@gomoku/shared/rules';
 import type { AdviceInfo } from '@gomoku/shared/room';
 import {
@@ -15,6 +16,7 @@ import {
   multiView,
   newGameMulti,
   seatOf,
+  setMultiReady,
   skipOffline,
   startMulti,
   validCell,
@@ -51,6 +53,12 @@ const ev = (room: MultiRoom, type: EventType, seat: number | null, now: number):
   players: room.players,
   ply: room.moves.length,
 });
+
+/** A confirmation only produces a start event if it was the last one needed. */
+function readyEvents(before: MultiRoom, after: MultiRoom, seat: number, now: number): LogEvent[] {
+  if (after.status !== 'playing') return [];
+  return [before.status === 'finished' ? ev(after, 'new_game', seat, now) : ev(after, 'start', null, now)];
+}
 
 /** A stone was placed, with the time taken and what the advisor was showing. */
 function moveEv(
@@ -117,7 +125,7 @@ async function record(
 
 /**
  * The /api/multi routes: create, join, read (polled every second by players and
- * spectators), and the player actions start, move, leave and new-game.
+ * spectators), and the player actions ready, start, move, leave and new-game.
  */
 export function multiRoomsRouter(
   store: RoomStore,
@@ -148,9 +156,10 @@ export function multiRoomsRouter(
     res: Response,
     fn: (room: MultiRoom, seat: number, now: number) => MultiResult,
     describe: (before: MultiRoom, after: MultiRoom, seat: number, now: number) => LogEvent[],
+    attempts = 2,
   ) {
     const code = codeOf(req);
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       const now = clock();
       const loaded = await store.getMulti(code);
       if (!loaded) return roomNotFound(limiter, req, res);
@@ -162,6 +171,7 @@ export function multiRoomsRouter(
       if (!seat) return res.status(403).json({ error: 'you are not a player in this room' });
       const r = fn(room, seat, now);
       if (!r.ok) return res.status(r.status).json({ error: r.error, room: multiView(room, seat, now) });
+      if (r.room === room) return res.json(multiView(room, seat, now));
       if (await store.replaceMulti(r.room)) {
         await record(store, room, r.room, describe(room, r.room, seat, now), now);
         return res.json(multiView({ ...r.room, version: r.room.version + 1 }, seatOf(r.room, tokenOf(req)), now));
@@ -209,9 +219,7 @@ export function multiRoomsRouter(
         if (!r.ok) return res.json({ spectator: true });
         if (await store.replaceMulti(r.room)) {
           const seat = seatOf(r.room, token) as number;
-          const events = [ev(r.room, 'join', seat, now)];
-          if (r.room.status === 'playing') events.push(ev(r.room, 'start', null, now));
-          await record(store, room, r.room, events, now);
+          await record(store, room, r.room, [ev(r.room, 'join', seat, now)], now);
           return res.json({ token, seat });
         }
       }
@@ -246,6 +254,23 @@ export function multiRoomsRouter(
   );
 
   router.post(
+    '/:code/ready',
+    safe((req, res) => {
+      const { ready, game } = req.body ?? {};
+      if (typeof ready !== 'boolean' || !Number.isSafeInteger(game) || game < 1)
+        return res.status(400).json({ error: 'invalid readiness or game number' });
+      // All seats can confirm at once. Allow for each other seat to win a concurrent write.
+      return mutate(
+        req,
+        res,
+        (room, seat, now) => setMultiReady(room, seat, ready, game, now),
+        readyEvents,
+        MAX_PLAYERS,
+      );
+    }),
+  );
+
+  router.post(
     '/:code/start',
     safe((req, res) => mutate(req, res, startMulti, (_before, after, seat, now) => [ev(after, 'start', seat, now)])),
   );
@@ -272,9 +297,7 @@ export function multiRoomsRouter(
 
   router.post(
     '/:code/new-game',
-    safe((req, res) =>
-      mutate(req, res, newGameMulti, (_before, after, seat, now) => [ev(after, 'new_game', seat, now)]),
-    ),
+    safe((req, res) => mutate(req, res, newGameMulti, readyEvents, MAX_PLAYERS)),
   );
 
   return router;

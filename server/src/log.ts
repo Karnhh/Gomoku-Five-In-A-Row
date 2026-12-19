@@ -27,6 +27,7 @@ export function deployEnv(env: NodeJS.ProcessEnv = process.env): DeployEnv {
 export type EventType =
   | 'create'
   | 'join'
+  | 'start'
   | 'move'
   | 'undo_request'
   | 'undo_accept'
@@ -42,7 +43,6 @@ export type EventType =
   | 'rematch_start'
   | 'finish'
   // 3–8 player rooms only
-  | 'start'
   | 'leave'
   | 'skip'
   | 'new_game';
@@ -182,7 +182,7 @@ export const createEvent = (room: Room, color: Player, first: string, now: numbe
   first,
 });
 
-/** The second player took their seat (the game starts). */
+/** The second player took their seat. The final confirmation is logged separately. */
 export const joinEvent = (room: Room, color: Player, now: number): LogEvent => base(room, 'join', color, now);
 
 /** A stone was placed, with the time taken and what the advisor was showing. */

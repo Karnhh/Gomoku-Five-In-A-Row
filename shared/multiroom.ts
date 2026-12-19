@@ -33,6 +33,8 @@ export interface MultiRoomView {
   hostAway: boolean;
   /** joined[s]: seat s is taken (index 0 unused) */
   joined: boolean[];
+  /** Seats that confirmed the upcoming game, including a new round after a finish. */
+  ready: number[];
   /** online[s]: seat s polled in the last few seconds (index 0 unused) */
   online: boolean[];
   /** how many turns were passed in this game because the player to move was offline */

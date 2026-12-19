@@ -351,15 +351,15 @@ function OnlineMulti({ players }: { players: number }) {
       <h2>{t('คนละเครื่อง (ออนไลน์)', 'Separate devices (online)')}</h2>
       <p className="muted">
         {t(
-          `สร้างห้อง ${players} คน แล้วส่งรหัสให้เพื่อน ทุกคนเล่นจากเครื่องของตัวเอง เกมเริ่มเมื่อครบ`,
-          `Create a room for ${players} and send the code to your friends; everyone plays on their own device. The game starts when all are in`,
+          `ส่งรหัสห้องให้เพื่อน เกมจะเริ่มเมื่อทั้ง ${players} คนกดพร้อมเล่น`,
+          `Share the room code. The game starts when all ${players} players select Ready.`,
         )}
         {players > MIN_PLAYERS
           ? t(
-              ` หรือคนสร้างห้องกดเริ่มได้เมื่อมีอย่างน้อย ${MIN_PLAYERS} คน`,
-              `, or the creator can start it once ${MIN_PLAYERS} are there.`,
+              ` ถ้ามีอย่างน้อย ${MIN_PLAYERS} คนและทุกคนในห้องพร้อม เจ้าของห้องเริ่มก่อนได้`,
+              ` The host can start early with at least ${MIN_PLAYERS} players if everyone in the room is ready.`,
             )
-          : t('', '.')}
+          : null}
       </p>
       <button className="btn primary big" onClick={create} disabled={busy}>
         {busy ? t('กำลังสร้าง…', 'Creating…') : t(`สร้างห้อง ${players} คน`, `Create a ${players}-player room`)}

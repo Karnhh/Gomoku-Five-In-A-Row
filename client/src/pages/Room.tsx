@@ -9,8 +9,9 @@ import type { AdviceInfo, RoomView } from '@gomoku/shared/room';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
 import type { ApiError } from '../online/api.ts';
-import { getRoom, joinRoom, sendMove, sendPause, sendRematch, sendResign, sendUndo } from '../online/api.ts';
+import { getRoom, joinRoom, sendMove, sendPause, sendReady, sendRematch, sendResign, sendUndo } from '../online/api.ts';
 import Modal from '../components/Modal.tsx';
+import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
 import { RoomEntry, ForgetSeat, RoomsDisabled } from '../online/SeatControls.tsx';
 import { getMulti } from '../online/multiApi.ts';
@@ -45,6 +46,7 @@ function JoinedRoom({ code }: { code: string }) {
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [showLink, setShowLink] = useState(false);
   const [resignAsk, setResignAsk] = useState(false);
   const [pauseAsk, setPauseAsk] = useState(false);
   const [pauseSeconds, setPauseSeconds] = useState(30);
@@ -60,7 +62,7 @@ function JoinedRoom({ code }: { code: string }) {
 
   const accept = useCallback((v: RoomView) => {
     syncedAt.current = performance.now();
-    setRoom((prev) => (prev && prev.game === v.game && prev.version > v.version ? prev : v)); // ignore stale polls
+    setRoom((prev) => (prev && prev.version > v.version ? prev : v)); // ignore stale polls
   }, []);
 
   const { token, saved, problem, retry } = useRoomConnection(
@@ -212,16 +214,23 @@ function JoinedRoom({ code }: { code: string }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
+      setShowLink(false);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      /* clipboard blocked */
+      setShowLink(true);
     }
   };
 
   let status: string;
   if (room.status === 'waiting') {
-    status = t('รอเพื่อนเข้าห้อง…', 'Waiting for your friend to join…');
+    status = room.joined.includes(false)
+      ? t('ส่งรหัสห้องหรือลิงก์ให้เพื่อน', 'Share the code or link with a friend')
+      : you === null
+        ? t('รอผู้เล่นยืนยัน', 'Waiting for players to confirm')
+        : room.ready.includes(you)
+          ? t('คุณพร้อมแล้ว รอเพื่อนยืนยัน', 'You’re ready. Waiting for your friend.')
+          : t('เพื่อนเข้าห้องแล้ว รอคุณยืนยัน', 'Your friend has joined. Confirm to play.');
   } else if (playing) {
     if (pending !== null && myTurn)
       status = t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`);
@@ -258,7 +267,8 @@ function JoinedRoom({ code }: { code: string }) {
       <span className={`chip-stone ${c === 1 ? 'black' : 'white'}`} />
       <div className="player-info">
         <b>
-          {who(c)}{' '}
+          {room.joined[c - 1] ? who(c) : t('ว่าง', 'Open seat')}{' '}
+          {room.status === 'waiting' && room.joined[c - 1] && <ReadyMark ready={room.ready.includes(c)} />}
           <i
             className={`dot ${room.online[c - 1] ? 'on' : ''}`}
             title={room.online[c - 1] ? t('ออนไลน์', 'online') : t('ไม่ได้เชื่อมต่อ', 'not connected')}
@@ -280,13 +290,13 @@ function JoinedRoom({ code }: { code: string }) {
       <div className="play-layout">
         <div className="play-board">
           {room.status === 'waiting' && (
-            <div className="invite">
-              <span>{t('ส่งรหัสนี้ให้เพื่อน', 'Share this room code')}</span>
-              <strong className="mono">{code}</strong>
-              <button className="btn primary" onClick={copy}>
-                {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกลิงก์', 'Copy link')}
-              </button>
-            </div>
+            <ReadyPanel
+              ready={room.ready}
+              you={you}
+              players={2}
+              timed={room.minutes > 0}
+              onChange={(ready) => act(() => sendReady(code, token, ready, room.game))}
+            />
           )}
           <Board
             board={pauseOn ? HIDDEN_BOARD : board}
@@ -308,6 +318,7 @@ function JoinedRoom({ code }: { code: string }) {
             </button>
             {you === null && <span className="pill">{t('กำลังดู', 'Watching')}</span>}
           </div>
+          {showLink && <div className="mono small link-text">{link}</div>}
           {!saved && you !== null && (
             <p className="notice small" role="status">
               {t(
@@ -326,16 +337,6 @@ function JoinedRoom({ code }: { code: string }) {
                     `${room.spectators} ${room.spectators === 1 ? 'spectator is' : 'spectators are'} watching`,
                   )}
             </p>
-          )}
-
-          {room.status === 'waiting' && (
-            <div className="callout">
-              {t(
-                'ส่งรหัสหรือลิงก์นี้ให้เพื่อน เกมจะเริ่มและนาฬิกาจะเดินทันทีที่เพื่อนเข้าห้อง',
-                'Send this code or link to your friend. The game and the clock start as soon as they join.',
-              )}
-              <div className="mono small link-text">{link}</div>
-            </div>
           )}
 
           <div className="players">
@@ -433,7 +434,7 @@ function JoinedRoom({ code }: { code: string }) {
             </div>
           )}
 
-          {you !== null && token && (
+          {room.status !== 'waiting' && you !== null && token && (
             <div className="play-actions">
               <button
                 className="btn"

@@ -580,27 +580,70 @@ summary::marker {
 .play-board {
   position: relative;
 }
-.invite {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* Let the waiting card size its grid cell on short screens without covering the controls. */
+.play-board:has(> .ready-panel) {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.ready-panel {
+  display: grid;
+  gap: 6px;
   text-align: center;
   background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
-  width: min(88%, 310px);
-  box-shadow: 0 10px 32px #0002;
+  padding: clamp(12px, 3vw, 22px);
+}
+.play-board > .ready-panel {
+  grid-area: 1 / 1;
+  width: min(92%, 320px);
+  box-shadow: var(--shadow);
   z-index: 1;
 }
-.invite strong {
-  font-size: 30px;
-  letter-spacing: 0.08em;
+.ready-panel strong {
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
 }
-.invite + .goban {
+.ready-panel .btn {
+  margin-top: 6px;
+}
+.ready-panel .btn.primary {
+  background: var(--lacquer);
+  border-color: var(--lacquer);
+  color: white;
+}
+.ready-panel + .goban {
+  grid-area: 1 / 1;
   opacity: 0.45;
+}
+.ready-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ready-mark.confirmed {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--surface));
+}
+.player:has(.ready-mark.confirmed) {
+  border-color: var(--good);
+}
+.players.multi .player:has(.ready-mark) {
+  position: relative;
+}
+.players.multi .ready-mark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
 }
 .player.active {
   box-shadow: none;
@@ -2701,7 +2744,7 @@ h3,
   .play-side > * {
     order: 3;
   }
-  .play-side > :is(.room-head, .room-wait, .players, .status) {
+  .play-side > :is(.room-head, .players, .status) {
     order: 0;
   }
   .play-side > .play-actions {

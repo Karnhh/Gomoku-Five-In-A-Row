@@ -13,12 +13,12 @@ export const getMulti = (code: string, token: string | null) => call<MultiRoomVi
 /** Place a stone, with what the advisor was showing. */
 export const sendMultiMove = (code: string, token: string, cell: number, advice: AdviceInfo) =>
   call<MultiRoomView>('POST', `/multi/${code}/move`, token, { cell, advice });
-/** Start before every seat is taken (the creator, or anyone once the creator has been away a while). */
+/** Start with fewer players only after everyone seated has confirmed. */
 export const sendMultiStart = (code: string, token: string) =>
   call<MultiRoomView>('POST', `/multi/${code}/start`, token);
 /** Leave the current game; your stones stay on the board. */
 export const sendMultiLeave = (code: string, token: string) =>
   call<MultiRoomView>('POST', `/multi/${code}/leave`, token);
-/** Start the next game after one has ended. */
-export const sendMultiNewGame = (code: string, token: string) =>
-  call<MultiRoomView>('POST', `/multi/${code}/new-game`, token);
+/** The first game and subsequent rounds each require fresh confirmations. */
+export const sendMultiReady = (code: string, token: string, ready: boolean, game: number) =>
+  call<MultiRoomView>('POST', `/multi/${code}/ready`, token, { ready, game });
