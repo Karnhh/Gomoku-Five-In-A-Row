@@ -12,7 +12,7 @@ import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
 import type { ApiError } from '../online/api.ts';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
-import { RoomEntry, ForgetSeat, RoomsDisabled } from '../online/SeatControls.tsx';
+import { RoomEntry, RoomFooter, RoomsDisabled } from '../online/SeatControls.tsx';
 import { getRoom } from '../online/api.ts';
 import {
   getMulti,
@@ -325,7 +325,7 @@ function JoinedRoom({ code }: { code: string }) {
                       {!room.joined[p]
                         ? t('ยังไม่เข้าห้อง', 'not here yet')
                         : out
-                          ? t('ออกจากเกมแล้ว', 'left the game')
+                          ? t('ถอนตัวแล้ว', 'withdrew')
                           : colorName(p)}
                       {room.first === p && playing && !out ? t(' · เดินก่อน', ' · first') : ''}
                     </span>
@@ -355,8 +355,8 @@ function JoinedRoom({ code }: { code: string }) {
             <div className="callout ask danger">
               <span>
                 {t(
-                  'ออกจากเกมนี้ใช่ไหม หมากของคุณจะอยู่บนกระดานต่อ แต่จะไม่ได้เดินอีกในเกมนี้',
-                  'Leave this game? Your stones stay on the board, but you will not move again in this game.',
+                  'ถอนตัวจากเกมนี้ไหม? คุณยังดูเกมในห้องนี้ได้ หมากของคุณจะอยู่บนกระดาน แต่คุณจะเดินต่อไม่ได้จนกว่าจะเริ่มเกมใหม่',
+                  'Withdraw from this game? You can stay and watch. Your stones remain on the board, but you can’t play again until the next game.',
                 )}
               </span>
               <button
@@ -366,7 +366,7 @@ function JoinedRoom({ code }: { code: string }) {
                   void act(() => sendMultiLeave(code, token));
                 }}
               >
-                {t('ยืนยัน ออกจากเกม', 'Yes, leave')}
+                {t('ยืนยันถอนตัว', 'Yes, withdraw')}
               </button>
               <button className="btn sm" onClick={() => setLeaveAsk(false)}>
                 {t('ยกเลิก', 'Cancel')}
@@ -407,7 +407,7 @@ function JoinedRoom({ code }: { code: string }) {
           {you !== null && token && playing && !iLeft && (
             <div className="play-actions">
               <button className="btn wide" disabled={leaveAsk} onClick={() => setLeaveAsk(true)}>
-                {t('ออกจากเกมนี้', 'Leave this game')}
+                {t('ถอนตัวจากเกมนี้', 'Withdraw from game')}
               </button>
             </div>
           )}
@@ -426,7 +426,7 @@ function JoinedRoom({ code }: { code: string }) {
             />
             <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
           </label>
-          <p className="muted small">
+          <RoomFooter code={code} token={you === null ? null : token} saved={saved} back="/multi">
             {t(
               `เดินไปแล้ว ${room.moves.length} ตา · ${n} คน`,
               `${room.moves.length} move${room.moves.length === 1 ? '' : 's'} played · ${n} players`,
@@ -436,12 +436,7 @@ function JoinedRoom({ code }: { code: string }) {
                 ` · ข้ามตาผู้เล่นที่หลุดไป ${room.skipped} ครั้ง`,
                 ` · ${room.skipped} turn${room.skipped === 1 ? '' : 's'} skipped for players who dropped out`,
               )}
-            {' · '}
-            <Link className="inline-link" to="/multi">
-              {t('ออกจากห้อง', 'Leave room')}
-            </Link>{' '}
-            {you !== null && <ForgetSeat code={code} token={token} back="/multi" />}
-          </p>
+          </RoomFooter>
           <p className="muted small">
             {t(
               'ไม่มีนาฬิกา ไม่มีขอย้อนตา ผู้เล่นที่หลุดการเชื่อมต่อเกิน 30 วินาทีจะถูกข้ามตาเมื่อตานั้นรอมาแล้ว 15 วินาที และกลับมาเล่นต่อได้',

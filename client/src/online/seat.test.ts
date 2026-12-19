@@ -7,6 +7,7 @@ test('the host keeps the key for the visit if storage is disabled or stale', () 
   const map = new Map<string, string>();
   let failRead = false;
   let failWrite = false;
+  let ignoreRemoval = false;
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: {
@@ -19,7 +20,7 @@ test('the host keeps the key for the visit if storage is disabled or stale', () 
         map.set(id, value);
       },
       removeItem(id: string) {
-        map.delete(id);
+        if (!ignoreRemoval) map.delete(id);
       },
     },
   });
@@ -38,6 +39,10 @@ test('the host keeps the key for the visit if storage is disabled or stale', () 
     saveToken('abcde', 'latest');
     forgetToken('ABCDE', 'old');
     assert.equal(loadToken('abcde'), 'latest');
+    ignoreRemoval = true;
+    assert.equal(forgetToken('ABCDE', 'latest'), false);
+    assert.equal(loadToken('abcde'), 'latest');
+    ignoreRemoval = false;
     assert.equal(forgetToken('ABCDE', 'latest'), true);
     assert.equal(loadToken('abcde'), null);
   } finally {
