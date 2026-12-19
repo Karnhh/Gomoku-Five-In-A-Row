@@ -31,8 +31,9 @@ export function forgetToken(code: string, token: string): boolean {
   const id = key(code);
   if (sessionKeys.get(id) === token) sessionKeys.delete(id);
   try {
-    if (localStorage.getItem(id) === token) localStorage.removeItem(id);
-    return true;
+    if (localStorage.getItem(id) !== token) return true;
+    localStorage.removeItem(id);
+    return localStorage.getItem(id) !== token;
   } catch {
     return false;
   }

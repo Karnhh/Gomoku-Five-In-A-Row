@@ -12,6 +12,7 @@ import {
   rematch,
   remaining,
   resign,
+  setReady,
   spectatorCount,
   timeout,
   undo,
@@ -29,8 +30,12 @@ const err = (r: Result) => {
   return r as { status: number; error: string };
 };
 
-/** A room with both players seated; host is black, clock started at t=1000. */
-const started = (minutes = 5) => ok(join(createRoom('ABCDE', 'host', 'me', minutes, 0), 'guest', 1000));
+/** Both players have confirmed. Host is black, clock started at t=1000. */
+function started(minutes = 5) {
+  const room = ok(join(createRoom('ABCDE', 'host', 'me', minutes, 0), 'guest', 500));
+  const first = ok(setReady(room, 1, true, 1, 750));
+  return ok(setReady(first, 2, true, 1, 1000));
+}
 
 test('the host picks who moves first', () => {
   assert.equal(colorOf(createRoom('A', 'h', 'me', 5, 0), 'h'), 1);
@@ -39,17 +44,48 @@ test('the host picks who moves first', () => {
   assert.equal(colorOf(createRoom('A', 'h', 'random', 5, 0, 0.9), 'h'), 2);
 });
 
-test('joining seats the guest in the other color and starts the game', () => {
+test('joining reserves the other color without starting play or the clock', () => {
   const waiting = createRoom('A', 'h', 'opponent', 5, 0);
   assert.equal(waiting.status, 'waiting');
+  assert.deepEqual(view(waiting, 2, 0).joined, [false, true]);
   const room = ok(join(waiting, 'g', 500));
-  assert.equal(room.status, 'playing');
+  assert.equal(room.status, 'waiting');
+  assert.deepEqual(view(room, null, 500).joined, [true, true]);
+  assert.deepEqual(view(room, null, 500).ready, []);
   assert.equal(colorOf(room, 'g'), 1);
-  assert.equal(room.turnStartedAt, 500);
+  assert.equal(room.startedAt, null);
+  assert.equal(room.turnStartedAt, null);
+  assert.equal(timeout(room, 600_000), null);
+  assert.deepEqual(remaining(room, 600_000), [300_000, 300_000]);
+  assert.equal(err(move(room, 1, L('H8'), 600_000)).status, 409);
   // a third visitor cannot take a seat
   assert.equal(err(join(room, 'x', 600)).status, 409);
   assert.equal(colorOf(room, 'x'), null);
   assert.equal(colorOf(room, ''), null);
+});
+
+test('players can confirm early or cancel and only the last confirmation starts the clock', () => {
+  const waiting = createRoom('A', 'h', 'opponent', 5, 0);
+  delete waiting.ready; // existing waiting rooms predate readiness
+  assert.deepEqual(view(waiting, null, 0).ready, []);
+  assert.equal(err(setReady(waiting, 1, true, 1, 100)).status, 403);
+  let room = ok(setReady(waiting, 2, true, 1, 100));
+  assert.equal(ok(setReady(room, 2, true, 1, 200)), room);
+  room = ok(join(room, 'g', 500));
+  assert.deepEqual(view(room, 1, 500).ready, [2]);
+  assert.equal(room.status, 'waiting');
+  room = ok(setReady(room, 2, false, 1, 750));
+  room = ok(setReady(room, 1, true, 1, 1000));
+  assert.deepEqual(room.ready, [1]);
+  assert.equal(room.status, 'waiting');
+  assert.equal(err(setReady(room, 2, true, 2, 2000)).status, 409);
+  room = ok(setReady(room, 2, true, 1, 3000));
+  assert.equal(room.status, 'playing');
+  assert.deepEqual(room.ready, []);
+  assert.equal(room.startedAt, 3000);
+  assert.equal(room.turnStartedAt, 3000);
+  assert.deepEqual(remaining(room, 4000), [299_000, 300_000]);
+  assert.equal(err(setReady(room, 2, false, 1, 4000)).status, 409);
 });
 
 test('moves are validated by the server', () => {

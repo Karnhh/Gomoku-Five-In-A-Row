@@ -580,27 +580,132 @@ summary::marker {
 .play-board {
   position: relative;
 }
-.invite {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* Let the waiting card size its grid cell on short screens without covering the controls. */
+.play-board:has(> .ready-panel) {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.ready-panel {
+  position: relative;
+  display: grid;
+  gap: 10px;
   text-align: center;
   background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
-  width: min(88%, 310px);
-  box-shadow: 0 10px 32px #0002;
+  padding: clamp(12px, 3vw, 22px);
+}
+.ready-panel[hidden] {
+  display: none;
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+.play-board > .ready-panel {
+  grid-area: 1 / 1;
+  width: min(92%, 320px);
+  box-shadow: var(--shadow);
   z-index: 1;
 }
-.invite strong {
-  font-size: 30px;
-  letter-spacing: 0.08em;
+.ready-message {
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
 }
-.invite + .goban {
+.ready-message strong {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.ready-confirmation {
+  color: var(--accent);
+}
+.ready-panel .btn.primary {
+  background: var(--lacquer);
+  border-color: var(--lacquer);
+  color: white;
+}
+.ready-panel + .goban {
+  grid-area: 1 / 1;
+}
+.ready-panel:not([hidden]) + .goban {
   opacity: 0.45;
+}
+.ready-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ready-mark.confirmed {
+  background: var(--lacquer);
+  border-color: var(--lacquer);
+  color: white;
+}
+.player:has(.ready-mark.confirmed) {
+  border-color: var(--accent);
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  .players:not(.multi) .player:has(.ready-mark) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+.players.multi .player:has(.ready-mark) {
+  position: relative;
+}
+.players.multi .ready-mark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ready-confirmation,
+  .ready-mark.confirmed {
+    animation: ready-in 180ms ease-out;
+  }
+  .ready-panel + .goban {
+    transition: opacity 180ms ease-out;
+  }
+  /* Fade out without delaying the server clock or keeping the buttons interactive. */
+  .ready-panel {
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms ease-out,
+      display 160ms allow-discrete;
+  }
+  .ready-panel[hidden] > * {
+    visibility: hidden;
+  }
+  .ready-panel[hidden]::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    font-size: 32px;
+  }
+  @starting-style {
+    .ready-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+@keyframes ready-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.92);
+  }
 }
 .player.active {
   box-shadow: none;
@@ -2701,7 +2806,7 @@ h3,
   .play-side > * {
     order: 3;
   }
-  .play-side > :is(.room-head, .room-wait, .players, .status) {
+  .play-side > :is(.room-head, .players, .status) {
     order: 0;
   }
   .play-side > .play-actions {

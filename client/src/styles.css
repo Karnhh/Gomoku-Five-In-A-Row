@@ -911,6 +911,19 @@ kbd,
 .pause-range small {
   font-weight: 400;
 }
+.room-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.room-footer > .btn,
+.room-footer .check input {
+  flex-shrink: 0;
+}
+.room-footer .check {
+  margin-bottom: 20px;
+}
 .exit-dialog {
   color: var(--text);
   background: var(--surface);
@@ -2817,10 +2830,6 @@ kbd,
   .play-side > .status {
     order: 1;
   }
-  /* while a room waits, its code, link and start button come before the empty board */
-  .play-side > .room-wait {
-    order: 1;
-  }
   .play-board {
     order: 2;
   }
@@ -3217,13 +3226,6 @@ details > summary {
 }
 .multi-count + .setup-grid {
   margin-top: 20px;
-}
-.callout-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
 }
 @media (max-width: 860px) {
   /* above the board on narrow screens: up to 4 players a row, names only */

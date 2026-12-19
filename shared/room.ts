@@ -38,6 +38,10 @@ export interface RoomView {
   undoBy: Player | null;
   /** color that asked for another game */
   rematchBy: Player | null;
+  /** Occupied seats [black, white], even when a player is offline. */
+  joined: [boolean, boolean];
+  /** Colors that explicitly confirmed while waiting for the first game. */
+  ready: Player[];
   /** did each color poll recently: [black, white] */
   online: [boolean, boolean];
   /** a time-out that was asked for or is running; null otherwise */

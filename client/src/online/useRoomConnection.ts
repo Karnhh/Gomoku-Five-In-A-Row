@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import type { RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { roomProblem } from './api.ts';
+import { useLang } from '../i18n.tsx';
+import { ApiError, roomProblem } from './api.ts';
 import { forgetToken, saveToken, seatKey } from './seat.ts';
 
 type Join = (code: string, key: string) => Promise<{ token: string } | { spectator: true }>;
@@ -14,10 +14,13 @@ export function useRoomConnection<T>(
   read: Read<T>,
   readOther: Read<unknown>,
   otherPath: string,
-  acting: RefObject<boolean>,
   accept: (room: T) => void,
 ) {
   const navigate = useNavigate();
+  const { t } = useLang();
+  const acting = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
   const [token, setToken] = useState(() => seatKey(code));
   const [saved, setSaved] = useState(true);
   const [problem, setProblem] = useState<ReturnType<typeof roomProblem> | null>(null);
@@ -93,11 +96,35 @@ export function useRoomConnection<T>(
       clearTimeout(retry);
       clearInterval(interval);
     };
-  }, [code, join, read, readOther, otherPath, acting, accept, navigate, revision]);
+  }, [code, join, read, readOther, otherPath, accept, navigate, revision]);
 
   function retry() {
     setProblem(null);
     setRevision((value) => value + 1);
   }
-  return { token, saved, problem, retry };
+
+  // The exit dialog and Ready controls share the same pending action.
+  async function act(request: () => Promise<T>): Promise<boolean> {
+    if (acting.current) return false;
+    acting.current = true;
+    setBusy(true);
+    setNotice('');
+    try {
+      accept(await request());
+      return true;
+    } catch (error) {
+      if (error instanceof ApiError && error.room) accept(error.room as T);
+      setNotice(
+        error instanceof ApiError && error.status !== 0
+          ? t('สถานะห้องเปลี่ยนไปแล้ว ลองอีกครั้ง', 'The room has changed. Please try again.')
+          : t('เชื่อมต่อไม่ได้ ลองอีกครั้ง', 'Could not connect. Please try again.'),
+      );
+      return false;
+    } finally {
+      acting.current = false;
+      setBusy(false);
+    }
+  }
+
+  return { token, saved, problem, retry, act, busy, notice };
 }

@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type { Player } from '@gomoku/shared/rules';
-import { colorOf, createRoom, join, move, pause, rematch, resign, timeout, undo, view } from './game.ts';
+import { colorOf, createRoom, join, move, pause, rematch, resign, setReady, timeout, undo, view } from './game.ts';
 import type { Result, Room } from './game.ts';
 import { createEvent, finishRecords, joinEvent, moveEvent, sanitizeAdvice, simpleEvent, timeoutEvent } from './log.ts';
 import type { EventType, GameRecord, LogEvent } from './log.ts';
@@ -57,7 +57,7 @@ async function settle(store: RoomStore, room: Room, now: number): Promise<Room> 
 
 /**
  * The /api/rooms routes: create, join, read (polled every second by players and
- * spectators), and the player actions move, resign, undo, pause and rematch.
+ * spectators), and the player actions ready, move, resign, undo, pause and rematch.
  */
 export function roomsRouter(
   store: RoomStore,
@@ -84,6 +84,7 @@ export function roomsRouter(
       if (!color) return res.status(403).json({ error: 'you are not a player in this room' });
       const r = fn(room, color, now);
       if (!r.ok) return res.status(r.status).json({ error: r.error, room: view(room, color, now) });
+      if (r.room === room) return res.json(view(room, color, now));
       if (await store.replace(r.room)) {
         await recordChange(store, room, r.room, describe(room, r.room, color, now), now);
         // colors swap on a rematch, so look the caller up again in the new state
@@ -170,6 +171,20 @@ export function roomsRouter(
     }),
   );
 
+  router.post(
+    '/:code/ready',
+    safe((req, res) => {
+      const { ready, game } = req.body ?? {};
+      if (typeof ready !== 'boolean' || !Number.isSafeInteger(game) || game < 1)
+        return res.status(400).json({ error: 'invalid readiness or game number' });
+      return mutate(
+        req,
+        res,
+        (room, color, now) => setReady(room, color, ready, game, now),
+        (_before, after, color, now) => (after.status === 'playing' ? [simpleEvent(after, 'start', color, now)] : []),
+      );
+    }),
+  );
   router.post(
     '/:code/move',
     safe((req, res) => {

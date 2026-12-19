@@ -48,7 +48,7 @@ Code style: Prettier formats every file (settings in `.prettierrc.json`, 120 col
 
 For an isolated local run, leave `MONGODB_URI_DEV` empty, set `VISION_MOCK=true` on the API, and check `/api/health` for `local`, `memory` and `mock`. Restarting clears in-memory data. Use synthetic boards only.
 
-The workflow in `.github/workflows/checks.yml` checks pull requests to `dev` and pushes to `dev`. The web build emits `THIRD_PARTY_NOTICES.txt` for bundled packages and fonts. Check the link from References after deploying. Before merging, test Back → Keep playing in both local modes, toggle TH/EN with a help search, play the game tree with the keyboard, and test joining, refreshing and forgetting a seat in separate browser profiles.
+The workflow in `.github/workflows/checks.yml` checks pull requests to `dev` and pushes to `dev`. The web build emits `THIRD_PARTY_NOTICES.txt` for bundled packages and fonts. Check the link from References after deploying. Before merging, test Back → Keep playing in both local modes, toggle TH/EN with a help search, play the game tree with the keyboard, and test joining, refreshing, leaving and rejoining with and without saved access in separate browser profiles.
 
 ### Screens and input
 
@@ -215,7 +215,10 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 
 "Play" → "3–8 players" (`/multi`), on one device or each on their own device. The same 15×15 board; players take turns in order 1, 2, …, n and back to 1; the first five in a row of one color wins, and a full board is a draw. Players 1 and 2 keep black and white; 3–8 are red, blue, green, purple, orange and cyan. Each stone can carry its player number (on by default), so players can be told apart without relying on color alone; with numbers on, the advice ranks are drawn as dashed rings so they never look like a stone.
 
-- **Online, each on their own device:** "Separate devices (online)" creates a room for the chosen number of players and gives a code and link, as for two players. Players take seats 1, 2, … in the order they arrive, and the game starts by itself when every seat is taken; player 1, who created the room, can also start it as soon as at least 3 are in (the room then shrinks to them), and if player 1 has been away for 30 seconds anyone seated can. Anyone arriving later watches. To stay simple there are no clocks, no take-backs and no time-outs. A player may leave the game: their stones stay and their turns are skipped, and when one player is left they win. A player who has been disconnected for 30 seconds loses their turn once it has waited 15 seconds, one turn at a time, so one closed tab cannot stall everyone while someone who just stepped away (to send the code, say) gets a moment to come back; they carry on when they are back (making a move also counts as being online). When a game ends, anyone seated can start the next one, and the first move goes round one seat. The advice runs on each player's own device, as in two-player rooms.
+- **Joining online.** Create a room under “Separate devices (online)” and share the code or link. Seats are assigned in order of arrival. Everyone, including the creator, taps “Ready”. Select “Cancel” to undo your confirmation before play starts. A full room starts automatically when all players are ready. Anyone who joins a full room or a game in progress watches as a spectator.
+- **Starting early.** With at least 3 players and seats still open, the creator (seat 1) can start once every seated player has confirmed. If the creator has been offline for 30 seconds, another seated player can start under the same conditions. The room shrinks to the number of players who joined.
+- **During play.** No clocks, take-backs or time-outs. Suggestions run on each player’s device. Select “Withdraw from game” to stop playing and stay in the room to watch. Your stones stay on the board and your turns are skipped. The last remaining player wins. A player offline for 30 seconds misses a turn once it has waited 15 seconds and can play again after reconnecting.
+- **Playing again.** The result stays visible until every player selects “Ready for next game”. The next seat in turn order goes first.
 - **Same code space:** the server never gives a 3–8 player room a code a two-player room uses, or the other way round, and each room page sends a code of the other kind to the right page.
 - **The advice:** minimax and α–β assume two sides whose gains are each other's losses. With more players the helper makes the _paranoid_ assumption (Sturtevant & Korf, 2000): the player to move is MAX and every other player is one MIN team that only wants MAX to lose, so a five by anyone else counts as a loss. That brings the game back to two sides, so the same α–β, move ordering, iterative deepening and time limit apply. Eval counts, for each player, the windows of five that hold only that player's stones (the same weights as the two-player Eval), and scores MAX's lines minus those of the most dangerous other player. The cost is pessimism (real opponents each want to win and do not team up), and with n players one round of moves is n plies deep, so the more players, the fewer rounds the search sees.
 - **Code:** rules in `shared/multi.ts`, search in `ai/game-playing/multi.ts` (both with tests), page in `client/src/pages/MultiPlay.tsx`. The engine worker runs the paranoid search when it is given more than two players.
@@ -276,13 +279,14 @@ What it offers once enabled:
 
 - Create a room and send the 5-character code or the link to a friend. A third visitor becomes a spectator.
 - The room creator chooses who moves first (me / my friend / random) and the thinking time.
+- Joining reserves a seat. The game and clock start only when both players, including the room creator, tap “Ready”. Either player can tap “Cancel” to undo their confirmation before the game starts. Spectators do not vote.
 - The server decides everything: whose turn it is, whether a point is free, who won and whose clock ran out.
 - A player may ask to take back the move they just played; the opponent has to accept.
 - A rematch needs both players to agree, and swaps colors.
 - A player may ask for a time-out of 5 to 60 seconds. The opponent has 5 seconds to answer, and play simply goes on meanwhile. If they agree, both clocks stop, the board is hidden from everyone (spectators included) and a countdown is shown; then play resumes by itself. No answer, or a refusal, changes nothing.
 - Players see how many spectators are watching.
 - Next-move advice is available in a room: it is computed on the player's own device and shown on their own turns only; the opponent does not see it.
-- The browser saves a seat key in `localStorage` when possible. If saving fails, the key lasts only for this page session. Forget seat removes the local key. Close other open tabs on shared devices.
+- The browser saves a seat key in `localStorage` when possible. If saving fails, the key lasts only for this page session. “Leave room” cancels your readiness or pending rematch request and keeps the key by default. On a shared device, select “Remove my saved access on this device” before confirming and close other tabs for this room. Removing the local key does not free the seat on the server.
 - Active rooms poll about once a second. MongoDB can expire room state 24 hours after its last update. Deletion is asynchronous.
 
 **Trying it locally**
@@ -340,7 +344,7 @@ Logging is best effort after a room change. A write failure can leave incomplete
 | `type`            | When                                                                                   | `color`                                       | Extra fields                                                       |
 | ----------------- | -------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
 | `create`          | a room is created                                                                      | the creator's color                           | `minutes`, `first` (`me` / `opponent` / `random`)                  |
-| `join`            | the second player sits down; the game and the clock start                              | the joiner's color                            |                                                                    |
+| `join`            | a player takes an open seat                                                            | the joining player                            |                                                                    |
 | `move`            | a stone is placed (every stone, without exception)                                     | the mover                                     | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
 | `undo_request`    | a player asks to take back their last move                                             | the asker                                     | `ply`                                                              |
 | `undo_accept`     | the opponent agrees; one move is rewound                                               | the one who answered                          | `ply` (before rewinding)                                           |
@@ -355,12 +359,14 @@ Logging is best effort after a room change. A write failure can leave incomplete
 | `rematch_request` | the first player asks for another game                                                 | the asker                                     | `ply`                                                              |
 | `rematch_start`   | the second player agrees; colors swap                                                  | the one who agreed                            | `game` is already the new game number                              |
 | `finish`          | a game ends, for any reason                                                            | `null` (written by the server)                | `ply`, `winner`, `reason`, `clock`                                 |
-| `start`           | a 3–8 player game starts: all seats taken, or started early by player 1                | player 1 when started early, otherwise `null` | `players`                                                          |
+| `start`           | first game starts after all seated players confirm                                     | last to tap “Ready”, early starter, or `null` | `ply`                                                              |
 | `leave`           | a player leaves a 3–8 player game                                                      | the one who left                              | `ply`                                                              |
 | `skip`            | a turn passes because the player to move was offline for 30 s and the turn waited 15 s | the player skipped                            | `ply`                                                              |
-| `new_game`        | a new 3–8 player game in the same room                                                 | the one who started it                        | `game` is already the new game number                              |
+| `new_game`        | everyone in a 3–8 player room confirms the next game                                   | the last player to confirm                    | `game` is already the new game number                              |
 
 Events from 3–8 player rooms also carry `mode: 'multi'` and `players` (3–8), and their `color` is the player's seat (1–8). Two-player events have neither field.
+
+For `start`, `color` is the last player to confirm in a two-player room. In a 3–8 player room it is `null` for an automatic start or the seat that started early. Readiness is stored in room state. Individual readiness changes do not create log entries.
 
 #### Fields common to every event
 
@@ -488,23 +494,29 @@ Export only the data needed for the analysis, restrict access to the export and 
 
 The token goes in the `Authorization: Bearer <token>` header.
 
+The room view lists confirmed players in `ready` by color (1 for black, 2 for white) or seat number for 3–8 players. In two-player rooms, `joined` is a pair of booleans in `[black, white]` order. For 3–8 players, `joined[seat]` uses seat numbers starting at 1.
+
+Only seated players can post to `/ready`. Send `{ ready: boolean, game: number }` with `true` to confirm or `false` to cancel. Use `room.game` while waiting for the first game and `room.game + 1` for the next game in a finished 3–8 player room. In two-player rooms, request or accept a rematch via `/rematch`. To cancel your own pending request, send `ready: false` with `room.game + 1` to `/ready`.
+
 | Method | Path                        | Purpose                                                                                                                                                                                                               |
 | ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | POST   | `/api/rooms`                | Create a room `{ first, minutes }` → `{ code, token, color }`                                                                                                                                                         |
 | POST   | `/api/rooms/:code/join`     | Join → `{ token, color }` or `{ spectator: true }`                                                                                                                                                                    |
 | GET    | `/api/rooms/:code`          | Room state (polled)                                                                                                                                                                                                   |
+| POST   | `/api/rooms/:code/ready`    | Confirm or cancel readiness for the first game, or cancel your own rematch request                                                                                                                                    |
 | POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                                                                                            |
 | POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                                                                                                     |
 | POST   | `/api/rooms/:code/resign`   | Resign                                                                                                                                                                                                                |
 | POST   | `/api/rooms/:code/pause`    | Time-out: `{ action: request / accept / decline / cancel, seconds }`                                                                                                                                                  |
 | POST   | `/api/rooms/:code/rematch`  | Ask for a rematch                                                                                                                                                                                                     |
 | POST   | `/api/multi`                | Create a 3–8 player room: `{ players }` → `{ code, token, seat }`                                                                                                                                                     |
-| POST   | `/api/multi/:code/join`     | Take the next free seat (`{ token, seat }`), or watch once the game has started (`{ spectator: true }`)                                                                                                               |
+| POST   | `/api/multi/:code/join`     | Take the next free seat (`{ token, seat }`) or watch if full or started (`{ spectator: true }`)                                                                                                                       |
 | GET    | `/api/multi/:code`          | Room state; also counts as being online                                                                                                                                                                               |
-| POST   | `/api/multi/:code/start`    | Start before every seat is taken (at least 3 players): player 1, or anyone seated once player 1 has been away for 30 s                                                                                                |
+| POST   | `/api/multi/:code/ready`    | Confirm or cancel readiness for the first or next game                                                                                                                                                                |
+| POST   | `/api/multi/:code/start`    | Start early with at least 3 players and everyone ready. Only seat 1 can start unless offline for 30 seconds, then any seated player can.                                                                              |
 | POST   | `/api/multi/:code/move`     | Place a stone: `{ cell, advice }`                                                                                                                                                                                     |
 | POST   | `/api/multi/:code/leave`    | Leave the current game                                                                                                                                                                                                |
-| POST   | `/api/multi/:code/new-game` | Start the next game once this one is over                                                                                                                                                                             |
+| POST   | `/api/multi/:code/new-game` | Record the caller’s confirmation for the next game after the current game ends. Play waits for all players.                                                                                                           |
 | POST   | `/api/vision/read`          | `{ image, previous?, expectedMode }` with a data URL and optional previous board. Send `mock` or `gemini` as shown to the user. A mode mismatch returns 409, regional restrictions 451 and an exhausted deadline 504. |
 | GET    | `/api/health`               | Configuration including `env`, `store`, `vision` and optional `visionRestricted`. No live database or model probe.                                                                                                    |
 
@@ -558,7 +570,7 @@ npm run bundle -w server
 
 ทดสอบในเครื่องโดยเว้น `MONGODB_URI_DEV` ว่าง ตั้ง `VISION_MOCK=true` ฝั่ง API แล้วตรวจ `/api/health` ให้ได้ `local`, `memory` และ `mock` ข้อมูลในหน่วยความจำจะหายเมื่อรีสตาร์ต ใช้เฉพาะภาพกระดานจำลอง
 
-ไฟล์ `.github/workflows/checks.yml` กำหนดการตรวจ PR ที่จะเข้า `dev` และการ push ไปยัง `dev` เมื่อ build เว็บจะได้ `THIRD_PARTY_NOTICES.txt` รวมใบอนุญาตของแพ็กเกจและฟอนต์ ตรวจลิงก์จากหน้าอ้างอิงหลัง deploy ก่อนรวมงานให้ลองกดย้อนแล้วเลือกเล่นต่อทั้งสองโหมดในเครื่อง สลับภาษาเมื่อค้นหาในคู่มือ ใช้คีย์บอร์ดเลือกตาเดินในต้นไม้เกม และทดสอบเข้าห้อง รีโหลด ลืมที่นั่งด้วยโปรไฟล์เบราว์เซอร์แยกกัน
+ไฟล์ `.github/workflows/checks.yml` กำหนดการตรวจ PR ที่จะเข้า `dev` และการ push ไปยัง `dev` เมื่อ build เว็บจะได้ `THIRD_PARTY_NOTICES.txt` รวมใบอนุญาตของแพ็กเกจและฟอนต์ ตรวจลิงก์จากหน้าอ้างอิงหลัง deploy ก่อนรวมงานให้ลองกดย้อนแล้วเลือกเล่นต่อทั้งสองโหมดในเครื่อง สลับภาษาเมื่อค้นหาในคู่มือ ใช้คีย์บอร์ดเลือกตาเดินในต้นไม้เกม และทดสอบเข้าห้อง รีโหลด ออกแล้วกลับเข้าห้องทั้งแบบเก็บและลบสิทธิ์ด้วยโปรไฟล์เบราว์เซอร์แยกกัน
 
 ### หน้าจอและการควบคุม
 
@@ -725,7 +737,10 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 หน้า "เล่น" → "เล่น 3–8 คน" (`/multi`) บนเครื่องเดียวหรือคนละเครื่อง ใช้กระดาน 15×15 เดิม ผู้เล่นผลัดกันวางตามลำดับ 1, 2, …, n แล้ววนกลับมาที่ 1 ใครเรียงหมากสีของตัวเองได้ 5 ตัวติดกันก่อนชนะ ถ้ากระดานเต็มถือว่าเสมอ ผู้เล่น 1 และ 2 ยังเป็นดำและขาว ผู้เล่น 3–8 เป็นแดง น้ำเงิน เขียว ม่วง ส้ม และฟ้า หมากแต่ละเม็ดแสดงหมายเลขผู้เล่นได้ (เปิดไว้เป็นค่าเริ่มต้น) จะได้แยกผู้เล่นได้โดยไม่ต้องอาศัยสีอย่างเดียว และเมื่อเปิดหมายเลขไว้ อันดับคำแนะนำจะเป็นวงเส้นประ ไม่ดูเหมือนหมาก
 
-- **ออนไลน์ คนละเครื่อง:** การ์ด "คนละเครื่อง (ออนไลน์)" สร้างห้องตามจำนวนผู้เล่นที่เลือก แล้วได้รหัสและลิงก์แบบเดียวกับห้อง 2 คน ผู้เล่นได้ที่นั่ง 1, 2, … ตามลำดับที่เข้าห้อง เกมเริ่มเองเมื่อครบทุกที่นั่ง หรือผู้เล่น 1 (คนสร้างห้อง) กดเริ่มได้เมื่อมีอย่างน้อย 3 คน (ห้องจะลดจำนวนลงเหลือเท่าที่มี) และถ้าผู้เล่น 1 หายไปเกิน 30 วินาที ใครในห้องก็กดเริ่มได้ ใครเข้ามาหลังจากนั้นจะเป็นผู้ชม เพื่อให้เรียบง่ายจึงไม่มีนาฬิกา ไม่มีขอย้อนตา และไม่มีเวลานอก ผู้เล่นออกจากเกมได้ หมากของเขาอยู่บนกระดานต่อและจะถูกข้ามตา ถ้าเหลือผู้เล่นคนเดียวคนนั้นชนะ ผู้เล่นที่หลุดการเชื่อมต่อเกิน 30 วินาทีจะถูกข้ามตาเมื่อตานั้นรอมาแล้ว 15 วินาที ทีละตา เกมจะได้ไม่ค้างเพราะใครปิดแท็บไป แต่คนที่แค่สลับไปแอปอื่น (เช่น ไปส่งรหัสห้อง) ยังมีเวลากลับมา และกลับมาเล่นต่อได้ (การเดินหมากก็นับว่าออนไลน์อยู่) เมื่อเกมจบ ใครในห้องก็เริ่มเกมใหม่ได้ และคนเดินก่อนจะเลื่อนไปทีละที่นั่ง คำแนะนำคำนวณบนเครื่องของแต่ละคน เหมือนห้อง 2 คน
+- **เข้าห้องออนไลน์** สร้างห้องในส่วน “คนละเครื่อง (ออนไลน์)” แล้วส่งรหัสหรือลิงก์ให้เพื่อน ผู้เล่นได้ที่นั่งตามลำดับที่เข้าห้อง ทุกคนรวมถึงผู้สร้างห้องต้องกด “พร้อมเล่น” หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนพร้อม ผู้ที่เข้ามาเมื่อห้องเต็มหรือเริ่มเกมแล้วจะเป็นผู้ชม
+- **เริ่มก่อนห้องเต็ม** เมื่อมีผู้เล่นอย่างน้อย 3 คนและทุกคนที่เข้ามาเล่นกดพร้อมแล้ว ผู้สร้างห้อง (ผู้เล่น 1) กดเริ่มได้ ถ้าผู้สร้างห้องออฟไลน์ครบ 30 วินาที ผู้เล่นคนอื่นกดเริ่มแทนได้ภายใต้เงื่อนไขเดียวกัน ห้องจะลดจำนวนที่นั่งลงเท่ากับจำนวนผู้เล่นที่เข้ามา
+- **ระหว่างเล่น** ไม่มีนาฬิกา การย้อนตา หรือเวลานอก คำแนะนำคำนวณบนเครื่องของแต่ละคน กด “ถอนตัวจากเกมนี้” เพื่อหยุดเล่นและอยู่ดูต่อในห้อง หมากของคุณจะยังอยู่บนกระดานและระบบจะข้ามตาของคุณ ถ้าเหลือผู้เล่นคนเดียว คนนั้นชนะ ผู้เล่นที่ออฟไลน์ครบ 30 วินาทีจะถูกข้ามตาเมื่อคนอื่นรอตานั้นมาแล้ว 15 วินาที และกลับมาเล่นต่อได้เมื่อเชื่อมต่อใหม่
+- **เล่นอีกครั้ง** ผลเกมจะแสดงอยู่จนทุกคนกด “พร้อมเล่นเกมถัดไป” จากนั้นเกมใหม่จะเริ่มโดยเลื่อนคนเดินก่อนไปหนึ่งที่นั่ง
 - **รหัสห้องชุดเดียวกัน:** server ไม่ให้รหัสห้อง 3–8 คนซ้ำกับห้อง 2 คน และกลับกัน และหน้าห้องแต่ละแบบจะพารหัสของอีกแบบไปหน้าที่ถูกต้องเอง
 - **ตัวช่วยคิด:** minimax และ α–β ใช้กับเกมสองฝ่ายที่ฝ่ายหนึ่งได้เท่ากับอีกฝ่ายเสีย เมื่อมีหลายคน ตัวช่วยใช้สมมติฐาน _paranoid_ (Sturtevant & Korf, 2000): ผู้ที่กำลังจะเดินเป็น MAX ส่วนผู้เล่นคนอื่นทั้งหมดเป็นทีม MIN ทีมเดียวที่ต้องการให้ MAX แพ้ การที่คนอื่นคนใดเรียงห้าได้จึงนับเป็นแพ้ เกมจึงกลับเป็นสองฝ่าย และใช้ α–β, move ordering, iterative deepening และการจำกัดเวลาชุดเดิมได้ Eval นับแนว 5 ช่องที่มีแต่หมากของผู้เล่นแต่ละคน (น้ำหนักเดียวกับ Eval สองคน) แล้วคิดคะแนนเป็นแนวของ MAX ลบแนวของคู่แข่งที่อันตรายที่สุด ข้อเสียคือมองแง่ร้ายเกินจริง (คู่แข่งจริงต่างคนต่างอยากชนะ ไม่ได้ร่วมมือกัน) และเมื่อมี n คน หนึ่งรอบมี n ply ยิ่งคนมาก การค้นยิ่งเห็นได้น้อยรอบ
 - **โค้ด:** กติกาอยู่ใน `shared/multi.ts` การค้นอยู่ใน `ai/game-playing/multi.ts` (มี test ทั้งคู่) หน้าเว็บอยู่ใน `client/src/pages/MultiPlay.tsx` worker ของตัวคำนวณจะใช้การค้นแบบ paranoid เมื่อได้รับจำนวนผู้เล่นเกินสองคน
@@ -786,13 +801,14 @@ flowchart TB
 
 - สร้างห้องแล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน คนที่สามที่เปิดลิงก์จะเป็นคนดู
 - คนสร้างห้องเลือกผู้เดินก่อน (ฉัน / เพื่อน / สุ่ม) และเวลาคิด
+- การเข้าห้องเป็นการจองที่นั่ง เกมและนาฬิกาจะเริ่มเมื่อผู้สร้างห้องและเพื่อนกด “พร้อมเล่น” ทั้งคู่ หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม ผู้ชมไม่ต้องยืนยัน
 - server เป็นผู้ตัดสินทุกอย่าง: ตาใคร ช่องว่างไหม ใครชนะ และใครหมดเวลา
 - ขอย้อนตาได้เฉพาะตาที่เพิ่งเดิน และอีกฝ่ายต้องยอมรับ
 - ขอเล่นอีกครั้งได้ โดยต้องตอบรับทั้งสองฝ่าย แล้วสลับสีหมาก
 - ขอเวลานอกได้ 5 ถึง 60 วินาที อีกฝ่ายมีเวลาตอบ 5 วินาที ระหว่างนั้นเกมเดินต่อตามปกติ ถ้าตกลง นาฬิกาทั้งสองฝ่ายจะหยุด กระดานจะถูกซ่อนจากทุกคน (รวมผู้ชม) และมีตัวนับถอยหลัง จากนั้นเกมเดินต่อเอง ถ้าไม่ตอบหรือปฏิเสธ ทุกอย่างเป็นไปตามเดิม
 - ผู้เล่นเห็นจำนวนผู้ชมที่กำลังดูอยู่
 - เปิดคำแนะนำตาต่อไปได้ในห้อง: คำนวณบนเครื่องของผู้เล่นเอง แสดงเฉพาะตาของตัวเอง อีกฝ่ายไม่เห็น
-- เบราว์เซอร์พยายามเก็บกุญแจที่นั่งใน `localStorage` หากบันทึกไม่ได้จะใช้ได้แค่ระหว่างเปิดหน้านี้ ปุ่มลืมที่นั่งลบกุญแจในเครื่อง เมื่อใช้เครื่องร่วมกันควรปิดแท็บห้องอื่นด้วย
+- เบราว์เซอร์พยายามเก็บกุญแจที่นั่งใน `localStorage` หากบันทึกไม่ได้จะใช้ได้แค่ระหว่างเปิดหน้านี้ ปุ่ม “ออกจากห้อง” จะยกเลิกความพร้อมหรือคำขอเล่นอีกครั้งของคุณ และเก็บกุญแจไว้ตามปกติ หากใช้เครื่องร่วมกัน ให้เลือก “ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้” ก่อนยืนยันและปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย การลบกุญแจบนเครื่องไม่ได้คืนที่นั่งให้ผู้เล่นอื่น
 - ขณะอยู่ในห้อง เว็บถามสถานะประมาณวินาทีละครั้ง MongoDB จะทยอยลบสถานะห้องหลังอัปเดตล่าสุด 24 ชั่วโมง
 
 **ลองบนเครื่อง**
@@ -850,7 +866,7 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 | `type`            | เกิดเมื่อ                                                         | `color`                        | ฟิลด์เพิ่ม                                                             |
 | ----------------- | -------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
 | `create`          | สร้างห้อง                                                        | สีของผู้สร้าง                      | `minutes`, `first` (`me` / `opponent` / `random`)                  |
-| `join`            | ผู้เล่นคนที่สองเข้าห้อง เกมและนาฬิกาเริ่ม                                | สีของผู้เข้า                       |                                                                    |
+| `join`            | ผู้เล่นใหม่เข้าห้อง                                                  | ผู้เล่นที่เข้าห้อง                    |                                                                    |
 | `move`            | วางหมาก (ทุกตา ไม่มีข้อยกเว้น)                                      | ผู้วาง                           | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
 | `undo_request`    | ขอย้อนตาล่าสุดของตัวเอง                                            | ผู้ขอ                            | `ply`                                                              |
 | `undo_accept`     | อีกฝ่ายยอมรับ เกมย้อนหนึ่งตา                                         | ผู้ตอบ                           | `ply` (ก่อนย้อน)                                                     |
@@ -865,12 +881,14 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 | `rematch_request` | คนแรกขอเล่นอีกครั้ง                                                | ผู้ขอ                            | `ply`                                                              |
 | `rematch_start`   | คนที่สองตอบรับ สลับสีหมาก                                           | ผู้ตอบรับ                         | `game` เป็นเลขเกมใหม่แล้ว                                             |
 | `finish`          | เกมจบ ไม่ว่าด้วยเหตุใด                                             | `null` (server เป็นผู้บันทึก)       | `ply`, `winner`, `reason`, `clock`                                 |
-| `start`           | เกม 3–8 คนเริ่ม: ครบทุกที่นั่ง หรือผู้เล่น 1 กดเริ่มก่อน                     | ผู้เล่น 1 ถ้ากดเริ่มก่อน นอกนั้น `null` | `players`                                                          |
+| `start`           | เกมแรกเริ่มหลังผู้เล่นยืนยันครบ                                        | ผู้กดพร้อมคนสุดท้าย ผู้เริ่ม หรือ `null` | `ply`                                                              |
 | `leave`           | ผู้เล่นออกจากเกม 3–8 คน                                           | คนที่ออก                         | `ply`                                                              |
 | `skip`            | ข้ามตาเพราะผู้ที่ถึงตาหลุดการเชื่อมต่อเกิน 30 วินาที และตานั้นรอมาแล้ว 15 วินาที | คนที่ถูกข้าม                       | `ply`                                                              |
-| `new_game`        | เริ่มเกม 3–8 คนใหม่ในห้องเดิม                                       | คนที่กดเริ่ม                       | `game` เป็นหมายเลขเกมใหม่แล้ว                                         |
+| `new_game`        | ผู้เล่นห้อง 3–8 คนยืนยันเล่นเกมถัดไปครบ                                | ผู้ที่ยืนยันคนสุดท้าย                  | `game` เป็นหมายเลขเกมใหม่แล้ว                                         |
 
 เหตุการณ์จากห้อง 3–8 คนมีฟิลด์ `mode: 'multi'` และ `players` (3–8) เพิ่ม และ `color` คือที่นั่งของผู้เล่น (1–8) เหตุการณ์ของห้อง 2 คนไม่มีสองฟิลด์นี้
+
+สำหรับ `start` ในห้อง 2 คน `color` คือสีของผู้ที่กดพร้อมคนสุดท้าย ส่วนห้อง 3–8 คนจะเป็น `null` ถ้าเกมเริ่มอัตโนมัติ หรือเป็นเลขที่นั่งของผู้ที่กดเริ่มก่อนห้องเต็ม ระบบเก็บสถานะความพร้อมไว้ในห้องโดยไม่บันทึกการกดแต่ละครั้งลงในประวัติ
 
 #### ฟิลด์ที่มีในทุกเหตุการณ์
 
@@ -948,23 +966,29 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 
 token ส่งผ่าน header `Authorization: Bearer <token>`
 
+ในสถานะห้อง `ready` เป็นรายการผู้ที่กดพร้อมแล้ว ใช้เลขสีหมากในห้อง 2 คน (1 ดำ 2 ขาว) หรือเลขที่นั่งในห้อง 3–8 คน ส่วน `joined` ระบุว่ามีผู้เล่นนั่งแล้วหรือยัง ห้อง 2 คนเรียงค่าบูลีนตาม `[ดำ, ขาว]` ห้อง 3–8 คนใช้ `joined[seat]` โดยเริ่มที่ที่นั่ง 1
+
+เฉพาะผู้เล่นที่มีที่นั่งส่ง `{ ready: boolean, game: number }` ไปที่ `/ready` ได้ ใช้ `true` เพื่อยืนยันหรือ `false` เพื่อยกเลิก ระหว่างรอเกมแรกให้ส่ง `game` เท่ากับ `room.game` หลังเกมจบในห้อง 3–8 คนให้ส่ง `room.game + 1` สำหรับเกมถัดไป ห้อง 2 คนใช้ `/rematch` เพื่อขอหรือตอบรับการเล่นอีกครั้ง หากต้องการยกเลิกคำขอของตัวเอง ให้ส่ง `ready: false` และ `game` เท่ากับ `room.game + 1` ไปที่ `/ready`
+
 | Method | Path                        | ทำอะไร                                                                                                                                          |
 | ------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | POST   | `/api/rooms`                | สร้างห้อง `{ first, minutes }` → `{ code, token, color }`                                                                                         |
 | POST   | `/api/rooms/:code/join`     | เข้าห้อง → `{ token, color }` หรือ `{ spectator: true }`                                                                                           |
 | GET    | `/api/rooms/:code`          | สถานะห้อง (ใช้ polling)                                                                                                                           |
+| POST   | `/api/rooms/:code/ready`    | ยืนยันหรือยกเลิกความพร้อมสำหรับเกมแรก หรือยกเลิกคำขอเล่นอีกครั้งของตัวเอง                                                                                    |
 | POST   | `/api/rooms/:code/move`     | `{ cell }`                                                                                                                                      |
 | POST   | `/api/rooms/:code/undo`     | `{ action: request / accept / decline / cancel }`                                                                                               |
 | POST   | `/api/rooms/:code/resign`   | ยอมแพ้                                                                                                                                           |
 | POST   | `/api/rooms/:code/pause`    | เวลานอก: `{ action: request / accept / decline / cancel, seconds }`                                                                             |
 | POST   | `/api/rooms/:code/rematch`  | ขอเล่นอีกครั้ง                                                                                                                                      |
 | POST   | `/api/multi`                | สร้างห้อง 3–8 คน: `{ players }` → `{ code, token, seat }`                                                                                         |
-| POST   | `/api/multi/:code/join`     | นั่งที่นั่งว่างถัดไป (`{ token, seat }`) หรือดูเกมถ้าเกมเริ่มแล้ว (`{ spectator: true }`)                                                                     |
+| POST   | `/api/multi/:code/join`     | รับที่นั่งว่างถัดไป (`{ token, seat }`) หรือเป็นผู้ชมเมื่อห้องเต็มหรือเกมเริ่มแล้ว (`{ spectator: true }`)                                                         |
 | GET    | `/api/multi/:code`          | สถานะห้อง และนับว่าผู้เล่นออนไลน์อยู่                                                                                                                    |
-| POST   | `/api/multi/:code/start`    | เริ่มเกมก่อนครบ (อย่างน้อย 3 คน): ผู้เล่น 1 หรือใครในห้องก็ได้ถ้าผู้เล่น 1 หายไปเกิน 30 วินาที                                                                     |
+| POST   | `/api/multi/:code/ready`    | ยืนยันหรือยกเลิกความพร้อมสำหรับเกมแรกหรือเกมถัดไป                                                                                                       |
+| POST   | `/api/multi/:code/start`    | เริ่มก่อนห้องเต็มเมื่อมีผู้เล่นอย่างน้อย 3 คนและทุกคนพร้อม ผู้เล่น 1 เป็นผู้เริ่ม หากออฟไลน์ครบ 30 วินาที ผู้เล่นคนอื่นเริ่มแทนได้                                                |
 | POST   | `/api/multi/:code/move`     | วางหมาก: `{ cell, advice }`                                                                                                                     |
 | POST   | `/api/multi/:code/leave`    | ออกจากเกมปัจจุบัน                                                                                                                                  |
-| POST   | `/api/multi/:code/new-game` | เริ่มเกมถัดไปเมื่อเกมนี้จบแล้ว                                                                                                                          |
+| POST   | `/api/multi/:code/new-game` | หลังเกมจบ ยืนยันความพร้อมสำหรับเกมถัดไปเฉพาะผู้ส่งคำขอ เกมใหม่เริ่มเมื่อทุกคนพร้อม                                                                              |
 | POST   | `/api/vision/read`          | `{ image, previous?, expectedMode }` ส่ง data URL กระดานเดิมถ้ามี และ `mock` หรือ `gemini` ตามที่แจ้งผู้ใช้ หากโหมดเปลี่ยนจะได้ 409 จำกัดภูมิภาค 451 หมดเวลา 504 |
 | GET    | `/api/health`               | แสดงการตั้งค่า `env`, `store`, `vision` และ `visionRestricted` ถ้ามี โดยไม่ทดสอบการเชื่อมต่อฐานข้อมูลหรือโมเดลจริง                                           |
 
