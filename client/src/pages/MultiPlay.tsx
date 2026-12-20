@@ -208,7 +208,7 @@ export default function MultiPlay() {
             <span className="field-label" id="player-count">
               {t('จำนวนผู้เล่น', 'Number of players')}
             </span>
-            <div className="seg" role="group" aria-labelledby="player-count">
+            <div className="seg player-count-options" role="group" aria-labelledby="player-count">
               {COUNTS.map((k) => (
                 <button
                   key={k}
