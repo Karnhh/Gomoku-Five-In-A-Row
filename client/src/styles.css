@@ -641,23 +641,6 @@ button:disabled {
 }
 .setup-card p {
   max-width: 75ch;
-} /* A full-width card with its text on the left and its one button on the right. */
-/* On a phone the choices stay on one row across the card's width, so none is left alone on a
-   second row; a long label wraps inside its own button, in balanced lines. */
-@media (max-width: 520px) {
-  .setup-card .field {
-    align-self: stretch;
-  }
-  .setup-card .seg {
-    display: grid;
-    grid-auto-flow: column;
-  }
-  .setup-card .seg button {
-    padding: 7px 6px;
-    line-height: 1.25;
-    text-align: center;
-    text-wrap: balance;
-  }
 }
 .setup-card.soon {
   opacity: 0.85;

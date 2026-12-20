@@ -1111,12 +1111,6 @@ details[open] > summary::after {
   .play-side .players:not(.multi) .player-info .muted {
     display: none;
   }
-  .play-setup .setup-card .seg {
-    flex-wrap: wrap;
-  }
-  .play-setup .setup-card .seg button {
-    min-width: 42px;
-  }
   .workspace .turn-row .btn {
     padding-inline: 6px;
   }
@@ -2242,26 +2236,24 @@ details[open] > summary::after {
   min-width: max-content;
   white-space: nowrap;
 }
-/* Choices in the setup cards never wrap inside a button: when a row of them no longer fits,
-   they go two to a row (an odd last one takes the whole row). The player count is six short
-   numbers, so it always fits on one row of equal cells. */
-/* the container is the choice's own field, not the card: a size container on the card would
-   stop the cards of the 3–8 player page from sharing rows (subgrid) */
+/* In game settings, each row of options shares the full width equally. Size the rows
+   against the field itself so the same rules apply to stacked and side-by-side cards. */
 .setup-card .field:has(> .seg) {
   container: setup / inline-size;
   align-self: stretch;
 }
-.setup-card .seg button {
-  white-space: nowrap;
-}
-/* the player count: six equal cells across the whole card */
-.multi-count .field {
-  align-self: stretch;
-}
-.play-setup .multi-count .seg {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+.setup-card .field > .seg {
+  display: flex;
   width: 100%;
+}
+.setup-card .field > .seg > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 6px;
+  overflow-wrap: anywhere;
+}
+.setup-card .field > .player-count-options > button {
+  padding-inline: 0;
 }
 .multi-roster li {
   white-space: nowrap;
@@ -2273,20 +2265,13 @@ details[open] > summary::after {
     gap: 6px;
   }
 }
-.play-setup .multi-count .seg button {
-  min-width: 0;
-  min-height: var(--control-height);
-  padding-inline: 0;
-}
 @container setup (max-width: 400px) {
-  .setup-card:not(.multi-count) .seg {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: row;
-    width: 100%;
+  /* Four time choices use two per row, and five difficulty levels use three then two. */
+  .setup-card .field > .seg:has(> button:nth-child(4):last-child) > button {
+    flex-basis: 40%;
   }
-  .setup-card:not(.multi-count) .seg button:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
+    flex-basis: 27%;
   }
 }
 /* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
