@@ -4,22 +4,32 @@
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { cellLabel, isValidMove } from '@gomoku/shared/rules';
-import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats, outcomeAfter } from '@gomoku/shared/multi';
-import { isRoomCode } from '@gomoku/shared/room';
+import { Link } from 'react-router-dom';
+import { cellLabel } from '@gomoku/shared/rules';
+import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import Board from '../components/Board.tsx';
-import { HintBox, useAdvice } from '../components/Advice.tsx';
-import { MultiClock, MultiClockOptions } from '../components/MultiClock.tsx';
+import { HintBox } from '../components/HintBox.tsx';
+import { useAdvice } from '../components/useAdvice.ts';
+import { MultiClockOptions } from '../components/MultiClockOptions.tsx';
+import { Clock } from '../components/Clock.tsx';
 import { Modes } from '../components/Studio.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
-import { ApiError, roomProblem, saveToken, seatKey } from '../online/api.ts';
-import { OnlineNotice } from '../online/SeatControls.tsx';
-import { createMulti } from '../online/multiApi.ts';
 import { useLang } from '../i18n.tsx';
 import { useGameExit } from '../useGameExit.tsx';
+
+import MultiLobby from '../online/MultiLobby.tsx';
+import {
+  canUndoMultiplayerMove,
+  expireMultiplayerTurn,
+  multiplayerClock,
+  placeMultiplayerMove,
+  startMultiplayerGame,
+  undoMultiplayerMove,
+} from '../local/multiplayerGame.ts';
+import type { MultiplayerGame } from '../local/multiplayerGame.ts';
+import { useGameClock } from '../local/useGameClock.ts';
 
 /** Choices made before the game. */
 interface Settings {
@@ -33,44 +43,6 @@ interface Settings {
   hintMs: number;
   /** player numbers on the stones */
   numbers: boolean;
-}
-
-type Result = { winner: number; reason: 'five' | 'draw' | 'time'; line?: number[] };
-
-interface Game {
-  players: number;
-  moves: number[];
-  by: number[];
-  turn: number;
-  turnStartedAt: number;
-  clock: number[] | null;
-  out: number[];
-  result: Result | null;
-}
-
-function nextTurn(game: Game): number {
-  for (let offset = 1; offset <= game.players; offset++) {
-    const seat = ((game.turn - 1 + offset) % game.players) + 1;
-    if (!game.out.includes(seat)) return seat;
-  }
-  return game.turn;
-}
-
-function clockAt(game: Game, now: number): number[] | null {
-  if (!game.clock || game.result) return game.clock;
-  const clock = [...game.clock];
-  clock[game.turn] = Math.max(0, clock[game.turn] - Math.max(0, now - game.turnStartedAt));
-  return clock;
-}
-
-function expireTurn(game: Game, now: number): Game {
-  const clock = clockAt(game, now);
-  if (game.result || clock?.[game.turn] !== 0) return game;
-  const next = { ...game, clock, out: [...game.out, game.turn], turnStartedAt: now };
-  const turn = nextTurn(next);
-  return next.out.length === game.players - 1
-    ? { ...next, result: { winner: turn, reason: 'time' } }
-    : { ...next, turn };
 }
 
 /** The player counts offered: 3 to 8. */
@@ -88,9 +60,8 @@ export default function MultiPlay() {
     hintMs: 1000,
     numbers: true,
   });
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<MultiplayerGame | null>(null);
   const [pending, setPending] = useState<number | null>(null);
-  const [now, setNow] = useState(0);
 
   const n = game?.players ?? settings.players;
   const board = useMemo(() => boardFromSeats(game?.moves ?? [], game?.by ?? []), [game?.moves, game?.by]);
@@ -99,35 +70,18 @@ export default function MultiPlay() {
   const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
   const { hint, hintMs } = settings;
   const advice = useAdvice(board, turn, running && hint, hintMs, n, game?.out);
-  const ticking = running && !!game.clock;
-  const clock = game ? clockAt(game, now) : null;
-  useEffect(() => {
-    if (!ticking) return;
-    const interval = setInterval(() => {
-      const time = performance.now();
-      setNow(time);
-      setGame((current) => (current ? expireTurn(current, time) : current));
-    }, 200);
-    return () => clearInterval(interval);
-  }, [ticking]);
+  const tick = useCallback((time: number) => {
+    setGame((g) => (g ? expireMultiplayerTurn(g, time) : g));
+  }, []);
+  const now = useGameClock(running && !!game.clock, tick);
+  const clock = game ? multiplayerClock(game, now) : null;
   useEffect(() => setPending(null), [turn, running]);
 
   const colorName = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
   const playerName = (p: number) => t(`ผู้เล่น ${p}`, `Player ${p}`);
 
   function start() {
-    const time = performance.now();
-    setNow(time);
-    setGame({
-      players: settings.players,
-      moves: [],
-      by: [],
-      turn: 1,
-      turnStartedAt: time,
-      clock: settings.minutes ? [0, ...Array<number>(settings.players).fill(settings.minutes * 60_000)] : null,
-      out: [],
-      result: null,
-    });
+    setGame(startMultiplayerGame(settings.players, settings.minutes, performance.now()));
     setPending(null);
     window.scrollTo({ top: 0 });
   }
@@ -135,29 +89,7 @@ export default function MultiPlay() {
   function place(cell: number) {
     setPending(null);
     const time = performance.now();
-    setGame((g) => {
-      if (!g || g.result) return g;
-      const settled = expireTurn(g, time);
-      if (settled !== g || g.turn !== turn) return settled;
-      const b = boardFromSeats(g.moves, g.by);
-      if (!isValidMove(b, cell)) return g;
-      b[cell] = g.turn;
-      const out = outcomeAfter(b, cell);
-      const result: Result | null = !out
-        ? null
-        : out.kind === 'five'
-          ? { winner: out.winner, reason: 'five', line: out.line }
-          : { winner: 0, reason: 'draw' };
-      return {
-        ...g,
-        clock: clockAt(g, time),
-        turnStartedAt: time,
-        turn: result ? g.turn : nextTurn(g),
-        moves: [...g.moves, cell],
-        by: [...g.by, g.turn],
-        result,
-      };
-    });
+    setGame((g) => (g ? placeMultiplayerMove(g, cell, turn, time) : g));
   }
 
   function tap(cell: number) {
@@ -177,22 +109,7 @@ export default function MultiPlay() {
   function undo() {
     setPending(null);
     const time = performance.now();
-    setGame((g) => {
-      if (!g || g.result?.reason === 'time') return g;
-      const settled = expireTurn(g, time);
-      if (settled !== g) return settled;
-      const previous = g.by.at(-1);
-      if (previous === undefined || g.out.includes(previous)) return g;
-      return {
-        ...g,
-        moves: g.moves.slice(0, -1),
-        by: g.by.slice(0, -1),
-        clock: clockAt(g, time),
-        turnStartedAt: time,
-        turn: previous,
-        result: null,
-      };
-    });
+    setGame((g) => (g ? undoMultiplayerMove(g, time) : g));
   }
 
   const setNumbers = (on: boolean) => setSettings((s) => ({ ...s, numbers: on }));
@@ -281,7 +198,7 @@ export default function MultiPlay() {
               </details>
             </div>
           </section>
-          {ONLINE_ENABLED && <OnlineMulti players={settings.players} minutes={settings.minutes} />}
+          {ONLINE_ENABLED && <MultiLobby players={settings.players} minutes={settings.minutes} />}
           <details className="card setup-card">
             <summary>{t('AI คิดอย่างไรเมื่อเล่นหลายคน', 'How multiplayer advice works')}</summary>
             <p className="muted">
@@ -307,8 +224,6 @@ export default function MultiPlay() {
 
   // ---------- game screen ----------
   const res = game.result;
-  const lastPlayer = game.by.at(-1);
-  const canUndo = lastPlayer !== undefined && !game.out.includes(lastPlayer) && res?.reason !== 'time';
 
   let status: string;
   if (!res) {
@@ -364,7 +279,7 @@ export default function MultiPlay() {
                     {game.out.includes(p) ? t('หมดเวลา', 'Out of time') : colorName(p)}
                   </span>
                 </div>
-                {clock && <MultiClock ms={clock[p]} />}
+                {clock && <Clock ms={clock[p]} />}
               </div>
             ))}
           </div>
@@ -388,7 +303,7 @@ export default function MultiPlay() {
             <span>{t('หมายเลขผู้เล่นบนหมาก', 'Player numbers on the stones')}</span>
           </label>
           <div className="play-actions">
-            <button className="btn" onClick={undo} disabled={!canUndo}>
+            <button className="btn" onClick={undo} disabled={!canUndoMultiplayerMove(game)}>
               {t('ย้อนตา', 'Undo')}
             </button>
             <button className="btn primary" onClick={() => requestExit(start)}>
@@ -416,95 +331,5 @@ export default function MultiPlay() {
       </div>
       {exitDialog}
     </main>
-  );
-}
-
-/** Create a room for n players on their own devices, or join one with its code. */
-function OnlineMulti({ players, minutes }: { players: number; minutes: number }) {
-  const { t } = useLang();
-  const navigate = useNavigate();
-  const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<'network' | 'disabled' | 'other' | null>(null);
-
-  async function create() {
-    setBusy(true);
-    setFailed(null);
-    try {
-      const r = await createMulti(players, minutes);
-      saveToken(r.code, r.token);
-      navigate(`/multi/${r.code}`);
-    } catch (e) {
-      setFailed(
-        roomProblem(e) === 'disabled' ? 'disabled' : e instanceof ApiError && e.status === 0 ? 'network' : 'other',
-      );
-      setBusy(false);
-    }
-  }
-
-  const clean = code.trim().toUpperCase();
-  return (
-    <section className="card setup-card online-card">
-      <h2>{t('คนละเครื่อง (ออนไลน์)', 'Separate devices (online)')}</h2>
-      <p className="muted">
-        {t(
-          `ส่งรหัสห้องให้เพื่อน เกมจะเริ่มเมื่อทั้ง ${players} คนกดพร้อมเล่น`,
-          `Share the room code. The game starts when all ${players} players select Ready.`,
-        )}
-        {players > MIN_PLAYERS
-          ? t(
-              ` ถ้ามีอย่างน้อย ${MIN_PLAYERS} คนและทุกคนในห้องพร้อม เจ้าของห้องเริ่มก่อนได้`,
-              ` The host can start early with at least ${MIN_PLAYERS} players if everyone in the room is ready.`,
-            )
-          : null}
-      </p>
-      <button className="btn primary big" onClick={create} disabled={busy}>
-        {busy
-          ? t('กำลังสร้าง…', 'Creating…')
-          : t(`สร้างห้อง ${players} คน`, `Create ${players === 8 ? 'an' : 'a'} ${players}-player room`)}
-      </button>
-      <div className="card-extra">
-        {failed && (
-          <p className="notice small" role="alert">
-            {failed === 'disabled'
-              ? t('ปิดบริการห้องออนไลน์ชั่วคราว', 'Online rooms are unavailable.')
-              : failed === 'network'
-                ? t(
-                    'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
-                    'Could not reach the server. Check your connection and try again.',
-                  )
-                : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
-          </p>
-        )}
-        <OnlineNotice />
-        <form
-          className="join-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (isRoomCode(clean)) {
-              seatKey(clean);
-              navigate(`/multi/${clean}`);
-            }
-          }}
-        >
-          <label className="field">
-            <span className="field-label">{t('หรือใส่รหัสห้องของเพื่อน', 'Or enter your friend’s room code')}</span>
-            <input
-              className="code-input mono"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
-              placeholder="K7P2Q"
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              aria-label={t('รหัสห้อง', 'Room code')}
-            />
-          </label>
-          <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
-            {t('เข้าห้อง', 'Join')}
-          </button>
-        </form>
-      </div>
-    </section>
   );
 }

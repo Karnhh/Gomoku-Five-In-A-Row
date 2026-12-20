@@ -17,6 +17,15 @@ export const playerOfMove = (index: number, n: number): number => (index % n) + 
 /** The player after p. */
 export const nextPlayer = (p: number, n: number): number => (p % n) + 1;
 
+/** Next seat still playing, wrapping at the end of the roster. */
+export function nextActiveSeat(from: number, players: number, out: readonly number[]): number {
+  for (let offset = 1; offset <= players; offset++) {
+    const seat = ((from - 1 + offset) % players) + 1;
+    if (!out.includes(seat)) return seat;
+  }
+  return from;
+}
+
 /** True if `n` is a whole number from MIN_PLAYERS to MAX_PLAYERS. */
 export const validPlayerCount = (n: number): boolean => Number.isInteger(n) && n >= MIN_PLAYERS && n <= MAX_PLAYERS;
 
@@ -29,7 +38,7 @@ export function boardFromMovesN(moves: readonly number[], n: number): number[] {
   return board;
 }
 
-/** Board of an online 3–8 player game, where `by[i]` is the seat that placed move i. */
+/** Board of a 3–8 player game with skipped turns, where `by[i]` is the seat that placed move i. */
 export function boardFromSeats(moves: readonly number[], by: readonly number[]): number[] {
   const board = emptyBoard();
   moves.forEach((cell, i) => {

@@ -8,9 +8,10 @@ import { cellLabel } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import type { AdviceInfo } from '@gomoku/shared/room';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
-import { MultiClock } from '../components/MultiClock.tsx';
+import { Clock } from '../components/Clock.tsx';
 import Board from '../components/Board.tsx';
-import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { HintBox } from '../components/HintBox.tsx';
+import { useAdvice } from '../components/useAdvice.ts';
 import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
 import { RoomEntry, RoomFooter, RoomsDisabled } from '../online/SeatControls.tsx';
@@ -29,6 +30,9 @@ import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 
+import { acceptMultiplayerRoom } from '../online/roomSnapshot.ts';
+import type { RoomSnapshot } from '../online/roomSnapshot.ts';
+
 /** A 3–8 player online room, for a player or a spectator. */
 export default function MultiRoom() {
   const code = (useParams().code ?? '').toUpperCase();
@@ -42,7 +46,7 @@ export default function MultiRoom() {
 function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t } = useLang();
-  const [room, setRoom] = useState<(MultiRoomView & { received: number }) | null>(null);
+  const [room, setRoom] = useState<RoomSnapshot<MultiRoomView> | null>(null);
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
   const [numbers, setNumbers] = useState(true);
@@ -57,9 +61,9 @@ function JoinedRoom({ code }: { code: string }) {
   const [now, setNow] = useState(0);
 
   const accept = useCallback((v: MultiRoomView) => {
-    const received = performance.now();
-    setRoom((prev) => (prev && prev.version > v.version ? prev : { ...v, received }));
-    setNow(received);
+    const receivedAt = performance.now();
+    setRoom((prev) => acceptMultiplayerRoom(prev, v, receivedAt));
+    setNow(receivedAt);
   }, []);
 
   const { token, saved, problem, retry, act, busy, notice } = useRoomConnection(
@@ -71,10 +75,9 @@ function JoinedRoom({ code }: { code: string }) {
     accept,
   );
 
-  // a new array arrives with every poll: key the board on its contents so the helper does not restart each second
-  const movesKey = room ? `${room.moves.join(',')}|${room.by.join(',')}` : '';
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const board = useMemo(() => boardFromSeats(room?.moves ?? [], room?.by ?? []), [movesKey]);
+  const moves = room?.moves;
+  const by = room?.by;
+  const board = useMemo(() => boardFromSeats(moves ?? [], by ?? []), [moves, by]);
   const n = room?.players ?? 3;
   const you = room?.you ?? null;
   const playing = room?.status === 'playing';
@@ -86,17 +89,14 @@ function JoinedRoom({ code }: { code: string }) {
   }, [ticking]);
   const clock = room?.clock;
   const remaining = (seat: number) => {
-    const elapsed = playing && room.turn === seat ? Math.max(0, now - room.received) : 0;
+    const elapsed = playing && room.turn === seat ? Math.max(0, now - room.receivedAt) : 0;
     return Math.max(0, (clock?.[seat] ?? 0) - elapsed);
   };
   const iLeft = you !== null && !!room?.out.includes(you);
   const myTurn = playing && you !== null && room?.turn === you && !iLeft && (!clock || remaining(you) > 0);
   const adviceTurn = room && room.turn > 0 ? room.turn : 1;
   const adviceActive = hint && playing && (you === null || myTurn);
-  const outKey = room?.out.join(',') ?? '';
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const out = useMemo(() => room?.out ?? [], [outKey]);
-  const advice = useAdvice(board, adviceTurn, adviceActive, hintMs, n, out);
+  const advice = useAdvice(board, adviceTurn, adviceActive, hintMs, n, room?.out);
 
   const moveCount = room?.moves.length ?? 0;
   useEffect(() => setPending(null), [moveCount, room?.game, room?.turn]);
@@ -305,7 +305,7 @@ function JoinedRoom({ code }: { code: string }) {
                       {room.first === p && playing && !out ? t(' · เดินก่อน', ' · first') : ''}
                     </span>
                   </div>
-                  {clock && <MultiClock ms={remaining(p)} />}
+                  {clock && <Clock ms={remaining(p)} />}
                 </div>
               );
             })}
