@@ -2,14 +2,9 @@
 import { Link } from 'react-router-dom';
 import { Contents } from '../components/Studio.tsx';
 import MinimaxDemo from '../components/MinimaxDemo.tsx';
-import {
-  CandidateDemo,
-  DeepeningDemo,
-  EvalDemo,
-  NeuroArchitecture,
-  NeuroDemo,
-  OrderingBench,
-} from '../components/TheoryWidgets.tsx';
+import { CandidateDemo, DeepeningDemo, EvalDemo, OrderingBench } from '../theory/EngineDemos.tsx';
+import { NeuroArchitecture } from '../theory/NeuroArchitecture.tsx';
+import { NeuroDemo } from '../theory/NeuroDemo.tsx';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n.tsx';
 

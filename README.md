@@ -72,15 +72,18 @@ shared/   rules.ts            the rules: checkWin, isValidMove (used by client a
 client/   Vite + React + TypeScript (the website)
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
   src/vision/                 shrinks screenshots and calls the server to read them
-  src/components/             board, advice, sub-tree, picture import and camera, theory demos
-  src/pages/                  the pages
-  src/online/                 room API calls and the online on/off flag
+  src/components/             shared board, clock, advice panel and picture input
+  src/local/                  local game state, turn clocks and move validation
+  src/pages/                  page layout and interaction
+  src/online/                 room API, lobby, seat storage and snapshot handling
+  src/theory/                 interactive theory demos and diagram data
 server/   Express + TypeScript
   src/game.ts                 all room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
   src/store.ts                room storage and deployment-specific database selection
   src/rooms.ts                room routes
   src/multirooms.ts           3–8 player room routes (/api/multi)
+  src/multiLog.ts             multiplayer event and finished-game records
   src/http.ts                 helpers both room routers share (codes, tokens, errors)
   src/security.ts             security headers, rate limits, hashed seat tokens
   src/vision.ts               board-reading route: calls the vision model (Gemini)
