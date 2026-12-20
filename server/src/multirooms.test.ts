@@ -186,3 +186,37 @@ test('the two-player and the 3–8 player rooms never share a code', async () =>
   const twoPlayer = await fetch(base.replace('/multi', '/rooms') + `/${code}`);
   assert.equal(twoPlayer.status, 404);
 });
+
+test('timed rooms start on readiness, eliminate expired seats, and reset in a rematch', async () => {
+  assert.equal((await call('POST', '', undefined, { players: 3, minutes: 1 })).status, 400);
+  const { code, token } = (await call('POST', '', undefined, { players: 3, minutes: 3 })).body;
+  const path = `/${code}`;
+  await call('POST', path + '/join', key(2));
+  await call('POST', path + '/join', key(3));
+  await confirm(code, token);
+  await confirm(code, key(2));
+  now += 200_000;
+  const fullClock = [0, 180_000, 180_000, 180_000];
+  assert.deepEqual((await call('GET', path, token)).body.clock, fullClock);
+  assert.deepEqual((await confirm(code, key(3))).body.clock, fullClock);
+  now += 10_000;
+  assert.deepEqual(
+    (await call('POST', path + '/move', token, { cell: L('H8') })).body.clock,
+    [0, 170_000, 180_000, 180_000],
+  );
+  now += 180_000;
+  const late = await call('POST', path + '/move', key(2), { cell: L('H9') });
+  assert.equal(late.status, 409);
+  assert.deepEqual([late.body.room.turn, late.body.room.out, late.body.room.moves], [3, [2], [L('H8')]]);
+  now += 180_000;
+  const finished = (await call('GET', path, token)).body;
+  assert.deepEqual(
+    [finished.status, finished.reason, finished.winner, finished.clock],
+    ['finished', 'time', 1, [0, 170_000, 0, 0]],
+  );
+  assert.equal(store.events.filter((e) => e.code === code && e.type === 'timeout').length, 2);
+  await confirm(code, token, 2);
+  await confirm(code, key(2), 2);
+  const restarted = (await confirm(code, key(3), 2)).body;
+  assert.deepEqual([restarted.turn, restarted.clock, restarted.out], [2, fullClock, []]);
+});

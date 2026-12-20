@@ -1,6 +1,5 @@
 // A 3–8 player online room, as pure functions: (room, seat, what, now) -> new room
-// or an error, like game.ts for two players. Simpler on purpose: no clocks, no
-// take-backs and no time-outs, since those would need everyone to agree.
+// or an error, like game.ts for two players. Timed-out seats stop taking turns.
 //
 //   - Seats 1..n move in turn. Seat 1 created the room.
 //   - A full room starts once every player confirms. With at least 3 players, all
@@ -15,6 +14,7 @@
 
 import { CELLS, emptyBoard, isFull, isValidMove, winningLine } from '@gomoku/shared/rules';
 import { MAX_PLAYERS, MIN_PLAYERS } from '@gomoku/shared/multi';
+import { MULTI_CLOCK_MINUTES } from '@gomoku/shared/multiroom';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
 import type { Status } from '@gomoku/shared/room';
 import { hashToken, tokenMatches } from './security.ts';
@@ -30,6 +30,10 @@ export interface MultiRoom {
   /** tokens[s] = SHA-256 hash of seat s's secret token, '' while empty (index 0 unused) */
   tokens: string[];
   status: Status;
+  /** Thinking time per seat, in minutes. Old rooms are untimed. */
+  minutes?: number;
+  /** Banked clock at the start of the current turn, indexed by seat. */
+  clock?: number[];
   /** Seats confirmed for the upcoming game. Older rooms start with no confirmations. */
   ready?: number[];
   /** cells in the order played */
@@ -107,7 +111,7 @@ export function nextActive(room: MultiRoom, from: number): number {
 }
 
 /** A new room for `players` seats, holding only its creator in seat 1. */
-export function createMultiRoom(code: string, hostToken: string, players: number, now: number): MultiRoom {
+export function createMultiRoom(code: string, hostToken: string, players: number, now: number, minutes = 0): MultiRoom {
   const tokens = new Array<string>(players + 1).fill('');
   tokens[1] = hashToken(hostToken);
   const seen = new Array<number>(players + 1).fill(0);
@@ -117,6 +121,7 @@ export function createMultiRoom(code: string, hostToken: string, players: number
     players,
     tokens,
     status: 'waiting',
+    minutes,
     ready: [],
     moves: [],
     by: [],
@@ -136,9 +141,23 @@ export function createMultiRoom(code: string, hostToken: string, players: number
   };
 }
 
+const freshClock = (room: MultiRoom) =>
+  (room.minutes ?? 0) > 0
+    ? Array.from({ length: room.players + 1 }, (_, seat) => (seat === 0 ? 0 : (room.minutes ?? 0) * 60_000))
+    : undefined;
+
+function remainingClock(room: MultiRoom, now: number): number[] | undefined {
+  const clock = room.clock ?? freshClock(room);
+  if (!clock || room.status !== 'playing' || room.turnStartedAt === null) return clock;
+  const remaining = [...clock];
+  remaining[room.turn] = Math.max(0, remaining[room.turn] - Math.max(0, now - room.turnStartedAt));
+  return remaining;
+}
+
 const begin = (room: MultiRoom, now: number): MultiRoom => ({
   ...room,
   status: 'playing',
+  clock: freshClock(room),
   ready: [],
   turn: room.first,
   startedAt: now,
@@ -213,7 +232,9 @@ export function moveMulti(room: MultiRoom, seat: number, cell: number, now: numb
   const board = boardOf(room);
   if (!isValidMove(board, cell)) return fail(400, 'invalid move');
   board[cell] = seat;
-  const base: MultiRoom = { ...room, moves: [...room.moves, cell], by: [...room.by, seat], turnStartedAt: now };
+  const clock = remainingClock(room, now);
+  if (clock?.[seat] === 0) return fail(409, 'your time has run out');
+  const base: MultiRoom = { ...room, clock, moves: [...room.moves, cell], by: [...room.by, seat], turnStartedAt: now };
   const line = winningLine(board, cell);
   if (line)
     return done({
@@ -234,21 +255,33 @@ export function moveMulti(room: MultiRoom, seat: number, cell: number, now: numb
 export function leaveMulti(room: MultiRoom, seat: number, now: number): MultiResult {
   if (room.status !== 'playing') return fail(409, 'game is not in progress');
   if (room.out.includes(seat)) return fail(409, 'you have already left this game');
+  return done(removeSeat(room, seat, now, 'last'));
+}
+
+function removeSeat(room: MultiRoom, seat: number, now: number, reason: 'last' | 'time'): MultiRoom {
+  const clock = remainingClock(room, now);
   const out = [...room.out, seat];
   const left = Array.from({ length: room.players }, (_, i) => i + 1).filter((s) => !out.includes(s));
   if (left.length === 1)
-    return done({
+    return {
       ...room,
+      clock,
       out,
       status: 'finished',
       winner: left[0],
-      reason: 'last',
+      reason,
       winLine: null,
       turn: 0,
       turnStartedAt: null,
-    });
+    };
   const next = { ...room, out };
-  return done(room.turn === seat ? { ...next, turn: nextActive(next, seat), turnStartedAt: now } : next);
+  return room.turn === seat ? { ...next, clock, turn: nextActive(next, seat), turnStartedAt: now } : next;
+}
+
+export function expireMultiClock(room: MultiRoom, now: number): MultiRoom | null {
+  return room.status === 'playing' && remainingClock(room, now)?.[room.turn] === 0
+    ? removeSeat(room, room.turn, now, 'time')
+    : null;
 }
 
 /** Seat s is taken and polled within ONLINE_WINDOW_MS. */
@@ -262,7 +295,7 @@ const isOnline = (room: MultiRoom, s: number, now: number) =>
  * the new room and the seat skipped, or null if nothing changed.
  */
 export function skipOffline(room: MultiRoom, now: number): { room: MultiRoom; skipped: number[] } | null {
-  if (room.status !== 'playing') return null;
+  if (room.status !== 'playing' || (room.minutes ?? 0) > 0) return null;
   const turn = room.turn;
   if (now - room.seen[turn] < OFFLINE_SKIP_MS) return null;
   if (now - (room.turnStartedAt ?? 0) < TURN_GRACE_MS) return null;
@@ -314,6 +347,7 @@ export function multiView(room: MultiRoom, you: number | null, now: number): Mul
     spectators: spectatorCountMulti(room, now),
     game: room.game,
     version: room.version,
+    clock: remainingClock(room, now) ?? null,
   };
 }
 
@@ -323,3 +357,6 @@ export const validCell = (cell: unknown): cell is number =>
 /** True if a request's `players` is a whole number from 3 to 8. */
 export const validPlayers = (n: unknown): n is number =>
   typeof n === 'number' && Number.isInteger(n) && n >= MIN_PLAYERS && n <= MAX_PLAYERS;
+
+export const validMultiMinutes = (minutes: unknown): minutes is number =>
+  MULTI_CLOCK_MINUTES.some((option) => option === minutes);

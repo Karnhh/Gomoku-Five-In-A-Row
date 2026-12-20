@@ -217,7 +217,7 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 
 - **Joining online.** Create a room under “Separate devices (online)” and share the code or link. Seats are assigned in order of arrival. Everyone, including the creator, taps “Ready”. Select “Cancel” to undo your confirmation before play starts. A full room starts automatically when all players are ready. Anyone who joins a full room or a game in progress watches as a spectator.
 - **Starting early.** With at least 3 players and seats still open, the creator (seat 1) can start once every seated player has confirmed. If the creator has been offline for 30 seconds, another seated player can start under the same conditions. The room shrinks to the number of players who joined.
-- **During play.** No clocks, take-backs or time-outs. Suggestions run on each player’s device. Select “Withdraw from game” to stop playing and stay in the room to watch. Your stones stay on the board and your turns are skipped. The last remaining player wins. A player offline for 30 seconds misses a turn once it has waited 15 seconds and can play again after reconnecting.
+- **During play.** Choose 3, 5 or 10 minutes per player before starting or creating a room, or leave the clock off. Only the player to move spends time. A seat that runs out of time stops playing and its stones stay. Online rooms have no take-backs or time-outs. Suggestions run on each player’s device. Select “Withdraw from game” to stop playing and stay in the room to watch. Your stones stay on the board and your turns are skipped. The last remaining player wins. In untimed rooms, a player offline for 30 seconds misses a turn once it has waited 15 seconds and can play again after reconnecting.
 - **Playing again.** The result stays visible until every player selects “Ready for next game”. The next seat in turn order goes first.
 - **Same code space:** the server never gives a 3–8 player room a code a two-player room uses, or the other way round, and each room page sends a code of the other kind to the right page.
 - **The advice:** minimax and α–β assume two sides whose gains are each other's losses. With more players the helper makes the _paranoid_ assumption (Sturtevant & Korf, 2000): the player to move is MAX and every other player is one MIN team that only wants MAX to lose, so a five by anyone else counts as a loss. That brings the game back to two sides, so the same α–β, move ordering, iterative deepening and time limit apply. Eval counts, for each player, the windows of five that hold only that player's stones (the same weights as the two-player Eval), and scores MAX's lines minus those of the most dangerous other player. The cost is pessimism (real opponents each want to win and do not team up), and with n players one round of moves is n plies deep, so the more players, the fewer rounds the search sees.
@@ -445,7 +445,7 @@ The fourth line reads: Black placed the 5th stone on G9 after 5.6 s. Advice was 
 
 Filter by `env: 'production'` when examining production records. Check the source of records without `env` before including them.
 
-Records of 3–8 player rooms carry `mode: 'multi'`; two-player records have no `mode`. The examples below look at two-player games only (`mode: { $exists: false }`); use `mode: 'multi'` for the others, where `color` and `winner` are seats 1–8 and there is no clock.
+Records of 3–8 player rooms carry `mode: 'multi'`; two-player records have no `mode`. The examples below look at two-player games only (`mode: { $exists: false }`); use `mode: 'multi'` for the others, where `color` and `winner` are seats 1–8.
 
 Select the intended database in Atlas or `mongosh`. These examples use `events` and `gamesV2`.
 
@@ -739,7 +739,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 - **เข้าห้องออนไลน์** สร้างห้องในส่วน “คนละเครื่อง (ออนไลน์)” แล้วส่งรหัสหรือลิงก์ให้เพื่อน ผู้เล่นได้ที่นั่งตามลำดับที่เข้าห้อง ทุกคนรวมถึงผู้สร้างห้องต้องกด “พร้อมเล่น” หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนพร้อม ผู้ที่เข้ามาเมื่อห้องเต็มหรือเริ่มเกมแล้วจะเป็นผู้ชม
 - **เริ่มก่อนห้องเต็ม** เมื่อมีผู้เล่นอย่างน้อย 3 คนและทุกคนที่เข้ามาเล่นกดพร้อมแล้ว ผู้สร้างห้อง (ผู้เล่น 1) กดเริ่มได้ ถ้าผู้สร้างห้องออฟไลน์ครบ 30 วินาที ผู้เล่นคนอื่นกดเริ่มแทนได้ภายใต้เงื่อนไขเดียวกัน ห้องจะลดจำนวนที่นั่งลงเท่ากับจำนวนผู้เล่นที่เข้ามา
-- **ระหว่างเล่น** ไม่มีนาฬิกา การย้อนตา หรือเวลานอก คำแนะนำคำนวณบนเครื่องของแต่ละคน กด “ถอนตัวจากเกมนี้” เพื่อหยุดเล่นและอยู่ดูต่อในห้อง หมากของคุณจะยังอยู่บนกระดานและระบบจะข้ามตาของคุณ ถ้าเหลือผู้เล่นคนเดียว คนนั้นชนะ ผู้เล่นที่ออฟไลน์ครบ 30 วินาทีจะถูกข้ามตาเมื่อคนอื่นรอตานั้นมาแล้ว 15 วินาที และกลับมาเล่นต่อได้เมื่อเชื่อมต่อใหม่
+- **ระหว่างเล่น** เลือกเวลาคิดต่อคน 3, 5 หรือ 10 นาที หรือไม่จับเวลาก่อนเริ่มเกมหรือสร้างห้อง นาฬิกาเดินเฉพาะคนที่กำลังเดิน ผู้เล่นที่หมดเวลาหยุดเล่นและหมากเดิมยังอยู่ เกมออนไลน์ไม่มีการย้อนตาหรือเวลานอก คำแนะนำคำนวณบนเครื่องของแต่ละคน กด “ถอนตัวจากเกมนี้” เพื่อหยุดเล่นและอยู่ดูต่อในห้อง หมากของคุณจะยังอยู่บนกระดานและระบบจะข้ามตาของคุณ ถ้าเหลือผู้เล่นคนเดียว คนนั้นชนะ ในห้องที่ไม่จับเวลา ผู้เล่นที่ออฟไลน์ครบ 30 วินาทีจะถูกข้ามตาเมื่อคนอื่นรอตานั้นมาแล้ว 15 วินาที และกลับมาเล่นต่อได้เมื่อเชื่อมต่อใหม่
 - **เล่นอีกครั้ง** ผลเกมจะแสดงอยู่จนทุกคนกด “พร้อมเล่นเกมถัดไป” จากนั้นเกมใหม่จะเริ่มโดยเลื่อนคนเดินก่อนไปหนึ่งที่นั่ง
 - **รหัสห้องชุดเดียวกัน:** server ไม่ให้รหัสห้อง 3–8 คนซ้ำกับห้อง 2 คน และกลับกัน และหน้าห้องแต่ละแบบจะพารหัสของอีกแบบไปหน้าที่ถูกต้องเอง
 - **ตัวช่วยคิด:** minimax และ α–β ใช้กับเกมสองฝ่ายที่ฝ่ายหนึ่งได้เท่ากับอีกฝ่ายเสีย เมื่อมีหลายคน ตัวช่วยใช้สมมติฐาน _paranoid_ (Sturtevant & Korf, 2000): ผู้ที่กำลังจะเดินเป็น MAX ส่วนผู้เล่นคนอื่นทั้งหมดเป็นทีม MIN ทีมเดียวที่ต้องการให้ MAX แพ้ การที่คนอื่นคนใดเรียงห้าได้จึงนับเป็นแพ้ เกมจึงกลับเป็นสองฝ่าย และใช้ α–β, move ordering, iterative deepening และการจำกัดเวลาชุดเดิมได้ Eval นับแนว 5 ช่องที่มีแต่หมากของผู้เล่นแต่ละคน (น้ำหนักเดียวกับ Eval สองคน) แล้วคิดคะแนนเป็นแนวของ MAX ลบแนวของคู่แข่งที่อันตรายที่สุด ข้อเสียคือมองแง่ร้ายเกินจริง (คู่แข่งจริงต่างคนต่างอยากชนะ ไม่ได้ร่วมมือกัน) และเมื่อมี n คน หนึ่งรอบมี n ply ยิ่งคนมาก การค้นยิ่งเห็นได้น้อยรอบ
@@ -956,7 +956,7 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 
 กรอง `env: 'production'` เมื่อต้องการเฉพาะข้อมูล Production ตรวจที่มาของรายการที่ไม่มี `env` ก่อนนำมารวม
 
-ข้อมูลจากห้อง 3–8 คนมี `mode: 'multi'` ส่วนข้อมูลห้อง 2 คนไม่มี `mode` ตัวอย่างคำสั่งในส่วนภาษาอังกฤษกรองเอาเฉพาะเกม 2 คน (`mode: { $exists: false }`) ถ้าจะดูเกม 3–8 คนให้ใช้ `mode: 'multi'` ซึ่ง `color` และ `winner` เป็นเลขที่นั่ง 1–8 และไม่มีนาฬิกา
+ข้อมูลจากห้อง 3–8 คนมี `mode: 'multi'` ส่วนข้อมูลห้อง 2 คนไม่มี `mode` ตัวอย่างคำสั่งในส่วนภาษาอังกฤษกรองเอาเฉพาะเกม 2 คน (`mode: { $exists: false }`) ถ้าจะดูเกม 3–8 คนให้ใช้ `mode: 'multi'` ซึ่ง `color` และ `winner` เป็นเลขที่นั่ง 1–8
 
 เลือกฐานข้อมูลที่ต้องการใน Atlas หรือ `mongosh` ดูตัวอย่างการใช้ `events` และ `gamesV2` ในส่วนภาษาอังกฤษ
 

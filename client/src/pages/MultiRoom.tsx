@@ -8,6 +8,7 @@ import { cellLabel } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import type { AdviceInfo } from '@gomoku/shared/room';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
+import { MultiClock } from '../components/MultiClock.tsx';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
 import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
@@ -41,7 +42,7 @@ export default function MultiRoom() {
 function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t } = useLang();
-  const [room, setRoom] = useState<MultiRoomView | null>(null);
+  const [room, setRoom] = useState<(MultiRoomView & { received: number }) | null>(null);
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
   const [numbers, setNumbers] = useState(true);
@@ -53,8 +54,12 @@ function JoinedRoom({ code }: { code: string }) {
   const timeChanges = useRef(0);
   const stopPresses = useRef(0);
 
+  const [now, setNow] = useState(0);
+
   const accept = useCallback((v: MultiRoomView) => {
-    setRoom((prev) => (prev && prev.version > v.version ? prev : v)); // ignore stale polls
+    const received = performance.now();
+    setRoom((prev) => (prev && prev.version > v.version ? prev : { ...v, received }));
+    setNow(received);
   }, []);
 
   const { token, saved, problem, retry, act, busy, notice } = useRoomConnection(
@@ -73,8 +78,19 @@ function JoinedRoom({ code }: { code: string }) {
   const n = room?.players ?? 3;
   const you = room?.you ?? null;
   const playing = room?.status === 'playing';
+  const ticking = playing && !!room.clock;
+  useEffect(() => {
+    if (!ticking) return;
+    const interval = setInterval(() => setNow(performance.now()), 200);
+    return () => clearInterval(interval);
+  }, [ticking]);
+  const clock = room?.clock;
+  const remaining = (seat: number) => {
+    const elapsed = playing && room.turn === seat ? Math.max(0, now - room.received) : 0;
+    return Math.max(0, (clock?.[seat] ?? 0) - elapsed);
+  };
   const iLeft = you !== null && !!room?.out.includes(you);
-  const myTurn = playing && you !== null && room?.turn === you && !iLeft;
+  const myTurn = playing && you !== null && room?.turn === you && !iLeft && (!clock || remaining(you) > 0);
   const adviceTurn = room && room.turn > 0 ? room.turn : 1;
   const adviceActive = hint && playing && (you === null || myTurn);
   const outKey = room?.out.join(',') ?? '';
@@ -180,6 +196,8 @@ function JoinedRoom({ code }: { code: string }) {
     if (pending !== null && myTurn)
       status = t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`);
     else if (myTurn) status = t(`ตาของคุณ (${colorName(room.turn)})`, `Your move (${colorName(room.turn)})`);
+    else if (clock && room.turn === you && remaining(you) === 0)
+      status = t('หมดเวลา กำลังรอผลจากห้อง…', 'Time is up. Waiting for the room to update…');
     else if (you === null || iLeft) status = t(`ตาของ${seatFull(room.turn)}`, `${seatFull(room.turn)} to move`);
     else status = t(`รอ${seatFull(room.turn)} เดิน…`, `Waiting for ${seatFull(room.turn)}…`);
   } else if (room.winner === 0) {
@@ -187,7 +205,11 @@ function JoinedRoom({ code }: { code: string }) {
   } else {
     const w = room.winner as number;
     const why =
-      room.reason === 'last' ? t('ผู้เล่นคนอื่นออกจากเกมหมดแล้ว', 'everyone else left') : t('เรียงครบ 5 ตัว', 'five in a row');
+      room.reason === 'last'
+        ? t('เหลือเป็นคนสุดท้าย', 'last player remaining')
+        : room.reason === 'time'
+          ? t('คู่แข่งคนสุดท้ายหมดเวลา', 'the last opponent ran out of time')
+          : t('เรียงครบ 5 ตัว', 'five in a row');
     status =
       w === you
         ? t(`คุณชนะ 🎉 · ${why}`, `You win 🎉 · ${why}`)
@@ -247,12 +269,13 @@ function JoinedRoom({ code }: { code: string }) {
           )}
 
           <div
-            className={`players multi room n${n}`}
+            className={`players multi room n${n}${clock ? ' timed' : ''}`}
             style={{ '--half': Math.ceil(n / 2) } as CSSProperties}
             role="list"
           >
             {seats.map((p) => {
-              const out = playing && room.out.includes(p);
+              const out = room.out.includes(p);
+              const expired = out && clock?.[p] === 0;
               return (
                 <div
                   key={p}
@@ -275,11 +298,14 @@ function JoinedRoom({ code }: { code: string }) {
                       {!room.joined[p]
                         ? t('ยังไม่เข้าห้อง', 'not here yet')
                         : out
-                          ? t('ถอนตัวแล้ว', 'withdrew')
+                          ? expired
+                            ? t('หมดเวลา', 'Out of time')
+                            : t('ถอนตัวแล้ว', 'withdrew')
                           : colorName(p)}
                       {room.first === p && playing && !out ? t(' · เดินก่อน', ' · first') : ''}
                     </span>
                   </div>
+                  {clock && <MultiClock ms={remaining(p)} />}
                 </div>
               );
             })}
