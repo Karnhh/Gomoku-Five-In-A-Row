@@ -1,4 +1,5 @@
 // The "online with a room code" card on the Play page, for two-player rooms.
+import { SlidingChoices } from './SlidingChoices.tsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isRoomCode } from '@gomoku/shared/room';
@@ -53,23 +54,23 @@ export default function OnlineLobby() {
         </summary>
         <div className="field">
           <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
-          <div className="seg" role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
+          <SlidingChoices role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
             {firstOptions.map(([v, label]) => (
               <button key={v} aria-pressed={first === v} onClick={() => setFirst(v)}>
                 {label}
               </button>
             ))}
-          </div>
+          </SlidingChoices>
         </div>
         <div className="field">
           <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
-          <div className="seg" role="group" aria-label={t('เวลาคิดต่อคน', 'Time per player')}>
+          <SlidingChoices role="group" aria-label={t('เวลาคิดต่อคน', 'Time per player')}>
             {[0, 3, 5, 10].map((m) => (
               <button key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>
                 {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
               </button>
             ))}
-          </div>
+          </SlidingChoices>
         </div>
       </details>
       <button className="btn primary big" onClick={create} disabled={busy}>

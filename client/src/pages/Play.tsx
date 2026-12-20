@@ -1,5 +1,6 @@
 // The play page (/play): a two-player game on one device (clock, undo, advice),
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel } from '@gomoku/shared/rules';
@@ -163,7 +164,7 @@ export default function Play() {
                 <span className="field-label" id="bot-difficulty">
                   {t('ระดับความยาก', 'Difficulty')}
                 </span>
-                <div className="seg" role="group" aria-labelledby="bot-difficulty">
+                <SlidingChoices role="group" aria-labelledby="bot-difficulty">
                   {BOT_DIFFICULTIES.map((level) => (
                     <button
                       key={level}
@@ -174,7 +175,7 @@ export default function Play() {
                       {difficultyNames[level]}
                     </button>
                   ))}
-                </div>
+                </SlidingChoices>
               </div>
             )}
             <details>
@@ -188,7 +189,7 @@ export default function Play() {
                 <span className="field-label" id="first-player">
                   {t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}
                 </span>
-                <div className="seg" role="group" aria-labelledby="first-player">
+                <SlidingChoices role="group" aria-labelledby="first-player">
                   {firstOptions.map(([v, label]) => (
                     <button
                       key={v}
@@ -198,13 +199,13 @@ export default function Play() {
                       {label}
                     </button>
                   ))}
-                </div>
+                </SlidingChoices>
               </div>
               <div className="field">
                 <span className="field-label" id="game-time">
                   {t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}
                 </span>
-                <div className="seg" role="group" aria-labelledby="game-time">
+                <SlidingChoices role="group" aria-labelledby="game-time">
                   {[0, 3, 5, 10].map((m) => (
                     <button
                       key={m}
@@ -214,7 +215,7 @@ export default function Play() {
                       {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
                     </button>
                   ))}
-                </div>
+                </SlidingChoices>
               </div>
               <label className="check">
                 <input

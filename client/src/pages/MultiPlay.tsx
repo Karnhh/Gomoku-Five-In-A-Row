@@ -2,6 +2,7 @@
 // turns in order 1, 2, …, n, and the first five in a row wins. Played on one
 // device here, or across devices through an online room (MultiRoom.tsx). The
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
@@ -125,7 +126,7 @@ export default function MultiPlay() {
             <span className="field-label" id="player-count">
               {t('จำนวนผู้เล่น', 'Number of players')}
             </span>
-            <div className="seg player-count-options" role="group" aria-labelledby="player-count">
+            <SlidingChoices className="player-count-options" role="group" aria-labelledby="player-count">
               {COUNTS.map((k) => (
                 <button
                   key={k}
@@ -135,7 +136,7 @@ export default function MultiPlay() {
                   {k}
                 </button>
               ))}
-            </div>
+            </SlidingChoices>
           </div>
           <MultiClockOptions
             minutes={settings.minutes}

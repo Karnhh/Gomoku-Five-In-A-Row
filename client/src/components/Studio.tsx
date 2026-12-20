@@ -1,4 +1,5 @@
 // Shared navigation for the main menu, play modes and learning pages.
+import { SlidingChoices } from './SlidingChoices.tsx';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useLang } from '../i18n.tsx';
@@ -50,7 +51,7 @@ export function LearnNav() {
 export function Modes({ mode }: { mode: 'local' | 'online' | 'bot' | 'multi' }) {
   const { t } = useLang();
   return (
-    <div className="seg modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
+    <SlidingChoices className="modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
       <Link aria-current={mode === 'local' ? 'page' : undefined} to="/play">
         {t('2 คน', '2 players')}
       </Link>
@@ -65,7 +66,7 @@ export function Modes({ mode }: { mode: 'local' | 'online' | 'bot' | 'multi' }) 
       <Link aria-current={mode === 'multi' ? 'page' : undefined} to="/multi">
         {t('3–8 คน', '3–8 players')}
       </Link>
-    </div>
+    </SlidingChoices>
   );
 }
 
