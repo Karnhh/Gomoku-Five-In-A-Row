@@ -6,22 +6,22 @@
 
 ## English
 
-Five in a row (Gomoku) on a 15×15 board: a board to play on with a friend, an α–β + Eval engine that estimates where to play next, reading a board from a screenshot (neuro-symbolic), and a handbook that explains how it works.
-The site is bilingual (Thai / English) and supports dark mode.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site supports Thai, English, light and dark themes.
+
+[Play against the bot](#play-against-the-bot) · [3–8 players](#38-players) · [Run locally](#getting-started) · [Deploy](#deploying-to-vercel)
 
 ### Pages
 
-| Page           | Content                                                                                                                                                                                                                                                                                                                                                                           |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/play`        | Two players on one device: choose who moves first, clock, undo, tap-twice-to-confirm, and optional next-move advice during play                                                                                                                                                                                                                                                   |
-| `/multi`       | 3–8 players, on one device or each on their own (room code): the same 15×15 board, a stone color per player (player numbers on the stones optional), tap-twice-to-confirm, and next-move advice from a paranoid α–β search                                                                                                                                                        |
-| `/analyze`     | Where should I play next: set up a board (or import it from a screenshot or a camera photo), get advice with a heatmap, and view a 2-ply sub-tree with its pruned branches                                                                                                                                                                                                        |
-| `/theory`      | How the AI chooses a move, from scratch: game trees, minimax and α–β with a step-through tree, then why the full tree is out of reach, limiting candidate moves, cutoff + Eval, move ordering, iterative deepening; and (section 10) how a board is read from a picture the neuro-symbolic way, with an architecture diagram and a step-through demo that uses the stand-in model |
-| `/patterns`    | Pattern library: open four, open three, split three, and the 4-3 / 4-4 / 3-3 forks                                                                                                                                                                                                                                                                                                |
-| `/manual`      | User manual                                                                                                                                                                                                                                                                                                                                                                       |
-| `/references`  | Sources                                                                                                                                                                                                                                                                                                                                                                           |
-| `/room/:code`  | Online room (needs the backend, see Deploying to Vercel)                                                                                                                                                                                                                                                                                                                          |
-| `/multi/:code` | Online room for 3–8 players (needs the backend). A 3–8 player code opened at `/room/` (or a two-player code at `/multi/`) is sent to the right page                                                                                                                                                                                                                               |
+| Page                          | What you can do                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `/play`                       | Play on one device, open the two-player online lobby, or choose **Vs. bot**.    |
+| `/multi`                      | Play with 3–8 people on one device or online, with an optional clock.           |
+| `/analyze`                    | Set up or import a position, see suggested moves, or explore the game tree.     |
+| `/theory`                     | Learn how the move engine and picture reader work through interactive examples. |
+| `/patterns`                   | Explore common moves and threats, such as open fours and open threes.           |
+| `/manual`                     | Read the user guide.                                                            |
+| `/references`                 | See sources and third-party notices.                                            |
+| `/room/:code`, `/multi/:code` | Join a two-player or 3–8 player room. Online rooms need the backend.            |
 
 ### Rules
 
@@ -29,24 +29,33 @@ The site is bilingual (Thai / English) and supports dark mode.
 - Five in a row (horizontal, vertical or diagonal) wins and ends the game at once. A single move that makes more than five also wins.
 - If the board fills up with no five, the game is a draw.
 
+### Play against the bot
+
+Choose **Play → Vs. bot**, then select one of five difficulty levels. The default is **Medium**. The bot chooses from up to five moves ranked by the same engine that suggests moves to players. Higher levels favor the top move more often. **Very hard** always plays the top move.
+
 ### Getting started
 
-Use the Node.js version in `.nvmrc` (`nvm use`). Run these commands from the repository root.
+Use the Node.js version in `.nvmrc` (`nvm use`). From the repository root, install dependencies and start the frontend.
 
 ```bash
 npm ci --ignore-scripts
-npm run dev          # frontend  http://localhost:5173
-npm test             # game, engine, API and client tests
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173). The dev server stays running, so use another terminal for checks.
+
+```bash
+npm run format:check
+npm run lint
 npm run typecheck
-npm run lint         # ESLint: code-quality rules for every package
-npm run format:check # npm run format rewrites files
+npm test
 npm run build
 npm run bundle -w server
 ```
 
-Code style: Prettier formats every file (settings in `.prettierrc.json`, 120 columns, single quotes) and ESLint (`eslint.config.mjs`) checks the code with the TypeScript and React Hooks rules. Every file starts with a comment on what it is for, and everything a file exports has a `/** … */` comment, so editors show it on hover. Run `npm run format` and `npm run lint` before committing.
+Use `npm run format` when you want Prettier to apply formatting. `format:check` reports formatting issues without editing files.
 
-For an isolated local run, leave `MONGODB_URI_DEV` empty, set `VISION_MOCK=true` on the API, and check `/api/health` for `local`, `memory` and `mock`. Restarting clears in-memory data. Use synthetic boards only.
+To try online rooms and picture reading in isolation, start the API with `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server`. Start the frontend with `VITE_ONLINE=true VITE_API_URL=http://localhost:3000 npm run dev`. Check that [API health](http://localhost:3000/api/health) reports `local`, `memory` and `mock`. Restarting the API clears the test rooms. Use synthetic boards for picture tests.
 
 The workflow in `.github/workflows/checks.yml` checks pull requests to `dev` and pushes to `dev`. The web build emits `THIRD_PARTY_NOTICES.txt` for bundled packages and fonts. Check the link from References after deploying. Before merging, test Back → Keep playing in both local modes, toggle TH/EN with a help search, play the game tree with the keyboard, and test joining, refreshing, leaving and rejoining with and without saved access in separate browser profiles.
 
@@ -220,7 +229,8 @@ Nothing to configure, but for the curious: Vercel cannot run the server's TypeSc
 
 - **Joining online.** Create a room under “Separate devices (online)” and share the code or link. Seats are assigned in order of arrival. Everyone, including the creator, taps “Ready”. Select “Cancel” to undo your confirmation before play starts. A full room starts automatically when all players are ready. Anyone who joins a full room or a game in progress watches as a spectator.
 - **Starting early.** With at least 3 players and seats still open, the creator (seat 1) can start once every seated player has confirmed. If the creator has been offline for 30 seconds, another seated player can start under the same conditions. The room shrinks to the number of players who joined.
-- **During play.** Choose 3, 5 or 10 minutes per player before starting or creating a room, or leave the clock off. Only the player to move spends time. A seat that runs out of time stops playing and its stones stay. Online rooms have no take-backs or time-outs. Suggestions run on each player’s device. Select “Withdraw from game” to stop playing and stay in the room to watch. Your stones stay on the board and your turns are skipped. The last remaining player wins. In untimed rooms, a player offline for 30 seconds misses a turn once it has waited 15 seconds and can play again after reconnecting.
+- **Clock.** Before starting a game or creating a room, choose 3, 5 or 10 minutes per player, or **No clock**. Time comes off your clock only on your turn. If you run out, your stones stay on the board and the others play on. The last remaining player wins.
+- **During online play.** Choose **Withdraw from game** to stop taking turns and stay to watch. Your stones stay on the board. Online rooms have no take-backs or time-outs. In an untimed room, a player who has been offline for 30 seconds misses their turn once it has been waiting for 15 seconds. They can play again when they reconnect.
 - **Playing again.** The result stays visible until every player selects “Ready for next game”. The next seat in turn order goes first.
 - **Same code space:** the server never gives a 3–8 player room a code a two-player room uses, or the other way round, and each room page sends a code of the other kind to the right page.
 - **The advice:** minimax and α–β assume two sides whose gains are each other's losses. With more players the helper makes the _paranoid_ assumption (Sturtevant & Korf, 2000): the player to move is MAX and every other player is one MIN team that only wants MAX to lose, so a five by anyone else counts as a loss. That brings the game back to two sides, so the same α–β, move ordering, iterative deepening and time limit apply. Eval counts, for each player, the windows of five that hold only that player's stones (the same weights as the two-player Eval), and scores MAX's lines minus those of the most dangerous other player. The cost is pessimism (real opponents each want to win and do not team up), and with n players one round of moves is n plies deep, so the more players, the fewer rounds the search sees.
@@ -531,22 +541,22 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เกมหมากห้าตัวบนกระดาน 15×15: กระดานสำหรับเล่นกับเพื่อน ตัวคำนวณ α–β + Eval ที่ประเมินว่าตาต่อไปควรวางตรงไหน การอ่านกระดานจากรูปแคปจอ (neuro-symbolic) และคู่มือที่อธิบายวิธีทำงานของมัน
-เว็บมีสองภาษา (ไทย / อังกฤษ) และรองรับโหมดมืด
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บรองรับภาษาไทยและอังกฤษ รวมถึงธีมสว่างและมืด
+
+[เล่นกับบอท](#เล่นกับบอท) · [เล่น 3–8 คน](#เล่น-38-คน) · [เปิดเว็บในเครื่อง](#เริ่มใช้งาน) · [ขึ้น Vercel](#วิธี-deploy-บน-vercel)
 
 ### หน้าในเว็บ
 
-| หน้า            | เนื้อหา                                                                                                                                                                                                                                                                 |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/play`        | เล่นสองคนบนเครื่องเดียว: เลือกผู้เดินก่อน นาฬิกา ย้อนตา แตะสองครั้งเพื่อยืนยัน และเปิดคำแนะนำตาต่อไประหว่างเล่นได้                                                                                                                                                                          |
-| `/multi`       | เล่น 3–8 คน บนเครื่องเดียว หรือคนละเครื่องด้วยรหัสห้อง: กระดาน 15×15 เดิม หมากคนละสี (เลือกแสดงหมายเลขผู้เล่นบนหมากได้) แตะสองครั้งเพื่อยืนยัน และคำแนะนำตาต่อไปจากการค้นแบบ paranoid α–β                                                                                                      |
-| `/analyze`     | ตาต่อไปควรวางตรงไหน: จัดกระดานเอง (หรือนำเข้าจากรูปแคปจอหรือรูปจากกล้อง) รับคำแนะนำพร้อม heatmap และดู tree ย่อย 2 ชั้นพร้อมกิ่งที่ถูกตัด                                                                                                                                                  |
-| `/theory`      | AI เลือกตาเดินอย่างไร เริ่มจากศูนย์: game tree, minimax และ α–β พร้อมต้นไม้ที่กดดูทีละขั้น แล้วต่อด้วยเหตุผลที่ค้นทั้งต้นไม่ได้, จำกัดตาที่พิจารณา, cutoff + Eval, move ordering, iterative deepening และ (ข้อ 10) การอ่านกระดานจากรูปด้วยวิธี neuro-symbolic พร้อมแผนภาพสถาปัตยกรรมและเดโมทีละขั้นที่ใช้โมเดลจำลอง |
-| `/patterns`    | คลังรูปแบบหมาก: สี่เปิด สามเปิด สามแยก และ fork 4-3 / 4-4 / 3-3                                                                                                                                                                                                             |
-| `/manual`      | คู่มือการใช้งาน                                                                                                                                                                                                                                                           |
-| `/references`  | แหล่งอ้างอิง                                                                                                                                                                                                                                                             |
-| `/room/:code`  | ห้องออนไลน์ (ต้องมี backend ดูหัวข้อวิธี deploy)                                                                                                                                                                                                                               |
-| `/multi/:code` | ห้องออนไลน์ 3–8 คน (ต้องมี backend) ถ้าเปิดรหัสห้อง 3–8 คนที่ `/room/` (หรือรหัสห้อง 2 คนที่ `/multi/`) ระบบจะพาไปหน้าที่ถูกต้องเอง                                                                                                                                                       |
+| หน้า                           | ใช้ทำอะไร                                                 |
+| ----------------------------- | -------------------------------------------------------- |
+| `/play`                       | เล่นสองคนบนเครื่องเดียว เปิดห้องออนไลน์สองคน หรือเลือก **กับบอท**  |
+| `/multi`                      | เล่น 3–8 คนบนเครื่องเดียวหรือออนไลน์ เลือกจับเวลาได้              |
+| `/analyze`                    | จัดกระดานเองหรือนำเข้าจากรูป ดูตาที่แนะนำ หรือสำรวจต้นไม้เกม       |
+| `/theory`                     | เรียนรู้วิธีคิดของตัวคำนวณและวิธีอ่านกระดานจากรูปผ่านตัวอย่างที่ลองเล่นได้ |
+| `/patterns`                   | ดูรูปแบบการเดินและการคุกคาม เช่น สี่เปิดและสามเปิด                |
+| `/manual`                     | อ่านคู่มือการใช้งาน                                           |
+| `/references`                 | ดูแหล่งอ้างอิงและใบอนุญาตที่เกี่ยวข้อง                             |
+| `/room/:code`, `/multi/:code` | เข้าห้อง 2 คนหรือ 3–8 คน โหมดออนไลน์ต้องเปิดเซิร์ฟเวอร์           |
 
 ### กติกา
 
@@ -554,24 +564,33 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 - เรียงได้ 5 ตัวติดกัน (แนวนอน แนวตั้ง แนวทแยง) ชนะและจบเกมทันที เรียงเกิน 5 ในตาเดียวก็นับว่าชนะ
 - กระดานเต็มโดยไม่มีใครเรียงได้ ถือว่าเสมอ
 
+### เล่นกับบอท
+
+เลือก **เล่น → กับบอท** แล้วเลือกระดับความยากจาก 5 ระดับ ค่าเริ่มต้นคือ **กลาง** บอทเลือกจากตาที่ระบบแนะนำจัดอันดับไว้สูงสุด 5 ตา ยิ่งตั้งระดับสูง บอทยิ่งเลือกตาอันดับแรกบ่อยขึ้น ระดับ **ยากมาก** เลือกอันดับแรกทุกตา
+
 ### เริ่มใช้งาน
 
-ใช้ Node.js รุ่นที่ระบุใน `.nvmrc` (`nvm use`) แล้วรันคำสั่งต่อไปนี้จากโฟลเดอร์หลักของโปรเจกต์
+ใช้ Node.js รุ่นที่ระบุใน `.nvmrc` (`nvm use`) แล้วติดตั้งแพ็กเกจและเปิดเว็บจากโฟลเดอร์หลักของโปรเจกต์
 
 ```bash
 npm ci --ignore-scripts
-npm run dev          # frontend  http://localhost:5173
-npm test             # ทดสอบกติกา AI เซิร์ฟเวอร์ และโค้ดฝั่งเว็บ
+npm run dev
+```
+
+เปิด [localhost:5173](http://localhost:5173) คำสั่งเปิดเว็บจะทำงานค้างไว้ ให้ใช้หน้าต่างเทอร์มินัลอีกหน้าสำหรับสั่งตรวจโค้ด
+
+```bash
+npm run format:check
+npm run lint
 npm run typecheck
-npm run lint         # ESLint: ตรวจคุณภาพโค้ดทุกแพ็กเกจ
-npm run format:check # ใช้ npm run format เมื่อต้องการเขียนทับไฟล์
+npm test
 npm run build
 npm run bundle -w server
 ```
 
-รูปแบบโค้ด: Prettier จัดรูปแบบทุกไฟล์ (ตั้งค่าใน `.prettierrc.json` กว้าง 120 ตัวอักษร ใช้ single quote) และ ESLint (`eslint.config.mjs`) ตรวจโค้ดด้วยกฎของ TypeScript และ React Hooks ทุกไฟล์ขึ้นต้นด้วยคอมเมนต์ว่าไฟล์นั้นมีไว้ทำอะไร และทุกอย่างที่ export มีคอมเมนต์ `/** … */` ให้ editor แสดงเมื่อชี้เมาส์ ก่อนคอมมิตให้รัน `npm run format` และ `npm run lint`
+ใช้ `npm run format` เมื่อต้องการให้ Prettier จัดรูปแบบไฟล์ ส่วน `format:check` ใช้ตรวจอย่างเดียว
 
-ทดสอบในเครื่องโดยเว้น `MONGODB_URI_DEV` ว่าง ตั้ง `VISION_MOCK=true` ฝั่ง API แล้วตรวจ `/api/health` ให้ได้ `local`, `memory` และ `mock` ข้อมูลในหน่วยความจำจะหายเมื่อรีสตาร์ต ใช้เฉพาะภาพกระดานจำลอง
+หากจะลองห้องออนไลน์และอ่านรูปในเครื่อง ให้เปิด API ด้วย `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server` แล้วเปิดเว็บด้วย `VITE_ONLINE=true VITE_API_URL=http://localhost:3000 npm run dev` ตรวจ [สถานะ API](http://localhost:3000/api/health) ว่าแสดง `local`, `memory` และ `mock` เมื่อรีสตาร์ต API ห้องทดสอบจะหาย สำหรับทดสอบการอ่านรูปให้ใช้ภาพกระดานจำลอง
 
 ไฟล์ `.github/workflows/checks.yml` กำหนดการตรวจ PR ที่จะเข้า `dev` และการ push ไปยัง `dev` เมื่อ build เว็บจะได้ `THIRD_PARTY_NOTICES.txt` รวมใบอนุญาตของแพ็กเกจและฟอนต์ ตรวจลิงก์จากหน้าอ้างอิงหลัง deploy ก่อนรวมงานให้ลองกดย้อนแล้วเลือกเล่นต่อทั้งสองโหมดในเครื่อง สลับภาษาเมื่อค้นหาในคู่มือ ใช้คีย์บอร์ดเลือกตาเดินในต้นไม้เกม และทดสอบเข้าห้อง รีโหลด ออกแล้วกลับเข้าห้องทั้งแบบเก็บและลบสิทธิ์ด้วยโปรไฟล์เบราว์เซอร์แยกกัน
 
@@ -597,15 +616,18 @@ shared/   rules.ts            กติกา: checkWin, isValidMove (ใช้�
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
   src/vision/                 ย่อรูปแคปจอ แล้วส่งให้ server อ่าน
-  src/components/             กระดาน คำแนะนำ tree ย่อย การนำเข้ารูปและกล้อง demo ในหน้าทฤษฎี
-  src/pages/                  หน้าต่าง ๆ
-  src/online/                 เรียก API ห้อง และสวิตช์เปิดปิดโหมดออนไลน์
+  src/components/             กระดาน นาฬิกา แผงคำแนะนำ และตัวรับรูปที่ใช้ร่วมกัน
+  src/local/                  สถานะเกมในเครื่อง นาฬิกา และการตรวจตาเดิน
+  src/pages/                  หน้าจอและการโต้ตอบกับผู้ใช้
+  src/online/                 เรียก API ห้องเกม สร้างห้อง เก็บที่นั่ง และรับสถานะห้อง
+  src/theory/                 ตัวอย่างโต้ตอบและข้อมูลแผนภาพหน้าทฤษฎี
 server/   Express + TypeScript
   src/game.ts                 ตรรกะของห้องทั้งหมด เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
   src/store.ts                เก็บห้องและเลือกฐานข้อมูลตามสภาพแวดล้อม
   src/rooms.ts                route ของห้อง
   src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
+  src/multiLog.ts             สร้างบันทึกเหตุการณ์และสรุปผลเกม 3–8 คน
   src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (รหัสห้อง token การจัดการ error)
   src/security.ts             security header การจำกัดจำนวนคำขอ และการเก็บ token แบบ hash
   src/vision.ts               route อ่านกระดานจากรูป: เรียกโมเดล (Gemini)
@@ -742,7 +764,8 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 - **เข้าห้องออนไลน์** สร้างห้องในส่วน “คนละเครื่อง (ออนไลน์)” แล้วส่งรหัสหรือลิงก์ให้เพื่อน ผู้เล่นได้ที่นั่งตามลำดับที่เข้าห้อง ทุกคนรวมถึงผู้สร้างห้องต้องกด “พร้อมเล่น” หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนพร้อม ผู้ที่เข้ามาเมื่อห้องเต็มหรือเริ่มเกมแล้วจะเป็นผู้ชม
 - **เริ่มก่อนห้องเต็ม** เมื่อมีผู้เล่นอย่างน้อย 3 คนและทุกคนที่เข้ามาเล่นกดพร้อมแล้ว ผู้สร้างห้อง (ผู้เล่น 1) กดเริ่มได้ ถ้าผู้สร้างห้องออฟไลน์ครบ 30 วินาที ผู้เล่นคนอื่นกดเริ่มแทนได้ภายใต้เงื่อนไขเดียวกัน ห้องจะลดจำนวนที่นั่งลงเท่ากับจำนวนผู้เล่นที่เข้ามา
-- **ระหว่างเล่น** เลือกเวลาคิดต่อคน 3, 5 หรือ 10 นาที หรือไม่จับเวลาก่อนเริ่มเกมหรือสร้างห้อง นาฬิกาเดินเฉพาะคนที่กำลังเดิน ผู้เล่นที่หมดเวลาหยุดเล่นและหมากเดิมยังอยู่ เกมออนไลน์ไม่มีการย้อนตาหรือเวลานอก คำแนะนำคำนวณบนเครื่องของแต่ละคน กด “ถอนตัวจากเกมนี้” เพื่อหยุดเล่นและอยู่ดูต่อในห้อง หมากของคุณจะยังอยู่บนกระดานและระบบจะข้ามตาของคุณ ถ้าเหลือผู้เล่นคนเดียว คนนั้นชนะ ในห้องที่ไม่จับเวลา ผู้เล่นที่ออฟไลน์ครบ 30 วินาทีจะถูกข้ามตาเมื่อคนอื่นรอตานั้นมาแล้ว 15 วินาที และกลับมาเล่นต่อได้เมื่อเชื่อมต่อใหม่
+- **จับเวลา** ก่อนเริ่มเกมหรือสร้างห้อง เลือกเวลาคิดต่อคน 3, 5 หรือ 10 นาที หรือเลือก **ไม่จับเวลา** นาฬิกาเดินเฉพาะเมื่อถึงตาของคุณ ถ้าเวลาหมด หมากเดิมยังอยู่และคนที่เหลือเล่นต่อ ผู้เล่นคนสุดท้ายที่ยังอยู่ในเกมจะชนะ
+- **ระหว่างเล่นออนไลน์** กด **ถอนตัวจากเกมนี้** เพื่อหยุดเล่นและอยู่ดูต่อ หมากเดิมของคุณยังอยู่บนกระดาน ห้องออนไลน์ไม่มีการย้อนตาหรือเวลานอก ในห้องที่ไม่จับเวลา ถ้าผู้เล่นออฟไลน์ครบ 30 วินาทีและคนอื่นรอตาของเขามาแล้ว 15 วินาที ระบบจะข้ามตานั้น เมื่อเชื่อมต่อใหม่ก็กลับมาเล่นต่อได้
 - **เล่นอีกครั้ง** ผลเกมจะแสดงอยู่จนทุกคนกด “พร้อมเล่นเกมถัดไป” จากนั้นเกมใหม่จะเริ่มโดยเลื่อนคนเดินก่อนไปหนึ่งที่นั่ง
 - **รหัสห้องชุดเดียวกัน:** server ไม่ให้รหัสห้อง 3–8 คนซ้ำกับห้อง 2 คน และกลับกัน และหน้าห้องแต่ละแบบจะพารหัสของอีกแบบไปหน้าที่ถูกต้องเอง
 - **ตัวช่วยคิด:** minimax และ α–β ใช้กับเกมสองฝ่ายที่ฝ่ายหนึ่งได้เท่ากับอีกฝ่ายเสีย เมื่อมีหลายคน ตัวช่วยใช้สมมติฐาน _paranoid_ (Sturtevant & Korf, 2000): ผู้ที่กำลังจะเดินเป็น MAX ส่วนผู้เล่นคนอื่นทั้งหมดเป็นทีม MIN ทีมเดียวที่ต้องการให้ MAX แพ้ การที่คนอื่นคนใดเรียงห้าได้จึงนับเป็นแพ้ เกมจึงกลับเป็นสองฝ่าย และใช้ α–β, move ordering, iterative deepening และการจำกัดเวลาชุดเดิมได้ Eval นับแนว 5 ช่องที่มีแต่หมากของผู้เล่นแต่ละคน (น้ำหนักเดียวกับ Eval สองคน) แล้วคิดคะแนนเป็นแนวของ MAX ลบแนวของคู่แข่งที่อันตรายที่สุด ข้อเสียคือมองแง่ร้ายเกินจริง (คู่แข่งจริงต่างคนต่างอยากชนะ ไม่ได้ร่วมมือกัน) และเมื่อมี n คน หนึ่งรอบมี n ply ยิ่งคนมาก การค้นยิ่งเห็นได้น้อยรอบ
