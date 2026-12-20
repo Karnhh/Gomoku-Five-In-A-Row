@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { MIN_PLAYERS } from '@gomoku/shared/multi';
 import { isRoomCode } from '@gomoku/shared/room';
 import { useLang } from '../i18n.tsx';
-import { ApiError, roomProblem } from './api.ts';
+import { ApiError, roomProblem } from './roomTransport.ts';
 import { saveToken, seatKey } from './seat.ts';
 import { OnlineNotice } from './SeatControls.tsx';
 import { createMulti } from './multiApi.ts';

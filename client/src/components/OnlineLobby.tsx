@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isRoomCode } from '@gomoku/shared/room';
 import type { First } from '@gomoku/shared/room';
-import { ApiError, roomProblem, createRoom, saveToken, seatKey } from '../online/api.ts';
+import { createRoom } from '../online/api.ts';
+import { ApiError, roomProblem } from '../online/roomTransport.ts';
+import { saveToken, seatKey } from '../online/seat.ts';
 import { OnlineNotice } from '../online/SeatControls.tsx';
 import { useLang } from '../i18n.tsx';
 
