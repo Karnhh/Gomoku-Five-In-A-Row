@@ -14,12 +14,15 @@ import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 import { useGameExit } from '../useGameExit.tsx';
 import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
+import { BOT_DIFFICULTIES, chooseBotMove } from '../ai-worker/botDifficulty.ts';
+import type { BotDifficulty } from '../ai-worker/botDifficulty.ts';
 
 /** Who plays black: player 1, player 2, or a coin toss. */
 type First = 'p1' | 'p2' | 'random';
 /** Choices made before the game. */
 interface Settings {
   first: First;
+  difficulty: BotDifficulty;
   /** thinking time per player in minutes; 0 = no clock */
   minutes: number;
   /** tap twice to place a stone */
@@ -72,6 +75,7 @@ export default function Play() {
   const bot = !online && params.has('bot');
   const [settings, setSettings] = useState<Settings>({
     first: 'random',
+    difficulty: 'medium',
     minutes: 5,
     confirm: true,
     hint: false,
@@ -109,8 +113,15 @@ export default function Play() {
 
   const botTurn = !!game?.bot && (turn === 1 ? game.blackIs : 1 - game.blackIs) === 1;
   // optional advice is for the human on their turn in bot games
-  const { hint, hintMs } = settings;
+  const { hint, hintMs, difficulty } = settings;
   const advice = useAdvice(board, turn, running && hint && !botTurn, hintMs);
+  const difficultyNames: Record<BotDifficulty, string> = {
+    veryEasy: t('ง่ายมาก', 'Very easy'),
+    easy: t('ง่าย', 'Easy'),
+    medium: t('กลาง', 'Medium'),
+    hard: t('ยาก', 'Hard'),
+    veryHard: t('ยากมาก', 'Very hard'),
+  };
 
   function start() {
     const blackIs: 0 | 1 = settings.first === 'p1' ? 0 : settings.first === 'p2' ? 1 : Math.random() < 0.5 ? 0 : 1;
@@ -145,13 +156,15 @@ export default function Play() {
     const engine = new EngineClient();
     let active = true;
     void engine.run(board, turn, { timeMs: 1000, maxDepth: MAX_DEPTH }).then((result) => {
-      if (active && result.best >= 0) place(result.best, moves);
+      if (!active) return;
+      const cell = chooseBotMove(result.moves, difficulty);
+      if (cell !== null) place(cell, moves);
     });
     return () => {
       active = false;
       engine.cancel();
     };
-  }, [board, turn, running, botTurn, moves]);
+  }, [board, turn, running, botTurn, moves, difficulty]);
 
   // stable references, so the board is not redrawn on every clock tick
   const tapRef = useRef(tap);
@@ -211,6 +224,25 @@ export default function Play() {
                   )
                 : t('ผลัดกันวางหมาก ใครเรียงได้ 5 ตัวก่อนชนะ', 'Take turns on this device. First to five in a row wins.')}
             </p>
+            {bot && (
+              <div className="field">
+                <span className="field-label" id="bot-difficulty">
+                  {t('ระดับความยาก', 'Difficulty')}
+                </span>
+                <div className="seg" role="group" aria-labelledby="bot-difficulty">
+                  {BOT_DIFFICULTIES.map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      aria-pressed={difficulty === level}
+                      onClick={() => setSettings((s) => ({ ...s, difficulty: level }))}
+                    >
+                      {difficultyNames[level]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <details>
               <summary>
                 {t('ตั้งค่าเกม', 'Game settings')} ·{' '}
@@ -320,7 +352,11 @@ export default function Play() {
         <b>{nameOf(color)}</b>
         <span className="muted small">
           {colorName(color)}
-          {color === 1 ? t(' · เดินก่อน', ' · moves first') : ''}
+          {game.bot && (color === 1 ? game.blackIs : 1 - game.blackIs) === 1
+            ? ` · ${difficultyNames[difficulty]}`
+            : color === 1
+              ? t(' · เดินก่อน', ' · moves first')
+              : ''}
         </span>
       </div>
       {timed && (
