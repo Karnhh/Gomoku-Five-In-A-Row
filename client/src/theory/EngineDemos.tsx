@@ -174,7 +174,10 @@ export function OrderingBench() {
     const out: BenchRow[] = variants.map(([key]) => ({ key, res: null }));
     setRows([...out]);
     for (let i = 0; i < variants.length; i++) {
-      out[i] = { ...out[i], res: await eng.run(sample, SAMPLE.turn, { ...base, ...variants[i][2] }) };
+      const outcome = await eng.run(sample, SAMPLE.turn, { ...base, ...variants[i][2] });
+      if (outcome.status === 'cancelled') return;
+      if (outcome.status === 'failed') break;
+      out[i] = { ...out[i], res: outcome.result };
       setRows([...out]);
     }
     setBusy(false);
@@ -256,8 +259,9 @@ export function DeepeningDemo() {
     eng.cancel();
     setRes(null);
     setBusy(true);
-    const r = await eng.run(sample, SAMPLE.turn, { timeMs: 1000, maxDepth: 12 }, setRes);
-    setRes(r);
+    const outcome = await eng.run(sample, SAMPLE.turn, { timeMs: 1000, maxDepth: 12 }, setRes);
+    if (outcome.status === 'cancelled') return;
+    if (outcome.status === 'finished') setRes(outcome.result);
     setBusy(false);
   }
 

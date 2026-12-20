@@ -37,7 +37,9 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
     ? (idleText ?? '')
     : best
       ? `${cellLabel(best.best)} · ${fmtScore(best.score)}`
-      : t('กำลังคิด…', 'Thinking…');
+      : advice.failed
+        ? t('คำนวณไม่สำเร็จ', 'Search failed')
+        : t('กำลังคิด…', 'Thinking…');
   return (
     <div className={`card hint-box ${open ? 'open' : ''}`}>
       <div className="hint-head">
@@ -135,7 +137,9 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                   </>
                 ) : (
                   <>
-                    <span className="muted">{active ? t('กำลังคิด…', 'Thinking…') : `${t('แนะนำ', 'Suggested')} —`}</span>
+                    <span className="muted">
+                      {active && !advice.failed ? t('กำลังคิด…', 'Thinking…') : `${t('แนะนำ', 'Suggested')} —`}
+                    </span>
                     <span className="muted small">
                       {active ? '\u00a0' : `${t('คะแนน', 'score')} — · ${t('ลึก', 'depth')} —`}
                     </span>
@@ -143,6 +147,14 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                 )}
               </div>
             </>
+          )}
+          {active && advice.failed && (
+            <div className="notice small" role="status">
+              {t('คำนวณคำแนะนำไม่สำเร็จ', 'Could not calculate suggestions')}{' '}
+              <button className="btn sm" onClick={advice.retry}>
+                {t('ลองอีกครั้ง', 'Retry')}
+              </button>
+            </div>
           )}
           <details className="hint-about">
             <summary>{t('อ่านคำแนะนำอย่างไร', 'About suggestions')}</summary>

@@ -1,6 +1,6 @@
 // The play page (/play): a two-player game on one device (clock, undo, advice),
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -14,9 +14,8 @@ import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 import { useGameExit } from '../useGameExit.tsx';
-import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
-import { BOT_DIFFICULTIES, chooseBotMove } from '../ai-worker/botDifficulty.ts';
-import type { BotDifficulty } from '../ai-worker/botDifficulty.ts';
+import { BOT_DIFFICULTIES } from '../local/botDifficulty.ts';
+import type { BotDifficulty } from '../local/botDifficulty.ts';
 
 import {
   canUndoTwoPlayerMove,
@@ -30,6 +29,7 @@ import {
   undoTwoPlayerMove,
 } from '../local/twoPlayerGame.ts';
 import type { TwoPlayerGame } from '../local/twoPlayerGame.ts';
+import { useBotMove } from '../local/useBotMove.ts';
 import { useGameClock } from '../local/useGameClock.ts';
 import { Clock } from '../components/Clock.tsx';
 
@@ -105,20 +105,7 @@ export default function Play() {
     setGame((g) => (g ? placeTwoPlayerMove(g, cell, expectedMoves, now) : g));
   }, []);
 
-  useEffect(() => {
-    if (!running || !botTurn || !moves) return;
-    const engine = new EngineClient();
-    let active = true;
-    void engine.run(board, turn, { timeMs: 1000, maxDepth: MAX_DEPTH }).then((result) => {
-      if (!active) return;
-      const cell = chooseBotMove(result.moves, difficulty);
-      if (cell !== null) place(cell, moves);
-    });
-    return () => {
-      active = false;
-      engine.cancel();
-    };
-  }, [board, turn, running, botTurn, moves, difficulty, place]);
+  const botMove = useBotMove(board, turn, moves, running && botTurn, difficulty, place);
 
   // stable references, so the board is not redrawn on every clock tick
   const tapRef = useRef(tap);
@@ -269,7 +256,9 @@ export default function Play() {
       pending !== null
         ? t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`)
         : botTurn
-          ? t('บอทกำลังคิด…', 'Bot is thinking…')
+          ? botMove.failed
+            ? t('บอทคำนวณตานี้ไม่สำเร็จ', 'The bot could not find a move')
+            : t('บอทกำลังคิด…', 'Bot is thinking…')
           : game.bot
             ? t(`ตาของคุณ (${colorName(turn)})`, `Your move (${colorName(turn)})`)
             : t(`ตาของ${nameOf(turn)} (${colorName(turn)})`, `${nameOf(turn)} to move (${colorName(turn)})`);
@@ -346,6 +335,11 @@ export default function Play() {
             }
           />
           <div className="play-actions">
+            {botMove.failed && (
+              <button className="btn" onClick={botMove.retry}>
+                {t('ลองให้บอทคิดอีกครั้ง', 'Retry bot move')}
+              </button>
+            )}
             <button className="btn" onClick={undo} disabled={!canUndoTwoPlayerMove(game)}>
               {t('ย้อนตา', 'Undo')}
             </button>

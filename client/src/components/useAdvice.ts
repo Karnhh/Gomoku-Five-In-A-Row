@@ -2,31 +2,41 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import type { Board } from '@gomoku/shared/rules';
 import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
+import type { EngineOutcome } from '../ai-worker/client.ts';
 import type { HeatCell } from './Board.tsx';
 
-/** What useAdvice() returns. */
+/** Current-position result and controls shared by gameplay and Analyze. */
 export interface Advice {
-  /** the deepest finished result for the current position, or null */
   result: SearchResult | null;
-  /** a search is running */
   thinking: boolean;
-  /** the latest search ran its full time (false while thinking, and after Stop) */
   complete: boolean;
-  /** goes up with every new search, so a page can tell results of different positions apart */
+  failed: boolean;
   runId: number;
-  /** the top suggestions, ready for the board's heat layer */
   heat: HeatCell[] | undefined;
-  /** end the current search early and keep its latest answer */
   stop: () => void;
+  retry: () => void;
 }
 
 const NOBODY: readonly number[] = [];
 
-/**
- * Searches `board` for `turn` whenever `active` is true; cancels as soon as anything changes.
- * `players` above 2 uses the 3–8 player search, with `turn` from 1 to `players`; `out` lists
- * players who left an online game.
- */
+interface SearchPosition {
+  board: Board;
+  turn: number;
+  active: boolean;
+  timeMs: number;
+  players: number;
+  out: readonly number[];
+  revision: number;
+}
+
+interface Session {
+  position: SearchPosition;
+  phase: 'thinking' | EngineOutcome['status'];
+  result: SearchResult | null;
+  runId: number;
+}
+
+/** A result belongs to one position and a single set of search options. */
 export function useAdvice(
   board: Board,
   turn: number,
@@ -36,60 +46,65 @@ export function useAdvice(
   out: readonly number[] = NOBODY,
 ): Advice {
   const engine = useRef<EngineClient | null>(null);
-  const [result, setResult] = useState<SearchResult | null>(null);
-  const [thinking, setThinking] = useState(false);
-  const [complete, setComplete] = useState(false);
-  const [runId, setRunId] = useState(0);
+  const nextRun = useRef(0);
+  const [revision, setRevision] = useState(0);
+  const [latest, setLatest] = useState<Session | null>(null);
+  const position = useMemo(
+    () => ({ board, turn, active, timeMs, players, out, revision }),
+    [board, turn, active, timeMs, players, out, revision],
+  );
 
   useEffect(() => {
-    engine.current ??= new EngineClient();
-    const eng = engine.current;
-    eng.cancel();
-    setResult(null);
-    setComplete(false);
-    if (!active) {
-      setThinking(false);
-      return;
-    }
-    setThinking(true);
-    setRunId((n) => n + 1);
+    if (!position.active) return;
+    const { board, turn, timeMs, players, out } = position;
+    const client = new EngineClient();
+    engine.current = client;
+    const runId = ++nextRun.current;
     let alive = true;
-    eng
-      .run(
-        board,
-        turn,
-        { timeMs, maxDepth: MAX_DEPTH },
-        (r) => {
-          if (alive) setResult(r);
-        },
-        players,
-        out,
-      )
-      .then((r) => {
-        if (alive) {
-          if (r.depth > 0) setResult(r);
-          setThinking(false);
-          setComplete(true);
-        }
-      });
+    setLatest({ position, phase: 'thinking', result: null, runId });
+
+    function update(phase: Session['phase'], result?: SearchResult) {
+      if (!alive) return;
+      setLatest((session) =>
+        session?.runId === runId ? { ...session, phase, result: result ?? session.result } : session,
+      );
+    }
+
+    void client
+      .run(board, turn, { timeMs, maxDepth: MAX_DEPTH }, (r) => update('thinking', r), players, out)
+      .then((outcome) =>
+        update(outcome.status, outcome.status === 'finished' && outcome.result.depth > 0 ? outcome.result : undefined),
+      );
+
     return () => {
       alive = false;
+      engine.current = null;
+      client.cancel();
     };
-  }, [board, turn, active, timeMs, players, out]);
-  useEffect(() => () => engine.current?.cancel(), []);
+  }, [position]);
 
+  // A pending render with new inputs must not expose or apply a move calculated for the old board.
+  const session = latest?.position === position ? latest : null;
+  const result = session?.result ?? null;
   const heat = useMemo(() => {
-    if (!result || !active || result.moves.length === 0) return undefined;
+    if (!result || result.moves.length === 0) return undefined;
     const scores = result.moves.map((m) => m.score);
     const hi = Math.max(...scores);
     const lo = Math.min(...scores);
     return result.moves.map((m, i) => ({ cell: m.cell, rank: i + 1, t: hi === lo ? 1 : (m.score - lo) / (hi - lo) }));
-  }, [result, active]);
+  }, [result]);
 
-  const stop = useCallback(() => {
-    engine.current?.cancel();
-    setThinking(false);
-  }, []);
+  const stop = useCallback(() => engine.current?.cancel(), []);
+  const retry = useCallback(() => setRevision((n) => n + 1), []);
 
-  return { result, thinking, complete, runId, heat, stop };
+  return {
+    result,
+    thinking: active && (!session || session.phase === 'thinking'),
+    complete: session?.phase === 'finished',
+    failed: session?.phase === 'failed',
+    runId: session?.runId ?? 0,
+    heat,
+    stop,
+    retry,
+  };
 }

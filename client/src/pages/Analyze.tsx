@@ -1,19 +1,20 @@
 // The analysis page (/analyze): set up or import a position, and see the engine's
 // suggestions, heatmap and the top of its game tree. A position can come in the URL
 // (?b=H8.I9&w=G8&t=1), which is how the pattern library opens its examples.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { boardFromLabels, cellLabel, emptyBoard, findWinner, isFull, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import PictureImport from '../components/PictureImport.tsx';
+import { useAdvice } from '../components/useAdvice.ts';
 import { ResultSkeleton } from '../components/Skeleton.tsx';
 import type { ImportedBoard } from '../components/PictureImport.tsx';
 import { boardToRows } from '@gomoku/ai/neuro-symbolic';
-import type { Ghost, HeatCell } from '../components/Board.tsx';
+import type { Ghost } from '../components/Board.tsx';
 import SubTreeView, { fmtScore } from '../components/SubTreeView.tsx';
-import { EngineClient, MAX_DEPTH, THINK_TIMES } from '../ai-worker/client.ts';
+import { THINK_TIMES } from '../ai-worker/client.ts';
 import { WIN, WIN_THRESHOLD, buildTree } from '@gomoku/ai/game-playing';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import { SAMPLE } from '../data/positions.ts';
@@ -61,19 +62,9 @@ export default function Analyze() {
   const [showHeat, setShowHeat] = useState(true);
   const [width, setWidth] = useState(4);
   const [path, setPath] = useState<number[]>([]);
-  const [res, setRes] = useState<SearchResult | null>(null);
-  const [busy, setBusy] = useState(false);
-  // The last answer stays on screen (dimmed) while the next search starts, so the panel keeps
-  // its size from move to move instead of collapsing and growing again.
-  const [lastRes, setLastRes] = useState<SearchResult | null>(null);
-  if (res && res !== lastRes) setLastRes(res);
-  const shown = res ?? (busy ? lastRes : null);
-  const stale = !res && shown !== null;
-  const [runId, setRunId] = useState(0);
   /** points a picture import marked for checking; each one clears once that point is edited */
   const [suspects, setSuspects] = useState<number[]>([]);
   const [copied, setCopied] = useState(false);
-  const engine = useRef<EngineClient | null>(null);
 
   const { board, turn, last } = snap;
   const won = useMemo(() => findWinner(board), [board]);
@@ -81,34 +72,13 @@ export default function Analyze() {
   const myTurn = !over && (me === 0 || turn === me);
   const empty = useMemo(() => board.every((c) => c === 0), [board]);
 
-  // advisor: re-run the search in the worker whenever the position changes
-  useEffect(() => {
-    engine.current ??= new EngineClient();
-    const eng = engine.current;
-    eng.cancel();
-    setRes(null);
-    if (over || tab !== 'advisor') {
-      setBusy(false);
-      return;
-    }
-    setBusy(true);
-    setRunId((n) => n + 1);
-    let alive = true;
-    eng
-      .run(board, turn, { timeMs, maxDepth: MAX_DEPTH }, (r) => {
-        if (alive) setRes(r);
-      })
-      .then((r) => {
-        if (alive) {
-          if (r.depth > 0) setRes(r);
-          setBusy(false);
-        }
-      });
-    return () => {
-      alive = false;
-    };
-  }, [board, turn, timeMs, over, tab]);
-  useEffect(() => () => engine.current?.cancel(), []);
+  const advice = useAdvice(board, turn, !over && tab === 'advisor', timeMs);
+  const { result: res, thinking: busy, runId, stop } = advice;
+  // Dim the previous answer during a new search to keep the panel's height stable.
+  const [lastRes, setLastRes] = useState<SearchResult | null>(null);
+  if (res && res !== lastRes) setLastRes(res);
+  const shown = res ?? (busy ? lastRes : null);
+  const stale = !res && shown !== null;
 
   // the 2-ply tree is built on this thread, so only while its tab is open
   const tree = useMemo(
@@ -163,10 +133,6 @@ export default function Analyze() {
     const whites = b.filter((c) => c === 2).length;
     commit({ board: b, turn: blacks <= whites ? 1 : 2, last: null });
   };
-  const stop = () => {
-    engine.current?.cancel();
-    setBusy(false);
-  };
   const playBest = () => {
     if (res && res.best >= 0) place(res.best);
   };
@@ -185,13 +151,7 @@ export default function Analyze() {
     commit({ board: b, turn: color, last: path[path.length - 1] ?? null });
   };
 
-  const heat: HeatCell[] | undefined = useMemo(() => {
-    if (!res || !myTurn || tab !== 'advisor' || !showHeat || res.moves.length === 0) return undefined;
-    const scores = res.moves.map((m) => m.score);
-    const hi = Math.max(...scores);
-    const lo = Math.min(...scores);
-    return res.moves.map((m, i) => ({ cell: m.cell, rank: i + 1, t: hi === lo ? 1 : (m.score - lo) / (hi - lo) }));
-  }, [res, tab, showHeat, myTurn]);
+  const heat = myTurn && showHeat ? advice.heat : undefined;
 
   const ghosts: Ghost[] | undefined =
     tab === 'tree' && path.length
@@ -410,6 +370,14 @@ export default function Analyze() {
 
           {myTurn && tab === 'advisor' && (
             <section className="card panel advisor">
+              {advice.failed && (
+                <div className="notice small" role="status">
+                  {t('คำนวณคำแนะนำไม่สำเร็จ', 'Could not calculate suggestions')}{' '}
+                  <button className="btn sm" onClick={advice.retry}>
+                    {t('ลองอีกครั้ง', 'Retry')}
+                  </button>
+                </div>
+              )}
               {busy && !shown && <ResultSkeleton />}
               {shown && shown.moves.length > 0 && (
                 <div className={`result-block ${stale ? 'stale' : ''}`} aria-busy={stale}>
