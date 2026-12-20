@@ -1,6 +1,6 @@
 # Gomoku · หมากห้าตัว
 
-[English](#english) · [ภาษาไทย](#ภาษาไทย)
+[Play online / เล่นบนเว็บ](https://gomoku-five-in-a-row-karnhh.vercel.app/) · [English](#english) · [ภาษาไทย](#ภาษาไทย)
 
 ---
 
@@ -25,9 +25,9 @@ Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move sugges
 
 ### Rules
 
-- A 15×15 board; stones go on the line intersections. Black moves first.
-- Five in a row (horizontal, vertical or diagonal) wins and ends the game at once. A single move that makes more than five also wins.
-- If the board fills up with no five, the game is a draw.
+- Black moves first. Place stones on the intersections of the 15×15 grid.
+- Make a line of five or more of your stones horizontally, vertically, or diagonally to win.
+- If nobody wins before the board fills up, the game is a draw.
 
 ### Play against the bot
 
@@ -55,7 +55,13 @@ npm run bundle -w server
 
 Use `npm run format` when you want Prettier to apply formatting. `format:check` reports formatting issues without editing files.
 
-To try online rooms and picture reading in isolation, start the API with `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server`. Start the frontend with `VITE_ONLINE=true VITE_API_URL=http://localhost:3000 npm run dev`. Check that [API health](http://localhost:3000/api/health) reports `local`, `memory` and `mock`. Restarting the API clears the test rooms. Use synthetic boards for picture tests.
+**Try online rooms and picture reading locally**
+
+1. Start the API in a separate terminal with `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server`.
+2. Start or restart the frontend with `VITE_ONLINE=true VITE_API_URL=http://localhost:3000 npm run dev`.
+3. Check that [API health](http://localhost:3000/api/health) reports `local`, `memory` and `mock`.
+
+Restarting the API clears the test rooms. Use synthetic boards for picture tests.
 
 The workflow in `.github/workflows/checks.yml` checks pull requests to `dev` and pushes to `dev`. The web build emits `THIRD_PARTY_NOTICES.txt` for bundled packages and fonts. Check the link from References after deploying. Before merging, test Back → Keep playing in both local modes, toggle TH/EN with a help search, play the game tree with the keyboard, and test joining, refreshing, leaving and rejoining with and without saved access in separate browser profiles.
 
@@ -560,9 +566,9 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ### กติกา
 
-- กระดาน 15×15 วางหมากบนจุดตัดของเส้น หมากดำเดินก่อน
-- เรียงได้ 5 ตัวติดกัน (แนวนอน แนวตั้ง แนวทแยง) ชนะและจบเกมทันที เรียงเกิน 5 ในตาเดียวก็นับว่าชนะ
-- กระดานเต็มโดยไม่มีใครเรียงได้ ถือว่าเสมอ
+- หมากดำเดินก่อน วางหมากบนจุดตัดของกระดาน 15×15
+- เรียงหมากสีตัวเองติดกันอย่างน้อย 5 ตัวในแนวนอน แนวตั้ง หรือแนวทแยงก็ชนะทันที
+- ถ้ากระดานเต็มแล้วไม่มีใครชนะ เกมจะเสมอ
 
 ### เล่นกับบอท
 
@@ -590,7 +596,13 @@ npm run bundle -w server
 
 ใช้ `npm run format` เมื่อต้องการให้ Prettier จัดรูปแบบไฟล์ ส่วน `format:check` ใช้ตรวจอย่างเดียว
 
-หากจะลองห้องออนไลน์และอ่านรูปในเครื่อง ให้เปิด API ด้วย `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server` แล้วเปิดเว็บด้วย `VITE_ONLINE=true VITE_API_URL=http://localhost:3000 npm run dev` ตรวจ [สถานะ API](http://localhost:3000/api/health) ว่าแสดง `local`, `memory` และ `mock` เมื่อรีสตาร์ต API ห้องทดสอบจะหาย สำหรับทดสอบการอ่านรูปให้ใช้ภาพกระดานจำลอง
+**ลองห้องออนไลน์และอ่านรูปในเครื่อง**
+
+1. เปิดเทอร์มินัลอีกหน้าสำหรับ API แล้วรัน `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server`
+2. เปิดเว็บหรือหยุดแล้วเปิดใหม่ด้วย `VITE_ONLINE=true VITE_API_URL=http://localhost:3000 npm run dev`
+3. เปิด [สถานะ API](http://localhost:3000/api/health) แล้วตรวจว่าขึ้น `local`, `memory` และ `mock`
+
+ถ้ารีสตาร์ต API ห้องทดสอบจะหาย ใช้ภาพกระดานจำลองเมื่อลองอ่านรูป
 
 ไฟล์ `.github/workflows/checks.yml` กำหนดการตรวจ PR ที่จะเข้า `dev` และการ push ไปยัง `dev` เมื่อ build เว็บจะได้ `THIRD_PARTY_NOTICES.txt` รวมใบอนุญาตของแพ็กเกจและฟอนต์ ตรวจลิงก์จากหน้าอ้างอิงหลัง deploy ก่อนรวมงานให้ลองกดย้อนแล้วเลือกเล่นต่อทั้งสองโหมดในเครื่อง สลับภาษาเมื่อค้นหาในคู่มือ ใช้คีย์บอร์ดเลือกตาเดินในต้นไม้เกม และทดสอบเข้าห้อง รีโหลด ออกแล้วกลับเข้าห้องทั้งแบบเก็บและลบสิทธิ์ด้วยโปรไฟล์เบราว์เซอร์แยกกัน
 
