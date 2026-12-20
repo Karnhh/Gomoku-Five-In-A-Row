@@ -2910,3 +2910,10 @@ html {
     font-size: 18px;
   }
 }
+
+/* Keep the clock readable when the roster compresses to colors on a small screen. */
+.players.multi.timed .clock {
+  align-self: center;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}

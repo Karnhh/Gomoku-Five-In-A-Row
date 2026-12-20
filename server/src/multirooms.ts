@@ -10,6 +10,7 @@ import { cellLabel } from '@gomoku/shared/rules';
 import type { AdviceInfo } from '@gomoku/shared/room';
 import {
   createMultiRoom,
+  expireMultiClock,
   joinMulti,
   leaveMulti,
   moveMulti,
@@ -20,6 +21,7 @@ import {
   skipOffline,
   startMulti,
   validCell,
+  validMultiMinutes,
   validPlayers,
 } from './multigame.ts';
 import type { MultiResult, MultiRoom } from './multigame.ts';
@@ -76,6 +78,7 @@ function moveEv(
     thinkMs: before.turnStartedAt === null ? 0 : now - before.turnStartedAt,
     advice,
     adviceBest: advice.best === null ? null : cellLabel(advice.best),
+    clock: after.clock,
   };
 }
 
@@ -90,7 +93,7 @@ function finish(before: MultiRoom, after: MultiRoom, now: number): { event: LogE
       code: after.code,
       roomId: after.roomId,
       game: after.game,
-      minutes: 0,
+      minutes: after.minutes ?? 0,
       mode: 'multi',
       players: after.players,
       moves: after.moves,
@@ -135,20 +138,18 @@ export function multiRoomsRouter(
   const router = Router();
   router.param('code', checkCode(limiter));
 
-  /** Pass the turn of a player who has been offline too long, so every reader sees the game move on. */
-  async function settle(room: MultiRoom, now: number): Promise<MultiRoom> {
-    const r = skipOffline(room, now);
-    if (!r) return room;
-    if (await store.replaceMulti(r.room)) {
-      await record(
-        store,
-        room,
-        r.room,
-        r.skipped.map((s) => ev(r.room, 'skip', s, now)),
-        now,
-      );
-    }
-    return (await store.getMulti(room.code)) ?? r.room;
+  /** Settle the active clock or an offline turn before accepting any action. */
+  async function settle(room: MultiRoom, now: number): Promise<MultiRoom | null> {
+    const expired = expireMultiClock(room, now);
+    const skipped = expired ? null : skipOffline(room, now);
+    const next = expired ?? skipped?.room;
+    if (!next) return room;
+    if (!(await store.replaceMulti(next))) return null;
+    const events = expired
+      ? [{ ...ev(next, 'timeout', room.turn, now), clock: next.clock }]
+      : (skipped?.skipped ?? []).map((seat) => ev(next, 'skip', seat, now));
+    await record(store, room, next, events, now);
+    return { ...next, version: next.version + 1 };
   }
 
   async function mutate(
@@ -167,6 +168,7 @@ export function multiRoomsRouter(
       const actor = seatOf(loaded, tokenOf(req));
       if (actor) loaded.seen = loaded.seen.map((at, s) => (s === actor ? now : at));
       const room = await settle(loaded, now);
+      if (!room) continue;
       const seat = seatOf(room, tokenOf(req));
       if (!seat) return res.status(403).json({ error: 'you are not a player in this room' });
       const r = fn(room, seat, now);
@@ -184,7 +186,8 @@ export function multiRoomsRouter(
     '/',
     limit(limiter, RATE_RULES.create),
     safe(async (req, res) => {
-      const players = req.body?.players;
+      const { players, minutes = 0 } = req.body ?? {};
+      if (!validMultiMinutes(minutes)) return res.status(400).json({ error: 'invalid clock duration' });
       if (!validPlayers(players)) return res.status(400).json({ error: 'players must be a whole number from 3 to 8' });
       const token = newToken();
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -192,10 +195,10 @@ export function multiRoomsRouter(
         // one code space for both kinds of room, so a code always leads to one room
         if (await store.get(code)) continue;
         const now = clock();
-        const room = createMultiRoom(code, token, players, now);
+        const room = createMultiRoom(code, token, players, now, minutes);
         room.roomId = randomUUID();
         if (await store.insertMulti(room)) {
-          await record(store, null, room, [ev(room, 'create', 1, now)], now);
+          await record(store, null, room, [{ ...ev(room, 'create', 1, now), minutes }], now);
           return res.status(201).json({ code, token, seat: 1 });
         }
       }
@@ -240,6 +243,7 @@ export function multiRoomsRouter(
         loaded.seen[seat] = now;
       }
       const room = await settle(loaded, now);
+      if (!room) return res.status(409).json({ error: 'conflict, try again' });
       const key = tokenOf(req);
       if (!seat && key && CLIENT_KEY.test(key)) {
         const w = spectatorPoll(room.watchers, key, now);

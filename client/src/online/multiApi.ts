@@ -5,7 +5,8 @@ import type { CreateMultiReply, JoinMultiReply, MultiRoomView } from '@gomoku/sh
 import { call } from './api.ts';
 
 /** Create a 3–8 player room with `players` seats. */
-export const createMulti = (players: number) => call<CreateMultiReply>('POST', '/multi', null, { players });
+export const createMulti = (players: number, minutes: number) =>
+  call<CreateMultiReply>('POST', '/multi', null, { players, minutes });
 /** Take a seat with this browser's key, or learn that the game has started or the room is full. */
 export const joinMulti = (code: string, key: string) => call<JoinMultiReply>('POST', `/multi/${code}/join`, key);
 /** The room as this player (or a spectator) sees it. */
