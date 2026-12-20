@@ -74,8 +74,8 @@ export interface LogEvent {
   label?: string;
   /** how long the player thought before this move */
   thinkMs?: number;
-  /** ms left for [black, white] after this event */
-  clock?: [number, number];
+  /** ms left for [black, white] or indexed by seat in multiplayer */
+  clock?: number[];
   /** what the player's advisor was showing when they moved (reported by the client) */
   advice?: AdviceInfo;
   /** advice.best as a board label, for reading the log without decoding cell numbers */
@@ -104,7 +104,7 @@ export interface GameRecord {
   roomId?: string;
   /** game number inside the room */
   game: number;
-  /** thinking time per player in minutes; 0 = no clock (always 0 for 3–8 players) */
+  /** thinking time per player in minutes; 0 = no clock */
   minutes: number;
   /** cells in the order played */
   moves: number[];

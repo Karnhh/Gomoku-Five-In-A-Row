@@ -2,14 +2,15 @@
 // turns in order 1, 2, …, n, and the first five in a row wins. Played on one
 // device here, or across devices through an online room (MultiRoom.tsx). The
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cellLabel, isValidMove } from '@gomoku/shared/rules';
-import { MAX_PLAYERS, MIN_PLAYERS, boardFromMovesN, outcomeAfter, playerOfMove } from '@gomoku/shared/multi';
+import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats, outcomeAfter } from '@gomoku/shared/multi';
 import { isRoomCode } from '@gomoku/shared/room';
 import Board from '../components/Board.tsx';
 import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { MultiClock, MultiClockOptions } from '../components/MultiClock.tsx';
 import { Modes } from '../components/Studio.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
@@ -23,6 +24,7 @@ import { useGameExit } from '../useGameExit.tsx';
 /** Choices made before the game. */
 interface Settings {
   players: number;
+  minutes: number;
   /** tap twice to place a stone */
   confirm: boolean;
   /** show the helper's suggestion for the player to move */
@@ -33,15 +35,42 @@ interface Settings {
   numbers: boolean;
 }
 
-/** How a game ended: a player made five (with the winning stones), or a draw (winner 0). */
-type Result = { winner: number; line: number[] } | { winner: 0 };
+type Result = { winner: number; reason: 'five' | 'draw' | 'time'; line?: number[] };
 
-/** A game on one device. */
 interface Game {
   players: number;
-  /** cells in the order played; move i is player (i mod players) + 1's */
   moves: number[];
+  by: number[];
+  turn: number;
+  turnStartedAt: number;
+  clock: number[] | null;
+  out: number[];
   result: Result | null;
+}
+
+function nextTurn(game: Game): number {
+  for (let offset = 1; offset <= game.players; offset++) {
+    const seat = ((game.turn - 1 + offset) % game.players) + 1;
+    if (!game.out.includes(seat)) return seat;
+  }
+  return game.turn;
+}
+
+function clockAt(game: Game, now: number): number[] | null {
+  if (!game.clock || game.result) return game.clock;
+  const clock = [...game.clock];
+  clock[game.turn] = Math.max(0, clock[game.turn] - Math.max(0, now - game.turnStartedAt));
+  return clock;
+}
+
+function expireTurn(game: Game, now: number): Game {
+  const clock = clockAt(game, now);
+  if (game.result || clock?.[game.turn] !== 0) return game;
+  const next = { ...game, clock, out: [...game.out, game.turn], turnStartedAt: now };
+  const turn = nextTurn(next);
+  return next.out.length === game.players - 1
+    ? { ...next, result: { winner: turn, reason: 'time' } }
+    : { ...next, turn };
 }
 
 /** The player counts offered: 3 to 8. */
@@ -53,6 +82,7 @@ export default function MultiPlay() {
   const { t } = useLang();
   const [settings, setSettings] = useState<Settings>({
     players: 4,
+    minutes: 0,
     confirm: true,
     hint: false,
     hintMs: 1000,
@@ -60,38 +90,73 @@ export default function MultiPlay() {
   });
   const [game, setGame] = useState<Game | null>(null);
   const [pending, setPending] = useState<number | null>(null);
+  const [now, setNow] = useState(0);
 
   const n = game?.players ?? settings.players;
-  const board = useMemo(() => boardFromMovesN(game?.moves ?? [], n), [game?.moves, n]);
-  const turn = playerOfMove(game?.moves.length ?? 0, n);
+  const board = useMemo(() => boardFromSeats(game?.moves ?? [], game?.by ?? []), [game?.moves, game?.by]);
+  const turn = game?.turn ?? 1;
   const running = !!game && !game.result;
   const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
   const { hint, hintMs } = settings;
-  const advice = useAdvice(board, turn, running && hint, hintMs, n);
+  const advice = useAdvice(board, turn, running && hint, hintMs, n, game?.out);
+  const ticking = running && !!game.clock;
+  const clock = game ? clockAt(game, now) : null;
+  useEffect(() => {
+    if (!ticking) return;
+    const interval = setInterval(() => {
+      const time = performance.now();
+      setNow(time);
+      setGame((current) => (current ? expireTurn(current, time) : current));
+    }, 200);
+    return () => clearInterval(interval);
+  }, [ticking]);
+  useEffect(() => setPending(null), [turn, running]);
 
   const colorName = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
   const playerName = (p: number) => t(`ผู้เล่น ${p}`, `Player ${p}`);
 
   function start() {
-    setGame({ players: settings.players, moves: [], result: null });
+    const time = performance.now();
+    setNow(time);
+    setGame({
+      players: settings.players,
+      moves: [],
+      by: [],
+      turn: 1,
+      turnStartedAt: time,
+      clock: settings.minutes ? [0, ...Array<number>(settings.players).fill(settings.minutes * 60_000)] : null,
+      out: [],
+      result: null,
+    });
     setPending(null);
     window.scrollTo({ top: 0 });
   }
 
   function place(cell: number) {
     setPending(null);
+    const time = performance.now();
     setGame((g) => {
       if (!g || g.result) return g;
-      const b = boardFromMovesN(g.moves, g.players);
+      const settled = expireTurn(g, time);
+      if (settled !== g || g.turn !== turn) return settled;
+      const b = boardFromSeats(g.moves, g.by);
       if (!isValidMove(b, cell)) return g;
-      b[cell] = playerOfMove(g.moves.length, g.players);
+      b[cell] = g.turn;
       const out = outcomeAfter(b, cell);
       const result: Result | null = !out
         ? null
         : out.kind === 'five'
-          ? { winner: out.winner, line: out.line }
-          : { winner: 0 };
-      return { ...g, moves: [...g.moves, cell], result };
+          ? { winner: out.winner, reason: 'five', line: out.line }
+          : { winner: 0, reason: 'draw' };
+      return {
+        ...g,
+        clock: clockAt(g, time),
+        turnStartedAt: time,
+        turn: result ? g.turn : nextTurn(g),
+        moves: [...g.moves, cell],
+        by: [...g.by, g.turn],
+        result,
+      };
     });
   }
 
@@ -111,7 +176,23 @@ export default function MultiPlay() {
 
   function undo() {
     setPending(null);
-    setGame((g) => (g && g.moves.length ? { ...g, moves: g.moves.slice(0, -1), result: null } : g));
+    const time = performance.now();
+    setGame((g) => {
+      if (!g || g.result?.reason === 'time') return g;
+      const settled = expireTurn(g, time);
+      if (settled !== g) return settled;
+      const previous = g.by.at(-1);
+      if (previous === undefined || g.out.includes(previous)) return g;
+      return {
+        ...g,
+        moves: g.moves.slice(0, -1),
+        by: g.by.slice(0, -1),
+        clock: clockAt(g, time),
+        turnStartedAt: time,
+        turn: previous,
+        result: null,
+      };
+    });
   }
 
   const setNumbers = (on: boolean) => setSettings((s) => ({ ...s, numbers: on }));
@@ -139,6 +220,10 @@ export default function MultiPlay() {
               ))}
             </div>
           </div>
+          <MultiClockOptions
+            minutes={settings.minutes}
+            onChange={(minutes) => setSettings((s) => ({ ...s, minutes }))}
+          />
           <ol className="multi-roster" aria-label={t('สีของผู้เล่นแต่ละคน', 'Each player’s color')}>
             {Array.from({ length: settings.players }, (_, i) => i + 1).map((p) => (
               <li key={p}>
@@ -196,7 +281,7 @@ export default function MultiPlay() {
               </details>
             </div>
           </section>
-          {ONLINE_ENABLED && <OnlineMulti players={settings.players} />}
+          {ONLINE_ENABLED && <OnlineMulti players={settings.players} minutes={settings.minutes} />}
           <details className="card setup-card">
             <summary>{t('AI คิดอย่างไรเมื่อเล่นหลายคน', 'How multiplayer advice works')}</summary>
             <p className="muted">
@@ -222,6 +307,8 @@ export default function MultiPlay() {
 
   // ---------- game screen ----------
   const res = game.result;
+  const lastPlayer = game.by.at(-1);
+  const canUndo = lastPlayer !== undefined && !game.out.includes(lastPlayer) && res?.reason !== 'time';
 
   let status: string;
   if (!res) {
@@ -232,9 +319,13 @@ export default function MultiPlay() {
   } else if (res.winner === 0) {
     status = t('เสมอ กระดานเต็ม', 'Draw: the board is full');
   } else {
+    const why =
+      res.reason === 'time'
+        ? t('ผู้เล่นคนอื่นหมดเวลา', 'everyone else ran out of time')
+        : t('เรียงครบ 5 ตัว', 'five in a row');
     status = t(
-      `${playerName(res.winner)} (${colorName(res.winner)}) ชนะ · เรียงครบ 5 ตัว`,
-      `${playerName(res.winner)} (${colorName(res.winner)}) wins · five in a row`,
+      `${playerName(res.winner)} (${colorName(res.winner)}) ชนะ · ${why}`,
+      `${playerName(res.winner)} (${colorName(res.winner)}) wins · ${why}`,
     );
   }
 
@@ -246,7 +337,7 @@ export default function MultiPlay() {
             board={board}
             onPlay={running ? onTap : undefined}
             lastMove={game.moves[game.moves.length - 1] ?? null}
-            winLine={res && res.winner ? (res as { line: number[] }).line : undefined}
+            winLine={res?.line}
             heat={advice.heat}
             pending={pendingStone}
             hoverColor={running ? turn : null}
@@ -255,18 +346,25 @@ export default function MultiPlay() {
           />
         </div>
         <aside className="play-side">
-          <div className={`players multi n${n}`} style={{ '--half': Math.ceil(n / 2) } as CSSProperties} role="list">
+          <div
+            className={`players multi n${n}${clock ? ' timed' : ''}`}
+            style={{ '--half': Math.ceil(n / 2) } as CSSProperties}
+            role="list"
+          >
             {Array.from({ length: n }, (_, i) => i + 1).map((p) => (
               <div
                 key={p}
                 role="listitem"
-                className={`player ${!res && turn === p ? 'active' : ''} ${res && res.winner === p ? 'winner' : ''}`}
+                className={`player ${!res && turn === p ? 'active' : ''} ${res && res.winner === p ? 'winner' : ''} ${game.out.includes(p) ? 'out' : ''}`}
               >
                 <span className={`chip-stone ${stoneClass(p)}`} data-seat={p} />
                 <div className="player-info">
                   <b>{playerName(p)}</b>
-                  <span className="muted small">{colorName(p)}</span>
+                  <span className="muted small">
+                    {game.out.includes(p) ? t('หมดเวลา', 'Out of time') : colorName(p)}
+                  </span>
                 </div>
+                {clock && <MultiClock ms={clock[p]} />}
               </div>
             ))}
           </div>
@@ -290,7 +388,7 @@ export default function MultiPlay() {
             <span>{t('หมายเลขผู้เล่นบนหมาก', 'Player numbers on the stones')}</span>
           </label>
           <div className="play-actions">
-            <button className="btn" onClick={undo} disabled={game.moves.length === 0}>
+            <button className="btn" onClick={undo} disabled={!canUndo}>
               {t('ย้อนตา', 'Undo')}
             </button>
             <button className="btn primary" onClick={() => requestExit(start)}>
@@ -322,7 +420,7 @@ export default function MultiPlay() {
 }
 
 /** Create a room for n players on their own devices, or join one with its code. */
-function OnlineMulti({ players }: { players: number }) {
+function OnlineMulti({ players, minutes }: { players: number; minutes: number }) {
   const { t } = useLang();
   const navigate = useNavigate();
   const [code, setCode] = useState('');
@@ -333,7 +431,7 @@ function OnlineMulti({ players }: { players: number }) {
     setBusy(true);
     setFailed(null);
     try {
-      const r = await createMulti(players);
+      const r = await createMulti(players, minutes);
       saveToken(r.code, r.token);
       navigate(`/multi/${r.code}`);
     } catch (e) {

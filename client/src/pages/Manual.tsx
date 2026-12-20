@@ -267,6 +267,12 @@ export default function Manual() {
             'On the "Play" page press "3–8 players" and choose 3 to 8 players. The board is the same 15×15; each player has a stone color: player 1 black, 2 white, 3 red, 4 blue, 5 green, 6 purple, 7 orange, 8 cyan. Players move in order 1, 2, 3, … and back to 1. The first to line up five of their own color wins; a full board with no five is a draw.',
           )}
         </p>
+        <p>
+          {t(
+            'ก่อนเริ่มเกมหรือสร้างห้อง เลือกเวลาคิดต่อคน 3, 5 หรือ 10 นาที หรือไม่จับเวลา นาฬิกาเดินเฉพาะคนที่กำลังเดิน เมื่อหมดเวลา หมากเดิมจะอยู่บนกระดานและคนที่เหลือเล่นต่อ ถ้าเหลือคนเดียว คนนั้นชนะ',
+            'Before starting a game or creating a room, choose 3, 5 or 10 minutes per player, or no clock. Only the current player’s clock runs. When time runs out, their stones stay and the remaining players play on. The last player remaining wins.',
+          )}
+        </p>
         <ul className="t-list">
           <li>
             <b>{t('เลขบนหมาก', 'Numbers on the stones')}</b>{' '}
@@ -286,7 +292,7 @@ export default function Manual() {
             {t('บนเครื่องเดียวมีปุ่ม', 'On one device there are')} <U th="ย้อนตา" en="Undo" />
             {t(' ', ', ')}
             <U th="เกมใหม่" en="New game" /> {t('และ', 'and')} <U th="ตั้งค่า" en="Settings" />{' '}
-            {t('เหมือนเกมสองคน แต่ไม่มีนาฬิกา', 'as in a two-player game, but no clock.')}
+            {t('เมื่อย้อนตา เวลาที่ใช้ไปจะไม่คืนให้', 'Undo keeps the time already spent.')}
           </li>
         </ul>
         {ONLINE_ENABLED && (
@@ -306,14 +312,14 @@ export default function Manual() {
               </li>
               <li>
                 {t(
-                  'ห้องนี้ไม่มีนาฬิกา การย้อนตา หรือเวลานอก คำแนะนำจะแสดงเฉพาะตาของคุณบนเครื่องของคุณ',
-                  'There are no clocks, take-backs or time-outs. Only you see your suggestions, on your own turns.',
+                  'ห้องนี้ไม่มีการย้อนตาหรือเวลานอก คำแนะนำจะแสดงเฉพาะตาของคุณบนเครื่องของคุณ',
+                  'There are no take-backs or time-outs. Only you see your suggestions, on your own turns.',
                 )}
               </li>
               <li>
                 {t(
-                  'ถ้าคุณออฟไลน์ครบ 30 วินาทีและคนอื่นรอตาคุณมาแล้ว 15 วินาที ระบบจะข้ามตานั้น เมื่อเชื่อมต่อใหม่คุณยังเล่นต่อได้',
-                  'If you’re offline for 30 seconds and your turn has been waiting for 15 seconds, you miss that turn. Reconnect to keep playing.',
+                  'ในห้องที่ไม่จับเวลา ถ้าคุณออฟไลน์ครบ 30 วินาทีและคนอื่นรอตาคุณมาแล้ว 15 วินาที ระบบจะข้ามตานั้น เมื่อเชื่อมต่อใหม่คุณยังเล่นต่อได้',
+                  'In an untimed room, if you’re offline for 30 seconds and your turn has been waiting for 15 seconds, you miss that turn. Reconnect to keep playing.',
                 )}
               </li>
               <li>
