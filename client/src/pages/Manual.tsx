@@ -201,8 +201,8 @@ export default function Manual() {
         <h3>{t('เล่นกับบอท', 'Play against the bot')}</h3>
         <p>
           {t(
-            'เลือก “เล่น” → “กับบอท” แล้วเลือกระดับความยาก บอทสุ่มจากตาที่ระบบแนะนำสูงสุด 5 อันดับ ยิ่งระดับสูงยิ่งเลือกตาอันดับแรกบ่อยขึ้น ระดับยากมากเลือกอันดับแรกเสมอ ในตั้งค่าเกมเลือกได้ว่าใครเดินก่อน กด “ย้อนตา” เพื่อกลับไปก่อนตาล่าสุดของคุณ',
-            'Choose Play → Vs. bot and select a difficulty. The bot draws from up to five recommended moves. Higher levels pick the top move more often, and Very hard always picks it. In Game settings, choose who moves first. Undo returns to the position before your last move.',
+            'เลือก “เล่น” → “กับบอท” แล้วเลือกระดับความยาก ค่าเริ่มต้นคือ “กลาง” บอทเลือกจากตาที่ระบบแนะนำสูงสุด 5 อันดับ ระดับ “ยากมาก” เลือกอันดับแรกทุกตา เลือกคนเดินก่อนได้ใน “ตั้งค่าเกม” ส่วน “ย้อนตา” จะพากลับไปก่อนตาล่าสุดของคุณ',
+            'Choose Play → Vs. bot and pick a difficulty. Medium is the default. The bot chooses from up to five ranked moves and Very hard always plays the top move. Use Game settings to choose who moves first. Undo returns to the position before your last move.',
           )}
         </p>
         <h3>{t('คำแนะนำตาต่อไประหว่างเล่น', 'Next-move advice during play')}</h3>
@@ -576,8 +576,8 @@ export default function Manual() {
           </li>
           <li>
             {t(
-              'การตั้งค่าห้อง: เวลาคิดต่อคนและใครเดินก่อน หรือจำนวนผู้เล่นของห้อง 3–8 คน',
-              'Room settings: thinking time per player and who moves first, or the number of players in a 3–8 player room.',
+              'บันทึกเวลาคิดต่อคนทั้งสองโหมด ห้อง 2 คนบันทึกวิธีเลือกคนเดินก่อน และห้อง 3–8 คนบันทึกจำนวนผู้เล่น',
+              'Both room types record time per player. Two-player rooms also record how the first player is chosen. Rooms for 3–8 players record the player count.',
             )}
           </li>
         </ul>

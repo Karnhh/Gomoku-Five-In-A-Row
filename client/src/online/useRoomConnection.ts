@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n.tsx';
-import { ApiError, roomProblem } from './api.ts';
+import { roomProblem } from './roomTransport.ts';
+import type { RoomAction } from './roomTransport.ts';
 import { forgetToken, saveToken, seatKey } from './seat.ts';
 
 type Join = (code: string, key: string) => Promise<{ token: string } | { spectator: true }>;
@@ -104,21 +105,26 @@ export function useRoomConnection<T>(
   }
 
   // The exit dialog and Ready controls share the same pending action.
-  async function act(request: () => Promise<T>): Promise<boolean> {
+  async function act(request: () => Promise<RoomAction<T>>): Promise<boolean> {
     if (acting.current) return false;
     acting.current = true;
     setBusy(true);
     setNotice('');
     try {
-      accept(await request());
-      return true;
-    } catch (error) {
-      if (error instanceof ApiError && error.room) accept(error.room as T);
+      const result = await request();
+      if (result.ok) {
+        accept(result.room);
+        return true;
+      }
+      if (result.room !== undefined) accept(result.room);
       setNotice(
-        error instanceof ApiError && error.status !== 0
+        result.status !== 0
           ? t('สถานะห้องเปลี่ยนไปแล้ว ลองอีกครั้ง', 'The room has changed. Please try again.')
           : t('เชื่อมต่อไม่ได้ ลองอีกครั้ง', 'Could not connect. Please try again.'),
       );
+      return false;
+    } catch {
+      setNotice(t('เชื่อมต่อไม่ได้ ลองอีกครั้ง', 'Could not connect. Please try again.'));
       return false;
     } finally {
       acting.current = false;

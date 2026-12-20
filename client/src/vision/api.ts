@@ -2,7 +2,7 @@
 // the server. The neuro-symbolic logic itself is in ai/neuro-symbolic and runs
 // on the server, where the API key is.
 import type { BoardFromPicture, Corners } from '@gomoku/ai/neuro-symbolic';
-import { API } from '../online/api.ts';
+import { API } from '../apiBase.ts';
 
 export type VisionMode = 'mock' | 'gemini';
 export type VisionStatus = VisionMode | 'off' | 'unreachable' | 'restricted';

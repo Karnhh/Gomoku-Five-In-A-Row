@@ -2301,7 +2301,7 @@ h3,
   text-wrap: balance;
 }
 
-/* Next-move advice box (components/Advice.tsx, HintBox) */
+/* Next-move advice box (components/HintBox.tsx) */
 .hint-head {
   display: flex;
   align-items: center;

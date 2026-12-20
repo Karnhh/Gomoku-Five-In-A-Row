@@ -6,8 +6,10 @@ import { Link, useParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel, emptyBoard, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import type { AdviceInfo, RoomView } from '@gomoku/shared/room';
+import { Clock } from '../components/Clock.tsx';
 import Board from '../components/Board.tsx';
-import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { HintBox } from '../components/HintBox.tsx';
+import { useAdvice } from '../components/useAdvice.ts';
 import { getRoom, joinRoom, sendMove, sendPause, sendReady, sendRematch, sendResign, sendUndo } from '../online/api.ts';
 import Modal from '../components/Modal.tsx';
 import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
@@ -19,14 +21,11 @@ import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 
+import { acceptTwoPlayerRoom, onlineTwoPlayerClock } from '../online/roomSnapshot.ts';
+import type { RoomSnapshot } from '../online/roomSnapshot.ts';
+
 /** shown instead of the position during a time-out, so nobody can study it */
 const HIDDEN_BOARD = emptyBoard();
-
-/** A clock reading as m:ss, rounded up so 0:00 only shows when the time is really gone. */
-const fmt = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
 
 /** A two-player online room, for a player or a spectator. */
 export default function Room() {
@@ -41,7 +40,7 @@ export default function Room() {
 function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t } = useLang();
-  const [room, setRoom] = useState<RoomView | null>(null);
+  const [room, setRoom] = useState<RoomSnapshot<RoomView> | null>(null);
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -55,12 +54,9 @@ function JoinedRoom({ code }: { code: string }) {
   const timeChanges = useRef(0);
   const stopPresses = useRef(0);
   const [, setTick] = useState(0);
-  /** performance.now() when `room` arrived, to run the clocks between polls */
-  const syncedAt = useRef(0);
-
   const accept = useCallback((v: RoomView) => {
-    syncedAt.current = performance.now();
-    setRoom((prev) => (prev && prev.version > v.version ? prev : v)); // ignore stale polls
+    const receivedAt = performance.now();
+    setRoom((prev) => acceptTwoPlayerRoom(prev, v, receivedAt));
   }, []);
 
   const { token, saved, problem, retry, act, busy, notice } = useRoomConnection(
@@ -81,11 +77,8 @@ function JoinedRoom({ code }: { code: string }) {
     return () => clearInterval(id);
   }, [ticking]);
 
-  // every poll brings a new array, so key the board on the moves themselves:
-  // otherwise the advisor would restart once a second
-  const movesKey = room?.moves.join(',') ?? '';
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const board = useMemo(() => boardFromMoves(room?.moves ?? []), [movesKey]);
+  const moves = room?.moves;
+  const board = useMemo(() => boardFromMoves(moves ?? []), [moves]);
   // Advice is private to this device: a player gets it on their own turn only,
   // a spectator for whoever is to move. The engine runs here, not on the server.
   const adviceTurn: Player = room?.turn ?? 1;
@@ -147,7 +140,8 @@ function JoinedRoom({ code }: { code: string }) {
   const cancelReady = () => act(() => sendReady(code, token, false, rematchPending ? room.game + 1 : room.game));
   // time-out: count down locally between polls
   const pause = room.pause;
-  const pauseLeft = pause ? pause.msLeft - (performance.now() - syncedAt.current) : 0;
+  const now = performance.now();
+  const pauseLeft = pause ? pause.msLeft - (now - room.receivedAt) : 0;
   const pauseOn = playing && pause?.state === 'on' && pauseLeft > 0;
   const pauseAsked = playing && pause?.state === 'asked' && pauseLeft > 0;
   const pauseSecs = Math.max(1, Math.ceil(pauseLeft / 1000));
@@ -155,9 +149,7 @@ function JoinedRoom({ code }: { code: string }) {
   const colorName = (c: Player) => (c === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
   const who = (c: Player) => (you === null ? colorName(c) : c === you ? t('คุณ', 'You') : t('เพื่อน', 'Friend'));
 
-  const clock: [number, number] = [room.clock[0], room.clock[1]];
-  if (playing && room.minutes > 0 && !pauseOn)
-    clock[room.turn - 1] = Math.max(0, clock[room.turn - 1] - (performance.now() - syncedAt.current));
+  const clock = onlineTwoPlayerClock(room, now);
 
   const tap = (cell: number) => {
     if (!myTurn || !token) return;
@@ -255,9 +247,7 @@ function JoinedRoom({ code }: { code: string }) {
         </span>
       </div>
       {room.status === 'waiting' && room.joined[c - 1] && <ReadyMark ready={room.ready.includes(c)} />}
-      {room.minutes > 0 && (
-        <span className={`clock mono ${clock[c - 1] < 30_000 ? 'low' : ''}`}>{fmt(clock[c - 1])}</span>
-      )}
+      {room.minutes > 0 && <Clock ms={clock[c - 1]} />}
     </div>
   );
 

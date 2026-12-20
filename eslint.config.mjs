@@ -55,7 +55,7 @@ export default defineConfig(
         'warn',
         {
           allowConstantExport: true,
-          allowExportNames: ['useLang', 'useAdvice', 'fmtScore', 'canUseLiveCamera', 'buildFrames'],
+          allowExportNames: ['useLang', 'fmtScore', 'canUseLiveCamera', 'buildFrames'],
         },
       ],
     },
