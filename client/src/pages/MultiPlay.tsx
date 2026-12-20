@@ -132,7 +132,6 @@ export default function MultiPlay() {
                 <button
                   key={k}
                   aria-pressed={settings.players === k}
-                  className={settings.players === k ? 'on' : ''}
                   onClick={() => setSettings((s) => ({ ...s, players: k }))}
                 >
                   {k}
@@ -212,7 +211,7 @@ export default function MultiPlay() {
                 'It watches for threats from everyone, even players whose turn is a while away. The cost is pessimism: real opponents each want to win and do not team up, and the more players there are, the fewer full rounds the helper can look ahead.',
               )}
             </p>
-            <Link className="inline-link" to="/play">
+            <Link className="btn sm" to="/play">
               {t('← กลับไปเล่น 2 คน', '← Back to two players')}
             </Link>
           </details>

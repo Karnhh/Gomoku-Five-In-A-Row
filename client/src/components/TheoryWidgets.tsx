@@ -201,11 +201,11 @@ export function OrderingBench() {
     <div className="widget">
       <div className="widget-controls">
         <span className="field-label">{t('ความลึก', 'Depth')}</span>
-        <div className="seg small">
+        <div className="seg small" role="group" aria-label={t('ความลึก', 'Depth')}>
           {[3, 4, 5].map((d) => (
             <button
               key={d}
-              className={depth === d ? 'on' : ''}
+              aria-pressed={depth === d}
               onClick={() => {
                 setDepth(d);
                 setRows(null);

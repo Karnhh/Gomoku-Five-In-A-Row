@@ -46,6 +46,12 @@
   --p7-edge: #a8510a;
   --p8: #22b5d0;
   --p8-edge: #127487;
+  /* Standalone controls and the choices inside a segmented control share one shape. */
+  --control-radius: 10px;
+  --control-height: 44px;
+  --control-gap: 8px;
+  --control-border: color-mix(in srgb, var(--ink) 12%, var(--border));
+  --control-shadow: 0 1px 2px rgb(30 20 12 / 6%);
   --font: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   color-scheme: light;
@@ -135,33 +141,9 @@ button {
 .nav a.link {
   text-decoration: none;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   color: var(--muted);
-  font-weight: 500;
   white-space: nowrap;
-}
-.nav a.link:hover {
-  color: var(--text);
-  background: var(--surface-2);
-}
-.lang-toggle {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  overflow: hidden;
-  flex: none;
-}
-.lang-toggle button {
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-}
-.lang-toggle button.on {
-  background: var(--text);
-  color: var(--bg);
 }
 
 .page {
@@ -279,15 +261,15 @@ p {
   max-width: 70ch;
   font-size: 17px;
 }
-.inline-link {
+/* Underlines are reserved for references embedded in text. */
+.inline-link,
+main :is(p, li) a:not(.btn) {
   color: var(--accent);
   font-weight: 600;
-  text-decoration: none;
-}
-.inline-link:hover {
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: 0.2em;
 }
-
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -295,66 +277,89 @@ p {
   padding: 20px;
   box-shadow: var(--shadow);
 }
-.btn {
+/* Actions use .btn, including links styled as calls to action. Only the main
+   action uses .primary. Size modifiers change spacing, never shape or color. */
+.btn,
+.seg > :is(button, a) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  cursor: pointer;
-  font-weight: 500;
+  min-height: var(--control-height);
+  border-radius: var(--control-radius);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
   text-decoration: none;
+  text-wrap: balance;
+  cursor: pointer;
 }
-.btn:hover {
-  background: var(--surface-2);
+.btn {
+  padding: 8px 14px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--control-shadow);
 }
 .btn.primary {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
-}
-.btn.primary:hover {
-  opacity: 0.9;
+  background: var(--lacquer);
+  border-color: transparent;
+  color: #fffaf2;
+  box-shadow: 0 3px 10px #8e2f181c;
 }
 .btn.big {
+  min-height: 52px;
   padding: 12px 20px;
   font-size: 17px;
 }
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.btn.sm,
+.callout .confirm-actions .btn {
+  padding: 4px 10px;
+  font-size: 14px;
 }
-.btn:focus-visible,
-.seg button:focus-visible,
-.move-list button:focus-visible {
+.btn[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: currentColor;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+:is(a, button, input, select, summary):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.hero-actions {
+  display: flex;
+  gap: var(--control-gap);
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
 
+/* A single selection, whether it changes a setting or navigates a section. */
 .seg {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
   background: var(--surface-2);
-  border-radius: 12px;
+  border-radius: calc(var(--control-radius) + 4px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
 }
-.seg button {
-  border: 0;
+.seg > :is(button, a) {
+  border: none;
   background: transparent;
   padding: 7px 12px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-weight: 500;
   color: var(--muted);
 }
-.seg button.on {
+.seg > :is([aria-pressed='true'], [aria-current='page']) {
   background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow);
+  color: var(--accent);
+  box-shadow:
+    var(--control-shadow),
+    inset 0 0 0 1px color-mix(in srgb, currentColor 34%, transparent);
 }
 .seg.small button {
   padding: 4px 10px;
@@ -792,9 +797,13 @@ kbd,
 }
 
 /* ---------- online room ---------- */
+.join-row > .field {
+  flex: 1 1 9em;
+  min-width: 0;
+}
 .join-row {
   display: flex;
-  gap: 8px;
+  gap: var(--control-gap);
   align-items: flex-end;
   flex-wrap: wrap;
   width: 100%;
@@ -805,16 +814,13 @@ kbd,
   font-size: 20px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  width: 9.5em;
+  width: 100%;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: var(--text);
-}
-.code-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  min-height: var(--control-height);
 }
 .notice {
   color: var(--danger);
@@ -841,10 +847,10 @@ kbd,
 .callout.ask {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--control-gap);
   align-items: center;
 }
-.callout.ask span {
+.callout.ask > span {
   flex: 1 1 160px;
 }
 .callout.danger {
@@ -915,7 +921,8 @@ kbd,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
 }
 .room-footer > .btn,
 .room-footer .check input {
@@ -944,13 +951,21 @@ kbd,
   margin: 6px 0 20px;
   color: var(--muted);
 }
-.exit-actions {
+.confirm-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--control-gap);
 }
-.exit-actions .btn {
-  flex: 1 0 auto;
+.confirm-actions .btn {
+  flex: 1 1 auto;
+}
+@media (max-width: 360px) {
+  .exit-dialog .confirm-actions .btn {
+    padding-inline: 8px;
+  }
+}
+.callout .confirm-actions {
+  flex: 1 1 100%;
 }
 .pause-overlay[open] {
   position: fixed;
@@ -1117,11 +1132,12 @@ kbd,
   min-width: 0;
   max-width: 100%;
   padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
+  min-height: var(--control-height);
 }
 .ns-camera-pick input[type='range'] {
   flex: 1 1 160px;
@@ -1244,12 +1260,12 @@ kbd,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--control-gap);
 }
 .edit-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--control-gap);
 }
 .edit-actions .btn {
   padding-inline: 8px;
@@ -1260,9 +1276,6 @@ kbd,
 }
 .board-tools .gap {
   margin-left: 8px;
-}
-.seg button .chip-stone {
-  vertical-align: -3px;
 }
 .help {
   margin-top: 10px;
@@ -1373,10 +1386,6 @@ kbd,
     transform: scaleX(1);
   }
 }
-.btn.sm {
-  padding: 4px 10px;
-  font-size: 14px;
-}
 .best-row {
   display: flex;
   flex-wrap: wrap;
@@ -1415,18 +1424,12 @@ kbd,
   gap: 8px;
   align-items: center;
   padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  border: 1px solid var(--control-border);
   background: var(--surface);
   cursor: pointer;
   text-align: left;
-}
-.move-list button:hover {
-  background: var(--surface-2);
-}
-.move-list li:first-child button {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  min-height: var(--control-height);
 }
 .move-list .rank {
   font-size: 12px;
@@ -1599,7 +1602,7 @@ kbd,
 .tree-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--control-gap);
   align-items: center;
   min-height: 40px;
 }
@@ -1654,14 +1657,11 @@ kbd,
   margin-bottom: 6px;
   text-decoration: none;
   padding: 7px 12px;
-  border-radius: 10px;
+  border-radius: var(--control-radius);
   background: var(--surface-2);
   font-size: 14px;
   font-weight: 500;
-}
-.toc a:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
+  min-height: var(--control-height);
 }
 .t-section {
   margin-top: 44px;
@@ -1706,7 +1706,7 @@ kbd,
 .widget-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: var(--control-gap);
   align-items: center;
   margin-top: 10px;
 }
@@ -1976,7 +1976,7 @@ kbd,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--control-gap);
   margin-bottom: 14px;
 }
 .arch-bar .btn {
@@ -2115,7 +2115,7 @@ kbd,
   min-width: 0;
   padding: 10px 12px;
   border: 1.5px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -2307,7 +2307,6 @@ kbd,
 .anode.link {
   flex: 0 1 auto;
   padding: 6px 14px 6px 12px;
-  border-radius: 999px;
 }
 .anode.link .anode-icon {
   width: 34px;
@@ -2388,7 +2387,6 @@ kbd,
 }
 .arch-loop-row > .anode {
   padding: 7px 16px 7px 11px;
-  border-radius: 999px;
 }
 .arch-loop-row .anode-icon {
   width: 32px;
@@ -2750,9 +2748,6 @@ kbd,
   text-decoration: none;
   white-space: nowrap;
 }
-.footer a:hover {
-  text-decoration: underline;
-}
 .refs-page {
   max-width: 860px;
 }
@@ -2777,10 +2772,6 @@ kbd,
 .refs-list .cite {
   margin: 0 0 4px;
 }
-.refs-page a {
-  color: var(--accent);
-}
-
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .pattern-grid {
@@ -3061,17 +3052,8 @@ kbd,
    Only once such a pointer has been seen (App adds .can-hover), so a finger tap
    on a phone never leaves an effect stuck. Everything here moves with transform,
    color or shadow, which the browser animates at the screen's own rate. */
-.btn,
-.seg button,
-.lang-toggle button,
-.nav a.link,
-.toc a,
-.move-list button,
-.check input,
 .ns-camera-pick select,
-.ns-drop,
-.card.pattern,
-details > summary {
+.ns-drop {
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease,
@@ -3080,27 +3062,6 @@ details > summary {
     color 0.15s ease,
     opacity 0.15s ease;
 }
-.can-hover .btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
-}
-.can-hover .btn:active:not(:disabled) {
-  transform: translateY(0) scale(0.98);
-  box-shadow: none;
-}
-.can-hover .seg button:hover:not(.on):not(:disabled) {
-  background: color-mix(in srgb, var(--surface) 65%, transparent);
-  color: var(--text);
-  transform: translateY(-1px);
-}
-.can-hover .lang-toggle button:hover:not(.on) {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.can-hover .toc a:hover,
-.can-hover .move-list button:hover {
-  transform: translateX(2px);
-}
 .can-hover .ns-camera-pick select:hover:not(:disabled),
 .can-hover .ns-drop:hover {
   border-color: var(--accent);
@@ -3108,12 +3069,6 @@ details > summary {
 .can-hover .ns-camera-pick input[type='range']:hover,
 .can-hover .pause-range input:hover {
   filter: brightness(1.15);
-}
-.can-hover details > summary:hover {
-  color: var(--accent);
-}
-details > summary {
-  cursor: pointer;
 }
 
 /* the board: a faint stone of the color a tap would place, under a mouse or a hovering Pencil */

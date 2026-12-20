@@ -247,13 +247,13 @@ export default function Analyze() {
             <div className="field-inline">
               <span className="field-label">{t('แนะนำให้', 'Advice for')}</span>
               <div className="seg small" role="group" aria-label={t('แนะนำให้', 'Advice for')}>
-                <button aria-pressed={me === 1} className={me === 1 ? 'on' : ''} onClick={() => setMe(1)}>
+                <button aria-pressed={me === 1} onClick={() => setMe(1)}>
                   <span className="chip-stone sm black" /> {t('ดำ', 'Black')}
                 </button>
-                <button aria-pressed={me === 2} className={me === 2 ? 'on' : ''} onClick={() => setMe(2)}>
+                <button aria-pressed={me === 2} onClick={() => setMe(2)}>
                   <span className="chip-stone sm white" /> {t('ขาว', 'White')}
                 </button>
-                <button aria-pressed={me === 0} className={me === 0 ? 'on' : ''} onClick={() => setMe(0)}>
+                <button aria-pressed={me === 0} onClick={() => setMe(0)}>
                   {t('ทั้งสองฝ่าย', 'Both sides')}
                 </button>
               </div>
@@ -261,30 +261,16 @@ export default function Analyze() {
             <div className="field-inline">
               <span className="field-label">{t('จัดหมาก', 'Set up')}</span>
               <div className="seg small" role="group" aria-label={t('จัดหมาก', 'Set up')}>
-                <button
-                  aria-pressed={brush === 'auto'}
-                  className={brush === 'auto' ? 'on' : ''}
-                  onClick={() => setBrush('auto')}
-                >
+                <button aria-pressed={brush === 'auto'} onClick={() => setBrush('auto')}>
                   {t('สลับสี', 'Alternate')}
                 </button>
-                <button
-                  aria-pressed={brush === 1}
-                  className={brush === 1 ? 'on' : ''}
-                  onClick={() => setBrush(1)}
-                  aria-label={t('ดำ', 'Black')}
-                >
+                <button aria-pressed={brush === 1} onClick={() => setBrush(1)} aria-label={t('ดำ', 'Black')}>
                   <span className="chip-stone sm black" />
                 </button>
-                <button
-                  aria-pressed={brush === 2}
-                  className={brush === 2 ? 'on' : ''}
-                  onClick={() => setBrush(2)}
-                  aria-label={t('ขาว', 'White')}
-                >
+                <button aria-pressed={brush === 2} onClick={() => setBrush(2)} aria-label={t('ขาว', 'White')}>
                   <span className="chip-stone sm white" />
                 </button>
-                <button aria-pressed={brush === 0} className={brush === 0 ? 'on' : ''} onClick={() => setBrush(0)}>
+                <button aria-pressed={brush === 0} onClick={() => setBrush(0)}>
                   {t('ลบ', 'Erase')}
                 </button>
               </div>
@@ -369,21 +355,13 @@ export default function Analyze() {
 
         <div className="analyze-side">
           <div className="seg tabs" role="group" aria-label={t('เครื่องมือวิเคราะห์', 'Analysis tools')}>
-            <button
-              aria-pressed={tab === 'advisor'}
-              className={tab === 'advisor' ? 'on' : ''}
-              onClick={() => setTab('advisor')}
-            >
+            <button aria-pressed={tab === 'advisor'} onClick={() => setTab('advisor')}>
               {t('คำแนะนำ', 'Suggestions')}
             </button>
-            <button aria-pressed={tab === 'tree'} className={tab === 'tree' ? 'on' : ''} onClick={() => setTab('tree')}>
+            <button aria-pressed={tab === 'tree'} onClick={() => setTab('tree')}>
               {t('ต้นไม้เกม', 'Game tree')}
             </button>
-            <button
-              aria-pressed={tab === 'photo'}
-              className={tab === 'photo' ? 'on' : ''}
-              onClick={() => setTab('photo')}
-            >
+            <button aria-pressed={tab === 'photo'} onClick={() => setTab('photo')}>
               {t('อ่านรูป', 'Photo')}
             </button>
           </div>
@@ -495,12 +473,7 @@ export default function Analyze() {
                     <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
                     <div className="seg small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
                       {THINK_TIMES.map((ms) => (
-                        <button
-                          key={ms}
-                          aria-pressed={timeMs === ms}
-                          className={timeMs === ms ? 'on' : ''}
-                          onClick={() => setTimeMs(ms)}
-                        >
+                        <button key={ms} aria-pressed={timeMs === ms} onClick={() => setTimeMs(ms)}>
                           {ms / 1000}s
                         </button>
                       ))}
@@ -570,12 +543,7 @@ export default function Analyze() {
                   <span className="field-label">{t('จำนวนตาที่พิจารณาต่อจุด', 'Moves per node')}</span>
                   <div className="seg small" role="group" aria-label={t('จำนวนตาที่พิจารณาต่อจุด', 'Moves per node')}>
                     {[3, 4, 5, 6].map((w) => (
-                      <button
-                        key={w}
-                        aria-pressed={width === w}
-                        className={width === w ? 'on' : ''}
-                        onClick={() => setWidth(w)}
-                      >
+                      <button key={w} aria-pressed={width === w} onClick={() => setWidth(w)}>
                         {w}
                       </button>
                     ))}

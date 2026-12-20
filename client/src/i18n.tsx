@@ -62,23 +62,11 @@ export function useLang() {
 export function LangToggle() {
   const { lang, setLang } = useLang();
   return (
-    <div className="lang-toggle" role="group" aria-label="Language / ภาษา">
-      <button
-        className={lang === 'th' ? 'on' : ''}
-        onClick={() => setLang('th')}
-        aria-pressed={lang === 'th'}
-        aria-label="ภาษาไทย"
-        lang="th"
-      >
+    <div className="seg lang-toggle" role="group" aria-label="Language / ภาษา">
+      <button onClick={() => setLang('th')} aria-pressed={lang === 'th'} aria-label="ภาษาไทย" lang="th">
         TH
       </button>
-      <button
-        className={lang === 'en' ? 'on' : ''}
-        onClick={() => setLang('en')}
-        aria-pressed={lang === 'en'}
-        aria-label="English"
-        lang="en"
-      >
+      <button onClick={() => setLang('en')} aria-pressed={lang === 'en'} aria-label="English" lang="en">
         EN
       </button>
     </div>

@@ -14,6 +14,7 @@ import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
 import { RoomEntry, RoomFooter, RoomsDisabled } from '../online/SeatControls.tsx';
 import { getMulti } from '../online/multiApi.ts';
+import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
@@ -333,18 +334,19 @@ function JoinedRoom({ code }: { code: string }) {
               <div className="callout ask">
                 <span>{t('ส่งคำขอย้อนตาแล้ว รอเพื่อนตอบ', 'Undo requested. Waiting for your friend.')}</span>
                 <button className="btn sm" onClick={() => act(() => sendUndo(code, token, 'cancel'))}>
-                  {t('ยกเลิกคำขอ', 'Cancel')}
+                  {t('ยกเลิกคำขอ', 'Cancel request')}
                 </button>
               </div>
             ) : (
               <div className="callout ask">
                 <span>{t('เพื่อนขอย้อนตาล่าสุด', 'Your friend asks to take back their last move.')}</span>
-                <button className="btn sm primary" onClick={() => act(() => sendUndo(code, token, 'accept'))}>
-                  {t('ยอมรับ', 'Accept')}
-                </button>
-                <button className="btn sm" onClick={() => act(() => sendUndo(code, token, 'decline'))}>
-                  {t('ปฏิเสธ', 'Decline')}
-                </button>
+                <ConfirmActions
+                  cancelLabel={t('ปฏิเสธ', 'Decline')}
+                  confirmLabel={t('ยอมรับ', 'Accept')}
+                  onCancel={() => act(() => sendUndo(code, token, 'decline'))}
+                  onConfirm={() => act(() => sendUndo(code, token, 'accept'))}
+                  disabled={busy}
+                />
               </div>
             ))}
           {playing && room.undoBy !== null && you === null && (
@@ -371,7 +373,7 @@ function JoinedRoom({ code }: { code: string }) {
                   )}
                 </span>
                 <button className="btn sm" onClick={() => act(() => sendPause(code, token, 'cancel'))}>
-                  {t('ยกเลิกคำขอ', 'Cancel')}
+                  {t('ยกเลิกคำขอ', 'Cancel request')}
                 </button>
               </div>
             ) : (
@@ -384,12 +386,13 @@ function JoinedRoom({ code }: { code: string }) {
                   <br />
                   <small className="muted">{t('เกมยังเดินต่อระหว่างนี้', 'Play goes on meanwhile.')}</small>
                 </span>
-                <button className="btn sm primary" onClick={() => act(() => sendPause(code, token, 'accept'))}>
-                  {t('ตกลง', 'Agree')}
-                </button>
-                <button className="btn sm" onClick={() => act(() => sendPause(code, token, 'decline'))}>
-                  {t('ปฏิเสธ', 'Refuse')}
-                </button>
+                <ConfirmActions
+                  cancelLabel={t('ปฏิเสธ', 'Decline')}
+                  confirmLabel={t('ยอมรับ', 'Accept')}
+                  onCancel={() => act(() => sendPause(code, token, 'decline'))}
+                  onConfirm={() => act(() => sendPause(code, token, 'accept'))}
+                  disabled={busy}
+                />
               </div>
             ))}
 
@@ -458,35 +461,29 @@ function JoinedRoom({ code }: { code: string }) {
                   )}
                 </small>
               </label>
-              <button
-                className="btn sm primary"
-                onClick={() => {
+              <ConfirmActions
+                confirmLabel={t('ส่งคำขอ', 'Send request')}
+                onCancel={() => setPauseAsk(false)}
+                onConfirm={() => {
                   setPauseAsk(false);
                   void act(() => sendPause(code, token, 'request', pauseSeconds));
                 }}
-              >
-                {t('ส่งคำขอ', 'Send request')}
-              </button>
-              <button className="btn sm" onClick={() => setPauseAsk(false)}>
-                {t('ยกเลิก', 'Cancel')}
-              </button>
+                disabled={busy}
+              />
             </div>
           )}
           {resignAsk && playing && you !== null && (
             <div className="callout ask danger">
               <span>{t('ยอมแพ้เกมนี้ใช่ไหม', 'Resign this game?')}</span>
-              <button
-                className="btn sm primary"
-                onClick={() => {
+              <ConfirmActions
+                confirmLabel={t('ยืนยันยอมแพ้', 'Yes, resign')}
+                onCancel={() => setResignAsk(false)}
+                onConfirm={() => {
                   setResignAsk(false);
                   void act(() => sendResign(code, token));
                 }}
-              >
-                {t('ยืนยันยอมแพ้', 'Yes, resign')}
-              </button>
-              <button className="btn sm" onClick={() => setResignAsk(false)}>
-                {t('ยกเลิก', 'Cancel')}
-              </button>
+                disabled={busy}
+              />
             </div>
           )}
           {notice && (

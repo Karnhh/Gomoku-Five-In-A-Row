@@ -53,12 +53,7 @@ export default function OnlineLobby() {
           <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
           <div className="seg" role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
             {firstOptions.map(([v, label]) => (
-              <button
-                key={v}
-                aria-pressed={first === v}
-                className={first === v ? 'on' : ''}
-                onClick={() => setFirst(v)}
-              >
+              <button key={v} aria-pressed={first === v} onClick={() => setFirst(v)}>
                 {label}
               </button>
             ))}
@@ -68,12 +63,7 @@ export default function OnlineLobby() {
           <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
           <div className="seg" role="group" aria-label={t('เวลาคิดต่อคน', 'Time per player')}>
             {[0, 3, 5, 10].map((m) => (
-              <button
-                key={m}
-                aria-pressed={minutes === m}
-                className={minutes === m ? 'on' : ''}
-                onClick={() => setMinutes(m)}
-              >
+              <button key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>
                 {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
               </button>
             ))}
