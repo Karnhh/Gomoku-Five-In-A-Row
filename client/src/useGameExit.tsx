@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
 import type { BlockerFunction } from 'react-router-dom';
+import ConfirmActions from './components/ConfirmActions.tsx';
 import { useLang } from './i18n.tsx';
 import Modal from './components/Modal.tsx';
 
@@ -44,14 +45,12 @@ export function useGameExit(inProgress: boolean) {
     <Modal className="exit-dialog" label={title} description="exit-message" onCancel={() => decide(false)}>
       <h2>{title}</h2>
       <p id="exit-message">{t('ถ้าออกตอนนี้ หมากที่วางไว้จะหายไป', 'Leaving now will discard your moves.')}</p>
-      <div className="exit-actions">
-        <button className="btn primary" onClick={() => decide(false)}>
-          {t('เล่นต่อ', 'Keep playing')}
-        </button>
-        <button className="btn" onClick={() => decide(true)}>
-          {t('ออกจากเกม', 'Leave game')}
-        </button>
-      </div>
+      <ConfirmActions
+        cancelLabel={t('เล่นต่อ', 'Keep playing')}
+        confirmLabel={t('ออกจากเกม', 'Leave game')}
+        onCancel={() => decide(false)}
+        onConfirm={() => decide(true)}
+      />
     </Modal>
   );
   return { requestExit, exitDialog };

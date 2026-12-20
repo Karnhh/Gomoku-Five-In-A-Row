@@ -23,6 +23,7 @@ import {
   sendMultiStart,
 } from '../online/multiApi.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
+import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
@@ -307,18 +308,15 @@ function JoinedRoom({ code }: { code: string }) {
                   'Withdraw from this game? You can stay and watch. Your stones remain on the board, but you can’t play again until the next game.',
                 )}
               </span>
-              <button
-                className="btn sm primary"
-                onClick={() => {
+              <ConfirmActions
+                confirmLabel={t('ยืนยันถอนตัว', 'Yes, withdraw')}
+                onCancel={() => setLeaveAsk(false)}
+                onConfirm={() => {
                   setLeaveAsk(false);
                   void act(() => sendMultiLeave(code, token));
                 }}
-              >
-                {t('ยืนยันถอนตัว', 'Yes, withdraw')}
-              </button>
-              <button className="btn sm" onClick={() => setLeaveAsk(false)}>
-                {t('ยกเลิก', 'Cancel')}
-              </button>
+                disabled={busy}
+              />
             </div>
           )}
           {notice && (

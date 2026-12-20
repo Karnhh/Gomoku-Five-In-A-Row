@@ -37,7 +37,7 @@ export function Icon({ name }: { name: keyof typeof paths }) {
 export function LearnNav() {
   const { t } = useLang();
   return (
-    <nav className="learn-nav" aria-label={t('เรียนรู้', 'Learn')}>
+    <nav className="seg learn-nav" aria-label={t('เรียนรู้', 'Learn')}>
       <NavLink to="/theory">{t('ทฤษฎี', 'Theory')}</NavLink>
       <NavLink to="/patterns">{t('รูปแบบหมาก', 'Patterns')}</NavLink>
       <NavLink to="/manual">{t('คู่มือ', 'Help')}</NavLink>
@@ -52,7 +52,7 @@ export function Modes({ mode, change }: { mode: 'local' | 'online' | 'multi'; ch
   return (
     <div className="seg modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
       {change ? (
-        <button aria-pressed={mode === 'local'} className={mode === 'local' ? 'on' : ''} onClick={() => change(false)}>
+        <button aria-pressed={mode === 'local'} onClick={() => change(false)}>
           {t('2 คน', '2 players')}
         </button>
       ) : (
@@ -60,17 +60,13 @@ export function Modes({ mode, change }: { mode: 'local' | 'online' | 'multi'; ch
       )}
       {ONLINE_ENABLED &&
         (change ? (
-          <button
-            aria-pressed={mode === 'online'}
-            className={mode === 'online' ? 'on' : ''}
-            onClick={() => change(true)}
-          >
+          <button aria-pressed={mode === 'online'} onClick={() => change(true)}>
             {t('ออนไลน์', 'Online')}
           </button>
         ) : (
           <Link to="/play?online=1">{t('ออนไลน์', 'Online')}</Link>
         ))}
-      <Link aria-current={mode === 'multi' ? 'page' : undefined} className={mode === 'multi' ? 'on' : ''} to="/multi">
+      <Link aria-current={mode === 'multi' ? 'page' : undefined} to="/multi">
         {t('3–8 คน', '3–8 players')}
       </Link>
     </div>

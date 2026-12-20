@@ -1,7 +1,7 @@
 /* Gomoku stylesheet, part 2 of 2: the redesign layer (loaded after styles.css, which it
    overrides where both set the same thing). Sections, top to bottom:
      theme tokens, the landing page and its scenery, the menu
-     stones and chips (3D light for every color), the replay pill
+     stones and chips (3D light for every color), the replay control
      shared controls and game tables, the setup cards, the game screens
      the analysis page (portrait, landscape and wide), the Learn pages
      the color picker, palettes (paper and charcoal), spring blossom, night lanterns
@@ -82,29 +82,31 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--control-height);
   font-weight: 600;
 }
 
-.guide {
-  width: 44px;
+.guide,
+.theme-trigger {
+  width: var(--control-height);
   color: var(--muted);
-  /* round like the theme button beside it, so their hover fills match */
-  border-radius: 50%;
+  border-radius: var(--control-radius);
 }
 .lang-toggle {
-  margin: 0;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
 }
 .lang-toggle button {
-  padding: 7px 13px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 13px;
 }
 .footer a {
   color: var(--ink);
   font-weight: 500;
-}
-.footer a:hover,
-.guide:hover {
-  color: var(--seal);
 }
 .landing,
 .route:has(.play-setup) {
@@ -185,37 +187,18 @@
   gap: 12px;
   max-width: 395px;
 }
-.launch a {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  align-items: center;
-  border: 1px solid #918d7e66;
-  border-radius: 14px;
+.launch .btn {
+  gap: 10px;
   min-height: 56px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 17px;
-  background: color-mix(in srgb, var(--surface) 87%, transparent);
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s;
 }
-.launch a:first-child {
+.launch .primary {
   grid-column: 1/-1;
-  background: var(--ink);
-  color: var(--bg);
   padding-inline: 24px;
   min-height: 66px;
   font-size: 20px;
-  border: none;
 }
-.launch a:first-child svg:last-child {
+.launch .primary svg:last-child {
   margin-left: auto;
-}
-.can-hover .launch a:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 16px #2a24151a;
 }
 .showcase {
   position: relative;
@@ -353,29 +336,12 @@
   top: calc(100% + 30px);
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 17px 0 4px;
-  border-radius: 40px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  font-size: 14px;
-  white-space: nowrap;
-  box-shadow: var(--shadow);
-  font-variant-numeric: tabular-nums;
 }
-.replay button {
-  display: grid;
-  place-items: center;
-  border: none;
-  background: none;
-  cursor: pointer;
-  width: 44px;
-  height: 44px;
-  /* a circle exactly as tall as the pill, so its hover fill is the pill's own rounded end */
-  border-radius: 50%;
-  margin-left: -4px;
-  color: var(--ink);
+.replay .btn {
+  gap: 9px;
+  padding-inline: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .replay span {
   color: var(--seal);
@@ -412,9 +378,6 @@
   }
   .nav a.link svg {
     width: 18px;
-  }
-  .lang-toggle button {
-    min-height: 40px;
   }
   .footer {
     justify-content: center;
@@ -456,8 +419,8 @@
     margin: auto;
     gap: 8px;
   }
-  .launch a,
-  .launch a:first-child {
+  .launch .btn {
+    padding-inline: 10px;
     font-size: 16px;
     min-height: 50px;
   }
@@ -489,7 +452,7 @@
   .showcase {
     width: min(90%, 64vh);
   }
-  .launch a {
+  .launch .btn {
     font-size: 14px;
     gap: 4px;
   }
@@ -499,24 +462,35 @@
   font-size: 32px;
   letter-spacing: -0.025em;
 }
-.btn,
-.seg button,
-.modes a,
+/* Every disclosure has the same trailing chevron, including nested details. */
 summary {
-  min-height: 44px;
-}
-.btn {
-  white-space: normal;
-  text-align: center;
-}
-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-height);
   cursor: pointer;
   line-height: 1.5;
   padding: 10px 0;
   font-weight: 600;
+  list-style: none;
 }
-summary::marker {
-  color: var(--seal);
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '';
+  flex: none;
+  height: 7px;
+  width: 7px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  margin: -4px 4px 0 auto;
+  color: var(--muted);
+}
+details[open] > summary::after {
+  transform: rotate(225deg);
+  margin-top: 4px;
 }
 .play-setup {
   max-width: 620px;
@@ -529,29 +503,11 @@ summary::marker {
 .seg.modes {
   display: flex;
   flex-wrap: nowrap;
-  border: 1px solid var(--border);
   margin: 0 auto 20px;
-  border-radius: 18px;
 }
-.modes a,
-.seg.modes button {
+.seg.modes > :is(a, button) {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 6px;
-  text-decoration: none;
-  text-align: center;
-  font-size: 16px;
-  border-radius: 14px;
-  color: var(--muted);
-  font-weight: 600;
-}
-.modes a.on,
-.seg.modes button.on {
-  background: var(--surface);
-  box-shadow: 0 1px 6px #0001;
-  color: var(--ink);
 }
 .play-setup .setup-grid {
   display: flex;
@@ -589,7 +545,7 @@ summary::marker {
 .ready-panel {
   position: relative;
   display: grid;
-  gap: 10px;
+  gap: var(--control-gap);
   text-align: center;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -620,11 +576,6 @@ summary::marker {
 }
 .ready-confirmation {
   color: var(--accent);
-}
-.ready-panel .btn.primary {
-  background: var(--lacquer);
-  border-color: var(--lacquer);
-  color: white;
 }
 .ready-panel + .goban {
   grid-area: 1 / 1;
@@ -984,29 +935,13 @@ summary::marker {
 }
 /* Learning library */
 .learn-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 24px;
+  max-width: calc(100% - 28px);
   margin: 18px auto 0;
-}
-.learn-nav a {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  min-height: 44px;
-  color: var(--muted);
-  font-weight: 500;
-  border-bottom: 2px solid transparent;
-}
-.learn-nav .active {
-  color: var(--ink);
-  border-color: var(--seal);
 }
 .help-search {
   width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -1019,15 +954,15 @@ summary::marker {
 }
 .index-nav a {
   padding: 9px 12px;
+  min-height: var(--control-height);
   text-decoration: none;
   font-size: 14px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   color: var(--muted);
 }
-.index-nav a[aria-current],
-.index-nav a:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+.index-nav a[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 600;
 }
 .index-nav button {
@@ -1088,8 +1023,10 @@ summary::marker {
     padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
   }
   .learn-nav {
-    gap: 12px;
     font-size: 14px;
+  }
+  .learn-nav a {
+    padding-inline: clamp(6px, 2vw, 12px);
   }
   .play-setup .setup-card {
     padding: 16px;
@@ -1105,15 +1042,6 @@ summary::marker {
     font-size: 14px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .launch a {
-    transition: none;
-  }
-  .can-hover .launch a:hover {
-    transform: none;
-  }
-}
-
 .play-layout {
   min-width: 0;
 }
@@ -1125,7 +1053,6 @@ summary::marker {
 }
 .workspace .turn-row {
   flex-wrap: wrap;
-  gap: 8px;
 }
 .workspace .seg button {
   min-width: 44px;
@@ -1203,8 +1130,17 @@ summary::marker {
     padding-inline: 3px;
     font-size: 13px;
   }
+  .learn-nav a {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
   .learn-nav {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
   }
 }
 
@@ -1221,19 +1157,14 @@ summary::marker {
   cursor: pointer;
   background: none;
   border: 0;
-  min-height: 44px;
+  min-height: var(--control-height);
 }
 .theme-trigger {
-  width: 44px;
   justify-content: center;
-  color: var(--muted);
-  border-radius: 50%;
 }
-.theme-trigger:hover,
-.theme-trigger[aria-expanded='true'],
-.theme-choices button:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+.theme-trigger[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .theme-choices {
   position: absolute;
@@ -1254,7 +1185,7 @@ summary::marker {
   color: var(--muted);
 }
 .theme-choices button {
-  border-radius: 9px;
+  border-radius: var(--control-radius);
   width: 100%;
   padding: 6px 12px;
   font-size: 15px;
@@ -1284,20 +1215,8 @@ summary::marker {
   margin-left: 8px;
 }
 .nav a.link.active {
-  box-shadow: none;
   color: var(--accent);
-  background: transparent;
-  position: relative;
-}
-.nav a.link.active:after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 20%;
-  right: 20%;
-  height: 2px;
-  background: currentColor;
-  border-radius: 1px;
+  background: var(--accent-soft);
 }
 @media (min-width: 901px) and (max-width: 1040px) {
   .nav-links {
@@ -1408,25 +1327,6 @@ summary::marker {
   background: linear-gradient(90deg, var(--border), transparent);
   flex: 1;
 }
-.analyze-side .seg.tabs {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  gap: 0;
-  border-bottom: 1px solid var(--border);
-}
-.analyze-side .seg.tabs button {
-  border-radius: 0;
-  box-shadow: none;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  background: none;
-}
-.analyze-side .seg.tabs button.on {
-  color: var(--accent);
-  border-color: currentColor;
-  font-weight: 600;
-}
 .analyze-side .panel.advisor {
   padding: 0;
   gap: 0;
@@ -1482,14 +1382,6 @@ summary::marker {
 .advisor .best-desc {
   padding: 12px var(--space) 0;
 }
-.advisor .btn.start,
-.launch a:first-child,
-.play-setup .btn.primary.big {
-  background: var(--lacquer);
-  color: #fffaf2;
-  border: 0;
-  box-shadow: 0 4px 12px #8e2f181c;
-}
 .advisor .btn.start {
   margin: var(--space) var(--space) 0;
   align-self: stretch;
@@ -1529,37 +1421,16 @@ summary::marker {
   border-top: 1px solid var(--border);
 }
 .advisor summary {
-  display: flex;
-  align-items: center;
   min-height: 50px;
-  gap: 10px;
   font-size: 15px;
-  list-style: none;
-}
-.advisor summary::-webkit-details-marker {
-  display: none;
 }
 .advisor summary .mono {
   margin-left: auto;
   font-size: 13px;
   color: var(--muted);
 }
-.advisor summary:after {
-  content: '';
-  height: 7px;
-  width: 7px;
-  border-right: 1.6px solid currentColor;
-  border-bottom: 1.6px solid currentColor;
-  transform: rotate(45deg);
-  margin: -4px 4px 0 auto;
-  color: var(--muted);
-}
-.advisor .options summary:after {
+.advisor .options summary::after {
   margin-left: 6px;
-}
-.advisor details[open] summary:after {
-  transform: rotate(225deg);
-  margin-top: 4px;
 }
 .advisor details > :last-child {
   margin-bottom: 14px;
@@ -1580,7 +1451,6 @@ summary::marker {
   font-size: 16px;
 }
 .advisor .move-list button {
-  min-height: 44px;
   grid-template-columns: 18px 35px 1fr auto;
   padding-inline: 8px;
 }
@@ -1745,7 +1615,7 @@ summary::marker {
     animation: mist-in 0.65s ease-out;
   }
   .advisor .btn.start span,
-  .advisor summary:after {
+  summary::after {
     transition: transform 0.2s ease;
   }
   .can-hover .advisor .btn.start:hover span {
@@ -2365,7 +2235,7 @@ summary::marker {
 .play-side .play-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--control-gap);
 }
 .play-side .play-actions > .btn {
   flex: 1 1 auto;
@@ -2405,7 +2275,7 @@ summary::marker {
 }
 .play-setup .multi-count .seg button {
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding-inline: 0;
 }
 @container setup (max-width: 400px) {
@@ -2497,13 +2367,8 @@ h3,
     display: grid;
     place-items: center;
     flex: none;
-    width: 36px;
-    height: 36px;
+    width: var(--control-height);
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface-2);
-    color: var(--ink);
   }
   .play-side .hint-more svg {
     transition: transform 0.2s ease;
@@ -2611,23 +2476,17 @@ h3,
    so it all runs on the compositor or as a tiny repaint. */
 :is(
   .btn,
-  .seg button,
-  .seg a,
-  .modes a,
-  .tabs button,
-  .nav a.link,
+  .seg > *,
+  .nav a,
   .brand svg,
-  .learn-nav a,
   .index-nav a,
   .toc a,
-  .replay button,
-  .hint-more,
+  .move-list button,
   .theme-trigger,
-  .guide,
-  .launch a,
+  .theme-choices button,
   .card.pattern,
-  .inline-link,
-  main a:not(.btn),
+  main a,
+  .footer a,
   .check input,
   .check span,
   summary
@@ -2641,51 +2500,36 @@ h3,
     filter 0.16s ease,
     text-decoration-color 0.16s ease;
 }
-.can-hover .btn:not(.primary):not(:disabled):hover {
-  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
-  border-color: color-mix(in srgb, var(--ink) 30%, var(--border));
-  color: var(--ink);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px -8px #0009;
+.can-hover .btn:not(.primary, :disabled, [aria-pressed='true']):hover,
+.can-hover .move-list button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--ink) 32%, var(--border));
 }
 .can-hover .btn.primary:not(:disabled):hover {
   filter: brightness(1.1);
+}
+.can-hover .btn:not(:disabled):hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--seal) 75%, transparent);
+  box-shadow: 0 5px 12px -6px rgb(0 0 0 / 30%);
 }
-.can-hover :is(.btn, .seg button, .modes a, .tabs button, .replay button, .hint-more):not(:disabled):active {
-  transform: translateY(0) scale(0.98);
-  box-shadow: none;
-}
-.can-hover :is(.seg button, .seg a, .modes a, .tabs button):not(.on):not(:disabled):hover {
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-  color: var(--ink);
-}
-.can-hover :is(.nav a.link, .index-nav a, .toc a):not(.active):not([aria-current]):hover {
+.can-hover .seg > :not([aria-pressed='true'], [aria-current='page'], :disabled):hover,
+.can-hover
+  :is(.nav a.link, .index-nav a, .toc a, .theme-trigger, .theme-choices button, .guide):not(
+    .active,
+    [aria-current],
+    [aria-pressed='true'],
+    [aria-expanded='true']
+  ):hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-/* tabs drawn as an underline (the analysis panel, the Learn pages) answer in their own
-   language: darker text and a faint underline where the chosen one has a full one */
-.can-hover :is(.analyze-side .seg.tabs button, .learn-nav a):not(.on):not(.active):hover {
-  background: none;
-  color: var(--ink);
-  border-bottom-color: color-mix(in srgb, var(--ink) 35%, transparent);
-}
-/* the language switch: both halves are capsules, so the chosen one and a hovered one match
-   the rounded switch around them */
-.lang-toggle button {
-  border-radius: 999px;
-}
-.can-hover .nav a.link:hover {
-  transform: translateY(-1px);
 }
 .can-hover .brand:hover svg {
   transform: rotate(-12deg) scale(1.08);
 }
-.can-hover :is(.replay button, .hint-more, .theme-trigger, .guide):hover {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-  color: var(--ink);
+@media (prefers-reduced-motion: no-preference) {
+  .app :is(.btn, .seg > *, .move-list button):not(:disabled):active {
+    transform: scale(0.98);
+  }
 }
 .can-hover .check:hover input {
   transform: scale(1.12);
@@ -2696,17 +2540,20 @@ h3,
 .can-hover summary:hover {
   color: var(--seal);
 }
-.can-hover :is(.inline-link, main p a, main li a, .footer a):hover {
-  text-decoration: underline;
+.can-hover :is(.inline-link, main :is(p, li) a:not(.btn), .footer a):hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
   text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }
 .can-hover .card.pattern:hover {
   transform: translateY(-2px);
   box-shadow: 0 14px 28px -16px #000a;
 }
 @media (prefers-reduced-motion: reduce) {
-  .can-hover :is(.btn, .nav a.link, .brand svg, .card.pattern, .check input):hover {
+  .can-hover .btn:not(:disabled):hover,
+  .can-hover .brand:hover svg,
+  .can-hover .card.pattern:hover,
+  .can-hover .check:hover input {
     transform: none;
   }
 }
@@ -2826,7 +2673,6 @@ h3,
     font-size: 18px;
   }
   .play-side .play-actions .btn {
-    min-height: 40px;
     padding-block: 6px;
     font-size: 15px;
   }
@@ -2944,9 +2790,6 @@ html {
 @container setup-page (max-width: 720px) {
   .play-setup > .seg.modes {
     flex-direction: column;
-  }
-  .play-setup > .seg.modes :is(a, button) {
-    min-height: 40px;
   }
 }
 

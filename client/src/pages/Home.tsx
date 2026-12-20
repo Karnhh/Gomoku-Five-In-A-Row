@@ -72,16 +72,16 @@ export default function Home() {
           </h1>
           <Lines className="tagline" {...tagline[lang]} min={15} />
           <div className="launch">
-            <Link to="/play">
+            <Link className="btn primary big" to="/play">
               <Icon name="play" />
               {t('เริ่มเล่น', 'Play now')}
               <Icon name="arrow" />
             </Link>
-            <Link to="/analyze">
+            <Link className="btn big" to="/analyze">
               <Icon name="analyze" />
               {t('วิเคราะห์', 'Analyze')}
             </Link>
-            <Link to="/theory">
+            <Link className="btn big" to="/theory">
               <Icon name="learn" />
               {t('เรียนรู้', 'Learn')}
             </Link>
@@ -100,14 +100,17 @@ export default function Home() {
           </div>
           <div className="replay">
             <button
+              className="btn sm"
               onClick={() => setRunning(!running)}
-              aria-label={running ? t('หยุดชั่วคราว', 'Pause') : t('เล่นต่อ', 'Resume')}
+              aria-label={
+                running ? t('หยุดเกมตัวอย่างชั่วคราว', 'Pause game replay') : t('เล่นเกมตัวอย่างต่อ', 'Resume game replay')
+              }
             >
               <Icon name={running ? 'pause' : 'resume'} />
+              {t('เกมตัวอย่าง', 'Game replay')}
+              <span>·</span>
+              {t('ตาที่', 'Move')} {step + 1}
             </button>
-            {t('เกมตัวอย่าง', 'Game replay')}
-            <span>·</span>
-            {t('ตาที่', 'Move')} {step + 1}
           </div>
         </div>
       </div>
