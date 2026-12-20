@@ -12,8 +12,8 @@
 //     who just stepped away (to send the code, say) gets a moment to come back.
 //   - Every seat confirms again for the next game; the first mover moves round one seat.
 
-import { CELLS, emptyBoard, isFull, isValidMove, winningLine } from '@gomoku/shared/rules';
-import { MAX_PLAYERS, MIN_PLAYERS } from '@gomoku/shared/multi';
+import { CELLS, isValidMove } from '@gomoku/shared/rules';
+import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, validPlayerCount } from '@gomoku/shared/multi';
 import { MULTI_CLOCK_MINUTES } from '@gomoku/shared/multiroom';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
 import type { Status } from '@gomoku/shared/room';
@@ -93,22 +93,9 @@ export function seatOf(room: MultiRoom, token: string | undefined): number | nul
 export const joinedCount = (room: MultiRoom): number => room.tokens.filter((t, s) => s >= 1 && t !== '').length;
 
 /** The board with each stone stored as its seat number. */
-export function boardOf(room: MultiRoom): number[] {
-  const b = emptyBoard();
-  room.moves.forEach((cell, i) => {
-    b[cell] = room.by[i];
-  });
-  return b;
-}
+export const boardOf = (room: MultiRoom): number[] => boardFromSeats(room.moves, room.by);
 
-/** The next seat after `from` that is still in the game (`from` itself if nobody else is). */
-export function nextActive(room: MultiRoom, from: number): number {
-  for (let k = 1; k <= room.players; k++) {
-    const s = ((from - 1 + k) % room.players) + 1;
-    if (!room.out.includes(s)) return s;
-  }
-  return from;
-}
+const nextActive = (room: MultiRoom, from: number): number => nextActiveSeat(from, room.players, room.out);
 
 /** A new room for `players` seats, holding only its creator in seat 1. */
 export function createMultiRoom(code: string, hostToken: string, players: number, now: number, minutes = 0): MultiRoom {
@@ -235,18 +222,18 @@ export function moveMulti(room: MultiRoom, seat: number, cell: number, now: numb
   const clock = remainingClock(room, now);
   if (clock?.[seat] === 0) return fail(409, 'your time has run out');
   const base: MultiRoom = { ...room, clock, moves: [...room.moves, cell], by: [...room.by, seat], turnStartedAt: now };
-  const line = winningLine(board, cell);
-  if (line)
+  const outcome = outcomeAfter(board, cell);
+  if (outcome?.kind === 'five')
     return done({
       ...base,
       status: 'finished',
       winner: seat,
       reason: 'five',
-      winLine: line,
+      winLine: outcome.line,
       turn: 0,
       turnStartedAt: null,
     });
-  if (isFull(board))
+  if (outcome?.kind === 'draw')
     return done({ ...base, status: 'finished', winner: 0, reason: 'draw', turn: 0, turnStartedAt: null });
   return done({ ...base, turn: nextActive(room, seat) });
 }
@@ -355,8 +342,7 @@ export function multiView(room: MultiRoom, you: number | null, now: number): Mul
 export const validCell = (cell: unknown): cell is number =>
   typeof cell === 'number' && Number.isInteger(cell) && cell >= 0 && cell < CELLS;
 /** True if a request's `players` is a whole number from 3 to 8. */
-export const validPlayers = (n: unknown): n is number =>
-  typeof n === 'number' && Number.isInteger(n) && n >= MIN_PLAYERS && n <= MAX_PLAYERS;
+export const validPlayers = (n: unknown): n is number => typeof n === 'number' && validPlayerCount(n);
 
 export const validMultiMinutes = (minutes: unknown): minutes is number =>
   MULTI_CLOCK_MINUTES.some((option) => option === minutes);

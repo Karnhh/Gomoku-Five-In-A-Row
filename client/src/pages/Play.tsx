@@ -2,11 +2,12 @@
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { boardFromMoves, cellLabel, isFull, isValidMove, winningLine } from '@gomoku/shared/rules';
+import { boardFromMoves, cellLabel } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import OnlineLobby from '../components/OnlineLobby.tsx';
-import { HintBox, useAdvice } from '../components/Advice.tsx';
+import { HintBox } from '../components/HintBox.tsx';
+import { useAdvice } from '../components/useAdvice.ts';
 import { Modes } from '../components/Studio.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
@@ -16,6 +17,21 @@ import { useGameExit } from '../useGameExit.tsx';
 import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
 import { BOT_DIFFICULTIES, chooseBotMove } from '../ai-worker/botDifficulty.ts';
 import type { BotDifficulty } from '../ai-worker/botDifficulty.ts';
+
+import {
+  canUndoTwoPlayerMove,
+  expireTwoPlayerTurn,
+  isBotTurn,
+  placeTwoPlayerMove,
+  resignTwoPlayerGame,
+  startTwoPlayerGame,
+  twoPlayerClock,
+  twoPlayerTurn,
+  undoTwoPlayerMove,
+} from '../local/twoPlayerGame.ts';
+import type { TwoPlayerGame } from '../local/twoPlayerGame.ts';
+import { useGameClock } from '../local/useGameClock.ts';
+import { Clock } from '../components/Clock.tsx';
 
 /** Who plays black: player 1, player 2, or a coin toss. */
 type First = 'p1' | 'p2' | 'random';
@@ -33,39 +49,6 @@ interface Settings {
   hintMs: number;
 }
 
-/** How a game ended. */
-interface Result {
-  /** 0 = draw */
-  winner: Player | 0;
-  reason: 'five' | 'time' | 'resign' | 'draw';
-  /** the winning stones, for highlighting */
-  line?: number[];
-}
-
-/** A game in progress or just finished. */
-interface Game {
-  bot: boolean;
-  /** which player (0 or 1) holds black */
-  blackIs: 0 | 1;
-  /** cells in the order played */
-  moves: number[];
-  /** ms left for [black, white] */
-  clock: [number, number];
-  result: Result | null;
-}
-
-/** Index of the human's most recent move, or -1 if they haven't moved yet. */
-function lastHumanMove(game: Game): number {
-  const last = game.moves.length - 1;
-  return last % 2 === game.blackIs ? last : last - 1;
-}
-
-/** A clock reading as m:ss, rounded up so 0:00 only shows when the time is really gone. */
-const fmt = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
 /** The play page: a local two-player game, or the lobbies for online play. */
 export default function Play() {
   const fitBoard = useBoardFit();
@@ -81,37 +64,22 @@ export default function Play() {
     hint: false,
     hintMs: 1000,
   });
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<TwoPlayerGame | null>(null);
   const [pending, setPending] = useState<number | null>(null);
-  const lastTick = useRef(0);
 
-  const board = useMemo(() => boardFromMoves(game?.moves ?? []), [game?.moves]);
-  const turn: Player = game && game.moves.length % 2 === 1 ? 2 : 1;
-  const timed = settings.minutes > 0;
+  const moves = game?.moves;
+  const board = useMemo(() => boardFromMoves(moves ?? []), [moves]);
+  const turn = game ? twoPlayerTurn(game) : 1;
   const running = !!game && !game.result;
   const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
 
-  // chess clock: only the side to move loses time
-  useEffect(() => {
-    if (!running || !timed) return;
-    lastTick.current = performance.now();
-    const id = setInterval(() => {
-      const now = performance.now();
-      const dt = now - lastTick.current;
-      lastTick.current = now;
-      setGame((g) => {
-        if (!g || g.result) return g;
-        const side = g.moves.length % 2; // 0 black, 1 white
-        const clock: [number, number] = [g.clock[0], g.clock[1]];
-        clock[side] = Math.max(0, clock[side] - dt);
-        const result: Result | null = clock[side] <= 0 ? { winner: side === 0 ? 2 : 1, reason: 'time' } : null;
-        return { ...g, clock, result };
-      });
-    }, 200);
-    return () => clearInterval(id);
-  }, [running, timed, turn]);
+  const tick = useCallback((time: number) => {
+    setGame((g) => (g ? expireTwoPlayerTurn(g, time) : g));
+  }, []);
+  const now = useGameClock(running && !!game.clock, tick);
+  const clock = game ? twoPlayerClock(game, now) : null;
 
-  const botTurn = !!game?.bot && (turn === 1 ? game.blackIs : 1 - game.blackIs) === 1;
+  const botTurn = !!game && isBotTurn(game);
   // optional advice is for the human on their turn in bot games
   const { hint, hintMs, difficulty } = settings;
   const advice = useAdvice(board, turn, running && hint && !botTurn, hintMs);
@@ -125,32 +93,18 @@ export default function Play() {
 
   function start() {
     const blackIs: 0 | 1 = settings.first === 'p1' ? 0 : settings.first === 'p2' ? 1 : Math.random() < 0.5 ? 0 : 1;
-    const ms = settings.minutes * 60_000;
-    setGame({ bot: game?.bot ?? bot, blackIs, moves: [], clock: [ms, ms], result: null });
+    setGame(startTwoPlayerGame(game?.bot ?? bot, blackIs, settings.minutes, performance.now()));
     setPending(null);
     // the settings page may have been scrolled down to this button: the game starts at the top
     window.scrollTo({ top: 0 });
   }
 
-  function place(cell: number, expectedMoves?: number[]) {
+  const place = useCallback((cell: number, expectedMoves: TwoPlayerGame['moves']) => {
     setPending(null);
-    setGame((g) => {
-      if (!g || g.result || (expectedMoves && g.moves !== expectedMoves)) return g;
-      const b = boardFromMoves(g.moves);
-      if (!isValidMove(b, cell)) return g;
-      const mover: Player = g.moves.length % 2 === 0 ? 1 : 2;
-      b[cell] = mover;
-      const line = winningLine(b, cell);
-      const result: Result | null = line
-        ? { winner: mover, reason: 'five', line }
-        : isFull(b)
-          ? { winner: 0, reason: 'draw' }
-          : null;
-      return { ...g, moves: [...g.moves, cell], result };
-    });
-  }
+    const now = performance.now();
+    setGame((g) => (g ? placeTwoPlayerMove(g, cell, expectedMoves, now) : g));
+  }, []);
 
-  const moves = game?.moves;
   useEffect(() => {
     if (!running || !botTurn || !moves) return;
     const engine = new EngineClient();
@@ -164,7 +118,7 @@ export default function Play() {
       active = false;
       engine.cancel();
     };
-  }, [board, turn, running, botTurn, moves, difficulty]);
+  }, [board, turn, running, botTurn, moves, difficulty, place]);
 
   // stable references, so the board is not redrawn on every clock tick
   const tapRef = useRef(tap);
@@ -177,27 +131,20 @@ export default function Play() {
 
   function tap(cell: number) {
     if (!running || botTurn) return;
-    if (!settings.confirm || pending === cell) place(cell);
+    if (!settings.confirm || pending === cell) place(cell, game.moves);
     else setPending(cell);
   }
 
   function undo() {
     setPending(null);
-    setGame((g) => {
-      if (!g || g.moves.length === 0) return g;
-      if (g.result && g.result.reason !== 'five' && g.result.reason !== 'draw') return g;
-      const index = g.bot ? lastHumanMove(g) : g.moves.length - 1;
-      return index < 0 ? g : { ...g, moves: g.moves.slice(0, index), result: null };
-    });
+    const now = performance.now();
+    setGame((g) => (g ? undoTwoPlayerMove(g, now) : g));
   }
 
   function resign() {
     setPending(null);
-    setGame((g) => {
-      if (!g || g.result) return g;
-      const winner = g.bot ? (g.blackIs === 1 ? 1 : 2) : g.moves.length % 2 === 0 ? 2 : 1;
-      return { ...g, result: { winner, reason: 'resign' } };
-    });
+    const now = performance.now();
+    setGame((g) => (g ? resignTwoPlayerGame(g, now) : g));
   }
 
   // ---------- setup screen ----------
@@ -316,10 +263,6 @@ export default function Play() {
   const colorName = (color: Player) => (color === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
   const res = game.result;
 
-  const canUndo =
-    (game.bot ? lastHumanMove(game) >= 0 : game.moves.length > 0) &&
-    (!res || res.reason === 'five' || res.reason === 'draw');
-
   let status: string;
   if (!res) {
     status =
@@ -359,11 +302,7 @@ export default function Play() {
               : ''}
         </span>
       </div>
-      {timed && (
-        <span className={`clock mono ${game.clock[color - 1] < 30_000 ? 'low' : ''}`}>
-          {fmt(game.clock[color - 1])}
-        </span>
-      )}
+      {clock && <Clock ms={clock[color - 1]} />}
     </div>
   );
 
@@ -407,7 +346,7 @@ export default function Play() {
             }
           />
           <div className="play-actions">
-            <button className="btn" onClick={undo} disabled={!canUndo}>
+            <button className="btn" onClick={undo} disabled={!canUndoTwoPlayerMove(game)}>
               {t('ย้อนตา', 'Undo')}
             </button>
             <button className="btn" onClick={resign} disabled={!!res}>
