@@ -198,6 +198,13 @@ export default function Manual() {
             {t('เปิดกระดานปัจจุบันในหน้า "วิเคราะห์"', 'opens the current board on the "Analyze" page.')}
           </li>
         </ul>
+        <h3>{t('เล่นกับบอท', 'Play against the bot')}</h3>
+        <p>
+          {t(
+            'เลือก “เล่น” → “กับบอท” แล้วเลือกระดับความยาก บอทสุ่มจากตาที่ระบบแนะนำสูงสุด 5 อันดับ ยิ่งระดับสูงยิ่งเลือกตาอันดับแรกบ่อยขึ้น ระดับยากมากเลือกอันดับแรกเสมอ ในตั้งค่าเกมเลือกได้ว่าใครเดินก่อน กด “ย้อนตา” เพื่อกลับไปก่อนตาล่าสุดของคุณ',
+            'Choose Play → Vs. bot and select a difficulty. The bot draws from up to five recommended moves. Higher levels pick the top move more often, and Very hard always picks it. In Game settings, choose who moves first. Undo returns to the position before your last move.',
+          )}
+        </p>
         <h3>{t('คำแนะนำตาต่อไประหว่างเล่น', 'Next-move advice during play')}</h3>
         <p>
           {t(
