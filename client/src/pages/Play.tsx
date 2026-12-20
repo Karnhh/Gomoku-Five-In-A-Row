@@ -13,6 +13,7 @@ import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
 import { useGameExit } from '../useGameExit.tsx';
+import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
 
 /** Who plays black: player 1, player 2, or a coin toss. */
 type First = 'p1' | 'p2' | 'random';
@@ -40,6 +41,7 @@ interface Result {
 
 /** A game in progress or just finished. */
 interface Game {
+  bot: boolean;
   /** which player (0 or 1) holds black */
   blackIs: 0 | 1;
   /** cells in the order played */
@@ -47,6 +49,12 @@ interface Game {
   /** ms left for [black, white] */
   clock: [number, number];
   result: Result | null;
+}
+
+/** Index of the human's most recent move, or -1 if they haven't moved yet. */
+function lastHumanMove(game: Game): number {
+  const last = game.moves.length - 1;
+  return last % 2 === game.blackIs ? last : last - 1;
 }
 
 /** A clock reading as m:ss, rounded up so 0:00 only shows when the time is really gone. */
@@ -59,8 +67,9 @@ const fmt = (ms: number) => {
 export default function Play() {
   const fitBoard = useBoardFit();
   const { t } = useLang();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const online = ONLINE_ENABLED && params.has('online');
+  const bot = !online && params.has('bot');
   const [settings, setSettings] = useState<Settings>({
     first: 'random',
     minutes: 5,
@@ -98,23 +107,24 @@ export default function Play() {
     return () => clearInterval(id);
   }, [running, timed, turn]);
 
-  // optional advice: the same engine as the "Next move" page, for whoever is to move
+  const botTurn = !!game?.bot && (turn === 1 ? game.blackIs : 1 - game.blackIs) === 1;
+  // optional advice is for the human on their turn in bot games
   const { hint, hintMs } = settings;
-  const advice = useAdvice(board, turn, running && hint, hintMs);
+  const advice = useAdvice(board, turn, running && hint && !botTurn, hintMs);
 
   function start() {
     const blackIs: 0 | 1 = settings.first === 'p1' ? 0 : settings.first === 'p2' ? 1 : Math.random() < 0.5 ? 0 : 1;
     const ms = settings.minutes * 60_000;
-    setGame({ blackIs, moves: [], clock: [ms, ms], result: null });
+    setGame({ bot: game?.bot ?? bot, blackIs, moves: [], clock: [ms, ms], result: null });
     setPending(null);
     // the settings page may have been scrolled down to this button: the game starts at the top
     window.scrollTo({ top: 0 });
   }
 
-  function place(cell: number) {
+  function place(cell: number, expectedMoves?: number[]) {
     setPending(null);
     setGame((g) => {
-      if (!g || g.result) return g;
+      if (!g || g.result || (expectedMoves && g.moves !== expectedMoves)) return g;
       const b = boardFromMoves(g.moves);
       if (!isValidMove(b, cell)) return g;
       const mover: Player = g.moves.length % 2 === 0 ? 1 : 2;
@@ -129,6 +139,20 @@ export default function Play() {
     });
   }
 
+  const moves = game?.moves;
+  useEffect(() => {
+    if (!running || !botTurn || !moves) return;
+    const engine = new EngineClient();
+    let active = true;
+    void engine.run(board, turn, { timeMs: 1000, maxDepth: MAX_DEPTH }).then((result) => {
+      if (active && result.best >= 0) place(result.best, moves);
+    });
+    return () => {
+      active = false;
+      engine.cancel();
+    };
+  }, [board, turn, running, botTurn, moves]);
+
   // stable references, so the board is not redrawn on every clock tick
   const tapRef = useRef(tap);
   tapRef.current = tap;
@@ -139,7 +163,7 @@ export default function Play() {
   );
 
   function tap(cell: number) {
-    if (!running) return;
+    if (!running || botTurn) return;
     if (!settings.confirm || pending === cell) place(cell);
     else setPending(cell);
   }
@@ -149,38 +173,43 @@ export default function Play() {
     setGame((g) => {
       if (!g || g.moves.length === 0) return g;
       if (g.result && g.result.reason !== 'five' && g.result.reason !== 'draw') return g;
-      return { ...g, moves: g.moves.slice(0, -1), result: null };
+      const index = g.bot ? lastHumanMove(g) : g.moves.length - 1;
+      return index < 0 ? g : { ...g, moves: g.moves.slice(0, index), result: null };
     });
   }
 
   function resign() {
     setPending(null);
-    setGame((g) =>
-      g && !g.result ? { ...g, result: { winner: g.moves.length % 2 === 0 ? 2 : 1, reason: 'resign' } } : g,
-    );
+    setGame((g) => {
+      if (!g || g.result) return g;
+      const winner = g.bot ? (g.blackIs === 1 ? 1 : 2) : g.moves.length % 2 === 0 ? 2 : 1;
+      return { ...g, result: { winner, reason: 'resign' } };
+    });
   }
 
   // ---------- setup screen ----------
   if (!game) {
     const firstOptions: [First, string][] = [
-      ['p1', t('ผู้เล่น 1 เดินก่อน', 'Player 1 first')],
-      ['p2', t('ผู้เล่น 2 เดินก่อน', 'Player 2 first')],
+      ['p1', bot ? t('คุณเดินก่อน', 'You first') : t('ผู้เล่น 1 เดินก่อน', 'Player 1 first')],
+      ['p2', bot ? t('บอทเดินก่อน', 'Bot first') : t('ผู้เล่น 2 เดินก่อน', 'Player 2 first')],
       ['random', t('สุ่ม', 'Random')],
     ];
     return (
       <main className="page play-setup">
         <h1>{t('เริ่มเกมใหม่', 'New game')}</h1>
-        <Modes
-          mode={online ? 'online' : 'local'}
-          change={(v) => setParams(v ? { online: '1' } : {}, { replace: true })}
-        />
+        <Modes mode={online ? 'online' : bot ? 'bot' : 'local'} />
         {online ? (
           <OnlineLobby />
         ) : (
           <section className="card setup-card">
-            <h2>{t('เล่นบนเครื่องนี้', 'Pass and play')}</h2>
+            <h2>{bot ? t('เล่นกับบอท', 'Play against bot') : t('เล่นบนเครื่องนี้', 'Pass and play')}</h2>
             <p className="muted">
-              {t('ผลัดกันวางหมาก ใครเรียงได้ 5 ตัวก่อนชนะ', 'Take turns on this device. First to five in a row wins.')}
+              {bot
+                ? t(
+                    'เล่นกับบอทที่ใช้ระบบแนะนำตา ใครเรียงได้ 5 ตัวก่อนชนะ',
+                    'Play against the move-advice engine. First to five in a row wins.',
+                  )
+                : t('ผลัดกันวางหมาก ใครเรียงได้ 5 ตัวก่อนชนะ', 'Take turns on this device. First to five in a row wins.')}
             </p>
             <details>
               <summary>
@@ -250,19 +279,25 @@ export default function Play() {
   }
 
   // ---------- game screen ----------
-  const names = [t('ผู้เล่น 1', 'Player 1'), t('ผู้เล่น 2', 'Player 2')];
+  const names = game.bot ? [t('คุณ', 'You'), t('บอท', 'Bot')] : [t('ผู้เล่น 1', 'Player 1'), t('ผู้เล่น 2', 'Player 2')];
   const nameOf = (color: Player) => names[color === 1 ? game.blackIs : 1 - game.blackIs];
   const colorName = (color: Player) => (color === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
   const res = game.result;
 
-  const canUndo = game.moves.length > 0 && (!res || res.reason === 'five' || res.reason === 'draw');
+  const canUndo =
+    (game.bot ? lastHumanMove(game) >= 0 : game.moves.length > 0) &&
+    (!res || res.reason === 'five' || res.reason === 'draw');
 
   let status: string;
   if (!res) {
     status =
       pending !== null
         ? t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`)
-        : t(`ตาของ${nameOf(turn)} (${colorName(turn)})`, `${nameOf(turn)} to move (${colorName(turn)})`);
+        : botTurn
+          ? t('บอทกำลังคิด…', 'Bot is thinking…')
+          : game.bot
+            ? t(`ตาของคุณ (${colorName(turn)})`, `Your move (${colorName(turn)})`)
+            : t(`ตาของ${nameOf(turn)} (${colorName(turn)})`, `${nameOf(turn)} to move (${colorName(turn)})`);
   } else if (res.winner === 0) {
     status = t('เสมอ กระดานเต็ม', 'Draw: the board is full');
   } else {
@@ -274,7 +309,7 @@ export default function Play() {
     }[res.reason];
     status = t(
       `${nameOf(res.winner)} (${colorName(res.winner)}) ชนะ · ${why}`,
-      `${nameOf(res.winner)} (${colorName(res.winner)}) wins · ${why}`,
+      `${nameOf(res.winner)} (${colorName(res.winner)}) ${game.bot && res.winner === (game.blackIs === 0 ? 1 : 2) ? 'win' : 'wins'} · ${why}`,
     );
   }
 
@@ -302,12 +337,12 @@ export default function Play() {
         <div className="play-board">
           <Board
             board={board}
-            onPlay={running ? onTap : undefined}
+            onPlay={running && !botTurn ? onTap : undefined}
             lastMove={game.moves[game.moves.length - 1] ?? null}
             winLine={res?.line}
             heat={advice.heat}
             pending={pendingStone}
-            hoverColor={running ? turn : null}
+            hoverColor={running && !botTurn ? turn : null}
             label={t('กระดานหมากห้าตัว', 'Five-in-a-row board')}
           />
         </div>
@@ -325,11 +360,15 @@ export default function Play() {
             timeMs={hintMs}
             onTime={(ms) => setSettings((s) => ({ ...s, hintMs: ms }))}
             advice={advice}
-            active={running && hint}
-            note={t(
-              'ตัวเลขบนกระดานคืออันดับ 1–5 ของตาที่น่าเดินสำหรับฝ่ายที่กำลังจะเดิน เป็นการประเมิน ไม่ใช่คำตอบที่พิสูจน์แล้ว ทั้งสองคนเห็นคำแนะนำเดียวกัน',
-              'Numbers on the board rank the top 5 moves for the side to move. It is an estimate, not a proven answer, and both players see the same advice.',
-            )}
+            active={running && hint && !botTurn}
+            note={
+              game.bot
+                ? t('ตัวเลขแสดงอันดับตาที่แนะนำสำหรับคุณ', 'Numbers rank the suggested moves for your turn.')
+                : t(
+                    'ตัวเลขบนกระดานคืออันดับ 1–5 ของตาที่น่าเดินสำหรับฝ่ายที่กำลังจะเดิน เป็นการประเมิน ไม่ใช่คำตอบที่พิสูจน์แล้ว ทั้งสองคนเห็นคำแนะนำเดียวกัน',
+                    'Numbers on the board rank the top 5 moves for the side to move. It is an estimate, not a proven answer, and both players see the same advice.',
+                  )
+            }
           />
           <div className="play-actions">
             <button className="btn" onClick={undo} disabled={!canUndo}>

@@ -47,25 +47,21 @@ export function LearnNav() {
 }
 
 /** Switches modes in place on the two-player page and links back to it from multiplayer. */
-export function Modes({ mode, change }: { mode: 'local' | 'online' | 'multi'; change?: (online: boolean) => void }) {
+export function Modes({ mode }: { mode: 'local' | 'online' | 'bot' | 'multi' }) {
   const { t } = useLang();
   return (
     <div className="seg modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
-      {change ? (
-        <button aria-pressed={mode === 'local'} onClick={() => change(false)}>
-          {t('2 คน', '2 players')}
-        </button>
-      ) : (
-        <Link to="/play">{t('2 คน', '2 players')}</Link>
+      <Link aria-current={mode === 'local' ? 'page' : undefined} to="/play">
+        {t('2 คน', '2 players')}
+      </Link>
+      {ONLINE_ENABLED && (
+        <Link aria-current={mode === 'online' ? 'page' : undefined} to="/play?online=1">
+          {t('ออนไลน์', 'Online')}
+        </Link>
       )}
-      {ONLINE_ENABLED &&
-        (change ? (
-          <button aria-pressed={mode === 'online'} onClick={() => change(true)}>
-            {t('ออนไลน์', 'Online')}
-          </button>
-        ) : (
-          <Link to="/play?online=1">{t('ออนไลน์', 'Online')}</Link>
-        ))}
+      <Link aria-current={mode === 'bot' ? 'page' : undefined} to="/play?bot=1">
+        {t('กับบอท', 'Vs. bot')}
+      </Link>
       <Link aria-current={mode === 'multi' ? 'page' : undefined} to="/multi">
         {t('3–8 คน', '3–8 players')}
       </Link>

@@ -198,6 +198,13 @@ export default function Manual() {
             {t('เปิดกระดานปัจจุบันในหน้า "วิเคราะห์"', 'opens the current board on the "Analyze" page.')}
           </li>
         </ul>
+        <h3>{t('เล่นกับบอท', 'Play against the bot')}</h3>
+        <p>
+          {t(
+            'เลือก “เล่น” → “กับบอท” แล้วเริ่มเกม ในตั้งค่าเกมเลือกได้ว่าใครเดินก่อน บอทใช้ตาอันดับแรกจากระบบแนะนำ คิดประมาณ 1 วินาทีต่อตา กด “ย้อนตา” เพื่อกลับไปก่อนตาล่าสุดของคุณ',
+            'Choose Play → Vs. bot and start a game. In Game settings, choose who moves first. The bot plays the advisor’s top move with about one second to think. Undo returns to the position before your last move.',
+          )}
+        </p>
         <h3>{t('คำแนะนำตาต่อไประหว่างเล่น', 'Next-move advice during play')}</h3>
         <p>
           {t(
