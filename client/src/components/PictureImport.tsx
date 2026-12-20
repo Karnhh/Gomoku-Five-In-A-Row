@@ -371,7 +371,9 @@ export default function PictureImport({
             'เลือกรูปกระดาน 15 × 15 ให้เห็นครบทั้งสี่มุม อ่านแล้วตรวจตำแหน่งหมากก่อนใช้กระดาน',
             'Show all four corners of a 15 × 15 board. Check the stones after reading the picture.',
           )}{' '}
-          <Link to="/theory#neuro">{t('ดูวิธีทำงานทีละขั้น →', 'See how it works, step by step →')}</Link>
+          <Link className="inline-link" to="/theory#neuro">
+            {t('ดูวิธีทำงานทีละขั้น →', 'See how it works, step by step →')}
+          </Link>
         </p>
       </div>
       {open && (

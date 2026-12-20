@@ -18,6 +18,9 @@ export default function Modal({
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const element = dialog.current!;
+    // Set the initial target before showModal focuses the first form field.
+    const cancel = element.querySelector<HTMLButtonElement>('[data-dialog-cancel]');
+    if (cancel) cancel.autofocus = true;
     element.showModal();
     return () => element.close();
   }, []);

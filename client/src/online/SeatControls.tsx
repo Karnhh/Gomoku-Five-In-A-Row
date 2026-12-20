@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isRoomCode } from '@gomoku/shared/room';
 import Modal from '../components/Modal.tsx';
+import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n.tsx';
 import { forgetToken, loadToken } from './seat.ts';
 
@@ -33,16 +34,20 @@ export function RoomEntry({ code, children }: { code: string; children: ReactNod
         <>
           <h1>{t(`เข้าห้อง ${code}`, `Join room ${code}`)}</h1>
           <OnlineNotice />
-          <button className="btn primary" onClick={() => setEnter(true)}>
-            {t('เข้าห้อง', 'Join room')}
-          </button>
         </>
       ) : (
         <h1>{t('รหัสห้องไม่ถูกต้อง', 'Invalid room code')}</h1>
       )}
-      <Link className="btn" to="/play">
-        {t('กลับไปหน้าเล่น', 'Back to play')}
-      </Link>
+      <div className="hero-actions">
+        {isRoomCode(code) && (
+          <button className="btn primary" onClick={() => setEnter(true)}>
+            {t('เข้าห้อง', 'Join room')}
+          </button>
+        )}
+        <Link className="btn" to="/play">
+          {t('กลับไปหน้าเล่น', 'Back to play')}
+        </Link>
+      </div>
     </main>
   );
 }
@@ -52,12 +57,14 @@ export function RoomsDisabled({ retry }: { retry: () => void }) {
   return (
     <main className="page">
       <h1>{t('ปิดบริการห้องออนไลน์ชั่วคราว', 'Online rooms are unavailable')}</h1>
-      <button className="btn primary" onClick={retry}>
-        {t('ลองอีกครั้ง', 'Try again')}
-      </button>
-      <Link className="btn" to="/play">
-        {t('กลับไปหน้าเล่น', 'Back to play')}
-      </Link>
+      <div className="hero-actions">
+        <button className="btn primary" onClick={retry}>
+          {t('ลองอีกครั้ง', 'Try again')}
+        </button>
+        <Link className="btn" to="/play">
+          {t('กลับไปหน้าเล่น', 'Back to play')}
+        </Link>
+      </div>
     </main>
   );
 }
@@ -154,14 +161,12 @@ export function RoomFooter({
             />
             <span>{t('ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้', 'Remove my saved access on this device')}</span>
           </label>
-          <div className="exit-actions">
-            <button className="btn" disabled={busy} onClick={cancel}>
-              {t('ยกเลิก', 'Cancel')}
-            </button>
-            <button className="btn primary" disabled={busy} onClick={leave}>
-              {remove ? t('ลบสิทธิ์และออก', 'Remove and leave') : label}
-            </button>
-          </div>
+          <ConfirmActions
+            disabled={busy}
+            confirmLabel={remove ? t('ลบสิทธิ์และออก', 'Remove and leave') : label}
+            onCancel={cancel}
+            onConfirm={leave}
+          />
         </Modal>
       )}
     </div>

@@ -198,7 +198,6 @@ export default function Play() {
                     <button
                       key={v}
                       aria-pressed={settings.first === v}
-                      className={settings.first === v ? 'on' : ''}
                       onClick={() => setSettings((s) => ({ ...s, first: v }))}
                     >
                       {label}
@@ -215,7 +214,6 @@ export default function Play() {
                     <button
                       key={m}
                       aria-pressed={settings.minutes === m}
-                      className={settings.minutes === m ? 'on' : ''}
                       onClick={() => setSettings((s) => ({ ...s, minutes: m }))}
                     >
                       {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
@@ -355,21 +353,19 @@ export default function Play() {
               {t('ตั้งค่า', 'Settings')}
             </button>
           </div>
-          <p className="muted small">
-            {t(
-              `เดินไปแล้ว ${game.moves.length} ตา`,
-              `${game.moves.length} move${game.moves.length === 1 ? '' : 's'} played`,
-            )}
+          <div className="room-footer">
+            <span className="muted small">
+              {t(
+                `เดินไปแล้ว ${game.moves.length} ตา`,
+                `${game.moves.length} move${game.moves.length === 1 ? '' : 's'} played`,
+              )}
+            </span>
             {game.moves.length > 0 && (
-              <>
-                {' '}
-                ·{' '}
-                <Link className="inline-link" to={analyzeLink(board, turn)}>
-                  {t('วิเคราะห์ตำแหน่งนี้ →', 'Analyze this position →')}
-                </Link>
-              </>
+              <Link className="btn sm" to={analyzeLink(board, turn)}>
+                {t('วิเคราะห์ตำแหน่งนี้ →', 'Analyze this position →')}
+              </Link>
             )}
-          </p>
+          </div>
         </aside>
       </div>
       {exitDialog}
