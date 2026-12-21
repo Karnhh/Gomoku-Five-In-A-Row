@@ -577,3 +577,14 @@
   color: var(--accent);
   font-weight: 600;
 }
+
+/* Art in the bottom-left corner keeps 20px below the welcome text and buttons. Home measures the
+   room between them and the bottom of the landing (--corner-room, see room.ts); with less room the
+   art shrinks into its corner instead of tucking behind the buttons. */
+.landing :is(.fir, .bouquet, .pumpkins, .susuki) {
+  max-height: calc(var(--corner-room, 100vh) - 20px);
+  background-position: left bottom;
+}
+.landing .river-bank {
+  max-height: calc(var(--corner-room, 100vh) - 20px - 9.8%);
+}
