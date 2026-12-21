@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 240">
+<defs>
+ <g id="spire" fill="currentColor">
+ <path d="M0 0L4 52 8 77 14 89 11 94 17 102H11V115C10 145 30 149 33 160L28 163 37 174H31V186H38V195H44V206H49V217H57V240H-57V217H-49V206H-44V195H-38V186H-31V174H-37L-28 163-33 160C-30 149-10 145-11 115V102H-17L-11 94-14 89-8 77-4 52Z"/>
+ <path d="M-30 161H30M-32 174H32M-35 186H35M-39 196H39M-15 102H15M-12 113H12" stroke="#efbf75" stroke-width="3"/>
+ <path fill="#ffc16a" d="M-6 206V192L0 181 6 192V206Z"/>
+ </g>
+ <g id="hall"><path fill="#352c45" d="M-69 0V-53H69V0Z"/>
+ <path fill="#ac5133" stroke="#ffc975" stroke-width="3" d="M-87-80Q-77-56-60-75L-10-136-7-150 0-174 7-150 10-136 60-75Q77-56 87-80L75-49H-75ZM-68-107Q-58-90-43-108L0-165 43-108Q58-90 68-107L56-84H-56Z"/>
+ <path fill="#422942" stroke="#ffcd74" stroke-width="4" d="M-54-50Q-24-73 0-130Q24-73 54-50Z"/>
+ <path fill="#ffcf72" d="M0-95l8 19-8 14-8-14Z"/>
+ <path stroke="#ffc87b" stroke-width="7" d="M-56-45V0M-38-45V0M-20-45V0M20-45V0M38-45V0M56-45V0M0-38V0"/></g>
+</defs>
+<g color="#886275" opacity=".55"><use href="#spire" transform="translate(310 84) scale(.65)"/><use href="#spire" transform="translate(395 116) scale(.52)"/><use href="#spire" transform="translate(48 68) scale(.72)"/></g>
+<use href="#spire" color="#493850" x="120"/><use href="#hall" transform="translate(229 233) scale(.94)"/>
+<use href="#hall" transform="translate(352 240) scale(.64)"/><use href="#spire" color="#513952" transform="translate(35 132) scale(.45)"/>
+<path fill="#393345" d="M0 205Q44 208 54 222H311Q380 229 422 213T470 223L540 240H0Z"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+ <defs>
+  <g id="reed">
+   <path fill="none" stroke="#a06431" stroke-width="2" d="M0 170Q-8 27 68 6"/>
+   <path fill="#e3a54c" d="M28 37Q35 9 80 2L64 10 82 6 54 18 62 17 39 32 42 26Z"/>
+   <path fill="#ffdfa3" d="M30 32Q43 4 86 1Q49 11 30 32Z"/>
+   <path fill="#94602a" d="M0 162Q-4 98 48 64Q10 99 0 162M1 155Q-2 95-36 80Q-11 107 1 155"/>
+  </g>
+ </defs>
+ <use href="#reed" transform="translate(22 12) rotate(6)"/><use href="#reed" transform="translate(22 44) scale(.8)"/><use href="#reed" transform="translate(64 64) scale(.8)"/><use href="#reed" transform="translate(96 18) rotate(8)"/><use href="#reed" transform="translate(129 65) rotate(16) scale(.82)"/><use href="#reed" transform="translate(185 106) scale(.58)"/>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 254">
+ <defs>
+  <linearGradient id="leaf" x2=".6" y2="1"><stop stop-color="#9faf88"/><stop offset="1" stop-color="#38594e"/></linearGradient>
+  <linearGradient id="silk" x1=".4" y1="0" x2=".55" y2="1"><stop stop-color="#ffded3"/><stop offset=".36" stop-color="#ec8290"/><stop offset="1" stop-color="#92244c"/></linearGradient>
+  <linearGradient id="fold" x2=".8" y2=".85"><stop stop-color="#ffb8ad"/><stop offset=".55" stop-color="#d95170"/><stop offset="1" stop-color="#801c43"/></linearGradient>
+  <g id="blade">
+   <path fill="url(#leaf)" d="M0 0Q12-22 37-14L34-12 60-4 48 3 49 5 33 9 35 11Q13 14 0 0"/>
+   <path fill="#35504b" opacity=".45" d="M0 0Q12-22 37-14L34-12 60-4Q24-6 0 0"/>
+   <path fill="none" stroke="#eddaaa" stroke-width=".9" opacity=".72" d="M0 0Q23-6 54-4M14-3L25-12M18-3L34 6M31-5L40 1"/>
+  </g>
+  <g id="bloom">
+   <path fill="#9f2e4a" d="M-41-14Q-37-36-15-32Q4-53 26-32Q44-31 45-9Q60 7 39 30Q29 49 8 43Q-18 54-29 34Q-55 29-49 7Z"/>
+   <path fill="url(#silk)" d="M-45 12Q-58-1-40-14C-35-47-8-29 0-22Q-32-18-29 18Z"/>
+   <path fill="url(#fold)" d="M-26-21C-17-46 11-51 26-32Q46-32 44-6Q22-27 4-17Z"/>
+   <path fill="url(#silk)" d="M-27-17Q-11-37 10-29Q38-26 32 2L14-5Q11-21-27-17"/>
+   <path fill="#8e1a3c" d="M-27-12C-16-30 18-24 25-5Q24 21-11 23Q-32 15-27-12"/>
+   <path fill="url(#silk)" d="M-18-7C-14-26 21-17 14-3Q7-17-7-11Q-2-4 7-4Q-4 4-18-7"/>
+   <path fill="url(#fold)" d="M-21-18Q-24-2 15 3Q-11 26-23 4Q-32-9-21-18"/>
+   <path fill="url(#silk)" d="M18-12C38-3 33 26-10 25Q-32 10-31 1Q-12 16 6 6Q21 0 18-12"/>
+   <path fill="url(#fold)" d="M-46-7Q-24-6-20 12Q-13 29 18 33Q0 55-26 35Q-50 32-46-7"/>
+   <path fill="url(#silk)" d="M46-13C62 1 44 46 12 43L-10 35Q32 24 34 4Q38-8 46-13"/>
+   <path fill="url(#silk)" d="M-49 8Q-38 25-19 25Q-3 25 9 44Q-17 53-30 36Q-47 35-49 8"/>
+   <path stroke="#ffdac7" stroke-width="1.4" fill="none" opacity=".85" d="M-46-6Q-26-5-21 13M-17-6Q-15-18 3-15M-7 35Q29 25 34 4M-17 26Q-4 26 5 39"/>
+  </g>
+  <g id="bud">
+   <path fill="url(#silk)" d="M0 0Q-23-11-10-32L-3-43Q24-23 9-5Z"/>
+   <path fill="url(#fold)" d="M-10-31Q-5-19 11-16L4 0Q-15-4-10-31"/>
+   <path fill="#536c53" d="M-1 7Q-10 1-15-16L-2-4 2-18 4-6 14-19 6 2Z"/>
+  </g>
+  <linearGradient id="wrap" x2=".8" y2=".5"><stop stop-color="#f4d6b2"/><stop offset=".66" stop-color="#fff6e8"/><stop offset="1" stop-color="#c29172"/></linearGradient>
+ </defs>
+ <g transform="rotate(24 145 126)">
+  <path fill="#cc9878" d="M63 116L38 67 99 13 150 44 189 3 246 74 219 135 164 198 119 185Z"/>
+  <path fill="#fff1e3" d="M55 110L32 83 85 32 132 52 185 21 240 68 210 130Z"/>
+  <path stroke="#446650" stroke-width="5" fill="none" d="M75 81L153 224M211 65L132 226M142 52L147 216"/>
+  <use href="#blade" transform="translate(89 75) rotate(-125)"/>
+  <use href="#blade" transform="translate(127 61) rotate(-109) scale(.88)"/>
+  <use href="#blade" transform="translate(165 65) rotate(-65)"/>
+  <use href="#blade" transform="translate(198 84) rotate(-26)"/>
+  <use href="#blade" transform="translate(87 95) rotate(-171)"/>
+  <use href="#blade" transform="translate(188 107) rotate(11)"/>
+  <use href="#bud" transform="translate(86 70) rotate(-26)"/>
+  <use href="#bud" transform="translate(186 55) rotate(13) scale(.87)"/>
+  <use href="#bloom" transform="translate(132 52) rotate(-12) scale(.75)"/>
+  <use href="#bloom" transform="translate(193 79) rotate(32) scale(.71)"/>
+  <use href="#bloom" transform="translate(89 94) rotate(-23) scale(.8)"/>
+  <use href="#blade" transform="translate(150 105) rotate(-68) scale(.68)"/>
+  <use href="#bloom" transform="translate(150 101) scale(.87)"/>
+  <use href="#bud" transform="translate(201 124) rotate(43) scale(.7)"/>
+  <path fill="url(#wrap)" stroke="#c49071" d="M44 91L130 191 113 244 176 249 160 192 211 139 129 126Z"/>
+  <path fill="#cca583" d="M55 100L157 162 139 181Z"/>
+  <path fill="url(#wrap)" stroke="#dfbe98" d="M108 181L156 131 231 102 162 192 176 249 125 244 134 193Z"/>
+  <path fill="#a12a48" d="M144 181Q73 145 89 185Q96 202 138 186L83 229 108 223 110 238 147 186Q205 199 199 165Q188 146 151 176L204 218 187 218 187 233Z"/>
+  <path stroke="#f47e87" fill="none" stroke-width="5" d="M145 181Q118 157 97 170M150 180Q182 145 196 167M146 177L147 189"/>
+ </g>
+</svg>

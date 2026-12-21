@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 190">
+<defs>
+<g id="petal"><circle cx="-8" cy="1" r="7" fill="#ef9c0e"/><circle cx="-2" cy="-7" r="7" fill="#ffce27"/><circle cx="7" cy="-3" r="6" fill="#ffed74"/><circle cx="5" cy="6" r="6" fill="#ffca1d"/><circle cx="-5" cy="7" r="6" fill="#ffd94a"/><circle r="3" fill="#be5c15"/></g>
+<g id="b"><path d="M0 0q-7 72 2 120" stroke="#85834d" fill="none"/><use href="#petal" x="-8" y="20"/><use href="#petal" x="10" y="29"/><use href="#petal" x="-10" y="39"/><use href="#petal" x="6" y="51"/><use href="#petal" x="-7" y="65"/><use href="#petal" transform="translate(4 79) scale(.8)"/><use href="#petal" transform="translate(-5 94) scale(.6)"/><circle cy="110" r="5" fill="#ffce32"/><circle cx="3" cy="122" r="3" fill="#e7ba50"/></g></defs>
+<path fill="#587047" d="M400 0L80 46 11 33 84 52 191 38Q169 65 125 69Q153 89 213 36L270 28Q287 76 332 74Q313 38 281 25L390 22Z"/>
+<use href="#b" transform="translate(77 47) scale(.6)"/><use href="#b" x="115" y="43"/><use href="#b" transform="translate(145 40) scale(.66)"/><use href="#b" x="225" y="32"/><use href="#b" transform="translate(255 27) scale(1.28)"/><use href="#b" transform="translate(287 27) scale(.7)"/><use href="#b" x="343" y="19"/><use href="#b" transform="translate(372 14) scale(.67)"/></svg>

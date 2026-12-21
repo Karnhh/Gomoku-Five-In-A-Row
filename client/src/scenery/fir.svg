@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 275">
+ <defs>
+  <linearGradient id="pine" x2=".85" y2=".6"><stop stop-color="#509789"/><stop offset="1" stop-color="#103d43"/></linearGradient>
+  <g id="tier">
+   <path fill="url(#pine)" d="M0 0Q-33 58-100 92L-65 88-77 104-32 97-40 110 0 103 28 109 22 99 74 104 59 89 100 92Q41 57 0 0"/>
+   <path fill="#ebfbff" d="M0 0Q-33 58-100 92L-56 76-59 85-12 51-18 63 0 47 36 72 27 55 72 83 62 74 100 92Q41 57 0 0"/>
+   <path d="M-60 76Q-26 102 55 77" fill="none" stroke="#d9b467" stroke-width="2"/>
+   <g fill="#fcd56c"><circle cx="-50" cy="82" r="5"/><circle cx="-8" cy="88" r="6"/><circle cx="36" cy="82" r="5"/></g>
+   <g fill="#f05c49"><circle cx="-27" cy="71" r="6"/><circle cx="14" cy="70" r="6"/></g>
+  </g>
+ </defs>
+ <path fill="#6c4735" d="M99 212H121V270H99Z"/>
+ <ellipse cx="110" cy="262" rx="105" ry="8" fill="#e5faff"/>
+ <use href="#tier" transform="translate(110 128)"/><use href="#tier" transform="translate(110 88) scale(.86)"/><use href="#tier" transform="translate(110 53) scale(.7)"/><use href="#tier" transform="translate(110 28) scale(.5)"/>
+ <path fill="#ffc143" stroke="#fff3b0" stroke-width="2" d="M110 2L117 18 135 20 120 31 125 48 110 38 95 48 100 31 85 20 103 18Z"/>
+</svg>

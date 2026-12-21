@@ -1,5 +1,9 @@
 // Theme controls in the main menu.
 import { useEffect, useRef, useState } from 'react';
+import { SlidingChoices } from './SlidingChoices.tsx';
+import { choices, seasonFor, festivalFor } from '../scenery/calendar.ts';
+import { useSceneLabels } from '../scenery/labels.ts';
+import { changeScenery, useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
 import { applyTheme, darkScreen, initialTheme, rememberTheme } from '../theme.ts';
 import { useLang } from '../i18n.tsx';
 
@@ -10,10 +14,16 @@ export default function ThemePicker() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const prefs = useScenery();
+  const today = useLocalDay();
+  const reduced = useReducedMotion();
+  const minimal = prefs.choice === 'minimal';
+  const active = !minimal && prefs.festivals ? festivalFor(today) : undefined;
+  const { names, festivalNames } = useSceneLabels();
   const labels = {
     system: t('ตามระบบ', 'System'),
-    light: t('กระดาษ · สว่าง', 'Paper · Light'),
-    dark: t('ถ่าน · มืด', 'Charcoal · Dark'),
+    light: t('สว่าง', 'Light'),
+    dark: t('มืด', 'Dark'),
   };
   const title = t('ธีม', 'Theme');
   useEffect(() => {
@@ -71,23 +81,66 @@ export default function ThemePicker() {
       </button>
       {open && (
         <div className="theme-choices" role="group" aria-label={title}>
-          <b>{title}</b>
-          {(['system', 'light', 'dark'] as const).map((mode) => (
+          <div className="theme-head">
+            <strong>{t('รูปลักษณ์', 'Appearance')}</strong>
             <button
-              key={mode}
-              aria-pressed={theme === mode}
+              className="theme-close"
+              aria-label={t('ปิด', 'Close')}
               onClick={() => {
-                setTheme(mode);
-                rememberTheme(mode);
                 setOpen(false);
                 trigger.current?.focus();
               }}
             >
-              <i className={mode} />
-              {labels[mode]}
-              {theme === mode && <span aria-hidden="true">✓</span>}
+              ×
             </button>
-          ))}
+          </div>
+          <SlidingChoices role="group" aria-label={title}>
+            {(['system', 'light', 'dark'] as const).map((mode) => (
+              <button
+                key={mode}
+                aria-pressed={theme === mode}
+                onClick={() => {
+                  setTheme(mode);
+                  rememberTheme(mode);
+                }}
+              >
+                {labels[mode]}
+              </button>
+            ))}
+          </SlidingChoices>
+          <strong>{t('ฉากพื้นหลัง', 'Scenery')}</strong>
+          <div className="scene-grid" role="group" aria-label={t('ฉากพื้นหลัง', 'Scenery')}>
+            {choices.map((c) => (
+              <button key={c} aria-pressed={prefs.choice === c} onClick={() => changeScenery({ choice: c })}>
+                <span aria-hidden="true" className="scene-sample" data-sample={c === 'auto' ? seasonFor(today) : c} />
+                {names[c]}
+              </button>
+            ))}
+          </div>
+          <label>
+            <span>
+              {t('เทศกาลพิเศษ', 'Festival scenes')}
+              {active && <small className="festival-name">{festivalNames[active]}</small>}
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              disabled={minimal}
+              checked={!minimal && prefs.festivals}
+              onChange={(e) => changeScenery({ festivals: e.target.checked })}
+            />
+          </label>
+          <label>
+            {t('ภาพเคลื่อนไหว', 'Animations')}
+            <input
+              type="checkbox"
+              role="switch"
+              disabled={minimal || reduced}
+              checked={!minimal && !reduced && prefs.motion}
+              onChange={(e) => changeScenery({ motion: e.target.checked })}
+            />
+          </label>
+          {reduced && <small>{t('อุปกรณ์เปิดโหมดลดการเคลื่อนไหวอยู่', 'Reduce Motion is enabled on this device.')}</small>}
         </div>
       )}
     </div>
