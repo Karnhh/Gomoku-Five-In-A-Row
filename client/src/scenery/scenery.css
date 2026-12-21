@@ -83,8 +83,12 @@
   position: absolute;
   inset: 0;
 }
+/* The previews draw their own copy of the mountains, without the rough-edge filter, which
+   doesn't show at this size. Safari keeps one drawing of an SVG image at a time, so the same
+   landscape.svg drawn both here and full-width behind the home page made it redraw the
+   expensive filter on every frame of the theme reveal while this panel was open. */
 .scene-sample::before {
-  background: url('../landscape.svg') center bottom/100% 66% no-repeat;
+  background: url('./landscape-small.svg?inline') center bottom/100% 66% no-repeat;
 }
 .scene-sample::after {
   background-image: var(--art);
@@ -130,7 +134,7 @@
     radial-gradient(circle at 30% 43%, #ffe2ac 6%, #ed9e4720 7%, transparent 22%);
 }
 .scene-sample[data-sample='winter']::before {
-  background-image: url('./snowy-ridge.svg?inline'), url('../landscape.svg');
+  background-image: url('./snowy-ridge.svg?inline'), url('./landscape-small.svg?inline');
 }
 :root[data-theme='dark'] .scene-sample[data-sample='winter']::before {
   opacity: 0.5;
