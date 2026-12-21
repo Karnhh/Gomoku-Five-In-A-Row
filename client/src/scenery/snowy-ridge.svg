@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#7293b4"/><stop offset=".8" stop-color="#bccdda" stop-opacity=".3"/><stop offset="1" stop-color="#e9f9ff" stop-opacity="0"/></linearGradient>
+  <g id="peak">
+   <path fill="url(#ice)" d="M-20 264V84L22 60 43 66 86 22 100 30 117 8 147 39 166 42 219 105 241 91 267 117 295 103 333 131 368 127 442 185 475 180 554 222 640 239 650 280H-20Z"/>
+   <path fill="#f8fcff" d="M-20 84L22 60 43 66 86 22 100 30 117 8 147 39 166 42 219 105 167 58 175 78 149 56 156 77 121 33 128 59 111 50 78 111 91 62 62 88 77 51 42 79 23 65 2 91ZM218 106L241 91 267 117 295 103 333 131 368 127 442 185 375 144 379 152 349 140 318 156 330 139 290 115 275 139 277 121 244 105 227 121 233 106Z"/>
+   <path fill="#4b6897" opacity=".32" d="M117 12L80 111 94 103 36 183 126 99 112 108 141 82 121 42 154 68ZM295 110L249 168 269 158 221 202 283 166 307 151 296 147 317 143Z"/>
+   <path fill="#fff" opacity=".66" d="M0 173L64 131 40 158 117 111 44 174 25 165 0 186ZM141 87L111 134 144 109 162 130 151 107ZM240 204L350 152 316 177 356 176Z"/>
+  </g>
+ </defs>
+ <use href="#peak"/><use href="#peak" transform="translate(1200 44) scale(-1.06 .83)"/>
+</svg>

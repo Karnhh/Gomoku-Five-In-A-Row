@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 235">
+ <defs>
+  <g id="b">
+   <path fill="#307763" d="M0 0Q-40-15-89 23Q-26 11 0 0M0 0Q-43 7-46 67Q-8 25 0 0M0 0Q9 41-10 80Q-24 45 0 0"/>
+   <path fill="#73a76c" d="M0 0Q-21-29-76-22Q-32-4 0 0M0 0Q39 26 30 70Q5 32 0 0"/>
+  </g>
+ </defs>
+ <path stroke="#627a46" stroke-width="6" fill="none" d="M403 4L275 53 172 88 80 105M340 26L278 106 200 162M220 71L153 36 116 32"/>
+ <use href="#b" x="90" y="104"/><use href="#b" x="156" y="36"/><use href="#b" transform="translate(207 158) rotate(32)"/><use href="#b" x="273" y="51"/><use href="#b" transform="translate(352 27) rotate(-23)"/>
+</svg>

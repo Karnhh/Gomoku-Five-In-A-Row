@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 240">
+ <defs>
+ <g id="leaf"><path d="M0 0Q-15 27 18 53Q39 15 0 0" fill="#84a357"/><path d="M0 0Q19 25 18 53Q39 15 0 0" fill="#436e4e" opacity=".75"/><path d="M0 0Q14 20 18 53" stroke="#e9de9b" fill="none"/></g>
+ <g id="spray"><use href="#leaf" transform="rotate(63)"/><use href="#leaf" transform="rotate(-30) scale(.8)"/><use href="#leaf" transform="rotate(16) scale(.85)"/><use href="#leaf" transform="rotate(140) scale(.66)"/></g>
+ </defs>
+ <use href="#spray" x="410" y="49"/><use href="#spray" x="368" y="103"/><use href="#spray" x="335" y="65"/><use href="#spray" x="263" y="38"/><use href="#spray" x="210" y="98"/>
+ <g opacity=".8"><use href="#spray" transform="translate(155 55) scale(.75)"/><use href="#spray" transform="translate(290 146) scale(.85)"/><use href="#spray" transform="translate(105 153) scale(.69)"/><use href="#spray" transform="translate(58 114) scale(.64)"/><use href="#spray" transform="translate(190 167) scale(.69)"/></g>
+</svg>

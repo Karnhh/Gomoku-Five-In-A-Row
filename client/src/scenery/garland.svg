@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 115">
+ <defs>
+  <radialGradient id="glow"><stop stop-color="#fffeda"/><stop offset=".28" stop-color="#ffd780"/><stop offset=".3" stop-color="#ffc852" stop-opacity=".5"/><stop offset="1" stop-color="#ffc852" stop-opacity="0"/></radialGradient>
+  <g id="bulb"><path d="M0 0V12" stroke="#37685d" stroke-width="3"/><circle cy="15" r="20" fill="url(#glow)"/></g>
+ </defs>
+ <path d="M9-8Q144 148 336-17" stroke="#406951" fill="none" stroke-width="4"/>
+ <use href="#bulb" x="35" y="18"/><use href="#bulb" x="74" y="44"/><use href="#bulb" x="116" y="60"/><use href="#bulb" x="158" y="68"/><use href="#bulb" x="206" y="60"/><use href="#bulb" x="251" y="42"/><use href="#bulb" x="297" y="14"/>
+ <path fill="#c5322e" d="M112 70H120L123 89Q137 109 116 113Q95 109 109 89ZM246 51H256L260 69Q275 92 251 95Q228 92 243 69Z"/>
+</svg>
