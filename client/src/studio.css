@@ -1555,9 +1555,61 @@ details[open] > summary::after {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .theme-choices,
-  .advisor details[open] > :not(summary) {
+  .theme-choices {
     animation: unfold 0.18s ease-out;
+  }
+  summary::after {
+    transition:
+      transform 180ms ease,
+      margin-top 180ms ease;
+  }
+  /* Keep native disclosure and keyboard behavior. */
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      opacity: 0;
+      transition:
+        block-size 200ms ease,
+        opacity 160ms ease,
+        content-visibility 200ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+  @supports not (selector(details::details-content) and (interpolate-size: allow-keywords)) {
+    details[open] > :not(summary) {
+      animation: unfold 0.18s ease-out;
+    }
+    /* WebKit can interpolate a single grid row, even without auto-size transitions. */
+    @supports selector(details::details-content) {
+      .game-settings::details-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        content-visibility: visible;
+        visibility: hidden;
+        opacity: 0;
+        transition:
+          grid-template-rows 200ms ease,
+          visibility 200ms,
+          opacity 160ms ease;
+      }
+      .game-settings[open]::details-content {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        opacity: 1;
+      }
+      .game-settings > .settings-body {
+        min-height: 0;
+        overflow: clip;
+        overflow-clip-margin: 4px;
+        animation: none;
+      }
+    }
   }
   .stone.placed {
     transform-box: fill-box;
@@ -1608,8 +1660,7 @@ details[open] > summary::after {
   .fuji {
     animation: mist-in 0.65s ease-out;
   }
-  .advisor .btn.start span,
-  summary::after {
+  .advisor .btn.start span {
     transition: transform 0.2s ease;
   }
   .can-hover .advisor .btn.start:hover span {
@@ -2764,17 +2815,21 @@ html {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 }
-/* the narrowest of them (a folded iPhone Duo, an iPhone SE or mini held sideways): the three
-   ways to play stack in the left column instead of squeezing into one row. Measured on the
-   page itself, so the room taken beside a notch counts too. */
+/* Keep a horizontal drag target even on short landscape screens with a notch. */
 @media (orientation: landscape) and (max-height: 560px) {
   .play-setup {
     container: setup-page / inline-size;
   }
 }
 @container setup-page (max-width: 720px) {
-  .play-setup > .seg.modes {
-    flex-direction: column;
+  .play-setup > .seg.modes:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .play-setup > .seg.modes > a {
+    min-width: 0;
+    padding-inline: 3px;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -2934,44 +2989,10 @@ html {
 .sliding-choices[data-indicator] > :is([aria-pressed='true'], [aria-current='page']) {
   background: transparent;
   box-shadow: none;
+  color: var(--muted);
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  summary::after {
-    transition:
-      transform 180ms ease,
-      margin 180ms ease;
-  }
-  .theme-choices {
-    animation: dropdown-enter 170ms ease-out both;
-  }
-  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-    details::details-content {
-      interpolate-size: allow-keywords;
-      block-size: 0;
-      overflow: clip;
-      opacity: 0;
-      transition:
-        block-size 200ms ease,
-        opacity 160ms ease,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      block-size: auto;
-      opacity: 1;
-    }
-  }
-}
-
-@keyframes dropdown-enter {
-  from {
-    opacity: 0;
-    translate: 0 -4px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
+.sliding-choices[data-indicator] > [data-highlighted] {
+  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

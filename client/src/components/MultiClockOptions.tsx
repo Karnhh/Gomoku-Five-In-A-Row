@@ -1,6 +1,6 @@
-import { SlidingChoices } from './SlidingChoices.tsx';
 import { MULTI_CLOCK_MINUTES } from '@gomoku/shared/multiroom';
 import { useLang } from '../i18n.tsx';
+import { SlidingChoices } from './SlidingChoices.tsx';
 
 export function MultiClockOptions({ minutes, onChange }: { minutes: number; onChange: (minutes: number) => void }) {
   const { t } = useLang();

@@ -1,5 +1,4 @@
 // The "online with a room code" card on the Play page, for two-player rooms.
-import { SlidingChoices } from './SlidingChoices.tsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isRoomCode } from '@gomoku/shared/room';
@@ -9,6 +8,8 @@ import { ApiError, roomProblem } from '../online/roomTransport.ts';
 import { saveToken, seatKey } from '../online/seat.ts';
 import { OnlineNotice } from '../online/SeatControls.tsx';
 import { useLang } from '../i18n.tsx';
+import { GameSettings } from './GameSettings.tsx';
+import { SlidingChoices } from './SlidingChoices.tsx';
 
 /** Create a room (choosing who moves first and the thinking time) or enter a friend's room code. */
 export default function OnlineLobby() {
@@ -47,11 +48,7 @@ export default function OnlineLobby() {
     <section className="card setup-card">
       <h2>{t('เล่นออนไลน์ด้วยรหัสห้อง', 'Online with a room code')}</h2>
       {/* folded like the pass-and-play card's settings, so the main button is on screen */}
-      <details>
-        <summary>
-          {t('ตั้งค่าเกม', 'Game settings')} ·{' '}
-          {minutes ? t('คนละ ' + minutes + ' นาที', minutes + ' min each') : t('ไม่จับเวลา', 'Untimed')}
-        </summary>
+      <GameSettings minutes={minutes}>
         <div className="field">
           <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
           <SlidingChoices role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
@@ -72,7 +69,7 @@ export default function OnlineLobby() {
             ))}
           </SlidingChoices>
         </div>
-      </details>
+      </GameSettings>
       <button className="btn primary big" onClick={create} disabled={busy}>
         {busy ? t('กำลังสร้าง…', 'Creating…') : t('สร้างห้อง', 'Create room')}
       </button>

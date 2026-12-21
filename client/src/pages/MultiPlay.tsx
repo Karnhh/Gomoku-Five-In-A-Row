@@ -2,7 +2,6 @@
 // turns in order 1, 2, …, n, and the first five in a row wins. Played on one
 // device here, or across devices through an online room (MultiRoom.tsx). The
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
-import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,6 +13,8 @@ import { useAdvice } from '../components/useAdvice.ts';
 import { MultiClockOptions } from '../components/MultiClockOptions.tsx';
 import { Clock } from '../components/Clock.tsx';
 import { Modes } from '../components/Studio.tsx';
+import { GameSettings } from '../components/GameSettings.tsx';
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
@@ -164,8 +165,7 @@ export default function MultiPlay() {
             </button>
             {/* the extras sit under the main button, level with the room-code row beside it */}
             <div className="card-extra">
-              <details>
-                <summary>{t('ตั้งค่าเกม', 'Game settings')}</summary>
+              <GameSettings>
                 <label className="check">
                   <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
                   <span>
@@ -196,7 +196,7 @@ export default function MultiPlay() {
                   />
                   <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
                 </label>
-              </details>
+              </GameSettings>
             </div>
           </section>
           {ONLINE_ENABLED && <MultiLobby players={settings.players} minutes={settings.minutes} />}

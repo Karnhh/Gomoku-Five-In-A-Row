@@ -1,6 +1,5 @@
 // The play page (/play): a two-player game on one device (clock, undo, advice),
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
-import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel } from '@gomoku/shared/rules';
@@ -10,6 +9,8 @@ import OnlineLobby from '../components/OnlineLobby.tsx';
 import { HintBox } from '../components/HintBox.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
 import { Modes } from '../components/Studio.tsx';
+import { GameSettings } from '../components/GameSettings.tsx';
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
@@ -178,13 +179,7 @@ export default function Play() {
                 </SlidingChoices>
               </div>
             )}
-            <details>
-              <summary>
-                {t('ตั้งค่าเกม', 'Game settings')} ·{' '}
-                {settings.minutes
-                  ? t('คนละ ' + settings.minutes + ' นาที', settings.minutes + ' min each')
-                  : t('ไม่จับเวลา', 'Untimed')}
-              </summary>
+            <GameSettings minutes={settings.minutes}>
               <div className="field">
                 <span className="field-label" id="first-player">
                   {t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}
@@ -235,7 +230,7 @@ export default function Play() {
                 />
                 <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
               </label>
-            </details>
+            </GameSettings>
             <button className="btn primary big" onClick={start}>
               {t('เริ่มเกม', 'Start game')}
             </button>

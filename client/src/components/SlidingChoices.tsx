@@ -5,19 +5,25 @@ const optionSelector = ':scope > :is(button:not(:disabled), a[href])';
 const selectedSelector = ':scope > :is([aria-pressed="true"], [aria-current="page"])';
 const dragThreshold = 10;
 
-function showIndicator(group: HTMLDivElement, option: HTMLElement | null) {
+function showIndicator(group: HTMLElement, option: HTMLElement | null) {
+  const previous = group.querySelector<HTMLElement>(':scope > [data-highlighted]');
+  if (previous !== option) previous?.removeAttribute('data-highlighted');
   if (!option?.offsetWidth || !option.offsetHeight) {
     delete group.dataset.indicator;
     return;
   }
-  group.style.setProperty('--choice-x', `${option.offsetLeft}px`);
-  group.style.setProperty('--choice-y', `${option.offsetTop}px`);
-  group.style.setProperty('--choice-width', `${option.offsetWidth}px`);
-  group.style.setProperty('--choice-height', `${option.offsetHeight}px`);
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = option;
+  group.style.setProperty('--choice-x', `${offsetLeft}px`);
+  group.style.setProperty('--choice-y', `${offsetTop}px`);
+  group.style.setProperty('--choice-width', `${offsetWidth}px`);
+  group.style.setProperty('--choice-height', `${offsetHeight}px`);
+  option.dataset.highlighted = '';
   group.dataset.indicator = '';
 }
 
-function closestOption(group: HTMLDivElement, x: number, y: number) {
+function closestOption(group: HTMLElement, x: number, y: number) {
+  const bounds = group.getBoundingClientRect();
+  if (y < bounds.top - 12 || y > bounds.bottom + 12) return null;
   let best: HTMLElement | null = null;
   let shortest = Infinity;
   for (const option of group.querySelectorAll<HTMLElement>(optionSelector)) {
@@ -34,9 +40,13 @@ function closestOption(group: HTMLDivElement, x: number, y: number) {
   return best;
 }
 
+interface Props extends HTMLAttributes<HTMLElement> {
+  as?: 'div' | 'nav';
+}
+
 /** Keep native buttons and links. A horizontal drag previews a choice and commits on release. */
-export function SlidingChoices({ className = '', children, ...props }: HTMLAttributes<HTMLDivElement>) {
-  const root = useRef<HTMLDivElement>(null);
+export function SlidingChoices({ as: Tag = 'div', className = '', children, ...props }: Props) {
+  const root = useRef<HTMLElement | null>(null);
   const drag = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
   const skipClick = useRef(false);
 
@@ -67,18 +77,16 @@ export function SlidingChoices({ className = '', children, ...props }: HTMLAttri
       resize.disconnect();
       mutation.disconnect();
     };
-  }, []);
+  }, [Tag]);
 
-  function end(event: PointerEvent<HTMLDivElement>, commit: boolean) {
+  function end(event: PointerEvent<HTMLElement>, commit: boolean) {
     const tracking = drag.current;
     if (tracking?.id !== event.pointerId) return;
     drag.current = null;
     if (!tracking.active) return;
 
     const group = event.currentTarget;
-    const bounds = group.getBoundingClientRect();
-    const inRow = event.clientY >= bounds.top - 12 && event.clientY <= bounds.bottom + 12;
-    const option = commit && inRow ? closestOption(group, event.clientX, event.clientY) : null;
+    const option = commit ? closestOption(group, event.clientX, event.clientY) : null;
     if (option && !option.matches('[aria-pressed="true"], [aria-current="page"]')) {
       option.click();
     } else {
@@ -88,10 +96,12 @@ export function SlidingChoices({ className = '', children, ...props }: HTMLAttri
   }
 
   return (
-    <div
+    <Tag
       {...props}
       className={`seg sliding-choices ${className}`}
-      ref={root}
+      ref={(element) => {
+        root.current = element;
+      }}
       onDragStart={(event) => event.preventDefault()}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0) return;
@@ -112,7 +122,10 @@ export function SlidingChoices({ className = '', children, ...props }: HTMLAttri
           tracking.active = true;
           event.currentTarget.setPointerCapture(event.pointerId);
         }
-        showIndicator(event.currentTarget, closestOption(event.currentTarget, event.clientX, event.clientY));
+        const group = event.currentTarget;
+        const preview =
+          closestOption(group, event.clientX, event.clientY) ?? group.querySelector<HTMLElement>(selectedSelector);
+        if (!preview?.hasAttribute('data-highlighted')) showIndicator(group, preview);
       }}
       onPointerUp={(event) => end(event, true)}
       onPointerCancel={(event) => end(event, false)}
@@ -131,6 +144,6 @@ export function SlidingChoices({ className = '', children, ...props }: HTMLAttri
       }}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
