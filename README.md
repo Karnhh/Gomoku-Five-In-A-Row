@@ -217,6 +217,7 @@ Check the production branch and deployment environment for both projects. A bran
 
 - **Data** — Production uses `MONGODB_URI` and database `gomoku`. For other environments, configure both `MONGODB_URI_DEV` and `MONGODB_DB_DEV` (e.g. `gomoku_dev`). Use a separate test account. Verify any previous data location before switching. Incomplete Preview configuration disables rooms.
 - **Preview** — with `VERCEL_ENV=preview`, the frontend uses only `VITE_PREVIEW_API_URL` (the HTTPS test API). Leave it blank to disable API features. Set `VITE_ONLINE=true` for rooms and `CLIENT_ORIGIN` on the test API to the matching frontend origin. Use `VISION_MOCK=true` or leave reading off. Live Gemini on Preview needs a separate key and `GEMINI_PREVIEW_ENABLED=true`.
+- **Scenery previews** — open `/admin` → **Admin Tools** on the Vercel preview of `dev` only. Anyone with preview access can try a season or festival in their own tab. The URL holds the selection. The public home page ignores these parameters.
 - **Access** — verify deployment protection on both projects while signed out. Check the built API target, CORS and health before testing. Confirm synthetic room data stays in the test database. Review retention, deletion, privacy contacts, quotas and access to logs before opening to the public.
 
 #### If something goes wrong
@@ -770,6 +771,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 - **ข้อมูล** Production ใช้ `MONGODB_URI` กับฐาน `gomoku` ส่วนระบบอื่นให้ตั้งทั้ง `MONGODB_URI_DEV` และ `MONGODB_DB_DEV` เช่น `gomoku_dev` ใช้บัญชีทดสอบแยกและตรวจที่เก็บข้อมูลเดิมก่อนเปลี่ยน หากตั้งค่า Preview ไม่ครบ ระบบจะปิดห้องออนไลน์
 - **Preview** เมื่อ `VERCEL_ENV=preview` หน้าเว็บใช้เฉพาะ `VITE_PREVIEW_API_URL` ซึ่งต้องชี้ไปที่ API ทดสอบผ่าน HTTPS เว้นว่างเพื่อปิดส่วนที่ต้องใช้ API ตั้ง `VITE_ONLINE=true` เพื่อเปิดห้อง และตั้ง `CLIENT_ORIGIN` ที่ API ทดสอบให้ตรงกับหน้าเว็บ ใช้ `VISION_MOCK=true` หรือปิดอ่านรูปไว้ หากจะใช้ Gemini จริงใน Preview ต้องตั้งคีย์แยกและ `GEMINI_PREVIEW_ENABLED=true`
+- **ทดลองฉาก** เปิด `/admin` → **Admin Tools** เฉพาะ Vercel Preview ของกิ่ง `dev` ทุกคนที่เข้าถึง Preview ได้สามารถลองฤดูและเทศกาลในแท็บของตัวเองได้ ตัวเลือกอยู่ใน URL และไม่มีผลกับหน้าแรกปกติ
 - **การเข้าถึง** ลองเปิดทั้งเว็บและ API โดยไม่ลงชื่อเข้าใช้เพื่อตรวจการจำกัดสิทธิ์ ตรวจปลายทาง API ที่ build แล้ว CORS และ health จากนั้นยืนยันว่าห้องจำลองถูกเขียนเฉพาะในฐานทดสอบ ก่อนเปิดสาธารณะให้กำหนดอายุข้อมูล วิธีลบ ช่องทางติดต่อ โควตา และสิทธิ์เข้าถึงบันทึก
 
 #### ถ้ามีปัญหา

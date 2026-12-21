@@ -1,7 +1,8 @@
 // Theme controls in the main menu.
 import { useEffect, useRef, useState } from 'react';
 import { SlidingChoices } from './SlidingChoices.tsx';
-import { choices, seasonFor, festivalFor, type Festival } from '../scenery/calendar.ts';
+import { choices, seasonFor, festivalFor } from '../scenery/calendar.ts';
+import { useSceneLabels } from '../scenery/labels.ts';
 import { changeScenery, useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
 import { applyTheme, darkScreen, initialTheme, rememberTheme } from '../theme.ts';
 import { useLang } from '../i18n.tsx';
@@ -18,24 +19,7 @@ export default function ThemePicker() {
   const reduced = useReducedMotion();
   const minimal = prefs.choice === 'minimal';
   const active = !minimal && prefs.festivals ? festivalFor(today) : undefined;
-  const festivalNames: Record<Festival, string> = {
-    'new-year': t('ปีใหม่', 'New Year'),
-    'chinese-new-year': t('ตรุษจีน', 'Chinese New Year'),
-    valentine: t('วาเลนไทน์', 'Valentine’s Day'),
-    songkran: t('สงกรานต์', 'Songkran'),
-    tanabata: t('ทานาบาตะ', 'Tanabata'),
-    halloween: t('ฮาโลวีน', 'Halloween'),
-    'loy-krathong': t('ลอยกระทง', 'Loy Krathong'),
-    christmas: t('คริสต์มาส', 'Christmas'),
-  };
-  const names = {
-    auto: t('อัตโนมัติ', 'Auto'),
-    spring: t('ใบไม้ผลิ', 'Spring'),
-    summer: t('ร้อน', 'Summer'),
-    autumn: t('ใบไม้ร่วง', 'Autumn'),
-    winter: t('หนาว', 'Winter'),
-    minimal: t('เรียบง่าย', 'Minimal'),
-  };
+  const { names, festivalNames } = useSceneLabels();
   const labels = {
     system: t('ตามระบบ', 'System'),
     light: t('สว่าง', 'Light'),

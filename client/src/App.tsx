@@ -1,6 +1,6 @@
 // The page frame (menu, footer) and the routes. The heavier pages are loaded
 // on demand (see lazyPages.ts), so the home page and the game pages stay small.
-import { Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import ThemePicker from './components/ThemePicker.tsx';
@@ -15,6 +15,9 @@ import References from './pages/References.tsx';
 import { ONLINE_ENABLED } from './online/flag.ts';
 import { LangToggle, useLang } from './i18n.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
+
+declare const __SCENE_ADMIN__: boolean;
+const AdminHome = __SCENE_ADMIN__ ? lazy(() => import('./scenery/AdminHome.tsx')) : null;
 
 /** A menu item that starts loading its page as soon as a pointer, a finger or the keyboard reaches it. */
 function MenuLink({
@@ -155,6 +158,7 @@ export default function App() {
           {learning && <LearnNav />}
           <Routes>
             <Route path="/" element={<Home />} />
+            {AdminHome && <Route path="/admin" caseSensitive element={<AdminHome />} />}
             <Route path="/play" element={<Play />} />
             <Route path="/multi" element={<MultiPlay />} />
             <Route path="/multi/:code" element={ONLINE_ENABLED ? <MultiRoom /> : <Navigate to="/multi" replace />} />

@@ -89,6 +89,8 @@ export default defineConfig(({ mode, command }) => {
   }
   return {
     define: {
+      // Only a Vercel preview built from dev may include the scenery inspector.
+      __SCENE_ADMIN__: JSON.stringify(command === 'build' && preview && process.env.VERCEL_GIT_COMMIT_REF === 'dev'),
       'import.meta.env.VITE_API_URL': JSON.stringify(api),
       'import.meta.env.VITE_ONLINE': JSON.stringify(api ? env.VITE_ONLINE || 'false' : 'false'),
     },

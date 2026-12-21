@@ -1,10 +1,10 @@
 // Home page with a replay of a short game and links to the main sections.
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { boardFromMoves } from '@gomoku/shared/rules';
 import { Scenery } from '../scenery/Scenery.tsx';
 import { useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
-import { resolveScene } from '../scenery/calendar.ts';
+import { resolveScene, type ScenePreview } from '../scenery/calendar.ts';
 import Board from '../components/Board.tsx';
 import { Icon } from '../components/Studio.tsx';
 import { Lines } from '../components/Lines.tsx';
@@ -29,11 +29,11 @@ const tagline = {
 };
 
 /** Pauses the replay and scenery together when the user requests reduced motion. */
-export default function Home() {
+export default function Home({ preview, children }: { preview?: ScenePreview; children?: ReactNode }) {
   const { lang, t } = useLang();
   const prefs = useScenery();
   const reduced = useReducedMotion();
-  const { season, festival } = resolveScene(useLocalDay(), prefs, useLocation().search);
+  const { season, festival } = resolveScene(useLocalDay(), prefs, preview);
   const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
     const sync = () => setHidden(document.hidden);
@@ -88,6 +88,7 @@ export default function Home() {
               {t('เรียนรู้', 'Learn')}
             </Link>
           </div>
+          {children}
         </div>
         <div className="showcase">
           <div className="wood">

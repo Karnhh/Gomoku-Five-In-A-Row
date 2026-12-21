@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seasonFor, festivalFor, resolveScene } from './calendar.ts';
+import { seasonFor, festivalFor, resolveScene, readPreview } from './calendar.ts';
 
 test('local season boundaries including leap years', () => {
   for (const year of [2027, 2028]) {
@@ -40,12 +40,15 @@ test('festival windows include both endpoints and stop at local midnight', () =>
 test('preview overrides are temporary, minimal hides festivals and fixed seasons return', () => {
   const date = new Date(2027, 3, 14);
   const prefs = { choice: 'winter', festivals: true, motion: true } as const;
-  assert.equal(resolveScene(date, prefs, '').festival, 'songkran');
-  assert.equal(resolveScene(date, { ...prefs, festivals: false }, '').festival, undefined);
-  assert.equal(resolveScene(date, { ...prefs, choice: 'minimal' }, '').festival, undefined);
-  assert.deepEqual(resolveScene(date, prefs, '?season=summer'), { season: 'summer', festival: undefined });
-  assert.equal(resolveScene(date, prefs, '?festival=new-year').festival, 'new-year');
-  assert.deepEqual(resolveScene(new Date(2027, 3, 16), prefs, '?season=bad'), {
+  assert.equal(resolveScene(date, prefs).festival, 'songkran');
+  assert.equal(resolveScene(date, { ...prefs, festivals: false }).festival, undefined);
+  assert.equal(resolveScene(date, { ...prefs, choice: 'minimal' }).festival, undefined);
+  assert.deepEqual(resolveScene(date, prefs, readPreview(new URLSearchParams('?season=summer'))), {
+    season: 'summer',
+    festival: undefined,
+  });
+  assert.equal(resolveScene(date, prefs, readPreview(new URLSearchParams('?festival=new-year'))).festival, 'new-year');
+  assert.deepEqual(resolveScene(new Date(2027, 3, 16), prefs, readPreview(new URLSearchParams('?season=bad'))), {
     season: 'winter',
     festival: undefined,
   });
@@ -60,10 +63,13 @@ test('adjacent festivals and Thai priority use the local calendar', () => {
   assert.equal(festivalFor(new Date(2029, 1, 14)), 'valentine');
   assert.equal(festivalFor(new Date(2031, 1, 3)), undefined);
   const prefs = { choice: 'summer', festivals: true, motion: true } as const;
-  assert.deepEqual(resolveScene(new Date(2027, 11, 25), prefs, ''), { season: 'winter', festival: 'christmas' });
-  assert.deepEqual(resolveScene(new Date(2027, 11, 26), prefs, ''), { season: 'summer', festival: undefined });
-  assert.deepEqual(resolveScene(new Date(2027, 11, 26), prefs, '?festival=halloween'), {
-    season: 'autumn',
-    festival: 'halloween',
-  });
+  assert.deepEqual(resolveScene(new Date(2027, 11, 25), prefs), { season: 'winter', festival: 'christmas' });
+  assert.deepEqual(resolveScene(new Date(2027, 11, 26), prefs), { season: 'summer', festival: undefined });
+  assert.deepEqual(
+    resolveScene(new Date(2027, 11, 26), prefs, readPreview(new URLSearchParams('?festival=halloween'))),
+    {
+      season: 'autumn',
+      festival: 'halloween',
+    },
+  );
 });

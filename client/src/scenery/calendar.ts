@@ -60,12 +60,21 @@ export interface Preferences {
   festivals: boolean;
   motion: boolean;
 }
-export function resolveScene(date: Date, prefs: Preferences, search: string) {
-  const params = new URLSearchParams(search);
-  const season = seasons.find((s) => s === params.get('season'));
+export type ScenePreview = { season: (typeof seasons)[number] } | { festival: Festival };
+
+// Only the dev-only admin route reads preview parameters.
+export function readPreview(params: URLSearchParams): ScenePreview | undefined {
   const festival = festivals.find((f) => f === params.get('festival'));
-  if (festival) return { season: festivalSeason[festival], festival };
-  if (season) return { season, festival: undefined };
+  if (festival) return { festival };
+  const season = seasons.find((s) => s === params.get('season'));
+  if (season) return { season };
+}
+
+export function resolveScene(date: Date, prefs: Preferences, preview?: ScenePreview) {
+  if (preview) {
+    if ('festival' in preview) return { season: festivalSeason[preview.festival], festival: preview.festival };
+    return { season: preview.season, festival: undefined };
+  }
   const active = prefs.choice !== 'minimal' && prefs.festivals ? festivalFor(date) : undefined;
   const normal = prefs.choice === 'auto' ? seasonFor(date) : prefs.choice;
   return { season: active ? festivalSeason[active] : normal, festival: active };
