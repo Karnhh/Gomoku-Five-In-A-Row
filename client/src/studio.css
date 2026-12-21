@@ -2021,13 +2021,23 @@ details.closing > summary::after {
       change-light 620ms cubic-bezier(0.36, 0, 0.25, 1) both,
       change-light-fade 124ms linear both;
   }
-  /* Color transitions (menu links, language buttons) would repaint the live page
-     under the reveal on every frame; let the reveal carry the change instead. */
-  .theme-changing * {
-    transition-property: transform, opacity !important;
+  /* The page holds still under the reveal. Anything that moves inside the circle makes the browser
+     draw the live page again on every frame, and Safari, which runs the clip-path animation on the
+     main thread, then stutters: falling snow and other scenery pause, and color transitions (menu
+     links, language buttons) and the menu's sliding highlight and switches jump to their new state.
+     The page outside the circle is a still picture anyway; everything resumes when the reveal ends. */
+  .theme-changing body *,
+  .theme-changing body *::before,
+  .theme-changing body *::after {
+    animation-play-state: paused !important;
+    transition: none !important;
   }
   .theme-trigger svg {
     transition: transform 0.55s cubic-bezier(0.22, 0.7, 0.27, 1);
+  }
+  /* The sun still turns into the moon: it sits where the circle starts, as before. */
+  .theme-changing .theme-trigger svg {
+    transition: transform 0.55s cubic-bezier(0.22, 0.7, 0.27, 1) !important;
   }
   :root[data-theme='dark'] .theme-trigger svg {
     transform: rotate(180deg);
