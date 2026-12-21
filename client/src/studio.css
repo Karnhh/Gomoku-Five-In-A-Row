@@ -492,6 +492,11 @@ details[open] > summary::after {
   transform: rotate(225deg);
   margin-top: 4px;
 }
+/* closing by script (disclosureMotion.ts): the arrow turns back as the box starts to fold */
+details.closing > summary::after {
+  transform: rotate(45deg);
+  margin-top: -4px;
+}
 .play-setup {
   max-width: 620px;
   padding-block: clamp(26px, 7vh, 88px);
@@ -505,9 +510,18 @@ details[open] > summary::after {
   flex-wrap: nowrap;
   margin: 0 auto 20px;
 }
+/* Each way to play keeps its label on one line: the options take their labels' widths (the
+   sliding highlight follows any width), and on the narrowest phones the type drops a size. */
 .seg.modes > :is(a, button) {
-  flex: 1;
+  flex: 1 1 auto;
   padding: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .seg.modes > :is(a, button) {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
 }
 .play-setup .setup-grid {
   display: flex;
@@ -2883,12 +2897,12 @@ html {
   }
 }
 
-/* The shortest sideways screens: Safari on an iPhone SE or mini held sideways, with its tab
-   bar showing, leaves about 265 px for the page. Everything beside the board closes up so
+/* The shortest sideways screens: Safari on an iPhone SE or mini held sideways leaves about
+   311 px for the page, or 265 px with its tab bar showing. Everything beside the board closes up so
    the buttons stay on screen: the two players sit side by side (the stone shows the color
    and the turn line says who moves), three to eight players show numbered stones, up to
    four in a row, and the New game cards tighten. */
-@media (orientation: landscape) and (max-height: 300px) {
+@media (orientation: landscape) and (max-height: 340px) {
   .play-side .players:not(.multi) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3014,7 +3028,8 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sliding-choices[data-indicator]::before {
+  .sliding-choices[data-indicator]::before,
+  .sliding-choices[data-indicator][data-dragging='pick-up']::before {
     transition: none;
   }
 }

@@ -109,7 +109,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                           `Done in ${(result.timeMs / 1000).toFixed(1)} s`,
                         )
                       : result
-                        ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${result.depth}`, `Thinking… depth ${result.depth} finished`)
+                        ? t(`กำลังคิด… ค้นถึงชั้นที่ ${result.depth} แล้ว`, `Thinking… depth ${result.depth} finished`)
                         : t('กำลังคิด…', 'Thinking…')}
                 </span>
                 <button
