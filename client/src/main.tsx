@@ -15,7 +15,9 @@ import '@fontsource/ibm-plex-mono/500.css';
 import './styles.css';
 import './studio.css';
 import { applyTheme, initialTheme } from './theme.ts';
+import { animateDisclosures } from './disclosureMotion.ts';
 applyTheme(initialTheme());
+animateDisclosures();
 
 /**
  * Fetch the fonts the first screen uses before anything is drawn, so the text never

@@ -417,7 +417,7 @@ export default function Analyze() {
                           `Done in ${(res.timeMs / 1000).toFixed(1)} s`,
                         )
                       : res
-                        ? t(`กำลังคิด… ค้นเสร็จแล้วถึงชั้นที่ ${res.depth}`, `Thinking… depth ${res.depth} finished`)
+                        ? t(`กำลังคิด… ค้นถึงชั้นที่ ${res.depth} แล้ว`, `Thinking… depth ${res.depth} finished`)
                         : t('กำลังคิด…', 'Thinking…')}
                   </span>
                   <button

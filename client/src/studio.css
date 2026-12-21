@@ -492,6 +492,11 @@ details[open] > summary::after {
   transform: rotate(225deg);
   margin-top: 4px;
 }
+/* closing by script (disclosureMotion.ts): the arrow turns back as the box starts to fold */
+details.closing > summary::after {
+  transform: rotate(45deg);
+  margin-top: -4px;
+}
 .play-setup {
   max-width: 620px;
   padding-block: clamp(26px, 7vh, 88px);
@@ -505,9 +510,18 @@ details[open] > summary::after {
   flex-wrap: nowrap;
   margin: 0 auto 20px;
 }
+/* Each way to play keeps its label on one line: the options take their labels' widths (the
+   sliding highlight follows any width), and on the narrowest phones the type drops a size. */
 .seg.modes > :is(a, button) {
-  flex: 1;
+  flex: 1 1 auto;
   padding: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .seg.modes > :is(a, button) {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
 }
 .play-setup .setup-grid {
   display: flex;
@@ -2883,12 +2897,12 @@ html {
   }
 }
 
-/* The shortest sideways screens: Safari on an iPhone SE or mini held sideways, with its tab
-   bar showing, leaves about 265 px for the page. Everything beside the board closes up so
+/* The shortest sideways screens: Safari on an iPhone SE or mini held sideways leaves about
+   311 px for the page, or 265 px with its tab bar showing. Everything beside the board closes up so
    the buttons stay on screen: the two players sit side by side (the stone shows the color
    and the turn line says who moves), three to eight players show numbered stones, up to
    four in a row, and the New game cards tighten. */
-@media (orientation: landscape) and (max-height: 300px) {
+@media (orientation: landscape) and (max-height: 340px) {
   .play-side .players:not(.multi) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2978,13 +2992,31 @@ html {
     var(--control-shadow),
     inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent);
   pointer-events: none;
+  transform-origin: center;
   transition:
-    transform 180ms ease-out,
-    width 180ms ease-out,
-    height 180ms ease-out;
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* While held, the highlight rides under the pointer with no delay, lifted a little. Picking it
+   up glides it to the pointer first; letting go uses the transition above to settle. */
+.sliding-choices[data-indicator][data-dragging]::before {
+  transform: translate(var(--choice-x), var(--choice-y)) scale(1.04);
+  box-shadow:
+    0 6px 18px #0000002e,
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: none;
+  will-change: transform, width;
+}
+.sliding-choices[data-indicator][data-dragging='pick-up']::before {
+  transition:
+    transform 100ms ease-out,
+    width 100ms ease-out,
+    height 100ms ease-out;
 }
 .sliding-choices > :is(button, a) {
   position: relative;
+  -webkit-touch-callout: none;
 }
 .sliding-choices[data-indicator] > :is([aria-pressed='true'], [aria-current='page']) {
   background: transparent;
@@ -2996,7 +3028,8 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sliding-choices[data-indicator]::before {
+  .sliding-choices[data-indicator]::before,
+  .sliding-choices[data-indicator][data-dragging='pick-up']::before {
     transition: none;
   }
 }
