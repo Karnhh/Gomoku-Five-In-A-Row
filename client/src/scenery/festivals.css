@@ -352,30 +352,30 @@
   background: repeating-linear-gradient(#ffba50aa 0 8%, transparent 9% 22%);
   clip-path: polygon(0 0, 100% 0, 54% 100%);
 }
+/* Phones: the replay button, up to 220px wide and 44px tall, sits under the board 36–80px above
+   the bottom of the landing. Art at the bottom corners stays within the room beside it,
+   50vw − 118px, or, at its smallest (56px wide), short enough to pass under it. */
 @media (max-width: 780px) and (orientation: portrait) {
   .bouquet {
-    width: min(25vw, 124px);
+    width: min(25vw, 124px, calc(52vw - 118px));
     left: -2%;
     bottom: 0;
   }
-  .landing[data-festival='valentine'] .start-grid,
-  .landing[data-festival='halloween'] .start-grid,
-  .landing[data-festival='christmas'] .start-grid {
-    padding-block: 20px 115px;
-    gap: 16px;
-  }
-  .landing:is([data-festival='halloween'], [data-festival='christmas'], [data-festival='valentine']) .showcase {
-    width: min(76%, 34vh, 330px);
-  }
-  .landing:is([data-festival='halloween'], [data-festival='christmas'], [data-festival='valentine']) .replay {
-    top: calc(100% + 14px);
-  }
   .fir {
-    width: min(21vw, 96px);
+    width: min(21vw, 96px, calc(50vw - 118px));
     left: 0;
   }
   .pumpkins {
-    width: min(25vw, 112px);
+    bottom: 0;
+    width: clamp(56px, calc(50vw - 118px), 112px);
+  }
+  .water-bowl,
+  .splash {
+    width: clamp(56px, calc(50vw - 118px), 84px);
+  }
+  .splash {
+    bottom: 24px;
+    height: 70px;
   }
   .star-river {
     height: 40%;
@@ -418,16 +418,6 @@
   .bursts i:last-child {
     top: 46%;
     left: 0;
-  }
-  .landing:has(.river-scene) .start-grid {
-    padding-block: 16px 130px;
-    gap: 14px;
-  }
-  .landing:has(.river-scene) .showcase {
-    width: min(74%, 32vh, 330px);
-  }
-  .landing:has(.river-scene) .replay {
-    top: calc(100% + 12px);
   }
 }
 @media (orientation: landscape) and (max-height: 560px) {

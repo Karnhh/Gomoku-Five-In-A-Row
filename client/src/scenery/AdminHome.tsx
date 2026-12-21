@@ -26,12 +26,12 @@ export default function AdminHome() {
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        Admin Tools
+        {t('เครื่องมือผู้ดูแล', 'Admin Tools')}
         {preview && <span> · {'season' in preview ? names[preview.season] : festivalNames[preview.festival]}</span>}
       </button>
       <dialog className="exit-dialog scene-dialog" ref={dialog} aria-labelledby="tools-title">
         <div className="theme-head">
-          <h2 id="tools-title">Admin Tools</h2>
+          <h2 id="tools-title">{t('เครื่องมือผู้ดูแล', 'Admin Tools')}</h2>
           <button
             type="button"
             className="btn sm"

@@ -474,16 +474,26 @@
     transform: translateY(8%) scale(1);
   }
 }
+/* Phones keep the usual board size, so the river runs along the 100px strip under the board
+   (the grid's bottom padding), below the replay button; the bank stands in the room beside the
+   button (see festivals.css), and the sun or moon takes the usual moon spot in the top-left
+   corner, above the title. */
 @media (max-width: 780px) and (orientation: portrait) {
+  .river-water,
+  .river-floats {
+    height: 44px;
+  }
   .river-bank {
-    height: 12%;
-    max-width: 49%;
+    bottom: 44px;
+    height: 54px;
+    max-width: min(30vw, 130px, calc(50vw - 118px));
   }
   .river-sun {
-    left: 7%;
-    top: 3%;
+    top: 6px;
     bottom: auto;
-    width: 9vw;
+    left: 7%;
+    width: clamp(26px, 7vw, 44px);
+    transform: translateX(-50%);
   }
   .river-floats i:nth-child(2),
   .river-floats i:nth-child(4) {
