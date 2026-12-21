@@ -6,6 +6,19 @@
 .scene-tools span {
   color: var(--accent);
 }
+/* In the two-column layout the label sits above the title, in the open sky, so it never covers
+   the art in the bottom corners. Phones and short sideways screens keep it under the buttons. */
+@media (min-width: 781px) and (min-height: 561px) {
+  .welcome:has(> .scene-tools) {
+    position: relative;
+  }
+  .welcome > .scene-tools {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    margin: 0 0 20px;
+  }
+}
 .scene-dialog {
   text-align: left;
   max-height: 90dvh;
