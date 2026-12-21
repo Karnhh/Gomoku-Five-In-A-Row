@@ -1,10 +1,11 @@
 // Home page with a replay of a short game and links to the main sections.
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { boardFromMoves } from '@gomoku/shared/rules';
 import { Scenery } from '../scenery/Scenery.tsx';
 import { useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
 import { resolveScene, type ScenePreview } from '../scenery/calendar.ts';
+import { useCornerRoom } from '../scenery/room.ts';
 import Board from '../components/Board.tsx';
 import { Icon } from '../components/Studio.tsx';
 import { Lines } from '../components/Lines.tsx';
@@ -34,6 +35,9 @@ export default function Home({ preview, children }: { preview?: ScenePreview; ch
   const prefs = useScenery();
   const reduced = useReducedMotion();
   const { season, festival } = resolveScene(useLocalDay(), prefs, preview);
+  const landing = useRef<HTMLElement>(null);
+  const welcome = useRef<HTMLDivElement>(null);
+  useCornerRoom(landing, welcome);
   const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
     const sync = () => setHidden(document.hidden);
@@ -60,6 +64,7 @@ export default function Home({ preview, children }: { preview?: ScenePreview; ch
   }, [running, step, hidden]);
   return (
     <main
+      ref={landing}
       className={running && !hidden ? 'landing' : 'landing paused'}
       data-season={season}
       data-festival={festival}
@@ -67,7 +72,7 @@ export default function Home({ preview, children }: { preview?: ScenePreview; ch
     >
       <Scenery key={festival ?? season} season={season} festival={festival} />
       <div className="start-grid">
-        <div className="welcome">
+        <div className="welcome" ref={welcome}>
           <div className="eyebrow">{t('หมากห้าตัว', 'Five in a row')}</div>
           <h1>
             Gomoku<span>.</span>

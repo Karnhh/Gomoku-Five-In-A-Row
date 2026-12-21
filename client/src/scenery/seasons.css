@@ -182,6 +182,10 @@
     height: min(20vw, 100px);
     right: 3%;
   }
+  /* Stays within the room beside the replay button, like the festival art (see festivals.css). */
+  .susuki {
+    width: clamp(56px, calc(50vw - 118px), 100px);
+  }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .furin {
