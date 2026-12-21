@@ -73,7 +73,7 @@ Restarting the API clears the test rooms. Use synthetic boards for picture tests
 
 ### Screens and input
 
-- **Tap or drag.** Tap or click an option, or drag sideways along the row. The highlight moves as you drag. Release to confirm. Try dragging from **4** to **6** under **Number of players**. Swipe vertically to scroll.
+- **Tap or drag.** Tap or click an option, or drag sideways along the row with a finger, an Apple Pencil or a mouse. You can also press and hold an option for a moment to pick up the highlight, then slide. The highlight stays under your finger. Release to confirm, or release well above or below the row to keep the current choice. Try dragging from **4** to **6** under **Number of players**. Swipe vertically to scroll.
 - **Keyboard.** Press Tab to move between controls and Enter to select an option or open and close **Game settings**.
 - **Motion.** Enable Reduce Motion on your device to skip the sliding highlight and menu animations.
 - **Responsive layout.** Check both orientations on small and large screens, including zoomed text and safe areas around notches and the home bar.
@@ -626,7 +626,7 @@ npm run bundle -w server
 
 ### หน้าจอและการควบคุม
 
-- **แตะหรือลาก** แตะหรือคลิกปุ่มได้ทันที หรือลากนิ้วหรือเมาส์ไปตามแถบในแนวนอน กรอบจะเลื่อนตามมือ เมื่อปล่อยจึงจะเปลี่ยนค่า เช่น ลากจาก **4** ไป **6** ในแถบ **จำนวนผู้เล่น** หากต้องการเลื่อนหน้า ให้ปัดขึ้นหรือลง
+- **แตะหรือลาก** แตะหรือคลิกปุ่มได้ทันที หรือลากนิ้ว Apple Pencil หรือเมาส์ไปตามแถบในแนวนอน จะกดค้างไว้ครู่หนึ่งเพื่อหยิบกรอบขึ้นมาก่อนแล้วค่อยเลื่อนก็ได้ กรอบจะอยู่ใต้นิ้วตลอด เมื่อปล่อยจึงจะเปลี่ยนค่า ถ้าปล่อยห่างจากแถบมาก ๆ ทั้งด้านบนหรือด้านล่าง จะคงค่าเดิมไว้ เช่น ลากจาก **4** ไป **6** ในแถบ **จำนวนผู้เล่น** หากต้องการเลื่อนหน้า ให้ปัดขึ้นหรือลง
 - **คีย์บอร์ด** กด Tab เพื่อย้ายไปยังปุ่มที่ต้องการ แล้วกด Enter เพื่อเลือกตัวเลือก หรือเปิดและปิดเมนู **ตั้งค่าเกม**
 - **การเคลื่อนไหว** เปิดโหมดลดการเคลื่อนไหวในการตั้งค่าของอุปกรณ์เพื่อข้ามแอนิเมชันของกรอบตัวเลือกและเมนู
 - **ขนาดหน้าจอ** ลองใช้ทั้งจอเล็กและจอใหญ่ในแนวตั้งและแนวนอน ตรวจข้อความเมื่อขยายขนาดและพื้นที่รอบรอยบากกับแถบโฮม
