@@ -6,6 +6,7 @@ import { CELLS, cellLabel, findWinner, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import { EngineClient } from '../ai-worker/client.ts';
 import Board from '../components/Board.tsx';
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { fmtScore } from '../components/SubTreeView.tsx';
 import { SAMPLE, setupBoard } from '../data/positions.ts';
 import { useLang } from '../i18n.tsx';
@@ -188,7 +189,7 @@ export function OrderingBench() {
     <div className="widget">
       <div className="widget-controls">
         <span className="field-label">{t('ความลึก', 'Depth')}</span>
-        <div className="seg small" role="group" aria-label={t('ความลึก', 'Depth')}>
+        <SlidingChoices className="small" role="group" aria-label={t('ความลึก', 'Depth')}>
           {[3, 4, 5].map((d) => (
             <button
               key={d}
@@ -201,7 +202,7 @@ export function OrderingBench() {
               {d}
             </button>
           ))}
-        </div>
+        </SlidingChoices>
         <button className="btn primary" onClick={run} disabled={busy}>
           {busy ? t('กำลังรัน…', 'Running…') : t('รันการทดลอง', 'Run the experiment')}
         </button>

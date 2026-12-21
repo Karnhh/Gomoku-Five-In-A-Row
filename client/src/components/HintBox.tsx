@@ -4,6 +4,7 @@ import { cellLabel } from '@gomoku/shared/rules';
 import { THINK_TIMES } from '../ai-worker/client.ts';
 import { useLang } from '../i18n.tsx';
 import { fmtScore } from './SubTreeView.tsx';
+import { SlidingChoices } from './SlidingChoices.tsx';
 import type { Advice } from './useAdvice.ts';
 
 interface Props {
@@ -78,13 +79,13 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
             </summary>
             <div className="field">
               <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-              <div className="seg small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
+              <SlidingChoices className="small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
                 {THINK_TIMES.map((ms) => (
                   <button key={ms} aria-pressed={timeMs === ms} onClick={() => onTime(ms)}>
                     {ms / 1000}s
                   </button>
                 ))}
-              </div>
+              </SlidingChoices>
             </div>
           </details>
           {/* One shape in every state, so the panel never changes height and the buttons under it

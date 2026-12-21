@@ -13,6 +13,8 @@ import { useAdvice } from '../components/useAdvice.ts';
 import { MultiClockOptions } from '../components/MultiClockOptions.tsx';
 import { Clock } from '../components/Clock.tsx';
 import { Modes } from '../components/Studio.tsx';
+import { GameSettings } from '../components/GameSettings.tsx';
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { STONE_NAMES, stoneClass } from '../data/stones.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
@@ -125,7 +127,7 @@ export default function MultiPlay() {
             <span className="field-label" id="player-count">
               {t('จำนวนผู้เล่น', 'Number of players')}
             </span>
-            <div className="seg player-count-options" role="group" aria-labelledby="player-count">
+            <SlidingChoices className="player-count-options" role="group" aria-labelledby="player-count">
               {COUNTS.map((k) => (
                 <button
                   key={k}
@@ -135,7 +137,7 @@ export default function MultiPlay() {
                   {k}
                 </button>
               ))}
-            </div>
+            </SlidingChoices>
           </div>
           <MultiClockOptions
             minutes={settings.minutes}
@@ -163,8 +165,7 @@ export default function MultiPlay() {
             </button>
             {/* the extras sit under the main button, level with the room-code row beside it */}
             <div className="card-extra">
-              <details>
-                <summary>{t('ตั้งค่าเกม', 'Game settings')}</summary>
+              <GameSettings>
                 <label className="check">
                   <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
                   <span>
@@ -195,7 +196,7 @@ export default function MultiPlay() {
                   />
                   <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
                 </label>
-              </details>
+              </GameSettings>
             </div>
           </section>
           {ONLINE_ENABLED && <MultiLobby players={settings.players} minutes={settings.minutes} />}

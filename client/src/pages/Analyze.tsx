@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import { boardFromLabels, cellLabel, emptyBoard, findWinner, isFull, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import PictureImport from '../components/PictureImport.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
 import { ResultSkeleton } from '../components/Skeleton.tsx';
@@ -206,7 +207,7 @@ export default function Analyze() {
           <div className="board-tools top">
             <div className="field-inline">
               <span className="field-label">{t('แนะนำให้', 'Advice for')}</span>
-              <div className="seg small" role="group" aria-label={t('แนะนำให้', 'Advice for')}>
+              <SlidingChoices className="small" role="group" aria-label={t('แนะนำให้', 'Advice for')}>
                 <button aria-pressed={me === 1} onClick={() => setMe(1)}>
                   <span className="chip-stone sm black" /> {t('ดำ', 'Black')}
                 </button>
@@ -216,11 +217,11 @@ export default function Analyze() {
                 <button aria-pressed={me === 0} onClick={() => setMe(0)}>
                   {t('ทั้งสองฝ่าย', 'Both sides')}
                 </button>
-              </div>
+              </SlidingChoices>
             </div>
             <div className="field-inline">
               <span className="field-label">{t('จัดหมาก', 'Set up')}</span>
-              <div className="seg small" role="group" aria-label={t('จัดหมาก', 'Set up')}>
+              <SlidingChoices className="small" role="group" aria-label={t('จัดหมาก', 'Set up')}>
                 <button aria-pressed={brush === 'auto'} onClick={() => setBrush('auto')}>
                   {t('สลับสี', 'Alternate')}
                 </button>
@@ -233,7 +234,7 @@ export default function Analyze() {
                 <button aria-pressed={brush === 0} onClick={() => setBrush(0)}>
                   {t('ลบ', 'Erase')}
                 </button>
-              </div>
+              </SlidingChoices>
             </div>
           </div>
           <Board
@@ -314,7 +315,7 @@ export default function Analyze() {
         </div>
 
         <div className="analyze-side">
-          <div className="seg tabs" role="group" aria-label={t('เครื่องมือวิเคราะห์', 'Analysis tools')}>
+          <SlidingChoices className="tabs" role="group" aria-label={t('เครื่องมือวิเคราะห์', 'Analysis tools')}>
             <button aria-pressed={tab === 'advisor'} onClick={() => setTab('advisor')}>
               {t('คำแนะนำ', 'Suggestions')}
             </button>
@@ -324,7 +325,7 @@ export default function Analyze() {
             <button aria-pressed={tab === 'photo'} onClick={() => setTab('photo')}>
               {t('อ่านรูป', 'Photo')}
             </button>
-          </div>
+          </SlidingChoices>
           <PictureImport onUse={importBoard} open={tab === 'photo'} dropped={dropped} onPreview={setPreview} />
           {over && tab !== 'photo' && (
             <div className="callout">
@@ -439,13 +440,13 @@ export default function Analyze() {
                 <div className="panel-head">
                   <div className="field">
                     <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-                    <div className="seg small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
+                    <SlidingChoices className="small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
                       {THINK_TIMES.map((ms) => (
                         <button key={ms} aria-pressed={timeMs === ms} onClick={() => setTimeMs(ms)}>
                           {ms / 1000}s
                         </button>
                       ))}
-                    </div>
+                    </SlidingChoices>
                   </div>
                   <label className="check">
                     <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
@@ -509,13 +510,13 @@ export default function Analyze() {
               <div className="panel-head">
                 <div className="field-inline">
                   <span className="field-label">{t('จำนวนตาที่พิจารณาต่อจุด', 'Moves per node')}</span>
-                  <div className="seg small" role="group" aria-label={t('จำนวนตาที่พิจารณาต่อจุด', 'Moves per node')}>
+                  <SlidingChoices className="small" role="group" aria-label={t('จำนวนตาที่พิจารณาต่อจุด', 'Moves per node')}>
                     {[3, 4, 5, 6].map((w) => (
                       <button key={w} aria-pressed={width === w} onClick={() => setWidth(w)}>
                         {w}
                       </button>
                     ))}
-                  </div>
+                  </SlidingChoices>
                 </div>
               </div>
               <SubTreeView tree={tree} selected={path} onSelect={setPath} />

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useLang } from '../i18n.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
+import { SlidingChoices } from './SlidingChoices.tsx';
 
 const paths = {
   play: 'M4 4h16v16H4z M4 12h16M12 4v16 M8 8h.01 M16 16h.01',
@@ -37,12 +38,12 @@ export function Icon({ name }: { name: keyof typeof paths }) {
 export function LearnNav() {
   const { t } = useLang();
   return (
-    <nav className="seg learn-nav" aria-label={t('เรียนรู้', 'Learn')}>
+    <SlidingChoices as="nav" className="learn-nav" aria-label={t('เรียนรู้', 'Learn')}>
       <NavLink to="/theory">{t('ทฤษฎี', 'Theory')}</NavLink>
       <NavLink to="/patterns">{t('รูปแบบหมาก', 'Patterns')}</NavLink>
       <NavLink to="/manual">{t('คู่มือ', 'Help')}</NavLink>
       <NavLink to="/references">{t('อ้างอิง', 'References')}</NavLink>
-    </nav>
+    </SlidingChoices>
   );
 }
 
@@ -50,7 +51,7 @@ export function LearnNav() {
 export function Modes({ mode }: { mode: 'local' | 'online' | 'bot' | 'multi' }) {
   const { t } = useLang();
   return (
-    <div className="seg modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
+    <SlidingChoices className="modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
       <Link aria-current={mode === 'local' ? 'page' : undefined} to="/play">
         {t('2 คน', '2 players')}
       </Link>
@@ -65,7 +66,7 @@ export function Modes({ mode }: { mode: 'local' | 'online' | 'bot' | 'multi' }) 
       <Link aria-current={mode === 'multi' ? 'page' : undefined} to="/multi">
         {t('3–8 คน', '3–8 players')}
       </Link>
-    </div>
+    </SlidingChoices>
   );
 }
 

@@ -8,6 +8,8 @@ import { ApiError, roomProblem } from '../online/roomTransport.ts';
 import { saveToken, seatKey } from '../online/seat.ts';
 import { OnlineNotice } from '../online/SeatControls.tsx';
 import { useLang } from '../i18n.tsx';
+import { GameSettings } from './GameSettings.tsx';
+import { SlidingChoices } from './SlidingChoices.tsx';
 
 /** Create a room (choosing who moves first and the thinking time) or enter a friend's room code. */
 export default function OnlineLobby() {
@@ -46,32 +48,28 @@ export default function OnlineLobby() {
     <section className="card setup-card">
       <h2>{t('เล่นออนไลน์ด้วยรหัสห้อง', 'Online with a room code')}</h2>
       {/* folded like the pass-and-play card's settings, so the main button is on screen */}
-      <details>
-        <summary>
-          {t('ตั้งค่าเกม', 'Game settings')} ·{' '}
-          {minutes ? t('คนละ ' + minutes + ' นาที', minutes + ' min each') : t('ไม่จับเวลา', 'Untimed')}
-        </summary>
+      <GameSettings minutes={minutes}>
         <div className="field">
           <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
-          <div className="seg" role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
+          <SlidingChoices role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
             {firstOptions.map(([v, label]) => (
               <button key={v} aria-pressed={first === v} onClick={() => setFirst(v)}>
                 {label}
               </button>
             ))}
-          </div>
+          </SlidingChoices>
         </div>
         <div className="field">
           <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
-          <div className="seg" role="group" aria-label={t('เวลาคิดต่อคน', 'Time per player')}>
+          <SlidingChoices role="group" aria-label={t('เวลาคิดต่อคน', 'Time per player')}>
             {[0, 3, 5, 10].map((m) => (
               <button key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>
                 {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
               </button>
             ))}
-          </div>
+          </SlidingChoices>
         </div>
-      </details>
+      </GameSettings>
       <button className="btn primary big" onClick={create} disabled={busy}>
         {busy ? t('กำลังสร้าง…', 'Creating…') : t('สร้างห้อง', 'Create room')}
       </button>

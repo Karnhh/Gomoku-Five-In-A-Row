@@ -9,6 +9,8 @@ import OnlineLobby from '../components/OnlineLobby.tsx';
 import { HintBox } from '../components/HintBox.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
 import { Modes } from '../components/Studio.tsx';
+import { GameSettings } from '../components/GameSettings.tsx';
+import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
@@ -163,7 +165,7 @@ export default function Play() {
                 <span className="field-label" id="bot-difficulty">
                   {t('ระดับความยาก', 'Difficulty')}
                 </span>
-                <div className="seg" role="group" aria-labelledby="bot-difficulty">
+                <SlidingChoices role="group" aria-labelledby="bot-difficulty">
                   {BOT_DIFFICULTIES.map((level) => (
                     <button
                       key={level}
@@ -174,21 +176,15 @@ export default function Play() {
                       {difficultyNames[level]}
                     </button>
                   ))}
-                </div>
+                </SlidingChoices>
               </div>
             )}
-            <details>
-              <summary>
-                {t('ตั้งค่าเกม', 'Game settings')} ·{' '}
-                {settings.minutes
-                  ? t('คนละ ' + settings.minutes + ' นาที', settings.minutes + ' min each')
-                  : t('ไม่จับเวลา', 'Untimed')}
-              </summary>
+            <GameSettings minutes={settings.minutes}>
               <div className="field">
                 <span className="field-label" id="first-player">
                   {t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}
                 </span>
-                <div className="seg" role="group" aria-labelledby="first-player">
+                <SlidingChoices role="group" aria-labelledby="first-player">
                   {firstOptions.map(([v, label]) => (
                     <button
                       key={v}
@@ -198,13 +194,13 @@ export default function Play() {
                       {label}
                     </button>
                   ))}
-                </div>
+                </SlidingChoices>
               </div>
               <div className="field">
                 <span className="field-label" id="game-time">
                   {t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}
                 </span>
-                <div className="seg" role="group" aria-labelledby="game-time">
+                <SlidingChoices role="group" aria-labelledby="game-time">
                   {[0, 3, 5, 10].map((m) => (
                     <button
                       key={m}
@@ -214,7 +210,7 @@ export default function Play() {
                       {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
                     </button>
                   ))}
-                </div>
+                </SlidingChoices>
               </div>
               <label className="check">
                 <input
@@ -234,7 +230,7 @@ export default function Play() {
                 />
                 <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
               </label>
-            </details>
+            </GameSettings>
             <button className="btn primary big" onClick={start}>
               {t('เริ่มเกม', 'Start game')}
             </button>
