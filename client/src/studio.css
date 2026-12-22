@@ -124,6 +124,10 @@
   background: url('./landscape.svg') center bottom / 100% 100% no-repeat;
   opacity: 0.45;
 }
+/* the note at the bottom runs over the trees there */
+.route:has(.play-setup) .footer {
+  color: color-mix(in srgb, var(--ink) 60%, var(--muted));
+}
 .start-grid {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
