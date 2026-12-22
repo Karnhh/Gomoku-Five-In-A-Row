@@ -9,7 +9,7 @@ import Board from '../components/Board.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { fmtScore } from '../components/SubTreeView.tsx';
 import { SAMPLE, setupBoard } from '../data/positions.ts';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 
 const sample = setupBoard(SAMPLE);
 
@@ -27,31 +27,21 @@ export function CandidateDemo() {
   const stones = sample.filter(Boolean).length;
   return (
     <div className="widget two-col">
-      <Board board={sample} dots={candidates} coords={false} label={t('ตาที่พิจารณา', 'Candidate moves')} />
+      <Board board={sample} dots={candidates} coords={false} label={t('learn.candidateMoves')} />
       <div>
         <div className="big-compare">
           <div>
             <span className="num">{CELLS - stones}</span>
-            <span className="lbl">{t('ช่องว่างทั้งหมด', 'empty points')}</span>
+            <span className="lbl">{t('learn.emptyPoints')}</span>
           </div>
           <span className="arrow">→</span>
           <div>
             <span className="num accent">{candidates.length}</span>
-            <span className="lbl">{t('ช่องที่อยู่ห่างหมากไม่เกิน 2 ช่อง', 'within 2 steps of a stone')}</span>
+            <span className="lbl">{t('learn.within2StepsOfStone')}</span>
           </div>
         </div>
-        <p className="muted">
-          {t(
-            'จุดสีแดงอิฐคือตาที่ตัวคำนวณพิจารณา ช่องที่อยู่ไกลจากหมากทุกตัวแทบไม่มีผลกับเกม จึงตัดทิ้งได้ จากนั้นจัดอันดับด้วยคะแนนแบบเร็ว แล้วเก็บไว้แค่ 10–14 ตาแรกต่อ node',
-            'Brick-red dots are the moves the engine considers. Points far from every stone hardly matter, so they are dropped. The rest are ranked with a quick score and only the top 10–14 per node are kept.',
-          )}
-        </p>
-        <p className="muted small">
-          {t(
-            'ข้อแลกเปลี่ยน: ถ้าตาที่ดีที่สุดอยู่นอกรายการนี้ ตัวคำนวณจะมองไม่เห็น นี่คือเหตุผลหนึ่งที่ผลลัพธ์เป็นแค่การประเมิน',
-            'The trade-off: if the best move is outside this list the engine never sees it. That is one reason the result is only an estimate.',
-          )}
-        </p>
+        <p className="muted">{t('learn.brickRedDotsAreMoves')}</p>
+        <p className="muted small">{t('learn.tradeOffIfBestMove')}</p>
       </div>
     </div>
   );
@@ -83,29 +73,22 @@ export function EvalDemo() {
         />
         <div className="widget-controls">
           <button className="btn" onClick={() => setExtra(extra.slice(0, -1))} disabled={!extra.length}>
-            {t('ย้อนตา', 'Undo')}
+            {t('common.undo')}
           </button>
           <button className="btn" onClick={() => setExtra([])} disabled={!extra.length}>
-            {t('เริ่มใหม่', 'Reset')}
+            {t('common.reset')}
           </button>
-          <span className="muted small">
-            {t('คลิกกระดานเพื่อวางหมากแล้วดูค่าเปลี่ยน', 'Click the board to add stones and watch the numbers change')}
-          </span>
+          <span className="muted small">{t('learn.clickBoardToAddStones')}</span>
         </div>
       </div>
       <div>
         <table className="data-table">
           <thead>
             <tr>
-              <th>
-                {t(
-                  'feature: แนว 5 ช่องที่มีหมากเรา k ตัว และไม่มีหมากอีกฝ่าย',
-                  'feature: lines of five with k own stones and no enemy stone',
-                )}
-              </th>
+              <th>{t('learn.featureLinesOfFiveWith')}</th>
               <th>w</th>
-              <th>{t('ดำ', 'Black')}</th>
-              <th>{t('ขาว', 'White')}</th>
+              <th>{t('common.black')}</th>
+              <th>{t('common.white')}</th>
             </tr>
           </thead>
           <tbody>
@@ -118,7 +101,7 @@ export function EvalDemo() {
               </tr>
             ))}
             <tr className="total">
-              <td>{t('ผลรวมถ่วงน้ำหนัก', 'Weighted sum')}</td>
+              <td>{t('learn.weightedSum')}</td>
               <td />
               <td className="mono">{sum(e.black)}</td>
               <td className="mono">{sum(e.white)}</td>
@@ -126,15 +109,9 @@ export function EvalDemo() {
           </tbody>
         </table>
         <div className="eval-total">
-          Eval ({t('มุมมองฝ่ายดำ', 'Black’s view')}) = {sum(e.black)} − {sum(e.white)} ={' '}
-          <b className="mono">{fmtScore(total)}</b>
+          Eval ({t('learn.blacksView')}) = {sum(e.black)} − {sum(e.white)} = <b className="mono">{fmtScore(total)}</b>
         </div>
-        <p className="muted small">
-          {t(
-            'สี่เปิดนับได้ 2 แนว (k = 4 สองครั้ง) ส่วนสี่ปิดนับได้แนวเดียว สามเปิดก็อยู่ในแนว 5 ช่องได้มากกว่าสามปิด ฟังก์ชันจึงแยกรูปแบบเปิดกับปิดได้เองโดยไม่ต้องเขียนกฎแยก',
-            'An open four counts twice (two lines with k = 4) while a blocked four counts once, and an open three sits in more lines of five than a closed one. So the function tells open from closed shapes without a separate rule for each.',
-          )}
-        </p>
+        <p className="muted small">{t('learn.openFourCountsTwiceTwo')}</p>
       </div>
     </div>
   );
@@ -155,10 +132,10 @@ export function OrderingBench() {
   const [busy, setBusy] = useState(false);
 
   const variants: [string, string, Partial<SearchOptions>][] = [
-    ['mm', t('Minimax ไม่ตัดกิ่ง', 'Minimax, no pruning'), { alphaBeta: false }],
-    ['worst', t('α–β ลองตาแย่ก่อน', 'α–β, worst moves first'), { order: 'worst' }],
-    ['index', t('α–β เรียงตามตำแหน่งบนกระดาน', 'α–β, board order'), { order: 'index' }],
-    ['best', t('α–β ลองตาดีก่อน (move ordering)', 'α–β, best moves first (move ordering)'), { order: 'best' }],
+    ['mm', t('learn.minimaxNoPruning'), { alphaBeta: false }],
+    ['worst', t('learn.alphaBetaWorstMovesFirst'), { order: 'worst' }],
+    ['index', t('learn.alphaBetaBoardOrder'), { order: 'index' }],
+    ['best', t('learn.alphaBetaBestMovesFirst'), { order: 'best' }],
   ];
   async function run() {
     const eng = getEngine();
@@ -188,8 +165,8 @@ export function OrderingBench() {
   return (
     <div className="widget">
       <div className="widget-controls">
-        <span className="field-label">{t('ความลึก', 'Depth')}</span>
-        <SlidingChoices className="small" role="group" aria-label={t('ความลึก', 'Depth')}>
+        <span className="field-label">{t('learn.depth')}</span>
+        <SlidingChoices className="small" role="group" aria-label={t('learn.depth')}>
           {[3, 4, 5].map((d) => (
             <button
               key={d}
@@ -204,20 +181,18 @@ export function OrderingBench() {
           ))}
         </SlidingChoices>
         <button className="btn primary" onClick={run} disabled={busy}>
-          {busy ? t('กำลังรัน…', 'Running…') : t('รันการทดลอง', 'Run the experiment')}
+          {busy ? t('learn.running') : t('learn.runExperiment')}
         </button>
-        <span className="muted small">
-          {t('ตำแหน่งตัวอย่างด้านบน · 8 ตาต่อ node', 'the sample position above · 8 moves per node')}
-        </span>
+        <span className="muted small">{t('learn.samplePositionAbove8Moves')}</span>
       </div>
       {rows && (
         <table className="data-table bench">
           <thead>
             <tr>
-              <th>{t('วิธี', 'Method')}</th>
-              <th>{t('node ที่ค้น', 'Nodes searched')}</th>
+              <th>{t('learn.method')}</th>
+              <th>{t('learn.nodesSearched')}</th>
               <th />
-              <th>{t('ค่าที่ได้', 'Value')}</th>
+              <th>{t('learn.value')}</th>
             </tr>
           </thead>
           <tbody>
@@ -236,14 +211,7 @@ export function OrderingBench() {
           </tbody>
         </table>
       )}
-      {rows?.every((r) => r.res) && (
-        <p className="muted small">
-          {t(
-            'ทุกวิธีได้ค่าเท่ากัน เพราะการตัดกิ่งไม่เปลี่ยนคำตอบ ต่างกันแค่ปริมาณงาน ยิ่งลองตาดีก่อน ยิ่งตัดได้มาก',
-            'Every method returns the same value, because pruning never changes the answer. Only the amount of work differs: the better the first moves tried, the more gets pruned.',
-          )}
-        </p>
-      )}
+      {rows?.every((r) => r.res) && <p className="muted small">{t('learn.everyMethodReturnsSameValue')}</p>}
     </div>
   );
 }
@@ -270,19 +238,19 @@ export function DeepeningDemo() {
     <div className="widget">
       <div className="widget-controls">
         <button className="btn primary" onClick={run} disabled={busy}>
-          {busy ? t('กำลังคิด…', 'Thinking…') : t('ให้คิด 1 วินาที', 'Think for 1 second')}
+          {busy ? t('common.thinking') : t('learn.thinkFor1Second')}
         </button>
-        <span className="muted small">{t('ตำแหน่งตัวอย่างเดิม ฝ่ายดำเดิน', 'the same sample position, Black to move')}</span>
+        <span className="muted small">{t('learn.sameSamplePositionBlackTo')}</span>
       </div>
       {res && (
         <table className="data-table">
           <thead>
             <tr>
-              <th>{t('ความลึก', 'Depth')}</th>
-              <th>{t('node สะสม', 'Nodes so far')}</th>
-              <th>{t('เวลาสะสม (ms)', 'Time so far (ms)')}</th>
-              <th>{t('ตาที่ดีที่สุด', 'Best move')}</th>
-              <th>{t('คะแนน', 'Score')}</th>
+              <th>{t('learn.depth')}</th>
+              <th>{t('learn.nodesSoFar')}</th>
+              <th>{t('learn.timeSoFarMs')}</th>
+              <th>{t('learn.bestMove')}</th>
+              <th>{t('common.score')}</th>
             </tr>
           </thead>
           <tbody>
@@ -299,12 +267,7 @@ export function DeepeningDemo() {
         </table>
       )}
       {res && !busy && (
-        <p className="muted small">
-          {t(
-            `หมดเวลาระหว่างค้นชั้นที่ ${res.depth + 1} จึงใช้คำตอบของชั้นที่ ${res.depth} ซึ่งค้นเสร็จสมบูรณ์แล้ว งานของชั้นตื้น ๆ รวมกันยังน้อยกว่าชั้นสุดท้ายชั้นเดียว`,
-            `Time ran out during depth ${res.depth + 1}, so the answer from depth ${res.depth}, which finished, is used. All the shallow iterations together cost less than the last one alone.`,
-          )}
-        </p>
+        <p className="muted small">{t('learn.timeRanOutDuringDepth', { next: res.depth + 1, depth: res.depth })}</p>
       )}
     </div>
   );

@@ -24,9 +24,9 @@ import {
   sendMultiReady,
   sendMultiStart,
 } from '../online/multiApi.ts';
-import { STONE_NAMES, stoneClass } from '../data/stones.ts';
+import { stoneClass, stoneName } from '../data/stones.ts';
 import ConfirmActions from '../components/ConfirmActions.tsx';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 
@@ -114,15 +114,10 @@ function JoinedRoom({ code }: { code: string }) {
   if (problem === 'notfound') {
     return (
       <main className="page">
-        <h1>{t('ไม่พบห้องนี้', 'Room not found')}</h1>
-        <p className="muted intro">
-          {t(
-            `ไม่มีห้องรหัส ${code} รหัสอาจพิมพ์ผิด หรือห้องถูกลบไปแล้วเพราะไม่มีการเล่นเกิน 24 ชั่วโมง`,
-            `There is no room ${code}. The code may be mistyped, or the room was removed after 24 hours without play.`,
-          )}
-        </p>
+        <h1>{t('common.roomNotFound')}</h1>
+        <p className="muted intro">{t('common.thereIsNoRoomCode', { code })}</p>
         <Link to="/multi" className="btn primary">
-          {t('กลับไปสร้างห้องใหม่', 'Back to create a room')}
+          {t('common.backToCreateRoom')}
         </Link>
       </main>
     );
@@ -131,18 +126,14 @@ function JoinedRoom({ code }: { code: string }) {
     // the room's layout in gray until the server answers, so the board and panel appear in place
     return (
       <PlaySkeleton
-        message={
-          problem === 'network'
-            ? t('ติดต่อ server ไม่ได้ กำลังลองใหม่…', 'Could not reach the server. Retrying…')
-            : t('กำลังเข้าห้อง…', 'Entering the room…')
-        }
+        message={problem === 'network' ? t('common.couldNotReachServerRetrying') : t('common.enteringRoom')}
       />
     );
   }
 
-  const colorName = (p: number) => t(STONE_NAMES[p][0], STONE_NAMES[p][1]);
-  const seatName = (p: number) => (p === you ? t('คุณ', 'You') : t(`ผู้เล่น ${p}`, `Player ${p}`));
-  const seatFull = (p: number) => t(`ผู้เล่น ${p} (${colorName(p)})`, `Player ${p} (${colorName(p)})`);
+  const colorName = (p: number) => t(stoneName(p));
+  const seatName = (p: number) => (p === you ? t('common.you') : t('multiplayer.player', { player: p }));
+  const seatFull = (p: number) => t('multiplayer.playerAndColor', { player: p, color: colorName(p) });
   const readyGame = room.status === 'finished' ? room.game + 1 : room.game;
   const setReady = (ready: boolean) => act(() => sendMultiReady(code, token, ready, readyGame));
   const taken = room.joined.filter(Boolean).length;
@@ -191,29 +182,27 @@ function JoinedRoom({ code }: { code: string }) {
 
   let status: string;
   if (room.status === 'waiting') {
-    status = taken < n ? t(`เข้าห้องแล้ว ${taken}/${n} คน`, `${taken}/${n} players joined`) : '';
+    status = taken < n ? t('multiplayer.playersJoined', { joined: taken, players: n }) : '';
   } else if (playing) {
-    if (pending !== null && myTurn)
-      status = t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`);
-    else if (myTurn) status = t(`ตาของคุณ (${colorName(room.turn)})`, `Your move (${colorName(room.turn)})`);
-    else if (clock && room.turn === you && remaining(you) === 0)
-      status = t('หมดเวลา กำลังรอผลจากห้อง…', 'Time is up. Waiting for the room to update…');
-    else if (you === null || iLeft) status = t(`ตาของ${seatFull(room.turn)}`, `${seatFull(room.turn)} to move`);
-    else status = t(`รอ${seatFull(room.turn)} เดิน…`, `Waiting for ${seatFull(room.turn)}…`);
+    if (pending !== null && myTurn) status = t('common.tapAgainToConfirm', { point: cellLabel(pending) });
+    else if (myTurn) status = t('common.yourMove', { color: colorName(room.turn) });
+    else if (clock && room.turn === you && remaining(you) === 0) status = t('multiplayer.timeIsUpWaitingFor');
+    else if (you === null || iLeft) status = t('multiplayer.toMove', { player: seatFull(room.turn) });
+    else status = t('multiplayer.waitingFor', { player: seatFull(room.turn) });
   } else if (room.winner === 0) {
-    status = t('เสมอ กระดานเต็ม', 'Draw: the board is full');
+    status = t('common.drawBoardIsFull');
   } else {
     const w = room.winner as number;
     const why =
       room.reason === 'last'
-        ? t('เหลือเป็นคนสุดท้าย', 'last player remaining')
+        ? t('multiplayer.lastPlayerRemaining')
         : room.reason === 'time'
-          ? t('คู่แข่งคนสุดท้ายหมดเวลา', 'the last opponent ran out of time')
-          : t('เรียงครบ 5 ตัว', 'five in a row');
+          ? t('multiplayer.lastOpponentRanOutOf')
+          : t('common.fiveInRow');
     status =
       w === you
-        ? t(`คุณชนะ 🎉 · ${why}`, `You win 🎉 · ${why}`)
-        : t(`${seatFull(w)} ชนะ · ${why}`, `${seatFull(w)} wins · ${why}`);
+        ? t('common.youWin', { reason: why })
+        : t('multiplayer.winnerAndReason', { player: seatFull(w), reason: why });
   }
 
   return (
@@ -240,31 +229,28 @@ function JoinedRoom({ code }: { code: string }) {
             pending={myTurn ? pendingAt : null}
             hoverColor={myTurn ? room.turn : null}
             stoneNumbers={numbers}
-            label={t(`กระดานหมากห้าตัว ${n} คน`, `Five-in-a-row board, ${n} players`)}
+            label={t('multiplayer.fiveInRowBoardPlayers', { players: n })}
           />
         </div>
         <aside className="play-side">
           <div className="room-head">
-            <span className="muted small">{t('รหัสห้อง', 'Room code')}</span>
+            <span className="muted small">{t('common.roomCode')}</span>
             <b className="room-code mono">{code}</b>
             <button className="btn sm" onClick={copy}>
-              {copied ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกลิงก์', 'Copy link')}
+              {copied ? t('common.copied') : t('common.copyLink')}
             </button>
-            {you === null && <span className="pill">{t('กำลังดู', 'Watching')}</span>}
+            {you === null && <span className="pill">{t('common.watching')}</span>}
           </div>
           {showLink && <div className="mono small link-text">{link}</div>}
           {!saved && you !== null && (
             <p className="notice small" role="status">
-              {t(
-                'บันทึกที่นั่งในเบราว์เซอร์ไม่ได้ โปรดเปิดหน้านี้ไว้ หากโหลดใหม่อาจกลับมานั่งที่เดิมไม่ได้',
-                'Your browser could not save this seat. Keep this tab open. Refreshing may lose your seat.',
-              )}
+              {t('common.yourBrowserCouldNotSave')}
             </p>
           )}
           {room.spectators > 0 && (
             <p className="spectators small">
               <i className="eye" aria-hidden="true" />
-              {t(`มีผู้ชม ${room.spectators} คน`, `${room.spectators} watching`)}
+              {t('multiplayer.watching', { spectators: room.spectators })}
             </p>
           )}
 
@@ -290,19 +276,19 @@ function JoinedRoom({ code }: { code: string }) {
                       {room.joined[p] && (
                         <i
                           className={`dot ${room.online[p] ? 'on' : ''}`}
-                          title={room.online[p] ? t('ออนไลน์', 'Online') : t('ไม่ได้เชื่อมต่อ', 'Offline')}
+                          title={room.online[p] ? t('common.online') : t('common.offline')}
                         />
                       )}
                     </b>
                     <span className="muted small">
                       {!room.joined[p]
-                        ? t('ยังไม่เข้าห้อง', 'not here yet')
+                        ? t('multiplayer.notHereYet')
                         : out
                           ? expired
-                            ? t('หมดเวลา', 'Out of time')
-                            : t('ถอนตัวแล้ว', 'withdrew')
+                            ? t('common.outOfTime')
+                            : t('multiplayer.withdrew')
                           : colorName(p)}
-                      {room.first === p && playing && !out ? t(' · เดินก่อน', ' · first') : ''}
+                      {room.first === p && playing && !out ? t('multiplayer.first') : ''}
                     </span>
                   </div>
                   {clock && <Clock ms={remaining(p)} />}
@@ -328,14 +314,9 @@ function JoinedRoom({ code }: { code: string }) {
           />
           {leaveAsk && playing && you !== null && token && (
             <div className="callout ask danger">
-              <span>
-                {t(
-                  'ถอนตัวจากเกมนี้ไหม? คุณยังดูเกมในห้องนี้ได้ หมากของคุณจะอยู่บนกระดาน แต่คุณจะเดินต่อไม่ได้จนกว่าจะเริ่มเกมใหม่',
-                  'Withdraw from this game? You can stay and watch. Your stones remain on the board, but you can’t play again until the next game.',
-                )}
-              </span>
+              <span>{t('multiplayer.withdrawFromThisGameYou')}</span>
               <ConfirmActions
-                confirmLabel={t('ยืนยันถอนตัว', 'Yes, withdraw')}
+                confirmLabel={t('multiplayer.yesWithdraw')}
                 onCancel={() => setLeaveAsk(false)}
                 onConfirm={() => {
                   setLeaveAsk(false);
@@ -350,9 +331,7 @@ function JoinedRoom({ code }: { code: string }) {
               {notice}
             </p>
           )}
-          {problem === 'network' && (
-            <p className="notice small">{t('การเชื่อมต่อมีปัญหา กำลังลองใหม่…', 'Connection problem. Retrying…')}</p>
-          )}
+          {problem === 'network' && <p className="notice small">{t('common.connectionProblemRetrying')}</p>}
 
           {room.status !== 'finished' && !iLeft && (
             <HintBox
@@ -369,27 +348,22 @@ function JoinedRoom({ code }: { code: string }) {
               advice={advice}
               active={adviceActive}
               idleText={
-                room.status === 'waiting'
-                  ? t('จะเริ่มแนะนำเมื่อเกมเริ่ม', 'Advice starts when the game does.')
-                  : t('จะแนะนำเมื่อถึงตาคุณ', 'Advice appears on your turn.')
+                room.status === 'waiting' ? t('common.adviceStartsWhenGameDoes') : t('common.adviceAppearsOnYourTurn')
               }
-              note={t(
-                'ตัวเลขบนกระดานคืออันดับ 1–5 ของตาที่น่าเดิน ตัวช่วยสมมติว่าผู้เล่นคนอื่นทุกคนร่วมมือกันให้คุณแพ้ (paranoid) คำแนะนำแสดงเฉพาะบนเครื่องนี้ คนอื่นไม่เห็น',
-                'Numbers on the board rank the top 5 moves. The helper assumes everyone else teams up against you (paranoid). Advice shows on this device only; nobody else sees it.',
-              )}
+              note={t('multiplayer.numbersOnBoardRankTop5Moves')}
             />
           )}
 
           {you !== null && token && playing && !iLeft && (
             <div className="play-actions">
               <button className="btn wide" disabled={leaveAsk} onClick={() => setLeaveAsk(true)}>
-                {t('ถอนตัวจากเกมนี้', 'Withdraw from game')}
+                {t('multiplayer.withdrawFromGame')}
               </button>
             </div>
           )}
           <label className="check small">
             <input type="checkbox" checked={numbers} onChange={(e) => setNumbers(e.target.checked)} />
-            <span>{t('หมายเลขผู้เล่นบนหมาก', 'Player numbers on the stones')}</span>
+            <span>{t('multiplayer.playerNumbersOnStones')}</span>
           </label>
           <label className="check small">
             <input
@@ -400,7 +374,7 @@ function JoinedRoom({ code }: { code: string }) {
                 setPending(null);
               }}
             />
-            <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
+            <span>{t('common.tapTwiceToConfirmMove')}</span>
           </label>
           <RoomFooter
             key={room.status}
@@ -411,22 +385,10 @@ function JoinedRoom({ code }: { code: string }) {
             busy={busy}
             cancelReady={you !== null && room.ready.includes(you) ? () => setReady(false) : undefined}
           >
-            {t(
-              `เดินไปแล้ว ${room.moves.length} ตา · ${n} คน`,
-              `${room.moves.length} move${room.moves.length === 1 ? '' : 's'} played · ${n} players`,
-            )}
-            {room.skipped > 0 &&
-              t(
-                ` · ข้ามตาผู้เล่นที่หลุดไป ${room.skipped} ครั้ง`,
-                ` · ${room.skipped} turn${room.skipped === 1 ? '' : 's'} skipped for players who dropped out`,
-              )}
+            {t('multiplayer.moveMovesPlayedPlayers', { moves: room.moves.length, players: n })}
+            {room.skipped > 0 && t('multiplayer.turnTurnsSkippedForPlayers', { turns: room.skipped })}
           </RoomFooter>
-          <p className="muted small">
-            {t(
-              'ไม่มีนาฬิกา ไม่มีขอย้อนตา ผู้เล่นที่หลุดการเชื่อมต่อเกิน 30 วินาทีจะถูกข้ามตาเมื่อตานั้นรอมาแล้ว 15 วินาที และกลับมาเล่นต่อได้',
-              'No clocks and no take-backs. A player who has been disconnected for 30 seconds loses their turn once it has waited 15 seconds, and can carry on when they are back.',
-            )}
-          </p>
+          <p className="muted small">{t('multiplayer.noClocksAndNoTake')}</p>
         </aside>
       </div>
     </main>

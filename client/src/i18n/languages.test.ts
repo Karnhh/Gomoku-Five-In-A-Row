@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { languageName, languages, searchLanguages } from '../lang.ts';
+import { languageName, languages, searchLanguages } from './languages.ts';
 
 const many = [
   ...languages,

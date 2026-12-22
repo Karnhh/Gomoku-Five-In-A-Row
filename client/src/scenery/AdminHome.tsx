@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import Home from '../pages/Home.tsx';
 import { festivals, readPreview, seasons } from './calendar.ts';
 import { useSceneLabels } from './labels.ts';
@@ -26,26 +26,24 @@ export default function AdminHome() {
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        {t('เครื่องมือผู้ดูแล', 'Admin Tools')}
+        {t('appearance.adminTools')}
         {preview && <span> · {'season' in preview ? names[preview.season] : festivalNames[preview.festival]}</span>}
       </button>
       <dialog className="exit-dialog scene-dialog" ref={dialog} aria-labelledby="tools-title">
         <div className="theme-head">
-          <h2 id="tools-title">{t('เครื่องมือผู้ดูแล', 'Admin Tools')}</h2>
+          <h2 id="tools-title">{t('appearance.adminTools')}</h2>
           <button
             type="button"
             className="btn sm"
-            aria-label={t('ปิด', 'Close')}
+            aria-label={t('appearance.close')}
             onClick={() => dialog.current?.close()}
           >
             ×
           </button>
         </div>
-        <p>
-          {t('ลองเปลี่ยนฉากในหน้านี้ได้โดยไม่กระทบผู้เล่นคนอื่น', 'Preview a scene on this page without affecting other players.')}
-        </p>
+        <p>{t('appearance.previewSceneOnThisPage')}</p>
         <fieldset>
-          <legend>{t('ฤดู', 'Season')}</legend>
+          <legend>{t('appearance.season')}</legend>
           {seasons.map((season) => (
             <button
               className="btn sm"
@@ -58,7 +56,7 @@ export default function AdminHome() {
           ))}
         </fieldset>
         <fieldset>
-          <legend>{t('เทศกาล', 'Festival')}</legend>
+          <legend>{t('appearance.festival')}</legend>
           {festivals.map((festival) => (
             <button
               className="btn sm"
@@ -72,10 +70,10 @@ export default function AdminHome() {
         </fieldset>
         <div className="confirm-actions">
           <button className="btn sm" disabled={!current} onClick={() => choose({})}>
-            {t('ล้างตัวอย่าง', 'Reset preview')}
+            {t('appearance.resetPreview')}
           </button>
           <Link className="btn primary sm" to="/">
-            {t('กลับหน้าแรก', 'Exit preview')}
+            {t('appearance.exitPreview')}
           </Link>
         </div>
       </dialog>

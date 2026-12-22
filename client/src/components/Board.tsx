@@ -4,8 +4,8 @@
 import { memo, useRef, useState } from 'react';
 import { CELLS, SIZE, cellLabel, colOf, rowOf } from '@gomoku/shared/rules';
 import type { Board as BoardData } from '@gomoku/shared/rules';
-import { STONE_NAMES, isLightStone, stoneClass } from '../data/stones.ts';
-import { useLang } from '../i18n.tsx';
+import { isLightStone, stoneClass, stoneName } from '../data/stones.ts';
+import { useLang } from '../i18n/index.tsx';
 
 /** Distance between two lines, in SVG units. */
 const STEP = 32;
@@ -122,13 +122,15 @@ function Board({
   // keyboard: the point in focus, moved with the arrow keys and placed with Enter or Space
   const [focus, setFocus] = useState<number>(lastMove ?? 7 * SIZE + 7);
   const [keyboard, setKeyboard] = useState(false);
-  const th = useLang().lang === 'th';
+  const { t, lang } = useLang();
   const pointText = (cell: number) => {
-    const p = board[cell];
-    if (!p) return `${cellLabel(cell)} ${th ? 'ว่าง' : 'empty'}`;
-    const [nameTh, nameEn] = STONE_NAMES[p] ?? ['', ''];
-    const who = p > 2 || stoneNumbers ? (th ? ` ผู้เล่น ${p}` : ` (player ${p})`) : '';
-    return `${cellLabel(cell)} ${th ? `หมาก${nameTh}${who}` : `${nameEn.toLowerCase()} stone${who}`}`;
+    const point = cellLabel(cell);
+    const player = board[cell];
+    if (!player) return t('common.pointEmpty', { point });
+    const color = t(stoneName(player)).toLocaleLowerCase(lang);
+    return player > 2 || stoneNumbers
+      ? t('common.pointPlayerStone', { point, color, player })
+      : t('common.pointStone', { point, color });
   };
   const onKey = (e: React.KeyboardEvent<SVGSVGElement>) => {
     if (!onPlay) return;
@@ -175,9 +177,7 @@ function Board({
         viewBox={vb}
         role={onPlay ? 'application' : 'img'}
         aria-label={
-          onPlay
-            ? `${label ?? (th ? 'กระดาน' : 'Board')}. ${th ? 'กดลูกศรเพื่อเลือกจุด แล้วกด Enter เพื่อวาง' : 'Use the arrow keys to pick a point and Enter to place.'}`
-            : (label ?? (th ? 'กระดาน' : 'Board'))
+          onPlay ? t('common.boardKeys', { label: label ?? t('common.board') }) : (label ?? t('common.board'))
         }
         tabIndex={onPlay ? 0 : undefined}
         onKeyDown={onPlay ? onKey : undefined}

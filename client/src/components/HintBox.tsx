@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { cellLabel } from '@gomoku/shared/rules';
 import { THINK_TIMES } from '../ai-worker/client.ts';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { fmtScore } from './SubTreeView.tsx';
 import { SlidingChoices } from './SlidingChoices.tsx';
 import type { Advice } from './useAdvice.ts';
@@ -39,17 +39,17 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
     : best
       ? `${cellLabel(best.best)} · ${fmtScore(best.score)}`
       : advice.failed
-        ? t('คำนวณไม่สำเร็จ', 'Search failed')
-        : t('กำลังคิด…', 'Thinking…');
+        ? t('play.searchFailed')
+        : t('common.thinking');
   return (
     <div className={`card hint-box ${open ? 'open' : ''}`}>
       <div className="hint-head">
         <label className="check">
           <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
-          <span className="label-long">{t('แสดงคำแนะนำตาต่อไป', 'Show next-move advice')}</span>
+          <span className="label-long">{t('play.showNextMoveAdvice')}</span>
           {/* the folded row on a phone has room for a word, not a sentence */}
           <span className="label-short" aria-hidden="true">
-            {t('คำแนะนำ', 'Advice')}
+            {t('play.advice')}
           </span>
         </label>
         {on && (
@@ -61,7 +61,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
             <button
               className="btn hint-more"
               aria-expanded={open}
-              aria-label={t('รายละเอียดคำแนะนำ', 'Advice details')}
+              aria-label={t('play.adviceDetails')}
               onClick={() => setOpen(!open)}
             >
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -75,11 +75,11 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
         <>
           <details className="think-settings">
             <summary>
-              {t('เวลาคิด', 'Thinking time')} · {timeMs / 1000}s
+              {t('common.thinkingTime')} · {timeMs / 1000}s
             </summary>
             <div className="field">
-              <span className="field-label">{t('เวลาคิด', 'Time limit')}</span>
-              <SlidingChoices className="small fill" role="group" aria-label={t('เวลาคิด', 'Time limit')}>
+              <span className="field-label">{t('common.timeLimit')}</span>
+              <SlidingChoices className="small fill" role="group" aria-label={t('common.timeLimit')}>
                 {THINK_TIMES.map((ms) => (
                   <button key={ms} aria-pressed={timeMs === ms} onClick={() => onTime(ms)}>
                     {ms / 1000}s
@@ -94,7 +94,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
           {(active || idleText) && (
             <>
               <div className={`thinking ${active && thinking ? '' : 'done'}`}>
-                <div className="progress" role="progressbar" aria-label={t('กำลังคิด', 'Thinking')}>
+                <div className="progress" role="progressbar" aria-label={t('common.thinkingLabel')}>
                   <i
                     key={runId}
                     style={{ animationDuration: `${timeMs}ms`, '--run': `${timeMs}ms` } as CSSProperties}
@@ -104,13 +104,10 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                   {!active
                     ? idleText
                     : !thinking && result
-                      ? t(
-                          `คิดเสร็จใน ${(result.timeMs / 1000).toFixed(1)} วินาที`,
-                          `Done in ${(result.timeMs / 1000).toFixed(1)} s`,
-                        )
+                      ? t('common.doneInS', { seconds: (result.timeMs / 1000).toFixed(1) })
                       : result
-                        ? t(`กำลังคิด… ค้นถึงชั้นที่ ${result.depth} แล้ว`, `Thinking… depth ${result.depth} finished`)
-                        : t('กำลังคิด…', 'Thinking…')}
+                        ? t('common.thinkingDepthFinished', { depth: result.depth })
+                        : t('common.thinking')}
                 </span>
                 <button
                   className="btn sm"
@@ -122,27 +119,27 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                   aria-hidden={!active || !thinking}
                   tabIndex={active && thinking ? undefined : -1}
                 >
-                  {t('หยุดคิด', 'Stop')}
+                  {t('common.stop')}
                 </button>
               </div>
               <div className="hint-line" role="status">
                 {active && result && result.moves.length > 0 ? (
                   <>
                     <span>
-                      {t('แนะนำ', 'Suggested')} <b className="mono">{cellLabel(result.best)}</b>
+                      {t('play.suggested')} <b className="mono">{cellLabel(result.best)}</b>
                     </span>
                     <span className="muted small">
-                      {t('คะแนน', 'score')} <span className="mono">{fmtScore(result.score)}</span> · {t('ลึก', 'depth')}{' '}
+                      {t('play.score')} <span className="mono">{fmtScore(result.score)}</span> · {t('common.depth')}{' '}
                       <span className="mono">{result.depth}</span>
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="muted">
-                      {active && !advice.failed ? t('กำลังคิด…', 'Thinking…') : `${t('แนะนำ', 'Suggested')} —`}
+                      {active && !advice.failed ? t('common.thinking') : `${t('play.suggested')} —`}
                     </span>
                     <span className="muted small">
-                      {active ? '\u00a0' : `${t('คะแนน', 'score')} — · ${t('ลึก', 'depth')} —`}
+                      {active ? '\u00a0' : `${t('play.score')} — · ${t('common.depth')} —`}
                     </span>
                   </>
                 )}
@@ -151,14 +148,14 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
           )}
           {active && advice.failed && (
             <div className="notice small" role="status">
-              {t('คำนวณคำแนะนำไม่สำเร็จ', 'Could not calculate suggestions')}{' '}
+              {t('common.couldNotCalculateSuggestions')}{' '}
               <button className="btn sm" onClick={advice.retry}>
-                {t('ลองอีกครั้ง', 'Retry')}
+                {t('common.retry')}
               </button>
             </div>
           )}
           <details className="hint-about">
-            <summary>{t('อ่านคำแนะนำอย่างไร', 'About suggestions')}</summary>
+            <summary>{t('play.aboutSuggestions')}</summary>
             <p className="muted small">{note}</p>
           </details>
         </>

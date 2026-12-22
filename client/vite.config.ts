@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { PAGE_FILES } from './src/i18n/files.ts';
 
 /**
  * Adds a Content Security Policy to the built index.html. If an attacker ever
@@ -87,13 +88,13 @@ export default defineConfig(({ mode, command }) => {
       throw new Error('Use an HTTPS API URL without credentials, query or fragment');
     }
   }
+  // The local dev server and the Vercel preview built from dev; never the live site.
+  const devSite =
+    command === 'serve' || (command === 'build' && preview && process.env.VERCEL_GIT_COMMIT_REF === 'dev');
   return {
     define: {
-      // The scenery inspector exists on the local dev server and in a Vercel preview built from
-      // dev; production builds leave it out.
-      __SCENE_ADMIN__: JSON.stringify(
-        command === 'serve' || (command === 'build' && preview && process.env.VERCEL_GIT_COMMIT_REF === 'dev'),
-      ),
+      __SCENE_ADMIN__: JSON.stringify(devSite), // the scenery inspector at /admin
+      __DRAFT_LANGUAGES__: JSON.stringify(devSite), // languages still being translated
       'import.meta.env.VITE_API_URL': JSON.stringify(api),
       'import.meta.env.VITE_ONLINE': JSON.stringify(api ? env.VITE_ONLINE || 'false' : 'false'),
     },
@@ -102,6 +103,15 @@ export default defineConfig(({ mode, command }) => {
     build: {
       // fonts always stay files, so the policy's font-src 'self' covers them (Vite would inline the smallest as data: URLs)
       assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
+      rollupOptions: {
+        output: {
+          // Two downloads per language, however many files its folder has: see i18n/files.ts.
+          manualChunks: (id: string) => {
+            const [, lang, file] = /\/locales\/([\w-]+)\/(\w+)\.json$/.exec(id) ?? [];
+            return lang && `locale-${lang}${PAGE_FILES.includes(file) ? '-pages' : ''}`;
+          },
+        },
+      },
     },
   };
 });

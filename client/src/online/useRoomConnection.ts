@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { roomProblem } from './roomTransport.ts';
 import type { RoomAction } from './roomTransport.ts';
 import { forgetToken, saveToken, seatKey } from './seat.ts';
@@ -117,14 +117,10 @@ export function useRoomConnection<T>(
         return true;
       }
       if (result.room !== undefined) accept(result.room);
-      setNotice(
-        result.status !== 0
-          ? t('สถานะห้องเปลี่ยนไปแล้ว ลองอีกครั้ง', 'The room has changed. Please try again.')
-          : t('เชื่อมต่อไม่ได้ ลองอีกครั้ง', 'Could not connect. Please try again.'),
-      );
+      setNotice(result.status !== 0 ? t('online.roomHasChangedPleaseTry') : t('online.couldNotConnectPleaseTry'));
       return false;
     } catch {
-      setNotice(t('เชื่อมต่อไม่ได้ ลองอีกครั้ง', 'Could not connect. Please try again.'));
+      setNotice(t('online.couldNotConnectPleaseTry'));
       return false;
     } finally {
       acting.current = false;

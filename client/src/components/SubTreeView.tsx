@@ -3,12 +3,12 @@ import { useRef, useState } from 'react';
 import { cellLabel } from '@gomoku/shared/rules';
 import { WIN_THRESHOLD } from '@gomoku/ai/game-playing';
 import type { SubTree, TreeNode } from '@gomoku/ai/game-playing';
-import { useLang } from '../i18n.tsx';
+import { type Translate, useLang } from '../i18n/index.tsx';
 
 /** A score as shown on the page; forced results read as a win or a loss in the page's language when `t` is given. */
-export function fmtScore(v: number, t?: <T>(th: T, en: T) => T): string {
-  if (v >= WIN_THRESHOLD) return t ? t('ชนะ', 'WIN') : 'WIN';
-  if (v <= -WIN_THRESHOLD) return t ? t('แพ้', 'LOSS') : 'LOSS';
+export function fmtScore(v: number, t?: Translate): string {
+  if (v >= WIN_THRESHOLD) return t ? t('analyze.win') : 'WIN';
+  if (v <= -WIN_THRESHOLD) return t ? t('analyze.loss') : 'LOSS';
   const a = Math.abs(v);
   const s = a >= 10_000 ? `${Math.round(a / 1000)}k` : String(a);
   return v > 0 ? `+${s}` : v < 0 ? `−${s}` : '0';
@@ -109,10 +109,7 @@ export default function SubTreeView({
         viewBox={`0 0 ${width} 262`}
         style={{ minWidth: Math.min(width, 1400) * 0.8 }}
         role="toolbar"
-        aria-label={t(
-          'ต้นไม้เกม ใช้ปุ่มลูกศรแล้วกด Enter เพื่อดูแนวเดิน',
-          'Game tree. Use the arrow keys, then Enter to preview a line.',
-        )}
+        aria-label={t('analyze.gameTreeUseArrowKeys')}
       >
         {all
           .filter((p) => p.parent)
@@ -130,11 +127,9 @@ export default function SubTreeView({
           const depth = p.path.length;
           const n = p.node;
           const id = p.path.join('-');
-          const label = depth
-            ? p.path.map(cellLabel).join(t(' ต่อด้วย ', ' then '))
-            : t('ตำแหน่งปัจจุบัน', 'Current position');
+          const label = depth ? p.path.map(cellLabel).join(t('analyze.then')) : t('analyze.currentPosition');
           const cls = `tnode d${depth} ${n.pruned ? 'pruned' : ''} ${n.best ? 'best' : ''} ${isSel(p) ? 'sel' : ''} ${n.win ? 'win' : ''}`;
-          const val = n.pruned ? t('ตัด', 'cut') : fmtScore(n.value ?? 0, t);
+          const val = n.pruned ? t('common.cut') : fmtScore(n.value ?? 0, t);
           return (
             <g
               key={`n${id}`}
@@ -145,7 +140,7 @@ export default function SubTreeView({
               role="button"
               tabIndex={index === tabStop ? 0 : -1}
               aria-pressed={depth === selected.length && (depth === 0 || isSel(p))}
-              aria-label={`${label}, ${n.pruned ? t('ไม่ได้ประเมิน', 'pruned') : t('คะแนน ', 'score ') + val}${n.best && depth ? t(', แนวที่ดีที่สุด', ', best line') : ''}`}
+              aria-label={`${label}, ${n.pruned ? t('analyze.notEvaluated') : t('analyze.score') + val}${n.best && depth ? t('analyze.bestLine') : ''}`}
               onFocus={() => setFocusPath(id)}
               onKeyDown={(e) => navigate(e, p, index)}
               onClick={() => onSelect(p.path)}

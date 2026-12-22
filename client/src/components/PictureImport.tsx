@@ -12,7 +12,7 @@ import Board from './Board.tsx';
 import CameraCapture, { canUseLiveCamera } from './CameraCapture.tsx';
 import { cropToBoard, preparePicture, readBoardFromPicture, visionStatus } from '../vision/api.ts';
 import type { Picture, VisionStatus, VisionError } from '../vision/api.ts';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 
 /** The board the person confirmed, handed to the analysis page. */
 export interface ImportedBoard {
@@ -85,7 +85,7 @@ export default function PictureImport({
   onPreview: (board: number[] | null) => void;
   onUse: (b: ImportedBoard) => void;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [status, setStatus] = useState<VisionStatus | null>(null);
 
   /** the original file, kept to cut the board out of it at full resolution */
@@ -251,7 +251,7 @@ export default function PictureImport({
   if (status === null)
     return (
       <p className="muted" role="status">
-        {t('กำลังตรวจบริการอ่านรูป…', 'Checking photo import…')}
+        {t('photo.checkingPhotoImport')}
       </p>
     );
   if (status === 'off' || status === 'unreachable' || status === 'restricted')
@@ -259,133 +259,83 @@ export default function PictureImport({
       <div className="callout">
         <p role="status">
           {status === 'off'
-            ? t('ยังไม่เปิดบริการอ่านรูป คุณวางหมากเองได้', 'Photo import is off. You can still place stones manually.')
+            ? t('photo.photoImportIsOffYou')
             : status === 'restricted'
-              ? t(
-                  'บริการอ่านรูปไม่พร้อมใช้ในพื้นที่นี้ คุณวางหมากเองได้',
-                  'Photo import is unavailable in this region. You can still place stones manually.',
-                )
-              : t(
-                  'ติดต่อบริการอ่านรูปไม่ได้ ลองอีกครั้งหรือวางหมากเอง',
-                  'Photo import is unreachable. Try again or place stones manually.',
-                )}
+              ? t('photo.photoImportIsUnavailableIn')
+              : t('photo.photoImportIsUnreachableTry')}
         </p>
         <button className="btn sm" onClick={() => setRetry((n) => n + 1)}>
-          {t('ลองอีกครั้ง', 'Try again')}
+          {t('common.tryAgain')}
         </button>
       </div>
     );
   const gateName = (a: Attempt) =>
     a.failedGate === 1
-      ? t('ไม่ผ่านด่าน 1: รูปแบบคำตอบ', 'Failed gate 1: answer format')
+      ? t('photo.failedGate1AnswerFormat')
       : a.failedGate === 2
-        ? t('ไม่ผ่านด่าน 2: ตำแหน่งบนกระดาน', 'Failed gate 2: positions on the grid')
+        ? t('photo.failedGate2PositionsOn')
         : a.failedGate === 3
-          ? t('ไม่ผ่านด่าน 3: ขัดกับกติกา', 'Failed gate 3: breaks the rules')
-          : t('ผ่านครบ 3 ด่าน', 'Passed all 3 gates');
+          ? t('photo.failedGate3BreaksRules')
+          : t('photo.passedAll3Gates');
 
-  const colorName = (c: Player) => (c === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
+  const colorName = (c: Player) => (c === 1 ? t('common.black') : t('common.white'));
   const stones = (b: number[], v: number) => b.filter((x) => x === v).length;
 
   const errorText = !error
     ? ''
     : {
-        changed: t(
-          'บริการอ่านรูปเปลี่ยนไป โปรดตรวจสอบผู้รับรูปก่อนกดอ่านอีกครั้ง',
-          'The photo service changed. Check who will receive the picture before trying again.',
-        ),
-        file: t('เปิดไฟล์นี้เป็นรูปไม่ได้ ลองรูปอื่น', 'This file could not be opened as a picture. Try another one.'),
-        network: t(
-          'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
-          'Could not reach the server. Check your connection and try again.',
-        ),
-        region: t(
-          'การอ่านรูปยังเปิดให้ใช้ในภูมิภาคของคุณไม่ได้ เพราะเงื่อนไขของบริการโมเดลแบบไม่เสียค่าใช้จ่าย ตั้งกระดานเองในหน้านี้ได้ตามปกติ',
-          'Reading pictures is not available in your region, because of the terms of the free model service. You can still set up the board by hand on this page.',
-        ),
-        quota: t(
-          'ทุกโมเดลถูกเรียกถี่เกินไปหรือโควตาหมด รอสักครู่แล้วลองใหม่',
-          'Every model is rate-limited or out of quota. Wait a moment and try again.',
-        ),
-        timeout: t('ใช้เวลานานเกินไป ลองใหม่อีกครั้ง', 'It took too long. Try again.'),
-        busy: t(
-          'โมเดลไม่ว่างทุกตัว หรือ server ยังไม่ได้ตั้งค่าการอ่านรูป รอสักครู่แล้วลองใหม่',
-          'Every model is busy, or reading pictures is not set up on this server. Wait a moment and try again.',
-        ),
-        reread: t(
-          'อ่านรูปที่ตัดไม่สำเร็จ ยังใช้ผลจากรูปเดิมได้',
-          'The crop could not be read. Your original result is still available.',
-        ),
-        crop: t(
-          'ตัดรูปไม่สำเร็จ ลองอ่านรูปเต็มอีกครั้ง',
-          'The picture could not be cropped. Try reading the whole picture again.',
-        ),
-        other: t(
-          'อ่านรูปนี้ไม่สำเร็จ ลองให้เห็นกระดานครบทั้งสี่มุม แล้วลองใหม่',
-          "We couldn't read this picture. Try showing all four corners of the board.",
-        ),
+        changed: t('photo.photoServiceChangedCheckWho'),
+        file: t('photo.thisFileCouldNotBe'),
+        network: t('common.couldNotReachServerCheck'),
+        region: t('photo.readingPicturesIsNotAvailable'),
+        quota: t('photo.everyModelIsRateLimited'),
+        timeout: t('photo.itTookTooLongTry'),
+        busy: t('photo.everyModelIsBusyOr'),
+        reread: t('photo.cropCouldNotBeRead'),
+        crop: t('photo.pictureCouldNotBeCropped'),
+        other: t('photo.weCouldntReadThisPicture'),
       }[error.kind];
 
   /** one line on how the reading went: which try passed and which gates stopped the earlier ones */
   const readingSummary = (r: BoardFromPicture) => {
     const n = r.reading.attempts.length;
     const gates = [...new Set(r.reading.attempts.map((a) => a.failedGate).filter((g) => g !== null))].join(', ');
-    if (!r.board)
-      return t(
-        `รายละเอียดการอ่าน · ไม่ผ่านใน ${n} ครั้ง`,
-        `Reading details · no valid reading in ${n} ${n === 1 ? 'try' : 'tries'}`,
-      );
-    if (n === 1)
-      return t('รายละเอียดการอ่าน · ผ่านครบ 3 ด่านในครั้งแรก', 'Reading details · passed all 3 gates on the first try');
-    return t(
-      `รายละเอียดการอ่าน · ผ่านในครั้งที่ ${n} (ก่อนหน้าไม่ผ่านด่าน ${gates})`,
-      `Reading details · passed on try ${n} (earlier tries failed gate ${gates})`,
-    );
+    if (!r.board) return t('photo.readingDetailsNoValidReading', { tries: n });
+    if (n === 1) return t('photo.readingDetailsPassedAll3');
+    return t('photo.readingDetailsPassedOnTry', { tries: n, gates });
   };
 
-  const progress =
-    phase === 'preparing'
-      ? t('กำลังเตรียมรูปในเครื่อง…', 'Preparing the picture on this device…')
-      : t('กำลังอ่านกระดาน…', 'Reading the board…');
+  const progress = phase === 'preparing' ? t('photo.preparingPictureOnThisDevice') : t('photo.readingBoard');
   const announce = busy
     ? progress
     : error
       ? errorText
       : result?.board
-        ? t(
-            `อ่านสำเร็จ ดำ ${stones(result.board, 1)} ขาว ${stones(result.board, 2)} ควรตรวจ ${result.suspects.length} จุด`,
-            `Read: ${stones(result.board, 1)} black, ${stones(result.board, 2)} white, ${result.suspects.length} point${result.suspects.length === 1 ? '' : 's'} to check`,
-          )
+        ? t('photo.readBlackWhitePointPoints', {
+            black: stones(result.board, 1),
+            white: stones(result.board, 2),
+            points: result.suspects.length,
+          })
         : result
-          ? t('อ่านกระดานจากรูปนี้ไม่สำเร็จ', 'The board could not be read from this picture')
+          ? t('photo.boardCouldNotBeRead')
           : '';
 
   return (
     <section className="card ns-card">
       <div className="ns-head">
         <h2>
-          {t('นำเข้ากระดานจากรูป', 'Import a board from a picture')} <span className="pill">Neuro-Symbolic</span>
+          {t('common.importBoardFromPicture')} <span className="pill">Neuro-Symbolic</span>
         </h2>
         <p className="muted small">
-          {t(
-            'เลือกรูปกระดาน 15 × 15 ให้เห็นครบทั้งสี่มุม อ่านแล้วตรวจตำแหน่งหมากก่อนใช้กระดาน',
-            'Show all four corners of a 15 × 15 board. Check the stones after reading the picture.',
-          )}{' '}
+          {t('photo.showAllFourCornersOf')}{' '}
           <Link className="inline-link" to="/theory#neuro">
-            {t('ดูวิธีทำงานทีละขั้น →', 'See how it works, step by step →')}
+            {t('photo.seeHowItWorksStep')}
           </Link>
         </p>
       </div>
       {open && (
         <div className="ns-body">
-          {status === 'mock' && (
-            <div className="callout note small">
-              {t(
-                'โหมดจำลอง เมื่อกดอ่าน รูปจะส่งไปยังเซิร์ฟเวอร์ของเว็บเท่านั้น ระบบจะแสดงกระดานตัวอย่าง',
-                'Mock mode. Reading sends the picture only to this site’s server and returns a sample board.',
-              )}
-            </div>
-          )}
+          {status === 'mock' && <div className="callout note small">{t('photo.mockModeReadingSendsPicture')}</div>}
           {camera ? (
             <CameraCapture
               onPhoto={(photo) => {
@@ -404,25 +354,13 @@ export default function PictureImport({
               }}
             >
               {picture ? (
-                <PictureWithGrid picture={picture} result={result} alt={t('รูปที่เลือก', 'The chosen picture')} />
+                <PictureWithGrid picture={picture} result={result} alt={t('photo.chosenPicture')} />
               ) : (
-                <p className="muted">
-                  {t(
-                    'ลากรูปมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) กดเลือกรูป หรือเปิดกล้องถ่าย',
-                    'Drop a picture here, paste one (Ctrl/Cmd + V), choose one, or take a photo with the camera',
-                  )}
-                </p>
+                <p className="muted">{t('photo.dropPictureHerePasteOne')}</p>
               )}
             </div>
           )}
-          {result?.reading.corners && !camera && (
-            <p className="muted small">
-              {t(
-                'เส้นสีฟ้าคือตารางที่คำนวณจากมุมทั้งสี่ที่โมเดลระบุ จุดเล็กคือตำแหน่งหมากที่โมเดลระบุ ถ้าเส้นไม่ทับเส้นของกระดานจริง แปลว่าโมเดลระบุมุมผิด',
-                "The blue lines are the grid worked out from the four corners the model pointed at; the small dots are where it pointed at stones. If the lines do not sit on the real board's lines, the corners are wrong.",
-              )}
-            </p>
-          )}
+          {result?.reading.corners && !camera && <p className="muted small">{t('photo.blueLinesAreGridWorked')}</p>}
           <div className="widget-controls">
             <input
               ref={fileRef}
@@ -453,24 +391,19 @@ export default function PictureImport({
               }}
               disabled={busy}
             >
-              {t('เลือกรูป', 'Choose a picture')}
+              {t('photo.choosePicture')}
             </button>
             {!camera && (
               <button className="btn" onClick={openCamera} disabled={busy}>
-                {picture ? t('ถ่ายใหม่ด้วยกล้อง', 'Take another photo') : t('เปิดกล้อง', 'Open the camera')}
+                {picture ? t('photo.takeAnotherPhoto') : t('photo.openCamera')}
               </button>
             )}
             <button className="btn primary" onClick={() => void read()} disabled={!picture || busy || camera}>
-              {busy ? progress : t('อ่านกระดาน', 'Read the board')}
+              {busy ? progress : t('photo.readBoard')}
             </button>
           </div>
           {status === 'gemini' && picture && !camera && (
-            <p className="muted small">
-              {t(
-                'เมื่อกดอ่านหรืออ่านซ้ำ เซิร์ฟเวอร์จะส่งรูปไปยัง Google Gemini ซึ่งอาจใช้รูปปรับปรุงบริการและให้คนตรวจดูได้ กรุณาใช้เฉพาะรูปกระดานที่ไม่มีข้อมูลส่วนตัว',
-                'Reading or rereading sends the picture through our server to Google Gemini. Google may use it to improve services and people may review it. Use a board-only picture without personal information.',
-              )}
-            </p>
+            <p className="muted small">{t('photo.readingOrRereadingSendsPicture')}</p>
           )}
           {error && <div className="notice small">{errorText}</div>}
           <p className="sr-only" role="status" aria-live="polite">
@@ -486,49 +419,32 @@ export default function PictureImport({
                       board={result.board}
                       marks={result.suspects.map((cell) => ({ cell, kind: 'suspect' }))}
                       coords
-                      label={t('กระดานที่อ่านได้', 'The board as read')}
+                      label={t('common.boardAsRead')}
                     />
                   </div>
                   <div className="ns-final-info">
                     <p>
-                      <b>{t('อ่านได้', 'Read')}</b>:{' '}
-                      {t(
-                        `ดำ ${stones(result.board, 1)} ขาว ${stones(result.board, 2)}`,
-                        `${stones(result.board, 1)} black, ${stones(result.board, 2)} white`,
-                      )}
+                      <b>{t('photo.read')}</b>:{' '}
+                      {t('photo.blackWhite', { black: stones(result.board, 1), white: stones(result.board, 2) })}
                       {' · '}
                       {result.winner
-                        ? t(`${colorName(result.winner)}เรียงครบห้าแล้ว`, `${colorName(result.winner)} already has five`)
-                        : t(
-                            `ตาของ${colorName(result.toMove as Player)}`,
-                            `${colorName(result.toMove as Player)} to move`,
-                          )}
+                        ? t('photo.alreadyHasFive', { color: colorName(result.winner) })
+                        : t('common.colorToMove', { color: colorName(result.toMove as Player) })}
                     </p>
                     {result.disagreements !== null && (
                       <p className="small">
-                        {t('เทียบกับการอ่านรูปเต็ม:', 'Compared with the reading of the whole picture:')}{' '}
+                        {t('photo.comparedWithReadingOfWhole')}{' '}
                         {result.disagreements === 0
-                          ? t('ตรงกันทุกจุด', 'they agree on every point')
-                          : t(
-                              `ไม่ตรงกัน ${result.disagreements} จุด`,
-                              `they disagree on ${result.disagreements} point${result.disagreements === 1 ? '' : 's'}`,
-                            )}
+                          ? t('photo.theyAgreeOnEveryPoint')
+                          : t('photo.theyDisagreeOnPointPoints', { points: result.disagreements })}
                       </p>
                     )}
                     {result.suspects.length > 0 && (
                       <div className="callout small">
-                        {t(
-                          `มี ${result.suspects.length} จุดที่ควรตรวจ (วงสีส้ม): หมากที่อยู่ห่างจุดตัดมากกว่าปกติ หรือจุดที่ต่างจากการอ่านรอบก่อน หลังกด "ใช้กระดานนี้" แตะแก้บนกระดานได้`,
-                          `${result.suspects.length} point${result.suspects.length === 1 ? '' : 's'} to check (orange rings): stones further from their intersection than usual, or points that differ from the earlier reading. After "Use this board" you can fix them on the board.`,
-                        )}
+                        {t('photo.pointPointsToCheckOrange', { points: result.suspects.length })}
                       </div>
                     )}
-                    <p className="muted small">
-                      {t(
-                        'ด่านตรวจจับได้เฉพาะคำตอบที่เป็นไปไม่ได้ ถ้าโมเดลระบุตำแหน่งหมากผิดแต่ยังถูกกติกา ระบบตรวจไม่ได้ จึงต้องให้คุณดูเทียบกับรูปก่อนใช้',
-                        'The checks only catch answers that cannot be real. A stone placed on the wrong point that still gives a legal position slips through, so compare with the picture before using it.',
-                      )}
-                    </p>
+                    <p className="muted small">{t('photo.checksOnlyCatchAnswersThat')}</p>
                     <div className="widget-controls">
                       <button
                         className="btn primary"
@@ -541,53 +457,36 @@ export default function PictureImport({
                           })
                         }
                       >
-                        {t('ใช้กระดานนี้', 'Use this board')}
+                        {t('photo.useThisBoard')}
                       </button>
                       {!zoomed && result.reading.corners && source && (
                         <button className="btn" onClick={() => void read(true)} disabled={busy}>
-                          {t('ตัดเฉพาะกระดานแล้วอ่านใหม่', 'Crop to the board and read again')}
+                          {t('photo.cropToBoardAndRead')}
                         </button>
                       )}
                     </div>
                     {!zoomed && result.reading.corners && source && (
-                      <p className="muted small">
-                        {t(
-                          'ส่งรูปที่ครอบแล้วไปอ่านใหม่ ระบบอาจลองหลายครั้งและจะวงจุดที่ต่างจากครั้งแรกไว้ให้ตรวจ',
-                          'Sends the cropped board for another reading. The service may retry. Differences are marked for review.',
-                        )}
-                      </p>
+                      <p className="muted small">{t('photo.sendsCroppedBoardForAnother')}</p>
                     )}
                   </div>
                 </div>
               ) : (
-                <p className="notice">
-                  {t(
-                    'อ่านกระดานจากรูปนี้ไม่สำเร็จ ลองให้เห็นกระดานครบทั้งสี่มุม ถ่ายตรงจากด้านบน หรือครอบเฉพาะกระดาน',
-                    'The board could not be read from this picture. Try showing all four corners, shooting from straight above, or cropping it to the board.',
-                  )}
-                </p>
+                <p className="notice">{t('photo.boardCouldNotBeReadFromThis')}</p>
               )}
               <details className="ns-more" open={!result.board}>
                 <summary>{readingSummary(result)}</summary>
                 <div className="ns-reading">
-                  <b>
-                    {zoomed
-                      ? t('อ่านรูปที่ตัดเฉพาะกระดาน', 'Reading the picture cropped to the board')
-                      : t('อ่านรูป', 'Reading the picture')}
-                  </b>
-                  {t(
-                    <p className="muted small">ข้อความเหตุผลด้านล่างเป็นภาษาอังกฤษ เพราะเป็นข้อความที่ส่งกลับให้โมเดลอ่านโดยตรง</p>,
-                    null,
-                  )}
+                  <b>{zoomed ? t('photo.readingPictureCroppedToBoard') : t('photo.readingPicture')}</b>
+                  {lang !== 'en' && <p className="muted small">{t('photo.reasonsInEnglish')}</p>}
                   <ol className="ns-attempts">
                     {result.reading.attempts.map((a, i) => (
                       <li key={i} className={a.failedGate ? 'fail' : 'pass'}>
                         <span className="ns-gate">
-                          {t(`ครั้งที่ ${i + 1}`, `Try ${i + 1}`)} · {gateName(a)}
+                          {t('photo.try', { try: i + 1 })} · {gateName(a)}
                         </span>
                         {a.model && (
                           <span className="muted small">
-                            {t('โมเดลที่ตอบ', 'Answered by')}: <code>{a.model}</code>
+                            {t('photo.answeredBy')}: <code>{a.model}</code>
                           </span>
                         )}
                         {a.errors.length > 0 && (
@@ -597,13 +496,9 @@ export default function PictureImport({
                             ))}
                           </ul>
                         )}
-                        {a.feedback && (
-                          <span className="muted small">
-                            {t('→ ส่งเหตุผลกลับให้โมเดลระบุใหม่', '→ the reasons were sent back for another try')}
-                          </span>
-                        )}
+                        {a.feedback && <span className="muted small">{t('photo.reasonsWereSentBackFor')}</span>}
                         <details>
-                          <summary className="muted small">{t('คำตอบดิบของโมเดล', 'Raw model answer')}</summary>
+                          <summary className="muted small">{t('photo.rawModelAnswer')}</summary>
                           <pre className="code small">{a.raw}</pre>
                         </details>
                       </li>
