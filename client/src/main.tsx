@@ -3,8 +3,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App.tsx';
-import { LangProvider } from './i18n.tsx';
-import { initialLang } from './lang.ts';
+import { LangProvider, type Lang } from './i18n/index.tsx';
+import { initialLang } from './i18n/languages.ts';
+import { loadMessages } from './i18n/messages.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
 import '@fontsource/ibm-plex-sans-thai/400.css';
@@ -37,12 +38,12 @@ function loadFonts(text = initialLang() === 'th' ? 'กa' : 'a'): Promise<unknow
 /** Give up waiting after this long: a slow network still gets a page, with a font swap at worst. */
 const MAX_WAIT_MS = 600;
 
-function start() {
+function start(initial: Lang) {
   // A data router can block Back and Forward as well as in-app links during a game.
   const router = createBrowserRouter([{ path: '*', element: <App /> }]);
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <LangProvider>
+      <LangProvider initial={initial}>
         <RouterProvider router={router} />
       </LangProvider>
     </React.StrictMode>,
@@ -52,8 +53,29 @@ function start() {
   setTimeout(() => void loadFonts('กa'), 1500);
 }
 
-// The first screen appears in one piece: its fonts and its page file first, then draw.
-void Promise.race([
-  Promise.all([loadFonts(), preloadPage(location.pathname)]),
-  new Promise((done) => setTimeout(done, MAX_WAIT_MS)),
-]).then(start);
+/** Loads the texts in the visitor's language, or in English if that download fails. */
+async function loadTexts(lang = initialLang()): Promise<Lang> {
+  try {
+    await loadMessages(lang, 'main');
+    return lang;
+  } catch {
+    await loadMessages('en', 'main');
+    return 'en';
+  }
+}
+
+// The first screen appears in one piece: its fonts, its page file and its texts first, then draw.
+// Fonts and the page file may be late; without the texts there is nothing to draw.
+void Promise.all([
+  loadTexts(),
+  Promise.race([
+    Promise.all([loadFonts(), preloadPage(location.pathname)]),
+    new Promise((done) => setTimeout(done, MAX_WAIT_MS)),
+  ]),
+]).then(
+  ([lang]) => start(lang),
+  () => {
+    document.getElementById('root')!.textContent =
+      'โหลดหน้าเว็บไม่สำเร็จ ลองโหลดใหม่ · Could not load the page. Reload to try again.';
+  },
+);

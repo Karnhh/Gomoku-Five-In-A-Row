@@ -36,7 +36,7 @@
 // volume), and the buzz uses the Vibration API (Android) or the tap iPhones
 // give when a switch control flips (Safari 18 and later).
 import { useEffect, useRef, useState } from 'react';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 
 /** False on old browsers, and on plain-http addresses other than localhost, where browsers hide the camera API. */
 export const canUseLiveCamera = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
@@ -358,7 +358,7 @@ async function listCameras(): Promise<Camera[]> {
 
 /** The camera view with its controls. `onPhoto` receives the JPEG; `onClose` is called when the person closes it. */
 export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onClose: () => void }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
   /** the camera asked for; null = let the browser pick a back camera */
@@ -536,21 +536,12 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
 
   const problemText = (name: string) =>
     name === 'NotAllowedError' || name === 'SecurityError'
-      ? t(
-          'เบราว์เซอร์ไม่ได้รับอนุญาตให้ใช้กล้อง ตรวจสิทธิ์กล้องในการตั้งค่าของเบราว์เซอร์แล้วเปิดกล้องอีกครั้ง หรือเลือกรูปแทน',
-          'The browser is not allowed to use the camera. Check its camera permission in the browser settings and open the camera again, or choose a picture instead.',
-        )
+      ? t('photo.browserIsNotAllowedTo')
       : name === 'NotFoundError' || name === 'OverconstrainedError'
-        ? t('ไม่พบกล้องบนเครื่องนี้ ใช้ปุ่มเลือกรูปแทนได้', 'No camera was found on this device. Choose a picture instead.')
+        ? t('photo.noCameraWasFoundOn')
         : name === 'NotReadableError'
-          ? t(
-              'เปิดกล้องไม่ได้ อาจมีแอปอื่นใช้กล้องอยู่ ลองอีกครั้งหรือเลือกรูปแทน',
-              'The camera could not start; another app may be using it. Try again, or choose a picture instead.',
-            )
-          : t(
-              `เปิดกล้องไม่ได้ (${name}) ลองเลือกรูปแทน`,
-              `The camera could not be opened (${name}). Try choosing a picture instead.`,
-            );
+          ? t('photo.cameraCouldNotStartAnother')
+          : t('photo.cameraCouldNotBeOpened', { name });
 
   /**
    * The name the device gives, with the side in front when the name does not
@@ -558,30 +549,26 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
    */
   const nameOf = (c: Camera, i: number) => {
     const side =
-      c.facing === 'back'
-        ? t('กล้องหลัง', 'Back camera')
-        : c.facing === 'front'
-          ? t('กล้องหน้า', 'Front camera')
-          : t('กล้อง', 'Camera');
-    const saysSide = lang === 'th' ? /หน้า|หลัง/.test(c.label) : /front|back|rear|facing/i.test(c.label);
+      c.facing === 'back' ? t('photo.backCamera') : c.facing === 'front' ? t('photo.frontCamera') : t('photo.camera');
+    const saysSide = new RegExp(t('photo.cameraSideWords'), 'i').test(c.label);
     const plain = c.facing === 'unknown';
     const name = !c.label ? `${side} ${i + 1}` : saysSide || plain ? c.label : `${side} · ${c.label}`;
     const note = c.main
-      ? t('เลนส์หลัก แนะนำ', 'main lens, recommended')
+      ? t('photo.mainLensRecommended')
       : c.kind === 'desk'
-        ? t('มองโต๊ะจากด้านบน เหมาะกับกระดานบนโต๊ะ', 'looks down at the desk, good for a board on a table')
+        ? t('photo.looksDownAtDeskGood')
         : c.kind === 'iphone'
-          ? t('กล้อง iPhone ผ่าน Continuity Camera', 'the iPhone camera, through Continuity Camera')
+          ? t('photo.iphoneCameraThroughContinuityCamera')
           : c.kind === 'external'
-            ? t('iPhone หรือกล้องที่ต่อเพิ่ม', 'an iPhone or an added camera')
+            ? t('photo.iphoneOrAddedCamera')
             : c.kind === 'builtin'
-              ? t('กล้องในตัวเครื่อง', 'built-in camera')
+              ? t('photo.builtInCamera')
               : c.kind === 'multi'
-                ? t('รวมหลายเลนส์ เครื่องสลับเลนส์เอง', 'several lenses in one, the phone switches between them')
+                ? t('photo.severalLensesInOnePhone')
                 : c.kind === 'ultra'
-                  ? t('มุมกว้างพิเศษ ขอบภาพโค้ง', 'extra wide, curved edges')
+                  ? t('photo.extraWideCurvedEdges')
                   : c.kind === 'tele'
-                    ? t('ซูม', 'zoomed in')
+                    ? t('photo.zoomedIn')
                     : null;
     return note ? `${name} (${note})` : name;
   };
@@ -599,20 +586,15 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
         </p>
       ) : (
         <>
-          <video ref={videoRef} playsInline muted autoPlay aria-label={t('ภาพจากกล้อง', 'Camera view')} />
-          <p className="muted small">
-            {t(
-              'ให้เห็นกระดานครบทั้งสี่มุม ถือให้นิ่ง และถ่ายตรงจากด้านบน ภาพสดอยู่ในเบราว์เซอร์เท่านั้น',
-              'Get all four corners of the board in view, hold still, and shoot from straight above. The live preview stays in your browser.',
-            )}
-          </p>
+          <video ref={videoRef} playsInline muted autoPlay aria-label={t('photo.cameraView')} />
+          <p className="muted small">{t('photo.getAllFourCornersOf')}</p>
         </>
       )}
       {!problem && cameras.length > 1 && (
         <label className="ns-camera-pick small">
-          <span>{t('กล้อง', 'Camera')}</span>
+          <span>{t('photo.camera')}</span>
           <select value={active ?? ''} onChange={(e) => choose(e.target.value)} disabled={!ready || shooting}>
-            {!cameras.some((c) => c.id === active) && <option value="">{t('กล้องที่ใช้อยู่', 'Current camera')}</option>}
+            {!cameras.some((c) => c.id === active) && <option value="">{t('photo.currentCamera')}</option>}
             {cameras.map((c, i) => (
               <option key={c.id} value={c.id}>
                 {nameOf(c, i)}
@@ -621,25 +603,18 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
           </select>
         </label>
       )}
-      {!problem && night && (
-        <p className="muted small">
-          {t(
-            'โหมดกลางคืนเปิดอยู่: ถือให้นิ่งประมาณ 1 วินาทีตอนกดถ่าย',
-            'Night mode is on: hold still for about one second when you take the photo.',
-          )}
-        </p>
-      )}
+      {!problem && night && <p className="muted small">{t('photo.nightModeIsOnHold')}</p>}
       {!problem && ready && (
         <details className="ns-more small">
-          <summary>{t('ตั้งค่ากล้อง', 'Camera settings')}</summary>
+          <summary>{t('photo.cameraSettings')}</summary>
           {format && (
             <span className="muted mono">
-              {t('ที่กล้องส่งอยู่', 'Camera is sending')}: {format}
+              {t('photo.cameraIsSending')}: {format}
             </span>
           )}
           {zoom && (
             <label className="ns-camera-pick">
-              <span>{t('ซูม', 'Zoom')}</span>
+              <span>{t('photo.zoom')}</span>
               <input
                 type="range"
                 min={zoom.min}
@@ -660,7 +635,7 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
                   onChange={(e) => switchExposure(e.target.checked)}
                   disabled={shooting}
                 />
-                <span>{t('ปรับแสงเอง', 'Adjust exposure')}</span>
+                <span>{t('photo.adjustExposure')}</span>
               </label>
             )}
             <label className="check">
@@ -670,12 +645,12 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
                 onChange={(e) => switchNight(e.target.checked)}
                 disabled={shooting}
               />
-              <span>{t('โหมดกลางคืน', 'Night mode')}</span>
+              <span>{t('photo.nightMode')}</span>
             </label>
           </div>
           {exposure && exposureOn && (
             <label className="ns-camera-pick">
-              <span>{t('แสง', 'Light')}</span>
+              <span>{t('photo.light')}</span>
               <input
                 type="range"
                 min={exposure.min}
@@ -690,40 +665,15 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
               </span>
             </label>
           )}
-          {night && (
-            <p className="muted">
-              {t(
-                `โหมดกลางคืนรวมภาพทุกเฟรมในเวลาราว 1 วินาที (สูงสุด ${NIGHT_MAX_FRAMES} เฟรม) แล้วปรับให้สว่างขึ้น ภาพในที่มืดจะเนียนและชัดขึ้น ถ้ากล้องขยับภาพจะเบลอ วางพิงของหรือใช้ขาตั้งดีที่สุด`,
-                `Night mode combines the frames of about one second (at most ${NIGHT_MAX_FRAMES}) and brightens them, so dark pictures come out cleaner. If the camera moves, the picture blurs; resting the device on something is best.`,
-              )}
-            </p>
-          )}
-          {mac && onlyBuiltIn && (
-            <p className="muted">
-              {t(
-                'บน Mac ใช้กล้อง iPhone ได้: เปิด Continuity Camera ในการตั้งค่าของ iPhone ใช้ Apple ID เดียวกับ Mac เปิด Wi-Fi และ Bluetooth แล้ววาง iPhone ไว้ใกล้ ๆ กล้อง iPhone จะขึ้นในรายการกล้องเอง',
-                'On a Mac you can use the iPhone camera: turn on Continuity Camera in the iPhone settings, use the same Apple ID as the Mac, turn on Wi-Fi and Bluetooth, and keep the iPhone close. It then appears in the camera list by itself.',
-              )}
-            </p>
-          )}
-          {mac && !hasDesk && (
-            <p className="muted">
-              {t(
-                'Desk View: เบราว์เซอร์นี้ไม่ส่ง Desk View มาเป็นกล้อง (Safari ส่งให้) หรือใช้วิธีนี้: เปิดแอป Desk View กด ⌘⇧4 แล้วกด Space กด Control ค้างไว้แล้วคลิกหน้าต่าง Desk View (รูปจะถูกคัดลอก) จากนั้นปิดกล้องแล้วกด ⌘V ในการ์ดนี้',
-                'Desk View: this browser does not offer Desk View as a camera (Safari does). Or: open the Desk View app, press ⌘⇧4 then Space, hold Control and click the Desk View window (the picture is copied), then close the camera and press ⌘V on this card.',
-              )}
-            </p>
-          )}
+          {night && <p className="muted">{t('photo.nightModeCombinesFramesOf', { frames: NIGHT_MAX_FRAMES })}</p>}
+          {mac && onlyBuiltIn && <p className="muted">{t('photo.onMacYouCanUse')}</p>}
+          {mac && !hasDesk && <p className="muted">{t('photo.deskViewThisBrowserDoes')}</p>}
         </details>
       )}
       <div className="widget-controls">
         {!problem && (
           <button className="btn primary" onClick={snap} disabled={!ready || shooting}>
-            {shooting
-              ? t('กำลังถ่าย… ถือนิ่ง ๆ', 'Taking it… hold still')
-              : ready
-                ? t('ถ่ายรูป', 'Take the photo')
-                : t('กำลังเปิดกล้อง…', 'Opening the camera…')}
+            {shooting ? t('photo.takingItHoldStill') : ready ? t('photo.takePhoto') : t('photo.openingCamera')}
           </button>
         )}
         {!problem && torch !== null && (
@@ -732,13 +682,13 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
             aria-pressed={torch}
             onClick={switchTorch}
             disabled={shooting}
-            title={t('ไฟจะติดค้างจนกว่าจะปิดหรือปิดกล้อง', 'The light stays on until you switch it off or close the camera')}
+            title={t('photo.lightStaysOnUntilYou')}
           >
-            {torch ? t('ปิดแฟลช', 'Flash off') : t('เปิดแฟลช', 'Flash on')}
+            {torch ? t('photo.flashOff') : t('photo.flashOn')}
           </button>
         )}
         <button className="btn" onClick={onClose} disabled={shooting}>
-          {t('ปิดกล้อง', 'Close the camera')}
+          {t('photo.closeCamera')}
         </button>
       </div>
     </div>

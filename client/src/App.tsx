@@ -14,7 +14,7 @@ import Manual from './pages/Manual.tsx';
 import Patterns from './pages/Patterns.tsx';
 import References from './pages/References.tsx';
 import { ONLINE_ENABLED } from './online/flag.ts';
-import { useLang } from './i18n.tsx';
+import { useLang } from './i18n/index.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
 
 declare const __SCENE_ADMIN__: boolean;
@@ -110,7 +110,7 @@ export default function App() {
         </defs>
       </svg>
       <nav className="nav" ref={navRef}>
-        <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
+        <Link to="/" className="brand" aria-label={t('common.gomokuHome')}>
           {/* the mark of the first site: a black and a white stone side by side, now lit like
               the stones on the board (top-left highlight, deep rim, a soft shadow under each) */}
           <svg className="brand-stones" width="44" height="30" aria-hidden="true" viewBox="0 0 44 30">
@@ -130,20 +130,20 @@ export default function App() {
         <div className="nav-links">
           <MenuLink to="/play" className={playing ? 'link active' : 'link'}>
             <Icon name="play" />
-            {t('เล่น', 'Play')}
+            {t('common.play')}
           </MenuLink>
           <MenuLink to="/analyze" className="link">
             <Icon name="analyze" />
-            {t('วิเคราะห์', 'Analyze')}
+            {t('common.analyze')}
           </MenuLink>
           <MenuLink to="/theory" className={learning ? 'link active' : 'link'}>
             <Icon name="learn" />
-            {t('เรียนรู้', 'Learn')}
+            {t('common.learn')}
           </MenuLink>
         </div>
         <Link
           className="guide"
-          aria-label={t('คู่มือ', 'Help')}
+          aria-label={t('common.help')}
           to={'/manual#' + (playing ? 'play' : pathname === '/analyze' ? 'next' : 'nav')}
         >
           <Icon name="help" />
@@ -154,7 +154,7 @@ export default function App() {
       {/* Moving between pages is a React transition, so the old page stays on screen until the
           new one is ready, and the new one then fades in whole (.route), footer included. The
           skeleton shows only if a page is opened before its file has arrived. */}
-      <Suspense fallback={<PageSkeleton label={t('กำลังโหลด…', 'Loading…')} />}>
+      <Suspense fallback={<PageSkeleton label={t('common.loading')} />}>
         <div className="route" key={pathname}>
           {learning && <LearnNav />}
           <Routes>
@@ -172,11 +172,11 @@ export default function App() {
             <Route path="*" element={<Home />} />
           </Routes>
           <footer className="footer">
-            <span>{t('เว็บนี้ทำขึ้นเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์', 'This site is educational and non-commercial.')}</span>
+            <span>{t('common.thisSiteIsEducationalAnd')}</span>
             <span className="footer-links">
-              <Link to="/manual">{t('คู่มือการใช้งาน', 'User manual')}</Link>
-              <Link to="/manual#privacy">{t('ข้อมูลที่เว็บเก็บ', 'What we record')}</Link>
-              <Link to="/references">{t('ดูแหล่งอ้างอิง →', 'See references →')}</Link>
+              <Link to="/manual">{t('common.userManual')}</Link>
+              <Link to="/manual#privacy">{t('common.whatWeRecord')}</Link>
+              <Link to="/references">{t('common.seeReferences')}</Link>
             </span>
           </footer>
         </div>

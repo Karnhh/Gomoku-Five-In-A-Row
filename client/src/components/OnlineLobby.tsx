@@ -7,7 +7,7 @@ import { createRoom } from '../online/api.ts';
 import { ApiError, roomProblem } from '../online/roomTransport.ts';
 import { saveToken, seatKey } from '../online/seat.ts';
 import { OnlineNotice } from '../online/SeatControls.tsx';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { GameSettings } from './GameSettings.tsx';
 import { SlidingChoices } from './SlidingChoices.tsx';
 
@@ -23,9 +23,9 @@ export default function OnlineLobby() {
   const [failed, setFailed] = useState<'network' | 'disabled' | 'other' | null>(null);
 
   const firstOptions: [First, string][] = [
-    ['me', t('ฉันเดินก่อน', 'Me')],
-    ['opponent', t('เพื่อนเดินก่อน', 'My friend')],
-    ['random', t('สุ่ม', 'Random')],
+    ['me', t('online.iGoFirst')],
+    ['opponent', t('online.myFriend')],
+    ['random', t('common.random')],
   ];
 
   async function create() {
@@ -46,12 +46,12 @@ export default function OnlineLobby() {
   const clean = code.trim().toUpperCase();
   return (
     <section className="card setup-card">
-      <h2>{t('เล่นออนไลน์ด้วยรหัสห้อง', 'Online with a room code')}</h2>
+      <h2>{t('online.onlineWithRoomCode')}</h2>
       {/* folded like the pass-and-play card's settings, so the main button is on screen */}
       <GameSettings minutes={minutes}>
         <div className="field">
-          <span className="field-label">{t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}</span>
-          <SlidingChoices role="group" aria-label={t('ใครเดินก่อน', 'Who moves first')}>
+          <span className="field-label">{t('common.whoMovesFirstPlaysBlack')}</span>
+          <SlidingChoices role="group" aria-label={t('common.whoMovesFirst')}>
             {firstOptions.map(([v, label]) => (
               <button key={v} aria-pressed={first === v} onClick={() => setFirst(v)}>
                 {label}
@@ -60,29 +60,26 @@ export default function OnlineLobby() {
           </SlidingChoices>
         </div>
         <div className="field">
-          <span className="field-label">{t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}</span>
-          <SlidingChoices role="group" aria-label={t('เวลาคิดต่อคน', 'Time per player')}>
+          <span className="field-label">{t('common.totalThinkingTimePerPlayer')}</span>
+          <SlidingChoices role="group" aria-label={t('online.timePerPlayer')}>
             {[0, 3, 5, 10].map((m) => (
               <button key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>
-                {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
+                {m === 0 ? t('common.noClock') : t('common.min', { minutes: m })}
               </button>
             ))}
           </SlidingChoices>
         </div>
       </GameSettings>
       <button className="btn primary big" onClick={create} disabled={busy}>
-        {busy ? t('กำลังสร้าง…', 'Creating…') : t('สร้างห้อง', 'Create room')}
+        {busy ? t('common.creating') : t('online.createRoom')}
       </button>
       {failed && (
         <p className="notice small" role="alert">
           {failed === 'disabled'
-            ? t('ปิดบริการห้องออนไลน์ชั่วคราว', 'Online rooms are unavailable.')
+            ? t('common.onlineRoomsAreUnavailable')
             : failed === 'network'
-              ? t(
-                  'ติดต่อ server ไม่ได้ ตรวจการเชื่อมต่อแล้วลองอีกครั้ง',
-                  'Could not reach the server. Check your connection and try again.',
-                )
-              : t('สร้างห้องไม่ได้ ลองอีกครั้ง', "Couldn't create the room. Try again.")}
+              ? t('common.couldNotReachServerCheck')
+              : t('common.couldntCreateRoomTryAgain')}
         </p>
       )}
       <OnlineNotice />
@@ -98,7 +95,7 @@ export default function OnlineLobby() {
         }}
       >
         <label className="field">
-          <span className="field-label">{t('หรือใส่รหัสห้องของเพื่อน', 'Or enter your friend’s room code')}</span>
+          <span className="field-label">{t('common.orEnterYourFriendsRoom')}</span>
           <input
             className="code-input mono"
             value={code}
@@ -107,11 +104,11 @@ export default function OnlineLobby() {
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
-            aria-label={t('รหัสห้อง', 'Room code')}
+            aria-label={t('common.roomCode')}
           />
         </label>
         <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
-          {t('เข้าห้อง', 'Join')}
+          {t('common.join')}
         </button>
       </form>
     </section>

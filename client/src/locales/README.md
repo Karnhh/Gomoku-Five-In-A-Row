@@ -1,0 +1,42 @@
+# Site texts
+
+One folder per language, the same files in each. English (`en/`) defines which texts exist.
+
+| Files                                                                               | Loaded                              |
+| ----------------------------------------------------------------------------------- | ----------------------------------- |
+| `common`, `appearance`, `home`, `play`, `online`, `multiplayer`, `analyze`, `photo` | before the first screen             |
+| `learn`, `boardReader`, `patterns`, `manual`, `references`                          | after it, or when such a page opens |
+
+A visitor downloads only the language they read.
+
+## Add a language
+
+1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`.
+2. Copy `en/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
+3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
+4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
+5. When a native speaker has checked every text, remove `draft: true`. The tests then require the language to be complete.
+
+## Writing a text
+
+| Syntax                                      | Meaning                                                                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `{player} to move`                          | A value from the code. Move it anywhere in the sentence.                                                                   |
+| `{n, plural, one {# move} other {# moves}}` | By the plural rules of the language; `#` is the number. Russian needs `one`, `few`, `many` and `other`; Thai only `other`. |
+| `{n, plural, =0 {none} other {#}}`          | An exact number first                                                                                                      |
+| `{you, select, yes {win} other {wins}}`     | By a word from the code                                                                                                    |
+| `'{'`                                       | A brace shown as text                                                                                                      |
+
+- Keep spaces at the start or end of a text: it joins another one.
+- `\n` in `home.tagline` sets the line breaks by hand. Break where a reader would pause.
+- `photo.cameraSideWords` lists words, separated by `|`, that a camera's name uses for its side.
+
+## Change or add a text
+
+Add the key to every finished language, then call `t('file.key', { value })`. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
+
+## Not ready yet
+
+- **Right-to-left languages:** the stylesheets still use `left` and `right`.
+- **Fonts:** the site ships Latin and Thai letters. Other scripts use the visitor's own fonts.
+- **Sentences around a button or a bold word** are still split into pieces, so their word order is fixed.

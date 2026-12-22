@@ -96,6 +96,8 @@ client/   Vite + React + TypeScript (the website)
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
   src/vision/                 shrinks screenshots and calls the server to read them
   src/components/             shared board, clock, advice panel and picture input
+  src/locales/                the site's texts, one folder per language — see its README.md to add one
+  src/i18n/                   loads a language, fills in values and plurals, keeps the folders in step
   src/local/                  local game state, turn clocks and move validation
   src/pages/                  page layout and interaction
   src/online/                 room API, lobby, seat storage and snapshot handling
@@ -650,6 +652,8 @@ client/   Vite + React + TypeScript (ตัวเว็บ)
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
   src/vision/                 ย่อรูปแคปจอ แล้วส่งให้ server อ่าน
   src/components/             กระดาน นาฬิกา แผงคำแนะนำ และตัวรับรูปที่ใช้ร่วมกัน
+  src/locales/                ข้อความบนเว็บ ภาษาละโฟลเดอร์ วิธีเพิ่มภาษาอยู่ใน README.md ข้างใน
+  src/i18n/                   โหลดภาษา ใส่ค่าและพหูพจน์ และตรวจให้ทุกโฟลเดอร์ตรงกัน
   src/local/                  สถานะเกมในเครื่อง นาฬิกา และการตรวจตาเดิน
   src/pages/                  หน้าจอและการโต้ตอบกับผู้ใช้
   src/online/                 เรียก API ห้องเกม สร้างห้อง เก็บที่นั่ง และรับสถานะห้อง

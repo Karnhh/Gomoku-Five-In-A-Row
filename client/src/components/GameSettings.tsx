@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 
 /** Multiplayer already shows the clock above this disclosure. */
 export function GameSettings({ minutes, children }: { minutes?: number; children: ReactNode }) {
@@ -7,11 +7,11 @@ export function GameSettings({ minutes, children }: { minutes?: number; children
   return (
     <details className="game-settings">
       <summary>
-        {t('ตั้งค่าเกม', 'Game settings')}
+        {t('play.gameSettings')}
         {minutes !== undefined && (
           <>
             {' · '}
-            {minutes ? t(`คนละ ${minutes} นาที`, `${minutes} min each`) : t('ไม่จับเวลา', 'Untimed')}
+            {minutes ? t('play.minEach', { minutes }) : t('play.untimed')}
           </>
         )}
       </summary>

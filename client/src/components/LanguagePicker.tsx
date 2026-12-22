@@ -3,8 +3,8 @@
 // Choosing a language is a move: the current one holds a stone from the board, and the row under
 // the pointer shows the same faint stone the board shows before a move.
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { languageName, languages, searchLanguages, type Lang } from '../lang.ts';
-import { useLang } from '../i18n.tsx';
+import { languageName, languages, searchLanguages, type Lang } from '../i18n/languages.ts';
+import { useLang } from '../i18n/index.tsx';
 import { Icon } from './Studio.tsx';
 import { useDismiss } from './useDismiss.ts';
 
@@ -91,20 +91,14 @@ export default function LanguagePicker() {
         <span className="lang-code">{lang.split('-')[0].toUpperCase()}</span>
       </button>
       {open && (
-        <div
-          className="lang-menu"
-          ref={menu}
-          tabIndex={-1}
-          role="group"
-          aria-label={t('เลือกภาษา', 'Choose a language')}
-        >
+        <div className="lang-menu" ref={menu} tabIndex={-1} role="group" aria-label={t('common.chooseLanguage')}>
           {languages.length > SEARCH_AFTER && (
             <input
               type="search"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
-              aria-label={t('ค้นหาภาษา', 'Search languages')}
-              placeholder={t('ค้นหาภาษา', 'Search languages')}
+              aria-label={t('common.searchLanguages')}
+              placeholder={t('common.searchLanguages')}
               autoComplete="off"
               spellCheck={false}
             />
@@ -112,6 +106,7 @@ export default function LanguagePicker() {
           <div className="lang-list" ref={list}>
             {found.map((l) => {
               const meaning = languageName(l.code, lang);
+              const notes = [meaning !== l.name && meaning, l.draft && t('common.draft')].filter(Boolean);
               return (
                 <button key={l.code} aria-pressed={l.code === lang} onClick={(e) => choose(l.code, e.detail === 0)}>
                   <svg className="stone black" viewBox="0 0 24 24" aria-hidden="true">
@@ -121,14 +116,12 @@ export default function LanguagePicker() {
                   <b lang={l.code} dir="auto">
                     {l.name}
                   </b>
-                  {meaning && meaning !== l.name && <small>{meaning}</small>}
+                  {notes.length > 0 && <small>{notes.join(', ')}</small>}
                 </button>
               );
             })}
           </div>
-          {!found.length && (
-            <p role="status">{t('ไม่พบภาษานี้ ลองพิมพ์ชื่ออื่นหรือรหัสภาษา', 'No match. Try another name or a language code.')}</p>
-          )}
+          {!found.length && <p role="status">{t('common.noMatchTryAnotherName')}</p>}
         </div>
       )}
     </div>

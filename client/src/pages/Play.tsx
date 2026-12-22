@@ -14,7 +14,7 @@ import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { useGameExit } from '../useGameExit.tsx';
 import { BOT_DIFFICULTIES } from '../local/botDifficulty.ts';
 import type { BotDifficulty } from '../local/botDifficulty.ts';
@@ -86,11 +86,11 @@ export default function Play() {
   const { hint, hintMs, difficulty } = settings;
   const advice = useAdvice(board, turn, running && hint && !botTurn, hintMs);
   const difficultyNames: Record<BotDifficulty, string> = {
-    veryEasy: t('ง่ายมาก', 'Very easy'),
-    easy: t('ง่าย', 'Easy'),
-    medium: t('กลาง', 'Medium'),
-    hard: t('ยาก', 'Hard'),
-    veryHard: t('ยากมาก', 'Very hard'),
+    veryEasy: t('play.veryEasy'),
+    easy: t('play.easy'),
+    medium: t('play.medium'),
+    hard: t('play.hard'),
+    veryHard: t('play.veryHard'),
   };
 
   function start() {
@@ -139,31 +139,24 @@ export default function Play() {
   // ---------- setup screen ----------
   if (!game) {
     const firstOptions: [First, string][] = [
-      ['p1', bot ? t('คุณเดินก่อน', 'You first') : t('ผู้เล่น 1 เดินก่อน', 'Player 1 first')],
-      ['p2', bot ? t('บอทเดินก่อน', 'Bot first') : t('ผู้เล่น 2 เดินก่อน', 'Player 2 first')],
-      ['random', t('สุ่ม', 'Random')],
+      ['p1', bot ? t('play.youFirst') : t('play.player1First')],
+      ['p2', bot ? t('play.botFirst') : t('play.player2First')],
+      ['random', t('common.random')],
     ];
     return (
       <main className="page play-setup">
-        <h1>{t('เริ่มเกมใหม่', 'New game')}</h1>
+        <h1>{t('common.startNewGame')}</h1>
         <Modes mode={online ? 'online' : bot ? 'bot' : 'local'} />
         {online ? (
           <OnlineLobby />
         ) : (
           <section className="card setup-card">
-            <h2>{bot ? t('เล่นกับบอท', 'Play against bot') : t('เล่นบนเครื่องนี้', 'Pass and play')}</h2>
-            <p className="muted">
-              {bot
-                ? t(
-                    'เล่นกับบอทที่ใช้ระบบแนะนำตา ใครเรียงได้ 5 ตัวก่อนชนะ',
-                    'Play against the move-advice engine. First to five in a row wins.',
-                  )
-                : t('ผลัดกันวางหมาก ใครเรียงได้ 5 ตัวก่อนชนะ', 'Take turns on this device. First to five in a row wins.')}
-            </p>
+            <h2>{bot ? t('play.playAgainstBot') : t('play.passAndPlay')}</h2>
+            <p className="muted">{bot ? t('play.playAgainstMoveAdviceEngine') : t('play.takeTurnsOnThisDevice')}</p>
             {bot && (
               <div className="field">
                 <span className="field-label" id="bot-difficulty">
-                  {t('ระดับความยาก', 'Difficulty')}
+                  {t('play.difficulty')}
                 </span>
                 <SlidingChoices role="group" aria-labelledby="bot-difficulty">
                   {BOT_DIFFICULTIES.map((level) => (
@@ -182,7 +175,7 @@ export default function Play() {
             <GameSettings minutes={settings.minutes}>
               <div className="field">
                 <span className="field-label" id="first-player">
-                  {t('ใครเดินก่อน (ถือหมากดำ)', 'Who moves first (plays black)')}
+                  {t('common.whoMovesFirstPlaysBlack')}
                 </span>
                 <SlidingChoices role="group" aria-labelledby="first-player">
                   {firstOptions.map(([v, label]) => (
@@ -198,7 +191,7 @@ export default function Play() {
               </div>
               <div className="field">
                 <span className="field-label" id="game-time">
-                  {t('เวลาคิดรวมของแต่ละคน', 'Total thinking time per player')}
+                  {t('common.totalThinkingTimePerPlayer')}
                 </span>
                 <SlidingChoices role="group" aria-labelledby="game-time">
                   {[0, 3, 5, 10].map((m) => (
@@ -207,7 +200,7 @@ export default function Play() {
                       aria-pressed={settings.minutes === m}
                       onClick={() => setSettings((s) => ({ ...s, minutes: m }))}
                     >
-                      {m === 0 ? t('ไม่จับเวลา', 'No clock') : t(`${m} นาที`, `${m} min`)}
+                      {m === 0 ? t('common.noClock') : t('common.min', { minutes: m })}
                     </button>
                   ))}
                 </SlidingChoices>
@@ -218,9 +211,7 @@ export default function Play() {
                   checked={settings.hint}
                   onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
                 />
-                <span>
-                  {t('แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)', 'Show next-move advice (can be switched during play)')}
-                </span>
+                <span>{t('common.showNextMoveAdviceCan')}</span>
               </label>
               <label className="check">
                 <input
@@ -228,11 +219,11 @@ export default function Play() {
                   checked={settings.confirm}
                   onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
                 />
-                <span>{t('แตะสองครั้งเพื่อยืนยันการวางหมาก', 'Tap twice to confirm a move')}</span>
+                <span>{t('common.tapTwiceToConfirmMove')}</span>
               </label>
             </GameSettings>
             <button className="btn primary big" onClick={start}>
-              {t('เริ่มเกม', 'Start game')}
+              {t('common.startGame')}
             </button>
           </section>
         )}
@@ -241,36 +232,38 @@ export default function Play() {
   }
 
   // ---------- game screen ----------
-  const names = game.bot ? [t('คุณ', 'You'), t('บอท', 'Bot')] : [t('ผู้เล่น 1', 'Player 1'), t('ผู้เล่น 2', 'Player 2')];
+  const names = game.bot ? [t('common.you'), t('play.bot')] : [t('play.player1'), t('play.player2')];
   const nameOf = (color: Player) => names[color === 1 ? game.blackIs : 1 - game.blackIs];
-  const colorName = (color: Player) => (color === 1 ? t('ดำ', 'Black') : t('ขาว', 'White'));
+  const colorName = (color: Player) => (color === 1 ? t('common.black') : t('common.white'));
   const res = game.result;
 
   let status: string;
   if (!res) {
     status =
       pending !== null
-        ? t(`แตะ ${cellLabel(pending)} อีกครั้งเพื่อยืนยัน`, `Tap ${cellLabel(pending)} again to confirm`)
+        ? t('common.tapAgainToConfirm', { point: cellLabel(pending) })
         : botTurn
           ? botMove.failed
-            ? t('บอทคำนวณตานี้ไม่สำเร็จ', 'The bot could not find a move')
-            : t('บอทกำลังคิด…', 'Bot is thinking…')
+            ? t('play.botCouldNotFindMove')
+            : t('play.botIsThinking')
           : game.bot
-            ? t(`ตาของคุณ (${colorName(turn)})`, `Your move (${colorName(turn)})`)
-            : t(`ตาของ${nameOf(turn)} (${colorName(turn)})`, `${nameOf(turn)} to move (${colorName(turn)})`);
+            ? t('common.yourMove', { color: colorName(turn) })
+            : t('common.playerToMove', { player: nameOf(turn), color: colorName(turn) });
   } else if (res.winner === 0) {
-    status = t('เสมอ กระดานเต็ม', 'Draw: the board is full');
+    status = t('common.drawBoardIsFull');
   } else {
     const why = {
-      five: t('เรียงครบ 5 ตัว', 'five in a row'),
-      time: t('อีกฝ่ายหมดเวลา', 'opponent ran out of time'),
-      resign: t('อีกฝ่ายยอมแพ้', 'opponent resigned'),
+      five: t('common.fiveInRow'),
+      time: t('play.opponentRanOutOfTime'),
+      resign: t('play.opponentResigned'),
       draw: '',
     }[res.reason];
-    status = t(
-      `${nameOf(res.winner)} (${colorName(res.winner)}) ชนะ · ${why}`,
-      `${nameOf(res.winner)} (${colorName(res.winner)}) ${game.bot && res.winner === (game.blackIs === 0 ? 1 : 2) ? 'win' : 'wins'} · ${why}`,
-    );
+    status = t('play.winnerAndReason', {
+      player: nameOf(res.winner),
+      color: colorName(res.winner),
+      you: game.bot && res.winner === (game.blackIs === 0 ? 1 : 2) ? 'yes' : 'no',
+      reason: why,
+    });
   }
 
   const playerCard = (color: Player) => (
@@ -283,7 +276,7 @@ export default function Play() {
           {game.bot && (color === 1 ? game.blackIs : 1 - game.blackIs) === 1
             ? ` · ${difficultyNames[difficulty]}`
             : color === 1
-              ? t(' · เดินก่อน', ' · moves first')
+              ? t('common.movesFirst')
               : ''}
         </span>
       </div>
@@ -303,7 +296,7 @@ export default function Play() {
             heat={advice.heat}
             pending={pendingStone}
             hoverColor={running && !botTurn ? turn : null}
-            label={t('กระดานหมากห้าตัว', 'Five-in-a-row board')}
+            label={t('common.fiveInRowBoard')}
           />
         </div>
         <aside className="play-side">
@@ -321,29 +314,22 @@ export default function Play() {
             onTime={(ms) => setSettings((s) => ({ ...s, hintMs: ms }))}
             advice={advice}
             active={running && hint && !botTurn}
-            note={
-              game.bot
-                ? t('ตัวเลขแสดงอันดับตาที่แนะนำสำหรับคุณ', 'Numbers rank the suggested moves for your turn.')
-                : t(
-                    'ตัวเลขบนกระดานคืออันดับ 1–5 ของตาที่น่าเดินสำหรับฝ่ายที่กำลังจะเดิน เป็นการประเมิน ไม่ใช่คำตอบที่พิสูจน์แล้ว ทั้งสองคนเห็นคำแนะนำเดียวกัน',
-                    'Numbers on the board rank the top 5 moves for the side to move. It is an estimate, not a proven answer, and both players see the same advice.',
-                  )
-            }
+            note={game.bot ? t('play.numbersRankSuggestedMovesFor') : t('play.numbersOnBoardRankTop')}
           />
           <div className="play-actions">
             {botMove.failed && (
               <button className="btn" onClick={botMove.retry}>
-                {t('ลองให้บอทคิดอีกครั้ง', 'Retry bot move')}
+                {t('play.retryBotMove')}
               </button>
             )}
             <button className="btn" onClick={undo} disabled={!canUndoTwoPlayerMove(game)}>
-              {t('ย้อนตา', 'Undo')}
+              {t('common.undo')}
             </button>
             <button className="btn" onClick={resign} disabled={!!res}>
-              {t('ยอมแพ้', 'Resign')}
+              {t('common.resign')}
             </button>
             <button className="btn primary" onClick={() => requestExit(start)}>
-              {t('เกมใหม่', 'New game')}
+              {t('common.newGame')}
             </button>
             <button
               className="btn"
@@ -354,19 +340,14 @@ export default function Play() {
                 })
               }
             >
-              {t('ตั้งค่า', 'Settings')}
+              {t('common.settings')}
             </button>
           </div>
           <div className="room-footer">
-            <span className="muted small">
-              {t(
-                `เดินไปแล้ว ${game.moves.length} ตา`,
-                `${game.moves.length} move${game.moves.length === 1 ? '' : 's'} played`,
-              )}
-            </span>
+            <span className="muted small">{t('common.moveMovesPlayed', { moves: game.moves.length })}</span>
             {game.moves.length > 0 && (
               <Link className="btn sm" to={analyzeLink(board, turn)}>
-                {t('วิเคราะห์ตำแหน่งนี้ →', 'Analyze this position →')}
+                {t('play.analyzeThisPosition')}
               </Link>
             )}
           </div>

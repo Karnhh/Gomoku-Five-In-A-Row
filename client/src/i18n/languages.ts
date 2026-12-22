@@ -1,5 +1,5 @@
-// The site's languages, which one to start in, and where the choice is saved. Kept apart from
-// i18n.tsx so the start-up code can ask before any component exists.
+// The site's languages, which one to start in, and where the choice is saved. To add a language, see
+// locales/README.md.
 
 /** One entry in the language menu. */
 export interface Language {
@@ -7,15 +7,27 @@ export interface Language {
   code: string;
   /** Its name in the language itself, so its readers can find it whatever the page is in. */
   name: string;
+  /** Still being translated or not yet checked by a native speaker: local and dev sites only. */
+  draft?: boolean;
 }
 
-/** The menu lists these in order; the code of each is a valid Lang. */
-export const languages = [
+/** Every language with a folder in locales/. */
+export const allLanguages = [
   { code: 'th', name: 'ไทย' },
   { code: 'en', name: 'English' },
+  { code: 'de', name: 'Deutsch', draft: true },
 ] as const satisfies readonly Language[];
 
-export type Lang = (typeof languages)[number]['code'];
+export type Lang = (typeof allLanguages)[number]['code'];
+
+/** Set by vite.config.ts; absent in the tests, which see the live site's languages. */
+declare const __DRAFT_LANGUAGES__: boolean | undefined;
+const showDrafts = typeof __DRAFT_LANGUAGES__ !== 'undefined' && __DRAFT_LANGUAGES__;
+
+/** What the menu offers, in this order. */
+export const languages: readonly (Language & { code: Lang })[] = allLanguages.filter(
+  (l) => showDrafts || !('draft' in l),
+);
 
 /** The localStorage key that remembers the chosen language. */
 export const LANG_STORAGE_KEY = 'gomoku-handbook-lang';
@@ -31,7 +43,7 @@ export function initialLang(): Lang {
   }
   // Compare whole subtags: "fil" (Filipino) must not start in "fi" (Finnish).
   const browser = typeof navigator !== 'undefined' ? navigator.language.toLowerCase().split('-')[0] : 'th';
-  return languages.find((l) => l.code === browser)?.code ?? 'en';
+  return languages.find((l) => l.code === browser && !l.draft)?.code ?? 'en';
 }
 
 /** What a language is called in another one: languageName('en', 'th') is "อังกฤษ". Undefined if unknown. */

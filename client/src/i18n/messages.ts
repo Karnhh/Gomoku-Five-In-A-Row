@@ -1,0 +1,80 @@
+// Loads the texts of one language from locales/<language>/. A visitor downloads only the language
+// they read, in two parts: what every page needs, then the long texts of the learning pages.
+import { PAGE_FILES } from './files.ts';
+import { languages, type Lang } from './languages.ts';
+import type common from '../locales/en/common.json';
+import type appearance from '../locales/en/appearance.json';
+import type home from '../locales/en/home.json';
+import type play from '../locales/en/play.json';
+import type online from '../locales/en/online.json';
+import type multiplayer from '../locales/en/multiplayer.json';
+import type analyze from '../locales/en/analyze.json';
+import type photo from '../locales/en/photo.json';
+import type learn from '../locales/en/learn.json';
+import type boardReader from '../locales/en/boardReader.json';
+import type patterns from '../locales/en/patterns.json';
+import type manual from '../locales/en/manual.json';
+import type references from '../locales/en/references.json';
+
+type Json<File> = Exclude<keyof File & string, 'default'>;
+
+/** The files of a language folder. English has every key, so it defines them. */
+interface Keys {
+  common: Json<typeof common>;
+  appearance: Json<typeof appearance>;
+  home: Json<typeof home>;
+  play: Json<typeof play>;
+  online: Json<typeof online>;
+  multiplayer: Json<typeof multiplayer>;
+  analyze: Json<typeof analyze>;
+  photo: Json<typeof photo>;
+  learn: Json<typeof learn>;
+  boardReader: Json<typeof boardReader>;
+  patterns: Json<typeof patterns>;
+  manual: Json<typeof manual>;
+  references: Json<typeof references>;
+}
+
+/** The name of a text: its file and its key there, like "play.startGame". */
+export type MessageKey = { [File in keyof Keys]: `${File}.${Keys[File]}` }[keyof Keys];
+export type Messages = Readonly<Record<string, string>>;
+
+const files = import.meta.glob<Record<string, string>>('../locales/*/*.json', { import: 'default' });
+
+/** 'main' is needed to draw anything; 'pages' only by the learning pages and the manual. */
+export type Part = 'main' | 'pages';
+export const partOf = (key: MessageKey): Part => (PAGE_FILES.includes(key.split('.')[0]) ? 'pages' : 'main');
+
+async function read(lang: string, part: Part): Promise<Record<string, string>> {
+  const folder = `../locales/${lang}/`;
+  const texts: Record<string, string> = {};
+  await Promise.all(
+    Object.entries(files).map(async ([path, load]) => {
+      if (!path.startsWith(folder)) return;
+      const file = path.slice(folder.length, -'.json'.length);
+      if (PAGE_FILES.includes(file) !== (part === 'pages')) return;
+      for (const [key, text] of Object.entries(await load())) texts[`${file}.${key}`] = text;
+    }),
+  );
+  return texts;
+}
+
+const loading = new Map<string, Promise<void>>();
+const ready = new Map<string, Messages>();
+
+/** Fetches a part once. A language still being translated shows English for what is missing. */
+export function loadMessages(lang: Lang, part: Part): Promise<void> {
+  const id = `${lang}/${part}`;
+  let promise = loading.get(id);
+  if (!promise) {
+    const draft = languages.some((l) => l.code === lang && l.draft);
+    promise = Promise.all([draft ? read('en', part) : {}, read(lang, part)]).then(([english, own]) => {
+      ready.set(id, { ...english, ...own });
+    });
+    loading.set(id, promise);
+  }
+  return promise;
+}
+
+/** The texts of a part, or undefined while it is not here yet. */
+export const messagesNow = (lang: Lang, part: Part): Messages | undefined => ready.get(`${lang}/${part}`);

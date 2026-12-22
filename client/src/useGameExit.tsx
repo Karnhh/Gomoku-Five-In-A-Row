@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
 import type { BlockerFunction } from 'react-router-dom';
 import ConfirmActions from './components/ConfirmActions.tsx';
-import { useLang } from './i18n.tsx';
+import { useLang } from './i18n/index.tsx';
 import Modal from './components/Modal.tsx';
 
 /** One confirmation for local resets and route changes, including history navigation. */
@@ -40,14 +40,14 @@ export function useGameExit(inProgress: boolean) {
     } else if (leave) action?.();
   }
 
-  const title = t('ออกจากเกมนี้ไหม?', 'Leave this game?');
+  const title = t('common.leaveThisGame');
   const exitDialog = (action || blocker.state === 'blocked') && (
     <Modal className="exit-dialog" label={title} description="exit-message" onCancel={() => decide(false)}>
       <h2>{title}</h2>
-      <p id="exit-message">{t('ถ้าออกตอนนี้ หมากที่วางไว้จะหายไป', 'Leaving now will discard your moves.')}</p>
+      <p id="exit-message">{t('common.leavingNowWillDiscardYour')}</p>
       <ConfirmActions
-        cancelLabel={t('เล่นต่อ', 'Keep playing')}
-        confirmLabel={t('ออกจากเกม', 'Leave game')}
+        cancelLabel={t('common.keepPlaying')}
+        confirmLabel={t('common.leaveGame')}
         onCancel={() => decide(false)}
         onConfirm={() => decide(true)}
       />

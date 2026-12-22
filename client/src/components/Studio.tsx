@@ -1,7 +1,7 @@
 // Shared navigation for the main menu, play modes and learning pages.
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { SlidingChoices } from './SlidingChoices.tsx';
 
@@ -39,11 +39,11 @@ export function Icon({ name }: { name: keyof typeof paths }) {
 export function LearnNav() {
   const { t } = useLang();
   return (
-    <SlidingChoices as="nav" className="learn-nav" aria-label={t('เรียนรู้', 'Learn')}>
-      <NavLink to="/theory">{t('ทฤษฎี', 'Theory')}</NavLink>
-      <NavLink to="/patterns">{t('รูปแบบหมาก', 'Patterns')}</NavLink>
-      <NavLink to="/manual">{t('คู่มือ', 'Help')}</NavLink>
-      <NavLink to="/references">{t('อ้างอิง', 'References')}</NavLink>
+    <SlidingChoices as="nav" className="learn-nav" aria-label={t('common.learn')}>
+      <NavLink to="/theory">{t('common.theory')}</NavLink>
+      <NavLink to="/patterns">{t('common.patterns')}</NavLink>
+      <NavLink to="/manual">{t('common.help')}</NavLink>
+      <NavLink to="/references">{t('common.references')}</NavLink>
     </SlidingChoices>
   );
 }
@@ -52,20 +52,20 @@ export function LearnNav() {
 export function Modes({ mode }: { mode: 'local' | 'online' | 'bot' | 'multi' }) {
   const { t } = useLang();
   return (
-    <SlidingChoices className="modes" role="group" aria-label={t('โหมดเกม', 'Game mode')}>
+    <SlidingChoices className="modes" role="group" aria-label={t('common.gameMode')}>
       <Link aria-current={mode === 'local' ? 'page' : undefined} to="/play">
-        {t('2 คน', '2 players')}
+        {t('common.twoPlayers')}
       </Link>
       {ONLINE_ENABLED && (
         <Link aria-current={mode === 'online' ? 'page' : undefined} to="/play?online=1">
-          {t('ออนไลน์', 'Online')}
+          {t('common.online')}
         </Link>
       )}
       <Link aria-current={mode === 'bot' ? 'page' : undefined} to="/play?bot=1">
-        {t('กับบอท', 'Vs. bot')}
+        {t('common.vsBot')}
       </Link>
       <Link aria-current={mode === 'multi' ? 'page' : undefined} to="/multi">
-        {t('3–8 คน', '3–8 players')}
+        {t('common.threeToEightPlayers')}
       </Link>
     </SlidingChoices>
   );
@@ -91,7 +91,7 @@ export function Contents({ items }: { items: [string, string][] }) {
   return (
     <nav className={'index-nav ' + (expanded ? 'expanded' : '')}>
       <button className="btn" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? t('ปิด ×', 'Close ×') : t('สารบัญ ☰', 'Contents ☰')}
+        {expanded ? t('common.close') : t('common.contents')}
       </button>
       <div>
         {items.map(([id, label]) => (

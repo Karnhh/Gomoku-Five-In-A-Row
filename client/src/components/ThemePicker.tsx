@@ -5,7 +5,7 @@ import { choices, seasonFor, festivalFor } from '../scenery/calendar.ts';
 import { useSceneLabels } from '../scenery/labels.ts';
 import { changeScenery, useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
 import { applyTheme, darkScreen, initialTheme, rememberTheme } from '../theme.ts';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { useDismiss } from './useDismiss.ts';
 
 /** Saves explicit choices and follows system changes only while the system option is selected. */
@@ -22,11 +22,11 @@ export default function ThemePicker() {
   const active = !minimal && prefs.festivals ? festivalFor(today) : undefined;
   const { names, festivalNames } = useSceneLabels();
   const labels = {
-    system: t('ตามระบบ', 'System'),
-    light: t('สว่าง', 'Light'),
-    dark: t('มืด', 'Dark'),
+    system: t('appearance.system'),
+    light: t('appearance.light'),
+    dark: t('appearance.dark'),
   };
-  const title = t('ธีม', 'Theme');
+  const title = t('appearance.theme');
   useEffect(() => {
     const update = () => applyTheme(theme, trigger.current);
     update();
@@ -73,10 +73,10 @@ export default function ThemePicker() {
       {open && (
         <div className="theme-choices" role="group" aria-label={title}>
           <div className="theme-head">
-            <strong>{t('รูปลักษณ์', 'Appearance')}</strong>
+            <strong>{t('appearance.appearance')}</strong>
             <button
               className="theme-close"
-              aria-label={t('ปิด', 'Close')}
+              aria-label={t('appearance.close')}
               onClick={() => {
                 setOpen(false);
                 trigger.current?.focus();
@@ -99,8 +99,8 @@ export default function ThemePicker() {
               </button>
             ))}
           </SlidingChoices>
-          <strong>{t('ฉากพื้นหลัง', 'Scenery')}</strong>
-          <div className="scene-grid" role="group" aria-label={t('ฉากพื้นหลัง', 'Scenery')}>
+          <strong>{t('appearance.scenery')}</strong>
+          <div className="scene-grid" role="group" aria-label={t('appearance.scenery')}>
             {choices.map((c) => (
               <button key={c} aria-pressed={prefs.choice === c} onClick={() => changeScenery({ choice: c })}>
                 <span aria-hidden="true" className="scene-sample" data-sample={c === 'auto' ? seasonFor(today) : c} />
@@ -110,7 +110,7 @@ export default function ThemePicker() {
           </div>
           <label>
             <span>
-              {t('เทศกาลพิเศษ', 'Festival scenes')}
+              {t('appearance.festivalScenes')}
               {active && <small className="festival-name">{festivalNames[active]}</small>}
             </span>
             <input
@@ -122,7 +122,7 @@ export default function ThemePicker() {
             />
           </label>
           <label>
-            {t('ภาพเคลื่อนไหว', 'Animations')}
+            {t('appearance.animations')}
             <input
               type="checkbox"
               role="switch"
@@ -131,7 +131,7 @@ export default function ThemePicker() {
               onChange={(e) => changeScenery({ motion: e.target.checked })}
             />
           </label>
-          {reduced && <small>{t('อุปกรณ์เปิดโหมดลดการเคลื่อนไหวอยู่', 'Reduce Motion is enabled on this device.')}</small>}
+          {reduced && <small>{t('appearance.reduceMotionIsEnabledOn')}</small>}
         </div>
       )}
     </div>
