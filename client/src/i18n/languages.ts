@@ -29,7 +29,6 @@ export const allLanguages = [
     name: 'Furlan',
     names: { th: 'ฟรูลี', en: 'Friulian', de: 'Friaulisch', fa: 'فریولیایی', ja: 'フリウリ語' },
     numbersLike: 'it',
-    draft: true,
   },
   { code: 'fa', name: 'فارسی' },
   { code: 'ja', name: '日本語' },
