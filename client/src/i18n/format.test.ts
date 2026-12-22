@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { format, formatParts, parse, valueNames } from './format.ts';
+import { format, formatParts, parse, valueNames, writeNumber } from './format.ts';
 
 test('fills in values and leaves other text alone', () => {
   assert.equal(format("Don't move", {}, 'en'), "Don't move");
@@ -52,6 +52,11 @@ test('puts bold words and page elements wherever the sentence has them', () => {
   assert.deepEqual(parts('{page}を<b>{n}回</b>押します', 'ja'), [link, 'を', { bold: ['3回'] }, '押します']);
   assert.deepEqual(parts('{page} düğmesine {n} kez basın', 'tr'), [link, ' düğmesine 3 kez basın']);
   assert.equal(format('<b>Clock</b> 3 < 5', {}, 'en'), 'Clock 3 < 5');
+});
+
+test('a language no browser knows gets English numbers, not those of the visitor', () => {
+  assert.equal(writeNumber(1234.5, 'qaa'), '1,234.5');
+  assert.equal(format('{n, plural, one {# move} other {# moves}}', { n: 1.5 }, 'qaa'), '1.5 moves');
 });
 
 test('rejects a broken message with its text', () => {

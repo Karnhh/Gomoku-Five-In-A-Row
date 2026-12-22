@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { parse, valueNames } from './format.ts';
-import { allLanguages } from './languages.ts';
+import { allLanguages, numberLocales, pluralLocales } from './languages.ts';
 
 const src = new URL('../', import.meta.url);
 const folders = readdirSync(new URL('locales/', src), { withFileTypes: true })
@@ -63,8 +63,16 @@ for (const language of allLanguages) {
     assert.ok(own.get('manual.showsEachStonesPlayerNumber')?.startsWith(`<b>${option}</b>`));
   });
 
+  test(`${lang}: has rules for numbers and plurals, its own or borrowed ones`, () => {
+    if (lang.endsWith('-Egyp')) return; // writes its numbers itself
+    const known = (kind: { supportedLocalesOf(tags: string[]): string[] }, tags: string[]) =>
+      kind.supportedLocalesOf(tags.filter((tag) => tag !== 'en' || lang === 'en')).length > 0;
+    assert.ok(known(Intl.NumberFormat, numberLocales(lang)), `${lang} needs numbersLike in languages.ts`);
+    assert.ok(known(Intl.PluralRules, pluralLocales(lang)), `${lang} needs pluralsLike in languages.ts`);
+  });
+
   test(`${lang}: gives every plural the forms the language needs`, () => {
-    const needed = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
+    const needed = new Intl.PluralRules(pluralLocales(lang)).resolvedOptions().pluralCategories;
     for (const [key, text] of own)
       for (const options of plurals(text)) {
         const exact = options.filter((o) => o.startsWith('='));

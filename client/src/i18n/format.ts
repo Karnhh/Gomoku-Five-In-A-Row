@@ -7,6 +7,7 @@
 //   <b>Clock</b>                                    bold; no other tag is allowed
 // A brace meant as text is quoted: '{'.
 import { egyptianNumber } from './egyptian/numbers.ts';
+import { numberLocales, pluralLocales } from './languages.ts';
 
 export type Values = Record<string, string | number>;
 
@@ -122,7 +123,7 @@ function perLang<T>(cache: Map<string, T>, lang: string, make: () => T): T {
 /** A number the way the language writes it, with a fixed count of decimals if one is given. */
 export function writeNumber(n: number, lang: string, decimals?: number): string {
   if (lang.endsWith('-Egyp')) return egyptianNumber(n, decimals);
-  return n.toLocaleString(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return n.toLocaleString(numberLocales(lang), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 /** The message with its values filled in, by the rules of `lang`. */
@@ -149,7 +150,7 @@ export function formatParts<T>(
         : perLang(
             digits,
             lang,
-            () => new Intl.NumberFormat(lang, { useGrouping: false, maximumFractionDigits: 20 }),
+            () => new Intl.NumberFormat(numberLocales(lang), { useGrouping: false, maximumFractionDigits: 20 }),
           ).format(v);
   const write = (list: Part[]): (string | T)[] =>
     list
@@ -164,7 +165,7 @@ export function formatParts<T>(
             ? String(value)
             : part.options[`=${value}`]
               ? `=${value}`
-              : perLang(plurals, lang, () => new Intl.PluralRules(lang)).select(Number(value));
+              : perLang(plurals, lang, () => new Intl.PluralRules(pluralLocales(lang))).select(Number(value));
         return write(part.options[rule] ?? part.options.other);
       })
       .reduce<(string | T)[]>((out, part) => {
