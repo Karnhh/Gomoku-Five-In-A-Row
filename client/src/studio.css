@@ -429,7 +429,7 @@
     top: calc(100% + 20px);
   }
 }
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 500px) {
   .nav {
     padding-block: 3px;
   }
@@ -618,7 +618,7 @@ details.closing > summary::after {
 .player:has(.ready-mark.confirmed) {
   border-color: var(--accent);
 }
-@media (max-width: 860px) and (orientation: portrait) {
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   .players:not(.multi) .player:has(.ready-mark) {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
@@ -740,7 +740,7 @@ details.closing > summary::after {
     min-width: max-content;
   }
 }
-@media (max-width: 860px) and (orientation: portrait) {
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   .play-layout {
     gap: 10px;
   }
@@ -864,7 +864,7 @@ details.closing > summary::after {
     margin: auto;
   }
 }
-@media (max-width: 920px) and (orientation: portrait) {
+@media (max-width: 920px) and (orientation: portrait), (max-width: 499.98px) {
   .analyze-page {
     padding-top: 12px;
   }
@@ -901,7 +901,8 @@ details.closing > summary::after {
 /* A phone held sideways (or another short landscape screen): the board fills the height on
    the left and stays there while the page scrolls; the advice and then the editing tools
    go in the column beside it, so no tool pushes the board below the fold. */
-@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 860px) {
   /* The page title would push the board below the fold. The menu already marks Analyze,
      so the title stays only for screen readers here. */
   .analyze-page > h1 {
@@ -1083,7 +1084,7 @@ details.closing > summary::after {
 .workspace .board-tools.bottom {
   font-size: 14px;
 }
-@media (max-width: 860px) and (orientation: portrait) {
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   .play-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1604,7 +1605,7 @@ details.closing > summary::after {
   padding: var(--space);
 }
 /* seven thinking times in a row: upright phones, and the column beside the board on small ones held sideways */
-@media (max-width: 420px), (orientation: landscape) and (max-width: 620px) {
+@media (max-width: 420px), (orientation: landscape) and (min-width: 500px) and (max-width: 620px) {
   .advisor .seg.fill button {
     font-size: 12px;
   }
@@ -2394,9 +2395,8 @@ details.closing > summary::after {
   gap: var(--control-gap);
 }
 .play-side .play-actions > .btn {
-  flex: 1 1 auto;
-  min-width: max-content;
-  white-space: nowrap;
+  flex: 1 0 auto;
+  max-width: 100%; /* only a label longer than the whole row breaks into two lines */
 }
 /* In game settings, each row of options shares the full width equally. Size the rows
    against the field itself so the same rules apply to stacked and side-by-side cards. */
@@ -2486,7 +2486,9 @@ summary,
 }
 /* the folded advice box: upright phones, and short landscape screens (phones held sideways,
    a folded or open iPhone Duo) where the column beside the board is too short for it open */
-@media (max-width: 860px) and (orientation: portrait), (orientation: landscape) and (max-height: 560px) {
+@media (max-width: 860px) and (orientation: portrait),
+  (max-width: 499.98px),
+  (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
   .play-side .hint-box {
     gap: 8px;
   }
@@ -2548,7 +2550,7 @@ summary,
     height: 3px;
   }
 }
-@media (max-width: 860px) and (orientation: portrait) {
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   /* the action bar under the board reads as one bar along the bottom of the screen: whatever
      scrolls behind it fades into it (like an iOS toolbar, without a costly blur) instead of
      showing as a card cut in half */
@@ -2648,9 +2650,18 @@ summary,
   .players.multi[data-tight].room .me .dot {
     display: none;
   }
+  /* the space that stood before the dot must not bring a "…" */
+  .players.multi[data-tight].room .me b {
+    text-overflow: clip;
+  }
+}
+@container players (max-width: 230px) {
+  .players.multi[data-tight].room .me b {
+    font-size: 10.5px;
+  }
 }
 /* two players on a phone held sideways: the clock goes under a name that needs its place */
-@media (orientation: landscape) and (max-height: 340px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 340px) {
   .play-side .players:not(.multi)[data-tight] .player {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -2689,7 +2700,8 @@ summary,
    dot and the ready mark on its edge, so the cards, the whole board, the turn line and the
    buttons fit on one screen. Your own card keeps "You" beside the stone; a clock takes the same
    place. */
-@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
   .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
     display: grid;
     grid-template-rows: auto auto;
@@ -2773,7 +2785,7 @@ summary,
   }
 }
 /* the same on a 320px screen, where every pixel is shown larger (an iPhone SE set to larger text) */
-@media (orientation: portrait) and (max-width: 340px) and (max-height: 700px) {
+@media (max-width: 340px) and (max-height: 700px) {
   .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
     column-gap: 2px;
     padding-inline: 0;
@@ -2788,7 +2800,8 @@ summary,
 }
 /* On the very shortest screens a 3–8 player board has no room for the button bar as well: the
    bar waits below the turn line instead of covering the board. */
-@media (orientation: portrait) and (max-width: 860px) and (max-height: 500px) {
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 500px),
+  (max-width: 499.98px) and (max-height: 500px) {
   .play-page:has(.players.multi) {
     --bar-height: 0px;
   }
@@ -2907,7 +2920,8 @@ summary,
 
 /* Two-player cards in the narrow column beside the board (phones held sideways, open
    foldables): one card per row, the name on one line with the clock at its end. */
-@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 860px) {
   .play-side .players:not(.multi) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -2947,7 +2961,7 @@ summary,
    short screens the turn line sits under the board too, so it gets its room there. The game
    pages measure both (--board-top, --board-below: useBoardFit.ts); the guesses after them
    only hold until then. */
-@media (max-width: 860px) and (orientation: portrait) {
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   .play-board {
     max-width: min(
       640px,
@@ -2958,7 +2972,8 @@ summary,
     );
   }
 }
-@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
   .play-page {
     --below-board: 112px;
   }
@@ -2969,7 +2984,8 @@ summary,
    page where it is or how far the device is bent, so the screen is split into two equal
    halves: the board keeps to the left half, hugging the middle, and everything else to the
    right, with a gap over the middle. Nothing ever sits across a fold, folded or flat. */
-@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 860px) {
   .play-layout,
   .analyze-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2986,7 +3002,7 @@ summary,
 /* The column beside the board on a short landscape screen is short: who is playing and whose
    turn it is come first, then the buttons, then the (folded) advice and the rest, so the
    buttons are always on screen without scrolling the column. */
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
   .play-side > * {
     order: 3;
   }
@@ -3020,8 +3036,9 @@ summary,
 
 /* On short screens the room code gives its place to the board once the game runs, and to the
    result after it: friends who come later are given the link from below the buttons. */
-@media (orientation: landscape) and (max-height: 560px),
-  (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
   .play-page:has(.play-actions, .status.over) .play-side > .room-head {
     order: 3;
   }
@@ -3034,13 +3051,13 @@ summary,
   z-index: 3;
   box-shadow: 0 -8px 24px rgb(0 0 0 / 0.14);
 }
-@media (max-width: 860px) and (orientation: portrait) {
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   .play-side > .callout.ask:has(.confirm-actions) {
     bottom: var(--bar-height, 61px);
   }
 }
 /* the ready card fits a phone held sideways with Safari's tabs showing */
-@media (orientation: landscape) and (max-height: 330px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 330px) {
   .play-board > .ready-panel {
     width: min(100%, 320px);
     padding: 10px;
@@ -3071,7 +3088,7 @@ html {
    rises in the gap between the welcome column and the board instead, as wide as that gap
    allows, at the same height behind the hills. Anchor positioning finds the gap; a browser
    without it keeps the sun in the valley. */
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
   @supports (anchor-name: --gap-side) {
     .landing .welcome {
       anchor-name: --welcome;
@@ -3106,7 +3123,7 @@ html {
 /* The New game pages on a short landscape screen: two columns, so the start button is on
    screen without scrolling. The title, the mode switch and (for 3–8 players) the player
    count sit on the left; the ways to start sit on the right, one card above another. */
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
   .play-setup {
     max-width: 960px;
     padding-block: 16px 28px;
@@ -3161,7 +3178,7 @@ html {
   }
 }
 /* Keep a horizontal drag target even on short landscape screens with a notch. */
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
   .play-setup {
     container: setup-page / inline-size;
   }
@@ -3178,11 +3195,34 @@ html {
   }
 }
 
+/* The smallest windows on an iPad show about 370 × 330 px of page: nothing there stays in place
+   over the board, which is as large as the window with the turn line still in view below it. */
+@media (max-width: 499.98px) and (max-height: 420px),
+  (orientation: landscape) and (max-width: 499.98px) and (max-height: 500px) {
+  .nav {
+    position: relative;
+  }
+  .play-page {
+    --bar-height: 0px;
+  }
+  .play-page .play-board,
+  .workspace .goban {
+    max-width: min(100%, calc(100dvh - 60px));
+  }
+  .play-side .play-actions {
+    position: static;
+  }
+  .play-side .play-actions::before {
+    content: none;
+  }
+}
+
 /* The New game pages on a short upright screen (a folded iPhone Duo, small Android phones):
    the spacing closes up, so the 3–8 player page's start button is on screen without
    scrolling (with the usual four players; more players add rows of colors above it, and the
    very smallest phones, 320 × 568, still scroll a little). */
-@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
   .play-setup {
     padding-block: 10px 24px;
   }
@@ -3205,7 +3245,8 @@ html {
   }
 }
 /* the shortest of them, about 550 px of page in Safari on an iPhone SE: closer still */
-@media (orientation: portrait) and (max-width: 860px) and (max-height: 600px) {
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 600px),
+  (max-width: 499.98px) and (max-height: 600px) {
   .play-setup {
     padding-top: 6px;
   }
@@ -3233,7 +3274,7 @@ html {
    the buttons stay on screen: the two players sit side by side (the stone shows the color
    and the turn line says who moves), three to eight players show numbered stones, up to
    four in a row, and the New game cards tighten. */
-@media (orientation: landscape) and (max-height: 340px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 340px) {
   .play-side .players:not(.multi) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3297,11 +3338,18 @@ html {
 }
 /* The smallest phones held sideways (568 × 320): two cards in a row would cut both names before
    their number. */
-@media (orientation: landscape) and (max-width: 600px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-width: 600px) {
   .play-side .players:not(.multi) {
     grid-template-columns: minmax(0, 1fr);
   }
   .workspace .board-tools.top .seg button {
+    font-size: 12px;
+  }
+}
+/* narrower still, only a small window on an iPad */
+@media (orientation: landscape) and (min-width: 500px) and (max-width: 520px) {
+  .analyze-side .tabs button {
+    padding-inline: 3px;
     font-size: 12px;
   }
 }
