@@ -74,5 +74,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 ## Not ready yet
 
 - **Fonts:** the site ships Latin and Thai letters and hieroglyphs. Other scripts use the visitor's own fonts.
+- **Swati** is complete, but no native speaker has checked it yet.
 - **German and Persian** are complete, but no native speaker has checked them yet.
 - **Ancient Egyptian** is complete, but no Egyptologist has checked it yet.

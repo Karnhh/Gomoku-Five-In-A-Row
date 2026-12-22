@@ -1,11 +1,11 @@
 {
-  "tagline": "Bekani ematje ngekushiyana ebhodini lelingu-15 × 15.\nLobeka lasihlanu emgceni kucala, nobe ngabe ukuphi, uyancoba.",
+  "tagline": "Bekani ematje ngekushiyana ebhodini lelingu-15 × 15.\nLobeka lasihlanu emgceni kucala, nobe ngumuphi umugca, uyancoba.",
   "taglineNarrow": "Bekani ematje ngekushiyana\nebhodini lelingu-15 × 15.\nLobeka lasihlanu\nemgceni kucala uyancoba.",
   "fiveInRow": "Lasihlanu emgceni",
   "playNow": "Dlala nyalo",
   "exampleGame": "Umdlalo wesibonelo",
   "pauseGameReplay": "Misa umdlalo kancane",
-  "resumeGameReplay": "Chuba umdlalo",
+  "resumeGameReplay": "Chubekisa umdlalo",
   "gameReplay": "Buka umdlalo",
   "move": "Umnyakato {move}"
 }

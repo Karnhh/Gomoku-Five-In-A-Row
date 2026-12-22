@@ -30,7 +30,6 @@ export const allLanguages = [
     name: 'siSwati',
     names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', fa: 'سوازیایی', ja: 'スワジ語' },
     numbersLike: 'af', // 1 234,5
-    draft: true,
   },
   { code: 'ja', name: '日本語' },
   { code: 'egy-Egyp', name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖' },

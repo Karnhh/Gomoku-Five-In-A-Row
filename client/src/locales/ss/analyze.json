@@ -1,6 +1,6 @@
 {
-  "canForceWinInPly": "{color} ingaphocelela kuncoba {plies, plural, one {ngesigaba lesi-#} other {ngetigaba leti-#}} (ekujuleni lokuseshiwe)",
-  "cannotHoldWithinPlyPlies": "{color} angeke imelane ngetulu {plies, plural, one {kwesigaba lesi-#} other {kwetigaba leti-#}} (ngalokubonwa kusesha)",
+  "canForceWinInPly": "{color} angaphocelela kuncoba {plies, plural, one {ngesigaba lesi-#} other {ngetigaba leti-#}} (ekujuleni lokuseshiwe)",
+  "cannotHoldWithinPlyPlies": "{color} angeke amelane ngetulu {plies, plural, one {kwesigaba lesi-#} other {kwetigaba leti-#}} (ngalokubonwa kusesha)",
   "analyzeBoard": "Hlatiya libhodi",
   "thisBoardCameFromPicture": "Lelibhodi livela esitfombeni. {points, plural, one {Indzawo le-# kufanele ihlolwe} other {Tindzawo leti-# kufanele tihlolwe}} (tindingilizi letiwolintji): catsanisa nesitfombe bese uyatsintsa kute ulungise, ukhetse umbala welitje ngaphansi kwa-“Hlela”. Indingilizi iyanyamalala nasekutsintfwe indzawo yayo.",
   "allChecked": "Konkhe kuhloliwe",
@@ -36,14 +36,14 @@
   "selectRowToPlayIts": "Khetsa umugca kute udlale umnyakato wawo wekucala. Leminye iminyakato icagelwa yi-AI.",
   "playThisMove": "Dlala lomnyakato",
   "searchStatistics": "Tibalobalo tekusesha",
-  "positionsSearched": "timo leticiniwe",
+  "positionsSearched": "timo letiseshiwe",
   "alphaBetaCutoffs": "kutsena kwe-α–β",
   "milliseconds": "{time} ms",
   "aiEvaluatesLimitedSetOf": "I-AI ihlola linani lelincane leminyakato. Umdlalo wangempela ungehluka.",
   "movesPerNode": "Iminyakato ngelifindvo",
-  "prunedNeverEvaluated": "letitseniwe (atikaze tihlolwe)",
+  "prunedNeverEvaluated": "latseniwe (akakaze ahlolwe)",
   "leavesEvaluated": "emacembe lahloliwe",
-  "prunedCount": "letitseniwe",
+  "prunedCount": "latseniwe",
   "rootValue": "linani lemphandze",
   "chooseNodeToPreviewIts": "Khetsa lifindvo kute ubone iminyakato yalo, nobe usebentise tinkinobho temicibisholo bese ucindzetela Enter.",
   "followAndExpand": "Landzela wandzise",
@@ -55,5 +55,5 @@
   "then": " bese ",
   "currentPosition": "Simo sanyalo",
   "nodeScore": "{move}, emaphuzu {score}{best, select, yes {, umugca loncono kakhulu} other {}}",
-  "nodeNotEvaluated": "{move}, litseniwe"
+  "nodeNotEvaluated": "{move}, utseniwe"
 }

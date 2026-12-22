@@ -24,7 +24,7 @@
   "askedToTakeBackMove": "{color} ucele kubuyisela umnyakato",
   "askedForSecondTimeOut": "{color} ucele likhefu lemizuzwana le-{seconds}",
   "askedForSecondTimeOutWaitingFor": "Ucele likhefu lemizuzwana le-{seconds}. Kulindzelwe umngani wakho ({left})",
-  "yourFriendAsksForSecond": "Umngani wakho ucela likhefu lemizuzwana le-{seconds}. Phendvula ngembi kwekuphela kwe-{left} s",
+  "yourFriendAsksForSecond": "Umngani wakho ucela likhefu lemizuzwana le-{seconds}. Phendvula kungakapheli {left} s",
   "playGoesOnMeanwhile": "Umdlalo uyachubeka ngalesosikhatsi.",
   "rematchRequestedWaitingForYour": "Ucele umdlalo wekuphindza. Kulindzelwe umngani wakho.",
   "yourFriendWantsRematchColors": "Umngani wakho ufuna umdlalo wekuphindza (imibala iyashintjana).",

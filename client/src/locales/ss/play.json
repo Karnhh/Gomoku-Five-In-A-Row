@@ -16,7 +16,7 @@
   "bot": "Ibhothi",
   "player1": "Umdlali 1",
   "player2": "Umdlali 2",
-  "botCouldNotFindMove": "Ibhothi ayikawutfoli umnyakato",
+  "botCouldNotFindMove": "Ibhothi ayikhonanga kutfola umnyakato",
   "botIsThinking": "Ibhothi iyacabanga…",
   "opponentRanOutOfTime": "imbangi iphelelwe sikhatsi",
   "opponentResigned": "imbangi ivume kwehlulwa",

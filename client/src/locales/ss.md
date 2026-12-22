@@ -1,6 +1,6 @@
 # Swati
 
-Notes on the texts in [`ss/`](ss). No native speaker has checked them yet; that is why the language is a draft.
+Notes on the texts in [`ss/`](ss). No native speaker has checked them yet.
 
 - All sentences were written for this site. Terms were looked up one at a time in the siSwati column of the South African government's [ICT term list](https://repo.sadilar.org/items/611223ac-d51f-4d8d-a00d-5521b93b54b2/full), such as _siphenyi_ (browser), _iseva_ (server) and _luchumano_ (connection). Where it has none, the word comes from everyday siSwati or is a loan.
 - A noun decides the start of the words around it, so a value from the code stands alone where it can: _Litfuba: {player}_, not _litfuba la-{player}_.
