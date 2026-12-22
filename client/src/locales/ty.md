@@ -1,6 +1,6 @@
 # Tahitian
 
-Notes on the texts in [`ty/`](ty). No native speaker has checked them yet; that is why the language is a draft.
+Notes on the texts in [`ty/`](ty). No native speaker has checked them yet.
 
 - All sentences were written for this site. Terms were looked up one at a time in two word lists of the French Polynesian education ministry, for [sciences and technology](https://www.ebooks.education.pf/wp-content/ebooks/outils/lexique-reo-tahiti-SPT.pdf) and for [physical education](https://www.ebooks.education.pf/wp-content/ebooks/outils/lexique-reo-tahiti-EPS.pdf), such as _ta’ata ha’uti_ (player), _tai’o rē_ (score) and _pata hōho’a_ (camera). Where they have none, the word is everyday Tahitian with a new use.
 - Spelling follows the Tahitian Academy: a macron for a long vowel and `’` (U+2019) for the ’eta, also at the start of a word. A capital goes on the letter after it: _’Ōpani_.
