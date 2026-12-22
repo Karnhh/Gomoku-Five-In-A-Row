@@ -2312,10 +2312,8 @@ details.closing > summary::after {
     --cols: 8;
   }
 }
-/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone), and on
-   short upright screens the two rows of five to eight cards, show their stone a size up with
-   the player's number on it, instead of "Play…" or a board squeezed under the fade. The
-   number says what "Player 8" said; the turn line still names whoever is to move, and every
+/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone) show their
+   stone a size up with the player's number on it, instead of "Play…". The number says what "Player 8" said; the turn line still names whoever is to move, and every
    word stays in the page for screen readers. In an online room your own card keeps "You"
    and every card keeps its online dot; "not here yet" and "left" show as a faded card. */
 @container players (max-width: 337px) {
@@ -2375,36 +2373,6 @@ details.closing > summary::after {
     font-size: 13px;
   }
   .players.multi:is(.n5, .n6).room .player.empty {
-    opacity: 0.55;
-  }
-}
-@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
-  .players.multi:is(.n5, .n6, .n7, .n8) .player {
-    padding: 6px 2px;
-  }
-  .players.multi:is(.n5, .n6, .n7, .n8) .chip-stone[data-seat] {
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-  }
-  .players.multi:is(.n5, .n6, .n7, .n8) .chip-stone[data-seat]::after {
-    content: attr(data-seat);
-  }
-  .players.multi:is(.n5, .n6, .n7, .n8):not(.room) .player-info,
-  .players.multi:is(.n5, .n6, .n7, .n8).room .player:not(.me) .seat-name,
-  .players.multi:is(.n5, .n6, .n7, .n8).room .player-info .muted {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .players.multi:is(.n5, .n6, .n7, .n8).room .player-info b {
-    font-size: 13px;
-  }
-  .players.multi:is(.n5, .n6, .n7, .n8).room .player.empty {
     opacity: 0.55;
   }
 }
@@ -2715,6 +2683,121 @@ summary,
 }
 .players.multi .player-info .muted {
   font-size: 12.5px;
+}
+/* Five to eight players, or any number with clocks, on a short upright screen (an iPhone SE, a
+   folded iPhone Duo, a small window): a card is one line, its numbered stone wearing the online
+   dot and the ready mark on its edge, so the cards, the whole board, the turn line and the
+   buttons fit on one screen. Your own card keeps "You" beside the stone; a clock takes the same
+   place. */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
+    display: grid;
+    grid-template-rows: auto auto;
+    place-content: center;
+    align-items: center;
+    column-gap: 3px;
+    min-height: 36px;
+    padding: 3px 1px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .chip-stone[data-seat] {
+    grid-area: 1 / 1 / span 2;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed):not(.room) .player-info,
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .player:not(.me) .seat-name,
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room :is(.player-info, .player-info b) {
+    display: contents;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .me .seat-name {
+    grid-area: 1 / 2 / span 2;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .dot {
+    grid-area: 1 / 1 / span 2;
+    place-self: end;
+    display: block;
+    margin: 0;
+    margin-inline-end: -2px;
+    margin-block-end: -1px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .ready-mark {
+    grid-area: 1 / 1 / span 2;
+    place-self: start;
+    position: static;
+    width: 14px;
+    height: 14px;
+    margin-inline-start: -4px;
+    margin-block-start: -4px;
+    font-size: 11px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  /* a circle still to be filled would only hide the stone: no mark says "not ready" here */
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .ready-mark:not(.confirmed) {
+    visibility: hidden;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .clock {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room.timed .me {
+    padding-block: 1px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room.timed .me .seat-name {
+    grid-row: 1;
+    line-height: 1.1;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room.timed .me .clock {
+    grid-row: 2;
+    line-height: 1;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .player.empty {
+    opacity: 0.55;
+  }
+}
+/* the same on a 320px screen, where every pixel is shown larger (an iPhone SE set to larger text) */
+@media (orientation: portrait) and (max-width: 340px) and (max-height: 700px) {
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
+    column-gap: 2px;
+    padding-inline: 0;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .chip-stone[data-seat] {
+    width: 24px;
+    height: 24px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .me .seat-name {
+    font-size: 10px;
+  }
+}
+/* On the very shortest screens a 3–8 player board has no room for the button bar as well: the
+   bar waits below the turn line instead of covering the board. */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 500px) {
+  .play-page:has(.players.multi) {
+    --bar-height: 0px;
+  }
+  .play-page:has(.players.multi) .play-actions {
+    position: static;
+  }
+  .play-page:has(.players.multi) .play-actions::before {
+    content: none;
+  }
 }
 
 /* ---------- Hover (a mouse, or an Apple Pencil held above the screen) ----------
