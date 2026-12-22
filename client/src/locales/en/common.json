@@ -109,11 +109,11 @@
   "cut": "cut",
   "importBoardFromPicture": "Import a board from a picture",
   "boardAsRead": "The board as read",
-  "and": "and",
   "personConfirms": "A person confirms",
   "gate1": "Gate 1",
   "reset": "Reset",
   "back": "← Back",
   "next": "Next →",
-  "restart": "Restart"
+  "restart": "Restart",
+  "separator": " · "
 }

@@ -15,8 +15,8 @@ export interface Language {
 export const allLanguages = [
   { code: 'th', name: 'ไทย' },
   { code: 'en', name: 'English' },
-  { code: 'de', name: 'Deutsch', draft: true },
-  { code: 'fa', name: 'فارسی', draft: true },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'fa', name: 'فارسی' },
 ] as const satisfies readonly Language[];
 
 export type Lang = (typeof allLanguages)[number]['code'];

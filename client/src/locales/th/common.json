@@ -109,11 +109,11 @@
   "cut": "ตัด",
   "importBoardFromPicture": "นำเข้ากระดานจากรูป",
   "boardAsRead": "กระดานที่อ่านได้",
-  "and": "และ",
   "personConfirms": "คนยืนยัน",
   "gate1": "ด่าน 1",
   "reset": "เริ่มใหม่",
   "back": "← ก่อนหน้า",
   "next": "ถัดไป →",
-  "restart": "เริ่มใหม่"
+  "restart": "เริ่มใหม่",
+  "separator": " · "
 }

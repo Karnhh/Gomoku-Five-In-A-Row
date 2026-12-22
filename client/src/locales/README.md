@@ -26,7 +26,9 @@ A visitor downloads only the language they read.
 | `{n, plural, =0 {none} other {#}}`          | An exact number first                                                                                                      |
 | `{you, select, yes {win} other {wins}}`     | By a word from the code                                                                                                    |
 | `'{'`                                       | A brace shown as text                                                                                                      |
+| `Press <b>Next</b>`                         | Bold words. The only tag there is.                                                                                         |
 
+- One sentence is one text, so that every language can choose its own word order. Bold words are part of it, and a button or a link inside it is a value like any other: `{undo} takes back one move`. The tests reject a sentence in pieces.
 - Keep spaces at the start or end of a text: it joins another one.
 - `\n` in `home.tagline` sets the line breaks by hand. Break where a reader would pause.
 - `photo.cameraSideWords` lists words, separated by `|`, that a camera's name uses for its side.
@@ -36,15 +38,17 @@ A visitor downloads only the language they read.
 The script decides the direction, and the whole page is mirrored: nothing to set per language. In the code:
 
 - Use `margin-inline-start`, `inset-inline-end`, `text-align: start` and so on, not `left` and `right`. A test checks the spacing. Only the safe area around a phone's camera keeps its real side.
-- What a mirrored page needs on top of that is in [`i18n/rtl.css`](../i18n/rtl.css): arrows, scenery, and the parts that keep their direction (boards, coordinates, scores, code, the board-reading diagram).
+- What a mirrored page needs on top of that is in [`i18n/rtl.css`](../i18n/rtl.css): arrows, scenery, and the parts that keep their direction (boards, coordinates, scores, code).
 - Arrows typed in a text belong to the translator: `Next →` is `بعدی ←`.
+- Formulas in a text go between U+2066 and U+2069, or they turn around: `9 = 3²`.
+- Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
 ## Change or add a text
 
-Add the key to every finished language, then call `t('file.key', { value })`. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
+Add the key to every finished language, then call `t('file.key', { value })`. A text with bold words, or with a page element as a value, needs `rich('file.key', { undo: <button>…</button> })` instead. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
 
 ## Not ready yet
 
 - **Fonts:** the site ships Latin and Thai letters. Other scripts use the visitor's own fonts.
-- **Sentences around a button or a bold word** are still split into pieces, so their word order is fixed.
+- **German and Persian** are complete, but no native speaker has checked them yet.

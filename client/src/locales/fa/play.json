@@ -20,7 +20,7 @@
   "botIsThinking": "ربات در حال فکر است…",
   "opponentRanOutOfTime": "وقت حریف تمام شد",
   "opponentResigned": "حریف واگذار کرد",
-  "winnerAndReason": "{player} ({color}) {you, select, yes {بردید} other {برد}} · {reason}",
+  "winnerAndReason": "{player} ({color}) {you, select, yes {بردید} other {برد}} – {reason}",
   "numbersRankSuggestedMovesFor": "عددها رتبهٔ حرکت‌های پیشنهادی برای نوبت شما را نشان می‌دهند.",
   "numbersOnBoardRankTop": "عددهای روی صفحه پنج حرکت برتر طرفی را که نوبتش است رتبه‌بندی می‌کنند. این یک تخمین است، نه پاسخ اثبات‌شده، و هر دو بازیکن پیشنهادهای یکسان می‌بینند.",
   "retryBotMove": "تلاش دوباره برای حرکت ربات",
@@ -32,7 +32,7 @@
   "showNextMoveAdvice": "نمایش پیشنهاد حرکت بعدی",
   "advice": "پیشنهاد",
   "adviceDetails": "جزئیات پیشنهاد",
-  "suggested": "پیشنهادی",
-  "score": "امتیاز",
-  "aboutSuggestions": "دربارهٔ پیشنهادها"
+  "suggested": "پیشنهادی {move}",
+  "aboutSuggestions": "دربارهٔ پیشنهادها",
+  "scoreAndDepth": "امتیاز {score}، عمق {depth}"
 }

@@ -7,5 +7,5 @@
   "pauseGameReplay": "Pause game replay",
   "resumeGameReplay": "Resume game replay",
   "gameReplay": "Game replay",
-  "move": "Move"
+  "move": "Move {move}"
 }

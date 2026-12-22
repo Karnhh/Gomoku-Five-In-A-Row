@@ -59,7 +59,7 @@
   "playerToMove": "نوبت {player} است ({color})",
   "drawBoardIsFull": "مساوی: صفحه پر شد",
   "fiveInRow": "پنج مهره در یک ردیف",
-  "movesFirst": " · شروع‌کننده",
+  "movesFirst": "، شروع‌کننده",
   "fiveInRowBoard": "صفحهٔ گوموکو",
   "undo": "برگرداندن",
   "resign": "واگذاری",
@@ -90,7 +90,7 @@
   "couldNotReachServerRetrying": "ارتباط با سرور برقرار نشد. در حال تلاش دوباره…",
   "enteringRoom": "در حال ورود به اتاق…",
   "colorToMove": "نوبت {color} است",
-  "youWin": "شما بردید 🎉 · {reason}",
+  "youWin": "شما بردید 🎉 – {reason}",
   "offline": "آفلاین",
   "copied": "کپی شد",
   "copyLink": "کپی پیوند",
@@ -109,11 +109,11 @@
   "cut": "هرس",
   "importBoardFromPicture": "خواندن صفحه از روی عکس",
   "boardAsRead": "صفحهٔ خوانده‌شده",
-  "and": "و",
   "personConfirms": "یک انسان تأیید می‌کند",
   "gate1": "بررسی ۱",
   "reset": "بازنشانی",
   "back": "→ قبلی",
   "next": "بعدی ←",
-  "restart": "شروع دوباره"
+  "restart": "شروع دوباره",
+  "separator": "، "
 }

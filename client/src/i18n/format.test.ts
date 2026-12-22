@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { format, parse, valueNames } from './format.ts';
+import { format, formatParts, parse, valueNames } from './format.ts';
 
 test('fills in values and leaves other text alone', () => {
   assert.equal(format("Don't move", {}, 'en'), "Don't move");
@@ -37,7 +37,34 @@ test('selects by a word, and nests', () => {
   assert.deepEqual(valueNames(message), ['n', 'player', 'who']);
 });
 
+test('puts bold words and page elements wherever the sentence has them', () => {
+  const link = { to: '/play' };
+  const parts = (message: string, lang: string) =>
+    formatParts<unknown>(message, { page: link, n: 3 }, lang, (inside) => ({ bold: inside }));
+  assert.deepEqual(parts('Press {page} <b>{n} times</b> now', 'en'), [
+    'Press ',
+    link,
+    ' ',
+    { bold: ['3 times'] },
+    ' now',
+  ]);
+  // Japanese and Turkish put the verb last, so the button comes first
+  assert.deepEqual(parts('{page}を<b>{n}回</b>押します', 'ja'), [link, 'を', { bold: ['3回'] }, '押します']);
+  assert.deepEqual(parts('{page} düğmesine {n} kez basın', 'tr'), [link, ' düğmesine 3 kez basın']);
+  assert.equal(format('<b>Clock</b> 3 < 5', {}, 'en'), 'Clock 3 < 5');
+});
+
 test('rejects a broken message with its text', () => {
-  for (const broken of ['{n', 'a } b', '{n, plural, one {x}}', '{n, date}', '{two words}', '{n, plural, other {x}'])
+  for (const broken of [
+    '{n',
+    'a } b',
+    '{n, plural, one {x}}',
+    '{n, date}',
+    '{two words}',
+    '{n, plural, other {x}',
+    '<b>x',
+    'x</b>',
+    '<i>x</i>',
+  ])
     assert.throws(() => parse(broken), new RegExp('message: .*'), broken);
 });

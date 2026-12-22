@@ -607,11 +607,7 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
       {!problem && ready && (
         <details className="ns-more small">
           <summary>{t('photo.cameraSettings')}</summary>
-          {format && (
-            <span className="muted mono">
-              {t('photo.cameraIsSending')}: {format}
-            </span>
-          )}
+          {format && <span className="muted mono">{t('photo.cameraIsSending', { format })}</span>}
           {zoom && (
             <label className="ns-camera-pick">
               <span>{t('photo.zoom')}</span>

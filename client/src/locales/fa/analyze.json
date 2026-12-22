@@ -8,7 +8,7 @@
   "alternate": "یک‌درمیان",
   "erase": "پاک کردن",
   "analysisBoard": "صفحهٔ تحلیل",
-  "photoPreviewSelectUseThis": "پیش‌نمایش عکس · برای تأیید «استفاده از این صفحه» را بزنید",
+  "photoPreviewSelectUseThis": "پیش‌نمایش عکس، برای تأیید «استفاده از این صفحه» را بزنید",
   "undo": "برگرداندن",
   "boardTools": "ابزار صفحه",
   "clearBoard": "پاک کردن همه",
@@ -53,7 +53,6 @@
   "gameTreeUseArrowKeys": "درخت بازی. با کلیدهای جهت‌دار انتخاب و با Enter یک دنباله را ببینید.",
   "then": " سپس ",
   "currentPosition": "وضعیت کنونی",
-  "notEvaluated": "هرس‌شده",
-  "score": "امتیاز ",
-  "bestLine": "، بهترین دنباله"
+  "nodeScore": "{move}، امتیاز {score}{best, select, yes {، بهترین دنباله} other {}}",
+  "nodeNotEvaluated": "{move}، هرس‌شده"
 }

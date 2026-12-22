@@ -53,7 +53,6 @@
   "gameTreeUseArrowKeys": "ต้นไม้เกม ใช้ปุ่มลูกศรแล้วกด Enter เพื่อดูแนวเดิน",
   "then": " ต่อด้วย ",
   "currentPosition": "ตำแหน่งปัจจุบัน",
-  "notEvaluated": "ไม่ได้ประเมิน",
-  "score": "คะแนน ",
-  "bestLine": ", แนวที่ดีที่สุด"
+  "nodeScore": "{move}, คะแนน {score}{best, select, yes {, แนวที่ดีที่สุด} other {}}",
+  "nodeNotEvaluated": "{move}, ไม่ได้ประเมิน"
 }

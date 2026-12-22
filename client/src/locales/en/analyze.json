@@ -53,7 +53,6 @@
   "gameTreeUseArrowKeys": "Game tree. Use the arrow keys, then Enter to preview a line.",
   "then": " then ",
   "currentPosition": "Current position",
-  "notEvaluated": "pruned",
-  "score": "score ",
-  "bestLine": ", best line"
+  "nodeScore": "{move}, score {score}{best, select, yes {, best line} other {}}",
+  "nodeNotEvaluated": "{move}, pruned"
 }

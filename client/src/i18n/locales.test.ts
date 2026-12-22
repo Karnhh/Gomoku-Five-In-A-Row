@@ -26,9 +26,10 @@ const english = texts('en');
 /** The plural arguments of a message, each with its options. */
 function plurals(message: string): string[][] {
   const found: string[][] = [];
-  const visit = (parts: ReturnType<typeof parse>) =>
+  const visit = (parts: ReturnType<typeof parse>): void =>
     parts.forEach((part) => {
       if (typeof part === 'string') return;
+      if (part.kind === 'bold') return visit(part.parts);
       if (part.kind === 'plural') found.push(Object.keys(part.options));
       Object.values(part.options).forEach(visit);
     });
@@ -53,6 +54,7 @@ for (const language of allLanguages) {
       // a language may leave a value out ("a friend" for 1), but can't use one the code doesn't pass
       const passed = valueNames(source);
       for (const name of valueNames(text)) assert.ok(passed.includes(name), `${lang} ${key} uses unknown {${name}}`);
+      assert.equal(text.includes('<b>'), source.includes('<b>'), `${lang} ${key}: bold in one language only`);
     }
   });
 
@@ -73,7 +75,27 @@ for (const language of allLanguages) {
   });
 }
 
-test('the code uses every text and passes the values it needs', () => {
+const callee = (node: ts.Node) =>
+  ts.isCallExpression(node) && ts.isIdentifier(node.expression) ? node.expression.text : undefined;
+
+/** <b>{t('a')}</b> {t('b')}: a sentence in pieces, whose words no language can put in another order. */
+function splitSentence(node: ts.Node): boolean {
+  if (!ts.isJsxElement(node) && !ts.isJsxFragment(node)) return false;
+  const parts = node.children.filter((c) => {
+    const inner = ts.isJsxExpression(c) ? c.expression : undefined;
+    return !(ts.isJsxText(c) ? !c.text.trim() : inner && ts.isStringLiteral(inner) && !inner.text.trim());
+  });
+  const text = (c?: ts.Node) =>
+    !!c && ts.isJsxExpression(c) && !!c.expression && ['t', 'rich'].includes(callee(c.expression) ?? '');
+  const inline = (c: ts.Node) => {
+    if (ts.isJsxSelfClosingElement(c)) return c.tagName.getText() === 'U';
+    if (!ts.isJsxElement(c) || !/^(b|i|strong|em)$/.test(c.openingElement.tagName.getText())) return false;
+    return c.children.some((inner) => text(inner) || (ts.isJsxText(inner) && /\p{L}/u.test(inner.text)));
+  };
+  return parts.some((c, i) => inline(c) && (text(parts[i - 1]) || text(parts[i + 1])));
+}
+
+test('the code uses every text, whole, and passes the values it needs', () => {
   const used = new Set<string>();
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
   for (const file of files) {
@@ -81,8 +103,11 @@ test('the code uses every text and passes the values it needs', () => {
     const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
     const visit = (node: ts.Node): void => {
       if (ts.isStringLiteral(node) && english.has(node.text)) used.add(node.text);
-      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't') {
+      assert.ok(!splitSentence(node), `${file}: use one text and rich() for\n${node.getText()}`);
+      if (ts.isCallExpression(node) && ['t', 'rich'].includes(callee(node) ?? '')) {
         const [key, values] = node.arguments;
+        const bold = ts.isStringLiteral(key) && english.get(key.text)?.includes('<b>');
+        assert.ok(!bold || callee(node) === 'rich', `${file}: ${key.getText()} has bold words, so it needs rich()`);
         const literal = !values || ts.isObjectLiteralExpression(values);
         if (key && ts.isStringLiteral(key) && literal) {
           const passed = values ? values.properties.map((p) => p.name?.getText() ?? '…') : [];

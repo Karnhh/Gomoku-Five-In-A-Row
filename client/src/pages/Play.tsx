@@ -274,7 +274,7 @@ export default function Play() {
         <span className="muted small">
           {colorName(color)}
           {game.bot && (color === 1 ? game.blackIs : 1 - game.blackIs) === 1
-            ? ` · ${difficultyNames[difficulty]}`
+            ? t('common.separator') + difficultyNames[difficulty]
             : color === 1
               ? t('common.movesFirst')
               : ''}

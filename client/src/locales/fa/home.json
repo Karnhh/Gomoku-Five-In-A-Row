@@ -7,5 +7,5 @@
   "pauseGameReplay": "توقف نمایش بازی",
   "resumeGameReplay": "ادامهٔ نمایش بازی",
   "gameReplay": "بازی نمونه",
-  "move": "حرکت"
+  "move": "حرکت {move}"
 }

@@ -2,7 +2,9 @@
 // texts themselves are in locales/, one folder per language. The choice is saved in localStorage;
 // the first visit follows the browser's language.
 import {
+  Fragment,
   createContext,
+  createElement,
   useCallback,
   useContext,
   useLayoutEffect,
@@ -12,7 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { keepTogether } from '@gomoku/shared/text';
-import { format, type Values } from './format.ts';
+import { format, formatParts, type Values } from './format.ts';
 import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
 import { loadMessages, messagesNow, partOf, type MessageKey } from './messages.ts';
 
@@ -20,13 +22,25 @@ export type { Lang, MessageKey, Values };
 /** Gives the text with this name in the page's language, with its values filled in. */
 export type Translate = (key: MessageKey, values?: Values) => string;
 
-function translate(lang: Lang, key: MessageKey, values: Values = {}): string {
+/** The same for a text with bold words, or with a button or a link in the middle of a sentence. */
+export type TranslateRich = (key: MessageKey, values?: Record<string, ReactNode>) => ReactNode;
+
+function message(lang: Lang, key: MessageKey): string {
   const part = partOf(key);
   const messages = messagesNow(lang, part);
   // Not here yet: React shows the page's placeholder (Suspense) and draws it when they arrive.
   if (!messages) throw loadMessages(lang, part);
-  // Numbers come back glued to their units ("5 ตัว", "15 × 15"), so no line breaks between them.
-  return keepTogether(format(messages[key] ?? key, values, lang));
+  return messages[key] ?? key;
+}
+
+// Numbers come back glued to their units ("5 ตัว", "15 × 15"), so no line breaks between them.
+const translate = (lang: Lang, key: MessageKey, values: Values = {}) =>
+  keepTogether(format(message(lang, key), values, lang));
+
+function translateRich(lang: Lang, key: MessageKey, values: Record<string, ReactNode> = {}): ReactNode {
+  const glue = (parts: ReactNode[]) => parts.map((part) => (typeof part === 'string' ? keepTogether(part) : part));
+  const bold = (parts: ReactNode[]) => createElement('b', null, ...glue(parts));
+  return createElement(Fragment, null, ...glue(formatParts<ReactNode>(message(lang, key), values, lang, bold)));
 }
 
 const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'en', setLang: () => {} });
@@ -64,16 +78,20 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
 }
 
 /**
- * The current language, `t(key, values)` for its texts, and `num(n)` to write a number its way:
- * ۳ in Persian, 1,5 in German. `num(n, 1)` always shows one decimal.
+ * The current language, and its texts:
+ *   t('play.easy')                                a text
+ *   rich('manual.pressStartGame', { startGame })   a text with bold words, links or buttons in it
+ *   num(3)                                        a number the way the language writes it: ۳ in
+ *                                                 Persian. num(1.5, 1) always shows one decimal.
  */
 export function useLang() {
   const { lang, setLang } = useContext(LangCtx);
   const t: Translate = useCallback((key, values) => translate(lang, key, values), [lang]);
+  const rich: TranslateRich = useCallback((key, values) => translateRich(lang, key, values), [lang]);
   const num = useCallback(
     (n: number, decimals?: number) =>
       n.toLocaleString(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }),
     [lang],
   );
-  return { lang, setLang, t, num };
+  return { lang, setLang, t, rich, num };
 }

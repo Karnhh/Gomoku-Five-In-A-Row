@@ -1987,7 +1987,7 @@ kbd,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 13px;
   color: var(--muted);
 }
@@ -2105,7 +2105,7 @@ kbd,
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     transform 0.2s ease,
@@ -2161,7 +2161,7 @@ kbd,
 .anode.col .anode-n {
   position: absolute;
   top: 7px;
-  left: 7px;
+  inset-inline-start: 7px;
 }
 .anode-icon {
   flex: 0 0 auto;
@@ -2219,7 +2219,7 @@ kbd,
 .anode-mark {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   display: grid;
   place-items: center;
   width: 20px;
@@ -2280,19 +2280,21 @@ kbd,
 .arch-link {
   position: relative;
   display: flex;
-  padding: 8px 0 8px 8px;
+  padding-block: 8px;
+  padding-inline-start: 8px;
 }
 .arch-link::before {
   content: '';
   position: absolute;
-  left: 39px;
+  inset-inline-start: 39px;
   top: 0;
   bottom: 0;
-  border-left: 2px dashed var(--border);
+  border-inline-start: 2px dashed var(--border);
 }
 .anode.link {
   flex: 0 1 auto;
-  padding: 6px 14px 6px 12px;
+  padding-block: 6px;
+  padding-inline: 12px 14px;
 }
 .anode.link .anode-icon {
   width: 34px;
@@ -2347,7 +2349,7 @@ kbd,
 .arch-back {
   position: relative;
   height: 26px;
-  margin: 0 36% 0 13%;
+  margin-inline: 13% 36%;
   border: 2px dashed var(--danger);
   border-top: 0;
   border-radius: 0 0 14px 14px;
@@ -2360,7 +2362,7 @@ kbd,
 .arch-back::before {
   content: '';
   position: absolute;
-  left: -8px;
+  inset-inline-start: -8px;
   top: -11px;
   border: 7px solid transparent;
   border-top: 0;
@@ -2369,10 +2371,12 @@ kbd,
 .arch-loop-row {
   display: flex;
   justify-content: center;
-  margin: -22px 36% 0 13%;
+  margin-top: -22px;
+  margin-inline: 13% 36%;
 }
 .arch-loop-row > .anode {
-  padding: 7px 16px 7px 11px;
+  padding-block: 7px;
+  padding-inline: 11px 16px;
 }
 .arch-loop-row .anode-icon {
   width: 32px;
@@ -2476,7 +2480,7 @@ kbd,
   left: var(--tip, 50%);
   width: 12px;
   height: 12px;
-  margin-left: -6px;
+  translate: -6px;
   background: var(--surface);
   border: 1px solid var(--border);
   transform: rotate(45deg);
@@ -2593,7 +2597,7 @@ kbd,
   .anode.col {
     flex-direction: row;
     padding: 10px 12px;
-    text-align: left;
+    text-align: start;
   }
   .anode.col .anode-text {
     align-items: flex-start;
@@ -2605,7 +2609,8 @@ kbd,
     display: none;
   }
   .arch-loop-row {
-    margin: 8px 0 0;
+    margin-top: 8px;
+    margin-inline: 0;
     justify-content: flex-start;
   }
   /* middle widths: the browser rows keep three boxes side by side, so their icons go on top */
@@ -2622,7 +2627,7 @@ kbd,
   .arch-row > .anode:not(.option) .anode-n {
     position: absolute;
     top: 7px;
-    left: 7px;
+    inset-inline-start: 7px;
   }
 }
 @media (max-width: 560px) {
@@ -2636,7 +2641,7 @@ kbd,
   .arch-row > .anode:not(.option) {
     flex-direction: row;
     padding: 10px 12px;
-    text-align: left;
+    text-align: start;
   }
   .arch-row > .anode:not(.option) .anode-text {
     align-items: flex-start;
@@ -2645,7 +2650,7 @@ kbd,
     position: static;
   }
   .arch-tries {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 @media (max-width: 760px) {
@@ -2892,6 +2897,11 @@ kbd,
   .data-table th,
   .data-table td {
     padding: 6px;
+  }
+  /* long German words may break; English fits as it is */
+  :root:not(:lang(en)) .data-table {
+    hyphens: auto;
+    -webkit-hyphens: auto;
   }
 }
 /* narrow screens: the menu drops to its own row, so the site name always fits */

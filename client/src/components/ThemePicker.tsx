@@ -50,7 +50,7 @@ export default function ThemePicker() {
       <button
         className="theme-trigger"
         ref={trigger}
-        aria-label={title + ' · ' + labels[theme]}
+        aria-label={title + t('common.separator') + labels[theme]}
         aria-expanded={open}
         title={title}
         onClick={() => setOpen(!open)}

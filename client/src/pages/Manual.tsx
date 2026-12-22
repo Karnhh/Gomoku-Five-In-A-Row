@@ -47,7 +47,7 @@ function HelpSearch({ items }: { items: [string, string][] }) {
 
 /** The user manual. */
 export default function Manual() {
-  const { t } = useLang();
+  const { t, rich } = useLang();
   /** A button's own label, so the manual always names it the way the page does. */
   const U = ({ text }: { text: MessageKey }) => <span className="ui">{t(text)}</span>;
   const toc: [string, string][] = [
@@ -91,47 +91,25 @@ export default function Manual() {
         <p>{t('manual.choose2PlayersToTake')}</p>
         <h3>{t('manual.beforeGame')}</h3>
         <ol className="steps">
-          <li>
-            <b>{t('common.whoMovesFirst')}</b> {t('manual.chooseWhetherPlayer1Or')}
-          </li>
-          <li>
-            <b>{t('common.thinkingTime')}</b> {t('manual.eachPlayersTotalTimeFor')}
-          </li>
-          <li>
-            <b>{t('manual.tapTwiceToConfirm')}</b> {t('manual.guardsAgainstMisTapsUseful')}
-          </li>
-          <li>
-            <b>{t('manual.seeBeforeYouPlace')}</b> {t('manual.pointMouseOrHoldApple')}
-          </li>
-          <li>
-            <b>{t('manual.nextMoveAdvice')}</b> {t('manual.seeBelow')}
-          </li>
-          <li>
-            {t('manual.press')} <U text="common.startGame" />
-          </li>
+          <li>{rich('manual.chooseWhetherPlayer1Or', { label: t('common.whoMovesFirst') })}</li>
+          <li>{rich('manual.eachPlayersTotalTimeFor', { label: t('common.thinkingTime') })}</li>
+          <li>{rich('manual.guardsAgainstMisTapsUseful')}</li>
+          <li>{rich('manual.pointMouseOrHoldApple')}</li>
+          <li>{rich('manual.seeBelow')}</li>
+          <li>{rich('manual.pressStartGame', { startGame: <U text="common.startGame" /> })}</li>
         </ol>
         <h3>{t('manual.duringGame')}</h3>
         <ul className="t-list">
+          <li>{rich('manual.tapIntersectionOnceToSee')}</li>
+          <li>{rich('manual.onlySideToMoveLoses')}</li>
+          <li>{rich('manual.takesBackOneMoveEven', { undo: <U text="common.undo" /> })}</li>
+          <li>{rich('manual.sideToMoveResigns', { resign: <U text="common.resign" /> })}</li>
           <li>
-            <b>{t('manual.placingStone')}</b> {t('manual.tapIntersectionOnceToSee')}
-          </li>
-          <li>
-            <b>{t('manual.clock')}</b> {t('manual.onlySideToMoveLoses')}
-          </li>
-          <li>
-            <U text="common.undo" /> {t('manual.takesBackOneMoveEven')}
-          </li>
-          <li>
-            <U text="common.resign" /> {t('manual.sideToMoveResigns')}
-          </li>
-          <li>
-            <U text="common.newGame" /> {t('manual.startsAgainWithSameSettings')} · <U text="common.settings" />{' '}
-            {t('manual.goesBackToSetupScreen')}
+            {rich('manual.startsAgainWithSameSettings', { newGame: <U text="common.newGame" /> })} ·{' '}
+            {rich('manual.goesBackToSetupScreen', { settings: <U text="common.settings" /> })}
           </li>
           <li>{t('manual.onceYouHavePlayedMove')}</li>
-          <li>
-            <b>{t('manual.analyzeThisPosition')}</b> {t('manual.opensCurrentBoardOnAnalyze')}
-          </li>
+          <li>{rich('manual.opensCurrentBoardOnAnalyze')}</li>
         </ul>
         <h3>{t('manual.playAgainstBot')}</h3>
         <p>{t('manual.choosePlayVsBotAnd')}</p>
@@ -157,17 +135,14 @@ export default function Manual() {
         <p>{t('manual.pressThreeToEightPlayers')}</p>
         <p>{t('manual.beforeStartingGameOrCreating')}</p>
         <ul className="t-list">
+          <li>{rich('manual.showsEachStonesPlayerNumber')}</li>
+          <li>{rich('manual.worksAsInTwoPlayer')}</li>
           <li>
-            <b>{t('manual.numbersOnStones')}</b> {t('manual.showsEachStonesPlayerNumber')}
-          </li>
-          <li>
-            <b>{t('manual.nextMoveAdvice')}</b> {t('manual.worksAsInTwoPlayer')}
-          </li>
-          <li>
-            {t('manual.onOneDeviceThereAre')} <U text="common.undo" />
-            {t('manual.listComma')}
-            <U text="common.newGame" /> {t('common.and')} <U text="common.settings" />{' '}
-            {t('manual.undoKeepsTimeAlreadySpent')}
+            {rich('manual.onOneDeviceThereAre', {
+              undo: <U text="common.undo" />,
+              newGame: <U text="common.newGame" />,
+              settings: <U text="common.settings" />,
+            })}
           </li>
         </ul>
         {ONLINE_ENABLED && (
@@ -189,29 +164,17 @@ export default function Manual() {
         <p>{t('manual.analyzeMenuLetsYouSet')}</p>
         <p>{t('manual.openBoardToolsToClear')}</p>
         <ol className="steps">
-          <li>
-            <b>{t('common.adviceFor')}</b> {t('manual.pickBlackOrWhiteTo')}
-          </li>
-          <li>
-            <b>{t('common.setUp')}</b> {t('manual.alternatePlacesBlackAndWhite')}
-          </li>
+          <li>{rich('manual.pickBlackOrWhiteTo', { label: t('common.adviceFor') })}</li>
+          <li>{rich('manual.alternatePlacesBlackAndWhite', { label: t('common.setUp') })}</li>
           <li>{t('manual.clickStoneToRemoveIt')}</li>
-          <li>
-            <b>{t('common.timeLimit')}</b> {t('manual.openSuggestionSettingsToAdjust')}
-          </li>
-          <li>
-            {t('manual.press')} <U text="manual.play" /> {t('manual.orClickRowInList')}
-          </li>
+          <li>{rich('manual.openSuggestionSettingsToAdjust', { label: t('common.timeLimit') })}</li>
+          <li>{rich('manual.orClickRowInList', { play: <U text="manual.play" /> })}</li>
         </ol>
         <ul className="t-list">
+          <li>{rich('manual.circlesOnBoardDarkerMeans', { label: t('common.showMoveRankings') })}</li>
+          <li>{rich('manual.placeOpponentsRealMoveOr')}</li>
           <li>
-            <b>{t('common.showMoveRankings')}</b> {t('manual.circlesOnBoardDarkerMeans')}
-          </li>
-          <li>
-            <b>{t('manual.whenItIsNotYour')}</b> {t('manual.placeOpponentsRealMoveOr')}
-          </li>
-          <li>
-            <b>{t('common.importBoardFromPicture')}</b> {t('manual.inPhotoChooseDropOr')}
+            {rich('manual.inPhotoChooseDropOr', { label: t('common.importBoardFromPicture') })}
             <details>
               <summary>{t('manual.cameraTipsAndCheckingResult')}</summary>
               <p>{t('manual.allowCameraAccessAndShoot')}</p>
@@ -219,8 +182,8 @@ export default function Manual() {
             </details>
           </li>
           <li>
-            <U text="common.swapTurn" /> {t('manual.useItWhenSideTo')} · <U text="common.sample" />{' '}
-            {t('manual.loadsSamplePosition')}
+            {rich('manual.useItWhenSideTo', { swapTurn: <U text="common.swapTurn" /> })} ·{' '}
+            {rich('manual.loadsSamplePosition', { sample: <U text="common.sample" /> })}
           </li>
         </ul>
       </section>
@@ -231,7 +194,10 @@ export default function Manual() {
           <li>{t('manual.scoreIsFromPointOf')}</li>
           <li>{t('manual.positiveMeansAheadNegativeMeans')}</li>
           <li>
-            <b className="mono">WIN</b> / <b className="mono">LOSS</b> {t('manual.meanForcedWinOrLoss')}
+            {rich('manual.meanForcedWinOrLoss', {
+              win: <b className="mono">{t('analyze.win')}</b>,
+              loss: <b className="mono">{t('analyze.loss')}</b>,
+            })}
           </li>
           <li>{t('manual.numberHasNoUnitIt')}</li>
           <li>{t('manual.lineUnderScoreGivesDepth')}</li>
@@ -255,22 +221,31 @@ export default function Manual() {
         <h2>{t('manual.otherPages')}</h2>
         <ul className="t-list">
           <li>
-            <Link className="inline-link" to="/patterns">
-              {t('common.patterns')}
-            </Link>{' '}
-            {t('manual.shapesWorthKnowingSuchAs')}
+            {rich('manual.shapesWorthKnowingSuchAs', {
+              patterns: (
+                <Link className="inline-link" to="/patterns">
+                  {t('common.patterns')}
+                </Link>
+              ),
+            })}
           </li>
           <li>
-            <Link className="inline-link" to="/theory">
-              {t('common.theory')}
-            </Link>{' '}
-            {t('manual.explainsHowAdvisorThinksWith')}
+            {rich('manual.explainsHowAdvisorThinksWith', {
+              theory: (
+                <Link className="inline-link" to="/theory">
+                  {t('common.theory')}
+                </Link>
+              ),
+            })}
           </li>
           <li>
-            <Link className="inline-link" to="/references">
-              {t('common.references')}
-            </Link>{' '}
-            {t('manual.whereContentComesFrom')}
+            {rich('manual.whereContentComesFrom', {
+              references: (
+                <Link className="inline-link" to="/references">
+                  {t('common.references')}
+                </Link>
+              ),
+            })}
           </li>
           <li>{t('manual.useGlobeButtonAtTop')}</li>
           <li>{t('manual.useThemeButtonToChoose')}</li>

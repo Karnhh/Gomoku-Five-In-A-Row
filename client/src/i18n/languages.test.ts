@@ -4,9 +4,7 @@ import { direction, languageName, languages, searchLanguages } from './languages
 
 const many = [
   ...languages,
-  { code: 'de', name: 'Deutsch' },
   { code: 'tr', name: 'Türkçe' },
-  { code: 'fa', name: 'فارسی' },
   { code: 'lt', name: 'Lietuvių' },
   { code: 'ne', name: 'नेपाली' },
   { code: 'tok', name: 'toki pona' },

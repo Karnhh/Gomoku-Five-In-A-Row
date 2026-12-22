@@ -2,11 +2,17 @@
    and the like) the other stylesheets use. Nothing here applies to left-to-right languages. */
 [dir='rtl'] {
   --forward: -1;
+  /* The device's own font first. Chrome on a Mac picks its Arabic letters only from the first font,
+     and falls back to one that tears 0.45 apart in Persian. */
+  --font: system-ui, 'IBM Plex Sans Thai', 'Segoe UI', sans-serif;
+}
+[dir='rtl'] .brand {
+  font-family: 'IBM Plex Sans Thai', sans-serif;
 }
 
 /* These keep their own direction: a board's coordinates, drawings, code, and scores, which would
    otherwise read "59−". Not on boxes that sit at the end of a row: "end" would mean the wrong side. */
-[dir='rtl'] :is(.goban, .wood, svg text, figure.arch, .mono:not(.clock, summary *), code, kbd, pre) {
+[dir='rtl'] :is(.goban, .wood, svg text, .mono:not(.clock, summary *), code, kbd, pre) {
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -43,7 +49,15 @@
   }
 }
 /* Arrows point the way the text goes on. */
-[dir='rtl'] :is(.fuji, .launch .primary svg:last-child, .advisor .btn.start span, .big-compare .arrow) {
+[dir='rtl']
+  :is(
+    .fuji,
+    .launch .primary svg:last-child,
+    .advisor .btn.start span,
+    .big-compare .arrow,
+    .arch-arrow,
+    .arch-btn-icon:not(.fill)
+  ) {
   scale: -1 1;
 }
 [dir='rtl'] .fuji {
@@ -54,6 +68,23 @@
 }
 [dir='rtl'] .analyze-page h1::after {
   background: linear-gradient(-90deg, var(--border), transparent);
+}
+/* The ring waits outside the diagram's left edge, where such a page would scroll to it. */
+[dir='rtl'] .arch {
+  overflow-x: clip;
+}
+/* Figures line up under the heading of their column. */
+[dir='rtl'] .data-table .mono {
+  text-align: right;
+}
+/* Numbered lists count in Persian figures, like the sentences. */
+:lang(fa) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: persian;
+}
+/* A source keeps the direction of its own title, so its full stop stays at its end. */
+[dir='rtl'] .refs-list .cite {
+  unicode-bidi: plaintext;
+  text-align: right;
 }
 /* Bars fill from the side the text starts. */
 [dir='rtl'] :is(.progress i, .bar i) {
