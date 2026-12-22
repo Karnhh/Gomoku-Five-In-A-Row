@@ -38,6 +38,19 @@ function loadFonts(text = initialLang() === 'th' ? 'กa' : 'a'): Promise<unknow
   return Promise.all(faces.map((f) => document.fonts.load(f, text))).catch(() => undefined);
 }
 
+/**
+ * Safari can run this file before the stylesheet has arrived. Until then the browser knows none of the
+ * fonts, so loading them does nothing, and text measured to fit a line gets the wrong width.
+ */
+function stylesheet(): Promise<unknown> {
+  const late = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter((l) => !l.sheet);
+  if (!late.length || document.readyState === 'complete') return Promise.resolve();
+  const arrived = late.map((l) => new Promise((done) => l.addEventListener('load', done, { once: true })));
+  // the window's own event comes last, also when the file could not be loaded
+  const over = new Promise((done) => window.addEventListener('load', done, { once: true }));
+  return Promise.race([Promise.all(arrived), over]);
+}
+
 /** Give up waiting after this long: a slow network still gets a page, with a font swap at worst. */
 const MAX_WAIT_MS = 600;
 
@@ -69,12 +82,15 @@ async function loadTexts(lang = initialLang()): Promise<Lang> {
 }
 
 // The first screen appears in one piece: its fonts, its page file and its texts first, then draw.
-// Fonts and the page file may be late; without the texts there is nothing to draw.
+// Fonts and the page file may be late; without the texts and the stylesheet there is nothing to draw.
+const styled = stylesheet();
+const fonts = styled.then(() => Promise.all([loadFonts(), loadOwnFont(initialLang()).catch(() => undefined)]));
 void Promise.all([
   loadTexts(),
+  styled,
   Promise.race([
-    Promise.all([loadFonts(), loadOwnFont(initialLang()).catch(() => undefined), preloadPage(location.pathname)]),
-    new Promise((done) => setTimeout(done, MAX_WAIT_MS)),
+    Promise.all([fonts, preloadPage(location.pathname)]),
+    styled.then(() => new Promise((done) => setTimeout(done, MAX_WAIT_MS))),
   ]),
 ]).then(
   ([lang]) => start(lang),

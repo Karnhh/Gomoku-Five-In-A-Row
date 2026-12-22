@@ -58,6 +58,11 @@ for (const language of allLanguages) {
     }
   });
 
+  test(`${lang}: the manual calls the player-number option what the game calls it`, () => {
+    const option = own.get('multiplayer.playerNumbersOnStones');
+    assert.ok(own.get('manual.showsEachStonesPlayerNumber')?.startsWith(`<b>${option}</b>`));
+  });
+
   test(`${lang}: gives every plural the forms the language needs`, () => {
     const needed = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
     for (const [key, text] of own)

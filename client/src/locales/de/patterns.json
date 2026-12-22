@@ -10,7 +10,7 @@
   "showAnswer": "Lösung zeigen",
   "tryOnAnalysisBoard": "Auf dem Analysebrett ausprobieren →",
   "patternLibrary": "Mustersammlung",
-  "findWhereBlackShouldPlay": "Finde heraus, wo Schwarz spielen sollte oder Weiß blockieren muss. Die Diagramme zeigen nur die Aufgabe, deshalb kann die Zahl der Steine von einem ganzen Spiel abweichen.",
+  "findWhereBlackShouldPlay": "Finde heraus, wo Schwarz spielen sollte oder wo Weiß blockieren muss. Die Diagramme zeigen nur die Steine, die für die Aufgabe wichtig sind. Deshalb kann ihre Zahl anders sein als in einem echten Spiel.",
   "whereBlackShouldPlay": "hier sollte Schwarz spielen",
   "whereWhiteMustBlock": "hier muss Weiß blockieren",
   "marksShowOnEveryBoard": "Die Markierungen sind auf jedem Brett zu sehen.",
