@@ -2466,15 +2466,19 @@ p,
 li,
 dd,
 .callout,
-.check span,
 .muted {
   text-wrap: pretty;
 }
+/* Safari's "pretty" also breaks a text that fits exactly, so boxes as wide as their text balance it. */
 h1,
 h2,
 h3,
 .status,
-.field-label {
+.field-label,
+summary,
+.check span,
+.legend-row span,
+.widget-controls .muted {
   text-wrap: balance;
 }
 
