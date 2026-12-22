@@ -34,3 +34,12 @@ test('the goal stays in one piece', () => {
   assert.equal(keepTogether('First to five in a row wins.'), `First to five${N}in${N}a${N}row wins.`);
   assert.equal(keepTogether('Line up 5 in a row'), `Line up${N}5${N}in${N}a${N}row`);
 });
+
+test('a Japanese number stays with its counter and the word before it', () => {
+  const J = '\u2060';
+  assert.equal(keepTogether('先に5つ並べた方の勝ち'), `先に5${J}つ並べた方の勝ち`);
+  assert.equal(keepTogether('プレイヤー1の番'), `プレイヤー${J}1${J}の番`);
+  assert.equal(keepTogether('3手目'), `3${J}手${J}目`);
+  assert.equal(keepTogether('約10⁵⁷年'), `約${J}10⁵⁷${J}年`);
+  assert.equal(plainSpaces(keepTogether('第3節で5手')), '第3節で5手');
+});

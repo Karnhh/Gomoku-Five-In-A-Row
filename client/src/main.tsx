@@ -20,6 +20,7 @@ import './scenery/scenery.css';
 import './scenery/seasons.css';
 import './scenery/festivals.css';
 import './i18n/rtl.css';
+import './i18n/japanese.css';
 import './i18n/egyptian/egyptian.css';
 import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';

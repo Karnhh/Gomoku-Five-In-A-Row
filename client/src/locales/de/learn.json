@@ -59,6 +59,7 @@
   "wheneverAlphaIsGreaterThan": "Sobald α an einem Knoten größer oder gleich β ist, können seine übrigen Kinder wegfallen.",
   "twoThingsToRememberPruning": "Zwei Dinge zum Merken: Das Abschneiden ändert nie die Antwort, der Wert ist immer derselbe wie bei Minimax. Und wie viel wegfällt, hängt von der Reihenfolge ab: Hätte das Beispiel C vor A angesehen, wäre anfangs nichts abzuschneiden gewesen. Um die Reihenfolge geht es in Abschnitt 7.",
   "ifEveryLineWereSearched": "Würde man jede Zugfolge bis zum Spielende durchsuchen, wäre die Antwort von Minimax genau richtig. Bei kleinen Spielen geht das: Tic-Tac-Toe (3×3) hat b ≤ 9 und dauert höchstens 9 Züge, der ganze Baum hat also nur 549.946 Knoten, die ein Computer in Sekundenbruchteilen durchläuft. Bei fünf in einer Reihe ist das ganz anders.",
+  "ticTacToe": "Tic-Tac-Toe",
   "fiveInRow15x15": "Fünf in einer Reihe, 15×15",
   "points": "Punkte",
   "movesOnFirstTurnB": "Mögliche erste Züge (b)",
