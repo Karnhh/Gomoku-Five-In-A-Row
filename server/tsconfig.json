@@ -12,5 +12,5 @@
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["src", "api", "../shared", "../ai"]
+  "include": ["src", "api", "scripts", "../shared", "../ai"]
 }

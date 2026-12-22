@@ -4,24 +4,27 @@
 
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import type { Request, Response } from 'express';
 import type { Player } from '@gomoku/shared/rules';
-import { colorOf, createRoom, join, move, pause, rematch, resign, setReady, timeout, undo, view } from './game.ts';
-import type { Result, Room } from './game.ts';
-import { createEvent, finishRecords, joinEvent, moveEvent, sanitizeAdvice, simpleEvent, timeoutEvent } from './log.ts';
-import type { EventType, GameRecord, LogEvent } from './log.ts';
-import type { RoomStore } from './store.ts';
 import {
-  CLIENT_KEY,
-  checkCode,
-  codeOf,
-  newCode,
-  newToken,
-  roomNotFound,
-  safe,
-  spectatorPoll,
-  tokenOf,
-} from './http.ts';
+  colorOf,
+  createRoom,
+  isRequestAction,
+  join,
+  move,
+  pause,
+  rematch,
+  resign,
+  setReady,
+  timeout,
+  undo,
+  view,
+} from './game.ts';
+import type { Room } from './game.ts';
+import { createEvent, finishRecords, joinEvent, moveEvent, sanitizeAdvice, simpleEvent, timeoutEvent } from './log.ts';
+import type { GameRecord, LogEvent } from './log.ts';
+import type { RoomStore } from './store.ts';
+import { checkCode, codeOf, newCode, newToken, roomNotFound, safe, trackSpectator, tokenOf } from './http.ts';
+import { roomActions } from './roomActions.ts';
 import { RATE_RULES, RateLimiter, limit } from './security.ts';
 
 /** Write to the log. Logging must never break a game, so failures are only reported. */
@@ -67,32 +70,14 @@ export function roomsRouter(
   const router = Router();
   router.param('code', checkCode(limiter));
 
-  /** Load -> settle clock -> apply fn -> compare-and-swap, retrying once on a conflict. */
-  async function mutate(
-    req: Request,
-    res: Response,
-    fn: (room: Room, color: Player, now: number) => Result,
-    describe: (before: Room, after: Room, color: Player, now: number) => LogEvent[],
-  ) {
-    const code = codeOf(req);
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const now = clock();
-      const loaded = await store.get(code);
-      if (!loaded) return roomNotFound(limiter, req, res);
-      const room = await settle(store, loaded, now);
-      const color = colorOf(room, tokenOf(req));
-      if (!color) return res.status(403).json({ error: 'you are not a player in this room' });
-      const r = fn(room, color, now);
-      if (!r.ok) return res.status(r.status).json({ error: r.error, room: view(room, color, now) });
-      if (r.room === room) return res.json(view(room, color, now));
-      if (await store.replace(r.room)) {
-        await recordChange(store, room, r.room, describe(room, r.room, color, now), now);
-        // colors swap on a rematch, so look the caller up again in the new state
-        return res.json(view({ ...r.room, version: r.room.version + 1 }, colorOf(r.room, tokenOf(req)), now));
-      }
-    }
-    return res.status(409).json({ error: 'conflict, try again' });
-  }
+  const { joinRoom, mutate, readiness } = roomActions<Room, Player>(clock, limiter, {
+    load: (code) => store.get(code),
+    replace: (room) => store.replace(room),
+    settle: (room, now) => settle(store, room, now),
+    seatOf: colorOf,
+    view,
+    record: (before, after, events, now) => recordChange(store, before, after, events, now),
+  });
 
   router.post(
     '/',
@@ -117,33 +102,7 @@ export function roomsRouter(
     }),
   );
 
-  router.post(
-    '/:code/join',
-    safe(async (req, res) => {
-      const code = codeOf(req);
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const now = clock();
-        const room = await store.get(code);
-        if (!room) return roomNotFound(limiter, req, res);
-        // Rejoining with a key that already holds a seat (refresh, second tab, or a
-        // repeated request whose first answer was lost) gives the same seat back.
-        const offered = tokenOf(req);
-        const mine = colorOf(room, offered);
-        if (mine) return res.json({ token: offered, color: mine });
-        // The browser picks its own random key before asking, so that a join it has to
-        // repeat lands on the seat it already took instead of finding the room full.
-        const token = offered && CLIENT_KEY.test(offered) ? offered : newToken();
-        const r = join(room, token, now);
-        if (!r.ok) return res.json({ spectator: true }); // room is full: watch only
-        if (await store.replace(r.room)) {
-          const color = colorOf(r.room, token) as Player;
-          await record(store, [joinEvent(r.room, color, now)]);
-          return res.json({ token, color });
-        }
-      }
-      return res.status(409).json({ error: 'conflict, try again' });
-    }),
-  );
+  router.post('/:code/join', joinRoom('color', join, joinEvent));
 
   router.get(
     '/:code',
@@ -152,20 +111,13 @@ export function roomsRouter(
       const loaded = await store.get(codeOf(req));
       if (!loaded) return roomNotFound(limiter, req, res);
       const room = await settle(store, loaded, now);
-      const color = colorOf(room, tokenOf(req));
+      const key = tokenOf(req);
+      const color = colorOf(room, key);
       if (color && now - room.seen[color] > 2000) {
         await store.touch(room.code, color, now);
         room.seen[color] = now;
       }
-      // A visitor who holds no seat is a spectator; remember them so players can see they have an audience.
-      const key = tokenOf(req);
-      if (!color && key && CLIENT_KEY.test(key)) {
-        const w = spectatorPoll(room.watchers, key, now);
-        if (w) {
-          await store.watch(room.code, w.id, now, w.stale);
-          room.watchers = w.next;
-        }
-      }
+      if (!color) await trackSpectator(room, key, now, store.watch.bind(store));
       res.set('Cache-Control', 'no-store');
       return res.json(view(room, color, now));
     }),
@@ -173,17 +125,9 @@ export function roomsRouter(
 
   router.post(
     '/:code/ready',
-    safe((req, res) => {
-      const { ready, game } = req.body ?? {};
-      if (typeof ready !== 'boolean' || !Number.isSafeInteger(game) || game < 1)
-        return res.status(400).json({ error: 'invalid readiness or game number' });
-      return mutate(
-        req,
-        res,
-        (room, color, now) => setReady(room, color, ready, game, now),
-        (_before, after, color, now) => (after.status === 'playing' ? [simpleEvent(after, 'start', color, now)] : []),
-      );
-    }),
+    readiness(setReady, (_before, after, color, now) =>
+      after.status === 'playing' ? [simpleEvent(after, 'start', color, now)] : [],
+    ),
   );
   router.post(
     '/:code/move',
@@ -208,13 +152,12 @@ export function roomsRouter(
     '/:code/undo',
     safe((req, res) => {
       const action = req.body?.action;
-      if (!['request', 'accept', 'decline', 'cancel'].includes(action))
-        return res.status(400).json({ error: 'bad action' });
+      if (!isRequestAction(action)) return res.status(400).json({ error: 'bad action' });
       return mutate(
         req,
         res,
         (room, color, now) => undo(room, color, action, now),
-        (before, _after, color, now) => [simpleEvent(before, `undo_${action}` as EventType, color, now)],
+        (before, _after, color, now) => [simpleEvent(before, `undo_${action}`, color, now)],
       );
     }),
   );
@@ -222,8 +165,7 @@ export function roomsRouter(
     '/:code/pause',
     safe((req, res) => {
       const action = req.body?.action;
-      if (!['request', 'accept', 'decline', 'cancel'].includes(action))
-        return res.status(400).json({ error: 'bad action' });
+      if (!isRequestAction(action)) return res.status(400).json({ error: 'bad action' });
       const seconds = req.body?.seconds;
       return mutate(
         req,
@@ -231,7 +173,7 @@ export function roomsRouter(
         (room, color, now) => pause(room, color, action, seconds, now),
         (before, after, color, now) => [
           {
-            ...simpleEvent(after, `pause_${action}` as EventType, color, now),
+            ...simpleEvent(after, `pause_${action}`, color, now),
             seconds: (after.pause ?? before.pause)?.seconds,
           },
         ],

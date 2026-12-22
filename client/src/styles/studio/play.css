@@ -1,0 +1,331 @@
+/* Shared controls and game tables */
+.page h1 {
+  font-size: 32px;
+  letter-spacing: -0.025em;
+}
+/* Every disclosure has the same trailing chevron, including nested details. */
+summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-height);
+  cursor: pointer;
+  line-height: 1.5;
+  padding: 10px 0;
+  font-weight: 600;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '';
+  flex: none;
+  height: 7px;
+  width: 7px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  margin-block: -4px 0;
+  margin-inline: auto 4px;
+  color: var(--muted);
+}
+details[open] > summary::after {
+  transform: rotate(225deg);
+  margin-top: 4px;
+}
+/* closing by script (disclosureMotion.ts): the arrow turns back as the box starts to fold */
+details.closing > summary::after {
+  transform: rotate(45deg);
+  margin-top: -4px;
+}
+.play-setup {
+  max-width: 620px;
+  padding-block: clamp(26px, 7vh, 88px);
+}
+.play-setup h1 {
+  text-align: center;
+  margin: 0 0 24px;
+}
+.seg.modes {
+  display: flex;
+  flex-wrap: nowrap;
+  margin: 0 auto 20px;
+}
+/* Each way to play keeps its label on one line: the options take their labels' widths (the
+   sliding highlight follows any width), and on the narrowest phones the type drops a size. */
+.seg.modes > :is(a, button) {
+  flex: 1 1 auto;
+  padding: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .seg.modes > :is(a, button) {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+  /* four Swati labels are too long for one row */
+  .seg.modes:lang(ss):has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.play-setup .setup-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+.play-setup .setup-card {
+  padding: 24px;
+  gap: 14px;
+}
+.play-setup details {
+  display: block;
+  border-top: 1px solid var(--border);
+}
+.play-setup details .field,
+.play-setup details .check {
+  margin: 8px 0 16px;
+}
+.play-setup .setup-card h2 {
+  font-size: 21px;
+}
+.play-setup .setup-card .btn.big {
+  width: 100%;
+}
+.play-board {
+  position: relative;
+}
+/* Let the waiting card size its grid cell on short screens without covering the controls. */
+.play-board:has(> .ready-panel) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.ready-panel {
+  position: relative;
+  display: grid;
+  gap: var(--control-gap);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: clamp(12px, 3vw, 22px);
+}
+.ready-panel[hidden] {
+  display: none;
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+.play-board > .ready-panel {
+  grid-area: 1 / 1;
+  width: min(92%, 320px);
+  box-shadow: var(--shadow);
+  z-index: 1;
+}
+.ready-message {
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.ready-message strong {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.ready-confirmation {
+  color: var(--accent);
+}
+.ready-panel + .goban {
+  grid-area: 1 / 1;
+}
+.ready-panel:not([hidden]) + .goban {
+  opacity: 0.45;
+}
+.ready-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ready-mark.confirmed {
+  background: var(--lacquer);
+  border-color: var(--lacquer);
+  color: white;
+}
+.player:has(.ready-mark.confirmed) {
+  border-color: var(--accent);
+}
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
+  .players:not(.multi) .player:has(.ready-mark) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+.players.multi .player:has(.ready-mark) {
+  position: relative;
+}
+.players.multi .ready-mark {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  width: 16px;
+  height: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ready-confirmation,
+  .ready-mark.confirmed {
+    animation: ready-in 180ms ease-out;
+  }
+  .ready-panel + .goban {
+    transition: opacity 180ms ease-out;
+  }
+  /* Fade out without delaying the server clock or keeping the buttons interactive. */
+  .ready-panel {
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms ease-out,
+      display 160ms allow-discrete;
+  }
+  .ready-panel[hidden] > * {
+    visibility: hidden;
+  }
+  .ready-panel[hidden]::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    font-size: 32px;
+  }
+  @starting-style {
+    .ready-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+@keyframes ready-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.92);
+  }
+}
+.player.active {
+  box-shadow: none;
+  background: var(--surface);
+  border-color: var(--good);
+}
+.status {
+  background: transparent;
+  padding: 4px 0;
+  font-size: 20px;
+}
+.status.over {
+  padding-inline: 14px; /* the result stands on a tint, clear of its edges */
+}
+.hint-box {
+  gap: 6px;
+  padding: 14px 18px;
+}
+.hint-box summary {
+  font-size: 14px;
+  color: var(--muted);
+}
+.hint-box .hint-line {
+  color: var(--accent);
+}
+.play-board .goban,
+.workspace .goban {
+  box-shadow:
+    0 3px #b68952,
+    0 12px 26px #5c411918;
+}
+.play-actions {
+  gap: 8px;
+}
+@media (min-width: 1000px) and (min-height: 650px) {
+  .play-page {
+    max-width: min(1460px, calc(100dvh + 260px));
+    padding-top: 20px;
+  }
+  .play-layout {
+    grid-template-columns: minmax(0, 1fr) 325px;
+    gap: 18px 32px;
+  }
+  .play-board {
+    grid-column: 1;
+    grid-row: 2 / span 24;
+    max-width: calc(100dvh - var(--nav-h) - 138px);
+  }
+  .play-side {
+    display: contents;
+  }
+  .play-side > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .play-side .players {
+    grid-column: 1/-1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    padding: 2px;
+  }
+  .players .player {
+    flex: 1;
+    min-width: max-content;
+  }
+}
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
+  .play-layout {
+    gap: 10px;
+  }
+  .players,
+  .players.multi {
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    padding: 3px;
+  }
+  .players .player {
+    min-width: max-content;
+    flex: 1;
+    gap: 6px;
+    padding: 8px;
+    font-size: 14px;
+  }
+  .player .clock {
+    font-size: 17px;
+  }
+  .players .chip-stone {
+    width: 18px;
+    height: 18px;
+  }
+  .play-side .status {
+    text-align: center;
+    font-size: 16px;
+  }
+  .play-side .play-actions {
+    position: sticky;
+    bottom: calc(-1 * var(--bar-rest, 0px));
+    background: var(--bg);
+    z-index: 2;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  }
+  .play-actions .btn {
+    padding-inline: 4px;
+  }
+  .play-side .hint-box {
+    padding: 10px 14px;
+  }
+}

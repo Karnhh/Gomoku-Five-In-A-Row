@@ -1,24 +1,24 @@
 // A two-player online room (/room/:code). The server (server/src/game.ts) is the
 // judge; this page joins a seat (or watches), polls once a second and sends actions.
 // The next-move advice runs on this device only.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel, emptyBoard, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
-import type { AdviceInfo, RoomView } from '@gomoku/shared/room';
+import type { RoomView } from '@gomoku/shared/room';
 import { Clock } from '../components/Clock.tsx';
 import Board from '../components/Board.tsx';
 import { HintBox } from '../components/HintBox.tsx';
-import { useAdvice } from '../components/useAdvice.ts';
 import { getRoom, joinRoom, sendMove, sendPause, sendReady, sendRematch, sendResign, sendUndo } from '../online/api.ts';
 import Modal from '../components/Modal.tsx';
 import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
-import { RoomEntry, RoomFooter, RoomsDisabled } from '../online/SeatControls.tsx';
+import { useRoomMoves } from '../online/useRoomMoves.ts';
+import { MoveConfirmation, RoomFallback, RoomHeader, RoomNotices } from '../online/RoomControls.tsx';
+import { RoomEntry, RoomFooter } from '../online/SeatControls.tsx';
 import { getMulti } from '../online/multiApi.ts';
 import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n/index.tsx';
-import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { useCardNames } from '../components/useCardNames.ts';
 
@@ -43,18 +43,9 @@ function JoinedRoom({ code }: { code: string }) {
   const { t, lang } = useLang();
   const [room, setRoom] = useState<RoomSnapshot<RoomView> | null>(null);
   const cards = useCardNames(`${lang} ${room?.you} ${room?.joined} ${room?.status}`);
-  const [pending, setPending] = useState<number | null>(null);
-  const [confirm, setConfirm] = useState(true);
-  const [copied, setCopied] = useState(false);
-  const [showLink, setShowLink] = useState(false);
   const [resignAsk, setResignAsk] = useState(false);
   const [pauseAsk, setPauseAsk] = useState(false);
   const [pauseSeconds, setPauseSeconds] = useState(30);
-  const [hint, setHint] = useState(false);
-  const [hintMs, setHintMs] = useState(1000);
-  /** counted from one of my moves to the next, then sent with the move */
-  const timeChanges = useRef(0);
-  const stopPresses = useRef(0);
   const [, setTick] = useState(0);
   const accept = useCallback((v: RoomView) => {
     const receivedAt = performance.now();
@@ -81,117 +72,46 @@ function JoinedRoom({ code }: { code: string }) {
 
   const moves = room?.moves;
   const board = useMemo(() => boardFromMoves(moves ?? []), [moves]);
-  // Advice is private to this device: a player gets it on their own turn only,
-  // a spectator for whoever is to move. The engine runs here, not on the server.
-  const adviceTurn: Player = room?.turn ?? 1;
-  const adviceActive =
-    hint && room?.status === 'playing' && room.pause?.state !== 'on' && (room.you === null || room.you === room.turn);
-  const advice = useAdvice(board, adviceTurn, adviceActive, hintMs);
-
-  // a pending tap belongs to one position only
-  const moveCount = room?.moves.length ?? 0;
-  useEffect(() => setPending(null), [moveCount, room?.game]);
+  const playing = room?.status === 'playing';
+  const pause = room?.pause;
+  const now = performance.now();
+  const pauseLeft = room && pause ? pause.msLeft - (now - room.receivedAt) : 0;
+  const pauseOn = playing && pause?.state === 'on' && pauseLeft > 0;
+  const pauseAsked = playing && pause?.state === 'asked' && pauseLeft > 0;
+  const pauseSecs = Math.max(1, Math.ceil(pauseLeft / 1000));
+  const myTurn = playing && room.you === room.turn && !pauseOn;
+  const { pending, onPlay, confirmation, hints } = useRoomMoves({
+    room,
+    board,
+    busy,
+    canAdvise: playing && pause?.state !== 'on' && (room.you === null || room.you === room.turn),
+    play: myTurn && token ? (cell, info) => act(() => sendMove(code, token, cell, info)) : undefined,
+  });
   useEffect(() => {
     setResignAsk(false);
     setPauseAsk(false);
   }, [room?.status, room?.game]);
 
-  // stable references, so the board is not redrawn on every clock tick
-  // (hooks, so they come before the early returns below)
-  const tapRef = useRef<(cell: number) => void>(() => {});
-  const onTap = useCallback((cell: number) => tapRef.current(cell), []);
-  const turn = room?.turn;
-  const pendingAt = useMemo(
-    () => (pending !== null && turn !== undefined ? { cell: pending, color: turn } : null),
-    [pending, turn],
-  );
-
-  if (problem === 'disabled') return <RoomsDisabled retry={retry} />;
-  if (problem === 'notfound') {
-    return (
-      <main className="page">
-        <h1>{t('common.roomNotFound')}</h1>
-        <p className="muted intro">{t('common.thereIsNoRoomCode', { code })}</p>
-        <Link to="/play" className="btn primary">
-          {t('common.backToCreateRoom')}
-        </Link>
-      </main>
-    );
-  }
-  if (!room) {
-    // the room's layout in gray until the server answers, so the board and panel appear in place
-    return (
-      <PlaySkeleton
-        message={problem === 'network' ? t('common.couldNotReachServerRetrying') : t('common.enteringRoom')}
-      />
-    );
+  if (!room || problem === 'disabled' || problem === 'notfound') {
+    return <RoomFallback code={code} back="/play" problem={problem} retry={retry} />;
   }
 
   const you = room.you;
-  const playing = room.status === 'playing';
   const rematchPending = room.status === 'finished' && you !== null && room.rematchBy === you;
   const cancelReady = () => act(() => sendReady(code, token, false, rematchPending ? room.game + 1 : room.game));
-  // time-out: count down locally between polls
-  const pause = room.pause;
-  const now = performance.now();
-  const pauseLeft = pause ? pause.msLeft - (now - room.receivedAt) : 0;
-  const pauseOn = playing && pause?.state === 'on' && pauseLeft > 0;
-  const pauseAsked = playing && pause?.state === 'asked' && pauseLeft > 0;
-  const pauseSecs = Math.max(1, Math.ceil(pauseLeft / 1000));
-  const myTurn = playing && you === room.turn && !pauseOn;
   const colorName = (c: Player) => (c === 1 ? t('common.black') : t('common.white'));
   const who = (c: Player) => (you === null ? colorName(c) : c === you ? t('common.you') : t('online.friend'));
 
   const clock = onlineTwoPlayerClock(room, now);
 
-  const tap = (cell: number) => {
-    if (!myTurn || !token) return;
-    if (confirm && pending !== cell) {
-      setPending(cell);
-      return;
-    }
-    setPending(null);
-    // logged with the move: was advice on, for how long, and which rank did the player pick
-    const res = hint ? advice.result : null;
-    const idx = res ? res.moves.findIndex((m) => m.cell === cell) : -1;
-    const info: AdviceInfo = {
-      on: hint,
-      timeMs: hint ? hintMs : null,
-      rank: idx >= 0 ? idx + 1 : null,
-      shown: res ? res.moves.length : hint ? 0 : null,
-      depth: res ? res.depth : null,
-      best: res && res.best >= 0 ? res.best : null,
-      score: res && res.moves.length ? res.score : null,
-      changes: hint ? timeChanges.current : null,
-      stops: hint ? stopPresses.current : null,
-      done: hint ? advice.complete : null,
-    };
-    timeChanges.current = 0;
-    stopPresses.current = 0;
-    void act(() => sendMove(code, token, cell, info));
-  };
-  tapRef.current = tap;
-  const pendingStone = myTurn ? pendingAt : null;
   const lastMover: Player | null = room.moves.length ? other(room.turn) : null;
   const canAskUndo = playing && you !== null && lastMover === you && room.undoBy === null;
-
-  const link = `${location.origin}/room/${code}`;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setShowLink(false);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setShowLink(true);
-    }
-  };
 
   let status: string;
   if (room.status === 'waiting') {
     status = room.joined.includes(false) ? t('online.shareCodeOrLinkWith') : '';
   } else if (playing) {
-    if (pending !== null && myTurn) status = t('common.tapAgainToConfirm', { point: cellLabel(pending) });
+    if (pending) status = t('common.tapAgainToConfirm', { point: cellLabel(pending.cell) });
     else if (you === null) status = t('common.colorToMove', { color: colorName(room.turn) });
     else
       status = myTurn ? t('common.yourMove', { color: colorName(room.turn) }) : t('online.waitingForYourFriendsMove');
@@ -257,38 +177,17 @@ function JoinedRoom({ code }: { code: string }) {
           />
           <Board
             board={pauseOn ? HIDDEN_BOARD : board}
-            onPlay={myTurn ? onTap : undefined}
+            onPlay={onPlay}
             lastMove={pauseOn ? null : (room.moves[room.moves.length - 1] ?? null)}
             winLine={room.winLine}
-            heat={pauseOn ? undefined : advice.heat}
-            pending={pendingStone}
+            heat={pauseOn ? undefined : hints.advice.heat}
+            pending={pending}
             hoverColor={myTurn ? room.turn : null}
             label={t('common.fiveInRowBoard')}
           />
         </div>
         <aside className="play-side">
-          <div className="room-head">
-            <span className="muted small">{t('common.roomCode')}</span>
-            <b className="room-code mono">{code}</b>
-            <button className="btn sm" onClick={copy}>
-              {copied ? t('common.copied') : t('common.copyLink')}
-            </button>
-            {you === null && <span className="pill">{t('common.watching')}</span>}
-          </div>
-          {showLink && <div className="mono small link-text">{link}</div>}
-          {!saved && you !== null && (
-            <p className="notice small" role="status">
-              {t('common.yourBrowserCouldNotSave')}
-            </p>
-          )}
-          {room.spectators > 0 && (
-            <p className="spectators small">
-              <i className="eye" aria-hidden="true" />
-              {you === null
-                ? t('online.watchingIncludingYou', { spectators: room.spectators })
-                : t('online.spectatorIsSpectatorsAreWatching', { spectators: room.spectators })}
-            </p>
-          )}
+          <RoomHeader code={code} path="/room/" saved={saved} watching={you === null} spectators={room.spectators} />
 
           <div className="players" ref={cards}>
             {playerCard(1)}
@@ -442,45 +341,16 @@ function JoinedRoom({ code }: { code: string }) {
               />
             </div>
           )}
-          {notice && (
-            <p className="notice small" role="alert">
-              {notice}
-            </p>
-          )}
-          {problem === 'network' && <p className="notice small">{t('common.connectionProblemRetrying')}</p>}
+          <RoomNotices notice={notice} problem={problem} />
 
           {room.status !== 'finished' && (
             <HintBox
-              on={hint}
-              onToggle={setHint}
-              timeMs={hintMs}
-              onTime={(ms) => {
-                if (ms !== hintMs) timeChanges.current++;
-                setHintMs(ms);
-              }}
-              onStop={() => {
-                stopPresses.current++;
-              }}
-              advice={advice}
-              active={adviceActive}
-              idleText={
-                room.status === 'waiting' ? t('common.adviceStartsWhenGameDoes') : t('common.adviceAppearsOnYourTurn')
-              }
+              {...hints}
               note={you === null ? t('online.numbersOnBoardRankTop') : t('online.numbersOnBoardRankTop5Moves')}
             />
           )}
 
-          <label className="check small">
-            <input
-              type="checkbox"
-              checked={confirm}
-              onChange={(e) => {
-                setConfirm(e.target.checked);
-                setPending(null);
-              }}
-            />
-            <span>{t('common.tapTwiceToConfirmMove')}</span>
-          </label>
+          <MoveConfirmation {...confirmation} />
           <RoomFooter
             key={room.status}
             code={code}

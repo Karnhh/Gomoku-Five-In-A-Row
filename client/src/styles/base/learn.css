@@ -1,0 +1,361 @@
+/* ---------- patterns ---------- */
+.section-title {
+  margin-top: 36px;
+}
+.legend-row {
+  margin-top: 4px;
+}
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.pattern {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+.pattern-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  align-items: flex-start;
+}
+.pattern-body h3,
+.pattern-body p {
+  align-self: stretch;
+  margin: 0;
+}
+.pattern-body .btn {
+  margin-top: auto;
+}
+
+/* ---------- theory ---------- */
+.theory-page {
+  max-width: 920px;
+}
+/* the sections in two even columns that read downwards, so no chip is left alone on a row */
+.toc {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), auto); /* set by Manual.tsx: the first half goes on the left */
+  gap: 6px 8px;
+  margin: 16px 0 8px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  padding: 7px 12px;
+  border-radius: var(--control-radius);
+  background: var(--surface-2);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: var(--control-height);
+}
+.t-section {
+  margin-top: 44px;
+  scroll-margin-top: calc(var(--nav-h) + 12px);
+  /* sections far from view are laid out and drawn only as they come near, so a long page opens
+     within one frame; "auto" remembers each real height once seen, and scroll anchoring keeps the
+     view still as sections fill in. (This relies on .route fading without moving: a moving page
+     breaks the anchoring and links to a section land in the wrong place.) */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+.t-section h2 {
+  font-size: 24px;
+}
+.t-section h3 {
+  margin-top: 24px;
+}
+.code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--surface-2);
+  padding: 14px 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+.widget {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin: 16px 0;
+}
+.widget.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.widget-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
+  align-items: center;
+  margin-top: 10px;
+}
+.widget > .widget-controls:first-child {
+  margin-top: 0;
+}
+.big-compare {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.big-compare > div {
+  display: flex;
+  flex-direction: column;
+}
+.big-compare .num {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.big-compare .num.accent {
+  color: var(--accent);
+}
+.big-compare .lbl {
+  font-size: 13px;
+  color: var(--muted);
+}
+.big-compare .arrow {
+  font-size: 24px;
+  color: var(--muted);
+}
+/* step-through minimax / α–β tree */
+.mm-tree {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin: 0 auto;
+}
+.mm-side {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+}
+.mm-edge {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+.mm-edge.dim {
+  opacity: 0.35;
+}
+.mm-edge.pruned {
+  stroke-dasharray: 4 4;
+  opacity: 0.35;
+}
+.mm-edge.best {
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 1;
+}
+.mm-node polygon,
+.mm-leaf rect {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+.mm-node text,
+.mm-leaf text {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.mm-node .mm-name {
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--muted);
+  text-anchor: start;
+}
+.mm-node.idle polygon {
+  opacity: 0.45;
+}
+.mm-node.open polygon,
+.mm-node.focus polygon {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.mm-node.focus polygon {
+  fill: var(--accent-soft);
+}
+.mm-node.final polygon {
+  stroke: var(--accent);
+  stroke-width: 3;
+  fill: var(--accent-soft);
+}
+.mm-node.cut polygon {
+  stroke-dasharray: 4 4;
+}
+.mm-leaf.unseen {
+  opacity: 0.4;
+}
+.mm-leaf.seen rect {
+  stroke: var(--text);
+}
+.mm-leaf.focus rect {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  fill: var(--accent-soft);
+}
+.mm-leaf.pruned {
+  opacity: 0.45;
+}
+.mm-leaf.pruned rect {
+  stroke-dasharray: 4 4;
+}
+.mm-leaf.pruned text:not(.mm-cut) {
+  text-decoration: line-through;
+}
+.mm-leaf .mm-cut {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--danger);
+}
+.step-msg {
+  min-height: 4.8em;
+  margin: 12px 0 4px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+
+/* the board-reading demo on the Theory page; the picture keeps photo colors in both themes */
+.ns-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.ns-demo-left {
+  min-width: 0;
+}
+.ns-demo-right {
+  min-width: 0;
+}
+.ns-demo-right .step-msg {
+  margin-top: 8px;
+}
+.ns-demo-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.ns-demo-pic .table {
+  fill: #5f5850;
+}
+.ns-demo-pic .wood {
+  fill: #dbb26a;
+}
+.ns-demo-pic .pline line {
+  stroke: #6b4a1f;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.ns-demo-pic .pstone.black {
+  fill: #1b1b1b;
+}
+.ns-demo-pic .pstone.white {
+  fill: #f6f5f0;
+  stroke: #8a8a85;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.ns-demo-pic .grid line {
+  stroke: #22d3ee;
+  stroke-width: 1.5;
+  stroke-opacity: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.ns-demo-pic .corner {
+  fill: #22d3ee;
+  stroke: #0e7490;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.ns-demo-pic .pt {
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.ns-demo-pic .pt.black {
+  fill: #111;
+  stroke: #22d3ee;
+}
+.ns-demo-pic .pt.white {
+  fill: #fff;
+  stroke: #0e7490;
+}
+.ns-demo-pic .bad {
+  fill: none;
+  stroke: #ef4444;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.ns-demo-pic .bad.dashed {
+  stroke-dasharray: 6 4;
+}
+.ns-demo-pic .sus {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+.ns-legend {
+  margin: 6px 0 0;
+}
+.gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gate-chip {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.gate-chip.pass {
+  color: var(--good);
+  border-color: currentColor;
+}
+.gate-chip.fail {
+  color: var(--danger);
+  border-color: currentColor;
+}
+.ns-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.ns-feedback pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+}

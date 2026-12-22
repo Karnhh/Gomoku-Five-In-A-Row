@@ -2,19 +2,19 @@
 // judge; this page joins a seat, polls once a second and sends moves. Like the
 // two-player room, the next-move helper runs on this device only.
 import type { CSSProperties } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { cellLabel } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
-import type { AdviceInfo } from '@gomoku/shared/room';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
 import { Clock } from '../components/Clock.tsx';
 import Board from '../components/Board.tsx';
 import { HintBox } from '../components/HintBox.tsx';
-import { useAdvice } from '../components/useAdvice.ts';
 import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
 import { useRoomConnection } from '../online/useRoomConnection.ts';
-import { RoomEntry, RoomFooter, RoomsDisabled } from '../online/SeatControls.tsx';
+import { useRoomMoves } from '../online/useRoomMoves.ts';
+import { MoveConfirmation, RoomFallback, RoomHeader, RoomNotices } from '../online/RoomControls.tsx';
+import { RoomEntry, RoomFooter } from '../online/SeatControls.tsx';
 import { getRoom } from '../online/api.ts';
 import {
   getMulti,
@@ -27,7 +27,6 @@ import {
 import { stoneClass, stoneName } from '../data/stones.ts';
 import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n/index.tsx';
-import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { useCardNames } from '../components/useCardNames.ts';
 
@@ -48,17 +47,8 @@ function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
   const { t, lang } = useLang();
   const [room, setRoom] = useState<RoomSnapshot<MultiRoomView> | null>(null);
-  const [pending, setPending] = useState<number | null>(null);
-  const [confirm, setConfirm] = useState(true);
   const [numbers, setNumbers] = useState(true);
-  const [copied, setCopied] = useState(false);
-  const [showLink, setShowLink] = useState(false);
   const [leaveAsk, setLeaveAsk] = useState(false);
-  const [hint, setHint] = useState(false);
-  const [hintMs, setHintMs] = useState(1000);
-  const timeChanges = useRef(0);
-  const stopPresses = useRef(0);
-
   const [now, setNow] = useState(0);
 
   const accept = useCallback((v: MultiRoomView) => {
@@ -96,41 +86,17 @@ function JoinedRoom({ code }: { code: string }) {
   };
   const iLeft = you !== null && !!room?.out.includes(you);
   const myTurn = playing && you !== null && room?.turn === you && !iLeft && (!clock || remaining(you) > 0);
-  const adviceTurn = room && room.turn > 0 ? room.turn : 1;
-  const adviceActive = hint && playing && (you === null || myTurn);
-  const advice = useAdvice(board, adviceTurn, adviceActive, hintMs, n, room?.out);
-
-  const moveCount = room?.moves.length ?? 0;
-  useEffect(() => setPending(null), [moveCount, room?.game, room?.turn]);
+  const { pending, onPlay, confirmation, hints } = useRoomMoves({
+    room,
+    board,
+    busy,
+    canAdvise: playing && (you === null || myTurn),
+    play: myTurn && token ? (cell, info) => act(() => sendMultiMove(code, token, cell, info)) : undefined,
+  });
   useEffect(() => setLeaveAsk(false), [room?.status, room?.game]);
 
-  const tapRef = useRef<(cell: number) => void>(() => {});
-  const onTap = useCallback((cell: number) => tapRef.current(cell), []);
-  const turn = room?.turn;
-  const pendingAt = useMemo(
-    () => (pending !== null && turn !== undefined ? { cell: pending, color: turn } : null),
-    [pending, turn],
-  );
-
-  if (problem === 'disabled') return <RoomsDisabled retry={retry} />;
-  if (problem === 'notfound') {
-    return (
-      <main className="page">
-        <h1>{t('common.roomNotFound')}</h1>
-        <p className="muted intro">{t('common.thereIsNoRoomCode', { code })}</p>
-        <Link to="/multi" className="btn primary">
-          {t('common.backToCreateRoom')}
-        </Link>
-      </main>
-    );
-  }
-  if (!room) {
-    // the room's layout in gray until the server answers, so the board and panel appear in place
-    return (
-      <PlaySkeleton
-        message={problem === 'network' ? t('common.couldNotReachServerRetrying') : t('common.enteringRoom')}
-      />
-    );
+  if (!room || problem === 'disabled' || problem === 'notfound') {
+    return <RoomFallback code={code} back="/multi" problem={problem} retry={retry} />;
   }
 
   const colorName = (p: number) => t(stoneName(p));
@@ -143,50 +109,11 @@ function JoinedRoom({ code }: { code: string }) {
   const canStartEarly = allSeatedReady && you !== null && (you === room.host || room.hostAway);
   const seats = Array.from({ length: n }, (_, i) => i + 1);
 
-  const tap = (cell: number) => {
-    if (!myTurn || !token) return;
-    if (confirm && pending !== cell) {
-      setPending(cell);
-      return;
-    }
-    setPending(null);
-    const res = hint ? advice.result : null;
-    const idx = res ? res.moves.findIndex((m) => m.cell === cell) : -1;
-    const info: AdviceInfo = {
-      on: hint,
-      timeMs: hint ? hintMs : null,
-      rank: idx >= 0 ? idx + 1 : null,
-      shown: res ? res.moves.length : hint ? 0 : null,
-      depth: res ? res.depth : null,
-      best: res && res.best >= 0 ? res.best : null,
-      score: res && res.moves.length ? res.score : null,
-      changes: hint ? timeChanges.current : null,
-      stops: hint ? stopPresses.current : null,
-      done: hint ? advice.complete : null,
-    };
-    timeChanges.current = 0;
-    stopPresses.current = 0;
-    void act(() => sendMultiMove(code, token, cell, info));
-  };
-  tapRef.current = tap;
-
-  const link = `${location.origin}/multi/${code}`;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setShowLink(false);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setShowLink(true);
-    }
-  };
-
   let status: string;
   if (room.status === 'waiting') {
     status = taken < n ? t('multiplayer.playersJoined', { joined: taken, players: n }) : '';
   } else if (playing) {
-    if (pending !== null && myTurn) status = t('common.tapAgainToConfirm', { point: cellLabel(pending) });
+    if (pending) status = t('common.tapAgainToConfirm', { point: cellLabel(pending.cell) });
     else if (myTurn) status = t('common.yourMove', { color: colorName(room.turn) });
     else if (clock && room.turn === you && remaining(you) === 0) status = t('multiplayer.timeIsUpWaitingFor');
     else if (you === null || iLeft) status = t('multiplayer.toMove', { player: seatFull(room.turn) });
@@ -224,37 +151,18 @@ function JoinedRoom({ code }: { code: string }) {
           />
           <Board
             board={board}
-            onPlay={myTurn ? onTap : undefined}
+            onPlay={onPlay}
             lastMove={room.moves[room.moves.length - 1] ?? null}
             winLine={room.winLine}
-            heat={advice.heat}
-            pending={myTurn ? pendingAt : null}
+            heat={hints.advice.heat}
+            pending={pending}
             hoverColor={myTurn ? room.turn : null}
             stoneNumbers={numbers}
             label={t('multiplayer.fiveInRowBoardPlayers', { players: n })}
           />
         </div>
         <aside className="play-side">
-          <div className="room-head">
-            <span className="muted small">{t('common.roomCode')}</span>
-            <b className="room-code mono">{code}</b>
-            <button className="btn sm" onClick={copy}>
-              {copied ? t('common.copied') : t('common.copyLink')}
-            </button>
-            {you === null && <span className="pill">{t('common.watching')}</span>}
-          </div>
-          {showLink && <div className="mono small link-text">{link}</div>}
-          {!saved && you !== null && (
-            <p className="notice small" role="status">
-              {t('common.yourBrowserCouldNotSave')}
-            </p>
-          )}
-          {room.spectators > 0 && (
-            <p className="spectators small">
-              <i className="eye" aria-hidden="true" />
-              {t('multiplayer.watching', { spectators: room.spectators })}
-            </p>
-          )}
+          <RoomHeader code={code} path="/multi/" saved={saved} watching={you === null} spectators={room.spectators} />
 
           <div
             ref={cards}
@@ -329,32 +237,10 @@ function JoinedRoom({ code }: { code: string }) {
               />
             </div>
           )}
-          {notice && (
-            <p className="notice small" role="alert">
-              {notice}
-            </p>
-          )}
-          {problem === 'network' && <p className="notice small">{t('common.connectionProblemRetrying')}</p>}
+          <RoomNotices notice={notice} problem={problem} />
 
           {room.status !== 'finished' && !iLeft && (
-            <HintBox
-              on={hint}
-              onToggle={setHint}
-              timeMs={hintMs}
-              onTime={(ms) => {
-                if (ms !== hintMs) timeChanges.current++;
-                setHintMs(ms);
-              }}
-              onStop={() => {
-                stopPresses.current++;
-              }}
-              advice={advice}
-              active={adviceActive}
-              idleText={
-                room.status === 'waiting' ? t('common.adviceStartsWhenGameDoes') : t('common.adviceAppearsOnYourTurn')
-              }
-              note={t('multiplayer.numbersOnBoardRankTop5Moves')}
-            />
+            <HintBox {...hints} note={t('multiplayer.numbersOnBoardRankTop5Moves')} />
           )}
 
           {you !== null && token && playing && !iLeft && (
@@ -368,17 +254,7 @@ function JoinedRoom({ code }: { code: string }) {
             <input type="checkbox" checked={numbers} onChange={(e) => setNumbers(e.target.checked)} />
             <span>{t('multiplayer.playerNumbersOnStones')}</span>
           </label>
-          <label className="check small">
-            <input
-              type="checkbox"
-              checked={confirm}
-              onChange={(e) => {
-                setConfirm(e.target.checked);
-                setPending(null);
-              }}
-            />
-            <span>{t('common.tapTwiceToConfirmMove')}</span>
-          </label>
+          <MoveConfirmation {...confirmation} />
           <RoomFooter
             key={room.status}
             code={code}

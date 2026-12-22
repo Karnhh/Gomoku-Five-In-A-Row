@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n/index.tsx';
 import { roomProblem } from './roomTransport.ts';
-import type { RoomAction } from './roomTransport.ts';
+import type { RoomAction, RoomProblem } from './roomTransport.ts';
 import { forgetToken, saveToken, seatKey } from './seat.ts';
 
 type Join = (code: string, key: string) => Promise<{ token: string } | { spectator: true }>;
@@ -24,7 +24,7 @@ export function useRoomConnection<T>(
   const [notice, setNotice] = useState('');
   const [token, setToken] = useState(() => seatKey(code));
   const [saved, setSaved] = useState(true);
-  const [problem, setProblem] = useState<ReturnType<typeof roomProblem> | null>(null);
+  const [problem, setProblem] = useState<RoomProblem | null>(null);
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {

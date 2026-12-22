@@ -360,6 +360,28 @@ test('joining is repeatable: the same browser key always gets the same seat', as
   assert.equal(store.events.filter((e) => e.code === code && e.type === 'join').length, 1);
 });
 
+test('a conflicted move is retried against the latest room and logged only once', async (t) => {
+  const { code, host } = await startGame(0);
+  const before = await store.get(code);
+  assert.ok(before);
+  const replace = store.replace.bind(store);
+  // Another request wins the first write, incrementing the stored version.
+  t.mock.method(
+    store,
+    'replace',
+    async () => {
+      await replace(before);
+      return false;
+    },
+    { times: 1 },
+  );
+  const move = await call('POST', `/rooms/${code}/move`, host, { cell: L('H8') });
+  assert.equal(move.status, 200);
+  assert.equal(move.body.version, before.version + 2);
+  assert.deepEqual(move.body.moves, [L('H8')]);
+  assert.equal(store.events.filter((event) => event.code === code && event.type === 'move').length, 1);
+});
+
 test('a malformed browser key is replaced by a server-made token', async () => {
   const { code } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 0 })).body;
   const r = (await call('POST', `/rooms/${code}/join`, 'short')).body;
