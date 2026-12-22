@@ -20,7 +20,7 @@
   "botIsThinking": "Bot is thinking…",
   "opponentRanOutOfTime": "opponent ran out of time",
   "opponentResigned": "opponent resigned",
-  "winnerAndReason": "{player} ({color}) {you, select, yes {win} other {wins}} · {reason}",
+  "winnerAndReason": "{player} ({color}) {you, select, yes {win} other {wins}} · {reason}",
   "numbersRankSuggestedMovesFor": "Numbers rank the suggested moves for your turn.",
   "numbersOnBoardRankTop": "Numbers on the board rank the top 5 moves for the side to move. It is an estimate, not a proven answer, and both players see the same advice.",
   "retryBotMove": "Retry bot move",

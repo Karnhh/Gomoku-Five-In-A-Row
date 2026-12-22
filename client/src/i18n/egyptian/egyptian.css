@@ -53,6 +53,12 @@
 :lang(egy) :is(p, li, td, th, .page h1, h2, h3, summary, .callout) {
   line-height: 1.75;
 }
+:lang(egy) :is(.status, .player-info, .seg.modes) {
+  line-height: 1.55; /* two lines of tall signs, clear of each other */
+}
+:lang(egy) .status.over {
+  padding-block: 6px 10px; /* the tallest signs reach below the line */
+}
 /* Signs have one weight. Scribes set words apart in red. */
 :lang(egy) :is(p, li) > b {
   color: var(--seal);
@@ -77,13 +83,6 @@
     max-width: calc(100vw - 24px);
     white-space: normal;
   }
-  :lang(egy) .seg.modes > * {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 4px;
-    white-space: normal;
-    text-align: center;
-  }
   :lang(egy) .thinking > span {
     font-size: 12px;
   }
@@ -96,9 +95,32 @@
     overflow-wrap: anywhere;
   }
 }
+/* small phones held sideways: the code stands in for the name of the language, as on upright ones */
+@media (max-width: 740px) {
+  :lang(egy) .lang-name {
+    display: none;
+  }
+  :lang(egy) .lang-code {
+    display: inline;
+  }
+}
+/* also on phones held sideways, where the choices have half the width */
+@media (max-width: 480px), (orientation: landscape) and (max-height: 560px) {
+  :lang(egy) .seg.modes > * {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 13px;
+    white-space: normal;
+    text-align: center;
+  }
+}
 @media (max-width: 340px) {
   :lang(egy) .nav a.link {
     padding-inline: 4px;
     font-size: 13px;
+  }
+  :lang(egy) .seg.modes > * {
+    font-size: 12px;
   }
 }

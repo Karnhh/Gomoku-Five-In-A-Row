@@ -20,7 +20,7 @@
   "botIsThinking": "Der Bot denkt nach …",
   "opponentRanOutOfTime": "Zeit des Gegners abgelaufen",
   "opponentResigned": "Gegner hat aufgegeben",
-  "winnerAndReason": "{player} ({color}) {you, select, yes {gewinnst} other {gewinnt}} · {reason}",
+  "winnerAndReason": "{player} ({color}) {you, select, yes {gewinnst} other {gewinnt}} · {reason}",
   "numbersRankSuggestedMovesFor": "Die Zahlen zeigen die Rangfolge der empfohlenen Züge für dich.",
   "numbersOnBoardRankTop": "Die Zahlen auf dem Brett zeigen die 5 besten Züge für die Seite am Zug. Das ist eine Schätzung, kein Beweis, und beide sehen dieselben Empfehlungen.",
   "retryBotMove": "Bot-Zug erneut versuchen",

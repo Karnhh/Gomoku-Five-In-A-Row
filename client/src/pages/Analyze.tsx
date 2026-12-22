@@ -8,6 +8,7 @@ import { boardFromLabels, cellLabel, emptyBoard, findWinner, isFull, other } fro
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
+import { ThinkTimes } from '../components/ThinkTimes.tsx';
 import PictureImport from '../components/PictureImport.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
 import { ResultSkeleton } from '../components/Skeleton.tsx';
@@ -15,7 +16,6 @@ import type { ImportedBoard } from '../components/PictureImport.tsx';
 import { boardToRows } from '@gomoku/ai/neuro-symbolic';
 import type { Ghost } from '../components/Board.tsx';
 import SubTreeView, { fmtScore } from '../components/SubTreeView.tsx';
-import { THINK_TIMES } from '../ai-worker/client.ts';
 import { WIN, WIN_THRESHOLD, buildTree } from '@gomoku/ai/game-playing';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import { SAMPLE } from '../data/positions.ts';
@@ -394,16 +394,7 @@ export default function Analyze() {
                   <span className="mono">{t('common.sec', { seconds: timeMs / 1000 })}</span>
                 </summary>
                 <div className="panel-head">
-                  <div className="field">
-                    <span className="field-label">{t('common.timeLimit')}</span>
-                    <SlidingChoices className="small fill" role="group" aria-label={t('common.timeLimit')}>
-                      {THINK_TIMES.map((ms) => (
-                        <button key={ms} aria-pressed={timeMs === ms} onClick={() => setTimeMs(ms)}>
-                          {t('common.sec', { seconds: ms / 1000 })}
-                        </button>
-                      ))}
-                    </SlidingChoices>
-                  </div>
+                  <ThinkTimes timeMs={timeMs} onTime={setTimeMs} />
                   <label className="check">
                     <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
                     <span>{t('common.showMoveRankings')}</span>

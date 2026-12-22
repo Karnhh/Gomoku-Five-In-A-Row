@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { cellLabel } from '@gomoku/shared/rules';
-import { THINK_TIMES } from '../ai-worker/client.ts';
 import { useLang } from '../i18n/index.tsx';
 import { fmtScore } from './SubTreeView.tsx';
-import { SlidingChoices } from './SlidingChoices.tsx';
+import { ThinkTimes } from './ThinkTimes.tsx';
 import type { Advice } from './useAdvice.ts';
 
 interface Props {
@@ -79,16 +78,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               {t('common.separator')}
               {t('common.sec', { seconds: timeMs / 1000 })}
             </summary>
-            <div className="field">
-              <span className="field-label">{t('common.timeLimit')}</span>
-              <SlidingChoices className="small fill" role="group" aria-label={t('common.timeLimit')}>
-                {THINK_TIMES.map((ms) => (
-                  <button key={ms} aria-pressed={timeMs === ms} onClick={() => onTime(ms)}>
-                    {t('common.sec', { seconds: ms / 1000 })}
-                  </button>
-                ))}
-              </SlidingChoices>
-            </div>
+            <ThinkTimes timeMs={timeMs} onTime={onTime} />
           </details>
           {/* One shape in every state, so the panel never changes height and the buttons under it
               never jump: a status row (thinking, how long it took, or what it is waiting for), then
