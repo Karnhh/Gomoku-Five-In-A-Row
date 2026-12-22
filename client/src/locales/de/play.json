@@ -10,7 +10,7 @@
   "player2First": "Spieler 2 beginnt",
   "playAgainstBot": "Gegen den Bot spielen",
   "passAndPlay": "Zu zweit an einem Gerät",
-  "playAgainstMoveAdviceEngine": "Spiel gegen die Engine, die auch die Züge empfiehlt. Wer zuerst fünf in einer Reihe hat, gewinnt.",
+  "playAgainstMoveAdviceEngine": "Der Bot berechnet seine Züge mit derselben Engine, die dir Züge empfiehlt. Wer zuerst fünf in einer Reihe hat, gewinnt.",
   "takeTurnsOnThisDevice": "Spielt abwechselnd an diesem Gerät. Wer zuerst fünf in einer Reihe hat, gewinnt.",
   "difficulty": "Schwierigkeit",
   "bot": "Bot",

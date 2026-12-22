@@ -96,3 +96,9 @@
     overflow-wrap: anywhere;
   }
 }
+@media (max-width: 340px) {
+  :lang(egy) .nav a.link {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
