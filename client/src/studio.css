@@ -1220,7 +1220,7 @@ details.closing > summary::after {
   inset-inline-end: 0;
   top: calc(100% + 6px);
   z-index: 4;
-  width: min(260px, calc(100vw - 20px));
+  width: min(290px, calc(100vw - 20px));
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: 15px;
@@ -1244,6 +1244,7 @@ details.closing > summary::after {
 }
 .lang-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-height: min(420px, calc(100dvh - var(--nav-h) - 96px));
   overflow: auto;
   overscroll-behavior: contain;
@@ -1295,8 +1296,8 @@ details.closing > summary::after {
   stroke: var(--stone-w-edge);
 }
 /* As faint as the stone the board shows under the pointer (.hover-ghost). */
-.can-hover .lang-list button:hover .stone,
-.lang-list button:focus-visible .stone {
+.can-hover .lang-list button:not([aria-pressed='true']):hover .stone,
+.lang-list button:not([aria-pressed='true']):focus-visible .stone {
   opacity: 0.45;
 }
 .lang-list button[aria-pressed='true'] b {

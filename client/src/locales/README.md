@@ -44,11 +44,27 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Ancient Egyptian
+
+It is a language like the others: every text is translated, and only names, code and formulas that Persian keeps in Latin letters stay so (a test checks this). What is special about it:
+
+- [`egy-Egyp.md`](egy-Egyp.md) lists every word with its spelling and meaning. A test rejects a word that is not in it.
+- Browsers know neither the language nor its numbers. [`i18n/egyptian/`](../i18n/egyptian) has the numbers, the styles and the font. A text needs only the plural forms `other` and `=0`, `=1`, `=2`.
+- The font holds only the signs in use, and a test names the ones it lacks. To add some, install [fonttools](https://github.com/fonttools/fonttools), take `noto-sans-egyptian-hieroglyphs-egyptian-hieroglyphs-400-normal.woff2` from the npm package `@fontsource/noto-sans-egyptian-hieroglyphs`, put every sign (the old ones, the new ones, the space and the no-break space) in `signs.txt` and run:
+
+  ```sh
+  pyftsubset noto-sans-egyptian-hieroglyphs-egyptian-hieroglyphs-400-normal.woff2 --text-file=signs.txt \
+    --flavor=woff2 --layout-features='' --no-hinting --name-IDs='*' --output-file=noto-sans-egyptian-hieroglyphs.woff2
+  ```
+
+Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts), and its name in `common` if browsers do not know the language.
+
 ## Change or add a text
 
 Add the key to every finished language, then call `t('file.key', { value })`. A text with bold words, or with a page element as a value, needs `rich('file.key', { undo: <button>…</button> })` instead. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
 
 ## Not ready yet
 
-- **Fonts:** the site ships Latin and Thai letters. Other scripts use the visitor's own fonts.
+- **Fonts:** the site ships Latin and Thai letters and hieroglyphs. Other scripts use the visitor's own fonts.
 - **German and Persian** are complete, but no native speaker has checked them yet.
+- **Ancient Egyptian** is complete, but no Egyptologist has checked it yet.

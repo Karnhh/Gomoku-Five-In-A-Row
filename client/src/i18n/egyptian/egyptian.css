@@ -1,0 +1,98 @@
+/* Ancient Egyptian in hieroglyphs. Everything but the font applies to a page in this language, and to
+   its name in the language menu. */
+
+/* Only the signs this site uses: locales/README.md says how to add one. */
+@font-face {
+  font-family: 'Noto Sans Egyptian Hieroglyphs';
+  src: url('./noto-sans-egyptian-hieroglyphs.woff2') format('woff2');
+  font-display: block; /* empty for a moment rather than boxes */
+  size-adjust: 125%; /* birds and people need more room than letters */
+  unicode-range: U+20, U+A0, U+13000-1342F;
+}
+
+/* Numbered lists count like the sentences. */
+@counter-style hieroglyphs {
+  system: additive;
+  range: 1 99;
+  additive-symbols:
+    90 '𓎎',
+    80 '𓎍',
+    70 '𓎌',
+    60 '𓎋',
+    50 '𓎊',
+    40 '𓎉',
+    30 '𓎈',
+    20 '𓎇',
+    10 '𓎆',
+    9 '𓐂',
+    8 '𓐁',
+    7 '𓐀',
+    6 '𓏿',
+    5 '𓏾',
+    4 '𓏽',
+    3 '𓏼',
+    2 '𓏻',
+    1 '𓏺';
+  suffix: ' ';
+}
+:lang(egy) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: hieroglyphs;
+}
+
+[lang|='egy'] {
+  --font: 'Noto Sans Egyptian Hieroglyphs', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Noto Sans Egyptian Hieroglyphs', ui-monospace, monospace;
+  font-family: var(--font);
+  font-synthesis: none; /* the outlines run together when a browser thickens them */
+  -webkit-text-stroke: 0.012em currentColor; /* the font has one weight, a thin one */
+  overflow-wrap: break-word; /* scribes broke a line wherever it was full */
+}
+:lang(egy) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+:lang(egy) :is(p, li, td, th, .page h1, h2, h3, summary, .callout) {
+  line-height: 1.75;
+}
+/* Signs have one weight. Scribes set words apart in red. */
+:lang(egy) :is(p, li) > b {
+  color: var(--seal);
+}
+
+/* What stays in letters sits on the line as on every other page: the name of the site, the code of
+   the language, and the names of the others in the menu. */
+:lang(egy) :is(.brand, .lang-code, .lang-list b:not([lang|='egy'])) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+:lang(egy) :is(.brand, .welcome h1) {
+  -webkit-text-stroke: 0;
+}
+
+/* Labels meant for one line take two where a phone has no room for them. */
+:lang(egy) .multi-roster {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+@media (max-width: 480px) {
+  :lang(egy) .replay .btn {
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+  }
+  :lang(egy) .seg.modes > * {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+    white-space: normal;
+    text-align: center;
+  }
+  :lang(egy) .thinking > span {
+    font-size: 12px;
+  }
+  :lang(egy) .data-table {
+    font-size: 13px;
+  }
+  :lang(egy) .data-table :is(th, td) {
+    min-width: 3.6em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

@@ -129,6 +129,15 @@ export default function References() {
           <li>{t('references.boardReadingResultsInSection')}</li>
           <li>{t('references.boardDiagramsPatternExamplesAnd')}</li>
           <li>{t('references.figureOf572LinesIs')}</li>
+          <li>
+            {rich('references.wordsInHieroglyphs', {
+              dictionary: (
+                <a href="https://en.wiktionary.org/wiki/Category:Egyptian_lemmas" target="_blank" rel="noreferrer">
+                  Wiktionary
+                </a>
+              ),
+            })}
+          </li>
         </ul>
       </section>
 
@@ -138,6 +147,10 @@ export default function References() {
           <li>
             IBM Plex Sans Thai, IBM Plex Mono (IBM Corp.) · SIL Open Font License 1.1 ·{' '}
             {t('references.fontFilesFromFontsourceServed')}
+          </li>
+          <li>
+            Noto Sans Egyptian Hieroglyphs (The Noto Project Authors) · SIL Open Font License 1.1 ·{' '}
+            {t('references.onlySignsUsedHere')}
           </li>
           <li>React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver · MIT / Apache-2.0 License</li>
           {import.meta.env.PROD && (
