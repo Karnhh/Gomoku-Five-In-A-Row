@@ -15,7 +15,7 @@ export interface Language {
   numbersLike?: string;
   /** A language with the same plural forms, if browsers have no plural rules for this one. */
   pluralsLike?: string;
-  /** Still being translated or not yet checked by a native speaker: local and dev sites only. */
+  /** Still being translated: shown on local and dev sites only. */
   draft?: boolean;
 }
 

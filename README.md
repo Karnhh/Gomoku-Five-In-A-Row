@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site supports Thai, English, light and dark themes.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in nine languages: Thai, English, German, Friulian, Persian, Swati, Japanese, Tahitian and Ancient Egyptian in hieroglyphs. It has light and dark themes, and the scenery on the home page changes with the seasons and festivals.
 
 [Play against the bot](#play-against-the-bot) · [3–8 players](#38-players) · [Controls](#screens-and-input) · [Run locally](#getting-started) · [Deploy](#deploying-to-vercel)
 
@@ -14,6 +14,7 @@ Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move sugges
 
 | Page                          | What you can do                                                                 |
 | ----------------------------- | ------------------------------------------------------------------------------- |
+| `/`                           | Watch a short example game and start playing.                                   |
 | `/play`                       | Play on one device, open the two-player online lobby, or choose **Vs. bot**.    |
 | `/multi`                      | Play with 3–8 people on one device or online, with an optional clock.           |
 | `/analyze`                    | Set up or import a position, see suggested moves, or explore the game tree.     |
@@ -77,7 +78,8 @@ Restarting the API clears the test rooms. Use synthetic boards for picture tests
 - **Keyboard.** Press Tab to move between controls and Enter to select an option or open and close **Game settings**.
 - **Motion.** Enable Reduce Motion on your device to skip the sliding highlight and menu animations.
 - **Responsive layout.** Check both orientations on small and large screens, including zoomed text and safe areas around notches and the home bar.
-- **Landscape.** On screens up to 560 CSS pixels high or 860 CSS pixels wide, the board fits below the header on the left. The controls on the right scroll independently.
+- **Landscape.** In a landscape window at least 500 CSS pixels wide, and up to 560 high or 860 wide, the board fits below the header on the left. The controls on the right scroll independently. A narrower window keeps the controls below the board, even when it is wider than tall. In the smallest iPad windows no bar stays fixed over the board.
+- **Appearance.** The sun button in the header sets the light, dark or system theme. It also sets the scenery on the home page: by date, one fixed season or none, with or without festival scenes and animations.
 - **Hover.** Use a mouse, trackpad or compatible pen to hover over an empty intersection. A faint stone shows the color to move.
 - **High refresh rates.** Check animation smoothness on the target device with advice running. The browser schedules each frame, so the actual frame rate can vary.
 
@@ -92,6 +94,7 @@ shared/   rules.ts            the rules: checkWin, isValidMove (used by client a
           multi.ts            turns and results of a 3–8 player game
           room.ts             types of the online-room API
           multiroom.ts        types of the 3–8 player room API
+          text.ts             line breaks: keeps a number together with what it counts
 client/   Vite + React + TypeScript (the website)
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
   src/vision/                 shrinks screenshots and calls the server to read them
@@ -100,18 +103,24 @@ client/   Vite + React + TypeScript (the website)
   src/i18n/                   loads a language, fills in values and plurals, keeps the folders in step
   src/local/                  local game state, turn clocks and move validation
   src/pages/                  page layout and interaction
+  src/scenery/                home page seasons and festivals, their dates, and the /admin previews
+  src/data/                   sample positions and stone colors
   src/online/                 room API, lobby, seats, snapshots and shared room controls
     useRoomMoves.ts           move confirmation and on-device advice in both online modes
     moveAdvice.ts             advice statistics for each move confirmed by the server
+    roomTransport.ts          sends room requests, with their time limits and errors
   src/styles/                 base/ and studio/ rules in the order set by styles.css and studio.css
   src/theory/                 interactive theory demos and diagram data
 server/   Express + TypeScript
+  src/app.ts                  puts the middleware and routes together
+  src/local.ts                runs the API on your machine
   src/game.ts                 two-player room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
   src/store.ts                room storage and deployment-specific database selection
   src/roomActions.ts          shared joins, readiness checks and retries on conflicting updates
   src/rooms.ts                two-player room routes (/api/rooms)
   src/multirooms.ts           3–8 player room routes (/api/multi)
+  src/log.ts                  the fields of an event and of a finished game (see Logging)
   src/multiLog.ts             multiplayer event and finished-game records
   src/http.ts                 helpers both room routers share (codes, tokens, errors)
   src/security.ts             security headers, rate limits, hashed seat tokens
@@ -302,7 +311,7 @@ flowchart TB
 - **Before enabling Gemini** — review the [Gemini API terms](https://ai.google.dev/gemini-api/terms), including intended use, age restrictions, regions and billing. Keep it off for an audience likely to include minors. On Vercel, without `GEMINI_PAID=true`, the API rejects Gemini reads in the EEA, Switzerland and the UK, and when it cannot identify the country. Set that flag only for a verified paid project. This check alone cannot establish eligibility.
 - **Why it points instead of writing the board:** asked to write 15 rows of `.` `X` `O`, models have to count lines and put stones one or two lines off. Pointing at positions is what they do well, and the counting is done by exact arithmetic. With `gemini-3.5-flash-lite`, this took a real screenshot from 8 wrong points to none in most runs, and a 28-stone photo from 34–37 wrong points to 0–4. The mistakes left are mostly missed stones: the stone-count rule catches them only when the counts become impossible, so the zoomed second reading and the person's check still matter. A stone more than 0.45 of a square from every intersection is rejected and one more than 0.35 away is marked for checking; both values come from measurements on real pictures (correct stones were up to 0.48 away, wrong ones 0.51 and more). The answer shape is also sent as a JSON schema (structured output), so the model cannot write broken JSON; a model that refuses that option is asked again without it.
 - **Configuration** — keep `GEMINI_API_KEY` on the backend. Remove it to turn off real model calls. `VISION_MOCK=true` takes precedence over the key. Rebuild or redeploy after changes.
-- **Without a key:** run the API with `VISION_MOCK=true` (the `api-mock` entry in `.claude/launch.json`) to try every step with a stand-in model.
+- **Without a key:** run the API with `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server` to try every step with a stand-in model.
 - **Camera** — supported controls depend on the camera, OS and browser. Check lens selection, focus, resolution, orientation, permission denial and camera release on physical devices.
 - **Picture handling** — the browser prepares the JPEG locally and checks the API mode before a read. The initial read sends the entire resized picture. A crop retry sends a crop and the earlier board. Mock reads send data to the app server only. Gemini reads forward the picture to Google and can involve retries. The app does not write pictures to MongoDB. Review provider policies, host logs and retention separately. Avoid identifiable people or private information in the frame.
 - **Experiment:** put screenshots and their right answers in `experiments/vision/` and run `npm run vision:eval`; add `-- --max-calls=6` to cap how many times the model is called (see the README there).
@@ -338,7 +347,7 @@ To put online play on the internet, follow [Deploying to Vercel](#deploying-to-v
 
 The site has no accounts and no passwords; what it protects is who holds which seat, the database, and the picture-reading quota. Checked against the OWASP Top 10 and the DVWA list (brute force, injection, CSRF, file inclusion and upload, weak session IDs, XSS, weak cryptography).
 
-- **Seats:** a seat is opened by a 128-bit random token (made with Node's `crypto` or the browser's `crypto.getRandomValues`). The database stores only its SHA-256 hash, and tokens are compared in constant time, so a copy of the database hands out no seats. Rooms created before this change keep working until they expire.
+- **Seats:** a seat is opened by a 128-bit random token (made with Node's `crypto` or the browser's `crypto.getRandomValues`). The database stores only its SHA-256 hash, and tokens are compared in constant time, so a copy of the database hands out no seats.
 - **Access** — seat keys travel in an `Authorization` header. CORS limits browser origins. Protect the API separately. Scripts on this origin can read persisted keys. See [OWASP guidance on local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage).
 - **Rate limits** (`server/src/security.ts`), per client:
 
@@ -354,7 +363,7 @@ The site has no accounts and no passwords; what it protects is who holds which s
 - **Input:** room codes must be 5 characters of the code alphabet, cells whole numbers on the board, options one of the allowed values, and the advice block is rebuilt field by field. Database queries are built only from these checked values, so there is no NoSQL injection. Bodies are capped at 10 KB (8 MB for pictures), and a picture must really start like a PNG, JPEG or WebP file, not just claim to be one.
 - **Output:** React escapes all text and the site never inserts HTML, evaluates code, or runs shell commands. Errors from the model service are written to the server log only; visitors see a plain message.
 - **Headers:** the API sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, a CSP that allows nothing, and HSTS on Vercel; it does not name its framework. The built site carries a Content Security Policy (scripts from the site only; data only to the site and its API) and `client/vercel.json` adds framing protection, `Permissions-Policy` (the camera for this site only), `Referrer-Policy`, `Cross-Origin-Opener-Policy` and HSTS.
-- **Availability** — if a database connection fails the API can retry on a later request. A disabled room service returns 503 independently of photo reading. The client stops automatic retries on that response and retains the seat key.
+- **Availability** — if a database connection fails the API can retry on a later request. A disabled room service returns 503 independently of photo reading. The client stops automatic retries on that response and retains the seat key. Each room request has a time limit: 4 seconds to read the room and 10 seconds for an action. Reading is tried again by itself. A failed action shows a message, and the player can try again.
 - **Dependencies** — use the lockfile and check `npm audit`, runtime advisories and provider runtime versions before release. CI fails for high or critical npm advisories.
 - **Secrets** live only in `server/.env` (never committed) and in Vercel's environment variables. If one has ever been shown somewhere else, change it in MongoDB Atlas or Google AI Studio and update Vercel.
 
@@ -422,7 +431,7 @@ For `start`, `color` is the last player to confirm in a two-player room. In a 3�
 | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | `ply`            | number of stones on the board after this move (1 = the first stone)                                         |
 | `cell`           | the point as a number 0–224: `row × 15 + column`, counted from the top-left                                 |
-| `label`          | the same point as a board label: column `A`–`O`, row `1`–`15` from the bottom (`H8` is the centre)          |
+| `label`          | the same point as a board label: column `A`–`O`, row `1`–`15` from the bottom (`H8` is the center)          |
 | `thinkMs`        | time from the start of this player's turn to the move, in ms, measured by the server                        |
 | `clock`          | ms left after the move. Two players use `[black, white]`. For 3–8 players use `clock[seat]` starting at 1.  |
 | `advice.on`      | was "Show next-move advice" switched on                                                                     |
@@ -454,6 +463,8 @@ When advice is off, `advice.on` is `false` and every other `advice` field is `nu
 
 #### Example
 
+This game was recorded before the `start` event and the `roomId` and `env` fields were added. Newer games have all three.
+
 ```json
 {"type":"create","code":"JARZ5","game":1,"at":"2026-11-13T18:19:52.268Z","color":1,"minutes":5,"first":"me"}
 {"type":"join","code":"JARZ5","game":1,"at":"2026-11-13T18:19:54.704Z","color":2}
@@ -465,7 +476,7 @@ When advice is off, `advice.on` is `false` and every other `advice` field is `nu
 
 The fourth line reads: Black placed the 5th stone on G9 after 5.6 s. Advice was on with 30 s selected; the player had changed the time twice and pressed Stop once, moved before the search finished, and picked the 3rd suggestion while the top one was H9.
 
-#### Things to know before analysing
+#### Things to know before analyzing
 
 - **The `advice` block is reported by the browser.** The server keeps only well-formed values but cannot check that they are true. Everything else (`thinkMs`, `clock`, the moves, the result) is decided by the server.
 - **`rank: null` has two causes:** the player ignored the list, or moved before it appeared. `advice.shown` tells them apart.
@@ -566,7 +577,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บรองรับภาษาไทยและอังกฤษ รวมถึงธีมสว่างและมืด
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี 9 ภาษา ได้แก่ ไทย อังกฤษ เยอรมัน ฟรูลี เปอร์เซีย สวาติ ญี่ปุ่น ตาฮิตี และอียิปต์โบราณ (อักษรภาพ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 [เล่นกับบอท](#เล่นกับบอท) · [เล่น 3–8 คน](#เล่น-38-คน) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [เปิดเว็บในเครื่อง](#เริ่มใช้งาน) · [ขึ้น Vercel](#วิธี-deploy-บน-vercel)
 
@@ -574,6 +585,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 | หน้า                           | ใช้ทำอะไร                                                 |
 | ----------------------------- | -------------------------------------------------------- |
+| `/`                           | ดูตัวอย่างเกมสั้น ๆ แล้วเริ่มเล่น                                 |
 | `/play`                       | เล่นสองคนบนเครื่องเดียว เปิดห้องออนไลน์สองคน หรือเลือก **กับบอท**  |
 | `/multi`                      | เล่น 3–8 คนบนเครื่องเดียวหรือออนไลน์ เลือกจับเวลาได้              |
 | `/analyze`                    | จัดกระดานเองหรือนำเข้าจากรูป ดูตาที่แนะนำ หรือสำรวจต้นไม้เกม       |
@@ -637,7 +649,8 @@ npm run bundle -w server
 - **คีย์บอร์ด** กด Tab เพื่อย้ายไปยังปุ่มที่ต้องการ แล้วกด Enter เพื่อเลือกตัวเลือก หรือเปิดและปิดเมนู **ตั้งค่าเกม**
 - **การเคลื่อนไหว** เปิดโหมดลดการเคลื่อนไหวในการตั้งค่าของอุปกรณ์เพื่อข้ามแอนิเมชันของกรอบตัวเลือกและเมนู
 - **ขนาดหน้าจอ** ลองใช้ทั้งจอเล็กและจอใหญ่ในแนวตั้งและแนวนอน ตรวจข้อความเมื่อขยายขนาดและพื้นที่รอบรอยบากกับแถบโฮม
-- **แนวนอน** บนจอที่สูงไม่เกิน 560 พิกเซล CSS หรือกว้างไม่เกิน 860 พิกเซล CSS กระดานจะอยู่ใต้เมนูทางซ้าย ส่วนแผงควบคุมทางขวาเลื่อนแยกได้
+- **แนวนอน** ในหน้าต่างแนวนอนที่กว้างอย่างน้อย 500 พิกเซล CSS และสูงไม่เกิน 560 หรือกว้างไม่เกิน 860 กระดานจะอยู่ใต้เมนูทางซ้าย ส่วนแผงควบคุมทางขวาเลื่อนแยกได้ ถ้าหน้าต่างแคบกว่านั้น แผงควบคุมจะอยู่ใต้กระดานแม้หน้าต่างจะกว้างกว่าสูง และในหน้าต่างเล็กที่สุดของ iPad จะไม่มีแถบใดค้างทับกระดาน
+- **รูปลักษณ์** ปุ่มดวงอาทิตย์ด้านบนใช้เลือกธีมสว่าง มืด หรือตามระบบ และตั้งฉากหน้าแรกให้เปลี่ยนตามวันที่ คงไว้ฤดูเดียว หรือไม่มีฉาก พร้อมเปิดหรือปิดฉากเทศกาลและภาพเคลื่อนไหว
 - **ดูตำแหน่งก่อนวาง** ใช้เมาส์ แทร็กแพด หรือปากกาที่รองรับการชี้เหนือหน้าจอ ชี้ที่จุดตัดว่างเพื่อดูหมากจาง ๆ สีของฝ่ายที่กำลังจะเดิน
 - **จอรีเฟรชเรตสูง** ลองดูความลื่นไหลบนอุปกรณ์จริงขณะเปิดคำแนะนำ เบราว์เซอร์เป็นตัวกำหนดจังหวะวาดภาพ อัตราเฟรมที่ได้จึงอาจต่างจากอัตรารีเฟรชจอ
 
@@ -652,6 +665,7 @@ shared/   rules.ts            กติกา: checkWin, isValidMove (ใช้�
           multi.ts            ลำดับตาและผลแพ้ชนะของเกม 3–8 คน
           room.ts             type ของ API ห้องออนไลน์
           multiroom.ts        type ของ API ห้อง 3–8 คน
+          text.ts             การตัดบรรทัด: ให้ตัวเลขอยู่ติดกับสิ่งที่นับ
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
   src/vision/                 ย่อรูปแคปจอ แล้วส่งให้ server อ่าน
@@ -660,18 +674,24 @@ client/   Vite + React + TypeScript (ตัวเว็บ)
   src/i18n/                   โหลดภาษา ใส่ค่าและพหูพจน์ และตรวจให้ทุกโฟลเดอร์ตรงกัน
   src/local/                  สถานะเกมในเครื่อง นาฬิกา และการตรวจตาเดิน
   src/pages/                  หน้าจอและการโต้ตอบกับผู้ใช้
+  src/scenery/                ฉากฤดูกาลและเทศกาลของหน้าแรก วันที่ที่ใช้ และหน้า /admin สำหรับทดลองฉาก
+  src/data/                   ตำแหน่งตัวอย่างและสีหมาก
   src/online/                 เรียก API จัดการที่นั่งและสถานะห้อง รวมถึงปุ่มที่ห้องทั้งสองแบบใช้ร่วมกัน
     useRoomMoves.ts           ยืนยันการวางหมากและแสดงคำแนะนำในเครื่องผู้เล่นทั้งสองโหมดออนไลน์
     moveAdvice.ts             เก็บสถิติการใช้คำแนะนำในแต่ละตาที่เซิร์ฟเวอร์ยืนยัน
+    roomTransport.ts          ส่งคำขอของห้อง กำหนดเวลารอและข้อผิดพลาด
   src/styles/                 แยกกฎไว้ใน base/ และ studio/ โดยกำหนดลำดับโหลดใน styles.css และ studio.css
   src/theory/                 ตัวอย่างโต้ตอบและข้อมูลแผนภาพหน้าทฤษฎี
 server/   Express + TypeScript
+  src/app.ts                  รวม middleware และ route ทั้งหมด
+  src/local.ts                รัน API ในเครื่อง
   src/game.ts                 ตรรกะของห้อง 2 คน เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
   src/store.ts                เก็บห้องและเลือกฐานข้อมูลตามสภาพแวดล้อม
   src/roomActions.ts          จัดการการเข้าห้อง ยืนยันความพร้อม และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
   src/rooms.ts                route ของห้อง 2 คน (/api/rooms)
   src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
+  src/log.ts                  ฟิลด์ของเหตุการณ์และของเกมที่จบแล้ว (ดูหัวข้อการเก็บ log)
   src/multiLog.ts             สร้างบันทึกเหตุการณ์และสรุปผลเกม 3–8 คน
   src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (รหัสห้อง token การจัดการ error)
   src/security.ts             security header การจำกัดจำนวนคำขอ และการเก็บ token แบบ hash
@@ -862,7 +882,7 @@ flowchart TB
 - **ก่อนเปิด Gemini** ตรวจ [เงื่อนไข Gemini API](https://ai.google.dev/gemini-api/terms) ทั้งวัตถุประสงค์ อายุ พื้นที่ และการคิดค่าบริการ หากกลุ่มผู้ใช้มีแนวโน้มรวมผู้ที่อายุต่ำกว่า 18 ปี ให้ปิด Gemini ไว้ บน Vercel ถ้าไม่ได้ตั้ง `GEMINI_PAID=true` ระบบจะปฏิเสธคำขอจาก EEA สวิตเซอร์แลนด์ สหราชอาณาจักร และกรณีระบุประเทศไม่ได้ ตั้งค่านี้เฉพาะเมื่อยืนยันแผนแบบชำระเงินแล้ว การตรวจประเทศเพียงอย่างเดียวยังยืนยันสิทธิ์ใช้งานไม่ได้
 - **ทำไมให้ระบุตำแหน่งแทนการเขียนกระดาน:** ถ้าให้เขียนเป็นตัวอักษร 15 แถว โมเดลต้องนับเส้นเองและมักเลื่อนไป 1–2 เส้น การระบุตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้โค้ดคำนวณ เมื่อทดสอบกับ `gemini-3.5-flash-lite` รูปแคปจอจริงจากผิด 8 จุดเหลือ 0 ในการทดสอบส่วนใหญ่ และรูปถ่าย 28 หมากจากผิด 34–37 จุดเหลือ 0–4 จุด ข้อผิดพลาดที่เหลือส่วนใหญ่คือหาหมากไม่ครบ ซึ่งกฎจำนวนหมากจับได้เฉพาะเมื่อจำนวนกลายเป็นไปไม่ได้ การอ่านซ้ำแบบซูมและการตรวจของคนจึงยังสำคัญ หมากที่ห่างจุดตัดทุกจุดเกิน 0.45 ช่องจะถูกปฏิเสธ และที่ห่างเกิน 0.35 ช่องจะถูกวงให้ตรวจ ค่าทั้งสองมาจากการวัดกับรูปจริง (หมากที่ถูกห่างได้ถึง 0.48 ช่อง ที่ผิดเริ่มที่ 0.51) รูปแบบคำตอบยังถูกส่งเป็น JSON schema (structured output) ทำให้โมเดลเขียน JSON ผิดไม่ได้ ถ้าโมเดลไหนไม่รองรับ จะถามซ้ำโดยไม่ส่ง schema
 - **การตั้งค่า** เก็บ `GEMINI_API_KEY` ไว้ที่ backend เท่านั้น ลบคีย์เพื่อปิดการเรียกโมเดลจริง `VISION_MOCK=true` มีผลก่อนคีย์เสมอ หลังเปลี่ยนค่าให้ build หรือ deploy ใหม่
-- **ไม่มี key:** รัน API ด้วย `VISION_MOCK=true` (รายการ `api-mock` ใน `.claude/launch.json`) เพื่อลองทุกขั้นด้วยโมเดลจำลอง
+- **ไม่มี key:** รัน API ด้วย `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server` เพื่อลองทุกขั้นด้วยโมเดลจำลอง
 - **กล้อง** ตัวเลือกขึ้นกับกล้อง ระบบปฏิบัติการ และเบราว์เซอร์ ควรตรวจการเลือกเลนส์ โฟกัส ความละเอียด การหมุนเครื่อง การปฏิเสธสิทธิ์ และการปิดกล้องบนเครื่องจริง
 - **การส่งภาพ** เบราว์เซอร์เตรียม JPEG ในเครื่องและตรวจโหมด API ก่อนส่ง ครั้งแรกส่งภาพเต็มที่ย่อแล้ว เมื่ออ่านแบบครอบซ้ำจะส่งส่วนที่ตัดพร้อมกระดานเดิม โหมดจำลองส่งถึงเซิร์ฟเวอร์ของเว็บเท่านั้น ส่วน Gemini ส่งภาพต่อไปยัง Google และอาจเรียกซ้ำ เว็บไม่เขียนภาพลง MongoDB ควรตรวจนโยบายของผู้ให้บริการ บันทึกโฮสต์ และอายุข้อมูลแยกกัน หลีกเลี่ยงการถ่ายติดคนหรือข้อมูลส่วนตัว
 - **การทดลอง:** ใส่รูปแคปจอพร้อมเฉลยใน `experiments/vision/` แล้วรัน `npm run vision:eval` เพิ่ม `-- --max-calls=6` เพื่อจำกัดจำนวนครั้งที่เรียกโมเดล (ดู README ในโฟลเดอร์นั้น)
@@ -898,7 +918,7 @@ flowchart TB
 
 เว็บนี้ไม่มีบัญชีผู้ใช้และไม่มีรหัสผ่าน สิ่งที่ต้องป้องกันคือใครถือที่นั่งไหน ฐานข้อมูล และโควตาการอ่านรูป ตรวจตาม OWASP Top 10 และรายการของ DVWA (brute force, injection, CSRF, file inclusion และ upload, session ID ที่เดาได้, XSS, การเข้ารหัสที่อ่อน)
 
-- **ที่นั่ง:** เปิดด้วย token สุ่มขนาด 128 บิต (สร้างด้วย `crypto` ของ Node หรือ `crypto.getRandomValues` ของเบราว์เซอร์) ฐานข้อมูลเก็บเฉพาะค่า SHA-256 ของ token และเทียบค่าด้วยเวลาคงที่ ถ้าข้อมูลในฐานข้อมูลรั่ว ก็เอาไปนั่งแทนใครไม่ได้ ห้องที่สร้างก่อนการเปลี่ยนนี้ยังใช้ได้จนหมดอายุ
+- **ที่นั่ง:** เปิดด้วย token สุ่มขนาด 128 บิต (สร้างด้วย `crypto` ของ Node หรือ `crypto.getRandomValues` ของเบราว์เซอร์) ฐานข้อมูลเก็บเฉพาะค่า SHA-256 ของ token และเทียบค่าด้วยเวลาคงที่ ถ้าข้อมูลในฐานข้อมูลรั่ว ก็เอาไปนั่งแทนใครไม่ได้
 - **การเข้าถึง** ส่งกุญแจที่นั่งใน header `Authorization` ส่วน CORS จำกัดต้นทางในเบราว์เซอร์ ต้องควบคุมการเข้าถึง API แยกด้วย สคริปต์จากต้นทางเดียวกับเว็บอ่านกุญแจที่เก็บไว้ได้ ดู [คำแนะนำ OWASP เรื่อง local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage)
 - **จำกัดจำนวนคำขอ** (`server/src/security.ts`) ต่อหนึ่งผู้ใช้:
 
@@ -914,7 +934,7 @@ flowchart TB
 - **ข้อมูลขาเข้า:** รหัสห้องต้องเป็นตัวอักษรของรหัสห้อง 5 ตัว ช่องต้องเป็นจำนวนเต็มบนกระดาน ตัวเลือกต้องเป็นค่าที่อนุญาต และข้อมูลคำแนะนำถูกสร้างใหม่ทีละช่อง คำสั่งฐานข้อมูลสร้างจากค่าที่ตรวจแล้วเท่านั้น จึงไม่มี NoSQL injection ขนาดคำขอจำกัด 10 KB (รูป 8 MB) และรูปต้องขึ้นต้นเหมือนไฟล์ PNG, JPEG หรือ WebP จริง ไม่ใช่แค่อ้างว่าเป็น
 - **ข้อมูลขาออก:** React escape ข้อความทั้งหมด และเว็บไม่แทรก HTML ไม่รันโค้ดจากข้อความ และไม่เรียกคำสั่ง shell ข้อผิดพลาดจากบริการโมเดลบันทึกใน log ของเซิร์ฟเวอร์เท่านั้น ผู้ใช้เห็นข้อความทั่วไป
 - **Header:** API ส่ง `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, CSP ที่ไม่อนุญาตอะไรเลย และ HSTS บน Vercel และไม่บอกชื่อ framework เว็บที่ build แล้วมี Content Security Policy (สคริปต์จากเว็บนี้เท่านั้น ส่งข้อมูลได้เฉพาะเว็บนี้และ API) และ `client/vercel.json` เพิ่มการกันฝังเว็บใน frame, `Permissions-Policy` (กล้องใช้ได้เฉพาะเว็บนี้), `Referrer-Policy`, `Cross-Origin-Opener-Policy` และ HSTS
-- **ความพร้อมใช้งาน** ถ้าเชื่อมฐานข้อมูลล้มเหลว API จะลองใหม่ได้ในคำขอถัดไป เมื่อปิดห้องไว้ API ห้องจะตอบ 503 แยกจากการอ่านรูป หน้าเว็บจะหยุดลองซ้ำอัตโนมัติและเก็บกุญแจที่นั่งไว้
+- **ความพร้อมใช้งาน** ถ้าเชื่อมฐานข้อมูลล้มเหลว API จะลองใหม่ได้ในคำขอถัดไป เมื่อปิดห้องไว้ API ห้องจะตอบ 503 แยกจากการอ่านรูป หน้าเว็บจะหยุดลองซ้ำอัตโนมัติและเก็บกุญแจที่นั่งไว้ คำขอของห้องแต่ละครั้งมีเวลารอจำกัด คือ 4 วินาทีเมื่ออ่านสถานะห้อง และ 10 วินาทีเมื่อผู้เล่นทำรายการ การอ่านสถานะจะลองใหม่เอง ส่วนรายการที่ไม่สำเร็จจะขึ้นข้อความให้ผู้เล่นลองอีกครั้ง
 - **แพ็กเกจ** ใช้ lockfile และตรวจ `npm audit` ประกาศด้านความปลอดภัยของ Node.js รวมถึงรุ่นที่โฮสต์ใช้งานก่อนปล่อยแต่ละรุ่น CI จะไม่ผ่านเมื่อ npm พบประกาศระดับสูงหรือวิกฤต
 - **ความลับ** อยู่ใน `server/.env` (ไม่เคยคอมมิต) และตัวแปรของ Vercel เท่านั้น ถ้าค่าใดเคยถูกแสดงที่อื่น ให้เปลี่ยนใน MongoDB Atlas หรือ Google AI Studio แล้วอัปเดตใน Vercel
 
@@ -1012,7 +1032,11 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 | `mode`, `players`, `by`              | เฉพาะเกม 3–8 คน: `'multi'` จำนวนผู้เล่น และที่นั่งของผู้วางหมากแต่ละตา (`winner` จึงเป็นเลขที่นั่ง 1–8)              |
 | `startedAt`, `endedAt`, `durationMs` | เวลาเริ่ม เวลาจบ และความยาวของเกม                                                                      |
 
-ตัวอย่าง log จริงอยู่ในส่วนภาษาอังกฤษด้านบน (หัวข้อ Example)
+#### ตัวอย่าง
+
+ดู log จริงของเกมหนึ่งได้ในส่วนภาษาอังกฤษ หัวข้อ [Example](#example) เกมนั้นบันทึกไว้ก่อนจะมีเหตุการณ์ `start` และฟิลด์ `roomId` กับ `env` เกมใหม่มีครบทั้งสามอย่าง
+
+บรรทัดที่ 4 อ่านได้ว่า ดำวางหมากตัวที่ 5 ที่ G9 หลังคิด 5.6 วินาที เปิดคำแนะนำไว้และเลือกเวลาคิด 30 วินาที ก่อนหน้านั้นเปลี่ยนเวลาคิด 2 ครั้งและกดหยุดคิด 1 ครั้ง ผู้เล่นวางก่อนที่การค้นจะเสร็จ และเลือกตาแนะนำอันดับ 3 ขณะที่อันดับแรกคือ H9
 
 #### สิ่งที่ควรรู้ก่อนวิเคราะห์
 

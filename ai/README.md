@@ -9,7 +9,8 @@ ai/
 ├── game-playing/              Game Playing (course topic 9)
 │   ├── engine.ts              minimax with α–β pruning, cutoff + evaluation function,
 │   │                          move ordering, iterative deepening, the sub-tree builder
-│   └── engine.test.ts
+│   ├── multi.ts               3–8 players: paranoid α–β (everyone else plays as one team)
+│   └── engine.test.ts, multi.test.ts
 └── neuro-symbolic/            Neuro-Symbolic AI
     ├── reader.ts              NEURAL side: the prompt (point at the grid's corners and every stone), gate 1 (answer shape)
     ├── geometry.ts            SYMBOLIC side: homography from the corners, stones onto intersections, gate 2
@@ -24,9 +25,9 @@ The rules of the game themselves (five in a row, legal moves) are in `shared/rul
 
 ---
 
-## 1. Game playing — `game-playing/engine.ts`
+## 1. Game playing — `game-playing/`
 
-Finds the best move for the side to move. Used by the "Next move" page and the advice in games, run in a Web Worker (`client/src/ai-worker/`) so the page does not freeze.
+Finds the best move for the side to move. Used by the Analyze page, the bot and the advice in games, run in a Web Worker (`client/src/ai-worker/`) so the page does not freeze.
 
 | Idea                                                                                                                  | Where in `engine.ts`                                       |
 | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -39,11 +40,13 @@ Finds the best move for the side to move. Used by the "Next move" page and the a
 | Iterative deepening: depth 1, 2, 3 … until the time is up                                                             | the loop in `search()`                                     |
 | The 2-ply tree shown on the page, with pruned branches                                                                | `buildTree()`                                              |
 
+Games for 3–8 players use `multi.ts`. It takes every other player as one team against the player to move (the _paranoid_ assumption, Sturtevant & Korf, 2000), so the same α–β, move ordering, iterative deepening and time limit apply: `searchMulti()`.
+
 ---
 
 ## 2. Neuro-symbolic — `neuro-symbolic/`
 
-Reads a board from a screenshot or a camera photo so the engine can analyse a game played somewhere else.
+Reads a board from a screenshot or a camera photo so the engine can analyze a game played somewhere else.
 It follows the structure of the course lab `lab_neurosymbolic_cc_act.ipynb` (LLM + Z3, after Logic-LM, Pan et al. 2023). What changes is the domain, a picture of a board instead of a legal story, and the model: Google Gemini (`gemini-robotics-er-2-preview`, which is built for locating things in pictures, with `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` as fallbacks when it is busy). The pipeline does not depend on which model it is given.
 
 อ่านกระดานจากรูปแคปจอหรือรูปจากกล้อง เพื่อให้ engine วิเคราะห์เกมที่เล่นที่อื่นได้ ใช้โครงเดียวกับ lab ของวิชา (LLM + Z3 ตามแนว Logic-LM) สิ่งที่เปลี่ยนคือโดเมน จากเรื่องเล่ากฎหมายเป็นรูปกระดาน และโมเดล ซึ่งใช้ Google Gemini ที่อ่านรูปได้ (มีตัวสำรองเมื่อโมเดลหลักไม่ว่าง) pipeline ไม่ขึ้นกับว่าใช้โมเดลไหน

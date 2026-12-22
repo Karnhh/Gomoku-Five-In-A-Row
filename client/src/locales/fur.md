@@ -1,6 +1,6 @@
 # Friulian
 
-Notes on the texts in [`fur/`](fur). No native speaker has checked them yet.
+Notes on the texts in [`fur/`](fur).
 
 - Spelling is the official one (_grafie uficiâl_, regional law 15/1996): `ç`, `cj`, `gj`, long vowels with a circumflex. The apostrophe is `’` and quotes are `«…»`.
 - The site speaks to the reader as _tu_. Verbs keep their unstressed subject: _il bot al pense_, _la partide e scomence_, _i zuiadôrs a zuin_.

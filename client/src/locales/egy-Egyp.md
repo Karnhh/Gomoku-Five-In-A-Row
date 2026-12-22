@@ -1,6 +1,6 @@
 # Ancient Egyptian words
 
-The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary has a word. No Egyptologist has checked them or the sentences yet. A correction here belongs in the texts too.
+The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary has a word. A correction here belongs in the texts too.
 
 - Meanings and spellings were looked up word by word in the Egyptian entries of [Wiktionary](https://en.wiktionary.org/wiki/Category:Egyptian_lemmas). The short meanings below are this site's own wording.
 - \* marks a word made for this site.
