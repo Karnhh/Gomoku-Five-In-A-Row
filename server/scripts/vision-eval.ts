@@ -9,7 +9,7 @@
 // Put pairs of files in experiments/vision/:
 //   game1.png   a picture of a board (screenshot or photo)
 //   game1.txt   the right answer: 15 lines of 15 characters, "." empty, "X" black, "O" white
-//               (on the site: set the board up on "Next move", then "Copy as text")
+//               (on the site: set the board up on Analyze, then Board tools → Copy as text)
 //
 // Results are printed and saved to experiments/vision/results.json and results.csv.
 

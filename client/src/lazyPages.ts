@@ -18,7 +18,7 @@ const load = {
 
 /** The Theory page (loaded on demand). */
 export const Theory = lazy(load.theory);
-/** The "Next move" page (loaded on demand). */
+/** The Analyze page (loaded on demand). */
 export const Analyze = lazy(load.analyze);
 /** The 3–8 player setup page (loaded on demand). */
 export const MultiPlay = lazy(load.multi);

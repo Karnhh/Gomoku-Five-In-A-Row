@@ -15,7 +15,7 @@ A visitor downloads only the language they read.
 2. Copy `en/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
 3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
 4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
-5. When a native speaker has checked every text, remove `draft: true`. The tests then require the language to be complete.
+5. When every text is translated and checked on the pages, remove `draft: true`. The tests then require the language to be complete.
 
 ## Writing a text
 
@@ -50,7 +50,6 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - No spaces between Japanese and Latin letters or digits. Digits are half-width; `、。「」（）：？` are full-width.
 - `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `第3節`) by adding U+2060. Do not type it in a text.
 - A text that names a button or a tab puts its exact label in `「」`.
-- No native speaker has checked the texts yet.
 
 ## Ancient Egyptian
 
@@ -71,11 +70,8 @@ Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../
 
 Add the key to every finished language, then call `t('file.key', { value })`. A text with bold words, or with a page element as a value, needs `rich('file.key', { undo: <button>…</button> })` instead. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
 
-## Not ready yet
+## Languages and fonts
 
-- **Fonts:** the site ships Latin and Thai letters and hieroglyphs. Other scripts use the visitor's own fonts.
-- **Swati** is complete, but no native speaker has checked it yet.
-- **German and Persian** are complete, but no native speaker has checked them yet.
-- **Friulian** is complete, but no native speaker has checked it yet.
-- **Ancient Egyptian** is complete, but no Egyptologist has checked it yet.
-- **Tahitian** is complete, but no native speaker has checked it yet.
+All nine languages are complete and have the same standing. [`fur.md`](fur.md), [`ss.md`](ss.md), [`ty.md`](ty.md) and [`egy-Egyp.md`](egy-Egyp.md) explain the words chosen in four of them.
+
+The site ships Latin and Thai letters and hieroglyphs. Other scripts use the visitor's own fonts.
