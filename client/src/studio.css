@@ -3195,11 +3195,10 @@ html {
   }
 }
 
-/* The smallest windows on an iPad show about 370 × 330 px of page: nothing there stays in place
-   over the board, which is as large as the window with the turn line still in view below it.
-   svh, because Safari's bars fold away on scrolling and the board must not grow under a finger. */
-@media (max-width: 499.98px) and (max-height: 420px),
-  (orientation: landscape) and (max-width: 499.98px) and (max-height: 500px) {
+/* The smallest windows on an iPad show about 370 × 330 px of page (smallWindow.ts marks them):
+   nothing there stays in place over the board, which is as large as the window with the turn
+   line still in view below it. svh does not change when Safari's bars fold away on scrolling. */
+.small-window {
   .nav {
     position: relative;
   }
