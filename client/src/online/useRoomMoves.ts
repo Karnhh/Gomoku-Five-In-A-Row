@@ -41,11 +41,13 @@ export function useRoomMoves({ room, board, canAdvise, busy, play }: Options) {
   const tap = useRef<(point: number) => void>(() => {});
   useLayoutEffect(() => {
     tap.current = (point) => {
-      if (busy || !play || !moves) return;
+      if (!play || !moves) return;
+      // Marking a point sends nothing, so it also works while another request is on its way.
       if (confirm && point !== cell) {
         setCell(point);
         return;
       }
+      if (busy) return;
       setCell(null);
       const visible = on ? { timeMs, result: advice.result, complete: advice.complete } : null;
       void play(point, log.forMove(moves.length, point, visible));
