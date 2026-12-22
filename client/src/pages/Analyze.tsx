@@ -40,7 +40,7 @@ const sampleSnap = (): Snap => ({
 
 /** The analysis page. */
 export default function Analyze() {
-  const { t, num } = useLang();
+  const { t, rich, num } = useLang();
   const [params] = useSearchParams();
 
   // starts from an empty board, unless a position was passed in the link
@@ -441,7 +441,7 @@ export default function Analyze() {
                         {t('analyze.alphaBetaCutoffs')} <b className="mono">{num(shown.cutoffs)}</b>
                       </span>
                       <span>
-                        <b className="mono">{Math.round(shown.timeMs)}</b> ms
+                        {rich('analyze.milliseconds', { time: <b className="mono">{Math.round(shown.timeMs)}</b> })}
                       </span>
                     </div>
                   </details>

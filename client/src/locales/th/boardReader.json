@@ -11,6 +11,8 @@
   "browser": "เบราว์เซอร์",
   "server": "เซิร์ฟเวอร์",
   "apiKeyLivesOnlyHere": "API key อยู่ที่นี่ที่เดียว",
+  "neural": "Neural",
+  "symbolic": "Symbolic",
   "numbersMatchStepsBelowWarm": "ตัวเลขตรงกับขั้นตอนด้านล่าง สีแดงอ่อนคือส่วน neural ซึ่งเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก ทุกคำตอบจากส่วนนี้จึงต้องผ่านส่วน symbolic สีเขียวอมฟ้าก่อนถึงมือคน",
   "picture": "รูป",
   "screenshotPasteCamera": "แคปจอ · วาง · กล้อง",

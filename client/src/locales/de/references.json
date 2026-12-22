@@ -11,6 +11,7 @@
   "setsProjectsScopeTopics4": "Legt den Umfang des Projekts fest (Themen 4–9 und neuro-symbolische KI) und verlinkt das Lehrbuch und die Folien oben. Die Notebooks des Kurses zu Spielen (Tic Tac Toe mit vollständigem Minimax und Vier gewinnt mit α–β, Tiefengrenze und einer Bewertung aus den Steinen in noch nicht blockierten Fenstern) behandeln dieselben Ideen wie die Abschnitte 2–6 der Theorieseite. Der Code dieser Website wurde unabhängig davon geschrieben.",
   "neuroSymbolicAiLabLlm": "Übung zu neuro-symbolischer KI: ein LLM zusammen mit Z3",
   "sourceForStructureOfBoard": "Quelle für den Aufbau der Bretterkennung in Abschnitt 10 der Theorieseite: Das Modell übersetzt, Prüfungen kontrollieren, Rückmeldungen gehen zurück; der Konsistenztest; die Tabelle, welche Fehler des Modells sich finden lassen und welche nicht; und die Grenze, dass ein erfundener Fakt, der keine Regel verletzt, jede Prüfung besteht.",
+  "neuroSymbolicAi": "Neuro-symbolische KI",
   "ideaBehindReadingBoardFrom": "Die Idee hinter dem Lesen eines Bretts aus einem Bild: Das Modell übersetzt in eine Form, die sich prüfen lässt, und die symbolische Seite prüft sie und gibt Rückmeldung.",
   "sourceForComputingHomographyFrom": "Quelle für die Berechnung einer Homographie aus 4 Punktpaaren (den 4 Ecken des Gitters), mit der Orte im Bild in Orte auf dem Brett umgerechnet werden.",
   "furtherReadingOnFiveIn": "Mehr über fünf in einer Reihe",

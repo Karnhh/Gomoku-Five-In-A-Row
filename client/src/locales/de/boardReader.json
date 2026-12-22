@@ -11,6 +11,8 @@
   "browser": "Browser",
   "server": "Server",
   "apiKeyLivesOnlyHere": "der API-Schlüssel liegt nur hier",
+  "neural": "Neuronal",
+  "symbolic": "Symbolisch",
   "numbersMatchStepsBelowWarm": "Die Nummern passen zu den Schritten unten. Der warme Rotton markiert den neuronalen Teil, den einzigen ohne Garantie. Deshalb muss jede seiner Antworten durch den symbolischen Teil in Blaugrün, bevor ein Mensch sie sieht.",
   "picture": "Bild",
   "screenshotPasteCamera": "Screenshot · Einfügen · Kamera",

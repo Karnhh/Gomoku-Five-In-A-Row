@@ -38,6 +38,7 @@
   "searchStatistics": "آمار جستجو",
   "positionsSearched": "وضعیت جستجوشده",
   "alphaBetaCutoffs": "هرس α–β",
+  "milliseconds": "{time} میلی‌ثانیه",
   "aiEvaluatesLimitedSetOf": "هوش مصنوعی فقط تعداد محدودی از حرکت‌ها را ارزیابی می‌کند. بازی واقعی ممکن است فرق کند.",
   "movesPerNode": "حرکت در هر گره",
   "prunedNeverEvaluated": "هرس‌شده (هرگز ارزیابی نشده)",

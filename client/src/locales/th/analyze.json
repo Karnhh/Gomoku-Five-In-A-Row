@@ -38,6 +38,7 @@
   "searchStatistics": "สถิติการค้นหา",
   "positionsSearched": "ตำแหน่งที่ค้น",
   "alphaBetaCutoffs": "ครั้งที่ตัดกิ่ง",
+  "milliseconds": "{time} ms",
   "aiEvaluatesLimitedSetOf": "AI ประเมินจากตาที่ค้นได้ ผลจริงอาจต่างออกไป",
   "movesPerNode": "จำนวนตาที่พิจารณาต่อจุด",
   "prunedNeverEvaluated": "ถูกตัด (ไม่ต้องประเมิน)",

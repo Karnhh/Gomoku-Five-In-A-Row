@@ -34,6 +34,7 @@
   "close": "Close ×",
   "contents": "Contents ☰",
   "chooseLanguage": "Choose a language",
+  "language": "Language",
   "searchLanguages": "Search languages",
   "noMatchTryAnotherName": "No match. Try another name or a language code.",
   "draft": "draft",

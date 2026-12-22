@@ -11,6 +11,8 @@
   "browser": "Browser",
   "server": "Server",
   "apiKeyLivesOnlyHere": "the API key lives only here",
+  "neural": "Neural",
+  "symbolic": "Symbolic",
   "numbersMatchStepsBelowWarm": "Numbers match the steps below. The warm red tone marks the neural part, the only one with no guarantee of being right, so every answer from it must pass the teal symbolic part before a person sees it.",
   "picture": "Picture",
   "screenshotPasteCamera": "screenshot · paste · camera",

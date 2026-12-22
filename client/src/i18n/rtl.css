@@ -81,11 +81,6 @@
 :lang(fa) :is(.steps, ol.t-list, .refs-list) {
   list-style-type: persian;
 }
-/* A source keeps the direction of its own title, so its full stop stays at its end. */
-[dir='rtl'] .refs-list .cite {
-  unicode-bidi: plaintext;
-  text-align: right;
-}
 /* Bars fill from the side the text starts. */
 [dir='rtl'] :is(.progress i, .bar i) {
   transform-origin: right;

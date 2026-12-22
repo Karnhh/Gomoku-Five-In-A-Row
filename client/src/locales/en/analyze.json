@@ -38,6 +38,7 @@
   "searchStatistics": "Search statistics",
   "positionsSearched": "positions searched",
   "alphaBetaCutoffs": "α–β cutoffs",
+  "milliseconds": "{time} ms",
   "aiEvaluatesLimitedSetOf": "The AI evaluates a limited set of moves. Actual play may differ.",
   "movesPerNode": "Moves per node",
   "prunedNeverEvaluated": "pruned (never evaluated)",

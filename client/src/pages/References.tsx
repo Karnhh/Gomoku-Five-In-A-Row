@@ -1,7 +1,17 @@
 // The sources page (/references): books, papers and software the site is built on.
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
+
+/** One source. It keeps the direction of its own title, so its full stop stays at its end. */
+function Source({ children }: { children: ReactNode }) {
+  return (
+    <p className="cite">
+      <bdi>{children}</bdi>
+    </p>
+  );
+}
 
 /** The list of sources. */
 export default function References() {
@@ -16,27 +26,27 @@ export default function References() {
         <h2>{t('references.primarySources')}</h2>
         <ol className="refs-list">
           <li>
-            <p className="cite">
+            <Source>
               Russell, S. <i>Game playing</i> (Chapter 6) [Lecture slides].{' '}
               {rich('references.slidesAccompanying', { book: <i>Artificial Intelligence: A Modern Approach</i> })}{' '}
               <a href="http://aima.eecs.berkeley.edu/slides-pdf/" target="_blank" rel="noreferrer">
                 aima.eecs.berkeley.edu/slides-pdf
               </a>
-            </p>
+            </Source>
             <p className="muted small">{sup(t('references.sourceForKindOfGame'))}</p>
           </li>
           <li>
-            <p className="cite">
+            <Source>
               Russell, S., &amp; Norvig, P. (2003). <i>Artificial Intelligence: A Modern Approach</i> (2nd ed.), Chapter
               6. Prentice Hall.
-            </p>
+            </Source>
             <p className="muted small">{t('references.editionSlidesAboveFollowSo')}</p>
           </li>
           <li>
-            <p className="cite">
+            <Source>
               Russell, S., &amp; Norvig, P. (2020). <i>Artificial Intelligence: A Modern Approach</i> (4th ed.), Chapter
               5: Adversarial Search and Games. Pearson.
-            </p>
+            </Source>
             <p className="muted small">
               {rich('references.currentEditionOneShownOn', {
                 site: (
@@ -51,7 +61,7 @@ export default function References() {
         <h3>{t('references.courseMaterials')}</h3>
         <ol className="refs-list" start={4}>
           <li>
-            <p className="cite">
+            <Source>
               Sinthupinyo, S. (2026). <i>2110477 Artificial Intelligence (1/2026)</i> [Course website]. Chulalongkorn
               University.{' '}
               <a
@@ -61,48 +71,48 @@ export default function References() {
               >
                 {t('references.coursePage')}
               </a>
-            </p>
+            </Source>
             <p className="muted small">{t('references.setsProjectsScopeTopics4')}</p>
           </li>
           <li>
-            <p className="cite">
+            <Source>
               <i>{t('references.neuroSymbolicAiLabLlm')}</i> [Colab notebook]. 2110477 Artificial Intelligence (1/2026),
               Chulalongkorn University.
-            </p>
+            </Source>
             <p className="muted small">{t('references.sourceForStructureOfBoard')}</p>
           </li>
         </ol>
-        <h3>Neuro-Symbolic AI</h3>
+        <h3>{t('references.neuroSymbolicAi')}</h3>
         <ol className="refs-list" start={6}>
           <li>
-            <p className="cite">
+            <Source>
               Pan, L., Albalak, A., Wang, X., &amp; Wang, W. Y. (2023). Logic-LM: Empowering Large Language Models with
               Symbolic Solvers for Faithful Logical Reasoning. <i>Findings of EMNLP 2023</i>.
-            </p>
+            </Source>
             <p className="muted small">{t('references.ideaBehindReadingBoardFrom')}</p>
           </li>
           <li>
-            <p className="cite">
+            <Source>
               Hartley, R., &amp; Zisserman, A. (2004). <i>Multiple View Geometry in Computer Vision</i> (2nd ed.),
               Chapter 4. Cambridge University Press.
-            </p>
+            </Source>
             <p className="muted small">{t('references.sourceForComputingHomographyFrom')}</p>
           </li>
         </ol>
         <h3>{t('references.furtherReadingOnFiveIn')}</h3>
         <ol className="refs-list" start={8}>
           <li>
-            <p className="cite">
+            <Source>
               Allis, L. V., van den Herik, H. J., &amp; Huntjens, M. P. H. (1996). Go-Moku solved by new search
               techniques. <i>Computational Intelligence, 12</i>(1), 7–23.
-            </p>
+            </Source>
             <p className="muted small">{t('references.sourceForStatementThatFirst')}</p>
           </li>
           <li>
-            <p className="cite">
+            <Source>
               Allis, L. V. (1994). <i>Searching for Solutions in Games and Artificial Intelligence</i> [PhD thesis].
               University of Limburg.
-            </p>
+            </Source>
             <p className="muted small">{sup(t('references.sourceForGameTreeSize'))}</p>
           </li>
         </ol>

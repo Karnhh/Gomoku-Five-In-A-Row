@@ -27,6 +27,7 @@
   "boardCouldNotBeRead": "The board could not be read from this picture",
   "showAllFourCornersOf": "Show all four corners of a 15 × 15 board. Check the stones after reading the picture.",
   "seeHowItWorksStep": "See how it works, step by step →",
+  "neuroSymbolic": "Neuro-Symbolic",
   "mockModeReadingSendsPicture": "Mock mode. Reading sends the picture only to this site’s server and returns a sample board.",
   "chosenPicture": "The chosen picture",
   "dropPictureHerePasteOne": "Drop a picture here, paste one (Ctrl/Cmd + V), choose one, or take a photo with the camera",

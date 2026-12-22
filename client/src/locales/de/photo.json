@@ -27,6 +27,7 @@
   "boardCouldNotBeRead": "Das Brett ließ sich aus diesem Bild nicht lesen",
   "showAllFourCornersOf": "Zeig alle vier Ecken eines Bretts mit 15 × 15 Punkten. Prüf die Steine, nachdem das Bild gelesen wurde.",
   "seeHowItWorksStep": "So funktioniert es, Schritt für Schritt →",
+  "neuroSymbolic": "Neuro-symbolisch",
   "mockModeReadingSendsPicture": "Testmodus. Das Bild geht nur an den Server dieser Website, und zurück kommt ein Beispielbrett.",
   "chosenPicture": "Das gewählte Bild",
   "dropPictureHerePasteOne": "Zieh ein Bild hierher, füg eines ein (Strg/Cmd + V), wähl eines aus oder mach ein Foto mit der Kamera",
