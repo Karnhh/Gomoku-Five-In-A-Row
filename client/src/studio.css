@@ -92,18 +92,6 @@
   color: var(--muted);
   border-radius: var(--control-radius);
 }
-.lang-toggle {
-  flex: none;
-  flex-wrap: nowrap;
-  gap: 2px;
-  padding: 3px;
-}
-.lang-toggle button {
-  min-width: 38px;
-  min-height: 38px;
-  padding: 6px 10px;
-  font-size: 13px;
-}
 .footer a {
   color: var(--ink);
   font-weight: 500;
@@ -1185,8 +1173,146 @@ details.closing > summary::after {
   background: var(--surface);
   box-shadow: 0 14px 40px #0002;
 }
-.nav .lang-toggle {
+/* The language button keeps its shape whatever the language: globe, name, arrow. */
+.lang-picker {
+  position: relative;
+  flex: none;
   margin-left: 8px;
+}
+.lang-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 180px;
+  min-height: var(--control-height);
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang-trigger svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.lang-trigger svg:last-child {
+  width: 16px;
+  height: 16px;
+  margin-left: -2px;
+}
+.lang-trigger[aria-expanded='true'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lang-trigger[aria-expanded='true'] svg {
+  color: inherit;
+}
+.lang-trigger[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.lang-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lang-code {
+  display: none;
+}
+/* Hangs from its button on phones too: a sheet at the bottom would sit under the keyboard while
+   searching. */
+.lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 4;
+  width: min(260px, calc(100vw - 20px));
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: 0 14px 40px #0002;
+}
+.lang-menu input {
+  width: 100%;
+  min-height: var(--control-height);
+  margin-bottom: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.lang-list {
+  display: grid;
+  gap: 2px;
+  max-height: min(420px, calc(100dvh - var(--nav-h) - 96px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lang-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: none;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+.lang-list b,
+.lang-list small {
+  display: block;
+  line-height: 1.4;
+}
+.lang-list b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.lang-list small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lang-list svg {
+  flex: none;
+  visibility: hidden;
+}
+.lang-list button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lang-list button[aria-pressed='true'] svg {
+  visibility: visible;
+}
+.lang-menu p {
+  margin: 6px 12px 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lang-menu {
+    animation: lang-open 0.16s ease-out;
+  }
+  .lang-trigger svg:last-child {
+    transition: transform 0.16s ease;
+  }
+}
+@keyframes lang-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 .nav a.link.active {
   color: var(--accent);
@@ -1204,11 +1330,25 @@ details.closing > summary::after {
   .nav {
     column-gap: 0;
   }
-  .nav .lang-toggle {
-    margin-left: 2px;
+  .lang-picker {
+    margin-left: 4px;
   }
   .nav a.link {
     padding-inline: 8px;
+  }
+}
+/* Phones: the code stands in for the name, so a long name never pushes the menu around. */
+@media (max-width: 480px) {
+  .lang-trigger {
+    gap: 6px;
+    padding-right: 12px;
+  }
+  .lang-trigger svg:last-child,
+  .lang-name {
+    display: none;
+  }
+  .lang-code {
+    display: inline;
   }
 }
 @media (max-width: 380px) {
@@ -1223,7 +1363,7 @@ details.closing > summary::after {
   .nav {
     padding-inline: 10px;
   }
-  .lang-toggle button {
+  .lang-trigger {
     padding-inline: 9px;
   }
 }
@@ -2495,6 +2635,8 @@ h3,
   .move-list button,
   .theme-trigger,
   .theme-choices button,
+  .lang-trigger,
+  .lang-list button,
   .card.pattern,
   main a,
   .footer a,
@@ -2525,12 +2667,16 @@ h3,
 }
 .can-hover .seg > :not([aria-pressed='true'], [aria-current='page'], :disabled):hover,
 .can-hover
-  :is(.nav a.link, .index-nav a, .toc a, .theme-trigger, .theme-choices button, .guide):not(
-    .active,
-    [aria-current],
-    [aria-pressed='true'],
-    [aria-expanded='true']
-  ):hover {
+  :is(
+    .nav a.link,
+    .index-nav a,
+    .toc a,
+    .theme-trigger,
+    .theme-choices button,
+    .lang-trigger,
+    .lang-list button,
+    .guide
+  ):not(.active, [aria-current], [aria-pressed='true'], [aria-expanded='true']):hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }

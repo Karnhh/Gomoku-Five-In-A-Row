@@ -1,11 +1,12 @@
 // Theme controls in the main menu.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SlidingChoices } from './SlidingChoices.tsx';
 import { choices, seasonFor, festivalFor } from '../scenery/calendar.ts';
 import { useSceneLabels } from '../scenery/labels.ts';
 import { changeScenery, useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
 import { applyTheme, darkScreen, initialTheme, rememberTheme } from '../theme.ts';
 import { useLang } from '../i18n.tsx';
+import { useDismiss } from './useDismiss.ts';
 
 /** Saves explicit choices and follows system changes only while the system option is selected. */
 export default function ThemePicker() {
@@ -33,18 +34,8 @@ export default function ThemePicker() {
     darkScreen.addEventListener('change', update);
     return () => darkScreen.removeEventListener('change', update);
   }, [theme]);
-  useEffect(() => {
-    if (!open) return;
-    function close(e: Event) {
-      if (e.target instanceof Node && !root.current?.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener('pointerdown', close);
-    document.addEventListener('focusin', close);
-    return () => {
-      document.removeEventListener('pointerdown', close);
-      document.removeEventListener('focusin', close);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, root, close);
   return (
     <div
       className="theme-picker"

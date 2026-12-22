@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { languageName, languages, searchLanguages } from '../lang.ts';
+
+const many = [
+  ...languages,
+  { code: 'de', name: 'Deutsch' },
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'fa', name: 'فارسی' },
+  { code: 'lt', name: 'Lietuvių' },
+  { code: 'ne', name: 'नेपाली' },
+  { code: 'tok', name: 'toki pona' },
+];
+const codes = (typed: string, readers = ['th', 'en']) => searchLanguages(many, typed, readers).map((l) => l.code);
+
+test('every language has a unique valid tag and its own name', () => {
+  assert.equal(new Set(languages.map((l) => l.code)).size, languages.length);
+  for (const { code, name } of languages) {
+    assert.equal(new Intl.Locale(code).toString(), code);
+    assert.ok(name.trim());
+  }
+});
+
+test('names a language in the language of the page', () => {
+  assert.equal(languageName('en', 'th'), 'อังกฤษ');
+  assert.equal(languageName('th', 'en'), 'Thai');
+  assert.equal(languageName('not a tag', 'en'), undefined);
+});
+
+test('finds a language by its own name, the name readers use, or its code', () => {
+  for (const typed of ['Deutsch', 'german', 'เยอรมัน', 'DE']) assert.deepEqual(codes(typed), ['de'], typed);
+  assert.deepEqual(codes('turkce'), ['tr']);
+  assert.deepEqual(codes('فار'), ['fa']);
+  assert.deepEqual(codes('เนปาล'), ['ne']);
+  assert.deepEqual(codes('pona'), ['tok']);
+});
+
+test('puts an exact code, then names that start with the text, first', () => {
+  assert.deepEqual(codes('th'), ['th', 'lt']);
+  assert.equal(codes('t')[0], 'th');
+});
+
+test('an empty search keeps the whole list in order and a wrong one finds nothing', () => {
+  assert.deepEqual(
+    codes('  '),
+    many.map((l) => l.code),
+  );
+  assert.deepEqual(codes('zzz'), []);
+});
