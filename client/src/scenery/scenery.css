@@ -84,9 +84,9 @@
   inset: 0;
 }
 /* The previews draw their own copy of the mountains, without the rough-edge filter, which
-   doesn't show at this size. Safari keeps one drawing of an SVG image at a time, so the same
-   landscape.svg drawn both here and full-width behind the home page made it redraw the
-   expensive filter on every frame of the theme reveal while this panel was open. */
+   doesn't show at this size. With landscape.svg drawn both here and full-width behind the home
+   page, the theme reveal fell to about 10 frames a second in Safari (measured in 27.3); it is
+   smooth with either one alone. Keep the two images separate. */
 .scene-sample::before {
   background: url('./landscape-small.svg?inline') center bottom/100% 66% no-repeat;
 }
