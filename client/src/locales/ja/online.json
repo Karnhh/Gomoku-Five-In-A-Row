@@ -55,7 +55,7 @@
   "waitingForYourFriend": "友達を待っています。",
   "waitingForOtherPlayers": "ほかのプレイヤーを待っています。",
   "playerGoesFirstNextGame": "次の対局はプレイヤー{player}が先手です。",
-  "gameAndTimerStartWhen": "2人とも準備完了で対局と時計が始まります。",
+  "gameAndTimerStartWhen": "2人とも準備完了で、対局と時計が始まります。",
   "gameStartsWhenEveryoneIs": "全員の準備が完了すると、対局が始まります。",
   "youreReady": "準備が完了しました",
   "startWithPlayers": "{players}人で始める",

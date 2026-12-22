@@ -145,6 +145,8 @@ export function SlidingChoices({ as: Tag = 'div', className = '', children, ...p
       attributes: true,
       attributeFilter: ['aria-pressed', 'aria-current', 'disabled'],
     });
+    // A language read the other way swaps the sides without changing any size.
+    mutation.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
     sync();
     return () => {
       resize.disconnect();

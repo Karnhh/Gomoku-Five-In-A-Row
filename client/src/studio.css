@@ -771,7 +771,7 @@ details.closing > summary::after {
   }
   .play-side .play-actions {
     position: sticky;
-    bottom: 0;
+    bottom: calc(-1 * var(--bar-rest, 0px));
     background: var(--bg);
     z-index: 2;
     padding: 8px 0 max(8px, env(safe-area-inset-bottom));
@@ -1232,7 +1232,7 @@ details.closing > summary::after {
   inset-inline-end: 0;
   top: calc(100% + 6px);
   z-index: 4;
-  width: min(290px, calc(100vw - 20px));
+  width: min(320px, calc(100vw - 20px));
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: 15px;
@@ -1257,7 +1257,11 @@ details.closing > summary::after {
 .lang-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-height: min(420px, calc(100dvh - var(--nav-h) - 96px));
+  /* a longer list always ends in the middle of a row, which shows that it goes on */
+  --row: var(--control-height);
+  --room: calc(100dvh - var(--nav-h) - 96px);
+  max-height: min(9.5 * var(--row), var(--room));
+  max-height: min(9.5 * var(--row), round(down, var(--room) - var(--row) / 2, var(--row)) + var(--row) / 2);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -1289,9 +1293,10 @@ details.closing > summary::after {
 }
 .lang-list small {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance; /* a long name takes two lines, which fit the row */
+  line-height: 1.25;
   text-align: end;
   color: var(--muted);
   font-size: 14px;
@@ -2875,11 +2880,52 @@ summary,
   }
 }
 
+/* On short screens the room code gives its place to the board once the game runs: friends who
+   come later are given the link from below the buttons. */
+@media (orientation: landscape) and (max-height: 560px),
+  (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+  .play-page:has(.play-actions) .play-side > .room-head {
+    order: 3;
+  }
+}
+/* A question to answer (resign, leave, a request from the friend) stays on screen, just above the
+   button bar, until it is answered; on most phones its place is further down than the screen. */
+.play-side > .callout.ask:has(.confirm-actions) {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.14);
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  .play-side > .callout.ask:has(.confirm-actions) {
+    bottom: var(--bar-height, 61px);
+  }
+}
+/* the ready card fits a phone held sideways with Safari's tabs showing */
+@media (orientation: landscape) and (max-height: 330px) {
+  .play-board > .ready-panel {
+    width: min(100%, 320px);
+    padding: 10px;
+    gap: 6px;
+  }
+  .ready-message strong {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .ready-message .small {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}
+
 /* Double-tapping never zooms the page: on a game you tap fast and often (a move, then its
    confirming tap, then the next move), and Safari read two quick taps as "zoom in". Pinch
-   zoom still works everywhere. */
+   zoom still works everywhere. Nor does Safari enlarge the texts when the phone is turned
+   sideways: the sizes are already chosen for it. */
 html {
   touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* Phones held sideways (and the open iPhone Duo): the sun, or the moon at night, rose in the
