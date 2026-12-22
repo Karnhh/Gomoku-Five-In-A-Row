@@ -2968,7 +2968,9 @@ kbd,
    moves under the board, so the board can stay large */
 @media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
   .play-side > .status {
-    order: 3;
+    order: 2;
+    position: relative;
+    z-index: 3; /* readable over the fade above the button bar */
   }
   .play-page {
     --above-board: 110px;

@@ -94,6 +94,10 @@ function Stone({ cell, color, cls = '', text }: { cell: number; color: number; c
   );
 }
 
+/** Safari sometimes zooms the page on two quick taps in spite of touch-action, which moves the board
+    under the next tap. A tap taken as a move has no other effect. Pinch zoom still works. */
+const noZoom = (e: TouchEvent) => e.preventDefault();
+
 function Board({
   board,
   onPlay,
@@ -291,6 +295,8 @@ function Board({
                   if (!t || e.pointerType === 'mouse' || t.id !== e.pointerId || t.cell !== cell) return;
                   if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
                   tookTouchAt.current = performance.now();
+                  // On the circle itself: a confirmed stone removes it before touchend reaches the board.
+                  e.currentTarget.addEventListener('touchend', noZoom, { once: true, passive: false });
                   onPlay(cell);
                 }}
                 onPointerCancel={() => {

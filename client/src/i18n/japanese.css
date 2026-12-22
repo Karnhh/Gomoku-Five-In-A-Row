@@ -47,3 +47,9 @@
 :lang(ja) :is(h1, h2, h3, th, td, label, button, summary, figcaption, .btn, .status, .muted:not(.small), .tag) {
   word-break: auto-phrase;
 }
+/* Safari has no phrases to go by: there these texts break at spaces and punctuation first. */
+@supports not (word-break: auto-phrase) {
+  :lang(ja) :is(h1, h2, h3, .btn, .status, .muted, .ready-message *, .callout.ask > span) {
+    word-break: keep-all;
+  }
+}

@@ -36,7 +36,8 @@ export function createApp(
   const origins =
     deployEnv() === 'production' ? [] : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:4173'];
   if (process.env.CLIENT_ORIGIN) origins.push(...process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim()));
-  app.use(cors({ origin: origins }));
+  // maxAge: browsers ask before a room's every request otherwise, and rooms ask once a second.
+  app.use(cors({ origin: origins, maxAge: 600 }));
   // Pictures are large, so the vision route gets its own body limit, ahead of the small
   // default. Its rate limit comes first, so a refused request is never read in full.
   app.use('/api/vision', limit(limiter, RATE_RULES.vision), express.json({ limit: '8mb' }), visionRouter(getVision));
