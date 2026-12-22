@@ -78,3 +78,4 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 - **German and Persian** are complete, but no native speaker has checked them yet.
 - **Friulian** is complete, but no native speaker has checked it yet.
 - **Ancient Egyptian** is complete, but no Egyptologist has checked it yet.
+- **Tahitian** is complete, but no native speaker has checked it yet.

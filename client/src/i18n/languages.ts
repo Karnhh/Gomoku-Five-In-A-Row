@@ -38,6 +38,13 @@ export const allLanguages = [
     numbersLike: 'af', // 1 234,5
   },
   { code: 'ja', name: '日本語' },
+  {
+    code: 'ty',
+    name: 'Reo Tahiti',
+    names: { th: 'ตาฮิตี', en: 'Tahitian', de: 'Tahitisch', fa: 'تاهیتیایی', ja: 'タヒチ語' },
+    numbersLike: 'fr',
+    pluralsLike: 'id', // one form: a word before the noun shows the number
+  },
   { code: 'egy-Egyp', name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖' },
 ] as const satisfies readonly Language[];
 
