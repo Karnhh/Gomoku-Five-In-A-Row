@@ -108,8 +108,9 @@ export function EvalDemo() {
             </tr>
           </tbody>
         </table>
-        <div className="eval-total">
-          Eval ({t('learn.blacksView')}) = {sum(e.black)} − {sum(e.white)} = <b className="mono">{fmtScore(total)}</b>
+        <div className="eval-total" dir="ltr">
+          Eval (<bdi>{t('learn.blacksView')}</bdi>) = {sum(e.black)} − {sum(e.white)} ={' '}
+          <b className="mono">{fmtScore(total)}</b>
         </div>
         <p className="muted small">{t('learn.openFourCountsTwiceTwo')}</p>
       </div>

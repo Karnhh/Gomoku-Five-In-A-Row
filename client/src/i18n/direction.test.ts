@@ -6,15 +6,12 @@ import { test } from 'node:test';
 
 const src = new URL('../', import.meta.url);
 const PHYSICAL = /^(margin|padding)-(left|right)$/;
-/** The board-reading diagram is a drawing. It keeps its direction in every language. */
-const DRAWING = /\.(arch|anode)/;
 
 for (const file of ['styles.css', 'studio.css', 'scenery/scenery.css', 'scenery/admin.css'])
   test(`${file}: spacing and alignment follow the reading direction`, () => {
     const css = readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
     const wrong: string[] = [];
-    for (const { 1: selector, 2: body, index } of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-      if (DRAWING.test(selector)) continue;
+    for (const { 1: body, index } of css.matchAll(/\{([^{}]*)\}/g)) {
       for (const rule of body.split(';')) {
         const [name, value = ''] = rule.split(':').map((part) => part.trim());
         // the notch is on the same side of the phone in every language

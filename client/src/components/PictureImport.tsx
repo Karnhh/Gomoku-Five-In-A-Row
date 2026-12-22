@@ -425,7 +425,7 @@ export default function PictureImport({
                   <div className="ns-final-info">
                     <p>
                       {rich('photo.blackWhite', { black: stones(result.board, 1), white: stones(result.board, 2) })}
-                      {' · '}
+                      {t('common.separator')}
                       {result.winner
                         ? t('photo.alreadyHasFive', { color: colorName(result.winner) })
                         : t('common.colorToMove', { color: colorName(result.toMove as Player) })}
@@ -480,7 +480,9 @@ export default function PictureImport({
                     {result.reading.attempts.map((a, i) => (
                       <li key={i} className={a.failedGate ? 'fail' : 'pass'}>
                         <span className="ns-gate">
-                          {t('photo.try', { try: i + 1 })} · {gateName(a)}
+                          {t('photo.try', { try: i + 1 })}
+                          {t('common.separator')}
+                          {gateName(a)}
                         </span>
                         {a.model && (
                           <span className="muted small">

@@ -10,7 +10,7 @@ export function GameSettings({ minutes, children }: { minutes?: number; children
         {t('play.gameSettings')}
         {minutes !== undefined && (
           <>
-            {' · '}
+            {t('common.separator')}
             {minutes ? t('play.minEach', { minutes }) : t('play.untimed')}
           </>
         )}

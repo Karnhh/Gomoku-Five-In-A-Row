@@ -195,8 +195,8 @@ export default function Manual() {
           <li>{t('manual.positiveMeansAheadNegativeMeans')}</li>
           <li>
             {rich('manual.meanForcedWinOrLoss', {
-              win: <b className="mono">WIN</b>,
-              loss: <b className="mono">LOSS</b>,
+              win: <b className="mono">{t('analyze.win')}</b>,
+              loss: <b className="mono">{t('analyze.loss')}</b>,
             })}
           </li>
           <li>{t('manual.numberHasNoUnitIt')}</li>

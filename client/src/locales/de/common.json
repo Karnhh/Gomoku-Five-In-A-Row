@@ -114,5 +114,6 @@
   "reset": "Zurücksetzen",
   "back": "← Zurück",
   "next": "Weiter →",
-  "restart": "Neu starten"
+  "restart": "Neu starten",
+  "separator": " · "
 }

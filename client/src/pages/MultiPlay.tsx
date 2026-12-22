@@ -146,7 +146,9 @@ export default function MultiPlay() {
           <ol className="multi-roster" aria-label={t('multiplayer.eachPlayersColor')}>
             {Array.from({ length: settings.players }, (_, i) => i + 1).map((p) => (
               <li key={p}>
-                <span className={`chip-stone sm ${stoneClass(p)}`} /> {playerName(p)} · {colorName(p)}
+                <span className={`chip-stone sm ${stoneClass(p)}`} /> {playerName(p)}
+                {t('common.separator')}
+                {colorName(p)}
               </li>
             ))}
           </ol>

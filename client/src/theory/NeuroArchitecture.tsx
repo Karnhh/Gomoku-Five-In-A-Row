@@ -122,7 +122,7 @@ const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '
 
 /** The architecture diagram of the board reader, with its "watch it work" play-through. */
 export function NeuroArchitecture() {
-  const { t, lang } = useLang();
+  const { t, num, lang } = useLang();
   const last = PLAY.length - 1;
   const [step, setStep] = useState(-1);
   const [playing, setPlaying] = useState(false);
@@ -255,7 +255,7 @@ export function NeuroArchitecture() {
         </span>
         <span className="anode-text">
           <span className="anode-title">
-            {a.n !== undefined && <span className="anode-n">{a.n}</span>}
+            {a.n !== undefined && <span className="anode-n">{num(a.n)}</span>}
             {t(a.title)}
           </span>
           <span className="anode-sub">{t(a.sub)}</span>
@@ -430,7 +430,7 @@ export function NeuroArchitecture() {
                 <Icon name={ARCH[panel.id].icon} />
               </span>
               <b>
-                {ARCH[panel.id].n !== undefined && `${ARCH[panel.id].n}. `}
+                {ARCH[panel.id].n !== undefined && `${num(ARCH[panel.id].n!)}. `}
                 {t(ARCH[panel.id].title)}
               </b>
               {panel.mark && <span className={`arch-verdict ${panel.mark}`}>{MARK_GLYPH[panel.mark]}</span>}

@@ -37,7 +37,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
   const peek = !active
     ? (idleText ?? '')
     : best
-      ? `${cellLabel(best.best)} · ${fmtScore(best.score)}`
+      ? cellLabel(best.best) + t('common.separator') + fmtScore(best.score, t)
       : advice.failed
         ? t('play.searchFailed')
         : t('common.thinking');
@@ -75,7 +75,9 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
         <>
           <details className="think-settings">
             <summary>
-              {t('common.thinkingTime')} · {t('common.sec', { seconds: timeMs / 1000 })}
+              {t('common.thinkingTime')}
+              {t('common.separator')}
+              {t('common.sec', { seconds: timeMs / 1000 })}
             </summary>
             <div className="field">
               <span className="field-label">{t('common.timeLimit')}</span>
@@ -128,7 +130,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                     <span>{rich('play.suggested', { move: <b className="mono">{cellLabel(result.best)}</b> })}</span>
                     <span className="muted small">
                       {rich('play.scoreAndDepth', {
-                        score: <span className="mono">{fmtScore(result.score)}</span>,
+                        score: <span className="mono">{fmtScore(result.score, t)}</span>,
                         depth: <span className="mono">{result.depth}</span>,
                       })}
                     </span>
