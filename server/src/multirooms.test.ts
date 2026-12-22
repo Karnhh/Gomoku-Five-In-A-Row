@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { parseLabel } from '@gomoku/shared/rules';
+import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import { createApp } from './app.ts';
 import { OFFLINE_SKIP_MS, TURN_GRACE_MS } from './multigame.ts';
 import { MemoryStore } from './store.ts';
@@ -58,6 +59,21 @@ test('readiness is per seat, cancellable, and scoped to the requested game', asy
   assert.equal((await confirm(code, token)).body.version, first.version);
   assert.deepEqual((await confirm(code, token, 1, false)).body.ready, []);
   assert.equal((await confirm(code, key(4))).status, 403);
+});
+
+test('repeated write conflicts stop at the retry limit without starting the game', async (t) => {
+  const { code, token } = (await call('POST', '', undefined, { players: 3 })).body;
+  for (const seat of [2, 3]) {
+    await call('POST', `/${code}/join`, key(seat));
+    await confirm(code, key(seat));
+  }
+  const replace = t.mock.method(store, 'replaceMulti', async () => false);
+  const reply = await confirm(code, token);
+  assert.equal(reply.status, 409);
+  assert.deepEqual(reply.body, { error: 'conflict, try again' });
+  assert.equal(replace.mock.callCount(), MAX_PLAYERS);
+  assert.deepEqual((await store.getMulti(code))?.ready, [2, 3]);
+  assert.ok(!store.events.some((event) => event.code === code && event.type === 'start'));
 });
 
 test('eight players can confirm concurrently with exactly one start', async () => {

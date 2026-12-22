@@ -1,0 +1,579 @@
+/* Lines set by hand (components/Lines.tsx): every line stays whole and the type follows the
+   width it is given, so resizing never moves a line break. */
+.lines {
+  container-type: inline-size;
+}
+.lines > span {
+  display: block;
+  white-space: nowrap;
+}
+.lines.fitted > span {
+  /* never larger than the element's own size (1em here is the parent's), smaller when it must be */
+  font-size: clamp(var(--lines-min), calc(100cqi / var(--lines-k)), 1em);
+}
+.welcome .tagline {
+  max-width: 470px;
+}
+@media (max-width: 780px) {
+  .welcome .tagline {
+    max-width: min(100%, 360px);
+  }
+}
+
+/* ---------- Game screens on any width (Play, Room, 3–8 players, online rooms) ---------- */
+/* Players of a 3–8 player game: one row when every card fits at a readable width, otherwise
+   two even rows (8 = 4 + 4, never 7 + 1). Each card is as wide as its share of the row and
+   its name is never wider than the card. */
+.play-side .players.multi {
+  container: players / inline-size;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+  padding: 2px;
+}
+.players.multi .player {
+  --cols: var(--half, 4);
+  flex: 0 0 calc((100% - (var(--cols) - 1) * 6px) / var(--cols));
+  min-width: 0;
+}
+.players.multi .player-info {
+  min-width: 0;
+  max-width: 100%;
+}
+.players.multi .player-info > * {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container players (min-width: 260px) {
+  .players.multi.n3 .player {
+    --cols: 3;
+  }
+}
+@container players (min-width: 350px) {
+  .players.multi.n4 .player {
+    --cols: 4;
+  }
+}
+@container players (min-width: 440px) {
+  .players.multi.n5 .player {
+    --cols: 5;
+  }
+}
+@container players (min-width: 530px) {
+  .players.multi.n6 .player {
+    --cols: 6;
+  }
+}
+@container players (min-width: 620px) {
+  .players.multi.n7 .player {
+    --cols: 7;
+  }
+}
+@container players (min-width: 710px) {
+  .players.multi.n8 .player {
+    --cols: 8;
+  }
+}
+/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone) show their
+   stone a size up with the player's number on it, instead of "Play…". The number says what "Player 8" said; the turn line still names whoever is to move, and every
+   word stays in the page for screen readers. In an online room your own card keeps "You"
+   and every card keeps its online dot; "not here yet" and "left" show as a faded card. */
+@container players (max-width: 337px) {
+  .players.multi:is(.n7, .n8) .player {
+    padding: 6px 2px;
+  }
+  .players.multi:is(.n7, .n8) .chip-stone[data-seat] {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi:is(.n7, .n8) .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:is(.n7, .n8):not(.room) .player-info,
+  .players.multi:is(.n7, .n8).room .player:not(.me) .seat-name,
+  .players.multi:is(.n7, .n8).room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi:is(.n7, .n8).room .player-info b {
+    font-size: 13px;
+  }
+  .players.multi:is(.n7, .n8).room .player.empty {
+    opacity: 0.55;
+  }
+}
+@container players (max-width: 251px) {
+  .players.multi:is(.n5, .n6) .player {
+    padding: 6px 2px;
+  }
+  .players.multi:is(.n5, .n6) .chip-stone[data-seat] {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi:is(.n5, .n6) .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:is(.n5, .n6):not(.room) .player-info,
+  .players.multi:is(.n5, .n6).room .player:not(.me) .seat-name,
+  .players.multi:is(.n5, .n6).room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi:is(.n5, .n6).room .player-info b {
+    font-size: 13px;
+  }
+  .players.multi:is(.n5, .n6).room .player.empty {
+    opacity: 0.55;
+  }
+}
+/* the number on a numbered chip: white on dark stones, ink on the light ones */
+.chip-stone[data-seat]::after {
+  font: 700 15px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.chip-stone:is(.white, .light)[data-seat]::after {
+  color: #2a2622;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+/* Buttons under the board fill their row: as many as fit side by side, each label on one line,
+   the rest on a second row that they fill too (no half-empty rows). */
+.play-side .play-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
+}
+.play-side .play-actions > .btn {
+  flex: 1 0 auto;
+  max-width: 100%; /* only a label longer than the whole row breaks into two lines */
+}
+/* In game settings, each row of options shares the full width equally. Size the rows
+   against the field itself so the same rules apply to stacked and side-by-side cards. */
+.setup-card .field:has(> .seg) {
+  container: setup / inline-size;
+  align-self: stretch;
+}
+.setup-card .field > .seg {
+  display: flex;
+  width: 100%;
+}
+.setup-card .field > .seg > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 6px;
+  overflow-wrap: anywhere;
+}
+.setup-card .field > .player-count-options > button {
+  padding-inline: 0;
+}
+.multi-roster li {
+  white-space: nowrap;
+  min-width: 0;
+}
+@media (max-width: 380px) {
+  .multi-roster li {
+    font-size: 13px;
+    gap: 6px;
+    white-space: normal; /* a long color name goes below the player, not over the next one */
+  }
+}
+@container setup (max-width: 400px) {
+  /* Four time choices use two per row, and five difficulty levels use three then two. */
+  .setup-card .field > .seg:has(> button:nth-child(4):last-child) > button {
+    flex-basis: 40%;
+  }
+  .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
+    flex-basis: 27%;
+  }
+}
+/* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
+.workspace .edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+.workspace .edit-actions .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+/* Running text: no word left alone on a last line, headings in even lines. */
+p,
+li,
+dd,
+.callout,
+.muted {
+  text-wrap: pretty;
+}
+/* Safari's "pretty" also breaks a text that fits exactly, so boxes as wide as their text balance it. */
+h1,
+h2,
+h3,
+.status,
+.field-label,
+summary,
+.check span,
+.legend-row span,
+.widget-controls .muted {
+  text-wrap: balance;
+}
+
+/* Next-move advice box (components/HintBox.tsx) */
+.hint-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.hint-head .check {
+  flex: 1;
+  min-width: 0;
+}
+.hint-peek,
+.hint-more,
+.hint-head .label-short {
+  display: none;
+}
+/* the folded advice box: upright phones, and short landscape screens (phones held sideways,
+   a folded or open iPhone Duo) where the column beside the board is too short for it open */
+@media (max-width: 860px) and (orientation: portrait),
+  (max-width: 499.98px),
+  (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
+  .play-side .hint-box {
+    gap: 8px;
+  }
+  /* Keep the full label and the folded move announcement available to screen readers. */
+  .play-side .hint-box:has(.hint-more) .label-long,
+  .play-side .hint-box:not(.open) .hint-line {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .play-side .hint-box:has(.hint-more) .label-short {
+    display: inline;
+    white-space: nowrap;
+  }
+  /* a long word for "advice" keeps its room; the move and its score shorten instead */
+  .play-side .hint-box:has(.hint-more) .check {
+    flex: 1 0 auto;
+  }
+  .play-side .hint-peek {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 45%;
+    font-weight: 600;
+  }
+  .play-side .hint-peek.mono {
+    color: var(--accent);
+  }
+  @media (max-width: 340px) {
+    .play-side .hint-peek.mono {
+      font-size: 13px;
+    }
+  }
+  .play-side .hint-more {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--control-height);
+    padding: 0;
+  }
+  .play-side .hint-more svg {
+    transition: transform 0.2s ease;
+  }
+  .play-side .hint-box.open .hint-more svg {
+    transform: rotate(180deg);
+  }
+  /* folded: only the switch row and a thin progress line */
+  .play-side .hint-box:not(.open) :is(.think-settings, .hint-about, .thinking > span, .thinking > .btn) {
+    display: none;
+  }
+  .play-side .hint-box:not(.open) .thinking {
+    display: block;
+  }
+  .play-side .hint-box:not(.open) .progress {
+    height: 3px;
+  }
+}
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
+  /* the action bar under the board reads as one bar along the bottom of the screen: whatever
+     scrolls behind it fades into it (like an iOS toolbar, without a costly blur) instead of
+     showing as a card cut in half */
+  .play-side .play-actions {
+    border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+  .play-side .play-actions::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 28px;
+    background: linear-gradient(to top, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
+    pointer-events: none;
+  }
+}
+/* when the search ends, the finished bar runs the full width (Stop keeps its place unseen) */
+.thinking.done .progress {
+  grid-column: 1 / -1;
+}
+
+/* ---------- The 3–8 player setup page ---------- */
+/* Phones: one column. Wider: the player count across the top, the two ways to play side by
+   side at one height with their main buttons on one line at the bottom, the note under both. */
+.multi-roster {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 760px) {
+  .play-setup.multi-setup {
+    max-width: 900px;
+  }
+  .multi-setup > h1,
+  .multi-setup > .seg.modes {
+    max-width: 572px;
+    margin-inline: auto;
+  }
+  .multi-roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* the two cards share their rows (title, text, main button, extras), so both main buttons
+     sit on one line whatever the length of the text above them */
+  .multi-setup .setup-grid:has(.online-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto) auto;
+    gap: 0 16px;
+  }
+  .multi-setup .setup-grid:has(.online-card) > section.setup-card {
+    grid-row: 1 / span 4;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 14px;
+    align-items: start;
+  }
+  .multi-setup .setup-grid > details {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+  }
+}
+.card-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+/* The same for any number of players wherever a name does not fit its card, which depends on the
+   language as much as on the screen (useCardNames.ts). */
+.players.multi[data-tight] .chip-stone[data-seat] {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.players.multi[data-tight] .chip-stone[data-seat]::after {
+  content: attr(data-seat);
+}
+.players.multi[data-tight]:not(.room) .player-info,
+.players.multi[data-tight].room .player:not(.me) .seat-name,
+.players.multi[data-tight].room .player-info .muted {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.players.multi[data-tight].room .player-info b {
+  font-size: 13px;
+}
+.players.multi[data-tight].room .player.empty {
+  opacity: 0.55;
+}
+/* You know that you are online: on the narrowest cards "You" takes the dot's place. */
+@container players (max-width: 300px) {
+  .players.multi[data-tight].room .me .dot {
+    display: none;
+  }
+  /* the space that stood before the dot must not bring a "…" */
+  .players.multi[data-tight].room .me b {
+    text-overflow: clip;
+  }
+}
+@container players (max-width: 230px) {
+  .players.multi[data-tight].room .me b {
+    font-size: 10.5px;
+  }
+}
+/* two players on a phone held sideways: the clock goes under a name that needs its place */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 340px) {
+  .play-side .players:not(.multi)[data-tight] .player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 4px;
+    padding: 3px 5px;
+  }
+  .play-side .players:not(.multi)[data-tight] .chip-stone {
+    width: 18px;
+    height: 18px;
+  }
+  .players:not(.multi)[data-tight] .player-info b {
+    font-size: 13px;
+  }
+  .players:not(.multi)[data-tight] .clock {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+  }
+}
+/* Player cards of a 3–8 player game: the stone above a short name, on every screen, so eight
+   of them fit one row on a laptop and two even rows on a phone. */
+.players.multi .player {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 15px;
+}
+.players.multi .player-info .muted {
+  font-size: 12.5px;
+}
+/* Five to eight players, or any number with clocks, on a short upright screen (an iPhone SE, a
+   folded iPhone Duo, a small window): a card is one line, its numbered stone wearing the online
+   dot and the ready mark on its edge, so the cards, the whole board, the turn line and the
+   buttons fit on one screen. Your own card keeps "You" beside the stone; a clock takes the same
+   place. */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
+    display: grid;
+    grid-template-rows: auto auto;
+    place-content: center;
+    align-items: center;
+    column-gap: 3px;
+    min-height: 36px;
+    padding: 3px 1px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .chip-stone[data-seat] {
+    grid-area: 1 / 1 / span 2;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed):not(.room) .player-info,
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .player:not(.me) .seat-name,
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room :is(.player-info, .player-info b) {
+    display: contents;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .me .seat-name {
+    grid-area: 1 / 2 / span 2;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .dot {
+    grid-area: 1 / 1 / span 2;
+    place-self: end;
+    display: block;
+    margin: 0;
+    margin-inline-end: -2px;
+    margin-block-end: -1px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .ready-mark {
+    grid-area: 1 / 1 / span 2;
+    place-self: start;
+    position: static;
+    width: 14px;
+    height: 14px;
+    margin-inline-start: -4px;
+    margin-block-start: -4px;
+    font-size: 11px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  /* a circle still to be filled would only hide the stone: no mark says "not ready" here */
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .ready-mark:not(.confirmed) {
+    visibility: hidden;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .clock {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room.timed .me {
+    padding-block: 1px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room.timed .me .seat-name {
+    grid-row: 1;
+    line-height: 1.1;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room.timed .me .clock {
+    grid-row: 2;
+    line-height: 1;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .player.empty {
+    opacity: 0.55;
+  }
+}
+/* the same on a 320px screen, where every pixel is shown larger (an iPhone SE set to larger text) */
+@media (max-width: 340px) and (max-height: 700px) {
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
+    column-gap: 2px;
+    padding-inline: 0;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed) .chip-stone[data-seat] {
+    width: 24px;
+    height: 24px;
+  }
+  .players.multi:is(.n5, .n6, .n7, .n8, .timed).room .me .seat-name {
+    font-size: 10px;
+  }
+}
+/* On the very shortest screens a 3–8 player board has no room for the button bar as well: the
+   bar waits below the turn line instead of covering the board. */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 500px),
+  (max-width: 499.98px) and (max-height: 500px) {
+  .play-page:has(.players.multi) {
+    --bar-height: 0px;
+  }
+  .play-page:has(.players.multi) .play-actions {
+    position: static;
+  }
+  .play-page:has(.players.multi) .play-actions::before {
+    content: none;
+  }
+}

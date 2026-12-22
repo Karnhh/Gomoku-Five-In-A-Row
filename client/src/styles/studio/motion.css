@@ -1,0 +1,606 @@
+/* Spring wind. These layers stay behind the interactive board. */
+.landing {
+  background: radial-gradient(ellipse at 69% 30%, color-mix(in srgb, #dd9c5d 8%, transparent), transparent 62%);
+}
+:root[data-theme='dark'] .spring,
+:root:not([data-theme='dark']) .night {
+  display: none;
+}
+.night,
+.spring {
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.twig {
+  position: absolute;
+  top: -6px;
+  right: -14px;
+  width: clamp(250px, 31vw, 540px);
+  aspect-ratio: 460/240;
+  background: url('../../blossom.svg') right top/contain no-repeat;
+  transform-origin: right top;
+}
+.spring i {
+  position: absolute;
+  left: 87%;
+  top: -3%;
+  width: 17px;
+  height: 11px;
+  border-radius: 90% 9% 75% 15%;
+  background: linear-gradient(25deg, #b44639, #ffa792 65%);
+  opacity: 0;
+}
+.spring i:nth-of-type(2n) {
+  width: 10px;
+  height: 6px;
+  left: 76%;
+}
+.spring i:nth-of-type(3n) {
+  left: 64%;
+}
+.spring i:nth-of-type(4n) {
+  left: 98%;
+}
+.spring i:nth-of-type(5) {
+  left: 40%;
+}
+.spring i:nth-of-type(7) {
+  left: 26%;
+}
+@media (max-width: 780px) {
+  .twig {
+    width: 33vw;
+    right: -6vw;
+    top: -3px;
+  }
+  .spring i {
+    width: 10px;
+    height: 7px;
+  }
+  .spring i:nth-of-type(3n) {
+    left: 94%;
+  }
+  .spring i:nth-of-type(5) {
+    left: 10%;
+  }
+  .welcome .eyebrow {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-choices {
+    animation: unfold 0.18s ease-out;
+  }
+  summary::after {
+    transition:
+      transform 180ms ease,
+      margin-top 180ms ease;
+  }
+  /* Keep native disclosure and keyboard behavior. */
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      opacity: 0;
+      transition:
+        block-size 200ms ease,
+        opacity 160ms ease,
+        content-visibility 200ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+  @supports not (selector(details::details-content) and (interpolate-size: allow-keywords)) {
+    details[open] > :not(summary) {
+      animation: unfold 0.18s ease-out;
+    }
+    /* WebKit can interpolate a single grid row, even without auto-size transitions. */
+    @supports selector(details::details-content) {
+      .game-settings::details-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        content-visibility: visible;
+        visibility: hidden;
+        opacity: 0;
+        transition:
+          grid-template-rows 200ms ease,
+          visibility 200ms,
+          opacity 160ms ease;
+      }
+      .game-settings[open]::details-content {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        opacity: 1;
+      }
+      .game-settings > .settings-body {
+        min-height: 0;
+        overflow: clip;
+        overflow-clip-margin: 4px;
+        animation: none;
+      }
+    }
+  }
+  .stone.placed {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: set-down 0.24s cubic-bezier(0.22, 0.75, 0.35, 1);
+  }
+  .victory {
+    animation: draw-five 0.5s ease-out;
+  }
+  .twig {
+    animation: sway 5.8s ease-in-out infinite alternate;
+  }
+  .spring i {
+    animation: fall 13s linear infinite;
+  }
+  .spring i:nth-of-type(2) {
+    animation-delay: -4s;
+    animation-duration: 16s;
+  }
+  .spring i:nth-of-type(3) {
+    animation-delay: -7s;
+  }
+  .spring i:nth-of-type(4) {
+    animation-delay: -3s;
+    animation-duration: 12s;
+  }
+  .spring i:nth-of-type(5) {
+    animation-delay: -10s;
+    animation-duration: 18s;
+  }
+  .spring i:nth-of-type(6) {
+    animation-delay: -6s;
+    animation-duration: 11s;
+  }
+  .spring i:nth-of-type(7) {
+    animation-delay: -1s;
+    animation-duration: 15s;
+  }
+  .spring i:nth-of-type(8) {
+    animation-delay: -11s;
+    animation-duration: 14s;
+  }
+  .paused .spring *,
+  .paused .night *,
+  .paused .night .glow::before {
+    animation-play-state: paused;
+  }
+  .fuji {
+    animation: mist-in 0.65s ease-out;
+  }
+  .advisor .btn.start span {
+    transition: transform 0.2s ease;
+  }
+  .can-hover .advisor .btn.start:hover span {
+    transform: translateX(4px);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes set-down {
+  0% {
+    opacity: 0.2;
+    transform: translateY(-5px) scale(1.2);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes draw-five {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+@keyframes mist-in {
+  from {
+    opacity: 0.1;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  10% {
+    opacity: 0.8;
+    transform: translate(-3vw, 10vh) rotate(80deg);
+  }
+  30% {
+    opacity: 0.65;
+    transform: translate(-12vw, 25vh) rotate(190deg) rotateX(60deg);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate(-10vw, 42vh) rotate(330deg) rotateX(160deg);
+  }
+  70% {
+    opacity: 0.7;
+    transform: translate(-24vw, 58vh) rotate(460deg) rotateX(250deg);
+  }
+  90% {
+    opacity: 0.55;
+    transform: translate(-34vw, 76vh) rotate(610deg) rotateX(355deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-37vw, 88vh) rotate(680deg) rotateX(405deg);
+  }
+}
+
+/* Night festival. The two cords swing from the top edge at different rates. */
+.lantern {
+  position: absolute;
+  top: 0;
+  width: var(--diameter);
+  padding-top: var(--cord);
+  transform-origin: 50% 0;
+  background: linear-gradient(#745341, #b67948) center top / 1.5px calc(var(--cord) + 5px) no-repeat;
+}
+:is(.lantern, .glow).near {
+  --diameter: clamp(48px, 5.2vw, 84px);
+  --cord: clamp(36px, 4vw, 72px);
+  right: 1.85%;
+}
+:is(.lantern, .glow).far {
+  /* Keep the tassel inside the 60px margin above the board. */
+  --diameter: 30px;
+  --cord: 7px;
+  right: 9%;
+}
+.lantern::before {
+  content: '';
+  display: block;
+  aspect-ratio: 100/155;
+  background: url('../../lantern.svg') center / contain no-repeat;
+}
+/* The light of each lantern is its own layer behind both lanterns, and the two add up
+   (plus-lighter) the way real light does: where they overlap the air is simply brighter,
+   with no edge between them. Each falls off smoothly to nothing well inside its box, so no
+   rim ever shows. A light swings with its lantern (same box, same pivot, same timing). */
+.glow {
+  position: absolute;
+  top: 0;
+  width: var(--diameter);
+  height: calc(var(--cord) + var(--diameter) * 1.55);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+}
+.glow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cord) + var(--diameter) * 0.775);
+  width: calc(var(--diameter) * 4.6);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgb(255 172 84 / 0.5) 0%,
+    rgb(255 152 68 / 0.37) 14%,
+    rgb(250 132 56 / 0.23) 31%,
+    rgb(246 117 50 / 0.12) 49%,
+    rgb(242 107 46 / 0.05) 67%,
+    rgb(240 104 45 / 0.014) 84%,
+    rgb(240 104 45 / 0) 100%
+  );
+}
+.night i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff6b9;
+  box-shadow:
+    0 0 4px 1px #ffd16f,
+    0 0 13px 4px #ffbb4870;
+  opacity: 0.7;
+}
+.night i:nth-of-type(3n) {
+  width: 3px;
+  height: 3px;
+}
+.night i:nth-of-type(1) {
+  left: 4%;
+  top: 22%;
+}
+.night i:nth-of-type(2) {
+  left: 9%;
+  top: 83%;
+}
+.night i:nth-of-type(3) {
+  left: 24%;
+  top: 90%;
+}
+.night i:nth-of-type(4) {
+  left: 41%;
+  top: 79%;
+}
+.night i:nth-of-type(5) {
+  left: 48%;
+  top: 34%;
+}
+.night i:nth-of-type(6) {
+  left: 44%;
+  top: 13%;
+}
+.night i:nth-of-type(7) {
+  left: 96%;
+  top: 68%;
+}
+.night i:nth-of-type(8) {
+  left: 92%;
+  top: 81%;
+}
+.night i:nth-of-type(9) {
+  left: 94%;
+  top: 50%;
+}
+.night i:nth-of-type(10) {
+  left: 6%;
+  top: 66%;
+}
+.night i:nth-of-type(11) {
+  left: 35%;
+  top: 9%;
+}
+.night i:nth-of-type(12) {
+  left: 76%;
+  top: 92%;
+}
+@media (min-width: 781px) and (max-width: 960px) {
+  :is(.lantern, .glow).near {
+    --diameter: 27px;
+    right: 1%;
+    --cord: 25px;
+  }
+  :is(.lantern, .glow).far {
+    --diameter: 25px;
+    right: 6%;
+    --cord: 5px;
+  }
+}
+@media (max-width: 780px) and (min-height: 561px) {
+  :is(.lantern, .glow).near {
+    --diameter: clamp(32px, 8.5vw, 53px);
+    right: 3%;
+    --cord: clamp(24px, 6vw, 42px);
+  }
+  :is(.lantern, .glow).far {
+    --diameter: clamp(21px, 5.2vw, 36px);
+    right: 13%;
+    --cord: 7px;
+  }
+  /* The replay occupies the lower center in portrait, so raise the moon above it, into the
+     top-left corner of the sky. The scenery starts 92px below the top of the landing and
+     is 160% wide from −30%, so 23% sits just in from the left edge of the screen. */
+  :root[data-theme='dark'] .scenery::before {
+    top: auto;
+    bottom: calc(100% + 92px - 6px - var(--moon));
+    left: 23%;
+    height: auto;
+    width: var(--moon);
+    transform: translateX(-50%);
+  }
+  :root[data-theme='dark'] .landing {
+    --moon: clamp(26px, 7vw, 44px);
+  }
+  :root[data-theme='dark'] .landing .scenery {
+    height: calc(100% - 92px);
+  }
+  :root[data-theme='dark'] .scenery:after {
+    top: auto;
+    height: 52%;
+  }
+  .night i:nth-of-type(3) {
+    left: 7%;
+    top: 36%;
+  }
+  .night i:nth-of-type(4) {
+    left: 88%;
+    top: 43%;
+  }
+  .night i:nth-of-type(5) {
+    left: 96%;
+    top: 25%;
+  }
+  .night i:nth-of-type(6) {
+    left: 14%;
+    top: 49%;
+  }
+  .night i:nth-of-type(11) {
+    left: 23%;
+    top: 4%;
+  }
+  .night i:nth-of-type(12) {
+    left: 84%;
+    top: 94%;
+  }
+}
+@media (max-height: 560px) and (max-width: 780px) {
+  :is(.lantern, .glow).near {
+    right: 1%;
+  }
+}
+@media (max-width: 380px), (max-height: 560px) and (max-width: 780px) {
+  :is(.lantern, .glow).far {
+    display: none;
+  }
+  :is(.lantern, .glow).near {
+    --diameter: 28px;
+    --cord: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.lantern, .glow) {
+    animation: lantern-sway 4s ease-in-out infinite alternate;
+  }
+  :is(.lantern, .glow).far {
+    animation-duration: 3.1s;
+    animation-delay: -2.5s;
+  }
+  .glow::before {
+    animation: lantern-light 3.2s ease-in-out infinite alternate;
+  }
+  .night i {
+    animation:
+      drift 9s ease-in-out infinite alternate,
+      glimmer 3.6s ease-in-out infinite;
+  }
+  .night i:nth-of-type(even) {
+    animation-duration: 7s, 4.5s;
+    animation-direction: alternate-reverse, normal;
+  }
+  .night i:nth-of-type(3n) {
+    animation-delay:
+      -4s,
+      -2s;
+  }
+  .night i:nth-of-type(3n + 1) {
+    animation-delay:
+      -6.2s,
+      -1.3s;
+  }
+  .night i:nth-of-type(4n) {
+    animation-delay:
+      -2.8s,
+      -3s;
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate(-1vw, 2vh);
+  }
+  30% {
+    transform: translate(1.8vw, -2vh);
+  }
+  65% {
+    transform: translate(0, -6vh);
+  }
+  100% {
+    transform: translate(-2vw, -4vh);
+  }
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0.07;
+  }
+  38% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.32;
+  }
+  76% {
+    opacity: 0.54;
+  }
+}
+@keyframes lantern-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes lantern-light {
+  from {
+    opacity: 0.52;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A circular wash from the sun button. The board and text stay in place.
+   The circle is a clip-path, not a growing mask: Chrome runs clip-path and opacity
+   animations on the compositor, while a mask-size animation repaints the whole
+   screen on every frame and can't keep up at 120 Hz. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-changing::view-transition-old(root),
+  .theme-changing::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  .theme-changing::view-transition-new(root) {
+    /* two animations: Chrome composites a clip-path animation only when it moves nothing else */
+    animation:
+      change-light 620ms cubic-bezier(0.36, 0, 0.25, 1) both,
+      change-light-fade 124ms linear both;
+  }
+  /* Color transitions (menu links, language buttons) would repaint the live page
+     under the reveal on every frame; let the reveal carry the change instead. */
+  .theme-changing * {
+    transition-property: transform, opacity !important;
+  }
+  .theme-trigger svg {
+    transition: transform 0.55s cubic-bezier(0.22, 0.7, 0.27, 1);
+  }
+  :root[data-theme='dark'] .theme-trigger svg {
+    transform: rotate(180deg);
+  }
+
+  @supports not selector(::view-transition-new(root)) {
+    body,
+    .nav,
+    .card,
+    .seg,
+    .footer {
+      transition:
+        background-color 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease;
+    }
+    .night,
+    .spring {
+      animation: route-in 0.35s ease-out;
+    }
+  }
+}
+@keyframes change-light {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
+}
+@keyframes change-light-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -5,8 +5,9 @@
 
 import { boardFromMoves, isFull, isValidMove, other, winningLine } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
-
 import type { First, PauseView, Reason, RoomView, Status } from '@gomoku/shared/room';
+import { done, fail } from './roomResult.ts';
+import type { RoomResult } from './roomResult.ts';
 import { hashToken, tokenMatches } from './security.ts';
 
 export type { First, Reason, RoomView, Status };
@@ -83,10 +84,7 @@ export function pauseState(room: Room, now: number): 'none' | 'asked' | 'on' {
   return now < p.until ? 'on' : 'none';
 }
 
-/** Outcome of an action: the new room, or an HTTP status and a message saying why not. */
-export type Result = { ok: true; room: Room } | { ok: false; status: number; error: string };
-const fail = (status: number, error: string): Result => ({ ok: false, status, error });
-const done = (room: Room): Result => ({ ok: true, room });
+export type Result = RoomResult<Room>;
 
 /** Color to move: black after an even number of moves. */
 export const turnOf = (room: Room): Player => (room.moves.length % 2 === 0 ? 1 : 2);
@@ -230,16 +228,18 @@ export function resign(room: Room, color: Player, now: number): Result {
   });
 }
 
+const REQUEST_ACTIONS = ['request', 'accept', 'decline', 'cancel'] as const;
+type RequestAction = (typeof REQUEST_ACTIONS)[number];
+
+/** Undo and pause share the same request and response actions. */
+export const isRequestAction = (value: unknown): value is RequestAction =>
+  REQUEST_ACTIONS.some((action) => action === value);
+
 /**
  * Take-back: the player who just moved may ask; the opponent accepts or
  * declines. Accepting rewinds one move. No time is given back.
  */
-export function undo(
-  room: Room,
-  color: Player,
-  action: 'request' | 'accept' | 'decline' | 'cancel',
-  now: number,
-): Result {
+export function undo(room: Room, color: Player, action: RequestAction, now: number): Result {
   if (room.status !== 'playing') return fail(409, 'game is not in progress');
   if (pauseState(room, now) === 'on') return fail(409, 'the game is paused');
   if (action === 'request') {
@@ -269,13 +269,7 @@ export function undo(
  * to answer and play simply goes on meanwhile. If they agree, both clocks stop
  * for that long. No answer in time, or a refusal, changes nothing.
  */
-export function pause(
-  room: Room,
-  color: Player,
-  action: 'request' | 'accept' | 'decline' | 'cancel',
-  seconds: number,
-  now: number,
-): Result {
+export function pause(room: Room, color: Player, action: RequestAction, seconds: number, now: number): Result {
   if (room.status !== 'playing') return fail(409, 'game is not in progress');
   const state = pauseState(room, now);
   if (action === 'request') {

@@ -1,0 +1,397 @@
+:root {
+  --nav-h: 60px; /* replaced by the menu's measured height */
+  --bg: #f8f5ed;
+  --surface: #fffef9;
+  --surface-2: #eee9df;
+  --border: #ded7ca;
+  --ink: #26221f;
+  --text: var(--ink);
+  --muted: #686158;
+  --lacquer: #aa3825;
+  --accent: #a63421;
+  --seal: var(--accent);
+  --accent-soft: #f8e9dd;
+  --wood-ink: #802712;
+  --sym: #0e7490;
+  --sym-soft: #e3f3f6;
+  --warn: #b45309;
+  --warn-soft: #fdf1df;
+  --danger-soft: #fde8e6;
+  --good: #15803d;
+  --danger: #b42318;
+  --board: #eaca91;
+  --board-line: #674722;
+  --stone-b: #1d1c1a;
+  --stone-b-hi: #55524c;
+  --stone-w: #f4f2ec;
+  --stone-w-hi: #ffffff;
+  --stone-w-edge: #a9a498;
+  /* stones of players 3–8 in a 3–8 player game; each fill has a darker edge */
+  --p3: #d32f2f;
+  --p3-edge: #8e1b1b;
+  --p4: #1e5bd8;
+  --p4-edge: #123a8f;
+  --p5: #178a43;
+  --p5-edge: #0d5a2b;
+  --p6: #8a3fd6;
+  --p6-edge: #5a2491;
+  --p7: #f07c1a;
+  --p7-edge: #a8510a;
+  --p8: #22b5d0;
+  --p8-edge: #127487;
+  /* Standalone controls and the choices inside a segmented control share one shape. */
+  --control-radius: 10px;
+  --forward: 1; /* -1 where reading runs right to left (i18n/rtl.css): sideways motion follows the text */
+  --control-height: 44px;
+  --control-gap: 8px;
+  --control-border: color-mix(in srgb, var(--ink) 12%, var(--border));
+  --control-shadow: 0 1px 2px rgb(30 20 12 / 6%);
+  --font: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #161617;
+  --surface: #212123;
+  --surface-2: #2c2c2e;
+  --border: #404043;
+  --ink: #f5f1ea;
+  --muted: #bcb9b6;
+  --accent: #ffa181;
+  --accent-soft: #402c27;
+  --sym: #22d3ee;
+  --sym-soft: #12303a;
+  --warn: #fbbf24;
+  --warn-soft: #3a2b10;
+  --danger-soft: #3b1c19;
+  --good: #4ade80;
+  --danger: #f97066;
+  --board: #c79f66;
+  --board-line: #4e3517;
+  --stone-b: #0e0e0d;
+  --stone-b-hi: #4a4741;
+  --stone-w: #e9e6de;
+  --stone-w-edge: #6d695f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- layout ---------- */
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 10px
+    max(24px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  margin-inline-end: auto;
+  white-space: nowrap;
+}
+.nav-links {
+  display: flex;
+}
+.nav a.link {
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--control-radius);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px max(24px, env(safe-area-inset-right)) 64px max(24px, env(safe-area-inset-left));
+}
+
+/* ---------- page entry and skeletons ---------- */
+/* Each page appears whole: one short fade of the entire page, never piece by piece. Only
+   opacity changes, which the compositor draws by itself, so it stays smooth at 120 Hz and above.
+   Keep it free of movement: with a transform here, links to a section (/manual#privacy) land in
+   the wrong place on the long pages (see .t-section). */
+.route {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  animation: route-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+  }
+}
+/* a gray shape in the place of content still on its way, with a sheen moving across it
+   (a transform on its own layer: no repaint per frame) */
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 55%, transparent), transparent);
+  transform: translate3d(-100%, 0, 0);
+  animation: skeleton-sheen 1.3s ease-in-out infinite;
+}
+@keyframes skeleton-sheen {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+.skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+/* the answer under the thinking row; the previous one, dimmed, holds its place while a new search starts */
+.result-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.result-block > p {
+  margin: 0;
+}
+.result-block.stale {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.result-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 860px) {
+  .skeleton-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 22px;
+}
+h3 {
+  font-size: 17px;
+}
+p {
+  margin: 0 0 12px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+.mono {
+  font-family: var(--mono);
+}
+.tag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.intro {
+  max-width: 70ch;
+  font-size: 17px;
+}
+/* Underlines are reserved for references embedded in text. */
+.inline-link,
+main :is(p, li) a:not(.btn) {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: 0.2em;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+/* Actions use .btn, including links styled as calls to action. Only the main
+   action uses .primary. Size modifiers change spacing, never shape or color. */
+.btn,
+.seg > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-height);
+  border-radius: var(--control-radius);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+  cursor: pointer;
+}
+.btn {
+  padding: 8px 14px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--control-shadow);
+}
+.btn.primary {
+  background: var(--lacquer);
+  border-color: transparent;
+  color: #fffaf2;
+  box-shadow: 0 3px 10px #8e2f181c;
+}
+.btn.big {
+  min-height: 52px;
+  padding: 12px 20px;
+  font-size: 17px;
+}
+.btn.sm,
+.callout .confirm-actions .btn {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+.btn[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: currentColor;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+:is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero-actions {
+  display: flex;
+  gap: var(--control-gap);
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* A single selection, whether it changes a setting or navigates a section. */
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border-radius: calc(var(--control-radius) + 4px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+}
+.seg > :is(button, a) {
+  border: none;
+  background: transparent;
+  padding: 7px 12px;
+  color: var(--muted);
+}
+.seg > :is([aria-pressed='true'], [aria-current='page']) {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow:
+    var(--control-shadow),
+    inset 0 0 0 1px color-mix(in srgb, currentColor 34%, transparent);
+}
+.seg.small button {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.callout {
+  border-inline-start: 4px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 12px 16px;
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
+  margin: 16px 0;
+}
+.t-list {
+  margin: 0 0 12px;
+  padding-inline-start: 22px;
+}
+.t-list li {
+  margin-bottom: 6px;
+}

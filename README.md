@@ -100,13 +100,17 @@ client/   Vite + React + TypeScript (the website)
   src/i18n/                   loads a language, fills in values and plurals, keeps the folders in step
   src/local/                  local game state, turn clocks and move validation
   src/pages/                  page layout and interaction
-  src/online/                 room API, lobby, seat storage and snapshot handling
+  src/online/                 room API, lobby, seats, snapshots and shared room controls
+    useRoomMoves.ts           move confirmation and on-device advice in both online modes
+    moveAdvice.ts             advice statistics for each move confirmed by the server
+  src/styles/                 base/ and studio/ rules in the order set by styles.css and studio.css
   src/theory/                 interactive theory demos and diagram data
 server/   Express + TypeScript
-  src/game.ts                 all room logic as pure functions
+  src/game.ts                 two-player room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
   src/store.ts                room storage and deployment-specific database selection
-  src/rooms.ts                room routes
+  src/roomActions.ts          shared joins, readiness checks and retries on conflicting updates
+  src/rooms.ts                two-player room routes (/api/rooms)
   src/multirooms.ts           3–8 player room routes (/api/multi)
   src/multiLog.ts             multiplayer event and finished-game records
   src/http.ts                 helpers both room routers share (codes, tokens, errors)
@@ -656,13 +660,17 @@ client/   Vite + React + TypeScript (ตัวเว็บ)
   src/i18n/                   โหลดภาษา ใส่ค่าและพหูพจน์ และตรวจให้ทุกโฟลเดอร์ตรงกัน
   src/local/                  สถานะเกมในเครื่อง นาฬิกา และการตรวจตาเดิน
   src/pages/                  หน้าจอและการโต้ตอบกับผู้ใช้
-  src/online/                 เรียก API ห้องเกม สร้างห้อง เก็บที่นั่ง และรับสถานะห้อง
+  src/online/                 เรียก API จัดการที่นั่งและสถานะห้อง รวมถึงปุ่มที่ห้องทั้งสองแบบใช้ร่วมกัน
+    useRoomMoves.ts           ยืนยันการวางหมากและแสดงคำแนะนำในเครื่องผู้เล่นทั้งสองโหมดออนไลน์
+    moveAdvice.ts             เก็บสถิติการใช้คำแนะนำในแต่ละตาที่เซิร์ฟเวอร์ยืนยัน
+  src/styles/                 แยกกฎไว้ใน base/ และ studio/ โดยกำหนดลำดับโหลดใน styles.css และ studio.css
   src/theory/                 ตัวอย่างโต้ตอบและข้อมูลแผนภาพหน้าทฤษฎี
 server/   Express + TypeScript
-  src/game.ts                 ตรรกะของห้องทั้งหมด เขียนเป็น pure function
+  src/game.ts                 ตรรกะของห้อง 2 คน เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
   src/store.ts                เก็บห้องและเลือกฐานข้อมูลตามสภาพแวดล้อม
-  src/rooms.ts                route ของห้อง
+  src/roomActions.ts          จัดการการเข้าห้อง ยืนยันความพร้อม และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
+  src/rooms.ts                route ของห้อง 2 คน (/api/rooms)
   src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
   src/multiLog.ts             สร้างบันทึกเหตุการณ์และสรุปผลเกม 3–8 คน
   src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (รหัสห้อง token การจัดการ error)

@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { siteStylesheets } from '../styles/testStylesheets.ts';
 
 const src = new URL('../', import.meta.url);
 const PHYSICAL = /^(margin|padding)-(left|right)$/;
 
-for (const file of ['styles.css', 'studio.css', 'scenery/scenery.css', 'scenery/admin.css'])
+for (const file of [...siteStylesheets, 'scenery/scenery.css', 'scenery/admin.css'])
   test(`${file}: spacing and alignment follow the reading direction`, () => {
     const css = readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
     const wrong: string[] = [];

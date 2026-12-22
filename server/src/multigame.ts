@@ -17,6 +17,8 @@ import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, validPlayerC
 import { MULTI_CLOCK_MINUTES } from '@gomoku/shared/multiroom';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
 import type { Status } from '@gomoku/shared/room';
+import { done, fail } from './roomResult.ts';
+import type { RoomResult } from './roomResult.ts';
 import { hashToken, tokenMatches } from './security.ts';
 
 /** A 3–8 player room as stored in the database (one document in the `multirooms` collection). */
@@ -77,10 +79,7 @@ export const OFFLINE_SKIP_MS = 30_000;
 /** …once the turn itself has waited this long */
 export const TURN_GRACE_MS = 15_000;
 
-/** Outcome of an action: the new room, or an HTTP status and a message saying why not. */
-export type MultiResult = { ok: true; room: MultiRoom } | { ok: false; status: number; error: string };
-const fail = (status: number, error: string): MultiResult => ({ ok: false, status, error });
-const done = (room: MultiRoom): MultiResult => ({ ok: true, room });
+export type MultiResult = RoomResult<MultiRoom>;
 
 /** The seat `token` holds, or null for a spectator. */
 export function seatOf(room: MultiRoom, token: string | undefined): number | null {

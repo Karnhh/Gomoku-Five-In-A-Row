@@ -1,0 +1,104 @@
+// HTTP actions common to both room modes. Rules and clock settlement stay with each mode.
+import type { Request, Response } from 'express';
+import type { MultiRoomView } from '@gomoku/shared/multiroom';
+import type { RoomView } from '@gomoku/shared/room';
+import { CLIENT_KEY, codeOf, newToken, roomNotFound, safe, tokenOf } from './http.ts';
+import type { LogEvent } from './log.ts';
+import type { RoomResult } from './roomResult.ts';
+import type { RateLimiter } from './security.ts';
+
+interface RoomMode<R, Seat> {
+  load: (code: string) => Promise<R | null>;
+  replace: (room: R) => Promise<boolean>;
+  settle: (room: R, now: number, token: string | undefined) => Promise<R | null>;
+  seatOf: (room: R, token: string | undefined) => Seat | null;
+  view: (room: R, seat: Seat | null, now: number) => RoomView | MultiRoomView;
+  record: (before: R, after: R, events: LogEvent[], now: number) => Promise<void>;
+}
+
+type Describe<R, Seat> = (before: R, after: R, seat: Seat, now: number) => LogEvent[];
+
+export function roomActions<R extends { version: number }, Seat extends number>(
+  clock: () => number,
+  limiter: RateLimiter,
+  mode: RoomMode<R, Seat>,
+) {
+  // Only a lost compare-and-swap returns null. Retry against a fresh room and clock.
+  async function update(
+    req: Request,
+    res: Response,
+    attempts: number,
+    apply: (room: R, now: number) => Promise<Response | null>,
+  ): Promise<Response> {
+    const code = codeOf(req);
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const now = clock();
+      const loaded = await mode.load(code);
+      if (!loaded) return roomNotFound(limiter, req, res);
+      const response = await apply(loaded, now);
+      if (response) return response;
+    }
+    return res.status(409).json({ error: 'conflict, try again' });
+  }
+
+  function joinRoom(
+    field: 'color' | 'seat',
+    join: (room: R, token: string, now: number) => RoomResult<R>,
+    event: (room: R, seat: Seat, now: number) => LogEvent,
+  ) {
+    return safe((req, res) =>
+      update(req, res, 2, async (room, now) => {
+        // A browser can repeat a lost join with its original key and recover the same seat.
+        const offered = tokenOf(req);
+        const mine = mode.seatOf(room, offered);
+        if (mine) return res.json({ token: offered, [field]: mine });
+        const token = offered && CLIENT_KEY.test(offered) ? offered : newToken();
+        const result = join(room, token, now);
+        if (!result.ok) return res.json({ spectator: true });
+        if (!(await mode.replace(result.room))) return null;
+        const seat = mode.seatOf(result.room, token)!;
+        await mode.record(room, result.room, [event(result.room, seat, now)], now);
+        return res.json({ token, [field]: seat });
+      }),
+    );
+  }
+
+  function mutate(
+    req: Request,
+    res: Response,
+    action: (room: R, seat: Seat, now: number) => RoomResult<R>,
+    describe: Describe<R, Seat>,
+    attempts = 2,
+  ) {
+    const token = tokenOf(req);
+    return update(req, res, attempts, async (loaded, now) => {
+      const room = await mode.settle(loaded, now, token);
+      if (!room) return null;
+      const seat = mode.seatOf(room, token);
+      if (!seat) return res.status(403).json({ error: 'you are not a player in this room' });
+      const result = action(room, seat, now);
+      if (!result.ok) return res.status(result.status).json({ error: result.error, room: mode.view(room, seat, now) });
+      const next = result.room;
+      if (next === room) return res.json(mode.view(room, seat, now));
+      if (!(await mode.replace(next))) return null;
+      await mode.record(room, next, describe(room, next, seat, now), now);
+      // Colors can swap on a rematch. Resolve the caller again after the change.
+      return res.json(mode.view({ ...next, version: next.version + 1 }, mode.seatOf(next, token), now));
+    });
+  }
+
+  function readiness(
+    setReady: (room: R, seat: Seat, ready: boolean, game: number, now: number) => RoomResult<R>,
+    describe: Describe<R, Seat>,
+    attempts?: number,
+  ) {
+    return safe((req, res) => {
+      const { ready, game } = req.body ?? {};
+      if (typeof ready !== 'boolean' || !Number.isSafeInteger(game) || game < 1)
+        return res.status(400).json({ error: 'invalid readiness or game number' });
+      return mutate(req, res, (room, seat, now) => setReady(room, seat, ready, game, now), describe, attempts);
+    });
+  }
+
+  return { joinRoom, mutate, readiness };
+}

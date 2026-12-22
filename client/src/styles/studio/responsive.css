@@ -1,0 +1,609 @@
+/* ---------- Hover (a mouse, or an Apple Pencil held above the screen) ----------
+   App adds .can-hover once such a pointer is seen, so a finger tap never leaves a control
+   lit. Every control answers the same way: its surface lightens a step and its text comes up
+   to full ink; buttons and cards also rise a little. Only colors and transforms change,
+   so it all runs on the compositor or as a tiny repaint. */
+:is(
+  .btn,
+  .seg > *,
+  .nav a,
+  .brand svg,
+  .index-nav a,
+  .toc a,
+  .move-list button,
+  .theme-trigger,
+  .theme-choices button,
+  .lang-trigger,
+  .lang-list button,
+  .card.pattern,
+  main a,
+  .footer a,
+  .check input,
+  .check span,
+  summary
+) {
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    filter 0.16s ease,
+    text-decoration-color 0.16s ease;
+}
+.can-hover .btn:not(.primary, :disabled, [aria-pressed='true']):hover,
+.can-hover .move-list button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--ink) 32%, var(--border));
+}
+.can-hover .btn.primary:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+.can-hover .btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px -6px rgb(0 0 0 / 30%);
+}
+.can-hover .seg > :not([aria-pressed='true'], [aria-current='page'], :disabled):hover,
+.can-hover
+  :is(
+    .nav a.link,
+    .index-nav a,
+    .toc a,
+    .theme-trigger,
+    .theme-choices button,
+    .lang-trigger,
+    .lang-list button,
+    .guide
+  ):not(.active, [aria-current], [aria-pressed='true'], [aria-expanded='true']):hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.can-hover .brand:hover svg {
+  transform: rotate(-12deg) scale(1.08);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app :is(.btn, .seg > *, .move-list button):not(:disabled):active {
+    transform: scale(0.98);
+  }
+}
+.can-hover .check:hover input {
+  transform: scale(1.12);
+}
+.can-hover .check:hover span {
+  color: var(--ink);
+}
+.can-hover summary:hover {
+  color: var(--seal);
+}
+.can-hover :is(.inline-link, main :is(p, li) a:not(.btn), .footer a):hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.can-hover .card.pattern:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -16px #000a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .can-hover .btn:not(:disabled):hover,
+  .can-hover .brand:hover svg,
+  .can-hover .card.pattern:hover,
+  .can-hover .check:hover input {
+    transform: none;
+  }
+}
+
+/* the logo's stones: a thin edge so the white one reads on paper and the black one on charcoal */
+.brand-stones .logo-w {
+  stroke: #b9ad99;
+  stroke-width: 0.7;
+}
+:root[data-theme='dark'] .brand-stones .logo-b {
+  stroke: #ffffff2e;
+  stroke-width: 0.8;
+}
+
+/* Two-player cards in the narrow column beside the board (phones held sideways, open
+   foldables): one card per row, the name on one line with the clock at its end. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 860px) {
+  .play-side .players:not(.multi) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .play-side .players:not(.multi) .player {
+    min-width: 0;
+    padding: 8px 10px;
+  }
+  .play-side .players:not(.multi) .player-info {
+    min-width: 0;
+  }
+  .play-side .players:not(.multi) .player-info > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .play-side .players:not(.multi) .clock {
+    margin-inline-start: auto;
+  }
+}
+/* Thinking-time choices: one row when each fits, otherwise two rows of four and three. */
+.hint-box .think-settings .field {
+  container: think / inline-size;
+}
+@container think (max-width: 280px) {
+  .hint-box .think-settings .seg.fill {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+}
+
+/* On an upright phone the action bar stays on screen along the bottom, so the board leaves
+   room for it as well as for the players above: the whole board and the buttons fit on one
+   screen without scrolling, even on short screens (a folded iPhone Duo, an iPhone SE). On
+   short screens the turn line sits under the board too, so it gets its room there. The game
+   pages measure both (--board-top, --board-below: useBoardFit.ts); the guesses after them
+   only hold until then. */
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
+  .play-board {
+    max-width: min(
+      640px,
+      calc(
+        100dvh - var(--board-top, calc(var(--nav-h) + var(--above-board, 150px))) -
+          var(--board-below, var(--below-board, 76px))
+      )
+    );
+  }
+}
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
+  .play-page {
+    --below-board: 112px;
+  }
+}
+
+/* Book layout for short landscape screens (phones held sideways, open foldables such as the
+   iPhone Duo). A fold, where there is one, runs down the middle, and Safari does not tell a
+   page where it is or how far the device is bent, so the screen is split into two equal
+   halves: the board keeps to the left half, hugging the middle, and everything else to the
+   right, with a gap over the middle. Nothing ever sits across a fold, folded or flat. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 860px) {
+  .play-layout,
+  .analyze-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .play-layout .play-board,
+  .analyze-layout .workspace .goban {
+    width: min(100%, calc(100dvh - var(--nav-h) - 24px));
+    max-width: 100%;
+    justify-self: end;
+  }
+}
+
+/* The column beside the board on a short landscape screen is short: who is playing and whose
+   turn it is come first, then the buttons, then the (folded) advice and the rest, so the
+   buttons are always on screen without scrolling the column. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
+  .play-side > * {
+    order: 3;
+  }
+  .play-side > :is(.room-head, .players, .status) {
+    order: 0;
+  }
+  .play-side > .play-actions {
+    order: 1;
+  }
+  .play-side > .hint-box {
+    order: 2;
+  }
+  .play-side .status {
+    font-size: 17px;
+    padding: 0;
+  }
+  .play-side .status.over {
+    padding: 4px 10px;
+  }
+  .play-side .players:not(.multi) .player {
+    padding: 6px 10px;
+  }
+  .play-side .players:not(.multi) .clock {
+    font-size: 18px;
+  }
+  .play-side .play-actions .btn {
+    padding-block: 6px;
+    font-size: 15px;
+  }
+}
+
+/* On short screens the room code gives its place to the board once the game runs, and to the
+   result after it: friends who come later are given the link from below the buttons. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
+  .play-page:has(.play-actions, .status.over) .play-side > .room-head {
+    order: 3;
+  }
+}
+/* A question to answer (resign, leave, a request from the friend) stays on screen, just above the
+   button bar, until it is answered; on most phones its place is further down than the screen. */
+.play-side > .callout.ask:has(.confirm-actions) {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.14);
+}
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
+  .play-side > .callout.ask:has(.confirm-actions) {
+    bottom: var(--bar-height, 61px);
+  }
+}
+/* the ready card fits a phone held sideways with Safari's tabs showing */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 330px) {
+  .play-board > .ready-panel {
+    width: min(100%, 320px);
+    padding: 10px;
+    gap: 6px;
+  }
+  .ready-message strong {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .ready-message .small {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}
+
+/* Double-tapping never zooms the page: on a game you tap fast and often (a move, then its
+   confirming tap, then the next move), and Safari read two quick taps as "zoom in". Pinch
+   zoom still works everywhere. Nor does Safari enlarge the texts when the phone is turned
+   sideways: the sizes are already chosen for it. */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Phones held sideways (and the open iPhone Duo): the sun, or the moon at night, rose in the
+   valley at the bottom middle of the scenery, right behind the column of buttons. Here it
+   rises in the gap between the welcome column and the board instead, as wide as that gap
+   allows, at the same height behind the hills. Anchor positioning finds the gap; a browser
+   without it keeps the sun in the valley. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
+  @supports (anchor-name: --gap-side) {
+    .landing .welcome {
+      anchor-name: --welcome;
+    }
+    .landing .showcase {
+      anchor-name: --showcase;
+    }
+    .landing .scenery::before {
+      display: none;
+    }
+    .landing::after {
+      content: '';
+      position: absolute;
+      z-index: -2;
+      left: anchor(--welcome right, 46%);
+      right: anchor(--showcase left, 46%);
+      top: calc(100% - 0.5698 * min(40vw, 48vh));
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translateY(-50%) scale(0.7);
+      background: linear-gradient(#d74625, #de6e3a);
+      opacity: 0.84;
+      pointer-events: none;
+    }
+    :root[data-theme='dark'] .landing::after {
+      background: linear-gradient(#fff9e8, #c5bfb2);
+      box-shadow: 0 0 52px #fff4cf47;
+    }
+  }
+}
+
+/* The New game pages on a short landscape screen: two columns, so the start button is on
+   screen without scrolling. The title, the mode switch and (for 3–8 players) the player
+   count sit on the left; the ways to start sit on the right, one card above another. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
+  .play-setup {
+    max-width: 960px;
+    padding-block: 16px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .play-setup > h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 14px;
+  }
+  .play-setup > .seg.modes {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .play-setup > :not(h1, .seg.modes) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .play-setup.multi-setup > .multi-count {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 14px;
+  }
+  .play-setup.multi-setup > .setup-grid {
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+  .multi-setup .setup-grid:has(.online-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .multi-setup .setup-grid:has(.online-card) > section.setup-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .multi-setup .setup-grid > details {
+    margin-top: 0;
+  }
+  .play-setup .setup-card {
+    padding: 18px;
+    gap: 10px;
+  }
+  /* each player's color: as many to a row as fit whole */
+  .multi-roster {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+/* Keep a horizontal drag target even on short landscape screens with a notch. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px) {
+  .play-setup {
+    container: setup-page / inline-size;
+  }
+}
+@container setup-page (max-width: 720px) {
+  .play-setup > .seg.modes:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .play-setup > .seg.modes > a {
+    min-width: 0;
+    padding-inline: 3px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The smallest windows on an iPad show about 370 × 330 px of page (smallWindow.ts marks them):
+   nothing there stays in place over the board, which is as large as the window with the turn
+   line still in view below it. svh does not change when Safari's bars fold away on scrolling. */
+.small-window {
+  .nav {
+    position: relative;
+  }
+  .play-page {
+    --bar-height: 0px;
+  }
+  .play-page .play-board,
+  .workspace .goban {
+    max-width: min(100%, calc(100svh - 60px));
+  }
+  .play-side .play-actions {
+    position: static;
+  }
+  .play-side .play-actions::before {
+    content: none;
+  }
+}
+
+/* The New game pages on a short upright screen (a folded iPhone Duo, small Android phones):
+   the spacing closes up, so the 3–8 player page's start button is on screen without
+   scrolling (with the usual four players; more players add rows of colors above it, and the
+   very smallest phones, 320 × 568, still scroll a little). */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
+  .play-setup {
+    padding-block: 10px 24px;
+  }
+  .play-setup h1 {
+    margin-bottom: 10px;
+  }
+  .play-setup > .seg.modes {
+    margin-bottom: 10px;
+  }
+  .play-setup .multi-count {
+    margin-top: 0;
+  }
+  .play-setup .multi-count + .setup-grid {
+    margin-top: 10px;
+    gap: 12px;
+  }
+  .play-setup .setup-card {
+    padding: 16px 18px;
+    gap: 10px;
+  }
+}
+/* the shortest of them, about 550 px of page in Safari on an iPhone SE: closer still */
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 600px),
+  (max-width: 499.98px) and (max-height: 600px) {
+  .play-setup {
+    padding-top: 6px;
+  }
+  .play-setup h1 {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .play-setup > .seg.modes {
+    margin-bottom: 8px;
+  }
+  .play-setup .setup-card {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+  .play-setup .multi-count .field {
+    gap: 4px;
+  }
+  .play-setup .multi-count + .setup-grid {
+    margin-top: 8px;
+  }
+}
+
+/* The shortest sideways screens: Safari on an iPhone SE or mini held sideways leaves about
+   311 px for the page, or 265 px with its tab bar showing. Everything beside the board closes up so
+   the buttons stay on screen: the two players sit side by side (the stone shows the color
+   and the turn line says who moves), three to eight players show numbered stones, up to
+   four in a row, and the New game cards tighten. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 340px) {
+  .play-side .players:not(.multi) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .play-side .players:not(.multi) .player {
+    gap: 6px;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .play-side .players:not(.multi) .chip-stone {
+    width: 22px;
+    height: 22px;
+  }
+  .play-side .players:not(.multi) .clock {
+    font-size: 15px;
+  }
+  .players.multi.n3 .player {
+    --cols: 3;
+  }
+  .players.multi.n4 .player {
+    --cols: 4;
+  }
+  .players.multi .player {
+    padding: 6px 2px;
+  }
+  .players.multi .chip-stone[data-seat] {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .players.multi .chip-stone[data-seat]::after {
+    content: attr(data-seat);
+  }
+  .play-side .players:not(.multi) .player-info .muted,
+  .players.multi:not(.room) .player-info,
+  .players.multi.room .player:not(.me) .seat-name,
+  .players.multi.room .player-info .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .players.multi.room .player-info b {
+    font-size: 13px;
+  }
+  .players.multi.room .player.empty {
+    opacity: 0.55;
+  }
+  .play-setup {
+    padding-top: 8px;
+  }
+  .play-setup .setup-card {
+    padding: 12px 16px;
+    gap: 6px;
+  }
+  .play-setup .setup-card h2 {
+    font-size: 18px;
+  }
+}
+/* The smallest phones held sideways (568 × 320): two cards in a row would cut both names before
+   their number. */
+@media (orientation: landscape) and (min-width: 500px) and (max-width: 600px) {
+  .play-side .players:not(.multi) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .board-tools.top .seg button {
+    font-size: 12px;
+  }
+}
+/* narrower still, only a small window on an iPad */
+@media (orientation: landscape) and (min-width: 500px) and (max-width: 520px) {
+  .analyze-side .tabs button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+
+/* Keep the clock readable when the roster compresses to colors on a small screen. */
+.players.multi.timed .clock {
+  align-self: center;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* A single highlight follows the current choice, including across wrapped rows. */
+.sliding-choices {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.sliding-choices[data-indicator]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--choice-width);
+  height: var(--choice-height);
+  transform: translate(var(--choice-x), var(--choice-y));
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  box-shadow:
+    var(--control-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent);
+  pointer-events: none;
+  transform-origin: center;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* While held, the highlight rides under the pointer with no delay, lifted a little. Picking it
+   up glides it to the pointer first; letting go uses the transition above to settle. */
+.sliding-choices[data-indicator][data-dragging]::before {
+  transform: translate(var(--choice-x), var(--choice-y)) scale(1.04);
+  box-shadow:
+    0 6px 18px #0000002e,
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: none;
+  will-change: transform, width;
+}
+.sliding-choices[data-indicator][data-dragging='pick-up']::before {
+  transition:
+    transform 100ms ease-out,
+    width 100ms ease-out,
+    height 100ms ease-out;
+}
+.sliding-choices > :is(button, a) {
+  position: relative;
+  -webkit-touch-callout: none;
+}
+.sliding-choices[data-indicator] > :is([aria-pressed='true'], [aria-current='page']) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+.sliding-choices[data-indicator] > [data-highlighted] {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sliding-choices[data-indicator]::before,
+  .sliding-choices[data-indicator][data-dragging='pick-up']::before {
+    transition: none;
+  }
+}
