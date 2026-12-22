@@ -2,8 +2,11 @@
 // "15 × | 15", "Player | 1"). keepTogether() swaps the plain space in those spots for a
 // no-break space (U+00A0), which looks the same but lets the browser break only elsewhere.
 // Breaks inside Thai words are left to the browser's own Thai dictionary.
+// Japanese has no spaces, and a line may break almost anywhere: there an invisible word joiner
+// (U+2060) between the number and its neighbor does the same.
 
 const NBSP = '\u00a0';
+const JOINER = '\u2060';
 /** letters of the Thai block */
 const TH = '\\u0E00-\\u0E7F';
 
@@ -20,6 +23,15 @@ const UNIT_AFTER = new RegExp(`(\\d) (?=(?:${TH_UNITS})|(?:${EN_UNITS})(?![A-Za-
 /** a word and a short number after it: "Player 1", "ผู้เล่น 8", "Move 21" (not times or decimals) */
 const LABEL_NUMBER = new RegExp(`([A-Za-z${TH}]) (?=\\d{1,3}(?![\\d.,:]))`, 'g');
 
+/** kana and kanji */
+const JA = '\\u3041-\\u30ff\\u4e00-\\u9fff';
+/** "5手", "10⁷⁰年": a number and the counter after it */
+const JA_AFTER = new RegExp(`([\\d⁰¹²³⁴-⁹])(?=[${JA}])`, 'g');
+/** "第3節", "ゲート1", "約10": a word that ends in katakana or leads up to a number */
+const JA_BEFORE = /([第各約さ\u30a1-\u30ff])(?=\d)/g;
+/** counters of two letters, which stay whole too */
+const JA_COUNTER = /(\d\u2060[手回人か番])(?=[目所用])/g;
+
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
@@ -27,8 +39,10 @@ const IN_A_ROW = /\b(five|5) in a row\b/gi;
 export function keepTogether(text: string): string {
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   if (!/\p{Nd}/u.test(text)) return text;
-  return text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
+  text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
+  const join = `$1${JOINER}`;
+  return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);
 }
 
 /** The same text with ordinary spaces again, for searching and comparing. */
-export const plainSpaces = (text: string): string => text.replace(/\u00a0/g, ' ');
+export const plainSpaces = (text: string): string => text.replace(/\u00a0/g, ' ').replace(/\u2060/g, '');

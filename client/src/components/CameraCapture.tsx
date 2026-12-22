@@ -267,19 +267,19 @@ function facingOf(device: MediaDeviceInfo): Facing {
   if (modes.includes('environment')) return 'back';
   if (modes.includes('user')) return 'front';
   const label = device.label.toLowerCase();
-  if (/back|rear|environment|world|หลัง/.test(label)) return 'back';
-  if (/front|user|face|selfie|หน้า/.test(label)) return 'front';
+  if (/back|rear|environment|world|หลัง|背面/.test(label)) return 'back';
+  if (/front|user|face|selfie|หน้า|前面/.test(label)) return 'front';
   return 'unknown';
 }
 
-/** Names as macOS, iOS and Android give them, in English and Thai. */
+/** Names as macOS, iOS and Android give them, in English, Thai and Japanese. */
 function kindOf(label: string): Kind {
   const l = label.toLowerCase();
-  if (/desk ?view|โต๊ะ/.test(l)) return 'desk';
+  if (/desk ?view|โต๊ะ|デスクビュー/.test(l)) return 'desk';
   if (/iphone/.test(l)) return 'iphone';
-  if (/dual|triple|คู่|สามตัว|สามเลนส์/.test(l)) return 'multi';
-  if (/ultra ?wide|อัลตร้าไวด์|อัลตราไวด์/.test(l)) return 'ultra';
-  if (/tele|เทเล/.test(l)) return 'tele';
+  if (/dual|triple|คู่|สามตัว|สามเลนส์|デュアル|トリプル/.test(l)) return 'multi';
+  if (/ultra ?wide|อัลตร้าไวด์|อัลตราไวด์|超広角/.test(l)) return 'ultra';
+  if (/tele|เทเล|望遠/.test(l)) return 'tele';
   return null;
 }
 

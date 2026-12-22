@@ -1,0 +1,11 @@
+{
+  "tagline": "15×15の盤に、交互に石を置いていきます。\n縦・横・斜めに、先に5つ並べた方の勝ち。",
+  "taglineNarrow": "15×15の盤に、\n交互に石を置いていきます。\n縦・横・斜めに、\n先に5つ並べた方の勝ち。",
+  "fiveInRow": "五目並べ",
+  "playNow": "対局する",
+  "exampleGame": "対局例",
+  "pauseGameReplay": "棋譜の再生を一時停止",
+  "resumeGameReplay": "棋譜の再生を再開",
+  "gameReplay": "棋譜の再生",
+  "move": "{move}手目"
+}

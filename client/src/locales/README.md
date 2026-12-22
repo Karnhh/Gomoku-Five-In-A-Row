@@ -44,6 +44,14 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Japanese
+
+- Kana and kanji come from the visitor's device; no font is downloaded. [`i18n/japanese.css`](../i18n/japanese.css) names the fonts, so that nobody gets the Chinese shapes, and has the line breaking.
+- No spaces between Japanese and Latin letters or digits. Digits are half-width; `、。「」（）：？` are full-width.
+- `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `第3節`) by adding U+2060. Do not type it in a text.
+- A text that names a button or a tab puts its exact label in `「」`.
+- No native speaker has checked the texts yet.
+
 ## Ancient Egyptian
 
 It is a language like the others: every text is translated, and only names, code and formulas that Persian keeps in Latin letters stay so (a test checks this). What is special about it:

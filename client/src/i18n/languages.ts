@@ -19,6 +19,7 @@ export const allLanguages = [
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
   { code: 'fa', name: 'فارسی' },
+  { code: 'ja', name: '日本語' },
   { code: 'egy-Egyp', name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖' },
 ] as const satisfies readonly Language[];
 

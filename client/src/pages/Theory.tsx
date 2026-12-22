@@ -143,7 +143,7 @@ export default function Theory() {
           <thead>
             <tr>
               <th />
-              <th>Tic-Tac-Toe</th>
+              <th>{t('learn.ticTacToe')}</th>
               <th>{t('learn.fiveInRow15x15')}</th>
             </tr>
           </thead>

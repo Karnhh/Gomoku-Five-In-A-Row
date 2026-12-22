@@ -1,5 +1,5 @@
 // The user manual (/manual): how to use each page and what online games record (#privacy).
-import { useLayoutEffect, useState } from 'react';
+import { type CSSProperties, useLayoutEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { plainSpaces } from '@gomoku/shared/text';
 import { Contents } from '../components/Studio.tsx';
@@ -28,7 +28,11 @@ function HelpSearch({ items }: { items: [string, string][] }) {
         aria-label={t('manual.searchHelp')}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <nav className="toc" aria-label={t('manual.helpTopics')}>
+      <nav
+        className="toc"
+        aria-label={t('manual.helpTopics')}
+        style={{ '--rows': Math.max(1, Math.ceil(matches.length / 2)) } as CSSProperties}
+      >
         <span role="status" className={matches.length ? 'sr-only' : undefined}>
           {term &&
             (matches.length

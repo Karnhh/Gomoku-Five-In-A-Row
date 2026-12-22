@@ -59,6 +59,7 @@
   "wheneverAlphaIsGreaterThan": "Whenever α is greater than or equal to β at a node, its remaining children can be dropped.",
   "twoThingsToRememberPruning": "Two things to remember. Pruning never changes the answer: the value is always the same as minimax. And how much gets pruned depends on the order of looking: had the example looked at C before A, nothing could have been pruned at first. Ordering is the subject of section 7.",
   "ifEveryLineWereSearched": "If every line were searched to the end of the game, the minimax answer would be exactly right. Small games allow that: Tic-Tac-Toe (noughts and crosses on 3×3) has b ≤ 9 and lasts at most 9 moves, so its whole tree is only 549,946 nodes, which a computer walks through in a fraction of a second. Five in a row is very different.",
+  "ticTacToe": "Tic-Tac-Toe",
   "fiveInRow15x15": "Five in a row 15×15",
   "points": "Points",
   "movesOnFirstTurnB": "Moves on the first turn (b)",
