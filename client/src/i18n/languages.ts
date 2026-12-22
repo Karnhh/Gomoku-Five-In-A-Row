@@ -24,6 +24,13 @@ export const allLanguages = [
   { code: 'th', name: 'ไทย' },
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
+  {
+    code: 'fur',
+    name: 'Furlan',
+    names: { th: 'ฟรูลี', en: 'Friulian', de: 'Friaulisch', fa: 'فریولیایی', ja: 'フリウリ語' },
+    numbersLike: 'it',
+    draft: true,
+  },
   { code: 'fa', name: 'فارسی' },
   { code: 'ja', name: '日本語' },
   { code: 'egy-Egyp', name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖' },
