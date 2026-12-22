@@ -27,7 +27,7 @@ interface Props {
 
 /** The advice panel: the switch, the thinking time, and the suggested move with its score and depth. */
 export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, idleText, note }: Props) {
-  const { t, num } = useLang();
+  const { t, rich, num } = useLang();
   const { result, thinking, runId } = advice;
   // On a phone the box folds to one row (the switch, the suggested move, and a button that opens
   // the rest), with the progress as a thin line, so the board, the advice and the buttons under
@@ -125,21 +125,21 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               <div className="hint-line" role="status">
                 {active && result && result.moves.length > 0 ? (
                   <>
-                    <span>
-                      {t('play.suggested')} <b className="mono">{cellLabel(result.best)}</b>
-                    </span>
+                    <span>{rich('play.suggested', { move: <b className="mono">{cellLabel(result.best)}</b> })}</span>
                     <span className="muted small">
-                      {t('play.score')} <span className="mono">{fmtScore(result.score)}</span> · {t('common.depth')}{' '}
-                      <span className="mono">{result.depth}</span>
+                      {rich('play.scoreAndDepth', {
+                        score: <span className="mono">{fmtScore(result.score)}</span>,
+                        depth: <span className="mono">{result.depth}</span>,
+                      })}
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="muted">
-                      {active && !advice.failed ? t('common.thinking') : `${t('play.suggested')} —`}
+                      {active && !advice.failed ? t('common.thinking') : t('play.suggested', { move: '—' })}
                     </span>
                     <span className="muted small">
-                      {active ? '\u00a0' : `${t('play.score')} — · ${t('common.depth')} —`}
+                      {active ? '\u00a0' : t('play.scoreAndDepth', { score: '—', depth: '—' })}
                     </span>
                   </>
                 )}

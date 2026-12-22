@@ -10,7 +10,7 @@ import { useLang } from '../i18n/index.tsx';
 
 /** The theory page. */
 export default function Theory() {
-  const { t } = useLang();
+  const { t, rich } = useLang();
   const toc: [string, string][] = [
     ['tree', t('learn.gameAsAiSeesIt')],
     ['minimax', t('learn.minimax')],
@@ -73,7 +73,7 @@ export default function Theory() {
             </tr>
             <tr>
               <td>
-                <b>MAX {t('common.and')} MIN</b>
+                <b>{t('learn.maxAndMin')}</b>
               </td>
               <td>{t('learn.namesOfTwoPlayersScores')}</td>
             </tr>
@@ -112,15 +112,11 @@ export default function Theory() {
             </tr>
             <tr>
               <td>{t('learn.time')}</td>
-              <td>
-                <span className="mono">{sup('O(bᵐ)')}</span> {t('learn.whereBIsNumberOf')}
-              </td>
+              <td>{rich('learn.whereBIsNumberOf', { formula: <span className="mono">{sup('O(bᵐ)')}</span> })}</td>
             </tr>
             <tr>
               <td>{t('learn.memory')}</td>
-              <td>
-                <span className="mono">O(bm)</span> {t('learn.becauseItExploresOnePath')}
-              </td>
+              <td>{rich('learn.becauseItExploresOnePath', { formula: <span className="mono">O(bm)</span> })}</td>
             </tr>
           </tbody>
         </table>
@@ -133,12 +129,8 @@ export default function Theory() {
         <MinimaxDemo alphaBeta />
         <p>{t('learn.nameComesFromTwoValues')}</p>
         <ul className="t-list">
-          <li>
-            <b>α</b> {t('learn.isBestValueMaxCan')}
-          </li>
-          <li>
-            <b>β</b> {t('learn.isBestValueMinCan')}
-          </li>
+          <li>{rich('learn.isBestValueMaxCan')}</li>
+          <li>{rich('learn.isBestValueMinCan')}</li>
         </ul>
         <p>{t('learn.wheneverAlphaIsGreaterThan')}</p>
         <div className="callout note">{t('learn.twoThingsToRememberPruning')}</div>
@@ -219,12 +211,8 @@ export default function Theory() {
         <p className="muted small">{t('learn.theseAreOrderOfMagnitude')}</p>
         <p>{sup(t('learn.takeGenerousBudgetWith100'))}</p>
         <ul className="t-list">
-          <li>
-            <b>Cutoff test</b> {t('learn.stopAtDepthLimitInstead')}
-          </li>
-          <li>
-            <b>Evaluation function</b> {t('learn.estimateHowGoodPositionIs')}
-          </li>
+          <li>{rich('learn.stopAtDepthLimitInstead')}</li>
+          <li>{rich('learn.estimateHowGoodPositionIs')}</li>
         </ul>
       </section>
 
@@ -270,21 +258,11 @@ export default function Theory() {
       <section className="t-section" id="limits">
         <h2>{t('learn.limits')}</h2>
         <ul className="t-list">
-          <li>
-            <b>{t('learn.estimateNotProof')}</b> {t('learn.scoresComeFromEvalAt')}
-          </li>
-          <li>
-            <b>Horizon effect</b> {t('learn.threatOneMovePastSearch')}
-          </li>
-          <li>
-            <b>{t('learn.scoresSwingBetweenOddAnd')}</b> {t('learn.atOddDepthsOurSide')}
-          </li>
-          <li>
-            <b>{t('learn.movesDroppedUpFront')}</b> {t('learn.keeping1014MovesPer')}
-          </li>
-          <li>
-            <b>{t('learn.firstPlayerHasEdge')}</b> {t('learn.fiveInRowWithoutExtra')}
-          </li>
+          <li>{rich('learn.scoresComeFromEvalAt')}</li>
+          <li>{rich('learn.threatOneMovePastSearch')}</li>
+          <li>{rich('learn.atOddDepthsOurSide')}</li>
+          <li>{rich('learn.keeping1014MovesPer')}</li>
+          <li>{rich('learn.fiveInRowWithoutExtra')}</li>
         </ul>
         <p>{t('learn.toSeeTreeOfReal')}</p>
         <div className="hero-actions">
@@ -339,30 +317,14 @@ export default function Theory() {
 
         <h3>{t('learn.stepsNumbersMatchDiagram')}</h3>
         <ol className="t-list">
-          <li>
-            <b>{t('learn.pointNeural')}</b> {t('learn.pictureGoesToModelWhich')}
-          </li>
-          <li>
-            <b>{t('learn.gate1AnswerFormat')}</b> {t('learn.itMustBeJsonWith')}
-          </li>
-          <li>
-            <b>Homography</b> {t('learn.fourCornersFixExactlyOne')}
-          </li>
-          <li>
-            <b>{t('learn.gate2Geometry')}</b> {t('learn.cornersMustFormRealBoard')}
-          </li>
-          <li>
-            <b>{t('learn.gate3Rules')}</b> {t('learn.blackMovesFirstAndPlayers')}
-          </li>
-          <li>
-            <b>Feedback</b> {t('learn.ifGateFailsReasonsGo')}
-          </li>
-          <li>
-            <b>{t('learn.readAgainOptional')}</b> {t('learn.pressCropToBoardAnd')}
-          </li>
-          <li>
-            <b>{t('common.personConfirms')}</b> {t('learn.boardIsShownWithPoints')}
-          </li>
+          <li>{rich('learn.pictureGoesToModelWhich')}</li>
+          <li>{rich('learn.itMustBeJsonWith')}</li>
+          <li>{rich('learn.fourCornersFixExactlyOne')}</li>
+          <li>{rich('learn.cornersMustFormRealBoard')}</li>
+          <li>{rich('learn.blackMovesFirstAndPlayers')}</li>
+          <li>{rich('learn.ifGateFailsReasonsGo')}</li>
+          <li>{rich('learn.pressCropToBoardAnd')}</li>
+          <li>{rich('learn.boardIsShownWithPoints', { label: t('common.personConfirms') })}</li>
         </ol>
 
         <h3>{t('learn.stepThroughIt')}</h3>

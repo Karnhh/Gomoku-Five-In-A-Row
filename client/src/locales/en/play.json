@@ -32,7 +32,7 @@
   "showNextMoveAdvice": "Show next-move advice",
   "advice": "Advice",
   "adviceDetails": "Advice details",
-  "suggested": "Suggested",
-  "score": "score",
-  "aboutSuggestions": "About suggestions"
+  "suggested": "Suggested {move}",
+  "aboutSuggestions": "About suggestions",
+  "scoreAndDepth": "score {score} · depth {depth}"
 }

@@ -32,7 +32,7 @@
   "showNextMoveAdvice": "แสดงคำแนะนำตาต่อไป",
   "advice": "คำแนะนำ",
   "adviceDetails": "รายละเอียดคำแนะนำ",
-  "suggested": "แนะนำ",
-  "score": "คะแนน",
-  "aboutSuggestions": "อ่านคำแนะนำอย่างไร"
+  "suggested": "แนะนำ {move}",
+  "aboutSuggestions": "อ่านคำแนะนำอย่างไร",
+  "scoreAndDepth": "คะแนน {score} · ลึก {depth}"
 }

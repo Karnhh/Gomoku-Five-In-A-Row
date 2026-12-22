@@ -32,7 +32,7 @@
   "showNextMoveAdvice": "نمایش پیشنهاد حرکت بعدی",
   "advice": "پیشنهاد",
   "adviceDetails": "جزئیات پیشنهاد",
-  "suggested": "پیشنهادی",
-  "score": "امتیاز",
-  "aboutSuggestions": "دربارهٔ پیشنهادها"
+  "suggested": "پیشنهادی {move}",
+  "aboutSuggestions": "دربارهٔ پیشنهادها",
+  "scoreAndDepth": "امتیاز {score} · عمق {depth}"
 }

@@ -5,7 +5,7 @@ import { useLang } from '../i18n/index.tsx';
 
 /** The list of sources. */
 export default function References() {
-  const { t } = useLang();
+  const { t, rich } = useLang();
   return (
     <main className="page refs-page">
       <span className="tag">{t('common.references')}</span>
@@ -17,8 +17,8 @@ export default function References() {
         <ol className="refs-list">
           <li>
             <p className="cite">
-              Russell, S. <i>Game playing</i> (Chapter 6) [Lecture slides]. {t('references.slidesAccompanying')}{' '}
-              <i>Artificial Intelligence: A Modern Approach</i> (2nd ed.).{' '}
+              Russell, S. <i>Game playing</i> (Chapter 6) [Lecture slides].{' '}
+              {rich('references.slidesAccompanying', { book: <i>Artificial Intelligence: A Modern Approach</i> })}{' '}
               <a href="http://aima.eecs.berkeley.edu/slides-pdf/" target="_blank" rel="noreferrer">
                 aima.eecs.berkeley.edu/slides-pdf
               </a>
@@ -38,10 +38,13 @@ export default function References() {
               5: Adversarial Search and Games. Pearson.
             </p>
             <p className="muted small">
-              {t('references.currentEditionOneShownOn')}
-              <a href="https://aima.cs.berkeley.edu/" target="_blank" rel="noreferrer">
-                aima.cs.berkeley.edu
-              </a>
+              {rich('references.currentEditionOneShownOn', {
+                site: (
+                  <a href="https://aima.cs.berkeley.edu/" target="_blank" rel="noreferrer">
+                    aima.cs.berkeley.edu
+                  </a>
+                ),
+              })}
             </p>
           </li>
         </ol>

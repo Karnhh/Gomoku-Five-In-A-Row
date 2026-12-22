@@ -85,7 +85,7 @@ export default function PictureImport({
   onPreview: (board: number[] | null) => void;
   onUse: (b: ImportedBoard) => void;
 }) {
-  const { t, lang } = useLang();
+  const { t, rich, lang } = useLang();
   const [status, setStatus] = useState<VisionStatus | null>(null);
 
   /** the original file, kept to cut the board out of it at full resolution */
@@ -424,8 +424,7 @@ export default function PictureImport({
                   </div>
                   <div className="ns-final-info">
                     <p>
-                      <b>{t('photo.read')}</b>:{' '}
-                      {t('photo.blackWhite', { black: stones(result.board, 1), white: stones(result.board, 2) })}
+                      {rich('photo.blackWhite', { black: stones(result.board, 1), white: stones(result.board, 2) })}
                       {' · '}
                       {result.winner
                         ? t('photo.alreadyHasFive', { color: colorName(result.winner) })
@@ -433,7 +432,6 @@ export default function PictureImport({
                     </p>
                     {result.disagreements !== null && (
                       <p className="small">
-                        {t('photo.comparedWithReadingOfWhole')}{' '}
                         {result.disagreements === 0
                           ? t('photo.theyAgreeOnEveryPoint')
                           : t('photo.theyDisagreeOnPointPoints', { points: result.disagreements })}
@@ -486,7 +484,7 @@ export default function PictureImport({
                         </span>
                         {a.model && (
                           <span className="muted small">
-                            {t('photo.answeredBy')}: <code>{a.model}</code>
+                            {rich('photo.answeredBy', { model: <code>{a.model}</code> })}
                           </span>
                         )}
                         {a.errors.length > 0 && (

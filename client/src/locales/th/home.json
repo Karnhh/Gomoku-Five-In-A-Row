@@ -7,5 +7,5 @@
   "pauseGameReplay": "หยุดเกมตัวอย่างชั่วคราว",
   "resumeGameReplay": "เล่นเกมตัวอย่างต่อ",
   "gameReplay": "เกมตัวอย่าง",
-  "move": "ตาที่"
+  "move": "ตาที่ {move}"
 }

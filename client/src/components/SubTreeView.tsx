@@ -140,7 +140,11 @@ export default function SubTreeView({
               role="button"
               tabIndex={index === tabStop ? 0 : -1}
               aria-pressed={depth === selected.length && (depth === 0 || isSel(p))}
-              aria-label={`${label}, ${n.pruned ? t('analyze.notEvaluated') : t('analyze.score') + val}${n.best && depth ? t('analyze.bestLine') : ''}`}
+              aria-label={
+                n.pruned
+                  ? t('analyze.nodeNotEvaluated', { move: label })
+                  : t('analyze.nodeScore', { move: label, score: val, best: n.best && depth ? 'yes' : 'no' })
+              }
               onFocus={() => setFocusPath(id)}
               onKeyDown={(e) => navigate(e, p, index)}
               onClick={() => onSelect(p.path)}

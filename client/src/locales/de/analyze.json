@@ -53,7 +53,6 @@
   "gameTreeUseArrowKeys": "Spielbaum. Mit den Pfeiltasten wählen, mit der Eingabetaste eine Zugfolge ansehen.",
   "then": " dann ",
   "currentPosition": "Aktuelle Stellung",
-  "notEvaluated": "abgeschnitten",
-  "score": "Bewertung ",
-  "bestLine": ", beste Zugfolge"
+  "nodeScore": "{move}, Bewertung {score}{best, select, yes {, beste Zugfolge} other {}}",
+  "nodeNotEvaluated": "{move}, abgeschnitten"
 }

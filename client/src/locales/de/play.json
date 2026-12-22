@@ -32,7 +32,7 @@
   "showNextMoveAdvice": "Zugempfehlungen anzeigen",
   "advice": "Empfehlungen",
   "adviceDetails": "Details zu den Empfehlungen",
-  "suggested": "Empfohlen",
-  "score": "Bewertung",
-  "aboutSuggestions": "Über die Empfehlungen"
+  "suggested": "Empfohlen {move}",
+  "aboutSuggestions": "Über die Empfehlungen",
+  "scoreAndDepth": "Bewertung {score} · Tiefe {depth}"
 }
