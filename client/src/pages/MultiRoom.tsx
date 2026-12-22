@@ -267,7 +267,9 @@ function JoinedRoom({ code }: { code: string }) {
             {t('multiplayer.moveMovesPlayedPlayers', { moves: room.moves.length, players: n })}
             {room.skipped > 0 && t('multiplayer.turnTurnsSkippedForPlayers', { turns: room.skipped })}
           </RoomFooter>
-          <p className="muted small">{t('multiplayer.noClocksAndNoTake')}</p>
+          <p className="muted small">
+            {t(clock ? 'multiplayer.yourClockRunsOnYour' : 'multiplayer.noClocksAndNoTake')}
+          </p>
         </aside>
       </div>
     </main>
