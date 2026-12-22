@@ -2440,6 +2440,7 @@ details.closing > summary::after {
   .multi-roster li {
     font-size: 13px;
     gap: 6px;
+    white-space: normal; /* a long color name goes below the player, not over the next one */
   }
 }
 @container setup (max-width: 400px) {
