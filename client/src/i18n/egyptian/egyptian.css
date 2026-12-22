@@ -77,15 +77,30 @@
 :lang(egy) .multi-roster {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
-@media (max-width: 480px) {
+@media (max-width: 480px), (orientation: landscape) and (max-height: 560px) {
   :lang(egy) .replay .btn {
     width: max-content;
     max-width: calc(100vw - 24px);
     white-space: normal;
   }
+}
+/* phones held sideways: the replay button keeps to the board's half of the screen */
+@media (orientation: landscape) and (max-height: 560px) {
+  :lang(egy) .replay {
+    width: max-content;
+    max-width: 130%;
+  }
+  :lang(egy) .replay .btn {
+    max-width: 100%;
+    font-size: 12px;
+  }
+}
+@media (max-width: 620px) {
   :lang(egy) .thinking > span {
     font-size: 12px;
   }
+}
+@media (max-width: 480px) {
   :lang(egy) .data-table {
     font-size: 13px;
   }
@@ -113,6 +128,19 @@
     font-size: 13px;
     white-space: normal;
     text-align: center;
+  }
+}
+/* four ways to play, with rooms: two rows of two */
+@media (max-width: 480px) {
+  :lang(egy) .seg.modes:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* small phones held sideways: side by side, the two names would both be cut before their number */
+@media (max-width: 700px) and (orientation: landscape) {
+  :lang(egy) .play-side .players:not(.multi) {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 340px) {
