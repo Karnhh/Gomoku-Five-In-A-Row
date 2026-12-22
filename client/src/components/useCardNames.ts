@@ -21,16 +21,24 @@ export function useCardNames(key: string) {
         // scrollWidth rounds away the half pixel that already brings the "…"
         return text.getBoundingClientRect().width > name.getBoundingClientRect().width + 0.05;
       };
+      // The room for which the names turned out too long. data-tight resizes the names itself, so
+      // without this Safari 18 measures again, still sees the smaller names and flips back, forever.
+      let tightAt = '';
+      const room = () => `${list.clientWidth}x${window.innerHeight}`;
       const measure = () => {
         delete list.dataset.tight;
-        if (names.some(cut)) list.dataset.tight = '';
+        const tight = names.some(cut);
+        if (tight) list.dataset.tight = '';
+        tightAt = tight ? room() : '';
       };
       let frame = 0;
       const later = () => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(measure);
       };
-      const watch = new ResizeObserver(later);
+      const watch = new ResizeObserver(() => {
+        if (tightAt !== room()) later();
+      });
       for (const el of [list, ...names]) watch.observe(el);
       // A language's own font may arrive after its words.
       document.fonts.addEventListener('loadingdone', later);

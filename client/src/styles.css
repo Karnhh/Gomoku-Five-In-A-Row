@@ -2966,7 +2966,8 @@ kbd,
 }
 /* short portrait screens (the first iPhones, square screens): the status line
    moves under the board, so the board can stay large */
-@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
+@media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
+  (max-width: 499.98px) and (max-height: 700px) {
   .play-side > .status {
     order: 2;
     position: relative;
@@ -2977,18 +2978,23 @@ kbd,
   }
 }
 /* at 320 pt wide the player cards are taller */
-@media (orientation: portrait) and (max-width: 380px) and (max-height: 700px) {
+@media (max-width: 380px) and (max-height: 700px) {
   .play-page {
     --above-board: 145px;
   }
 }
 
+/* A window narrower than 500px is never split in two, even when it is wider than tall, as the
+   smallest Safari window on an iPad is: half of it would hold a board of 11px squares. No phone
+   held sideways is that narrow. So the sideways layouts here and in studio.css start at 500px,
+   and the upright ones also apply below that (useBoardFit.ts repeats this query). */
 /* Landscape screens that are short or not very wide: phones turned sideways,
    both screens of a foldable (also with a side menu taking part of the width,
    as on iPhone Duo), small windows. The board sits on the left, as large as
    the height allows, and everything else beside it, scrolling on its own so
    the board stays put. */
-@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 860px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 860px) {
   .page {
     padding-top: 12px;
     padding-bottom: 24px;

@@ -5,6 +5,22 @@ import { useCallback, useRef } from 'react';
 const FADE = 28;
 /** On screens this short, only the first row of a bar that wraps stays on screen; the rest scrolls into view. */
 const SHORT = 620;
+/** The screens on which studio.css stacks the page: there .play-side is display: contents. */
+const UPRIGHT = '(max-width: 860px) and (orientation: portrait), (max-width: 499.98px)';
+
+/**
+ * Safari 18 can keep the previous layout after the phone is turned, because the cards of a 3–8
+ * player game are a size container. Only taking the page out and back makes it look again.
+ */
+function refreshStaleLayout(page: HTMLElement) {
+  const side = page.querySelector('.play-side');
+  if (!side || (getComputedStyle(side).display === 'contents') === matchMedia(UPRIGHT).matches) return;
+  const { scrollX, scrollY } = window;
+  page.style.display = 'none';
+  void page.offsetHeight;
+  page.style.display = '';
+  window.scrollTo(scrollX, scrollY);
+}
 
 /**
  * Attach this ref to the game page's <main>. CSS uses --board-top and --board-below
@@ -22,6 +38,7 @@ export function useBoardFit() {
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        refreshStaleLayout(page);
         const b = board.getBoundingClientRect();
         page.style.setProperty('--board-top', `${Math.round(b.top + window.scrollY)}px`);
         const bar = page.querySelector<HTMLElement>('.play-actions');
