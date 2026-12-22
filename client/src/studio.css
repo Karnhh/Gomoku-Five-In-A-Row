@@ -514,6 +514,11 @@ details.closing > summary::after {
     font-size: 14px;
     padding-inline: 4px;
   }
+  /* four Swati labels are too long for one row */
+  .seg.modes:lang(ss):has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .play-setup .setup-grid {
   display: flex;
@@ -2440,6 +2445,7 @@ details.closing > summary::after {
   .multi-roster li {
     font-size: 13px;
     gap: 6px;
+    white-space: normal; /* a long color name goes below the player, not over the next one */
   }
 }
 @container setup (max-width: 400px) {
