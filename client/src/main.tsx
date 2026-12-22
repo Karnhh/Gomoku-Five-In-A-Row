@@ -5,6 +5,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App.tsx';
 import { LangProvider, type Lang } from './i18n/index.tsx';
 import { direction, initialLang } from './i18n/languages.ts';
+import { loadOwnFont } from './i18n/fonts.ts';
 import { loadMessages } from './i18n/messages.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
@@ -19,6 +20,7 @@ import './scenery/scenery.css';
 import './scenery/seasons.css';
 import './scenery/festivals.css';
 import './i18n/rtl.css';
+import './i18n/egyptian/egyptian.css';
 import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';
 applyTheme(initialTheme());
@@ -71,7 +73,7 @@ async function loadTexts(lang = initialLang()): Promise<Lang> {
 void Promise.all([
   loadTexts(),
   Promise.race([
-    Promise.all([loadFonts(), preloadPage(location.pathname)]),
+    Promise.all([loadFonts(), loadOwnFont(initialLang()).catch(() => undefined), preloadPage(location.pathname)]),
     new Promise((done) => setTimeout(done, MAX_WAIT_MS)),
   ]),
 ]).then(

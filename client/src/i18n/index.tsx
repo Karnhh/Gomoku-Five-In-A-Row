@@ -7,14 +7,15 @@ import {
   createElement,
   useCallback,
   useContext,
-  useLayoutEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { keepTogether } from '@gomoku/shared/text';
-import { format, formatParts, type Values } from './format.ts';
+import { loadOwnFont } from './fonts.ts';
+import { format, formatParts, writeNumber, type Values } from './format.ts';
 import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
 import { loadMessages, messagesNow, partOf, type MessageKey } from './messages.ts';
 
@@ -50,7 +51,8 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
   const [lang, setLangState] = useState(initial);
   const wanted = useRef(initial);
 
-  useLayoutEffect(() => {
+  // Before the layout effects of the page, which measure texts in the font of the language.
+  useInsertionEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = direction(lang);
     document.title = translate(lang, 'common.siteTitle');
@@ -59,7 +61,7 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
   // The page keeps its language until the new one has arrived, so it never shows a mix or a gap.
   const setLang = useCallback((next: Lang) => {
     wanted.current = next;
-    void Promise.all([loadMessages(next, 'main'), loadMessages(next, 'pages')]).then(
+    void Promise.all([loadMessages(next, 'main'), loadMessages(next, 'pages'), loadOwnFont(next)]).then(
       () => {
         if (wanted.current !== next) return; // another language was chosen in the meantime
         setLangState(next);
@@ -88,10 +90,6 @@ export function useLang() {
   const { lang, setLang } = useContext(LangCtx);
   const t: Translate = useCallback((key, values) => translate(lang, key, values), [lang]);
   const rich: TranslateRich = useCallback((key, values) => translateRich(lang, key, values), [lang]);
-  const num = useCallback(
-    (n: number, decimals?: number) =>
-      n.toLocaleString(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }),
-    [lang],
-  );
+  const num = useCallback((n: number, decimals?: number) => writeNumber(n, lang, decimals), [lang]);
   return { lang, setLang, t, rich, num };
 }

@@ -7,6 +7,8 @@ export interface Language {
   code: string;
   /** Its name in the language itself, so its readers can find it whatever the page is in. */
   name: string;
+  /** Its name in the page's language, for one that browsers have no name for. */
+  meaning?: string;
   /** Still being translated or not yet checked by a native speaker: local and dev sites only. */
   draft?: boolean;
 }
@@ -17,6 +19,7 @@ export const allLanguages = [
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
   { code: 'fa', name: 'فارسی' },
+  { code: 'egy-Egyp', name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖' },
 ] as const satisfies readonly Language[];
 
 export type Lang = (typeof allLanguages)[number]['code'];
@@ -60,6 +63,8 @@ export function direction(code: string): 'ltr' | 'rtl' {
 /** What a language is called in another one: languageName('en', 'th') is "อังกฤษ". Undefined if unknown. */
 export function languageName(code: string, inLang: string): string | undefined {
   try {
+    // Asked in a language it does not know, a browser would answer in its own.
+    if (!Intl.DisplayNames.supportedLocalesOf(inLang).length) return undefined;
     return new Intl.DisplayNames([inLang], { type: 'language', fallback: 'none' }).of(code);
   } catch {
     return undefined;
@@ -83,7 +88,7 @@ export function searchLanguages<T extends Language>(list: readonly T[], typed: s
   if (!query) return [...list];
   const rank = (l: T) => {
     if (plain(l.code) === query) return 0;
-    const names = [l.name, ...readers.map((r) => languageName(l.code, r) ?? '')].map(plain);
+    const names = [l.name, l.meaning ?? '', ...readers.map((r) => languageName(l.code, r) ?? '')].map(plain);
     if (names.some((n) => n.startsWith(query))) return 1;
     return names.some((n) => n.includes(query)) ? 2 : 3;
   };

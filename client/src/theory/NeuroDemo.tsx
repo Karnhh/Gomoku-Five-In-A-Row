@@ -121,7 +121,7 @@ function DemoPicture({
  * code that checks real readings.
  */
 export function NeuroDemo() {
-  const { t } = useLang();
+  const { t, num } = useLang();
   const [run, setRun] = useState<BoardFromPicture | null>(null);
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -184,13 +184,13 @@ export function NeuroDemo() {
     const intro = t('boardReader.tryModelPointsAt4', { step, stones: read?.stones.length ?? 0 });
     if (failed === 2 && far.length) {
       const s = far[0];
-      msg = `${intro} ${t('boardReader.butStoneInRedRing', { color: colorName(s.color), offset: s.offset.toFixed(2), limit: MAX_OFFSET })}`;
+      msg = `${intro} ${t('boardReader.butStoneInRedRing', { color: colorName(s.color), offset: num(s.offset, 2), limit: MAX_OFFSET })}`;
     } else if (failed === 3 && read) {
       const b = read.stones.filter((s) => s.color === 1).length;
       const w = read.stones.length - b;
       msg = `${intro} ${t('boardReader.geometryPassesButItCounts', { black: b, white: w, missing: missing.length, points: missing.map(cellLabel).join(', ') })}`;
     } else if (failed === null) {
-      msg = `${intro} ${t('boardReader.itPassesAll3Gates', { near: near.length, offsets: near.map((s) => s.offset.toFixed(2)).join(', '), warnAt: SUSPECT_OFFSET, limit: MAX_OFFSET })}`;
+      msg = `${intro} ${t('boardReader.itPassesAll3Gates', { near: near.length, offsets: near.map((s) => num(s.offset, 2)).join(', '), warnAt: SUSPECT_OFFSET, limit: MAX_OFFSET })}`;
     } else {
       msg = `${intro} ${t('boardReader.itFails', { gate: gateNames[(failed ?? 1) - 1] })}`;
     }

@@ -6,6 +6,7 @@
 //   {who, select, you {win} other {wins}}           by a word the code passes in
 //   <b>Clock</b>                                    bold; no other tag is allowed
 // A brace meant as text is quoted: '{'.
+import { egyptianNumber } from './egyptian/numbers.ts';
 
 export type Values = Record<string, string | number>;
 
@@ -118,6 +119,12 @@ function perLang<T>(cache: Map<string, T>, lang: string, make: () => T): T {
   return made;
 }
 
+/** A number the way the language writes it, with a fixed count of decimals if one is given. */
+export function writeNumber(n: number, lang: string, decimals?: number): string {
+  if (lang.endsWith('-Egyp')) return egyptianNumber(n, decimals);
+  return n.toLocaleString(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
 /** The message with its values filled in, by the rules of `lang`. */
 export function format(message: string, values: Values, lang: string): string {
   return formatParts<string>(message, values, lang, (parts) => parts.join('')).join('');
@@ -137,11 +144,13 @@ export function formatParts<T>(
   const show = (v: string | number | T) =>
     typeof v !== 'number'
       ? v
-      : perLang(
-          digits,
-          lang,
-          () => new Intl.NumberFormat(lang, { useGrouping: false, maximumFractionDigits: 20 }),
-        ).format(v);
+      : lang.endsWith('-Egyp')
+        ? egyptianNumber(v)
+        : perLang(
+            digits,
+            lang,
+            () => new Intl.NumberFormat(lang, { useGrouping: false, maximumFractionDigits: 20 }),
+          ).format(v);
   const write = (list: Part[]): (string | T)[] =>
     list
       .flatMap((part): (string | T)[] => {
