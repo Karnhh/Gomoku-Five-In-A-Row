@@ -15,12 +15,12 @@
   .welcome > .scene-tools {
     position: absolute;
     bottom: 100%;
-    left: 0;
+    inset-inline-start: 0;
     margin: 0 0 20px;
   }
 }
 .scene-dialog {
-  text-align: left;
+  text-align: start;
   max-height: 90dvh;
   overflow: auto;
   overscroll-behavior: contain;

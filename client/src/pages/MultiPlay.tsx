@@ -53,7 +53,7 @@ const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => M
 /** The 3–8 player page: choose the number of players, then play on one device or create an online room. */
 export default function MultiPlay() {
   const fitBoard = useBoardFit();
-  const { t } = useLang();
+  const { t, num } = useLang();
   const [settings, setSettings] = useState<Settings>({
     players: 4,
     minutes: 0,
@@ -134,7 +134,7 @@ export default function MultiPlay() {
                   aria-pressed={settings.players === k}
                   onClick={() => setSettings((s) => ({ ...s, players: k }))}
                 >
-                  {k}
+                  {num(k)}
                 </button>
               ))}
             </SlidingChoices>

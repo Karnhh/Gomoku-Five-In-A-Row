@@ -13,8 +13,8 @@ const TH_UNITS = 'ตัว|ตา|คน|วินาที|นาที|ชั
 const EN_UNITS =
   'ms|s|px|players?|moves?|minutes?|seconds?|stones?|ply|plies|points?|rows?|times|ways?|nodes?|gates?|steps?';
 
-/** "15 × 15", "3 – 8": the sign and both numbers */
-const RANGE = /(\d) ([×x–-]) (?=\d)/g;
+/** "15 × 15", "3 – 8", "۱۵ × ۱۵": the sign and both numbers, in any digits */
+const RANGE = /(\p{Nd}) ([×x–-]) (?=\p{Nd})/gu;
 /** a number and the unit after it: "5 ตัว", "5 minutes", "1.0 วินาที" (but not "15 ใคร") */
 const UNIT_AFTER = new RegExp(`(\\d) (?=(?:${TH_UNITS})|(?:${EN_UNITS})(?![A-Za-z])|%)`, 'g');
 /** a word and a short number after it: "Player 1", "ผู้เล่น 8", "Move 21" (not times or decimals) */
@@ -26,7 +26,7 @@ const IN_A_ROW = /\b(five|5) in a row\b/gi;
 /** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
 export function keepTogether(text: string): string {
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
-  if (!/\d/.test(text)) return text;
+  if (!/\p{Nd}/u.test(text)) return text;
   return text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
 }
 

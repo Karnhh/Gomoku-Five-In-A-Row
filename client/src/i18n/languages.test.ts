@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { languageName, languages, searchLanguages } from './languages.ts';
+import { direction, languageName, languages, searchLanguages } from './languages.ts';
 
 const many = [
   ...languages,
@@ -19,6 +19,13 @@ test('every language has a unique valid tag and its own name', () => {
     assert.equal(new Intl.Locale(code).toString(), code);
     assert.ok(name.trim());
   }
+});
+
+test('knows which way a language reads, by its script', () => {
+  for (const code of ['fa', 'ar', 'he', 'ur', 'yi', 'dv', 'pa-Arab', 'az-Arab', 'syr'])
+    assert.equal(direction(code), 'rtl', code);
+  for (const code of ['th', 'en', 'de', 'pa-Guru', 'az', 'ja', 'mn-Mong', 'egy'])
+    assert.equal(direction(code), 'ltr', code);
 });
 
 test('names a language in the language of the page', () => {

@@ -1,7 +1,7 @@
 // Loads the texts of one language from locales/<language>/. A visitor downloads only the language
 // they read, in two parts: what every page needs, then the long texts of the learning pages.
 import { PAGE_FILES } from './files.ts';
-import { languages, type Lang } from './languages.ts';
+import { direction, languages, type Lang } from './languages.ts';
 import type common from '../locales/en/common.json';
 import type appearance from '../locales/en/appearance.json';
 import type home from '../locales/en/home.json';
@@ -59,6 +59,16 @@ async function read(lang: string, part: Part): Promise<Record<string, string>> {
   return texts;
 }
 
+/**
+ * English standing in for a missing translation. Inside a right-to-left page it is marked as a
+ * left-to-right run (U+2066 … U+2069), or its punctuation would jump to the wrong end.
+ */
+async function readEnglishFor(lang: Lang, part: Part): Promise<Record<string, string>> {
+  const texts = await read('en', part);
+  if (direction(lang) === 'ltr') return texts;
+  return Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, `\u2066${text}\u2069`]));
+}
+
 const loading = new Map<string, Promise<void>>();
 const ready = new Map<string, Messages>();
 
@@ -68,7 +78,7 @@ export function loadMessages(lang: Lang, part: Part): Promise<void> {
   let promise = loading.get(id);
   if (!promise) {
     const draft = languages.some((l) => l.code === lang && l.draft);
-    promise = Promise.all([draft ? read('en', part) : {}, read(lang, part)]).then(([english, own]) => {
+    promise = Promise.all([draft ? readEnglishFor(lang, part) : {}, read(lang, part)]).then(([english, own]) => {
       ready.set(id, { ...english, ...own });
     });
     loading.set(id, promise);

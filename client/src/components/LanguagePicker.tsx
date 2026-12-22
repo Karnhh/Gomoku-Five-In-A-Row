@@ -106,7 +106,9 @@ export default function LanguagePicker() {
           <div className="lang-list" ref={list}>
             {found.map((l) => {
               const meaning = languageName(l.code, lang);
-              const notes = [meaning !== l.name && meaning, l.draft && t('common.draft')].filter(Boolean);
+              const notes = [meaning !== l.name && meaning, l.draft && t('common.draft')].filter(
+                (note) => typeof note === 'string',
+              );
               return (
                 <button key={l.code} aria-pressed={l.code === lang} onClick={(e) => choose(l.code, e.detail === 0)}>
                   <svg className="stone black" viewBox="0 0 24 24" aria-hidden="true">
@@ -116,7 +118,9 @@ export default function LanguagePicker() {
                   <b lang={l.code} dir="auto">
                     {l.name}
                   </b>
-                  {notes.length > 0 && <small>{notes.join(', ')}</small>}
+                  {notes.length > 0 && (
+                    <small>{new Intl.ListFormat(lang, { type: 'unit', style: 'short' }).format(notes)}</small>
+                  )}
                 </button>
               );
             })}

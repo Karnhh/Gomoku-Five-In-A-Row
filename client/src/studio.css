@@ -60,7 +60,8 @@
    Island, and on a folded iPhone Duo under the status column down the right edge. */
 .nav,
 .footer {
-  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
 .nav {
   padding-block: max(16px, env(safe-area-inset-top)) 16px;
@@ -107,7 +108,8 @@
   align-items: center;
   /* the welcome text and board center inside the safe area (clear of the camera on a phone
      held sideways); the scenery behind them still runs edge to edge */
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 .scenery,
 .route:has(.play-setup):before {
@@ -186,7 +188,7 @@
   font-size: 20px;
 }
 .launch .primary svg:last-child {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .showcase {
   position: relative;
@@ -354,7 +356,8 @@
 }
 @media (max-width: 780px) {
   .nav {
-    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
     row-gap: 0;
   }
   .nav-links {
@@ -473,7 +476,8 @@ summary::after {
   border-right: 1.6px solid currentColor;
   border-bottom: 1.6px solid currentColor;
   transform: rotate(45deg);
-  margin: -4px 4px 0 auto;
+  margin-block: -4px 0;
+  margin-inline: auto 4px;
   color: var(--muted);
 }
 details[open] > summary::after {
@@ -616,7 +620,7 @@ details.closing > summary::after {
 .players.multi .ready-mark {
   position: absolute;
   top: 3px;
-  right: 3px;
+  inset-inline-end: 3px;
   width: 16px;
   height: 16px;
 }
@@ -817,7 +821,8 @@ details.closing > summary::after {
 @media (min-width: 1080px) {
   .analyze-page {
     max-width: 1440px;
-    padding-inline: max(4vw, env(safe-area-inset-left)) max(4vw, env(safe-area-inset-right));
+    padding-left: max(4vw, env(safe-area-inset-left));
+    padding-right: max(4vw, env(safe-area-inset-right));
   }
   .analyze-layout {
     grid-template-columns: minmax(0, 1.6fr) minmax(380px, 1fr);
@@ -995,12 +1000,12 @@ details.closing > summary::after {
   .index-nav {
     position: fixed;
     bottom: max(16px, env(safe-area-inset-bottom));
-    right: 16px;
+    inset-inline-end: 16px;
     z-index: 5;
   }
   .index-nav button {
     display: block;
-    margin-left: auto;
+    margin-inline-start: auto;
     box-shadow: 0 4px 14px #0002;
   }
   .index-nav div {
@@ -1010,7 +1015,7 @@ details.closing > summary::after {
     display: grid;
     position: absolute;
     bottom: 54px;
-    right: 0;
+    inset-inline-end: 0;
     background: var(--surface);
     border-radius: 14px;
     padding: 12px;
@@ -1022,7 +1027,8 @@ details.closing > summary::after {
 }
 @media (max-width: 600px) {
   .page:not(.play-page) {
-    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
   }
   .learn-nav {
     font-size: 14px;
@@ -1163,7 +1169,7 @@ details.closing > summary::after {
 }
 .theme-choices {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 6px);
   padding: 8px;
   width: 212px;
@@ -1211,7 +1217,7 @@ details.closing > summary::after {
    searching. */
 .lang-menu {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 6px);
   z-index: 4;
   width: min(260px, calc(100vw - 20px));
@@ -1247,7 +1253,7 @@ details.closing > summary::after {
   align-items: center;
   gap: 10px;
   min-height: var(--control-height);
-  padding: 0 12px 0 10px;
+  padding-inline: 10px 12px;
   border: 0;
   border-radius: var(--control-radius);
   background: none;
@@ -1378,7 +1384,7 @@ details.closing > summary::after {
 .callout.note,
 .callout:not(.ask, .danger) {
   background: var(--surface-2);
-  border-left: 3px solid color-mix(in srgb, var(--muted) 50%, transparent);
+  border-inline-start: 3px solid color-mix(in srgb, var(--muted) 50%, transparent);
 }
 .play-board .goban,
 .workspace .goban,
@@ -1523,7 +1529,7 @@ details.closing > summary::after {
 }
 .advisor .thinking.done span:before {
   content: '✓';
-  margin-right: 6px;
+  margin-inline-end: 6px;
   color: var(--good);
 }
 .advisor details {
@@ -1535,12 +1541,12 @@ details.closing > summary::after {
   font-size: 15px;
 }
 .advisor summary .mono {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 13px;
   color: var(--muted);
 }
 .advisor .options summary::after {
-  margin-left: 6px;
+  margin-inline-start: 6px;
 }
 .advisor details > :last-child {
   margin-bottom: 14px;
@@ -2747,7 +2753,7 @@ h3,
     text-overflow: ellipsis;
   }
   .play-side .players:not(.multi) .clock {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 /* Thinking-time choices: one row when each fits, otherwise two rows of four and three. */

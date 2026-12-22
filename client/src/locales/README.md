@@ -31,12 +31,20 @@ A visitor downloads only the language they read.
 - `\n` in `home.tagline` sets the line breaks by hand. Break where a reader would pause.
 - `photo.cameraSideWords` lists words, separated by `|`, that a camera's name uses for its side.
 
+## Right-to-left languages
+
+The script decides the direction, and the whole page is mirrored: nothing to set per language. In the code:
+
+- Use `margin-inline-start`, `inset-inline-end`, `text-align: start` and so on, not `left` and `right`. A test checks the spacing. Only the safe area around a phone's camera keeps its real side.
+- What a mirrored page needs on top of that is in [`i18n/rtl.css`](../i18n/rtl.css): arrows, scenery, and the parts that keep their direction (boards, coordinates, scores, code, the board-reading diagram).
+- Arrows typed in a text belong to the translator: `Next →` is `بعدی ←`.
+- Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
+
 ## Change or add a text
 
 Add the key to every finished language, then call `t('file.key', { value })`. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
 
 ## Not ready yet
 
-- **Right-to-left languages:** the stylesheets still use `left` and `right`.
 - **Fonts:** the site ships Latin and Thai letters. Other scripts use the visitor's own fonts.
 - **Sentences around a button or a bold word** are still split into pieces, so their word order is fixed.

@@ -1,10 +1,19 @@
 // The page's language and its texts. Components ask for a text by name, t('play.startGame'); the
 // texts themselves are in locales/, one folder per language. The choice is saved in localStorage;
 // the first visit follows the browser's language.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { keepTogether } from '@gomoku/shared/text';
 import { format, type Values } from './format.ts';
-import { LANG_STORAGE_KEY, type Lang } from './languages.ts';
+import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
 import { loadMessages, messagesNow, partOf, type MessageKey } from './messages.ts';
 
 export type { Lang, MessageKey, Values };
@@ -22,13 +31,14 @@ function translate(lang: Lang, key: MessageKey, values: Values = {}): string {
 
 const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'en', setLang: () => {} });
 
-/** Holds the current language for everything inside it, and keeps the page's lang attribute and title in step. */
+/** Holds the current language for everything inside it, and keeps the page's language, direction and title in step. */
 export function LangProvider({ initial, children }: { initial: Lang; children: ReactNode }) {
   const [lang, setLangState] = useState(initial);
   const wanted = useRef(initial);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = direction(lang);
     document.title = translate(lang, 'common.siteTitle');
   }, [lang]);
 
@@ -53,10 +63,17 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
   return <LangCtx.Provider value={value}>{children}</LangCtx.Provider>;
 }
 
-/** The current language, `t(key, values)` for its texts, and `num(n)` to write a number its way. */
+/**
+ * The current language, `t(key, values)` for its texts, and `num(n)` to write a number its way:
+ * ۳ in Persian, 1,5 in German. `num(n, 1)` always shows one decimal.
+ */
 export function useLang() {
   const { lang, setLang } = useContext(LangCtx);
   const t: Translate = useCallback((key, values) => translate(lang, key, values), [lang]);
-  const num = useCallback((n: number) => n.toLocaleString(lang), [lang]);
+  const num = useCallback(
+    (n: number, decimals?: number) =>
+      n.toLocaleString(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }),
+    [lang],
+  );
   return { lang, setLang, t, num };
 }

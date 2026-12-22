@@ -49,6 +49,7 @@
   "totalThinkingTimePerPlayer": "Total thinking time per player",
   "noClock": "No clock",
   "min": "{minutes} min",
+  "sec": "{seconds}s",
   "showNextMoveAdviceCan": "Show next-move advice (can be switched during play)",
   "tapTwiceToConfirmMove": "Tap twice to confirm a move",
   "startGame": "Start game",
