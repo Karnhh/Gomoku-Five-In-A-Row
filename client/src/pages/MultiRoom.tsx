@@ -29,6 +29,7 @@ import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n/index.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
+import { useCardNames } from '../components/useCardNames.ts';
 
 import { acceptMultiplayerRoom } from '../online/roomSnapshot.ts';
 import type { RoomSnapshot } from '../online/roomSnapshot.ts';
@@ -45,7 +46,7 @@ export default function MultiRoom() {
 
 function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [room, setRoom] = useState<RoomSnapshot<MultiRoomView> | null>(null);
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
@@ -79,6 +80,7 @@ function JoinedRoom({ code }: { code: string }) {
   const by = room?.by;
   const board = useMemo(() => boardFromSeats(moves ?? [], by ?? []), [moves, by]);
   const n = room?.players ?? 3;
+  const cards = useCardNames(`${lang} ${n} ${room?.you} ${room?.joined}`);
   const you = room?.you ?? null;
   const playing = room?.status === 'playing';
   const ticking = playing && !!room.clock;
@@ -255,6 +257,7 @@ function JoinedRoom({ code }: { code: string }) {
           )}
 
           <div
+            ref={cards}
             className={`players multi room n${n}${clock ? ' timed' : ''}`}
             style={{ '--half': Math.ceil(n / 2) } as CSSProperties}
             role="list"

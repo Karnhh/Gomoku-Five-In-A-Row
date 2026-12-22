@@ -72,6 +72,17 @@
 :lang(egy) :is(.brand, .welcome h1) {
   -webkit-text-stroke: 0;
 }
+/* The numbers on the stones of the player cards sit in the middle by the measures of their own font. */
+:lang(egy) .chip-stone::after {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  -webkit-text-stroke: 0;
+}
+/* the ready card of a phone held sideways: its two lines of tall signs stay clear of each other */
+@media (orientation: landscape) and (max-height: 330px) {
+  :lang(egy) .ready-message strong {
+    line-height: 1.6;
+  }
+}
 
 /* Labels meant for one line take two where a phone has no room for them. */
 :lang(egy) .multi-roster {

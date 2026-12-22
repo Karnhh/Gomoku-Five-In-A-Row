@@ -20,6 +20,7 @@ import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n/index.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
+import { useCardNames } from '../components/useCardNames.ts';
 
 import { acceptTwoPlayerRoom, onlineTwoPlayerClock } from '../online/roomSnapshot.ts';
 import type { RoomSnapshot } from '../online/roomSnapshot.ts';
@@ -39,8 +40,9 @@ export default function Room() {
 
 function JoinedRoom({ code }: { code: string }) {
   const fitBoard = useBoardFit();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [room, setRoom] = useState<RoomSnapshot<RoomView> | null>(null);
+  const cards = useCardNames(`${lang} ${room?.you} ${room?.joined} ${room?.status}`);
   const [pending, setPending] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -288,7 +290,7 @@ function JoinedRoom({ code }: { code: string }) {
             </p>
           )}
 
-          <div className="players">
+          <div className="players" ref={cards}>
             {playerCard(1)}
             {playerCard(2)}
           </div>

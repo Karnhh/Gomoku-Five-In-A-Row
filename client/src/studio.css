@@ -2648,6 +2648,61 @@ summary,
   width: 100%;
   min-width: 0;
 }
+/* The same for any number of players wherever a name does not fit its card, which depends on the
+   language as much as on the screen (useCardNames.ts). */
+.players.multi[data-tight] .chip-stone[data-seat] {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.players.multi[data-tight] .chip-stone[data-seat]::after {
+  content: attr(data-seat);
+}
+.players.multi[data-tight]:not(.room) .player-info,
+.players.multi[data-tight].room .player:not(.me) .seat-name,
+.players.multi[data-tight].room .player-info .muted {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.players.multi[data-tight].room .player-info b {
+  font-size: 13px;
+}
+.players.multi[data-tight].room .player.empty {
+  opacity: 0.55;
+}
+/* You know that you are online: on the narrowest cards "You" takes the dot's place. */
+@container players (max-width: 300px) {
+  .players.multi[data-tight].room .me .dot {
+    display: none;
+  }
+}
+/* two players on a phone held sideways: the clock goes under a name that needs its place */
+@media (orientation: landscape) and (max-height: 340px) {
+  .play-side .players:not(.multi)[data-tight] .player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 4px;
+    padding: 3px 5px;
+  }
+  .play-side .players:not(.multi)[data-tight] .chip-stone {
+    width: 18px;
+    height: 18px;
+  }
+  .players:not(.multi)[data-tight] .player-info b {
+    font-size: 13px;
+  }
+  .players:not(.multi)[data-tight] .clock {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+  }
+}
 /* Player cards of a 3–8 player game: the stone above a short name, on every screen, so eight
    of them fit one row on a laptop and two even rows on a phone. */
 .players.multi .player {
@@ -2880,11 +2935,11 @@ summary,
   }
 }
 
-/* On short screens the room code gives its place to the board once the game runs: friends who
-   come later are given the link from below the buttons. */
+/* On short screens the room code gives its place to the board once the game runs, and to the
+   result after it: friends who come later are given the link from below the buttons. */
 @media (orientation: landscape) and (max-height: 560px),
   (orientation: portrait) and (max-width: 860px) and (max-height: 700px) {
-  .play-page:has(.play-actions) .play-side > .room-head {
+  .play-page:has(.play-actions, .status.over) .play-side > .room-head {
     order: 3;
   }
 }
