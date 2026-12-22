@@ -12,6 +12,7 @@ import { Modes } from '../components/Studio.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
+import { useCardNames } from '../components/useCardNames.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
@@ -54,7 +55,8 @@ interface Settings {
 /** The play page: a local two-player game, or the lobbies for online play. */
 export default function Play() {
   const fitBoard = useBoardFit();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const cards = useCardNames(lang);
   const [params] = useSearchParams();
   const online = ONLINE_ENABLED && params.has('online');
   const bot = !online && params.has('bot');
@@ -300,7 +302,7 @@ export default function Play() {
           />
         </div>
         <aside className="play-side">
-          <div className="players">
+          <div className="players" ref={cards}>
             {playerCard(1)}
             {playerCard(2)}
           </div>

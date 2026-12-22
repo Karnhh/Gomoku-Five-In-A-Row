@@ -16,6 +16,7 @@ import { Modes } from '../components/Studio.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
+import { useCardNames } from '../components/useCardNames.ts';
 import { stoneClass, stoneName } from '../data/stones.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { useLang } from '../i18n/index.tsx';
@@ -53,7 +54,7 @@ const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => M
 /** The 3–8 player page: choose the number of players, then play on one device or create an online room. */
 export default function MultiPlay() {
   const fitBoard = useBoardFit();
-  const { t, num } = useLang();
+  const { t, num, lang } = useLang();
   const [settings, setSettings] = useState<Settings>({
     players: 4,
     minutes: 0,
@@ -66,6 +67,7 @@ export default function MultiPlay() {
   const [pending, setPending] = useState<number | null>(null);
 
   const n = game?.players ?? settings.players;
+  const cards = useCardNames(`${lang} ${n}`);
   const board = useMemo(() => boardFromSeats(game?.moves ?? [], game?.by ?? []), [game?.moves, game?.by]);
   const turn = game?.turn ?? 1;
   const running = !!game && !game.result;
@@ -238,6 +240,7 @@ export default function MultiPlay() {
         </div>
         <aside className="play-side">
           <div
+            ref={cards}
             className={`players multi n${n}${clock ? ' timed' : ''}`}
             style={{ '--half': Math.ceil(n / 2) } as CSSProperties}
             role="list"
