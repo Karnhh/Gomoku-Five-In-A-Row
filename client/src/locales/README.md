@@ -11,7 +11,7 @@ A visitor downloads only the language they read.
 
 ## Add a language
 
-1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`.
+1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`. Chrome knows few small languages: give those `names`, `numbersLike` and `pluralsLike` too.
 2. Copy `en/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
 3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
 4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
@@ -65,7 +65,7 @@ It is a language like the others: every text is translated, and only names, code
     --flavor=woff2 --layout-features='' --no-hinting --name-IDs='*' --output-file=noto-sans-egyptian-hieroglyphs.woff2
   ```
 
-Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts), and its name in `common` if browsers do not know the language.
+Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
 
 ## Change or add a text
 

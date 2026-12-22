@@ -30,6 +30,7 @@ test('names a language in the language of the page', () => {
   assert.equal(languageName('en', 'th'), 'อังกฤษ');
   assert.equal(languageName('th', 'en'), 'Thai');
   assert.equal(languageName('not a tag', 'en'), undefined);
+  assert.equal(languageName('qaa', 'en'), undefined);
 });
 
 test('finds a language by its own name, the name readers use, or its code', () => {

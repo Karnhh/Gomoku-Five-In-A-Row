@@ -3,7 +3,7 @@
 // Choosing a language is a move: the current one holds a stone from the board, and the row under
 // the pointer shows the same faint stone the board shows before a move.
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { languageName, languages, searchLanguages, type Lang } from '../i18n/languages.ts';
+import { languageName, languages, numberLocales, searchLanguages, type Lang } from '../i18n/languages.ts';
 import { useLang } from '../i18n/index.tsx';
 import { Icon } from './Studio.tsx';
 import { useDismiss } from './useDismiss.ts';
@@ -121,7 +121,9 @@ export default function LanguagePicker() {
                     {l.name}
                   </b>
                   {notes.length > 0 && (
-                    <small>{new Intl.ListFormat(lang, { type: 'unit', style: 'short' }).format(notes)}</small>
+                    <small>
+                      {new Intl.ListFormat(numberLocales(lang), { type: 'unit', style: 'short' }).format(notes)}
+                    </small>
                   )}
                 </button>
               );

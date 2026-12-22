@@ -9,6 +9,12 @@ export interface Language {
   name: string;
   /** Its name in the page's language, for one that browsers have no name for. */
   meaning?: string;
+  /** Its name in other languages, for browsers that have none; Chrome lacks many small languages. */
+  names?: Partial<Record<string, string>>;
+  /** A language that writes numbers the same way, for browsers that do not know this one. */
+  numbersLike?: string;
+  /** A language with the same plural forms, if browsers have no plural rules for this one. */
+  pluralsLike?: string;
   /** Still being translated or not yet checked by a native speaker: local and dev sites only. */
   draft?: boolean;
 }
@@ -61,16 +67,29 @@ export function direction(code: string): 'ltr' | 'rtl' {
   return script && RIGHT_TO_LEFT.includes(script) ? 'rtl' : 'ltr';
 }
 
+const entry = (code: string) => (allLanguages as readonly Language[]).find((l) => l.code === code);
+
 /** What a language is called in another one: languageName('en', 'th') is "อังกฤษ". Undefined if unknown. */
 export function languageName(code: string, inLang: string): string | undefined {
   try {
     // Asked in a language it does not know, a browser would answer in its own.
-    if (!Intl.DisplayNames.supportedLocalesOf(inLang).length) return undefined;
-    return new Intl.DisplayNames([inLang], { type: 'language', fallback: 'none' }).of(code);
+    if (Intl.DisplayNames.supportedLocalesOf(inLang).length) {
+      const name = new Intl.DisplayNames([inLang], { type: 'language', fallback: 'none' }).of(code);
+      if (name) return name;
+    }
   } catch {
-    return undefined;
+    /* not a language tag */
   }
+  return entry(code)?.names?.[inLang.split('-')[0]];
 }
+
+/**
+ * What to give Intl for a language: it takes the first one the browser knows. With the language alone,
+ * a browser that lacks it would use the visitor's own, and write Arabic digits on a Friulian page.
+ */
+export const numberLocales = (code: string): string[] => [code, entry(code)?.numbersLike ?? 'en', 'en'];
+/** The same for plural rules. */
+export const pluralLocales = (code: string): string[] => [code, entry(code)?.pluralsLike ?? 'en', 'en'];
 
 /** Ignores case and accents, so "turkce" finds Türkçe. Thai and Indic vowel signs are kept. */
 const plain = (text: string) =>
