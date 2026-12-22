@@ -73,8 +73,8 @@ export default function Manual() {
         <h2>{t('1. การนำทางในเว็บ', '1. Getting around')}</h2>
         <p>
           {t(
-            'กดชื่อ Gomoku เพื่อกลับหน้าแรก เมนูเล่นใช้เริ่มเกม เมนูวิเคราะห์ใช้จัดหมากหรืออ่านรูป ส่วนเรียนรู้รวมทฤษฎี รูปแบบหมาก คู่มือ และแหล่งอ้างอิง เปลี่ยนภาษาด้วย TH / EN และเลือกธีมที่ไอคอนดวงอาทิตย์',
-            'Select Gomoku to return home. Play starts a game, Analyze opens the board editor, and Learn brings together theory, patterns, help and references. Use TH / EN to switch languages and the sun icon to choose a theme.',
+            'กดชื่อ Gomoku เพื่อกลับหน้าแรก เมนูเล่นใช้เริ่มเกม เมนูวิเคราะห์ใช้จัดหมากหรืออ่านรูป ส่วนเรียนรู้รวมทฤษฎี รูปแบบหมาก คู่มือ และแหล่งอ้างอิง เปลี่ยนภาษาที่ไอคอนลูกโลก และเลือกธีมที่ไอคอนดวงอาทิตย์',
+            'Select Gomoku to return home. Play starts a game, Analyze opens the board editor, and Learn brings together theory, patterns, help and references. Use the globe icon to change the language and the sun icon to choose a theme.',
           )}
         </p>
       </section>
@@ -531,10 +531,9 @@ export default function Manual() {
             {t('แหล่งที่มาของเนื้อหา', 'where the content comes from.')}
           </li>
           <li>
-            <b>TH / EN</b>{' '}
             {t(
-              'ปุ่มมุมขวาบนสลับภาษา เว็บจะจำภาษาที่เลือกไว้',
-              'the top-right buttons switch language; the choice is remembered.',
+              'กดปุ่มลูกโลกมุมขวาบนเพื่อเลือกภาษา เว็บจะจำภาษาที่เลือกไว้',
+              'Use the globe button at the top right to choose a language; the choice is remembered.',
             )}
           </li>
           <li>

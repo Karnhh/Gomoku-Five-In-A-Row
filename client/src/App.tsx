@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import LanguagePicker from './components/LanguagePicker.tsx';
 import ThemePicker from './components/ThemePicker.tsx';
 import { Icon, LearnNav } from './components/Studio.tsx';
 import { PageSkeleton } from './components/Skeleton.tsx';
@@ -13,7 +14,7 @@ import Manual from './pages/Manual.tsx';
 import Patterns from './pages/Patterns.tsx';
 import References from './pages/References.tsx';
 import { ONLINE_ENABLED } from './online/flag.ts';
-import { LangToggle, useLang } from './i18n.tsx';
+import { useLang } from './i18n.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
 
 declare const __SCENE_ADMIN__: boolean;
@@ -148,7 +149,7 @@ export default function App() {
           <Icon name="help" />
         </Link>
         <ThemePicker />
-        <LangToggle />
+        <LanguagePicker />
       </nav>
       {/* Moving between pages is a React transition, so the old page stays on screen until the
           new one is ready, and the new one then fades in whole (.route), footer included. The

@@ -13,6 +13,9 @@ const paths = {
   pause: 'M8 5v14M16 5v14',
   resume: 'M6 4l13 8-13 8z',
   help: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14 M12 17h.01',
+  globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3.5 9h17M3.5 15h17 M12 3q-4 4-4 9t4 9q4-4 4-9t-4-9',
+  down: 'M7 10l5 5 5-5',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
 };
 
 /** Decorative icon. The enclosing link or button supplies its accessible name. */
