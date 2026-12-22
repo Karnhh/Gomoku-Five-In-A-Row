@@ -1,3 +1,12 @@
+/* The top of these two skies is the darkest behind the welcome text: a little more ink. */
+:root[data-theme='light'] .landing:is([data-season='winter'], [data-festival='halloween']) {
+  & .tagline {
+    color: color-mix(in srgb, var(--ink) 40%, var(--muted));
+  }
+  & .eyebrow {
+    color: color-mix(in srgb, var(--ink) 25%, var(--seal));
+  }
+}
 /* Keep the valley open at the center of the scene. */
 .landing[data-season='spring'] {
   background:
