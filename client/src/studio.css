@@ -1173,11 +1173,10 @@ details.closing > summary::after {
   background: var(--surface);
   box-shadow: 0 14px 40px #0002;
 }
-/* The language button keeps its shape whatever the language: globe, name, arrow. */
+/* As quiet as the help and theme icons beside it: most visitors need it once. */
 .lang-picker {
   position: relative;
   flex: none;
-  margin-left: 8px;
 }
 .lang-trigger {
   display: flex;
@@ -1185,36 +1184,20 @@ details.closing > summary::after {
   gap: 8px;
   max-width: 180px;
   min-height: var(--control-height);
-  padding: 0 10px 0 12px;
-  border: 1px solid var(--border);
+  padding: 0 12px;
+  border: 0;
   border-radius: var(--control-radius);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 15px;
+  background: none;
+  color: var(--muted);
   font-weight: 600;
   cursor: pointer;
 }
 .lang-trigger svg {
   flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--muted);
-}
-.lang-trigger svg:last-child {
-  width: 16px;
-  height: 16px;
-  margin-left: -2px;
 }
 .lang-trigger[aria-expanded='true'] {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
   background: var(--accent-soft);
   color: var(--accent);
-}
-.lang-trigger[aria-expanded='true'] svg {
-  color: inherit;
-}
-.lang-trigger[aria-expanded='true'] svg:last-child {
-  transform: rotate(180deg);
 }
 .lang-name {
   overflow: hidden;
@@ -1238,6 +1221,9 @@ details.closing > summary::after {
   background: var(--surface);
   box-shadow: 0 14px 40px #0002;
 }
+.lang-menu:focus {
+  outline: none;
+}
 .lang-menu input {
   width: 100%;
   min-height: var(--control-height);
@@ -1252,7 +1238,6 @@ details.closing > summary::after {
 }
 .lang-list {
   display: grid;
-  gap: 2px;
   max-height: min(420px, calc(100dvh - var(--nav-h) - 96px));
   overflow: auto;
   overscroll-behavior: contain;
@@ -1260,10 +1245,9 @@ details.closing > summary::after {
 .lang-list button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 6px 12px;
+  gap: 10px;
+  min-height: var(--control-height);
+  padding: 0 12px 0 10px;
   border: 0;
   border-radius: var(--control-radius);
   background: none;
@@ -1271,29 +1255,49 @@ details.closing > summary::after {
   text-align: start;
   cursor: pointer;
 }
-.lang-list b,
-.lang-list small {
-  display: block;
-  line-height: 1.4;
+/* Inside the row: the list scrolls, so it would cut off a ring drawn around it. */
+.lang-list button:focus-visible {
+  outline-offset: -2px;
 }
 .lang-list b {
+  flex: none;
+  max-width: 65%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .lang-list small {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: end;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
-.lang-list svg {
+.lang-list .stone {
   flex: none;
-  visibility: hidden;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  opacity: 0;
 }
-.lang-list button[aria-pressed='true'] {
-  background: var(--accent-soft);
-  color: var(--accent);
+:root[data-theme='dark'] .lang-list .stone circle {
+  fill: url(#shell);
+  stroke: var(--stone-w-edge);
 }
-.lang-list button[aria-pressed='true'] svg {
-  visibility: visible;
+/* As faint as the stone the board shows under the pointer (.hover-ghost). */
+.can-hover .lang-list button:hover .stone,
+.lang-list button:focus-visible .stone {
+  opacity: 0.45;
+}
+.lang-list button[aria-pressed='true'] b {
+  font-weight: 600;
+}
+.lang-list button[aria-pressed='true'] .stone {
+  opacity: 1;
 }
 .lang-menu p {
   margin: 6px 12px 10px;
@@ -1304,8 +1308,9 @@ details.closing > summary::after {
   .lang-menu {
     animation: lang-open 0.16s ease-out;
   }
-  .lang-trigger svg:last-child {
-    transition: transform 0.16s ease;
+  .lang-list button[aria-pressed='true'] .stone {
+    transform-origin: center;
+    animation: set-down 0.24s cubic-bezier(0.22, 0.75, 0.35, 1) 0.06s backwards;
   }
 }
 @keyframes lang-open {
@@ -1330,9 +1335,6 @@ details.closing > summary::after {
   .nav {
     column-gap: 0;
   }
-  .lang-picker {
-    margin-left: 4px;
-  }
   .nav a.link {
     padding-inline: 8px;
   }
@@ -1341,9 +1343,8 @@ details.closing > summary::after {
 @media (max-width: 480px) {
   .lang-trigger {
     gap: 6px;
-    padding-right: 12px;
+    font-size: 15px;
   }
-  .lang-trigger svg:last-child,
   .lang-name {
     display: none;
   }

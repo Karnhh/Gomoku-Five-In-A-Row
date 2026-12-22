@@ -1,5 +1,7 @@
 // The language button in the main menu. The button never changes shape as languages are added; the
 // menu does: a couple of rows today, a search box once the list is too long to take in at a glance.
+// Choosing a language is a move: the current one holds a stone from the board, and the row under
+// the pointer shows the same faint stone the board shows before a move.
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { languageName, languages, searchLanguages, type Lang } from '../lang.ts';
 import { useLang } from '../i18n.tsx';
@@ -15,21 +17,29 @@ export default function LanguagePicker() {
   const [typed, setTyped] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const byKeyboard = useRef(false);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, root, close);
-  // Start on the current language, so the arrow keys work at once and a long list opens at it.
+  // Open at the current language. Safari draws a focus ring around anything focused from code, so
+  // only the keyboard starts on the row itself; a mouse or finger puts the focus on the menu, which
+  // shows none and still hears the arrow keys and Escape.
   useEffect(() => {
-    if (open) list.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    if (!open) return;
+    const row = list.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (byKeyboard.current) return row?.focus();
+    menu.current?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'nearest' });
   }, [open]);
 
   const current = languages.find((l) => l.code === lang)!;
   const found = searchLanguages(languages, typed, [lang, navigator.language, 'en']);
 
-  function choose(code: Lang) {
+  function choose(code: Lang, keyboard: boolean) {
     setLang(code);
     close();
-    trigger.current?.focus();
+    if (keyboard) trigger.current?.focus();
   }
 
   function onKeyDown(e: KeyboardEvent) {
@@ -43,22 +53,22 @@ export default function LanguagePicker() {
     if (typing && e.key === 'Enter' && !e.nativeEvent.isComposing && found.length) {
       // Choosing moves the focus to the button; without this the same key press would open it again.
       e.preventDefault();
-      choose(found[0].code);
+      choose(found[0].code, true);
       return;
     }
     const rows = [...(list.current?.querySelectorAll<HTMLElement>('button') ?? [])];
-    const at = rows.indexOf(document.activeElement as HTMLElement);
-    const to =
-      e.key === 'ArrowDown'
-        ? (at + 1) % rows.length
-        : e.key === 'ArrowUp'
-          ? (Math.max(at, 0) - 1 + rows.length) % rows.length
-          : typing
-            ? -1
-            : { Home: 0, End: rows.length - 1 }[e.key];
-    if (to === undefined || !rows[to]) return;
+    const focused = rows.indexOf(document.activeElement as HTMLElement);
+    // From the search box, down goes to the first match and up to the last; from the menu itself,
+    // both start at the current language.
+    const at = focused >= 0 || typing ? focused : rows.findIndex((row) => row.ariaPressed === 'true');
+    let to: number;
+    if (e.key === 'ArrowDown') to = at + 1;
+    else if (e.key === 'ArrowUp') to = at < 0 ? rows.length - 1 : at - 1;
+    else if (e.key === 'Home' && !typing) to = 0;
+    else if (e.key === 'End' && !typing) to = rows.length - 1;
+    else return;
     e.preventDefault();
-    rows[to].focus();
+    rows.at(to % rows.length)?.focus();
   }
 
   return (
@@ -70,7 +80,8 @@ export default function LanguagePicker() {
         aria-label={'ภาษา / Language · ' + current.name}
         title="ภาษา / Language"
         aria-expanded={open}
-        onClick={() => {
+        onClick={(e) => {
+          byKeyboard.current = e.detail === 0; // Enter and Space click without a press count
           setTyped('');
           setOpen(!open);
         }}
@@ -78,10 +89,15 @@ export default function LanguagePicker() {
         <Icon name="globe" />
         <span className="lang-name">{current.name}</span>
         <span className="lang-code">{lang.split('-')[0].toUpperCase()}</span>
-        <Icon name="down" />
       </button>
       {open && (
-        <div className="lang-menu" role="group" aria-label={t('เลือกภาษา', 'Choose a language')}>
+        <div
+          className="lang-menu"
+          ref={menu}
+          tabIndex={-1}
+          role="group"
+          aria-label={t('เลือกภาษา', 'Choose a language')}
+        >
           {languages.length > SEARCH_AFTER && (
             <input
               type="search"
@@ -97,15 +113,15 @@ export default function LanguagePicker() {
             {found.map((l) => {
               const meaning = languageName(l.code, lang);
               return (
-                <button key={l.code} aria-pressed={l.code === lang} onClick={() => choose(l.code)}>
-                  <span>
-                    {/* dir="auto": a right-to-left name reads correctly inside a left-to-right row */}
-                    <b lang={l.code} dir="auto">
-                      {l.name}
-                    </b>
-                    {meaning && meaning !== l.name && <small>{meaning}</small>}
-                  </span>
-                  <Icon name="check" />
+                <button key={l.code} aria-pressed={l.code === lang} onClick={(e) => choose(l.code, e.detail === 0)}>
+                  <svg className="stone black" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" />
+                  </svg>
+                  {/* dir="auto": a right-to-left name reads correctly inside a left-to-right row */}
+                  <b lang={l.code} dir="auto">
+                    {l.name}
+                  </b>
+                  {meaning && meaning !== l.name && <small>{meaning}</small>}
                 </button>
               );
             })}
