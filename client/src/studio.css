@@ -1598,10 +1598,13 @@ details.closing > summary::after {
 .advisor .result-skeleton {
   padding: var(--space);
 }
-@media (max-width: 420px) {
+/* seven thinking times in a row: upright phones, and the column beside the board on small ones held sideways */
+@media (max-width: 420px), (orientation: landscape) and (max-width: 620px) {
   .advisor .seg.fill button {
     font-size: 12px;
   }
+}
+@media (max-width: 420px) {
   .advisor .best-row {
     min-height: 134px;
   }
@@ -3106,6 +3109,16 @@ html {
   }
   .play-setup .setup-card h2 {
     font-size: 18px;
+  }
+}
+/* The smallest phones held sideways (568 × 320): two cards in a row would cut both names before
+   their number. */
+@media (orientation: landscape) and (max-width: 600px) {
+  .play-side .players:not(.multi) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .board-tools.top .seg button {
+    font-size: 12px;
   }
 }
 

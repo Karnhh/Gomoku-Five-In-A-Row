@@ -47,9 +47,3 @@
 :lang(ja) :is(h1, h2, h3, th, td, label, button, summary, figcaption, .btn, .status, .muted:not(.small), .tag) {
   word-break: auto-phrase;
 }
-/* Seven thinking times in a row beside the board of a folded phone held sideways. */
-@media (max-width: 620px) and (orientation: landscape) {
-  :lang(ja) .advisor .seg.fill button {
-    font-size: 12px;
-  }
-}

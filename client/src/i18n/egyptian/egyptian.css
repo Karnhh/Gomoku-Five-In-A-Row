@@ -84,8 +84,11 @@
     white-space: normal;
   }
 }
-/* phones held sideways: the replay button keeps to the board's half of the screen */
+/* phones held sideways: the lines under the title and the replay button keep to their half of the screen */
 @media (orientation: landscape) and (max-height: 560px) {
+  :lang(egy) .welcome .tagline > span {
+    font-size: clamp(13px, calc(100cqi / var(--lines-k)), 1em);
+  }
   :lang(egy) .replay {
     width: max-content;
     max-width: 130%;
@@ -98,6 +101,11 @@
 @media (max-width: 620px) {
   :lang(egy) .thinking > span {
     font-size: 12px;
+  }
+}
+@media (max-width: 580px) and (orientation: landscape) {
+  :lang(egy) .thinking > span {
+    font-size: 11px;
   }
 }
 @media (max-width: 480px) {
@@ -129,9 +137,7 @@
     white-space: normal;
     text-align: center;
   }
-}
-/* four ways to play, with rooms: two rows of two */
-@media (max-width: 480px) {
+  /* four ways to play, with rooms: two rows of two */
   :lang(egy) .seg.modes:has(> :nth-child(4)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
