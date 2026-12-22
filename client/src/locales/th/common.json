@@ -49,6 +49,7 @@
   "totalThinkingTimePerPlayer": "เวลาคิดรวมของแต่ละคน",
   "noClock": "ไม่จับเวลา",
   "min": "{minutes} นาที",
+  "sec": "{seconds}s",
   "showNextMoveAdviceCan": "แสดงคำแนะนำตาต่อไป (เปิดหรือปิดระหว่างเล่นได้)",
   "tapTwiceToConfirmMove": "แตะสองครั้งเพื่อยืนยันการวางหมาก",
   "startGame": "เริ่มเกม",

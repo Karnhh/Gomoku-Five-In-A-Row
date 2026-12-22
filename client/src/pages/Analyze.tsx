@@ -371,7 +371,7 @@ export default function Analyze() {
                   </div>
                   <span className="muted small">
                     {!busy && res
-                      ? t('common.doneInS', { seconds: (res.timeMs / 1000).toFixed(1) })
+                      ? t('common.doneInS', { seconds: num(res.timeMs / 1000, 1) })
                       : res
                         ? t('common.thinkingDepthFinished', { depth: res.depth })
                         : t('common.thinking')}
@@ -391,7 +391,7 @@ export default function Analyze() {
               <details className="options">
                 <summary>
                   {t('analyze.suggestionSettings')}
-                  <span className="mono">{timeMs / 1000}s</span>
+                  <span className="mono">{t('common.sec', { seconds: timeMs / 1000 })}</span>
                 </summary>
                 <div className="panel-head">
                   <div className="field">
@@ -399,7 +399,7 @@ export default function Analyze() {
                     <SlidingChoices className="small fill" role="group" aria-label={t('common.timeLimit')}>
                       {THINK_TIMES.map((ms) => (
                         <button key={ms} aria-pressed={timeMs === ms} onClick={() => setTimeMs(ms)}>
-                          {ms / 1000}s
+                          {t('common.sec', { seconds: ms / 1000 })}
                         </button>
                       ))}
                     </SlidingChoices>
@@ -459,7 +459,7 @@ export default function Analyze() {
                   <SlidingChoices className="small" role="group" aria-label={t('analyze.movesPerNode')}>
                     {[3, 4, 5, 6].map((w) => (
                       <button key={w} aria-pressed={width === w} onClick={() => setWidth(w)}>
-                        {w}
+                        {num(w)}
                       </button>
                     ))}
                   </SlidingChoices>

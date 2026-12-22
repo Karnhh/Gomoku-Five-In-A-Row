@@ -19,7 +19,7 @@ const frames = moves.map((_, i) => boardFromMoves(moves.slice(0, i + 1)));
 
 /** Pauses the replay and scenery together when the user requests reduced motion. */
 export default function Home({ preview, children }: { preview?: ScenePreview; children?: ReactNode }) {
-  const { t } = useLang();
+  const { t, num } = useLang();
   // The translator sets these line breaks by hand. The same arrays are kept across replay frames, so
   // only a change of language measures them again.
   const tagline = useMemo(
@@ -109,7 +109,7 @@ export default function Home({ preview, children }: { preview?: ScenePreview; ch
               <Icon name={running ? 'pause' : 'resume'} />
               {t('home.gameReplay')}
               <span>·</span>
-              {t('home.move')} {step + 1}
+              {t('home.move')} {num(step + 1)}
             </button>
           </div>
         </div>

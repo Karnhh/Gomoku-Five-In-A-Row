@@ -27,7 +27,7 @@ interface Props {
 
 /** The advice panel: the switch, the thinking time, and the suggested move with its score and depth. */
 export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, idleText, note }: Props) {
-  const { t } = useLang();
+  const { t, num } = useLang();
   const { result, thinking, runId } = advice;
   // On a phone the box folds to one row (the switch, the suggested move, and a button that opens
   // the rest), with the progress as a thin line, so the board, the advice and the buttons under
@@ -75,14 +75,14 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
         <>
           <details className="think-settings">
             <summary>
-              {t('common.thinkingTime')} · {timeMs / 1000}s
+              {t('common.thinkingTime')} · {t('common.sec', { seconds: timeMs / 1000 })}
             </summary>
             <div className="field">
               <span className="field-label">{t('common.timeLimit')}</span>
               <SlidingChoices className="small fill" role="group" aria-label={t('common.timeLimit')}>
                 {THINK_TIMES.map((ms) => (
                   <button key={ms} aria-pressed={timeMs === ms} onClick={() => onTime(ms)}>
-                    {ms / 1000}s
+                    {t('common.sec', { seconds: ms / 1000 })}
                   </button>
                 ))}
               </SlidingChoices>
@@ -104,7 +104,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                   {!active
                     ? idleText
                     : !thinking && result
-                      ? t('common.doneInS', { seconds: (result.timeMs / 1000).toFixed(1) })
+                      ? t('common.doneInS', { seconds: num(result.timeMs / 1000, 1) })
                       : result
                         ? t('common.thinkingDepthFinished', { depth: result.depth })
                         : t('common.thinking')}

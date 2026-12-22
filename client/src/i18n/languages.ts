@@ -16,6 +16,7 @@ export const allLanguages = [
   { code: 'th', name: 'ไทย' },
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch', draft: true },
+  { code: 'fa', name: 'فارسی', draft: true },
 ] as const satisfies readonly Language[];
 
 export type Lang = (typeof allLanguages)[number]['code'];
@@ -44,6 +45,16 @@ export function initialLang(): Lang {
   // Compare whole subtags: "fil" (Filipino) must not start in "fi" (Finnish).
   const browser = typeof navigator !== 'undefined' ? navigator.language.toLowerCase().split('-')[0] : 'th';
   return languages.find((l) => l.code === browser && !l.draft)?.code ?? 'en';
+}
+
+/** Scripts written from right to left, living and ancient (ISO 15924). */
+const RIGHT_TO_LEFT =
+  'Adlm Arab Armi Avst Chrs Cprt Elym Gara Hatr Hebr Hung Khar Lydi Mand Mani Mend Merc Mero Narb Nbat Nkoo Orkh Ougr Palm Phli Phlp Phnx Prti Rohg Samr Sarb Sidt Sogd Sogo Syrc Thaa Yezi';
+
+/** Which way a language reads. The script decides, not the language: pa-Guru and pa-Arab differ. */
+export function direction(code: string): 'ltr' | 'rtl' {
+  const { script } = new Intl.Locale(code).maximize();
+  return script && RIGHT_TO_LEFT.includes(script) ? 'rtl' : 'ltr';
 }
 
 /** What a language is called in another one: languageName('en', 'th') is "อังกฤษ". Undefined if unknown. */

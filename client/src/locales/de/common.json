@@ -49,6 +49,7 @@
   "totalThinkingTimePerPlayer": "Bedenkzeit pro Spieler",
   "noClock": "Ohne Uhr",
   "min": "{minutes} min",
+  "sec": "{seconds} s",
   "showNextMoveAdviceCan": "Zugempfehlungen anzeigen (im Spiel umschaltbar)",
   "tapTwiceToConfirmMove": "Zug durch zweites Tippen bestätigen",
   "startGame": "Spiel starten",

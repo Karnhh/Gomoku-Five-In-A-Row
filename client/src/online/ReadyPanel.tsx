@@ -39,9 +39,9 @@ export function ReadyPanel({
   onChange,
   onStartEarly,
 }: ReadyPanelProps) {
-  const { t } = useLang();
+  const { t, num } = useLang();
   const confirmed = you !== null && ready.includes(you);
-  const total = `${ready.length}/${players}`;
+  const total = `${num(ready.length)}/${num(players)}`;
   const count = t(confirmed ? 'online.playersReadyWithYou' : 'online.playersReady', { ready: total });
   let hint: string;
   if (onStartEarly) hint = t('online.startNowOrWaitFor');

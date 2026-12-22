@@ -28,7 +28,7 @@
   height: 44px;
   font-size: 22px;
   border-radius: var(--control-radius);
-  margin-right: -10px;
+  margin-inline-end: -10px;
 }
 .theme-choices .seg {
   display: flex;
@@ -182,7 +182,7 @@
   background: var(--lacquer);
 }
 .theme-choices input:checked::before {
-  transform: translateX(18px);
+  transform: translateX(calc(18px * var(--forward)));
 }
 .theme-choices input:disabled {
   opacity: 0.45;

@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App.tsx';
 import { LangProvider, type Lang } from './i18n/index.tsx';
-import { initialLang } from './i18n/languages.ts';
+import { direction, initialLang } from './i18n/languages.ts';
 import { loadMessages } from './i18n/messages.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
@@ -18,6 +18,7 @@ import './studio.css';
 import './scenery/scenery.css';
 import './scenery/seasons.css';
 import './scenery/festivals.css';
+import './i18n/rtl.css';
 import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';
 applyTheme(initialTheme());
@@ -39,6 +40,7 @@ function loadFonts(text = initialLang() === 'th' ? 'กa' : 'a'): Promise<unknow
 const MAX_WAIT_MS = 600;
 
 function start(initial: Lang) {
+  document.documentElement.dir = direction(initial); // before the first drawing, not after it
   // A data router can block Back and Forward as well as in-app links during a game.
   const router = createBrowserRouter([{ path: '*', element: <App /> }]);
   ReactDOM.createRoot(document.getElementById('root')!).render(

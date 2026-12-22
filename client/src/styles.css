@@ -48,6 +48,7 @@
   --p8-edge: #127487;
   /* Standalone controls and the choices inside a segmented control share one shape. */
   --control-radius: 10px;
+  --forward: 1; /* -1 where reading runs right to left (i18n/rtl.css): sideways motion follows the text */
   --control-height: 44px;
   --control-gap: 8px;
   --control-border: color-mix(in srgb, var(--ink) 12%, var(--border));
@@ -132,7 +133,7 @@ button {
   gap: 10px;
   font-weight: 700;
   text-decoration: none;
-  margin-right: auto;
+  margin-inline-end: auto;
   white-space: nowrap;
 }
 .nav-links {
@@ -387,15 +388,16 @@ button:disabled {
   white-space: nowrap;
 }
 .callout {
-  border-left: 4px solid var(--accent);
+  border-inline-start: 4px solid var(--accent);
   background: var(--accent-soft);
   padding: 12px 16px;
-  border-radius: 0 10px 10px 0;
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
   margin: 16px 0;
 }
 .t-list {
   margin: 0 0 12px;
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }
 .t-list li {
   margin-bottom: 6px;
@@ -706,7 +708,7 @@ button:disabled {
   min-width: 0;
 }
 .clock {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
@@ -761,7 +763,7 @@ button:disabled {
 }
 .steps {
   margin: 0 0 12px;
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }
 .steps li {
   margin-bottom: 6px;
@@ -837,7 +839,7 @@ kbd,
   flex: 1 1 160px;
 }
 .callout.danger {
-  border-left-color: var(--danger);
+  border-inline-start-color: var(--danger);
   background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 .dot {
@@ -847,7 +849,7 @@ kbd,
   border-radius: 50%;
   background: var(--border);
   vertical-align: 1px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 .dot.on {
   background: var(--good);
@@ -1142,25 +1144,26 @@ kbd,
 }
 .ns-attempts {
   margin: 6px 0 0;
-  padding-left: 0;
+  padding-inline-start: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .ns-attempts > li {
-  border-left: 3px solid var(--border);
-  padding: 4px 0 4px 10px;
+  border-inline-start: 3px solid var(--border);
+  padding-block: 4px;
+  padding-inline: 10px 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 .ns-attempts > li.fail {
-  border-left-color: var(--danger);
+  border-inline-start-color: var(--danger);
 }
 .ns-attempts > li.pass {
-  border-left-color: var(--good);
+  border-inline-start-color: var(--good);
 }
 .ns-gate {
   font-weight: 600;
@@ -1168,7 +1171,7 @@ kbd,
 }
 .ns-errors {
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   font-size: 13px;
   color: var(--muted);
 }
@@ -1258,7 +1261,7 @@ kbd,
   line-height: 1.25;
 }
 .board-tools .gap {
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 .help {
   margin-top: 10px;
@@ -1271,7 +1274,7 @@ kbd,
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .analyze-side {
   display: flex;
@@ -1411,7 +1414,7 @@ kbd,
   border: 1px solid var(--control-border);
   background: var(--surface);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   min-height: var(--control-height);
 }
 .move-list .rank {
@@ -1534,7 +1537,7 @@ kbd,
   width: 12px;
   height: 12px;
   vertical-align: -1px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   border: 1.5px solid var(--muted);
   font-style: normal;
 }
@@ -2663,7 +2666,7 @@ kbd,
 }
 .data-table th,
 .data-table td {
-  text-align: left;
+  text-align: start;
   padding: 8px 10px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
@@ -2746,7 +2749,7 @@ kbd,
   color: var(--muted);
 }
 .refs-list {
-  padding-left: 22px;
+  padding-inline-start: 22px;
   margin: 0;
 }
 .refs-list li {
@@ -2810,8 +2813,8 @@ kbd,
   .play-side > * {
     max-width: 640px;
     width: 100%;
-    margin-left: auto;
-    margin-right: auto;
+    margin-inline-start: auto;
+    margin-inline-end: auto;
   }
   .players {
     flex-direction: row;
@@ -2997,8 +3000,8 @@ kbd,
   .play-side > * {
     order: 0;
     max-width: none;
-    margin-left: 0;
-    margin-right: 0;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
   }
   /* undo the portrait order (players and status after the board): here the panel reads top to bottom,
      who is to move and the clocks first, then advice and buttons */
@@ -3188,7 +3191,7 @@ sup {
   vertical-align: baseline;
   font-size: 0.62em;
   line-height: 0;
-  margin-left: 0.03em;
+  margin-inline-start: 0.03em;
 }
 
 /* ---------- glyphs centered in circles and on shapes ----------
