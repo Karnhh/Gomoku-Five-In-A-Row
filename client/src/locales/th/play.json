@@ -20,7 +20,7 @@
   "botIsThinking": "บอทกำลังคิด…",
   "opponentRanOutOfTime": "อีกฝ่ายหมดเวลา",
   "opponentResigned": "อีกฝ่ายยอมแพ้",
-  "winnerAndReason": "{player} ({color}) ชนะ · {reason}",
+  "winnerAndReason": "{player} ({color}) ชนะ · {reason}",
   "numbersRankSuggestedMovesFor": "ตัวเลขแสดงอันดับตาที่แนะนำสำหรับคุณ",
   "numbersOnBoardRankTop": "ตัวเลขบนกระดานคืออันดับ 1–5 ของตาที่น่าเดินสำหรับฝ่ายที่กำลังจะเดิน เป็นการประเมิน ไม่ใช่คำตอบที่พิสูจน์แล้ว ทั้งสองคนเห็นคำแนะนำเดียวกัน",
   "retryBotMove": "ลองให้บอทคิดอีกครั้ง",

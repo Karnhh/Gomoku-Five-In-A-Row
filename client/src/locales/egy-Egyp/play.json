@@ -20,7 +20,7 @@
   "botIsThinking": "𓅱𓈙𓃀𓏏𓏭𓀾 𓇋𓃀𓃙𓀁𓆑",
   "opponentRanOutOfTime": "𓂝𓂋𓈎𓍼𓏛 𓈖𓍇𓏌𓏲𓇳 𓈖 𓐍𓆑𓏏𓏭𓀐",
   "opponentResigned": "𓆼𓄿𓂝𓂡 𓐍𓆑𓏏𓏭𓀐",
-  "winnerAndReason": "{player} ({color}) 𓈖𓆱𓐍𓏏𓂡 · {reason}",
+  "winnerAndReason": "{player} ({color}) 𓈖𓆱𓐍𓏏𓂡 · {reason}",
   "numbersRankSuggestedMovesFor": "𓍿𓈖𓏌𓅱𓏏𓏛𓏥 𓁷𓏤 𓊃𓈖𓏏𓈈 𓆷𓄿𓏛 𓋴𓐍𓂋𓏜 𓈖 𓈝𓅓𓏏𓂻𓎡",
   "numbersOnBoardRankTop": "𓍿𓈖𓏌𓅱𓏏𓏛𓏥 𓁷𓏤 𓊃𓈖𓏏𓈈 𓆷𓄿𓏛 𓈝𓅓𓏏𓂻 𓏾 𓄤𓆑𓂋𓏏 𓈖 𓎛𓂝𓃀𓂭𓂭𓅱𓀀 𓈖𓏏𓏭 𓎛𓂝𓃀𓂭𓂭 · 𓆼𓄿𓂡 𓊪𓅱 · 𓂜 𓂸𓏏𓂋𓂭𓂭𓀁𓏏𓅱 · 𓎛𓂝𓃀𓂭𓂭𓅱𓀀 𓏻 𓌴𓁹𓄿𓄿 𓋴𓐍𓂋𓏜 𓌡𓂝𓏤",
   "retryBotMove": "𓈝𓅓𓏏𓂻 𓈖 𓅱𓈙𓃀𓏏𓏭𓀾 𓅓𓄙𓅓𓏜",

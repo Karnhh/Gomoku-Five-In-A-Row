@@ -674,6 +674,9 @@ details.closing > summary::after {
   padding: 4px 0;
   font-size: 20px;
 }
+.status.over {
+  padding-inline: 14px; /* the result stands on a tint, clear of its edges */
+}
 .hint-box {
   gap: 6px;
   padding: 14px 18px;
@@ -2511,6 +2514,10 @@ h3,
     display: inline;
     white-space: nowrap;
   }
+  /* a long word for "advice" keeps its room; the move and its score shorten instead */
+  .play-side .hint-box:has(.hint-more) .check {
+    flex: 1 0 auto;
+  }
   .play-side .hint-peek {
     display: block;
     white-space: nowrap;
@@ -2521,6 +2528,11 @@ h3,
   }
   .play-side .hint-peek.mono {
     color: var(--accent);
+  }
+  @media (max-width: 340px) {
+    .play-side .hint-peek.mono {
+      font-size: 13px;
+    }
   }
   .play-side .hint-more {
     display: grid;
@@ -2830,6 +2842,9 @@ h3,
   .play-side .status {
     font-size: 17px;
     padding: 0;
+  }
+  .play-side .status.over {
+    padding: 4px 10px;
   }
   .play-side .players:not(.multi) .player {
     padding: 6px 10px;

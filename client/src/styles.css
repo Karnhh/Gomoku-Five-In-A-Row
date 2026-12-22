@@ -1309,11 +1309,12 @@ kbd,
 .panel-head > .field {
   flex: 1 1 100%;
 }
-/* one row of equal choices across the whole width (the thinking time), so none wraps onto a row of its own */
+/* one row of equal choices across the whole width (the thinking time), so none wraps onto a row of
+   its own; a label too long for an equal share gets the width it needs */
 .seg.fill {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(max-content, 1fr);
 }
 .seg.fill button {
   padding-inline: 2px;
