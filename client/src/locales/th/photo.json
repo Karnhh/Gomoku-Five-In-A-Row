@@ -27,6 +27,7 @@
   "boardCouldNotBeRead": "อ่านกระดานจากรูปนี้ไม่สำเร็จ",
   "showAllFourCornersOf": "เลือกรูปกระดาน 15 × 15 ให้เห็นครบทั้งสี่มุม อ่านแล้วตรวจตำแหน่งหมากก่อนใช้กระดาน",
   "seeHowItWorksStep": "ดูวิธีทำงานทีละขั้น →",
+  "neuroSymbolic": "Neuro-Symbolic",
   "mockModeReadingSendsPicture": "โหมดจำลอง เมื่อกดอ่าน รูปจะส่งไปยังเซิร์ฟเวอร์ของเว็บเท่านั้น ระบบจะแสดงกระดานตัวอย่าง",
   "chosenPicture": "รูปที่เลือก",
   "dropPictureHerePasteOne": "ลากรูปมาวาง วางจากคลิปบอร์ด (Ctrl/Cmd + V) กดเลือกรูป หรือเปิดกล้องถ่าย",

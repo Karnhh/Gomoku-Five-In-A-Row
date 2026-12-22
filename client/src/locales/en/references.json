@@ -11,6 +11,7 @@
   "setsProjectsScopeTopics4": "Sets the project’s scope (topics 4–9 and neuro-symbolic AI) and links the textbook and slides above. The course’s game-playing notebooks (Tic Tac Toe, searched with full minimax, and Connect Four, with α–β, a depth limit and a utility from the stones in windows not yet blocked) cover the same ideas as sections 2–6 of the Theory page. This site’s code was written separately from them.",
   "neuroSymbolicAiLabLlm": "Neuro-Symbolic AI lab: an LLM together with Z3",
   "sourceForStructureOfBoard": "Source for the structure of the board reading in section 10 of the Theory page: the model translates, gates check, feedback goes back; the consistency test; the table of which model mistakes can and cannot be caught; and the limit that a made-up fact that breaks no rule passes every gate.",
+  "neuroSymbolicAi": "Neuro-Symbolic AI",
   "ideaBehindReadingBoardFrom": "The idea behind reading a board from a picture: the model translates into a form that can be checked, and the symbolic side checks it and sends feedback.",
   "sourceForComputingHomographyFrom": "Source for computing a homography from 4 point pairs (the 4 grid corners), used to turn positions in the picture into positions on the board.",
   "furtherReadingOnFiveIn": "Further reading on five in a row",

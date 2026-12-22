@@ -382,12 +382,20 @@ export function NeuroArchitecture() {
         </div>
         <div className="arch-server">
           <div className="arch-group neural">
-            <div className="arch-group-head">Neural · Google Gemini</div>
+            <div className="arch-group-head">
+              {t('boardReader.neural')}
+              {t('common.separator')}
+              Google Gemini
+            </div>
             {box('point')}
           </div>
           {arrow}
           <div className="arch-group sym">
-            <div className="arch-group-head">Symbolic · TypeScript</div>
+            <div className="arch-group-head">
+              {t('boardReader.symbolic')}
+              {t('common.separator')}
+              TypeScript
+            </div>
             <div className="arch-chain">
               {box('gate1', 'col')}
               {arrow}

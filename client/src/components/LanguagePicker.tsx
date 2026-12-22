@@ -34,6 +34,8 @@ export default function LanguagePicker() {
   }, [open]);
 
   const current = languages.find((l) => l.code === lang)!;
+  // In English too, so it can be found from a page in a language the visitor can't read.
+  const title = lang === 'en' ? 'Language' : t('common.language') + ' / Language';
   const found = searchLanguages(languages, typed, [lang, navigator.language, 'en']);
 
   function choose(code: Lang, keyboard: boolean) {
@@ -76,9 +78,8 @@ export default function LanguagePicker() {
       <button
         className="lang-trigger"
         ref={trigger}
-        // Both words, so it can be found from a page in a language the visitor can't read.
-        aria-label={'ภาษา / Language · ' + current.name}
-        title="ภาษา / Language"
+        aria-label={title + t('common.separator') + current.name}
+        title={title}
         aria-expanded={open}
         onClick={(e) => {
           byKeyboard.current = e.detail === 0; // Enter and Space click without a press count

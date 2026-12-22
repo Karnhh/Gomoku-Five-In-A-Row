@@ -95,6 +95,16 @@ function splitSentence(node: ts.Node): boolean {
   return parts.some((c, i) => inline(c) && (text(parts[i - 1]) || text(parts[i + 1])));
 }
 
+/** Names and terms that stay the same in every language. */
+const NAMES = /^(Gomoku|MAX|MIN|Eval|EV|O\(bm|Tic-Tac-Toe|Google Gemini|TypeScript|Express · Vercel)$/;
+
+/** A word typed between the tags of a page. Code and the list of sources are not translated. */
+function untranslated(node: ts.Node): boolean {
+  if (!ts.isJsxText(node) || !/\p{L}{2}/u.test(node.text)) return false;
+  const inCode = ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText() === 'code';
+  return !inCode && !NAMES.test(node.text.replace(/^[\s()·]+|[\s()·]+$/g, ''));
+}
+
 test('the code uses every text, whole, and passes the values it needs', () => {
   const used = new Set<string>();
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
@@ -103,6 +113,8 @@ test('the code uses every text, whole, and passes the values it needs', () => {
     const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
     const visit = (node: ts.Node): void => {
       if (ts.isStringLiteral(node) && english.has(node.text)) used.add(node.text);
+      if (file !== 'pages/References.tsx')
+        assert.ok(!untranslated(node), `${file}: move to the language files: ${node.getText().trim()}`);
       assert.ok(!splitSentence(node), `${file}: use one text and rich() for\n${node.getText()}`);
       if (ts.isCallExpression(node) && ['t', 'rich'].includes(callee(node) ?? '')) {
         const [key, values] = node.arguments;

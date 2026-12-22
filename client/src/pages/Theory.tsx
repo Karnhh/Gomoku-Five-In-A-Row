@@ -55,7 +55,7 @@ export default function Theory() {
             </tr>
             <tr>
               <td>
-                <b>Node</b>
+                <b>{t('learn.node')}</b>
               </td>
               <td>{t('learn.positionReachedAfterThatMove')}</td>
             </tr>
@@ -67,7 +67,7 @@ export default function Theory() {
             </tr>
             <tr>
               <td>
-                <b>Ply</b>
+                <b>{t('learn.ply')}</b>
               </td>
               <td>{t('learn.oneMoveByOnePlayer')}</td>
             </tr>
@@ -445,7 +445,7 @@ export default function Theory() {
             </tr>
             <tr>
               <td>
-                <b>Feedback</b>
+                <b>{t('boardReader.feedback')}</b>
               </td>
               <td>{t('learn.tellLlmWhichFactsAre')}</td>
               <td>{t('learn.tellModelWhichStoneOr')}</td>

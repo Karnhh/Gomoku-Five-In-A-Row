@@ -324,7 +324,7 @@ export default function PictureImport({
     <section className="card ns-card">
       <div className="ns-head">
         <h2>
-          {t('common.importBoardFromPicture')} <span className="pill">Neuro-Symbolic</span>
+          {t('common.importBoardFromPicture')} <span className="pill">{t('photo.neuroSymbolic')}</span>
         </h2>
         <p className="muted small">
           {t('photo.showAllFourCornersOf')}{' '}
@@ -490,7 +490,7 @@ export default function PictureImport({
                           </span>
                         )}
                         {a.errors.length > 0 && (
-                          <ul className="ns-errors">
+                          <ul className="ns-errors" lang="en" dir="ltr">
                             {a.errors.map((e, j) => (
                               <li key={j}>{e}</li>
                             ))}

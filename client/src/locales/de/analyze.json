@@ -38,6 +38,7 @@
   "searchStatistics": "Suchstatistik",
   "positionsSearched": "durchsuchte Stellungen",
   "alphaBetaCutoffs": "α–β-Schnitte",
+  "milliseconds": "{time} ms",
   "aiEvaluatesLimitedSetOf": "Die KI bewertet nur eine begrenzte Auswahl an Zügen. Das echte Spiel kann anders verlaufen.",
   "movesPerNode": "Züge pro Knoten",
   "prunedNeverEvaluated": "abgeschnitten (nie bewertet)",
