@@ -27,6 +27,7 @@
   "boardDiagramsPatternExamplesAnd": "The board, the diagrams, the pattern examples and every demo.",
   "figureOf572LinesIs": "The figure of 572 lines is computed by this site’s code and checked by a unit test; 549,946 is the number of nodes in the whole game tree of noughts and crosses, which the Theory page uses for comparison.",
   "wordsInHieroglyphs": "The words in hieroglyphs, chosen after looking up meanings and spellings one by one in {dictionary}. Where ancient Egyptian has no word, a close one stands in: the bot is an ushabti.",
+  "lettersOfLaiSueThai": "The letters and spelling of Lai Sue Thai, drawn and chosen for this site after the Ram Khamhaeng Inscription ({source}).",
   "fontsAndSoftware": "Fonts and software",
   "fontFilesFromFontsourceServed": "font files from Fontsource, served by this site",
   "onlySignsUsedHere": "only the signs used here, served by this site",

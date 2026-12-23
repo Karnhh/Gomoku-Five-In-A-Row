@@ -52,7 +52,7 @@ test('finds a language by its own name, the name readers use, or its code', () =
 });
 
 test('puts an exact code, then names that start with the text, first', () => {
-  assert.deepEqual(codes('th'), ['th', 'lt']);
+  assert.deepEqual(codes('th').slice(0, 2), ['th', 'th-x-laisue']);
   assert.equal(codes('t')[0], 'th');
 });
 

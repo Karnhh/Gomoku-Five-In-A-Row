@@ -138,6 +138,15 @@ export default function References() {
               ),
             })}
           </li>
+          <li>
+            {rich('references.lettersOfLaiSueThai', {
+              source: (
+                <a href="https://th.wikisource.org/wiki/ประชุมจารึกสยาม/ภาคที่_1/หลักที่_1" target="_blank" rel="noreferrer">
+                  Wikisource
+                </a>
+              ),
+            })}
+          </li>
         </ul>
       </section>
 

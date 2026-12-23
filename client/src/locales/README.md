@@ -81,6 +81,14 @@ It is a language like the others: every text is translated, and only names, code
     --flavor=woff2 --layout-features='' --no-hinting --name-IDs='*' --output-file=noto-sans-egyptian-hieroglyphs.woff2
   ```
 
+## Lai Sue Thai
+
+Thai in the script and spelling of the Sukhothai age. It is a language like the others, with words of its own: modern ideas are put in plain Thai instead of loans. What is special about it:
+
+- [`th-x-laisue.md`](th-x-laisue.md) has the spelling rules, the marks a text needs (U+200B between words, U+0E3A in some clusters) and every word. A test rejects a word that is not in it.
+- The script has no place in Unicode, so the texts are ordinary Thai characters and the font does the rest. It was drawn for this site: [`i18n/lai-sue-thai/font/`](../i18n/lai-sue-thai/font) has the strokes and the script that builds it. It lacks the letters the inscription does not use, and a test names them.
+- [`i18n/lai-sue-thai/spelling.ts`](../i18n/lai-sue-thai/spelling.ts) lets a reader search in today's spelling.
+
 Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
 
 ## Change or add a text
@@ -89,6 +97,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`ty.md`](ty.md) and [`egy-Egyp.md`](egy-Egyp.md) explain the words chosen in five of them.
+All languages are complete and have the same standing. [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md) and [`egy-Egyp.md`](egy-Egyp.md) explain the words chosen in six of them.
 
-The site ships Latin and Thai letters and hieroglyphs. Other scripts use the visitor's own fonts.
+The site ships Latin and Thai letters, Lai Sue Thai and hieroglyphs. Other scripts use the visitor's own fonts.

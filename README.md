@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in twelve languages: Thai, English, German, Polish, Friulian, Hunsrik (in two spellings), Persian, Georgian, Swati, Japanese, Tahitian and Ancient Egyptian in hieroglyphs. It has light and dark themes, and the scenery on the home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in twelve languages: Thai (also in Lai Sue Thai, the script of the Sukhothai age), English (American and British), German, Polish, Friulian, Hunsrik (in two spellings), Persian, Georgian, Swati, Japanese, Tahitian and Ancient Egyptian in hieroglyphs. It has light and dark themes, and the scenery on the home page changes with the seasons and festivals.
 
 [Play against the bot](#play-against-the-bot) · [3–8 players](#38-players) · [Controls](#screens-and-input) · [Run locally](#getting-started) · [Deploy](#deploying-to-vercel)
 
@@ -577,7 +577,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี 12 ภาษา ได้แก่ ไทย อังกฤษ เยอรมัน โปแลนด์ ฟรูลี ฮุนสริก (เลือกได้สองแบบสะกด) เปอร์เซีย จอร์เจีย สวาติ ญี่ปุ่น ตาฮิตี และอียิปต์โบราณ (อักษรภาพ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี 12 ภาษา ได้แก่ ไทย (มีแบบลายสือไทสมัยสุโขทัยด้วย) อังกฤษ (แบบอเมริกันและบริติช) เยอรมัน โปแลนด์ ฟรูลี ฮุนสริก (เลือกได้สองแบบสะกด) เปอร์เซีย จอร์เจีย สวาติ ญี่ปุ่น ตาฮิตี และอียิปต์โบราณ (อักษรภาพ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 [เล่นกับบอท](#เล่นกับบอท) · [เล่น 3–8 คน](#เล่น-38-คน) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [เปิดเว็บในเครื่อง](#เริ่มใช้งาน) · [ขึ้น Vercel](#วิธี-deploy-บน-vercel)
 
