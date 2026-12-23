@@ -185,7 +185,7 @@ The first command downloads the two browsers and is needed once, and again after
 - every page, running games and a room in every language on five screen sizes: no text cut off, on top of other text or outside the page
 - readable colors in the light and the dark theme, and every page with the keyboard alone
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch
-- what goes wrong: double taps, no network, and a tab left open while a newer version goes online
+- what goes wrong: double taps, a turned screen, no network, a browser that keeps nothing, and a tab left open while a newer version goes online
 
 `npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: the camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
 
@@ -798,7 +798,7 @@ npm run test:browser
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 5 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
-- ตอนที่มีปัญหา: แตะรัวสองที เน็ตหลุด และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
+- ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
 
 ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้อง การอ่านรูปจริง จอ 120 Hz และจอพับ
 
