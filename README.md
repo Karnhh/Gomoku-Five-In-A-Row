@@ -40,7 +40,8 @@ Choose **Play → Vs. bot**, then select one of five difficulty levels. The defa
 
 Choose **Play → Online** to play a friend who is on another device.
 
-- Create a room and send the 5-character code or the link to a friend. A third visitor becomes a spectator.
+- Create a room and send the 5-character code or the link to a friend. The field for the code also takes the whole link. A third visitor becomes a spectator.
+- For more than two people, choose “Create a room for 3–8 players” ([3–8 players](#38-players)).
 - The room creator chooses who moves first (me / my friend / random) and the thinking time.
 - Joining reserves a seat. The game and clock start only when both players, including the room creator, tap “Ready”. Either player can tap “Cancel” to undo their confirmation before the game starts. Spectators do not vote.
 - The server decides everything: whose turn it is, whether a point is free, who won and whose clock ran out.
@@ -184,6 +185,7 @@ The first command downloads the two browsers and is needed once, and again after
 
 - every page, running games and a room in every language on five screen sizes: no text cut off, on top of other text or outside the page
 - readable colors in the light and the dark theme, and every page with the keyboard alone
+- the manual: its search and the help button lead to the right heading
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch
 - what goes wrong: double taps, a turned screen, no network, a browser that keeps nothing, and a tab left open while a newer version goes online
 
@@ -285,7 +287,7 @@ With no API configured in the build, local play and on-device analysis work. Onl
 
 #### Part 2: switching online play on
 
-Do the steps in this order. Turning online play on before the backend exists gives a "Create room" button that fails.
+Do the steps in this order. Turning online play on before the backend exists gives buttons for creating a room that fail.
 
 **Step 1. Create the database (MongoDB Atlas)**
 
@@ -341,7 +343,7 @@ Vercel warns that `VITE_` values are visible in the browser. For these two that 
 
 **Deployments →** the `⋯` menu of the latest one **→ Redeploy**, with the environment set to Production. Without this step nothing changes, because `VITE_` values are fixed into the site when it is built.
 
-Open Play → Online and verify Create room in a test environment.
+Open Play → Online and create a room in a test environment.
 
 #### Rules for the addresses
 
@@ -372,7 +374,7 @@ Check the production branch and deployment environment for both projects. A bran
 | What you see                                               | Likely cause                                                                                                                                  |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Online play is missing                                     | Check `VITE_ONLINE=true` and the API address for this build. Rebuild the frontend.                                                            |
-| "Create room" says it cannot reach the server              | `VITE_API_URL` is wrong, or the backend is not deployed                                                                                       |
+| Creating a room says it cannot reach the server            | `VITE_API_URL` is wrong, or the backend is not deployed                                                                                       |
 | The browser console shows a CORS error                     | `CLIENT_ORIGIN` does not match the frontend's address character for character                                                                 |
 | Room creation stalls                                       | Check Atlas access, credentials, database permissions and index creation from the backend.                                                    |
 | Health shows `store: disabled`                             | Check `ROOMS_DISABLED`, the environment and its database configuration.                                                                       |
@@ -653,7 +655,8 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 เลือก **เล่น → ออนไลน์** เพื่อเล่นกับเพื่อนที่อยู่คนละเครื่อง
 
-- สร้างห้องแล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน คนที่สามที่เปิดลิงก์จะเป็นผู้ชม
+- สร้างห้องแล้วส่งรหัส 5 ตัวหรือลิงก์ให้เพื่อน ช่องใส่รหัสรับลิงก์ทั้งเส้นได้ด้วย คนที่สามที่เปิดลิงก์จะเป็นผู้ชม
+- ถ้ามีมากกว่า 2 คน กด “สร้างห้อง 3–8 คน” (ดู[เล่น 3–8 คน](#เล่น-38-คน))
 - คนสร้างห้องเลือกผู้เดินก่อน (ฉัน / เพื่อน / สุ่ม) และเวลาคิด
 - การเข้าห้องเป็นการจองที่นั่ง เกมและนาฬิกาจะเริ่มเมื่อผู้สร้างห้องและเพื่อนกด “พร้อมเล่น” ทั้งคู่ หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม ผู้ชมไม่ต้องยืนยัน
 - เซิร์ฟเวอร์เป็นผู้ตัดสินทุกอย่าง: ตาใคร ช่องว่างไหม ใครชนะ และใครหมดเวลา
@@ -797,6 +800,7 @@ npm run test:browser
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 5 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
+- คู่มือ: ช่องค้นหาและปุ่มช่วยเหลือพาไปถูกหัวข้อ
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
 
