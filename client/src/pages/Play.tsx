@@ -101,6 +101,7 @@ export default function Play() {
   function start() {
     const blackIs: 0 | 1 = settings.first === 'p1' ? 0 : settings.first === 'p2' ? 1 : Math.random() < 0.5 ? 0 : 1;
     setGame(startTwoPlayerGame(game?.bot ?? bot, blackIs, settings.minutes, performance.now()));
+    unmark();
     // the settings page may have been scrolled down to this button: the game starts at the top
     window.scrollTo({ top: 0 });
   }
@@ -112,7 +113,7 @@ export default function Play() {
 
   const botMove = useBotMove(board, turn, moves, running && botTurn, difficulty, place);
 
-  const { onPlay, pending } = usePlacing({
+  const { onPlay, pending, unmark } = usePlacing({
     moves,
     turn,
     confirm: settings.confirm,

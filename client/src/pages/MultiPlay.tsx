@@ -88,6 +88,7 @@ export default function MultiPlay() {
 
   function start() {
     setGame(startMultiplayerGame(settings.players, settings.minutes, performance.now()));
+    unmark();
     window.scrollTo({ top: 0 });
   }
 
@@ -96,7 +97,7 @@ export default function MultiPlay() {
     setGame((g) => (g ? placeMultiplayerMove(g, cell, turn, time) : g));
   }
 
-  const { onPlay, pending } = usePlacing({
+  const { onPlay, pending, unmark } = usePlacing({
     moves: game?.moves,
     turn,
     confirm: settings.confirm,

@@ -6,10 +6,11 @@ const NARROW = 80;
 
 /**
  * Attach this ref to the list of player cards. While a name does not fit its card, in whatever
- * language and on whatever screen, or a card has hardly room for any, the list carries data-tight (game-layout.css): the cards of three
- * to eight players then show their numbers on the stones instead, and the cards of two put the
- * clock under the name. While only a word under a name does not fit, it carries data-small, which
- * makes those words smaller. Pass everything the texts depend on as `key`.
+ * language and on whatever screen, or a card has hardly room for any, the list carries data-tight
+ * (game-layout.css): the cards of three to eight players then show their numbers on the stones
+ * instead, and the cards of two put the clock under the name. While only a word under a name does
+ * not fit, it carries data-small, which makes those words smaller. Pass everything the texts depend
+ * on as `key`.
  */
 export function useCardNames(key: string) {
   const stop = useRef<(() => void) | null>(null);

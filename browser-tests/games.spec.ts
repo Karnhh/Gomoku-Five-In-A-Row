@@ -58,6 +58,19 @@ test('a stone can be placed at the very moment the clock ticks', async ({ visit 
   }
 });
 
+test('a new game forgets the point marked in the one before', async ({ visit }) => {
+  const visitor = await visit();
+  const marked = visitor.board.locator('.pending');
+  for (const path of ['/play', '/multi']) {
+    await visitor.page.goto(path);
+    await visitor.startGame();
+    await visitor.mark(112);
+    await expect(marked).toHaveCount(1);
+    await visitor.button('common.newGame').click(); // without a stone there is no game to lose, so no question
+    await expect(marked).toHaveCount(0);
+  }
+});
+
 test('the bot answers a move, and the advice names one', async ({ visit }) => {
   const visitor = await visit();
   await visitor.page.goto('/play?bot=1');
