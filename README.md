@@ -182,14 +182,16 @@ npm run test:browser
 
 The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about a minute and a half. The tests are in `browser-tests/`:
 
-- every page in every language on five screen sizes: no text cut off, on top of other text or outside the page
+- every page, running games and a room in every language on five screen sizes: no text cut off, on top of other text or outside the page
 - readable colors in the light and the dark theme, and every page with the keyboard alone
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch
 - what goes wrong: double taps, no network, and a tab left open while a newer version goes online
 
-`npm run test:browser -- rooms --project=webkit` runs one file in one browser. They do not replace a real phone: the camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
+`npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: the camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
 
 [GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
+
+When a browser test fails there, the pictures of it are under **Artifacts** on the page of the run for 7 days. Vercel does not wait for the checks: a push to `dev` updates the dev site even if they fail.
 
 **Try online rooms and picture reading locally**
 
@@ -793,7 +795,7 @@ npm run test:browser
 
 คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวนาทีครึ่ง เทสต์อยู่ใน `browser-tests/`
 
-- ทุกหน้า ทุกภาษา บนจอ 5 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
+- ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 5 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
 - ตอนที่มีปัญหา: แตะรัวสองที เน็ตหลุด และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
@@ -801,6 +803,8 @@ npm run test:browser
 ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้อง การอ่านรูปจริง จอ 120 Hz และจอพับ
 
 [GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
+
+ถ้าเทสต์ในเบราว์เซอร์ไม่ผ่านบน GitHub ดูภาพตอนที่พลาดได้ที่ **Artifacts** ในหน้าของการรันนั้น เก็บไว้ 7 วัน Vercel ไม่รอผลตรวจ เมื่อพุชเข้า `dev` เว็บ dev จะอัปเดตแม้เทสต์ไม่ผ่าน
 
 **ลองห้องออนไลน์และอ่านรูปในเครื่อง**
 

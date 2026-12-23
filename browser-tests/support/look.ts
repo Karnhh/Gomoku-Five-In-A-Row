@@ -71,10 +71,22 @@ export function layoutFaults(): string[] {
       if (e.parentElement instanceof HTMLDetailsElement && !e.parentElement.open && e.tagName !== 'SUMMARY')
         return false;
       // text only for screen readers
-      if (style.position === 'absolute' && style.clipPath !== 'none' && (e as HTMLElement).offsetWidth <= 2)
-        return false;
+      const clipped = style.clipPath !== 'none' || style.clip !== 'auto';
+      if (style.position === 'absolute' && clipped && (e as HTMLElement).offsetWidth <= 2) return false;
     }
     return true;
+  };
+
+  /** The part of a line that is not scrolled out of sight inside a frame of its own. */
+  const inSight = (line: DOMRect, element: Element): DOMRect => {
+    let { left, top, right, bottom } = line;
+    for (const e of upwards(element)) {
+      if (e === document.body || !/auto|scroll/.test(getComputedStyle(e).overflowY)) continue;
+      const frame = e.getBoundingClientRect();
+      [left, right] = [Math.max(left, frame.left), Math.min(right, frame.right)];
+      [top, bottom] = [Math.max(top, frame.top), Math.min(bottom, frame.bottom)];
+    }
+    return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
   };
 
   // every piece of text that can be seen; behind a dialog nothing counts
@@ -88,7 +100,9 @@ export function layoutFaults(): string[] {
     if (!text || !element || element.closest('script, style, svg, option') || !isShown(element)) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
-    const lines = [...range.getClientRects()].filter((line) => line.width > 1 && line.height > 1);
+    const lines = [...range.getClientRects()]
+      .map((line) => inSight(line, element))
+      .filter((line) => line.width > 1 && line.height > 1);
     const fixed = [...upwards(element)].some((e) => /fixed|sticky/.test(getComputedStyle(e).position));
     if (lines.length) texts.push({ text, element, lines, fixed });
   }
@@ -105,14 +119,15 @@ export function layoutFaults(): string[] {
       edge &&
       (line.right > edge.right + 1.5 ||
         line.left < edge.left - 1.5 ||
-        line.bottom > edge.bottom + 4 ||
-        line.top < edge.top - 4);
+        // the room a font keeps around its letters may reach out: 6px for hieroglyphs, whose signs do not
+        line.bottom > edge.bottom + 6 ||
+        line.top < edge.top - 6);
     if (lines.some(leaves)) faults.add(`${quote(text)} leaves its box`);
 
     const cut = parents.some((e) => {
       const { overflowX, overflowY } = getComputedStyle(e);
       const frame = e.getBoundingClientRect();
-      if (frame.width <= 2) return false;
+      if (frame.width <= 2 || e.matches('.hint-peek')) return false; // the folded advice shortens its score
       return lines.some(
         (line) =>
           (/hidden|clip/.test(overflowX) && (line.right > frame.right + 1.5 || line.left < frame.left - 1.5)) ||
