@@ -28,21 +28,38 @@ export const allLanguages = [
   {
     code: 'fur',
     name: 'Furlan',
-    names: { th: 'ฟรูลี', en: 'Friulian', de: 'Friaulisch', fa: 'فریولیایی', ja: 'フリウリ語', pl: 'friulski' },
+    names: {
+      th: 'ฟรูลี',
+      en: 'Friulian',
+      de: 'Friaulisch',
+      pl: 'friulski',
+      fa: 'فریولیایی',
+      ka: 'ფრიულური',
+      ja: 'フリウリ語',
+    },
     numbersLike: 'it',
   },
   { code: 'fa', name: 'فارسی' },
+  { code: 'ka', name: 'ქართული', numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
   {
     code: 'ss',
     name: 'siSwati',
-    names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', fa: 'سوازیایی', ja: 'スワジ語', pl: 'suazi' },
+    names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', pl: 'suazi', fa: 'سوازیایی', ka: 'სუატი', ja: 'スワジ語' },
     numbersLike: 'af', // 1 234,5
   },
   { code: 'ja', name: '日本語' },
   {
     code: 'ty',
     name: 'Reo Tahiti',
-    names: { th: 'ตาฮิตี', en: 'Tahitian', de: 'Tahitisch', fa: 'تاهیتیایی', ja: 'タヒチ語', pl: 'tahitański' },
+    names: {
+      th: 'ตาฮิตี',
+      en: 'Tahitian',
+      de: 'Tahitisch',
+      pl: 'tahitański',
+      fa: 'تاهیتیایی',
+      ka: 'ტაიტური',
+      ja: 'タヒチ語',
+    },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word before the noun shows the number
   },

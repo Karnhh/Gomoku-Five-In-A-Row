@@ -54,3 +54,12 @@ test('a one-letter Polish word moves to the next line with the word after it', (
   assert.equal(keepTogether('I z kim, i o co?', 'pl'), `I${N}z${N}kim, i${N}o${N}co?`);
   assert.equal(keepTogether('Kamień w rzędzie'), 'Kamień w rzędzie');
 });
+
+test('a Georgian ending stays with its word, and long words get soft hyphens', () => {
+  const S = '\u00ad';
+  assert.equal(keepTogether('AI-ის 9-ვე', 'ka'), 'AI-\u2060ის 9-\u2060ვე');
+  assert.equal(keepTogether('შემთხვევით', 'ka'), `შემთხ${S}ვე${S}ვით`);
+  assert.equal(keepTogether('მოთამაშე', 'ka'), `მო${S}თა${S}მა${S}შე`);
+  assert.equal(keepTogether('ანალიზი', 'ka'), 'ანალიზი');
+  assert.equal(plainSpaces(keepTogether('საანალიზო დაფა', 'ka')), 'საანალიზო დაფა');
+});
