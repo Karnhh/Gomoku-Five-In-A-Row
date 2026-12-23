@@ -1,8 +1,9 @@
 // Vite build settings for the client. The engine worker is built as an ES module,
 // and the built page gets a Content Security Policy naming exactly what it may load.
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { defineConfig, loadEnv } from 'vite';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { defineConfig, loadEnv, version as viteVersion } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { PAGE_FILES } from './src/i18n/files.ts';
@@ -62,6 +63,12 @@ function bundledNotices(): Plugin {
       });
       const license = readFileSync(new URL('src/i18n/egyptian/LICENSE.txt', import.meta.url), 'utf8');
       sections.push(`Noto Sans Egyptian Hieroglyphs (subset)\n\n${license.trim()}`);
+      // Vite adds a few lines of its own that load the files of a page. The rest of its license file is
+      // about packages it uses itself, which are not in the site.
+      const vite = dirname(createRequire(import.meta.url).resolve('vite/package.json'));
+      const own = readFileSync(join(vite, 'LICENSE.md'), 'utf8').match(/^MIT License\n[^]*?SOFTWARE\.\n/m)?.[0];
+      if (!own) throw new Error('Review the license for vite before distributing it');
+      sections.push(`vite ${viteVersion}\n\n${own.trim()}`);
       this.emitFile({
         type: 'asset',
         fileName: 'THIRD_PARTY_NOTICES.txt',
