@@ -280,6 +280,17 @@
     white-space: normal;
   }
 }
+/* Languages of long words. No browser divides those of Hunsrik, few the Polish ones, and not every one
+   the German ones, so these tables need the narrow form on every phone. */
+@media (max-width: 440px) {
+  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl)) .data-table {
+    font-size: 13px;
+  }
+  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl)) .data-table :is(th, td) {
+    padding: 5px 3px;
+    white-space: normal;
+  }
+}
 /* The pickers above the analysis board follow the width of the board's own column, which is
    narrow both on a phone held upright and on one held sideways (where the board fills the height):
    first tighter buttons so each fits beside its label, then the label above a picker that fills

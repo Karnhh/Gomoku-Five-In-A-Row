@@ -9,3 +9,10 @@
   hyphens: manual;
   -webkit-hyphens: manual;
 }
+/* Safari does not measure a table again when only "hyphens" changes, and in a window made narrow the
+   table would stick out. A change of word-break, which means nothing in Georgian, makes it do so. */
+@media (min-width: 561px) {
+  :root:lang(ka) .data-table {
+    word-break: keep-all;
+  }
+}
