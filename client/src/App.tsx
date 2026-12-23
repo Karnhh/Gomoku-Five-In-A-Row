@@ -6,6 +6,7 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-route
 import LanguagePicker from './components/LanguagePicker.tsx';
 import ThemePicker from './components/ThemePicker.tsx';
 import { Icon, LearnNav } from './components/Studio.tsx';
+import { PageBoundary } from './components/PageBoundary.tsx';
 import { PageSkeleton } from './components/Skeleton.tsx';
 import Home from './pages/Home.tsx';
 import Play from './pages/Play.tsx';
@@ -154,33 +155,35 @@ export default function App() {
       {/* Moving between pages is a React transition, so the old page stays on screen until the
           new one is ready, and the new one then fades in whole (.route), footer included. The
           skeleton shows only if a page is opened before its file has arrived. */}
-      <Suspense fallback={<PageSkeleton label={t('common.loading')} />}>
-        <div className="route" key={pathname}>
-          {learning && <LearnNav />}
-          <Routes>
-            <Route path="/" element={<Home />} />
-            {AdminHome && <Route path="/admin" caseSensitive element={<AdminHome />} />}
-            <Route path="/play" element={<Play />} />
-            <Route path="/multi" element={<MultiPlay />} />
-            <Route path="/multi/:code" element={ONLINE_ENABLED ? <MultiRoom /> : <Navigate to="/multi" replace />} />
-            <Route path="/room/:code" element={ONLINE_ENABLED ? <Room /> : <Navigate to="/play" replace />} />
-            <Route path="/manual" element={<Manual />} />
-            <Route path="/theory" element={<Theory />} />
-            <Route path="/patterns" element={<Patterns />} />
-            <Route path="/analyze" element={<Analyze />} />
-            <Route path="/references" element={<References />} />
-            <Route path="*" element={<Home />} />
-          </Routes>
-          <footer className="footer">
-            <span>{t('common.thisSiteIsEducationalAnd')}</span>
-            <span className="footer-links">
-              <Link to="/manual">{t('common.userManual')}</Link>
-              <Link to="/manual#privacy">{t('common.whatWeRecord')}</Link>
-              <Link to="/references">{t('common.seeReferences')}</Link>
-            </span>
-          </footer>
-        </div>
-      </Suspense>
+      <PageBoundary path={pathname}>
+        <Suspense fallback={<PageSkeleton label={t('common.loading')} />}>
+          <div className="route" key={pathname}>
+            {learning && <LearnNav />}
+            <Routes>
+              <Route path="/" element={<Home />} />
+              {AdminHome && <Route path="/admin" caseSensitive element={<AdminHome />} />}
+              <Route path="/play" element={<Play />} />
+              <Route path="/multi" element={<MultiPlay />} />
+              <Route path="/multi/:code" element={ONLINE_ENABLED ? <MultiRoom /> : <Navigate to="/multi" replace />} />
+              <Route path="/room/:code" element={ONLINE_ENABLED ? <Room /> : <Navigate to="/play" replace />} />
+              <Route path="/manual" element={<Manual />} />
+              <Route path="/theory" element={<Theory />} />
+              <Route path="/patterns" element={<Patterns />} />
+              <Route path="/analyze" element={<Analyze />} />
+              <Route path="/references" element={<References />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+            <footer className="footer">
+              <span>{t('common.thisSiteIsEducationalAnd')}</span>
+              <span className="footer-links">
+                <Link to="/manual">{t('common.userManual')}</Link>
+                <Link to="/manual#privacy">{t('common.whatWeRecord')}</Link>
+                <Link to="/references">{t('common.seeReferences')}</Link>
+              </span>
+            </footer>
+          </div>
+        </Suspense>
+      </PageBoundary>
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { loadOwnFont } from './fonts.ts';
 import { format, formatParts, writeNumber, type Values } from './format.ts';
 import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
 import { loadMessages, messagesNow, partOf, type MessageKey } from './messages.ts';
+import { reloadIfReplaced } from '../newVersion.ts';
 
 export type { Lang, MessageKey, Values };
 /** Gives the text with this name in the page's language, with its values filled in. */
@@ -26,12 +27,17 @@ export type Translate = (key: MessageKey, values?: Values) => string;
 /** The same for a text with bold words, or with a button or a link in the middle of a sentence. */
 export type TranslateRich = (key: MessageKey, values?: Record<string, ReactNode>) => ReactNode;
 
+/** The parts a page waited for in vain, and why. Without this it would ask for them again, over and over. */
+const failures = new Map<string, unknown>();
+
 function message(lang: Lang, key: MessageKey): string {
   const part = partOf(key);
   const messages = messagesNow(lang, part);
+  if (messages) return messages[key] ?? key;
+  const id = `${lang}/${part}`;
+  if (failures.has(id)) throw failures.get(id); // PageBoundary.tsx tells the visitor
   // Not here yet: React shows the page's placeholder (Suspense) and draws it when they arrive.
-  if (!messages) throw loadMessages(lang, part);
-  return messages[key] ?? key;
+  throw loadMessages(lang, part).catch((error) => void failures.set(id, error));
 }
 
 // Numbers come back glued to their units ("5 ตัว", "15 × 15"), so no line breaks between them.
@@ -61,18 +67,21 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
 
   // The page keeps its language until the new one has arrived, so it never shows a mix or a gap.
   const setLang = useCallback((next: Lang) => {
+    const remember = () => {
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, next);
+      } catch {
+        /* storage unavailable */
+      }
+    };
     wanted.current = next;
     void Promise.all([loadMessages(next, 'main'), loadMessages(next, 'pages'), loadOwnFont(next)]).then(
       () => {
         if (wanted.current !== next) return; // another language was chosen in the meantime
         setLangState(next);
-        try {
-          localStorage.setItem(LANG_STORAGE_KEY, next);
-        } catch {
-          /* storage unavailable */
-        }
+        remember();
       },
-      () => undefined, // offline: stay in the current language
+      () => void reloadIfReplaced(remember), // offline: stay in the current language
     );
   }, []);
 
