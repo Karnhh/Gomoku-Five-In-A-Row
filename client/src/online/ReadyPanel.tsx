@@ -71,9 +71,12 @@ export function ReadyPanel({
               {t('online.startWithPlayers', { players: ready.length })}
             </button>
           )}
+          {/* While busy it only looks disabled (the room ignores a second request): Chrome takes the
+              focus away from a button that is really disabled, and the keyboard loses its place. */}
           <button
             className={confirmed ? 'btn' : 'btn primary'}
-            disabled={busy || !open}
+            disabled={!open}
+            aria-disabled={busy}
             onClick={() => onChange(!confirmed)}
           >
             {confirmed ? t('common.cancel') : nextFirst ? t('online.readyForNextGame') : t('online.readyButton')}
