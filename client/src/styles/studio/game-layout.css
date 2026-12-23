@@ -419,6 +419,9 @@ summary,
   white-space: normal; /* "not here yet" and "Black · first" take two lines on a narrow card */
   text-wrap: balance;
 }
+.players.multi .clock {
+  margin-inline: auto; /* under the stone, not at the end of the line as beside a name */
+}
 /* a long word, such as orange in Polish, would not fit (useCardNames.ts) */
 .players.multi[data-small] .player {
   padding-inline: 3px;
