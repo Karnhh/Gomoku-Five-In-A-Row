@@ -1,0 +1,11 @@
+{
+  "tagline": "Kładźcie na zmianę kamienie na planszy 15 × 15.\nWygrywa pięć w rzędzie, w dowolnym kierunku.",
+  "taglineNarrow": "Kładźcie na zmianę kamienie\nna planszy 15 × 15.\nWygrywa pięć w rzędzie,\nw dowolnym kierunku.",
+  "fiveInRow": "Pięć w rzędzie",
+  "playNow": "Zagraj",
+  "exampleGame": "Przykładowa partia",
+  "pauseGameReplay": "Wstrzymaj odtwarzanie partii",
+  "resumeGameReplay": "Wznów odtwarzanie partii",
+  "gameReplay": "Odtwarzanie partii",
+  "move": "Ruch {move}"
+}

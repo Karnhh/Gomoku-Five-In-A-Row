@@ -35,8 +35,12 @@ const JA_COUNTER = /(\d\u2060[手回人か番])(?=[目所用])/g;
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
+/** Polish words of one letter ("w", "i", "z"), which never end a line in print. */
+const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
+
 /** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
-export function keepTogether(text: string): string {
+export function keepTogether(text: string, lang?: string): string {
+  if (lang === 'pl') text = text.replace(PL_SHORT, (_, before, words) => before + words.replace(/ /g, NBSP));
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);

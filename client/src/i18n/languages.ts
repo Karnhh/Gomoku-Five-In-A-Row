@@ -24,24 +24,25 @@ export const allLanguages = [
   { code: 'th', name: 'ไทย' },
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
+  { code: 'pl', name: 'Polski' },
   {
     code: 'fur',
     name: 'Furlan',
-    names: { th: 'ฟรูลี', en: 'Friulian', de: 'Friaulisch', fa: 'فریولیایی', ja: 'フリウリ語' },
+    names: { th: 'ฟรูลี', en: 'Friulian', de: 'Friaulisch', fa: 'فریولیایی', ja: 'フリウリ語', pl: 'friulski' },
     numbersLike: 'it',
   },
   { code: 'fa', name: 'فارسی' },
   {
     code: 'ss',
     name: 'siSwati',
-    names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', fa: 'سوازیایی', ja: 'スワジ語' },
+    names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', fa: 'سوازیایی', ja: 'スワジ語', pl: 'suazi' },
     numbersLike: 'af', // 1 234,5
   },
   { code: 'ja', name: '日本語' },
   {
     code: 'ty',
     name: 'Reo Tahiti',
-    names: { th: 'ตาฮิตี', en: 'Tahitian', de: 'Tahitisch', fa: 'تاهیتیایی', ja: 'タヒチ語' },
+    names: { th: 'ตาฮิตี', en: 'Tahitian', de: 'Tahitisch', fa: 'تاهیتیایی', ja: 'タヒチ語', pl: 'tahitański' },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word before the noun shows the number
   },
