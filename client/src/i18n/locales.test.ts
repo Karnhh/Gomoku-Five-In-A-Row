@@ -37,6 +37,23 @@ function plurals(message: string): string[][] {
   return found;
 }
 
+/** A text as it looks on a button: no marks for bold words, no arrows or spaces around it. */
+const label = (text: string) => text.replace(/<[^>]+>/g, '').replace(/^[\s←→×☰…]+|[\s←→×☰…]+$/g, '');
+
+/** What a text has between quotation marks, whichever a language uses. */
+const quoted = (text: string) =>
+  [...text.matchAll(/[“„«「]([^“”„«»「」]+)[“”»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
+
+/** The buttons, tabs and headings an English text names: for each, the keys of the texts it may be. */
+const named = new Map(
+  [...english].map(([key, text]) => [
+    key,
+    quoted(text)
+      .map((name) => [...english.keys()].filter((k) => label(english.get(k)!).toLowerCase() === name.toLowerCase()))
+      .filter((keys) => keys.length > 0),
+  ]),
+);
+
 test('every folder is a listed language and the other way round', () => {
   assert.deepEqual(folders.sort(), allLanguages.map((l) => l.code).sort());
 });
@@ -61,6 +78,21 @@ for (const language of allLanguages) {
   test(`${lang}: the manual calls the player-number option what the game calls it`, () => {
     const option = own.get('multiplayer.playerNumbersOnStones');
     assert.ok(own.get('manual.showsEachStonesPlayerNumber')?.startsWith(`<b>${option}</b>`));
+  });
+
+  test(`${lang}: a text that names a button in quotation marks uses its label`, () => {
+    for (const [key, text] of own) {
+      assert.doesNotMatch(text.replace(/'[{}]'/g, ''), /["']/, `${lang} ${key}: straight quotation marks`);
+      const names = quoted(text);
+      for (const keys of named.get(key) ?? []) {
+        // the last letter may change: Georgian declines the name
+        const labels = keys.map((k) => label(own.get(k) ?? ''));
+        assert.ok(
+          labels.some((l) => names.some((name) => name.startsWith(l.length > 3 ? l.slice(0, -1) : l))),
+          `${lang} ${key} does not name “${labels[0]}”`,
+        );
+      }
+    }
   });
 
   test(`${lang}: has rules for numbers and plurals, its own or borrowed ones`, () => {

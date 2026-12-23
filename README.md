@@ -314,7 +314,7 @@ The API initializes collections and indexes on first use. Check permissions with
 
 **Step 3. Check the backend**
 
-Open `https://my-gomoku-api.vercel.app/api/health`. Example with online rooms configured and photo reading off
+Open `https://my-gomoku-api.vercel.app/api/health`. Example with online rooms configured and photo reading off:
 
 ```json
 {
@@ -417,7 +417,7 @@ The API logs online play for analysis. Local games and move searches run in the 
 
 Events and summaries contain room identifiers, moves, timing and advice metadata. Raw seat keys are excluded from game logs. Live rooms hold hashes. Check infrastructure and provider logs separately. Document access, a retention period, deletion procedures and a privacy contact before launch.
 
-MongoDB collections used by `server/src/store.ts`
+MongoDB collections used by `server/src/store.ts`:
 
 | Collection            | One document per                                           | Deleted automatically                |
 | --------------------- | ---------------------------------------------------------- | ------------------------------------ |
@@ -478,7 +478,7 @@ For `start`, `color` is the last player to confirm in a two-player room. In a 3�
 | `label`          | the same point as a board label: column `A`–`O`, row `1`–`15` from the bottom (`H8` is the center)          |
 | `thinkMs`        | time from the start of this player's turn to the move, in ms, measured by the server                        |
 | `clock`          | ms left after the move. Two players use `[black, white]`. For 3–8 players use `clock[seat]` starting at 1.  |
-| `advice.on`      | was "Show next-move advice" switched on                                                                     |
+| `advice.on`      | was “Show next-move advice” switched on                                                                     |
 | `advice.timeMs`  | the thinking time selected at the moment of the move (the latest choice)                                    |
 | `advice.rank`    | rank of the played point among the suggestions on screen (1 = the top one); `null` if it was not among them |
 | `advice.shown`   | how many suggestions were on screen; `0` means the player moved before any appeared                         |
@@ -486,7 +486,7 @@ For `start`, `color` is the last player to confirm in a two-player room. In a 3�
 | `advice.best`    | the top suggestion, as a cell number                                                                        |
 | `advice.score`   | engine score of the top suggestion (40000 and above mean a forced line was found)                           |
 | `advice.changes` | how many times the player changed the thinking time since their previous move                               |
-| `advice.stops`   | how many times the player pressed "Stop" since their previous move                                          |
+| `advice.stops`   | how many times the player pressed “Stop” since their previous move                                          |
 | `advice.done`    | had the latest search run its full time when the stone was placed                                           |
 | `adviceBest`     | `advice.best` as a board label, such as `H9`                                                                |
 
@@ -902,7 +902,7 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 
 #### ส่วนที่ 2: เปิดการเล่นออนไลน์
 
-ทำตามลำดับนี้ ถ้าเปิดโหมดออนไลน์ก่อน backend พร้อม ปุ่ม "สร้างห้อง" จะขึ้นมาแต่กดแล้วใช้ไม่ได้
+ทำตามลำดับนี้ ถ้าเปิดโหมดออนไลน์ก่อน backend พร้อม ปุ่ม “สร้างห้อง” จะขึ้นมาแต่กดแล้วใช้ไม่ได้
 
 **ขั้นที่ 1 สร้างฐานข้อมูล (MongoDB Atlas)**
 
@@ -989,7 +989,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 | อาการ                                 | สาเหตุที่น่าจะเป็น                                                                                          |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | ไม่มีเมนูออนไลน์                          | ตรวจ `VITE_ONLINE=true` และที่อยู่ API ของสภาพแวดล้อมนี้ แล้ว build หน้าเว็บใหม่                                  |
-| กด "สร้างห้อง" แล้วขึ้นว่าติดต่อเซิร์ฟเวอร์ไม่ได้  | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend                                                             |
+| กด “สร้างห้อง” แล้วขึ้นว่าติดต่อเซิร์ฟเวอร์ไม่ได้  | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend                                                             |
 | console ของเบราว์เซอร์ขึ้น CORS error     | `CLIENT_ORIGIN` ไม่ตรงกับที่อยู่ของ frontend ทุกตัวอักษร                                                        |
 | สร้างห้องแล้วค้าง                         | ตรวจการเข้าถึง Atlas บัญชี สิทธิ์ฐานข้อมูล และการสร้างดัชนีจาก backend                                             |
 | Health แสดง `store: disabled`         | ตรวจ `ROOMS_DISABLED` สภาพแวดล้อม และการตั้งค่าฐานข้อมูล                                                     |
@@ -1093,7 +1093,7 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 | `label`          | ตำแหน่งเดียวกันเป็นชื่อช่อง: คอลัมน์ `A`–`O` แถว `1`–`15` นับจากล่าง (`H8` คือกลางกระดาน) |
 | `thinkMs`        | เวลาตั้งแต่เริ่มตาของผู้เล่นจนวาง หน่วยมิลลิวินาที วัดโดยเซิร์ฟเวอร์                           |
 | `clock`          | เวลาที่เหลือ (มิลลิวินาที) ห้อง 2 คนใช้ `[ดำ, ขาว]` ห้อง 3–8 คนใช้ `clock[seat]` เริ่มที่ 1  |
-| `advice.on`      | เปิด "แสดงคำแนะนำตาต่อไป" อยู่หรือไม่                                               |
+| `advice.on`      | เปิด “แสดงคำแนะนำตาต่อไป” อยู่หรือไม่                                               |
 | `advice.timeMs`  | เวลาคิดที่เลือกอยู่ ณ ตอนวาง (ค่าล่าสุด)                                               |
 | `advice.rank`    | อันดับของช่องที่วางในรายการแนะนำบนจอ (1 = อันดับแรก) เป็น `null` ถ้าไม่อยู่ในรายการ       |
 | `advice.shown`   | จำนวนตาที่แนะนำบนจอ ถ้าเป็น `0` แปลว่าวางก่อนที่คำแนะนำจะขึ้น                           |
@@ -1101,7 +1101,7 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 | `advice.best`    | ตาที่แนะนำอันดับแรก เป็นเลขช่อง                                                     |
 | `advice.score`   | คะแนนของตาอันดับแรก (ตั้งแต่ 40000 ขึ้นไปแปลว่าเจอแนวบังคับ)                            |
 | `advice.changes` | จำนวนครั้งที่เปลี่ยนเวลาคิด นับจากตาก่อนหน้าของผู้เล่นคนนั้น                                 |
-| `advice.stops`   | จำนวนครั้งที่กด "หยุดคิด" นับจากตาก่อนหน้าของผู้เล่นคนนั้น                                  |
+| `advice.stops`   | จำนวนครั้งที่กด “หยุดคิด” นับจากตาก่อนหน้าของผู้เล่นคนนั้น                                  |
 | `advice.done`    | ตอนวางหมาก การคิดรอบล่าสุดครบเวลาแล้วหรือยัง                                        |
 | `adviceBest`     | `advice.best` ในรูปชื่อช่อง เช่น `H9`                                              |
 
