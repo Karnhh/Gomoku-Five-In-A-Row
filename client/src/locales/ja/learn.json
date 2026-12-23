@@ -31,7 +31,7 @@
   "positionReachedAfterThatMove": "その手を打ったあとの局面",
   "leaf": "葉",
   "positionWhereWeStopLooking": "終局などで、それ以上先を見ない局面。葉にはそれぞれ得点が付きます",
-  "ply": "手（ply）",
+  "ply": "手",
   "oneMoveByOnePlayer": "片方が1回打つこと。「2手先を読む」とは、自分の1手と相手の応手1手を読むことです",
   "namesOfTwoPlayersScores": "2人のプレイヤーの呼び名。得点はいつもMAXの側から見るので、MAXは一番高い得点を、MINは一番低い得点を目指します",
   "onThisSiteMaxIs": "このサイトでは、これから打つ側、つまりアドバイス機能が手を選んであげる側がMAXです。",
