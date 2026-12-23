@@ -1,6 +1,13 @@
-// Every page in every language on four screens, and the colors of both themes.
+// Every page in every language on five screens, and the colors of both themes.
 import { allLanguages } from '../client/src/i18n/languages.ts';
-import { contrastFaults, expectGoodLayout, expectReadableColors, layoutFaults, settled } from './support/look.ts';
+import {
+  contrastFaults,
+  expectGoodLayout,
+  expectReadableColors,
+  expectWholeLetters,
+  layoutFaults,
+  settled,
+} from './support/look.ts';
 import { expect, test } from './support/visitor.ts';
 
 const PAGES = [
@@ -35,6 +42,29 @@ for (const { code } of finished)
         await page.setViewportSize(size);
         await expectGoodLayout(page, `${path} on a ${name}`);
       }
+    }
+  });
+
+// the scripts that reach furthest above and below the line
+for (const lang of ['th', 'fa', 'egy-Egyp'])
+  test(`${lang}: no letter loses its foot`, async ({ visit }) => {
+    // Safari's pictures add a style, which the site's own rules (CSP) would report
+    const visitor = await visit({ lang, deviceScaleFactor: 2, bypassCSP: true });
+    const { page } = visitor;
+    const [upright, , onItsSide] = SCREENS;
+    for (const [path, ...screens] of [
+      ['/play', onItsSide], // upright, the names have room
+      ['/multi', upright, onItsSide],
+      ['/analyze', upright, onItsSide],
+    ] as const) {
+      await page.goto(path);
+      if (path === '/analyze') await expect(page.locator('.thinking > span')).toBeVisible();
+      else await visitor.startGame();
+      for (const { name, ...size } of screens) {
+        await page.setViewportSize(size);
+        await expectWholeLetters(page, `${path} on a ${name}`);
+      }
+      await page.setViewportSize({ width: 1280, height: 800 });
     }
   });
 

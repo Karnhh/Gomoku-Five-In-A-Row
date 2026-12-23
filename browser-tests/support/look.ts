@@ -19,6 +19,35 @@ export async function expectReadableColors(page: Page, where: string): Promise<v
   await expect.poll(() => page.evaluate(contrastFaults), { message: where, timeout: 3000 }).toEqual([]);
 }
 
+/**
+ * Expect every box that shortens a long text to leave the feet of its letters alone. Too little is lost
+ * to measure, so this compares pictures: as it is, and with the letters let out of the box.
+ */
+export async function expectWholeLetters(page: Page, where: string): Promise<void> {
+  const boxes = await page.evaluateHandle(() =>
+    [...document.querySelectorAll<HTMLElement>('main *')].filter(
+      (e) => getComputedStyle(e).textOverflow === 'ellipsis' && e.checkVisibility() && e.innerText.trim(),
+    ),
+  );
+  const count = await boxes.evaluate((all) => all.length);
+  expect(count, `${where}: boxes that shorten a text`).toBeGreaterThan(0);
+  for (let i = 0; i < count; i += 1) {
+    const box = await boxes.evaluateHandle((all, n) => all[n], i);
+    await box.scrollIntoViewIfNeeded();
+    const place = await box.boundingBox();
+    if (!place || place.height < 6) continue; // only for screen readers
+    const clip = { x: place.x, y: Math.max(0, place.y - 8), width: place.width, height: place.height + 16 };
+    // again if the text changed between the two pictures
+    await expect(async () => {
+      const now = await page.screenshot({ clip });
+      await box.evaluate((e) => e.style.setProperty('overflow', 'clip visible', 'important'));
+      const whole = await page.screenshot({ clip });
+      await box.evaluate((e) => e.style.removeProperty('overflow'));
+      expect(now.equals(whole), `${where}: no letter of "${await box.innerText()}" is cut`).toBe(true);
+    }).toPass({ timeout: 5000 });
+  }
+}
+
 /** Text that is cut off, lies over other text or leaves its box, a page that scrolls sideways, raw keys. */
 export function layoutFaults(): string[] {
   // The learning pages put off sections far from view (.t-section): lay them out before measuring.
