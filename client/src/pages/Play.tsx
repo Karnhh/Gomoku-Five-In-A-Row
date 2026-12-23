@@ -156,7 +156,7 @@ export default function Play() {
         ) : (
           <section className="card setup-card">
             <h2>{bot ? t('play.playAgainstBot') : t('play.passAndPlay')}</h2>
-            <p className="muted">{bot ? t('play.playAgainstMoveAdviceEngine') : t('play.takeTurnsOnThisDevice')}</p>
+            <p className="muted">{bot ? t('play.botPicksFromItsTop') : t('play.takeTurnsOnThisDevice')}</p>
             {bot && (
               <div className="field">
                 <span className="field-label" id="bot-difficulty">

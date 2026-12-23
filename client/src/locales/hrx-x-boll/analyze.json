@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Drick uff en Knipp fer sein Zigh se sihn, odder nemm die Peiltaste un drick Enter.",
   "followAndExpand": "Hingehn un uffmache",
   "clearPath": "Läer mache",
-  "treeIs2PliesDeep": "De Baam is 2 Hallebzigh dief un behalld nore die beste Zigh. Die Weerte fun de Bletter komme fun Eval, wie die Seit es sihd, wo aan de Rei is, un gehn mit Minimax nuff. Die dick Linje is das best Spiel fun de zweu Seite.",
+  "treeIs2PliesDeep": "De Baam is 2 Hallebzigh dief un behalld nore die beste Zigh. Die Weerte fun de Bletter komme fun Eval, wie die Seit es sihd, wo aan de Rei is, un gehn mit Minimax nuff.",
   "win": "GEWUNN",
   "loss": "FERLOER",
   "gameTreeUseArrowKeys": "Spielbaam. Nemm die Peiltaste un dann Enter fer se sihn, wie’s weidergehd.",

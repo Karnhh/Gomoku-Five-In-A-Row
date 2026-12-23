@@ -10,7 +10,7 @@
   "player2First": "プレイヤー2が先手",
   "playAgainstBot": "ボットと対局",
   "passAndPlay": "1台で2人対局",
-  "playAgainstMoveAdviceEngine": "次の一手をアドバイスするエンジンが相手です。先に5つ並べた方の勝ちです。",
+  "botPicksFromItsTop": "ボットは上位5つまでの候補手から選びます。「とてもむずかしい」では、いつも1位の手を打ちます。",
   "takeTurnsOnThisDevice": "この端末を交互に使って対局します。先に5つ並べた方の勝ちです。",
   "difficulty": "難易度",
   "bot": "ボット",

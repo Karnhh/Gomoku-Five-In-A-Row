@@ -10,7 +10,7 @@
   "player2First": "Zaczyna gracz 2",
   "playAgainstBot": "Graj z botem",
   "passAndPlay": "Na jednym urządzeniu",
-  "playAgainstMoveAdviceEngine": "Zagraj z silnikiem, który podpowiada ruchy. Wygrywa pierwsza piątka w rzędzie.",
+  "botPicksFromItsTop": "Bot wybiera spośród pięciu najlepszych ruchów, a na poziomie „Bardzo trudny” zawsze gra najlepszy.",
   "takeTurnsOnThisDevice": "Grajcie na zmianę na tym urządzeniu. Wygrywa pierwsza piątka w rzędzie.",
   "difficulty": "Poziom trudności",
   "bot": "Bot",

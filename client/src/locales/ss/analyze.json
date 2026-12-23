@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Khetsa lifindvo kute ubone iminyakato yalo, nobe usebentise tinkinobho temicibisholo bese ucindzetela Enter.",
   "followAndExpand": "Landzela wandzise",
   "clearPath": "Sula",
-  "treeIs2PliesDeep": "Lesihlahla sinetigaba leti-2 futsi sigcina kuphela iminyakato letsembisako. Emanani emacembe avela ku-Eval, ngekubona kwalona lodlalako, bese abuyiselwa etulu nge-minimax. Umugca lojiyile ngumdlalo loncono kakhulu wetinhlangotsi totimbili.",
+  "treeIs2PliesDeep": "Lesihlahla sinetigaba leti-2 futsi sigcina kuphela iminyakato letsembisako. Emanani emacembe avela ku-Eval, ngekubona kwalona lodlalako, bese abuyiselwa etulu nge-minimax.",
   "win": "KUNCOBA",
   "loss": "KWEHLULWA",
   "gameTreeUseArrowKeys": "Sihlahla semdlalo. Sebentisa tinkinobho temicibisholo, bese ucindzetela Enter kubona umugca.",

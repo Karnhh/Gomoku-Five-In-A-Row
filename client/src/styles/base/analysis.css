@@ -243,9 +243,15 @@
   gap: 10px;
 }
 .turn-row {
+  margin-top: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--control-gap);
+}
+/* side by side also in a language with long words, where they stand under the chip */
+.turn-actions {
+  display: flex;
   gap: var(--control-gap);
 }
 .edit-actions {

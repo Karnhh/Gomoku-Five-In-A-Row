@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Choose a node to preview its moves, or use the arrow keys and press Enter.",
   "followAndExpand": "Follow and expand",
   "clearPath": "Clear",
-  "treeIs2PliesDeep": "The tree is 2 plies deep and keeps only the most promising moves. Leaf values come from Eval, from the mover’s point of view, and are backed up with minimax. The thick line is best play for both sides.",
+  "treeIs2PliesDeep": "The tree is 2 plies deep and keeps only the most promising moves. Leaf values come from Eval, from the mover’s point of view, and are backed up with minimax.",
   "win": "WIN",
   "loss": "LOSS",
   "gameTreeUseArrowKeys": "Game tree. Use the arrow keys, then Enter to preview a line.",

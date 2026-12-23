@@ -1,11 +1,11 @@
 // The "online with a room code" card on the Play page, for two-player rooms.
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { isRoomCode } from '@gomoku/shared/room';
+import { Link, useNavigate } from 'react-router-dom';
 import type { First } from '@gomoku/shared/room';
 import { createRoom } from '../online/api.ts';
 import { ApiError, roomProblem } from '../online/roomTransport.ts';
-import { saveToken, seatKey } from '../online/seat.ts';
+import { JoinRoom } from '../online/JoinRoom.tsx';
+import { saveToken } from '../online/seat.ts';
 import { OnlineNotice } from '../online/SeatControls.tsx';
 import { useLang } from '../i18n/index.tsx';
 import { GameSettings } from './GameSettings.tsx';
@@ -17,7 +17,6 @@ export default function OnlineLobby() {
   const navigate = useNavigate();
   const [first, setFirst] = useState<First>('random');
   const [minutes, setMinutes] = useState(5);
-  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   /** why creating a room failed; turned into words when shown, so it follows the language */
   const [failed, setFailed] = useState<'network' | 'disabled' | 'other' | null>(null);
@@ -43,7 +42,6 @@ export default function OnlineLobby() {
     }
   }
 
-  const clean = code.trim().toUpperCase();
   return (
     <section className="card setup-card">
       <h2>{t('online.onlineWithRoomCode')}</h2>
@@ -71,7 +69,7 @@ export default function OnlineLobby() {
         </div>
       </GameSettings>
       <button className="btn primary big" onClick={create} disabled={busy}>
-        {busy ? t('common.creating') : t('online.createRoom')}
+        {busy ? t('common.creating') : t('multiplayer.createPlayerPlayerRoom', { players: 2 })}
       </button>
       {failed && (
         <p className="notice small" role="alert">
@@ -82,35 +80,12 @@ export default function OnlineLobby() {
               : t('common.couldntCreateRoomTryAgain')}
         </p>
       )}
+      <Link className="btn" to="/multi?online=1">
+        {t('online.createRoomFor38Players')}
+      </Link>
       <OnlineNotice />
 
-      <form
-        className="join-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (isRoomCode(clean)) {
-            seatKey(clean);
-            navigate(`/room/${clean}`);
-          }
-        }}
-      >
-        <label className="field">
-          <span className="field-label">{t('common.orEnterYourFriendsRoom')}</span>
-          <input
-            className="code-input mono"
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
-            placeholder="K7P2Q"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            aria-label={t('common.roomCode')}
-          />
-        </label>
-        <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
-          {t('common.join')}
-        </button>
-      </form>
+      <JoinRoom path="/room/" />
     </section>
   );
 }

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MIN_PLAYERS } from '@gomoku/shared/multi';
-import { isRoomCode } from '@gomoku/shared/room';
 import { useLang } from '../i18n/index.tsx';
 import { ApiError, roomProblem } from './roomTransport.ts';
-import { saveToken, seatKey } from './seat.ts';
+import { JoinRoom } from './JoinRoom.tsx';
+import { saveToken } from './seat.ts';
 import { OnlineNotice } from './SeatControls.tsx';
 import { createMulti } from './multiApi.ts';
 
@@ -12,7 +12,6 @@ import { createMulti } from './multiApi.ts';
 export default function MultiLobby({ players, minutes }: { players: number; minutes: number }) {
   const { t } = useLang();
   const navigate = useNavigate();
-  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<'network' | 'disabled' | 'other' | null>(null);
 
@@ -31,7 +30,6 @@ export default function MultiLobby({ players, minutes }: { players: number; minu
     }
   }
 
-  const clean = code.trim().toUpperCase();
   return (
     <section className="card setup-card online-card">
       <h2>{t('multiplayer.separateDevicesOnline')}</h2>
@@ -53,33 +51,7 @@ export default function MultiLobby({ players, minutes }: { players: number; minu
           </p>
         )}
         <OnlineNotice />
-        <form
-          className="join-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (isRoomCode(clean)) {
-              seatKey(clean);
-              navigate(`/multi/${clean}`);
-            }
-          }}
-        >
-          <label className="field">
-            <span className="field-label">{t('common.orEnterYourFriendsRoom')}</span>
-            <input
-              className="code-input mono"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
-              placeholder="K7P2Q"
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              aria-label={t('common.roomCode')}
-            />
-          </label>
-          <button className="btn" type="submit" disabled={!isRoomCode(clean)}>
-            {t('common.join')}
-          </button>
-        </form>
+        <JoinRoom path="/multi/" />
       </div>
     </section>
   );

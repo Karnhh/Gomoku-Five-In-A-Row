@@ -100,7 +100,7 @@ details.closing > summary::after {
 .play-setup .setup-card h2 {
   font-size: 21px;
 }
-.play-setup .setup-card .btn.big {
+.play-setup .setup-card :is(.btn.big, a.btn) {
   width: 100%;
 }
 .play-board {

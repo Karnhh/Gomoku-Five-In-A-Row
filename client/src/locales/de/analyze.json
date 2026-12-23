@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Wähle einen Knoten, um seine Züge zu sehen, oder nimm die Pfeiltasten und die Eingabetaste.",
   "followAndExpand": "Folgen und aufklappen",
   "clearPath": "Aufheben",
-  "treeIs2PliesDeep": "Der Baum ist 2 Halbzüge tief und behält nur die aussichtsreichsten Züge. Die Blattwerte stammen aus Eval, aus Sicht der Seite am Zug, und werden mit Minimax nach oben gereicht. Die dicke Linie ist das beste Spiel beider Seiten.",
+  "treeIs2PliesDeep": "Der Baum ist 2 Halbzüge tief und behält nur die aussichtsreichsten Züge. Die Blattwerte stammen aus Eval, aus Sicht der Seite am Zug, und werden mit Minimax nach oben gereicht.",
   "win": "SIEG",
   "loss": "NIEDERLAGE",
   "gameTreeUseArrowKeys": "Spielbaum. Mit den Pfeiltasten wählen, mit der Eingabetaste eine Zugfolge ansehen.",

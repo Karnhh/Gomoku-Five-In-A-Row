@@ -391,6 +391,9 @@ kbd,
   padding-top: 16px;
   border-top: 1px solid var(--border);
 }
+.join-row > .notice {
+  flex: 1 0 100%;
+}
 .code-input {
   font-size: 20px;
   letter-spacing: 0.2em;

@@ -57,6 +57,17 @@
   font-weight: 500;
   min-height: var(--control-height);
 }
+/* a heading inside a section, found by the search: the section's name stands above it */
+.toc a:has(small) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.toc small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
 .t-section {
   margin-top: 44px;
   scroll-margin-top: calc(var(--nav-h) + 12px);
@@ -72,6 +83,7 @@
 }
 .t-section h3 {
   margin-top: 24px;
+  scroll-margin-top: calc(var(--nav-h) + 12px);
 }
 .code {
   font-family: var(--mono);

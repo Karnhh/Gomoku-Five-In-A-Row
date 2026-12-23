@@ -10,7 +10,7 @@
   "player2First": "Player 2 first",
   "playAgainstBot": "Play against the bot",
   "passAndPlay": "Pass and play",
-  "playAgainstMoveAdviceEngine": "Play against the move-advice engine. First to five in a row wins.",
+  "botPicksFromItsTop": "The bot picks from its top five moves. On “Very hard” it always plays the best one.",
   "takeTurnsOnThisDevice": "Take turns on this device. First to five in a row wins.",
   "difficulty": "Difficulty",
   "bot": "Bot",

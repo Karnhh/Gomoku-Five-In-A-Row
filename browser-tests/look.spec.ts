@@ -41,6 +41,16 @@ for (const { code } of finished) {
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await settled(page);
       await expectToFitEveryScreen(page, path);
+      if (path === '/play?online=1') {
+        await page.locator('.code-input').fill('K7P20');
+        await expect(page.locator('.join-row .notice')).toBeVisible();
+        await expectToFitEveryScreen(page, 'a wrong room code');
+      }
+      if (path === '/manual') {
+        await page.locator('.help-search').fill(await page.locator('#online').innerText());
+        await expect(page.locator('main .toc a small').first()).toBeVisible();
+        await expectToFitEveryScreen(page, 'what the search found');
+      }
     }
   });
 
