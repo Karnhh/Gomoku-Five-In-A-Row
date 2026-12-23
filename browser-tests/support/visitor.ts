@@ -29,11 +29,14 @@ export class Visitor {
     this.lang = lang;
     this.finger = finger;
     if (reportsErrors) return;
-    page.on('pageerror', (error) => this.errors.push(error.message));
+    const note = (message: string) => {
+      // A request that failed, or was dropped because the page was left (WebKit speaks of access control
+      // then), is not an error of the page: what it shows is up to the test.
+      if (!/Failed to load resource|access control checks/.test(message)) this.errors.push(message);
+    };
+    page.on('pageerror', (error) => note(error.message));
     page.on('console', (message) => {
-      // A failed request is not an error of the page: what it shows then is up to the test.
-      if (message.type() === 'error' && !/Failed to load resource|access control checks/.test(message.text()))
-        this.errors.push(message.text());
+      if (message.type() === 'error') note(message.text());
     });
   }
 
