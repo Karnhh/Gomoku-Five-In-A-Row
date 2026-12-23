@@ -10,6 +10,11 @@ test('a board size stays whole', () => {
   assert.equal(keepTogether('กระดาน 15 × 15 ใคร'), `กระดาน${N}15${N}×${N}15 ใคร`);
 });
 
+test('a range stays whole', () => {
+  assert.equal(keepTogether('10–14 moves, α–β'), '10–\u206014 moves, α–\u2060β'.replace(' m', `${N}m`));
+  assert.equal(plainSpaces(keepTogether('10–14 moves')), '10–14 moves');
+});
+
 test('a number keeps the word it counts', () => {
   assert.equal(keepTogether('ได้ 5 ตัวก่อนชนะ'), `ได้${N}5${N}ตัวก่อนชนะ`);
   assert.equal(keepTogether('Done in 1.0 s'), `Done in 1.0${N}s`);

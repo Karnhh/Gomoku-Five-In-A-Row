@@ -7,10 +7,13 @@ import { NeuroArchitecture } from '../theory/NeuroArchitecture.tsx';
 import { NeuroDemo } from '../theory/NeuroDemo.tsx';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
+import { numberLocales } from '../i18n/languages.ts';
 
 /** The theory page. */
 export default function Theory() {
-  const { t, rich } = useLang();
+  const { lang, t, rich } = useLang();
+  // 549,946 or 549.946: the table keeps the digits 0–9 in every language, like its formulas
+  const grouped = (n: number) => n.toLocaleString(numberLocales(lang), { numberingSystem: 'latn' });
   const toc: [string, string][] = [
     ['tree', t('learn.gameAsAiSeesIt')],
     ['minimax', t('learn.minimax')],
@@ -160,12 +163,12 @@ export default function Theory() {
             </tr>
             <tr>
               <td>{t('learn.waysToFillBoardUpper')}</td>
-              <td className="mono">{sup('3⁹ = 19,683')}</td>
+              <td className="mono">{sup(`3⁹ = ${grouped(19683)}`)}</td>
               <td className="mono">{sup('3²²⁵ ≈ 10¹⁰⁷')}</td>
             </tr>
             <tr>
               <td>{t('learn.gameTreeSize')}</td>
-              <td className="mono">549,946</td>
+              <td className="mono">{grouped(549946)}</td>
               <td className="num">{sup(t('learn.aboutTenTo70'))}</td>
             </tr>
           </tbody>
