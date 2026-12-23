@@ -180,7 +180,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about a minute and a half. The tests are in `browser-tests/`:
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about two minutes. The tests are in `browser-tests/`:
 
 - every page, running games and a room in every language on five screen sizes: no text cut off, on top of other text or outside the page
 - readable colors in the light and the dark theme, and every page with the keyboard alone
@@ -793,7 +793,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวนาทีครึ่ง เทสต์อยู่ใน `browser-tests/`
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสองนาที เทสต์อยู่ใน `browser-tests/`
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 5 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
