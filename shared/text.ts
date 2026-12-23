@@ -7,6 +7,7 @@
 
 const NBSP = '\u00a0';
 const JOINER = '\u2060';
+const SOFT_HYPHEN = '\u00ad';
 /** letters of the Thai block */
 const TH = '\\u0E00-\\u0E7F';
 
@@ -32,11 +33,18 @@ const JA_BEFORE = /([第各約さ\u30a1-\u30ff])(?=\d)/g;
 /** counters of two letters, which stay whole too */
 const JA_COUNTER = /(\d\u2060[手回人か番])(?=[目所用])/g;
 
+/** Georgian endings joined to Latin letters or digits: "AI-ის", "9-ვე" */
+const KA_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ა-ჰ])/gu;
+const KA_LONG_WORD = /[ა-ჰ]{8,}/g;
+/** the end of a syllable: the next one starts with the last consonant before a vowel */
+const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
+
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
 /** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
-export function keepTogether(text: string): string {
+export function keepTogether(text: string, lang?: string): string {
+  if (lang === 'ka') text = georgian(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
@@ -44,5 +52,17 @@ export function keepTogether(text: string): string {
   return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);
 }
 
+/**
+ * No browser knows where to divide a Georgian word. Soft hyphens (U+00AD) mark the places, two letters
+ * from either end at least; i18n/georgian.css says which parts of a page may use them.
+ */
+function georgian(text: string): string {
+  return text
+    .replace(KA_ENDING, `$1${JOINER}`)
+    .replace(KA_LONG_WORD, (word) =>
+      word.replace(KA_SYLLABLE, (part, _, start: number) => (start + part.length < 2 ? part : part + SOFT_HYPHEN)),
+    );
+}
+
 /** The same text with ordinary spaces again, for searching and comparing. */
-export const plainSpaces = (text: string): string => text.replace(/\u00a0/g, ' ').replace(/\u2060/g, '');
+export const plainSpaces = (text: string): string => text.replace(/\u00a0/g, ' ').replace(/[\u2060\u00ad]/g, '');

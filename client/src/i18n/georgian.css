@@ -1,0 +1,11 @@
+/* Georgian. The letters come from the visitor's device; keepTogether() in shared/text.ts marks where a
+   long word may be divided. Only narrow places use the marks (these choices, and tables on phones:
+   page-layout.css); running text keeps its words whole. */
+:root:lang(ka) {
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+:root:lang(ka) .setup-card .seg {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}

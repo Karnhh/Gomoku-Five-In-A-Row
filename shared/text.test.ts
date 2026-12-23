@@ -43,3 +43,12 @@ test('a Japanese number stays with its counter and the word before it', () => {
   assert.equal(keepTogether('約10⁵⁷年'), `約${J}10⁵⁷${J}年`);
   assert.equal(plainSpaces(keepTogether('第3節で5手')), '第3節で5手');
 });
+
+test('a Georgian ending stays with its word, and long words get soft hyphens', () => {
+  const S = '\u00ad';
+  assert.equal(keepTogether('AI-ის 9-ვე', 'ka'), 'AI-\u2060ის 9-\u2060ვე');
+  assert.equal(keepTogether('შემთხვევით', 'ka'), `შემთხ${S}ვე${S}ვით`);
+  assert.equal(keepTogether('მოთამაშე', 'ka'), `მო${S}თა${S}მა${S}შე`);
+  assert.equal(keepTogether('ანალიზი', 'ka'), 'ანალიზი');
+  assert.equal(plainSpaces(keepTogether('საანალიზო დაფა', 'ka')), 'საანალიზო დაფა');
+});

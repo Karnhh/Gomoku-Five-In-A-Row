@@ -27,21 +27,22 @@ export const allLanguages = [
   {
     code: 'fur',
     name: 'Furlan',
-    names: { th: 'ฟรูลี', en: 'Friulian', de: 'Friaulisch', fa: 'فریولیایی', ja: 'フリウリ語' },
+    names: { th: 'ฟรูลี', en: 'Friulian', de: 'Friaulisch', fa: 'فریولیایی', ja: 'フリウリ語', ka: 'ფრიულური' },
     numbersLike: 'it',
   },
   { code: 'fa', name: 'فارسی' },
+  { code: 'ka', name: 'ქართული', numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
   {
     code: 'ss',
     name: 'siSwati',
-    names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', fa: 'سوازیایی', ja: 'スワジ語' },
+    names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', fa: 'سوازیایی', ja: 'スワジ語', ka: 'სუატი' },
     numbersLike: 'af', // 1 234,5
   },
   { code: 'ja', name: '日本語' },
   {
     code: 'ty',
     name: 'Reo Tahiti',
-    names: { th: 'ตาฮิตี', en: 'Tahitian', de: 'Tahitisch', fa: 'تاهیتیایی', ja: 'タヒチ語' },
+    names: { th: 'ตาฮิตี', en: 'Tahitian', de: 'Tahitisch', fa: 'تاهیتیایی', ja: 'タヒチ語', ka: 'ტაიტური' },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word before the noun shows the number
   },
