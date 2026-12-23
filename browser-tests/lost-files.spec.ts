@@ -48,6 +48,21 @@ test('a language chosen without a network can be chosen again later', async ({ h
   await expect(language).toHaveAttribute('lang', 'de');
 });
 
+test('the last language chosen wins over one that did not arrive', async ({ host, visit }) => {
+  host.lose(/locale-de/, 'replaced');
+  const visitor = await visit({ reportsErrors: true });
+  await visitor.page.goto(`${host.url}/play`);
+  await visitor.page.waitForLoadState('networkidle');
+  host.delay = 500; // the page is still finding out why German is missing when Polish is chosen
+  await visitor.chooseLanguage('Deutsch');
+  await visitor.page.waitForTimeout(700);
+  await visitor.chooseLanguage('Polski');
+  await expect(visitor.page.locator('html')).toHaveAttribute('lang', 'pl');
+  await visitor.page.waitForTimeout(1500);
+  await expect(visitor.page.locator('html')).toHaveAttribute('lang', 'pl');
+  expect(host.opened).toBe(1);
+});
+
 test('a language that does not arrive never costs a game', async ({ host, visit }) => {
   host.lose(/locale-de/, 'network');
   const visitor = await visit();
@@ -58,6 +73,33 @@ test('a language that does not arrive never costs a game', async ({ host, visit 
   await visitor.page.waitForTimeout(700);
   await expect(visitor.stones).toHaveCount(1);
   expect(host.opened).toBe(1);
+});
+
+test('nor a position set up to be analyzed', async ({ host, visit }) => {
+  host.lose(/locale-de/, 'network');
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto(`${host.url}/analyze`);
+  await visitor.mark(112);
+  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(1);
+  await visitor.chooseLanguage('Deutsch');
+  await page.waitForTimeout(700);
+  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(1);
+  expect(host.opened).toBe(1);
+});
+
+test('nor a picture of a board', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  // on the site for all tests: the API answers no other
+  await page.route(/locale-de/, (route) => route.abort());
+  await page.goto('/analyze');
+  await visitor.button('analyze.photo').click();
+  await page.locator('input[type=file]').first().setInputFiles('../experiments/vision/sample-mock.png');
+  await expect(visitor.button('photo.readBoard')).toBeVisible();
+  await visitor.chooseLanguage('Deutsch');
+  await page.waitForTimeout(700);
+  await expect(visitor.button('photo.readBoard')).toBeVisible();
 });
 
 test('a tab of an older version reloads itself to open a page', async ({ host, visit }) => {

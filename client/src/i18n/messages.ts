@@ -72,7 +72,7 @@ async function readEnglishFor(lang: Lang, part: Part): Promise<Record<string, st
 const loading = new Map<string, Promise<void>>();
 const ready = new Map<string, Messages>();
 
-/** Fetches a part once, or again if that failed. A language still being translated shows English for what is missing. */
+/** Fetches a part once, or tries again if that failed. A language still being translated shows English for what is missing. */
 export function loadMessages(lang: Lang, part: Part): Promise<void> {
   const id = `${lang}/${part}`;
   let promise = loading.get(id);
@@ -82,7 +82,7 @@ export function loadMessages(lang: Lang, part: Part): Promise<void> {
       ready.set(id, { ...english, ...own });
     });
     loading.set(id, promise);
-    promise.catch(() => loading.delete(id)); // the network may be back the next time
+    promise.catch(() => loading.delete(id)); // the network may be back the next time, see also newVersion.ts
   }
   return promise;
 }

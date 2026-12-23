@@ -13,6 +13,7 @@ import CameraCapture, { canUseLiveCamera } from './CameraCapture.tsx';
 import { cropToBoard, preparePicture, readBoardFromPicture, visionStatus } from '../vision/api.ts';
 import type { Picture, VisionStatus, VisionError } from '../vision/api.ts';
 import { useLang } from '../i18n/index.tsx';
+import { holdPage } from '../newVersion.ts';
 
 /** The board the person confirmed, handed to the analysis page. */
 export interface ImportedBoard {
@@ -168,6 +169,7 @@ export default function PictureImport({
   useEffect(() => {
     onPreview(reviewing ? (result?.board ?? null) : null);
   }, [onPreview, reviewing, result]);
+  useEffect(() => (picture ? holdPage() : undefined), [picture]);
   useEffect(() => {
     if (dropped) void take(dropped);
     // A drop is consumed once, never replayed when a request completes.
