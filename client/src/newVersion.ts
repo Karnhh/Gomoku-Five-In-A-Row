@@ -1,5 +1,6 @@
 // Every version of the site has its own file names, and a new version replaces the old files. A tab
 // left open since then cannot load the rest of its own version any more; only reloading helps.
+import { useEffect } from 'react';
 
 /** Whether the site's page now belongs to another version than the one whose main script is given. */
 export const isOtherVersion = (page: string, mainScript: string) =>
@@ -37,15 +38,22 @@ export async function reloadIfReplaced(): Promise<void> {
   location.reload();
 }
 
-/**
- * Call when a language did not arrive. The browser does not ask again for a file that failed once, so
- * as soon as the site can be reached a reload is the only way to the language; `remember` saves the
- * choice for it. Not during a game on this device, which would be lost.
- */
-export async function reloadForLanguage(remember: () => void): Promise<void> {
-  if (!(await versionOnline())) return;
-  // useGameExit.tsx objects to leaving while a game is on
-  if (!window.dispatchEvent(new Event('beforeunload', { cancelable: true }))) return;
-  remember();
-  location.reload();
+/** What a reload would lose: a game on this device, a position being analyzed. */
+const unsaved = new Set<object>();
+
+/** For a page that shows something a reload would lose, for as long as `unsavedWork` says so. */
+export function useUnsavedWork(unsavedWork: boolean): void {
+  useEffect(() => {
+    if (!unsavedWork) return;
+    const work = {};
+    unsaved.add(work);
+    return () => void unsaved.delete(work);
+  }, [unsavedWork]);
 }
+
+/**
+ * Whether reloading now would help and cost nothing: the site can be reached, and nothing on the page
+ * would be lost. For a language that did not arrive: Chrome and Safari do not ask again for a file that
+ * failed once, so a reload is the only way to it.
+ */
+export const canReload = async (): Promise<boolean> => (await versionOnline()) !== null && unsaved.size === 0;

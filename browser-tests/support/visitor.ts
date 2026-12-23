@@ -113,7 +113,10 @@ export class Visitor {
     await this.press(x, y);
     // counted from the first press, or a busy computer would make two slow presses of it
     await this.page.waitForTimeout(Math.max(0, 140 - (Date.now() - began)));
+    const gap = Date.now() - began;
     await this.press(x, y);
+    // the site takes two presses 400 ms apart for separate ones, and rightly so
+    if (gap > 300) throw new Error(`this computer was too busy for a double tap: ${gap} ms between the presses`);
   }
 
   /** Where a point of the board is on the screen. Points count from the top left, 0 to 224. */

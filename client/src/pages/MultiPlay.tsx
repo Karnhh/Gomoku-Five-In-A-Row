@@ -21,6 +21,7 @@ import { stoneClass, stoneName } from '../data/stones.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { useLang } from '../i18n/index.tsx';
 import { useGameExit } from '../useGameExit.tsx';
+import { useUnsavedWork } from '../newVersion.ts';
 
 import MultiLobby from '../online/MultiLobby.tsx';
 import {
@@ -72,6 +73,7 @@ export default function MultiPlay() {
   const turn = game?.turn ?? 1;
   const running = !!game && !game.result;
   const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
+  useUnsavedWork(!!game?.moves.length); // a finished game too: its board and replay are still on the page
   const { hint, hintMs } = settings;
   const advice = useAdvice(board, turn, running && hint, hintMs, n, game?.out);
   const tick = useCallback((time: number) => {

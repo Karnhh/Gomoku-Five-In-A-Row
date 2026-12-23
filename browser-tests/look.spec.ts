@@ -1,6 +1,15 @@
-// Every page in every language on four screens, and the colors of both themes.
+// Every page, running games and a room in every language on five screens, and the colors of both themes.
+import type { Page } from '@playwright/test';
 import { allLanguages } from '../client/src/i18n/languages.ts';
-import { contrastFaults, expectGoodLayout, expectReadableColors, layoutFaults, settled } from './support/look.ts';
+import {
+  contrastFaults,
+  expectGoodLayout,
+  expectReadableColors,
+  expectWholeLetters,
+  layoutFaults,
+  settled,
+} from './support/look.ts';
+import { openRoom } from './support/room.ts';
 import { expect, test } from './support/visitor.ts';
 
 const PAGES = [
@@ -24,17 +33,63 @@ const SCREENS = [
 ];
 
 const finished = allLanguages.filter((language) => !('draft' in language)); // drafts are not on the site
-for (const { code } of finished)
+for (const { code } of finished) {
   test(`${code}: every page fits every screen`, async ({ visit }) => {
     const { page } = await visit({ lang: code });
     for (const path of PAGES) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await settled(page);
-      for (const { name, ...size } of SCREENS) {
+      await expectToFitEveryScreen(page, path);
+    }
+  });
+
+  test(`${code}: games and rooms fit every screen`, async ({ visit }) => {
+    const visitor = await visit({ lang: code });
+    const { page } = visitor;
+    for (const path of ['/play', '/multi']) {
+      await page.goto(path);
+      await visitor.startGame();
+      await visitor.place(112);
+      await page.locator('.hint-box input[type=checkbox]').first().check();
+      await expectToFitEveryScreen(page, `a game on ${path}`);
+      await visitor.button('common.newGame').click();
+      await expectToFitEveryScreen(page, `the question before leaving ${path}`);
+    }
+    await openRoom(visitor);
+    await visitor.button('online.readyButton').click();
+    await expect(visitor.readyPanel.locator('.ready-confirmation')).toBeVisible();
+    await expectToFitEveryScreen(page, 'a room');
+  });
+}
+
+async function expectToFitEveryScreen(page: Page, what: string): Promise<void> {
+  for (const { name, ...size } of SCREENS) {
+    await page.setViewportSize(size);
+    await expectGoodLayout(page, `${what} on a ${name}`);
+  }
+}
+
+// the scripts that reach furthest above and below the line
+for (const lang of ['th', 'fa', 'egy-Egyp'])
+  test(`${lang}: no letter loses its foot`, async ({ visit }) => {
+    // Safari's pictures add a style, which the site's own rules (CSP) would report
+    const visitor = await visit({ lang, deviceScaleFactor: 2, bypassCSP: true });
+    const { page } = visitor;
+    const [upright, , onItsSide] = SCREENS;
+    for (const [path, ...screens] of [
+      ['/play', onItsSide], // upright, the names have room
+      ['/multi', upright, onItsSide],
+      ['/analyze', upright, onItsSide],
+    ] as const) {
+      await page.goto(path);
+      if (path === '/analyze') await expect(page.locator('.thinking > span')).toBeVisible();
+      else await visitor.startGame();
+      for (const { name, ...size } of screens) {
         await page.setViewportSize(size);
-        await expectGoodLayout(page, `${path} on a ${name}`);
+        await expectWholeLetters(page, `${path} on a ${name}`);
       }
+      await page.setViewportSize({ width: 1280, height: 800 });
     }
   });
 

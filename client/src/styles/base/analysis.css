@@ -340,6 +340,7 @@
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
+  overflow: clip visible; /* shortened at its end only: Persian and Egyptian reach below the line */
   text-overflow: ellipsis;
 }
 .progress {

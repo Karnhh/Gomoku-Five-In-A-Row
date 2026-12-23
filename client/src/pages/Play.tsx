@@ -17,6 +17,7 @@ import { ONLINE_ENABLED } from '../online/flag.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 import { useGameExit } from '../useGameExit.tsx';
+import { useUnsavedWork } from '../newVersion.ts';
 import { BOT_DIFFICULTIES } from '../local/botDifficulty.ts';
 import type { BotDifficulty } from '../local/botDifficulty.ts';
 
@@ -76,6 +77,7 @@ export default function Play() {
   const turn = game ? twoPlayerTurn(game) : 1;
   const running = !!game && !game.result;
   const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
+  useUnsavedWork(!!game?.moves.length); // a finished game too: its board and replay are still on the page
 
   const tick = useCallback((time: number) => {
     setGame((g) => (g ? expireTwoPlayerTurn(g, time) : g));

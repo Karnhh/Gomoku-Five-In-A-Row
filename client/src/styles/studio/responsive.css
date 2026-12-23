@@ -122,6 +122,7 @@
   .play-side .players:not(.multi) .player-info > * {
     white-space: nowrap;
     overflow: hidden;
+    overflow: clip visible; /* see .players.multi .player-info */
     text-overflow: ellipsis;
   }
   .play-side .players:not(.multi) .clock {
