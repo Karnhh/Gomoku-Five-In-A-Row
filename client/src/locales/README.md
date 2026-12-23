@@ -11,7 +11,7 @@ A visitor downloads only the language they read.
 
 ## Add a language
 
-1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`. Chrome knows few small languages: give those `names`, `numbersLike` and `pluralsLike` too.
+1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`. So does one with two spellings; if the registry has no tag for a spelling, use a private one: `hrx-x-boll`. Chrome knows few small languages: give those `names`, `numbersLike` and `pluralsLike` too.
 2. Copy `en/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
 3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
 4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
@@ -51,6 +51,19 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `第3節`) by adding U+2060. Do not type it in a text.
 - A text that names a button or a tab puts its exact label in `「」`.
 
+## Polish
+
+`keepTogether()` ties a one-letter word (`w`, `z`, `i`, `o`…) to the next one with a no-break space, so that no line ends in it. Do not type it in a text.
+
+## Georgian
+
+- The letters come from the visitor's device; no font is downloaded. There are no capitals.
+- `keepTogether()` keeps an ending with its word (`AI-ის`) and puts soft hyphens (U+00AD) in long words, because browsers cannot divide them. Do not type either in a text. [`i18n/georgian.css`](../i18n/georgian.css) says which parts of a page use the hyphens.
+
+## Hunsrik
+
+`hrx` and `hrx-x-boll` hold the same sentences in two spellings. Change a text in both. [`hrx.md`](hrx.md) explains them.
+
 ## Ancient Egyptian
 
 It is a language like the others: every text is translated, and only names, code and formulas that Persian keeps in Latin letters stay so (a test checks this). What is special about it:
@@ -72,6 +85,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All nine languages are complete and have the same standing. [`fur.md`](fur.md), [`ss.md`](ss.md), [`ty.md`](ty.md) and [`egy-Egyp.md`](egy-Egyp.md) explain the words chosen in four of them.
+All languages are complete and have the same standing. [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`ty.md`](ty.md) and [`egy-Egyp.md`](egy-Egyp.md) explain the words chosen in five of them.
 
 The site ships Latin and Thai letters and hieroglyphs. Other scripts use the visitor's own fonts.
