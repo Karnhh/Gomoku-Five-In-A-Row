@@ -167,7 +167,7 @@ function JoinedRoom({ code }: { code: string }) {
           <div
             ref={cards}
             className={`players multi room n${n}${clock ? ' timed' : ''}`}
-            style={{ '--half': Math.ceil(n / 2) } as CSSProperties}
+            style={{ '--n': n, '--half': Math.ceil(n / 2) } as CSSProperties}
             role="list"
           >
             {seats.map((p) => {

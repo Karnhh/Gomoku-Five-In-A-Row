@@ -9,8 +9,8 @@ const SHORT = 620;
 const UPRIGHT = '(max-width: 860px) and (orientation: portrait), (max-width: 499.98px)';
 
 /**
- * Safari 18 can keep the previous layout after the phone is turned, because the cards of a 3–8
- * player game are a size container. Only taking the page out and back makes it look again.
+ * Safari can keep the previous layout after the phone is turned: with container queries it did so
+ * often, which is why the site has none. Only taking the page out and back makes it look again.
  */
 function refreshStaleLayout(page: HTMLElement) {
   const side = page.querySelector('.play-side');

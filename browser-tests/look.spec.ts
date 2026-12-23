@@ -108,30 +108,32 @@ async function expectToFitEveryScreen(page: Page, what: string, screens = SCREEN
   }
 }
 
+/** Where the menu, the title, the board and the buttons of the first screen are; further down, the learning
+    pages only guess the height of what nobody has seen. */
+const places = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('nav a, nav button, main h1, main .goban, main .btn')]
+      .map((e) => ({ text: e.textContent, ...e.getBoundingClientRect().toJSON() }))
+      .filter(({ top, width }) => width && top < window.innerHeight)
+      .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
+  );
+
 test('a page that was turned looks like one opened that way', async ({ visit }) => {
   const { page } = await visit({ lang: 'th' });
-  const [onItsSide, upright] = [
-    { width: 1158, height: 624 }, // an iPad mini
-    { width: 756, height: 1026 },
-  ];
-  // on the first screen: further down, the learning pages only guess the height of what nobody has seen
-  const places = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('nav a, nav button, main h1, main .btn')]
-        .map((e) => ({ text: e.textContent, ...e.getBoundingClientRect().toJSON() }))
-        .filter(({ top, width }) => width && top < window.innerHeight)
-        .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
-    );
+  const upright = { width: 756, height: 1026 }; // an iPad mini
+  const onItsSide = { width: 1158, height: 624 };
   for (const path of PAGES) {
-    await page.setViewportSize(upright);
-    await page.goto(path);
-    await settled(page);
-    const opened = await places();
-    await page.setViewportSize(onItsSide);
-    await page.goto(path);
-    await settled(page);
-    await page.setViewportSize(upright);
-    await expect.poll(places, { message: path, timeout: 3000 }).toEqual(opened);
+    const opened = new Map<object, string[]>();
+    for (const size of [upright, onItsSide]) {
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await settled(page);
+      opened.set(size, await places(page));
+    }
+    for (const size of [upright, onItsSide]) {
+      await page.setViewportSize(size);
+      await expect.poll(() => places(page), { message: path, timeout: 3000 }).toEqual(opened.get(size));
+    }
   }
 });
 

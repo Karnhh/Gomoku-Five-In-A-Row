@@ -217,7 +217,7 @@ export default function MultiPlay() {
           <div
             ref={cards}
             className={`players multi n${n}${clock ? ' timed' : ''}`}
-            style={{ '--half': Math.ceil(n / 2) } as CSSProperties}
+            style={{ '--n': n, '--half': Math.ceil(n / 2) } as CSSProperties}
             role="list"
           >
             {Array.from({ length: n }, (_, i) => i + 1).map((p) => (

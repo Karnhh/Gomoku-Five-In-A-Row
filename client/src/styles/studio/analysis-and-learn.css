@@ -88,13 +88,12 @@
      scrolling past the editing tools, which follow it. Only the row with Undo stays at the
      board: below the advice it would move with every tab. The workspace box
      steps aside (display: contents) so its board and tools can be ordered around the
-     advice; the board column's width container moves up to the layout. */
+     advice. */
   .analyze-layout {
     display: flex;
     flex-direction: column;
     margin-top: 8px;
     gap: 12px;
-    container: board-col / inline-size;
   }
   .analyze-layout > .workspace {
     display: contents;

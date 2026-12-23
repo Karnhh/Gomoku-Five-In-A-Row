@@ -36,7 +36,9 @@ export function useCardNames(key: string) {
         delete list.dataset.small;
         const crowded = cards.some((card) => card.offsetWidth < NARROW);
         const mark = crowded || names.some(cut) ? 'tight' : notes.some(cut) ? 'small' : null;
-        if (mark) list.dataset[mark] = '';
+        // the narrowest lists have rules of their own (game-layout.css)
+        const { clientWidth } = list;
+        if (mark) list.dataset[mark] = clientWidth <= 234 ? '230' : clientWidth <= 304 ? '300' : '';
         shortOf = mark ? room() : '';
       };
       let frame = 0;

@@ -1,7 +1,9 @@
 /* Lines set by hand (components/Lines.tsx): every line stays whole and the type follows the
    width it is given, so resizing never moves a line break. */
-/* Not a container with 100cqi in place of --lines-room (from Lines.tsx): in Safari 26.0 the whole page
-   then kept the layout of the old window size when an iPad was turned or its window made smaller. */
+/* No container queries here or anywhere else (nor 100cqi in place of --lines-room, from Lines.tsx): with
+   them Safari can keep the layout of the old window when a phone is turned or a window resized, until
+   something else changes. Where a row depends on its own width, its flex-basis does it: in
+   clamp(a, (W - 100%) * 999, b), rows wider than W get a, and the others b. */
 .lines {
   contain: inline-size;
 }
@@ -25,9 +27,8 @@
 /* ---------- Game screens on any width (Play, Room, 3–8 players, online rooms) ---------- */
 /* Players of a 3–8 player game: one row when every card fits at a readable width, otherwise
    two even rows (8 = 4 + 4, never 7 + 1). Each card is as wide as its share of the row and
-   its name is never wider than the card. */
+   its name is never wider than the card. --n and --half are the players in one row and in two. */
 .play-side .players.multi {
-  container: players / inline-size;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -36,8 +37,9 @@
   padding: 2px;
 }
 .players.multi .player {
-  --cols: var(--half, 4);
-  flex: 0 0 calc((100% - (var(--cols) - 1) * 6px) / var(--cols));
+  --one-row: calc((100% - (var(--n) - 1) * 6px) / var(--n));
+  --two-rows: calc((100% - (var(--half) - 1) * 6px) / var(--half));
+  flex: 0 0 clamp(var(--one-row), (var(--n) * 90px - 10px - 100%) * 999, var(--two-rows));
   min-width: 0;
 }
 .players.multi .player-info {
@@ -50,36 +52,6 @@
   overflow: hidden;
   overflow: clip visible; /* a long name is shortened, but no letter loses its foot: ผู้ 𓃀 */
   text-overflow: ellipsis;
-}
-@container players (min-width: 260px) {
-  .players.multi.n3 .player {
-    --cols: 3;
-  }
-}
-@container players (min-width: 350px) {
-  .players.multi.n4 .player {
-    --cols: 4;
-  }
-}
-@container players (min-width: 440px) {
-  .players.multi.n5 .player {
-    --cols: 5;
-  }
-}
-@container players (min-width: 530px) {
-  .players.multi.n6 .player {
-    --cols: 6;
-  }
-}
-@container players (min-width: 620px) {
-  .players.multi.n7 .player {
-    --cols: 7;
-  }
-}
-@container players (min-width: 710px) {
-  .players.multi.n8 .player {
-    --cols: 8;
-  }
 }
 /* the number on a numbered chip: white on dark stones, ink on the light ones */
 .chip-stone[data-seat]::after {
@@ -102,10 +74,8 @@
   flex: 1 0 auto;
   max-width: 100%; /* only a label longer than the whole row breaks into two lines */
 }
-/* In game settings, each row of options shares the full width equally. Size the rows
-   against the field itself so the same rules apply to stacked and side-by-side cards. */
+/* In game settings, each row of options shares the full width equally. */
 .setup-card .field:has(> .seg) {
-  container: setup / inline-size;
   align-self: stretch;
 }
 .setup-card .field > .seg {
@@ -132,14 +102,12 @@
     white-space: normal; /* a long color name goes below the player, not over the next one */
   }
 }
-@container setup (max-width: 400px) {
-  /* Four time choices use two per row, and five difficulty levels use three then two. */
-  .setup-card .field > .seg:has(> button:nth-child(4):last-child) > button {
-    flex-basis: 40%;
-  }
-  .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
-    flex-basis: 27%;
-  }
+/* In a narrow card four time choices use two per row, and five difficulty levels use three then two. */
+.setup-card .field > .seg:has(> button:nth-child(4):last-child) > button {
+  flex-basis: clamp(0%, (391px - 100%) * 999, 40%);
+}
+.setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
+  flex-basis: clamp(0%, (391px - 100%) * 999, 27%);
 }
 /* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
 .workspace .edit-actions {
@@ -368,19 +336,15 @@ summary,
   opacity: 0.55;
 }
 /* You know that you are online: on the narrowest cards "You" takes the dot's place. */
-@container players (max-width: 300px) {
-  .players.multi[data-tight].room .me .dot {
-    display: none;
-  }
-  /* the space that stood before the dot must not bring a "…" */
-  .players.multi[data-tight].room .me b {
-    text-overflow: clip;
-  }
+.players.multi:is([data-tight='300'], [data-tight='230']).room .me .dot {
+  display: none;
 }
-@container players (max-width: 230px) {
-  .players.multi[data-tight].room .me b {
-    font-size: 10.5px;
-  }
+/* the space that stood before the dot must not bring a "…" */
+.players.multi:is([data-tight='300'], [data-tight='230']).room .me b {
+  text-overflow: clip;
+}
+.players.multi[data-tight='230'].room .me b {
+  font-size: 10.5px;
 }
 /* two players on a phone held sideways: the clock goes under a name that needs its place */
 @media (orientation: landscape) and (min-width: 500px) and (max-height: 340px) {
