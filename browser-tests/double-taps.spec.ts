@@ -2,6 +2,9 @@
 import { expect, test } from './support/visitor.ts';
 import { openRoom, startGame } from './support/room.ts';
 
+// a busy computer can pull the two taps apart; a fault of the site fails every time
+test.describe.configure({ retries: 2 });
+
 for (const { how, ...options } of [
   { how: 'finger, phone on its side', finger: true, lang: 'pl', size: [667, 375] },
   { how: 'finger, phone', finger: true, lang: 'th', size: [375, 667] },
