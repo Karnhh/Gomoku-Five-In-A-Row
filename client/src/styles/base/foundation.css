@@ -316,7 +316,7 @@ main :is(p, li) a:not(.btn) {
   background: var(--accent-soft);
   border-color: currentColor;
 }
-button:disabled {
+button:is(:disabled, [aria-disabled='true']) {
   opacity: 0.5;
   cursor: not-allowed;
   box-shadow: none;

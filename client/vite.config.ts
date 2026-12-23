@@ -20,7 +20,8 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
-    "worker-src 'self'",
+    // blob: is the page's own copy of the engine (keepEngine in ai-worker/client.ts)
+    "worker-src 'self' blob:",
     "style-src 'self'",
     "font-src 'self'",
     // pictures chosen for import are shown from blob: URLs and drawn as data: URLs
@@ -103,6 +104,9 @@ export default defineConfig(({ mode, command }) => {
     plugins: [react(), contentSecurityPolicy(api), bundledNotices()],
     worker: { format: 'es' },
     build: {
+      // After a preload fails, Safari does not ask for that file again, not even when the page is
+      // reloaded. The site fetches its pages ahead by itself anyway (lazyPages.ts).
+      modulePreload: false,
       // fonts always stay files, so the policy's font-src 'self' covers them (Vite would inline the smallest as data: URLs)
       assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
       rollupOptions: {

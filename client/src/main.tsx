@@ -3,6 +3,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App.tsx';
+import { PageProblem } from './components/PageBoundary.tsx';
 import { LangProvider, type Lang } from './i18n/index.tsx';
 import { direction, initialLang } from './i18n/languages.ts';
 import { loadOwnFont } from './i18n/fonts.ts';
@@ -27,7 +28,9 @@ import './i18n/lai-sue-thai/lai-sue-thai.css';
 import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';
 import { watchSmallWindow } from './smallWindow.ts';
+import { ignoreStrayTaps } from './strayTap.ts';
 applyTheme(initialTheme());
+ignoreStrayTaps();
 animateDisclosures();
 watchSmallWindow();
 
@@ -62,7 +65,7 @@ const MAX_WAIT_MS = 600;
 function start(initial: Lang) {
   document.documentElement.dir = direction(initial); // before the first drawing, not after it
   // A data router can block Back and Forward as well as in-app links during a game.
-  const router = createBrowserRouter([{ path: '*', element: <App /> }]);
+  const router = createBrowserRouter([{ path: '*', element: <App />, errorElement: <PageProblem /> }]);
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <LangProvider initial={initial}>

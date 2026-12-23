@@ -3,6 +3,8 @@
 // menu item, and for all of them once the browser is idle), so moving between
 // pages never waits on the network or shows a loading screen.
 import { lazy } from 'react';
+import { keepEngine } from './ai-worker/client.ts';
+import engineFile from './ai-worker/worker.ts?worker&url';
 import { initialLang } from './i18n/languages.ts';
 import { loadMessages } from './i18n/messages.ts';
 
@@ -15,6 +17,9 @@ const load = {
   multi: () => import('./pages/MultiPlay.tsx'),
   multiRoom: () => import('./pages/MultiRoom.tsx'),
 };
+
+/** The bot and the move advice. The development server has no single file to keep. */
+const engine = async () => (import.meta.env.DEV ? undefined : keepEngine(engineFile));
 
 /** The Theory page (loaded on demand). */
 export const Theory = lazy(load.theory);
@@ -51,7 +56,7 @@ export function preloadPage(path: string): Promise<void> {
 
 /** Load every page in the background once the browser has nothing else to do. */
 export function preloadAllPages(): void {
-  const all = () => [...Object.values(load), pageTexts].forEach((l) => void l().catch(() => undefined));
+  const all = () => [...Object.values(load), pageTexts, engine].forEach((l) => void l().catch(() => undefined));
   if ('requestIdleCallback' in window) window.requestIdleCallback(all, { timeout: 3000 });
   else setTimeout(all, 1200);
 }
