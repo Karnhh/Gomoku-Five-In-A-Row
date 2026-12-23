@@ -27,7 +27,9 @@ import './i18n/lai-sue-thai/lai-sue-thai.css';
 import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';
 import { watchSmallWindow } from './smallWindow.ts';
+import { ignoreStrayTaps } from './strayTap.ts';
 applyTheme(initialTheme());
+ignoreStrayTaps();
 animateDisclosures();
 watchSmallWindow();
 
