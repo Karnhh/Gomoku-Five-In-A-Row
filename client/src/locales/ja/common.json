@@ -52,7 +52,7 @@
   "noClock": "無制限",
   "min": "{minutes}分",
   "sec": "{seconds}秒",
-  "secChoice": "{seconds}秒",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "次の一手のアドバイスを表示（対局中も切り替えられます）",
   "tapTwiceToConfirmMove": "2回タップで着手を確定",
   "startGame": "対局開始",

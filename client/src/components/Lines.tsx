@@ -2,16 +2,21 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ElementType } from 'react';
 
-const fontOf = (style: CSSStyleDeclaration) => `${style.fontStyle} ${style.fontWeight} 100px ${style.fontFamily}`;
+const fontOf = (style: CSSStyleDeclaration) =>
+  `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
 
-/** Width of the widest line, in em of the element's own font. */
+/**
+ * Width of the widest line, in em of the element's own font. Measured at the size it is shown in: Apple's
+ * system font sets small letters wider apart than large ones.
+ */
 function widestEm(el: HTMLElement, lines: readonly string[]): number {
   const style = getComputedStyle(el);
   const ctx = document.createElement('canvas').getContext('2d');
   if (!ctx) return 0;
   ctx.font = fontOf(style);
-  const spacing = parseFloat(style.letterSpacing) / parseFloat(style.fontSize) || 0;
-  return Math.max(...lines.map((l) => ctx.measureText(l).width / 100 + spacing * l.length));
+  const size = parseFloat(style.fontSize);
+  const spacing = parseFloat(style.letterSpacing) || 0;
+  return Math.max(...lines.map((l) => ctx.measureText(l).width + spacing * l.length)) / size;
 }
 
 /** Switch to the shorter lines when the wide set no longer fits at the minimum font size. */
