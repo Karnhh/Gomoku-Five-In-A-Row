@@ -36,10 +36,11 @@ function message(lang: Lang, key: MessageKey): string {
 
 // Numbers come back glued to their units ("5 ตัว", "15 × 15"), so no line breaks between them.
 const translate = (lang: Lang, key: MessageKey, values: Values = {}) =>
-  keepTogether(format(message(lang, key), values, lang));
+  keepTogether(format(message(lang, key), values, lang), lang);
 
 function translateRich(lang: Lang, key: MessageKey, values: Record<string, ReactNode> = {}): ReactNode {
-  const glue = (parts: ReactNode[]) => parts.map((part) => (typeof part === 'string' ? keepTogether(part) : part));
+  const glue = (parts: ReactNode[]) =>
+    parts.map((part) => (typeof part === 'string' ? keepTogether(part, lang) : part));
   const bold = (parts: ReactNode[]) => createElement('b', null, ...glue(parts));
   return createElement(Fragment, null, ...glue(formatParts<ReactNode>(message(lang, key), values, lang, bold)));
 }

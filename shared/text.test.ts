@@ -48,3 +48,9 @@ test('a Japanese number stays with its counter and the word before it', () => {
   assert.equal(keepTogether('約10⁵⁷年'), `約${J}10⁵⁷${J}年`);
   assert.equal(plainSpaces(keepTogether('第3節で5手')), '第3節で5手');
 });
+
+test('a one-letter Polish word moves to the next line with the word after it', () => {
+  assert.equal(keepTogether('Kamień w rzędzie', 'pl'), `Kamień w${N}rzędzie`);
+  assert.equal(keepTogether('I z kim, i o co?', 'pl'), `I${N}z${N}kim, i${N}o${N}co?`);
+  assert.equal(keepTogether('Kamień w rzędzie'), 'Kamień w rzędzie');
+});
