@@ -131,9 +131,11 @@ export function layoutFaults(): string[] {
     if (!text || !element || element.closest('script, style, svg, option') || !isShown(element)) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
+    // a line scrolled more than halfway out of sight is not judged by what is left of it
     const lines = [...range.getClientRects()]
-      .map((line) => inSight(line, element))
-      .filter((line) => line.width > 1 && line.height > 1);
+      .map((line) => ({ seen: inSight(line, element), height: line.height }))
+      .filter(({ seen, height }) => seen.width > 1 && seen.height > Math.max(1, height / 2))
+      .map(({ seen }) => seen);
     const fixed = [...upwards(element)].some((e) => /fixed|sticky/.test(getComputedStyle(e).position));
     if (lines.length) texts.push({ text, element, lines, fixed });
   }
