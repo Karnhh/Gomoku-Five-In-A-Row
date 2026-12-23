@@ -26,6 +26,38 @@ test('two players play to five in a row, take moves back and start again', async
   await expect(visitor.boardToPlay).toBeVisible();
 });
 
+test('a stone can be placed at the very moment the clock ticks', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  // React then has the tick and the stone waiting together, and works the stone out more than once
+  await page.addInitScript(() => {
+    const { setInterval } = window;
+    window.setInterval = ((run: () => void, ms: number) =>
+      setInterval(() => {
+        run();
+        window.dispatchEvent(new Event('tick'));
+      }, ms)) as typeof window.setInterval;
+  });
+  for (const path of ['/play', '/multi']) {
+    await page.goto(path);
+    if (path === '/multi') await page.locator('.multi-count .field').nth(1).locator('button').nth(1).click(); // a clock
+    await visitor.startGame();
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const keys = Array.from({ length: 4 }, () => ['Enter', 'Enter', 'ArrowRight']).flat();
+          window.addEventListener('tick', () => {
+            const key = keys.shift();
+            const board = document.querySelector('.goban');
+            if (key && board) board.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+            else done();
+          });
+        }),
+    );
+    await expect(visitor.stones).toHaveCount(4);
+  }
+});
+
 test('the bot answers a move, and the advice names one', async ({ visit }) => {
   const visitor = await visit();
   await visitor.page.goto('/play?bot=1');

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 interface Options {
-  /** the moves played so far: a new list means that a marked point is out of date */
+  /** the moves played so far; once they change, a marked point is out of date */
   moves: readonly number[] | undefined;
   turn: number;
   /** a point is marked by the first tap and placed by the second */
@@ -14,7 +14,10 @@ interface Options {
 export function usePlacing({ moves, turn, confirm, place }: Options) {
   const [cell, setCell] = useState<number | null>(null);
   const open = !!place;
-  useLayoutEffect(() => setCell(null), [moves, turn, open]);
+  // By what the moves are, not by the list: while a clock tick waits its turn, React may build an equal
+  // list again at every render, and each would bring the next render.
+  const position = moves?.join();
+  useLayoutEffect(() => setCell(null), [position, turn, open]);
 
   // one handler for good, so the board is drawn again only when what it shows changes
   const tap = useRef<(point: number) => void>(() => {});
