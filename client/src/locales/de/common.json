@@ -57,7 +57,7 @@
   "tapTwiceToConfirmMove": "Zug durch zweites Tippen bestätigen",
   "startGame": "Spiel starten",
   "you": "Du",
-  "tapAgainToConfirm": "Zum Bestätigen noch einmal auf {point} tippen",
+  "tapAgainToConfirm": "Zum Bestätigen nochmals {point} antippen",
   "yourMove": "Du bist am Zug ({color})",
   "playerToMove": "{player} ist am Zug ({color})",
   "drawBoardIsFull": "Unentschieden: Das Brett ist voll",

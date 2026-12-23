@@ -18,6 +18,8 @@ const EN_UNITS =
 
 /** "15 × 15", "3 – 8", "۱۵ × ۱۵": the sign and both numbers, in any digits */
 const RANGE = /(\p{Nd}) ([×x–-]) (?=\p{Nd})/gu;
+/** "10–14", "α–β": a line may not end in the dash */
+const TIGHT_RANGE = /([\p{Nd}α]–)(?=[\p{Nd}β])/gu;
 /** a number and the unit after it: "5 ตัว", "5 minutes", "1.0 วินาที" (but not "15 ใคร") */
 const UNIT_AFTER = new RegExp(`(\\d) (?=(?:${TH_UNITS})|(?:${EN_UNITS})(?![A-Za-z])|%)`, 'g');
 /** a word and a short number after it: "Player 1", "ผู้เล่น 8", "Move 21" (not times or decimals) */
@@ -38,6 +40,7 @@ const IN_A_ROW = /\b(five|5) in a row\b/gi;
 /** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
 export function keepTogether(text: string): string {
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
+  text = text.replace(TIGHT_RANGE, `$1${JOINER}`);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
