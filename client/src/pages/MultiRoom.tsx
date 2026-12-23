@@ -70,7 +70,7 @@ function JoinedRoom({ code }: { code: string }) {
   const by = room?.by;
   const board = useMemo(() => boardFromSeats(moves ?? [], by ?? []), [moves, by]);
   const n = room?.players ?? 3;
-  const cards = useCardNames(`${lang} ${n} ${room?.you} ${room?.joined}`);
+  const cards = useCardNames(`${lang} ${n} ${room?.you} ${room?.joined} ${room?.status} ${room?.first} ${room?.out}`);
   const you = room?.you ?? null;
   const playing = room?.status === 'playing';
   const ticking = playing && !!room.clock;

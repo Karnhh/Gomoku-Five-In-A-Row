@@ -32,6 +32,14 @@ const SCREENS = [
   { name: 'computer', width: 1280, height: 800 },
 ];
 
+/** Where the cards of eight players stand beside the board and are at their narrowest. */
+const BESIDE_THE_BOARD = [
+  { name: 'large phone on its side', width: 912, height: 356 },
+  { name: 'unfolded phone', width: 951, height: 537 },
+  { name: 'small laptop', width: 1024, height: 700 },
+  { name: 'tablet on its side', width: 1180, height: 760 },
+];
+
 const finished = allLanguages.filter((language) => !('draft' in language)); // drafts are not on the site
 for (const { code } of finished) {
   test(`${code}: every page fits every screen`, async ({ visit }) => {
@@ -71,10 +79,27 @@ for (const { code } of finished) {
     await expect(visitor.readyPanel.locator('.ready-confirmation')).toBeVisible();
     await expectToFitEveryScreen(page, 'a room');
   });
+
+  test(`${code}: the cards of eight players fit every screen`, async ({ visit }) => {
+    const visitor = await visit({ lang: code });
+    const { page } = visitor;
+    const screens = [...SCREENS, ...BESIDE_THE_BOARD];
+    const eight = page.locator('.player-count-options button').last();
+    await page.goto('/multi');
+    await eight.click();
+    await visitor.startGame();
+    await expect(page.locator('.player')).toHaveCount(8);
+    await expectToFitEveryScreen(page, 'a game of eight', screens);
+    await page.goto('/multi');
+    await eight.click();
+    await page.locator('.online-card .btn.big').click();
+    await expect(page.locator('.player.empty')).toHaveCount(7);
+    await expectToFitEveryScreen(page, 'a room for eight', screens);
+  });
 }
 
-async function expectToFitEveryScreen(page: Page, what: string): Promise<void> {
-  for (const { name, ...size } of SCREENS) {
+async function expectToFitEveryScreen(page: Page, what: string, screens = SCREENS): Promise<void> {
+  for (const { name, ...size } of screens) {
     await page.setViewportSize(size);
     await expectGoodLayout(page, `${what} on a ${name}`);
   }

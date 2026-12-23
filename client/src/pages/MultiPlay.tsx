@@ -69,7 +69,7 @@ export default function MultiPlay() {
   const [pending, setPending] = useState<number | null>(null);
 
   const n = game?.players ?? settings.players;
-  const cards = useCardNames(`${lang} ${n}`);
+  const cards = useCardNames(`${lang} ${n} ${game?.out}`);
   const board = useMemo(() => boardFromSeats(game?.moves ?? [], game?.by ?? []), [game?.moves, game?.by]);
   const turn = game?.turn ?? 1;
   const running = !!game && !game.result;

@@ -463,6 +463,15 @@ summary,
 }
 .players.multi .player-info .muted {
   font-size: 12.5px;
+  white-space: normal; /* "not here yet" and "Black · first" take two lines on a narrow card */
+  text-wrap: balance;
+}
+/* a long word, such as orange in Polish, would not fit (useCardNames.ts) */
+.players.multi[data-small] .player {
+  padding-inline: 3px;
+}
+.players.multi[data-small] .player-info .muted {
+  font-size: 10.5px;
 }
 /* Five to eight players, or any number with clocks, on a short upright screen (an iPhone SE, a
    folded iPhone Duo, a small window): a card is one line, its numbered stone wearing the online
