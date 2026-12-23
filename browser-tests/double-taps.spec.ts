@@ -2,10 +2,6 @@
 import { expect, test } from './support/visitor.ts';
 import { openRoom, startGame } from './support/room.ts';
 
-// A busy computer can pull the two taps more than 400 ms apart, and the site rightly takes them for
-// separate ones. A fault of the site fails every time.
-test.describe.configure({ retries: 2 });
-
 for (const { how, ...options } of [
   { how: 'finger, phone on its side', finger: true, lang: 'pl', size: [667, 375] },
   { how: 'finger, phone', finger: true, lang: 'th', size: [375, 667] },
@@ -54,3 +50,30 @@ for (const { how, ...options } of [
     await expect(guest.button('online.acceptRematch')).toBeVisible();
   });
 }
+
+for (const { how, ...options } of [
+  { how: 'finger', finger: true, lang: 'th', size: [375, 667] },
+  { how: 'mouse', finger: false, lang: 'de', size: [1280, 800] },
+] as const)
+  test(`while a slow device still draws the board (${how})`, async ({ visit }) => {
+    const visitor = await visit(options);
+    const { page } = visitor;
+    // the page does nothing else for a while once the board is there; the second tap comes meanwhile
+    await page.addInitScript(() => {
+      let slow = true;
+      new MutationObserver(() => {
+        if (!slow || !document.querySelector('.goban')) return;
+        slow = false;
+        const began = performance.now();
+        while (performance.now() - began < 700);
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/play');
+    await visitor.pressTwice(visitor.startButton);
+    await expect(visitor.board).toBeVisible();
+    await visitor.pause();
+    await expect(visitor.board.locator('.stone.pending')).toHaveCount(0);
+
+    await visitor.place(112); // and the board takes the next tap
+    await expect(visitor.stones).toHaveCount(1);
+  });

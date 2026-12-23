@@ -8,6 +8,7 @@ export async function openRoom(host: Visitor, ...guests: Visitor[]): Promise<str
   await host.startButton.click();
   await expect(host.page).toHaveURL(/\/room\/[A-Z0-9]{5}$/);
   await expect(host.board).toBeVisible();
+  await host.pause(); // "Ready" is where "Create" was
   for (const guest of guests) await join(guest, host.page.url());
   return host.page.url();
 }
@@ -16,6 +17,7 @@ export async function join(guest: Visitor, address: string): Promise<void> {
   await guest.page.goto(address);
   await guest.button('online.joinRoom').click();
   await expect(guest.board).toBeVisible();
+  await guest.pause();
 }
 
 /** Everyone presses "Ready". Returns the visitor whose turn it is, then the other one. */
