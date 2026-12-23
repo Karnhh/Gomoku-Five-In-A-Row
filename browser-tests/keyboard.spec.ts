@@ -1,0 +1,97 @@
+// The site without a mouse. Safari moves between all controls with Option + Tab.
+import type { Page } from '@playwright/test';
+import { settled } from './support/look.ts';
+import { openRoom } from './support/room.ts';
+import { expect, test } from './support/visitor.ts';
+
+const nextControl = (browserName: string) => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+
+/** What is wrong with the control that has the focus, or null outside the page. */
+const focusFaults = (page: Page) =>
+  page.evaluate(() => {
+    const e = document.activeElement as HTMLElement | null;
+    if (!e || e === document.body) return null;
+    const style = getComputedStyle(e);
+    const box = e.getBoundingClientRect();
+    const faults: string[] = [];
+    const labels = (e as HTMLInputElement).labels?.length;
+    const name = e.innerText?.trim() || e.ariaLabel || e.getAttribute('aria-labelledby') || labels || e.title;
+    if (!name) faults.push('has no name');
+    if (style.boxShadow === 'none' && (style.outlineStyle === 'none' || parseFloat(style.outlineWidth) === 0))
+      faults.push('does not show the focus');
+    if (box.bottom <= 0 || box.top >= innerHeight) faults.push('is off the screen');
+    return faults.map((fault) => `${e.tagName} "${(e.innerText || e.ariaLabel || '').slice(0, 30)}" ${fault}`);
+  });
+
+for (const path of [
+  '/',
+  '/play',
+  '/play?online=1',
+  '/multi',
+  '/analyze',
+  '/theory',
+  '/patterns',
+  '/manual',
+  '/references',
+])
+  test(`${path}: every stop has a name and can be seen`, async ({ visit, browserName }) => {
+    const { page } = await visit({ size: [390, 844] });
+    await page.goto(path);
+    await settled(page);
+    let stops = 0;
+    for (let i = 0; i < 60; i += 1) {
+      await page.keyboard.press(nextControl(browserName));
+      const found = await focusFaults(page);
+      if (!found && stops) break; // past the last control
+      if (!found) continue;
+      stops += 1;
+      // the page may still be scrolling to it
+      if (found.length)
+        await expect.poll(() => focusFaults(page), { message: `stop ${stops}`, timeout: 2000 }).toEqual([]);
+    }
+    expect(stops).toBeGreaterThan(5);
+  });
+
+test('a game, its dialog and the language menu', async ({ visit, browserName }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/play');
+  await visitor.startButton.press('Enter');
+  await visitor.board.press('ArrowRight');
+  await visitor.board.press('Enter'); // marks the point
+  await visitor.board.press('Enter');
+  await expect(visitor.stones).toHaveCount(1);
+
+  const newGame = visitor.button('common.newGame');
+  await newGame.press('Enter');
+  await expect(visitor.button('common.keepPlaying')).toBeFocused();
+  for (let i = 0; i < 4; i += 1) {
+    await page.keyboard.press(nextControl(browserName));
+    // nowhere, or in the dialog; never on the page behind it
+    expect(await page.evaluate(() => document.activeElement?.closest('nav, main > :not(dialog)') ?? null)).toBeNull();
+  }
+  await page.keyboard.press('Escape');
+  await expect(visitor.dialog).toHaveCount(0);
+  await expect(newGame).toBeFocused();
+
+  const menu = page.locator('.lang-trigger');
+  await menu.press('Enter');
+  await expect(page.locator('.lang-list button[aria-pressed=true]')).toBeFocused(); // American English
+  await page.keyboard.press('ArrowDown'); // British English
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(menu).toBeFocused();
+});
+
+test('"Ready" keeps the focus while the room answers', async ({ visit }) => {
+  const visitor = await visit();
+  await openRoom(visitor);
+  const ready = visitor.readyPanel.locator('.btn').last();
+  await ready.press('Enter');
+  await expect(visitor.readyPanel.locator('.ready-confirmation')).toBeVisible();
+  await expect(ready).toBeFocused();
+  await ready.press('Space');
+  await expect(visitor.readyPanel.locator('.ready-confirmation')).toHaveCount(0);
+  await expect(ready).toBeFocused();
+});
