@@ -46,6 +46,7 @@
   display: block;
   white-space: nowrap;
   overflow: hidden;
+  overflow: clip visible; /* a long name is shortened, but no letter loses its foot: ผู้ 𓃀 */
   text-overflow: ellipsis;
 }
 @container players (min-width: 260px) {
