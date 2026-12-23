@@ -73,6 +73,14 @@ test('a language that does not arrive never costs a game', async ({ host, visit 
   await visitor.page.waitForTimeout(700);
   await expect(visitor.stones).toHaveCount(1);
   expect(host.opened).toBe(1);
+
+  // nor one that has ended, whose board and replay are still there to look at
+  for (const point of [127, 113, 128, 114, 129, 115, 130, 116]) await visitor.place(point);
+  await expect(visitor.status).toHaveClass(/over/);
+  await visitor.chooseLanguage('Deutsch');
+  await visitor.page.waitForTimeout(700);
+  await expect(visitor.stones).toHaveCount(9);
+  expect(host.opened).toBe(1);
 });
 
 test('nor a position set up to be analyzed', async ({ host, visit }) => {

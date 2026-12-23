@@ -4,7 +4,6 @@ import type { BlockerFunction } from 'react-router-dom';
 import ConfirmActions from './components/ConfirmActions.tsx';
 import { useLang } from './i18n/index.tsx';
 import Modal from './components/Modal.tsx';
-import { holdPage } from './newVersion.ts';
 
 /** One confirmation for local resets and route changes, including history navigation. */
 export function useGameExit(inProgress: boolean) {
@@ -25,11 +24,7 @@ export function useGameExit(inProgress: boolean) {
       event.returnValue = true;
     }
     window.addEventListener('beforeunload', warn);
-    const release = holdPage();
-    return () => {
-      window.removeEventListener('beforeunload', warn);
-      release();
-    };
+    return () => window.removeEventListener('beforeunload', warn);
   }, [inProgress]);
 
   function requestExit(next: () => void) {

@@ -1,5 +1,6 @@
 // Every version of the site has its own file names, and a new version replaces the old files. A tab
 // left open since then cannot load the rest of its own version any more; only reloading helps.
+import { useEffect } from 'react';
 
 /** Whether the site's page now belongs to another version than the one whose main script is given. */
 export const isOtherVersion = (page: string, mainScript: string) =>
@@ -40,11 +41,14 @@ export async function reloadIfReplaced(): Promise<void> {
 /** What a reload would lose: a game on this device, a position being analyzed. */
 const unsaved = new Set<object>();
 
-/** Say that there is something to lose. Call what it returns once there no longer is. */
-export function holdPage(): () => void {
-  const hold = {};
-  unsaved.add(hold);
-  return () => void unsaved.delete(hold);
+/** For a page that shows something a reload would lose, for as long as `unsavedWork` says so. */
+export function useUnsavedWork(unsavedWork: boolean): void {
+  useEffect(() => {
+    if (!unsavedWork) return;
+    const work = {};
+    unsaved.add(work);
+    return () => void unsaved.delete(work);
+  }, [unsavedWork]);
 }
 
 /**
