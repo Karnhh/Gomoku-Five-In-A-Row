@@ -1,85 +1,42 @@
 // The "online with a room code" card on the Play page, for two-player rooms.
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import type { First } from '@gomoku/shared/room';
 import { createRoom } from '../online/api.ts';
-import { ApiError, roomProblem } from '../online/roomTransport.ts';
+import { CreateRoomButton, CreateRoomFailure } from '../online/CreateRoom.tsx';
 import { JoinRoom } from '../online/JoinRoom.tsx';
-import { saveToken } from '../online/seat.ts';
 import { OnlineNotice } from '../online/SeatControls.tsx';
+import { useCreateRoom } from '../online/useCreateRoom.ts';
 import { useLang } from '../i18n/index.tsx';
+import { ChoiceField, MinutesField } from './ChoiceField.tsx';
 import { GameSettings } from './GameSettings.tsx';
-import { SlidingChoices } from './SlidingChoices.tsx';
 
 /** Create a room (choosing who moves first and the thinking time) or enter a friend's room code. */
 export default function OnlineLobby() {
   const { t } = useLang();
-  const navigate = useNavigate();
   const [first, setFirst] = useState<First>('random');
   const [minutes, setMinutes] = useState(5);
-  const [busy, setBusy] = useState(false);
-  /** why creating a room failed; turned into words when shown, so it follows the language */
-  const [failed, setFailed] = useState<'network' | 'disabled' | 'other' | null>(null);
-
-  const firstOptions: [First, string][] = [
-    ['me', t('online.iGoFirst')],
-    ['opponent', t('online.myFriend')],
-    ['random', t('common.random')],
-  ];
-
-  async function create() {
-    setBusy(true);
-    setFailed(null);
-    try {
-      const r = await createRoom(first, minutes);
-      saveToken(r.code, r.token);
-      navigate(`/room/${r.code}`);
-    } catch (e) {
-      setFailed(
-        roomProblem(e) === 'disabled' ? 'disabled' : e instanceof ApiError && e.status === 0 ? 'network' : 'other',
-      );
-      setBusy(false);
-    }
-  }
+  const { create, busy, failed } = useCreateRoom('/room/', () => createRoom(first, minutes));
 
   return (
     <section className="card setup-card">
       <h2>{t('online.onlineWithRoomCode')}</h2>
       {/* folded like the pass-and-play card's settings, so the main button is on screen */}
       <GameSettings minutes={minutes}>
-        <div className="field">
-          <span className="field-label">{t('common.whoMovesFirstPlaysBlack')}</span>
-          <SlidingChoices role="group" aria-label={t('common.whoMovesFirst')}>
-            {firstOptions.map(([v, label]) => (
-              <button key={v} aria-pressed={first === v} onClick={() => setFirst(v)}>
-                {label}
-              </button>
-            ))}
-          </SlidingChoices>
-        </div>
-        <div className="field">
-          <span className="field-label">{t('common.totalThinkingTimePerPlayer')}</span>
-          <SlidingChoices role="group" aria-label={t('online.timePerPlayer')}>
-            {[0, 3, 5, 10].map((m) => (
-              <button key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>
-                {m === 0 ? t('common.noClock') : t('common.min', { minutes: m })}
-              </button>
-            ))}
-          </SlidingChoices>
-        </div>
+        <ChoiceField
+          label={t('common.whoMovesFirstPlaysBlack')}
+          options={[
+            ['me', t('online.iGoFirst')],
+            ['opponent', t('online.myFriend')],
+            ['random', t('common.random')],
+          ]}
+          value={first}
+          onChange={setFirst}
+        />
+        <MinutesField minutes={minutes} onChange={setMinutes} />
       </GameSettings>
-      <button className="btn primary big" onClick={create} disabled={busy}>
-        {busy ? t('common.creating') : t('multiplayer.createPlayerPlayerRoom', { players: 2 })}
-      </button>
-      {failed && (
-        <p className="notice small" role="alert">
-          {failed === 'disabled'
-            ? t('common.onlineRoomsAreUnavailable')
-            : failed === 'network'
-              ? t('common.couldNotReachServerCheck')
-              : t('common.couldntCreateRoomTryAgain')}
-        </p>
-      )}
+      <CreateRoomButton players={2} create={create} busy={busy} />
+      <CreateRoomFailure failed={failed} />
       <Link className="btn" to="/multi?online=1">
         {t('online.createRoomFor38Players')}
       </Link>

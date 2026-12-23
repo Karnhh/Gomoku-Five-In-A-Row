@@ -629,6 +629,12 @@
   margin-top: 12px;
 }
 
+/* the contents stand beside the page from 1120px on, which leaves the boxes the least room */
+@media (min-width: 1120px) and (max-width: 1180px) {
+  .anode-title {
+    font-size: 13.5px;
+  }
+}
 @media (max-width: 920px) {
   .arch-server {
     grid-template-columns: 1fr;

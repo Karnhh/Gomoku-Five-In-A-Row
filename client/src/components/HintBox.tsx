@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { cellLabel } from '@gomoku/shared/rules';
 import { useLang } from '../i18n/index.tsx';
+import { AdviceFailed } from './AdviceFailed.tsx';
 import { fmtScore } from './SubTreeView.tsx';
 import { ThinkTimes } from './ThinkTimes.tsx';
 import type { Advice } from './useAdvice.ts';
@@ -85,7 +86,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               two lines (the move, then its score and depth), whatever the numbers. */}
           {(active || idleText) && (
             <>
-              <div className={`thinking ${active && thinking ? '' : 'done'}`}>
+              <div className={`thinking ${!active ? 'done idle' : thinking ? '' : 'done'}`}>
                 <div className="progress" role="progressbar" aria-label={t('common.thinkingLabel')}>
                   <i
                     key={runId}
@@ -138,14 +139,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
               </div>
             </>
           )}
-          {active && advice.failed && (
-            <div className="notice small" role="status">
-              {t('common.couldNotCalculateSuggestions')}{' '}
-              <button className="btn sm" onClick={advice.retry}>
-                {t('common.retry')}
-              </button>
-            </div>
-          )}
+          {active && advice.failed && <AdviceFailed retry={advice.retry} />}
           <details className="hint-about">
             <summary>{t('play.aboutSuggestions')}</summary>
             <p className="muted small">{note}</p>

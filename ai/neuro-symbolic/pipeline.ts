@@ -101,6 +101,12 @@ export async function readWithFeedback(
       reject(raw, by, 1, g1.errors);
       continue;
     }
+    if (g1.reading.black.length + g1.reading.white.length === 0) {
+      // Most likely a picture without a board. An empty board is no use to anyone, and asking again
+      // would only tempt the model to make stones up.
+      reject(raw, by, 1, ['The answer has no stones.']);
+      break;
+    }
     const g2 = placeStones(g1.reading);
     if (!g2.ok) {
       reject(raw, by, 2, g2.errors);

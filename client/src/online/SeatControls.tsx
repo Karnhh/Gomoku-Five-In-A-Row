@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isRoomCode } from '@gomoku/shared/room';
+import { Check } from '../components/Check.tsx';
 import Modal from '../components/Modal.tsx';
 import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n/index.tsx';
@@ -135,15 +136,9 @@ export function RoomFooter({
             {cancelReady && t('online.leavingCancelsYourConfirmation')}
             {timed && t('online.gameClockKeepsRunning')}
           </p>
-          <label className="check">
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={remove}
-              onChange={(event) => setChoice(event.target.checked ? 'forget' : 'leave')}
-            />
-            <span>{t('online.removeMySavedAccessOn')}</span>
-          </label>
+          <Check disabled={busy} checked={remove} onChange={(on) => setChoice(on ? 'forget' : 'leave')}>
+            {t('online.removeMySavedAccessOn')}
+          </Check>
           <ConfirmActions
             disabled={busy}
             confirmLabel={remove ? t('online.removeAndLeave') : label}

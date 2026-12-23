@@ -1,0 +1,19 @@
+import type { ReactNode } from 'react';
+
+interface Props {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+/** A checkbox with its text. */
+export function Check({ checked, onChange, disabled, className = '', children }: Props) {
+  return (
+    <label className={`check ${className}`}>
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span>{children}</span>
+    </label>
+  );
+}

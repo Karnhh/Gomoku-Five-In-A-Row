@@ -37,6 +37,7 @@
 // give when a switch control flips (Safari 18 and later).
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n/index.tsx';
+import { Check } from './Check.tsx';
 
 /** False on old browsers, and on plain-http addresses other than localhost, where browsers hide the camera API. */
 export const canUseLiveCamera = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
@@ -624,25 +625,13 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
           )}
           <div className="ns-camera-options">
             {exposure && (
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={exposureOn}
-                  onChange={(e) => switchExposure(e.target.checked)}
-                  disabled={shooting}
-                />
-                <span>{t('photo.adjustExposure')}</span>
-              </label>
+              <Check checked={exposureOn} onChange={switchExposure} disabled={shooting}>
+                {t('photo.adjustExposure')}
+              </Check>
             )}
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={night}
-                onChange={(e) => switchNight(e.target.checked)}
-                disabled={shooting}
-              />
-              <span>{t('photo.nightMode')}</span>
-            </label>
+            <Check checked={night} onChange={switchNight} disabled={shooting}>
+              {t('photo.nightMode')}
+            </Check>
           </div>
           {exposure && exposureOn && (
             <label className="ns-camera-pick">

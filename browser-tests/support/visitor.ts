@@ -31,8 +31,9 @@ export class Visitor {
     if (reportsErrors) return;
     const note = (message: string) => {
       // A request that failed, or was dropped because the page was left (WebKit speaks of access control
-      // then), is not an error of the page: what it shows is up to the test.
-      if (!/Failed to load resource|access control checks/.test(message)) this.errors.push(message);
+      // then), is not an error of the page: what it shows is up to the test. Nor is a size that is
+      // reported one frame later because the page was still changing (ResizeObserver).
+      if (!/Failed to load resource|access control checks|ResizeObserver loop/.test(message)) this.errors.push(message);
     };
     page.on('pageerror', (error) => note(error.message));
     page.on('console', (message) => {

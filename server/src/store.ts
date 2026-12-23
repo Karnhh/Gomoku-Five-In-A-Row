@@ -1,6 +1,6 @@
 // Where rooms live. On Vercel the Express app is a serverless function that
 // keeps nothing between requests, so rooms must be in MongoDB. The real site
-// reads MONGODB_URI and everything else reads MONGODB_URI_DEV (see mongoVar);
+// reads MONGODB_URI and everything else reads MONGODB_URI_DEV (see mongoVar).
 // An in-memory map is available only in local development and tests.
 
 import { MongoClient } from 'mongodb';

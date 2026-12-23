@@ -10,7 +10,9 @@ export default defineConfig({
   outputDir: 'dist/results',
   fullyParallel: true,
   forbidOnly: ci,
-  // One more try on GitHub, whose machines are slow. The report still calls such a test flaky.
+  // One more try on GitHub: about once in 600 tests, WebKit for Linux never sends the first request of a
+  // new window and stays at about:blank. The report still calls such a test flaky; any other reason for
+  // it is worth a look.
   retries: ci ? 1 : 0,
   workers: ci ? 4 : undefined,
   timeout: 45_000,
@@ -19,6 +21,7 @@ export default defineConfig({
   use: {
     baseURL: SITE_URL,
     actionTimeout: 10_000,
+    navigationTimeout: 20_000,
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
   },

@@ -1,7 +1,9 @@
 /* Lines set by hand (components/Lines.tsx): every line stays whole and the type follows the
    width it is given, so resizing never moves a line break. */
-/* Not a container with 100cqi in place of --lines-room (from Lines.tsx): in Safari 26.0 the whole page
-   then kept the layout of the old window size when an iPad was turned or its window made smaller. */
+/* No container queries here or anywhere else (nor 100cqi in place of --lines-room, from Lines.tsx): with
+   them Safari can keep the layout of the old window when a phone is turned or a window resized, until
+   something else changes. Where a row depends on its own width, its flex-basis does it: in
+   clamp(a, (W - 100%) * 999, b), rows wider than W get a, and the others b. */
 .lines {
   contain: inline-size;
 }
@@ -25,9 +27,8 @@
 /* ---------- Game screens on any width (Play, Room, 3–8 players, online rooms) ---------- */
 /* Players of a 3–8 player game: one row when every card fits at a readable width, otherwise
    two even rows (8 = 4 + 4, never 7 + 1). Each card is as wide as its share of the row and
-   its name is never wider than the card. */
+   its name is never wider than the card. --n and --half are the players in one row and in two. */
 .play-side .players.multi {
-  container: players / inline-size;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -36,8 +37,9 @@
   padding: 2px;
 }
 .players.multi .player {
-  --cols: var(--half, 4);
-  flex: 0 0 calc((100% - (var(--cols) - 1) * 6px) / var(--cols));
+  --one-row: calc((100% - (var(--n) - 1) * 6px) / var(--n));
+  --two-rows: calc((100% - (var(--half) - 1) * 6px) / var(--half));
+  flex: 0 0 clamp(var(--one-row), (var(--n) * 90px - 10px - 100%) * 999, var(--two-rows));
   min-width: 0;
 }
 .players.multi .player-info {
@@ -50,100 +52,6 @@
   overflow: hidden;
   overflow: clip visible; /* a long name is shortened, but no letter loses its foot: ผู้ 𓃀 */
   text-overflow: ellipsis;
-}
-@container players (min-width: 260px) {
-  .players.multi.n3 .player {
-    --cols: 3;
-  }
-}
-@container players (min-width: 350px) {
-  .players.multi.n4 .player {
-    --cols: 4;
-  }
-}
-@container players (min-width: 440px) {
-  .players.multi.n5 .player {
-    --cols: 5;
-  }
-}
-@container players (min-width: 530px) {
-  .players.multi.n6 .player {
-    --cols: 6;
-  }
-}
-@container players (min-width: 620px) {
-  .players.multi.n7 .player {
-    --cols: 7;
-  }
-}
-@container players (min-width: 710px) {
-  .players.multi.n8 .player {
-    --cols: 8;
-  }
-}
-/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone) show their
-   stone a size up with the player's number on it, instead of "Play…". The number says what "Player 8" said; the turn line still names whoever is to move, and every
-   word stays in the page for screen readers. In an online room your own card keeps "You"
-   and every card keeps its online dot; "not here yet" and "left" show as a faded card. */
-@container players (max-width: 337px) {
-  .players.multi:is(.n7, .n8) .player {
-    padding: 6px 2px;
-  }
-  .players.multi:is(.n7, .n8) .chip-stone[data-seat] {
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-  }
-  .players.multi:is(.n7, .n8) .chip-stone[data-seat]::after {
-    content: attr(data-seat);
-  }
-  .players.multi:is(.n7, .n8):not(.room) .player-info,
-  .players.multi:is(.n7, .n8).room .player:not(.me) .seat-name,
-  .players.multi:is(.n7, .n8).room .player-info .muted {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .players.multi:is(.n7, .n8).room .player-info b {
-    font-size: 13px;
-  }
-  .players.multi:is(.n7, .n8).room .player.empty {
-    opacity: 0.55;
-  }
-}
-@container players (max-width: 251px) {
-  .players.multi:is(.n5, .n6) .player {
-    padding: 6px 2px;
-  }
-  .players.multi:is(.n5, .n6) .chip-stone[data-seat] {
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-  }
-  .players.multi:is(.n5, .n6) .chip-stone[data-seat]::after {
-    content: attr(data-seat);
-  }
-  .players.multi:is(.n5, .n6):not(.room) .player-info,
-  .players.multi:is(.n5, .n6).room .player:not(.me) .seat-name,
-  .players.multi:is(.n5, .n6).room .player-info .muted {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .players.multi:is(.n5, .n6).room .player-info b {
-    font-size: 13px;
-  }
-  .players.multi:is(.n5, .n6).room .player.empty {
-    opacity: 0.55;
-  }
 }
 /* the number on a numbered chip: white on dark stones, ink on the light ones */
 .chip-stone[data-seat]::after {
@@ -166,10 +74,8 @@
   flex: 1 0 auto;
   max-width: 100%; /* only a label longer than the whole row breaks into two lines */
 }
-/* In game settings, each row of options shares the full width equally. Size the rows
-   against the field itself so the same rules apply to stacked and side-by-side cards. */
+/* In game settings, each row of options shares the full width equally. */
 .setup-card .field:has(> .seg) {
-  container: setup / inline-size;
   align-self: stretch;
 }
 .setup-card .field > .seg {
@@ -196,14 +102,12 @@
     white-space: normal; /* a long color name goes below the player, not over the next one */
   }
 }
-@container setup (max-width: 400px) {
-  /* Four time choices use two per row, and five difficulty levels use three then two. */
-  .setup-card .field > .seg:has(> button:nth-child(4):last-child) > button {
-    flex-basis: 40%;
-  }
-  .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
-    flex-basis: 27%;
-  }
+/* In a narrow card four time choices use two per row, and five difficulty levels use three then two. */
+.setup-card .field > .seg:has(> button:nth-child(4):last-child) > button {
+  flex-basis: clamp(0%, (391px - 100%) * 999, 40%);
+}
+.setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
+  flex-basis: clamp(0%, (391px - 100%) * 999, 27%);
 }
 /* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
 .workspace .edit-actions {
@@ -218,7 +122,6 @@
 /* Running text: no word left alone on a last line, headings in even lines. */
 p,
 li,
-dd,
 .callout,
 .muted {
   text-wrap: pretty;
@@ -274,17 +177,20 @@ summary,
     display: inline;
     white-space: nowrap;
   }
-  /* a long word for "advice" keeps its room; the move and its score shorten instead */
+  /* a long word for "advice" keeps its room; the news beside it takes a second line instead */
   .play-side .hint-box:has(.hint-more) .check {
     flex: 1 0 auto;
   }
   .play-side .hint-peek {
     display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 45%;
     font-weight: 600;
+    line-height: 1.2;
+    text-align: end;
+    text-wrap: balance;
+  }
+  .play-side .hint-peek.muted {
+    font-size: 13px;
+    font-weight: 500;
   }
   .play-side .hint-peek.mono {
     color: var(--accent);
@@ -340,6 +246,15 @@ summary,
 .thinking.done .progress {
   grid-column: 1 / -1;
 }
+/* What the advice waits for may be a long sentence. It takes the place of the progress line and of
+   the unseen Stop too, so the box keeps its height when the turn comes. */
+.hint-box .thinking.idle .progress {
+  display: none;
+}
+.hint-box .thinking.idle > span {
+  grid-area: 1 / 1 / 3 / 3;
+  white-space: normal;
+}
 
 /* ---------- The 3–8 player setup page ---------- */
 /* Phones: one column. Wider: the player count across the top, the two ways to play side by
@@ -387,8 +302,14 @@ summary,
   width: 100%;
   min-width: 0;
 }
-/* The same for any number of players wherever a name does not fit its card, which depends on the
-   language as much as on the screen (useCardNames.ts). */
+/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone, or a language
+   with a long word for it: useCardNames.ts) show their stone a size up with the player's number on
+   it, instead of "Play…". The number says what "Player 8" said; the turn line still names whoever is
+   to move, and every word stays in the page for screen readers. In an online room your own card keeps
+   "You" and every card keeps its online dot; "not here yet" and "left" show as a faded card. */
+.players.multi[data-tight] .player {
+  padding: 6px 2px;
+}
 .players.multi[data-tight] .chip-stone[data-seat] {
   width: 30px;
   height: 30px;
@@ -415,19 +336,15 @@ summary,
   opacity: 0.55;
 }
 /* You know that you are online: on the narrowest cards "You" takes the dot's place. */
-@container players (max-width: 300px) {
-  .players.multi[data-tight].room .me .dot {
-    display: none;
-  }
-  /* the space that stood before the dot must not bring a "…" */
-  .players.multi[data-tight].room .me b {
-    text-overflow: clip;
-  }
+.players.multi:is([data-tight='300'], [data-tight='230']).room .me .dot {
+  display: none;
 }
-@container players (max-width: 230px) {
-  .players.multi[data-tight].room .me b {
-    font-size: 10.5px;
-  }
+/* the space that stood before the dot must not bring a "…" */
+.players.multi:is([data-tight='300'], [data-tight='230']).room .me b {
+  text-overflow: clip;
+}
+.players.multi[data-tight='230'].room .me b {
+  font-size: 10.5px;
 }
 /* two players on a phone held sideways: the clock goes under a name that needs its place */
 @media (orientation: landscape) and (min-width: 500px) and (max-height: 340px) {
@@ -463,6 +380,18 @@ summary,
 }
 .players.multi .player-info .muted {
   font-size: 12.5px;
+  white-space: normal; /* "not here yet" and "Black · first" take two lines on a narrow card */
+  text-wrap: balance;
+}
+.players.multi .clock {
+  margin-inline: auto; /* under the stone, not at the end of the line as beside a name */
+}
+/* a long word, such as orange in Polish, would not fit (useCardNames.ts) */
+.players.multi[data-small] .player {
+  padding-inline: 3px;
+}
+.players.multi[data-small] .player-info .muted {
+  font-size: 10.5px;
 }
 /* Five to eight players, or any number with clocks, on a short upright screen (an iPhone SE, a
    folded iPhone Duo, a small window): a card is one line, its numbered stone wearing the online

@@ -7,7 +7,7 @@
 // MIN, whose only aim is to make MAX lose. A five by any other player therefore
 // counts as a loss. That is pessimistic (real opponents also want to win
 // themselves), but it makes ordinary α–β pruning work again, so the same
-// iterative deepening, move ordering and time limit carry over from engine.ts.
+// iterative deepening, move ordering and time limit serve both (deepening.ts).
 //
 // Evaluation: for every player, count the windows of five that hold only that
 // player's stones (the same features and weights as the two-player Eval), and
@@ -25,24 +25,21 @@
 // in the turn order and their lines count for nothing, but their stones still
 // block everyone else's.
 
-import { CELLS, CENTER } from '@gomoku/shared/rules';
+import { CELLS } from '@gomoku/shared/rules';
 import type { Board } from '@gomoku/shared/rules';
+import { DEFAULT_OPTIONS, Effort, INF, WIN, deepen } from './deepening.ts';
+import type { SearchOptions, SearchResult } from './deepening.ts';
 import {
   ATTACK,
   CELL_WINDOWS,
-  DEFAULT_OPTIONS,
   DEFEND,
   DOUBLE_FOUR_AGAINST,
   EVAL_WEIGHTS,
   FOUR_TO_MOVE,
-  INF,
-  NEAR,
-  WIN,
-  WIN_THRESHOLD,
+  SearchPosition,
   WINDOW_CELLS,
   WINDOW_COUNT,
 } from './engine.ts';
-import type { MoveOrder, RootMove, SearchOptions, SearchResult } from './engine.ts';
 
 /** shared by every player without a four; never written to */
 const NO_FOURS: Set<number> = new Set<number>();
@@ -51,35 +48,28 @@ const NO_FOURS: Set<number> = new Set<number>();
  * An n-player position with incremental window counts, like Position in
  * engine.ts, plus the turn order (which skips players who left).
  */
-export class MultiPosition {
+export class MultiPosition extends SearchPosition {
   /** number of players */
   readonly n: number;
-  board: Int8Array;
   /** counts[p][w] = stones of player p inside window w (index 0 unused) */
   counts: Int8Array[];
   /** total[w] = stones of anyone inside window w */
   total: Int8Array;
-  /** near[cell] = how many stones lie within 2 steps of cell */
-  near: Int16Array;
   /** player to move, 1..n */
   side: number;
-  /** stones on the board */
-  stones: number;
   /** playing[p]: p still takes turns (false for players who left an online game) */
   readonly playing: boolean[];
   /** how many players still take turns */
   readonly active: number;
 
   constructor(board: Board, n: number, side: number, out: readonly number[] = []) {
+    super();
     this.n = n;
     this.playing = Array.from({ length: n + 1 }, (_, p) => p >= 1 && !out.includes(p));
     this.active = this.playing.filter(Boolean).length;
-    this.board = new Int8Array(CELLS);
     this.counts = Array.from({ length: n + 1 }, () => new Int8Array(WINDOW_COUNT));
     this.total = new Int8Array(WINDOW_COUNT);
-    this.near = new Int16Array(CELLS);
     this.side = side;
-    this.stones = 0;
     for (let cell = 0; cell < CELLS; cell++) {
       const p = board[cell];
       if (p >= 1 && p <= n) this.put(cell, p);
@@ -87,14 +77,12 @@ export class MultiPosition {
   }
 
   private put(cell: number, p: number): void {
-    this.board[cell] = p;
+    this.addStone(cell, p);
     const cnt = this.counts[p];
     for (const w of CELL_WINDOWS[cell]) {
       cnt[w]++;
       this.total[w]++;
     }
-    for (const x of NEAR[cell]) this.near[x]++;
-    this.stones++;
   }
 
   /** The player who moves after p (players who left are skipped). */
@@ -124,14 +112,12 @@ export class MultiPosition {
   /** Take back the last move, which was played on `cell`. */
   unmake(cell: number): void {
     this.side = this.prev(this.side);
+    this.removeStone(cell);
     const cnt = this.counts[this.side];
-    this.board[cell] = 0;
     for (const w of CELL_WINDOWS[cell]) {
       cnt[w]--;
       this.total[w]--;
     }
-    for (const x of NEAR[cell]) this.near[x]--;
-    this.stones--;
   }
 
   /** Did player p just complete five through `cell`? */
@@ -210,34 +196,13 @@ export class MultiPosition {
     }
     return s;
   }
-
-  /** All empty points within 2 steps of a stone (the centre on an empty board). */
-  nearbyEmpty(): number[] {
-    if (this.stones === 0) return [CENTER];
-    const out: number[] = [];
-    for (let cell = 0; cell < CELLS; cell++) if (this.board[cell] === 0 && this.near[cell] > 0) out.push(cell);
-    return out;
-  }
-
-  /** The `width` most promising nearby points, searched in the given order. */
-  candidates(width: number, order: MoveOrder = 'best'): number[] {
-    const scored = this.nearbyEmpty().map((cell) => ({ cell, s: this.quick(cell) }));
-    scored.sort((a, b) => b.s - a.s || a.cell - b.cell);
-    const top = scored.slice(0, width);
-    if (order === 'index') top.sort((a, b) => a.cell - b.cell);
-    else if (order === 'worst') top.reverse();
-    return top.map((x) => x.cell);
-  }
 }
-
-/** Thrown inside the search when the time is up, to unwind it at once. */
-const ABORT = Symbol('abort');
 
 /**
  * Best moves for `turn` in an n-player position, by paranoid α–β with
  * iterative deepening. Same options and result shape as the two-player search;
  * scores are from `turn`'s point of view (WIN: it wins even if everyone else
- * plays against it; LOSS: the others together can force one of them a five).
+ * plays against it; −WIN: the others together can force one of them a five).
  */
 export function searchMulti(
   board: Board,
@@ -251,14 +216,11 @@ export function searchMulti(
   const o: SearchOptions = { ...DEFAULT_OPTIONS, ...options };
   const me = turn;
   const pos = new MultiPosition(board, n, turn, out);
-  const start = performance.now();
-  const deadline = start + o.timeMs;
-  let nodes = 0;
-  let cutoffs = 0;
+  const effort = new Effort(o.timeMs);
   const pv: number[][] = Array.from({ length: o.maxDepth + 3 }, () => []);
 
   function value(depth: number, alpha: number, beta: number, ply: number): number {
-    if ((++nodes & 1023) === 0 && performance.now() > deadline) throw ABORT;
+    effort.visit();
     pv[ply] = [];
     if (depth === 0) return pos.evaluate(me);
     const moves = pos.candidates(o.width, o.order);
@@ -283,7 +245,7 @@ export function searchMulti(
           if (best > alpha) alpha = best;
         } else if (best < beta) beta = best;
         if (alpha >= beta) {
-          cutoffs++;
+          effort.cutoffs++;
           break;
         }
       }
@@ -291,50 +253,17 @@ export function searchMulti(
     return best;
   }
 
-  const result: SearchResult = {
-    depth: 0,
-    best: -1,
-    score: 0,
-    moves: [],
-    nodes: 0,
-    cutoffs: 0,
-    timeMs: 0,
-    iterations: [],
-  };
-  let rootOrder = pos.candidates(o.rootWidth, o.order);
-  if (rootOrder.length === 0) return result;
-
-  try {
-    for (let depth = Math.max(1, o.minDepth); depth <= o.maxDepth; depth++) {
-      const moves: RootMove[] = [];
-      let alpha = -INF;
-      for (const m of rootOrder) {
-        pos.make(m);
-        let v: number;
-        if (pos.isWinAt(m, me)) {
-          v = WIN - 1;
-          pv[1] = [];
-        } else v = value(depth - 1, o.alphaBeta && !o.exactRoot ? alpha : -INF, INF, 1);
-        pos.unmake(m);
-        moves.push({ cell: m, score: v, pv: [m, ...pv[1]] });
-        if (v > alpha) alpha = v;
-      }
-      moves.sort((a, b) => b.score - a.score);
-      if (o.order === 'best') rootOrder = moves.map((x) => x.cell);
-      result.depth = depth;
-      result.moves = moves;
-      result.best = moves[0].cell;
-      result.score = moves[0].score;
-      result.nodes = nodes;
-      result.cutoffs = cutoffs;
-      result.timeMs = performance.now() - start;
-      result.iterations.push({ depth, nodes, cutoffs, timeMs: result.timeMs, best: result.best, score: result.score });
-      onDepth?.({ ...result, iterations: [...result.iterations] });
-      if (Math.abs(result.score) >= WIN_THRESHOLD || performance.now() > deadline) break;
-    }
-  } catch (e) {
-    if (e !== ABORT) throw e;
-  }
-  result.timeMs = performance.now() - start;
-  return result;
+  return deepen(
+    o,
+    effort,
+    pos.candidates(o.rootWidth, o.order),
+    (cell, depth, alpha) => {
+      pos.make(cell);
+      const wins = pos.isWinAt(cell, me);
+      const score = wins ? WIN - 1 : value(depth - 1, alpha, INF, 1);
+      pos.unmake(cell);
+      return { cell, score, pv: wins ? [cell] : [cell, ...pv[1]] };
+    },
+    onDepth,
+  );
 }

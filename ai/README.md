@@ -8,7 +8,8 @@ Everything in this folder is the "brain" of the project. It has **no user interf
 ai/
 ├── game-playing/              Game Playing (course topic 9)
 │   ├── engine.ts              minimax with α–β pruning, cutoff + evaluation function,
-│   │                          move ordering, iterative deepening, the sub-tree builder
+│   │                          move ordering, the sub-tree builder
+│   ├── deepening.ts           iterative deepening and the time limit, for engine.ts and multi.ts
 │   ├── multi.ts               3–8 players: paranoid α–β (everyone else plays as one team)
 │   └── engine.test.ts, multi.test.ts
 └── neuro-symbolic/            Neuro-Symbolic AI
@@ -35,9 +36,9 @@ Finds the best move for the side to move. Used by the Analyze page, the bot and 
 | α–β pruning (`alpha >= beta` → stop looking at this node's other moves)                                               | `negamax()`; switch off with `alphaBeta: false` to compare |
 | Cutoff test: stop at a depth limit                                                                                    | `depth === 0` in `negamax()`                               |
 | Evaluation function: weighted sum of features (lines of five holding 1, 2, 3, 4 own stones; weights 1, 12, 120, 1500) | `Position.evaluate()`, `EVAL_WEIGHTS`                      |
-| Limiting the moves considered: only points within 2 steps of a stone, best 10–14                                      | `Position.candidates()`                                    |
+| Limiting the moves considered: only points within 2 steps of a stone, best 10–14                                      | `SearchPosition.candidates()`                              |
 | Move ordering: try the most promising moves first                                                                     | `Position.quick()` + `order: 'best'`                       |
-| Iterative deepening: depth 1, 2, 3 … until the time is up                                                             | the loop in `search()`                                     |
+| Iterative deepening: depth 1, 2, 3 … until the time is up                                                             | `deepen()` in `deepening.ts`                               |
 | The 2-ply tree shown on the page, with pruned branches                                                                | `buildTree()`                                              |
 
 Games for 3–8 players use `multi.ts`. It takes every other player as one team against the player to move (the _paranoid_ assumption, Sturtevant & Korf, 2000), so the same α–β, move ordering, iterative deepening and time limit apply: `searchMulti()`.
@@ -68,6 +69,9 @@ It follows the structure of the course lab `lab_neurosymbolic_cc_act.ipynb` (LLM
  two readings differ are marked too. After the person confirms, the
  game-playing engine finds the best move. The model never chooses a move.
 ```
+
+An answer without a single stone ends the reading at once: most likely the picture shows no board, and asking again
+would tempt the model to make stones up (measured with a real model on a picture of two balls).
 
 **Why the model points instead of writing the board.** At first the model wrote the
 board as 15 rows of `.` `X` `O`. That makes it count lines, which vision models do

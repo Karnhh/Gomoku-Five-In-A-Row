@@ -72,9 +72,9 @@
   margin-top: 44px;
   scroll-margin-top: calc(var(--nav-h) + 12px);
   /* sections far from view are laid out and drawn only as they come near, so a long page opens
-     within one frame; "auto" remembers each real height once seen, and scroll anchoring keeps the
-     view still as sections fill in. (This relies on .route fading without moving: a moving page
-     breaks the anchoring and links to a section land in the wrong place.) */
+     within one frame; "auto" remembers each real height once seen. Chrome and Firefox keep the view
+     still as sections fill in (scroll anchoring, which needs .route to fade without moving).
+     Safari does not, so links to a section go through scrollToPart.ts. */
   content-visibility: auto;
   contain-intrinsic-size: auto 700px;
 }

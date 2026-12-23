@@ -292,18 +292,15 @@
   }
 }
 /* The pickers above the analysis board follow the width of the board's own column, which is
-   narrow both on a phone held upright and on one held sideways (where the board fills the height):
+   narrow both on a phone held upright and on one held sideways (where it has half the screen):
    first tighter buttons so each fits beside its label, then the label above a picker that fills
-   the row. (Nothing in this column is fixed-position, so the container changes no overlay.) */
-.analyze-layout > div:first-child {
-  container: board-col / inline-size;
-}
-@container board-col (max-width: 420px) {
+   the row. */
+@media (max-width: 436px), (orientation: landscape) and (min-width: 500px) and (max-width: 910px) {
   .board-tools.top .seg button {
     padding-inline: 7px;
   }
 }
-@container board-col (max-width: 360px) {
+@media (max-width: 376px), (orientation: landscape) and (min-width: 500px) and (max-width: 790px) {
   .board-tools.top {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;

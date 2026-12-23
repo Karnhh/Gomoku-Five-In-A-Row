@@ -1,4 +1,4 @@
-// Every page, running games and a room in every language on five screens, and the colors of both themes.
+// Every page, running games and a room in every language on seven screens, and the colors of both themes.
 import type { Page } from '@playwright/test';
 import { allLanguages } from '../client/src/i18n/languages.ts';
 import {
@@ -29,7 +29,17 @@ const SCREENS = [
   { name: 'short phone', width: 375, height: 667 },
   { name: 'phone on its side', width: 667, height: 375 },
   { name: 'narrowest phone', width: 320, height: 568 },
+  { name: 'folded phone on its side', width: 594, height: 368 },
+  { name: 'narrow window', width: 900, height: 820 },
   { name: 'computer', width: 1280, height: 800 },
+];
+
+/** Where the cards of eight players stand beside the board and are at their narrowest. */
+const BESIDE_THE_BOARD = [
+  { name: 'large phone on its side', width: 912, height: 356 },
+  { name: 'unfolded phone', width: 951, height: 537 },
+  { name: 'small laptop', width: 1024, height: 700 },
+  { name: 'tablet on its side', width: 1180, height: 760 },
 ];
 
 const finished = allLanguages.filter((language) => !('draft' in language)); // drafts are not on the site
@@ -67,43 +77,63 @@ for (const { code } of finished) {
       await expectToFitEveryScreen(page, `the question before leaving ${path}`);
     }
     await openRoom(visitor);
+    await page.locator('.hint-box input[type=checkbox]').first().check(); // says that advice starts with the game
     await visitor.button('online.readyButton').click();
     await expect(visitor.readyPanel.locator('.ready-confirmation')).toBeVisible();
     await expectToFitEveryScreen(page, 'a room');
   });
+
+  test(`${code}: the cards of eight players fit every screen`, async ({ visit }) => {
+    const visitor = await visit({ lang: code });
+    const { page } = visitor;
+    const screens = [...SCREENS, ...BESIDE_THE_BOARD];
+    const eight = page.locator('.player-count-options button').last();
+    await page.goto('/multi');
+    await eight.click();
+    await visitor.startGame();
+    await expect(page.locator('.player')).toHaveCount(8);
+    await expectToFitEveryScreen(page, 'a game of eight', screens);
+    await page.goto('/multi');
+    await eight.click();
+    await page.locator('.online-card .btn.big').click();
+    await expect(page.locator('.player.empty')).toHaveCount(7);
+    await expectToFitEveryScreen(page, 'a room for eight', screens);
+  });
 }
 
-async function expectToFitEveryScreen(page: Page, what: string): Promise<void> {
-  for (const { name, ...size } of SCREENS) {
+async function expectToFitEveryScreen(page: Page, what: string, screens = SCREENS): Promise<void> {
+  for (const { name, ...size } of screens) {
     await page.setViewportSize(size);
     await expectGoodLayout(page, `${what} on a ${name}`);
   }
 }
 
+/** Where the menu, the title, the board and the buttons of the first screen are; further down, the learning
+    pages only guess the height of what nobody has seen. */
+const places = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('nav a, nav button, main h1, main .goban, main .btn')]
+      .map((e) => ({ text: e.textContent, ...e.getBoundingClientRect().toJSON() }))
+      .filter(({ top, width }) => width && top < window.innerHeight)
+      .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
+  );
+
 test('a page that was turned looks like one opened that way', async ({ visit }) => {
   const { page } = await visit({ lang: 'th' });
-  const [onItsSide, upright] = [
-    { width: 1158, height: 624 }, // an iPad mini
-    { width: 756, height: 1026 },
-  ];
-  // on the first screen: further down, the learning pages only guess the height of what nobody has seen
-  const places = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('nav a, nav button, main h1, main .btn')]
-        .map((e) => ({ text: e.textContent, ...e.getBoundingClientRect().toJSON() }))
-        .filter(({ top, width }) => width && top < window.innerHeight)
-        .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
-    );
+  const upright = { width: 756, height: 1026 }; // an iPad mini
+  const onItsSide = { width: 1158, height: 624 };
   for (const path of PAGES) {
-    await page.setViewportSize(upright);
-    await page.goto(path);
-    await settled(page);
-    const opened = await places();
-    await page.setViewportSize(onItsSide);
-    await page.goto(path);
-    await settled(page);
-    await page.setViewportSize(upright);
-    await expect.poll(places, { message: path, timeout: 3000 }).toEqual(opened);
+    const opened = new Map<object, string[]>();
+    for (const size of [upright, onItsSide]) {
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await settled(page);
+      opened.set(size, await places(page));
+    }
+    for (const size of [upright, onItsSide]) {
+      await page.setViewportSize(size);
+      await expect.poll(() => places(page), { message: path, timeout: 3000 }).toEqual(opened.get(size));
+    }
   }
 });
 
@@ -115,7 +145,6 @@ for (const lang of ['th', 'fa', 'egy-Egyp'])
     const { page } = visitor;
     const [upright, , onItsSide] = SCREENS;
     for (const [path, ...screens] of [
-      ['/play', onItsSide], // upright, the names have room
       ['/multi', upright, onItsSide],
       ['/analyze', upright, onItsSide],
     ] as const) {

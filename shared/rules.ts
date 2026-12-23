@@ -68,11 +68,6 @@ export function winningLine(board: Board, cell: number): number[] | null {
   return null;
 }
 
-/** True if the stone on `cell` is part of five or more in a row. */
-export function checkWin(board: Board, cell: number): boolean {
-  return winningLine(board, cell) !== null;
-}
-
 /** Scan the whole board (used for positions that were set up rather than played). */
 export function findWinner(board: Board): { winner: Player; line: number[] } | null {
   for (let cell = 0; cell < CELLS; cell++) {

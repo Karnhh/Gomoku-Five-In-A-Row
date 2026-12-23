@@ -15,6 +15,7 @@ import type { Attempt, BoardFromPicture, Corners, Point } from '@gomoku/ai/neuro
 import { cellLabel } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
+import { StepControls } from '../components/StepControls.tsx';
 import { useLang } from '../i18n/index.tsx';
 
 /** One of the model's answers, laid out for drawing: the grid its corners give and where each stone lands. */
@@ -239,18 +240,9 @@ export function NeuroDemo() {
           )}
         </div>
       </div>
-      <div className="widget-controls">
-        <button className="btn" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
-          {t('common.back')}
-        </button>
-        <button className="btn primary" onClick={() => setStep(Math.min(last, step + 1))} disabled={step >= last}>
-          {t('common.next')}
-        </button>
-        <button className="btn" onClick={() => setStep(0)} disabled={step === 0}>
-          {t('common.restart')}
-        </button>
-        <span className="muted small">{t('boardReader.stepOf', { step, last })}</span>
-      </div>
+      <StepControls step={step} last={last} onStep={setStep}>
+        {t('boardReader.stepOf', { step, last })}
+      </StepControls>
     </div>
   );
 }

@@ -6,22 +6,14 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { parse, valueNames } from './format.ts';
 import { allLanguages, numberLocales, pluralLocales } from './languages.ts';
+import { textsOf } from './testTexts.ts';
 
 const src = new URL('../', import.meta.url);
 const folders = readdirSync(new URL('locales/', src), { withFileTypes: true })
   .filter((f) => f.isDirectory())
   .map((f) => f.name);
 
-/** All texts of a language as "file.key" → text. */
-function texts(lang: string): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const file of readdirSync(new URL(`locales/${lang}/`, src))) {
-    const json: Record<string, string> = JSON.parse(readFileSync(new URL(`locales/${lang}/${file}`, src), 'utf8'));
-    for (const [key, text] of Object.entries(json)) out.set(`${file.replace('.json', '')}.${key}`, text);
-  }
-  return out;
-}
-const english = texts('en-US');
+const english = textsOf('en-US');
 
 /** The plural arguments of a message, each with its options. */
 function plurals(message: string): string[][] {
@@ -37,13 +29,30 @@ function plurals(message: string): string[][] {
   return found;
 }
 
+/** A text as it looks on a button: no marks for bold words, no arrows or spaces around it. */
+const label = (text: string) => text.replace(/<[^>]+>/g, '').replace(/^[\s←→×☰…]+|[\s←→×☰…]+$/g, '');
+
+/** What a text has between quotation marks, whichever a language uses. */
+const quoted = (text: string) =>
+  [...text.matchAll(/[“„«「]([^“”„«»「」]+)[“”»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
+
+/** The buttons, tabs and headings an English text names: for each, the keys of the texts it may be. */
+const named = new Map(
+  [...english].map(([key, text]) => [
+    key,
+    quoted(text)
+      .map((name) => [...english.keys()].filter((k) => label(english.get(k)!).toLowerCase() === name.toLowerCase()))
+      .filter((keys) => keys.length > 0),
+  ]),
+);
+
 test('every folder is a listed language and the other way round', () => {
   assert.deepEqual(folders.sort(), allLanguages.map((l) => l.code).sort());
 });
 
 for (const language of allLanguages) {
   const lang = language.code;
-  const own = texts(lang);
+  const own = textsOf(lang);
 
   test(`${lang}: has only known texts, with the same values as English`, () => {
     for (const [key, text] of own) {
@@ -61,6 +70,21 @@ for (const language of allLanguages) {
   test(`${lang}: the manual calls the player-number option what the game calls it`, () => {
     const option = own.get('multiplayer.playerNumbersOnStones');
     assert.ok(own.get('manual.showsEachStonesPlayerNumber')?.startsWith(`<b>${option}</b>`));
+  });
+
+  test(`${lang}: a text that names a button in quotation marks uses its label`, () => {
+    for (const [key, text] of own) {
+      assert.doesNotMatch(text.replace(/'[{}]'/g, ''), /["']/, `${lang} ${key}: straight quotation marks`);
+      const names = quoted(text);
+      for (const keys of named.get(key) ?? []) {
+        // the last letter may change: Georgian declines the name
+        const labels = keys.map((k) => label(own.get(k) ?? ''));
+        assert.ok(
+          labels.some((l) => names.some((name) => name.startsWith(l.length > 3 ? l.slice(0, -1) : l))),
+          `${lang} ${key} does not name “${labels[0]}”`,
+        );
+      }
+    }
   });
 
   test(`${lang}: has rules for numbers and plurals, its own or borrowed ones`, () => {
@@ -103,7 +127,7 @@ test('American and British English say the same', () => {
   };
   const spelling = (text: string) =>
     Object.entries(american).reduce((s, [gb, us]) => s.replace(new RegExp(`${gb}(?!is)`, 'g'), us), text.toLowerCase());
-  for (const [key, text] of texts('en-GB')) {
+  for (const [key, text] of textsOf('en-GB')) {
     assert.equal(spelling(text), english.get(key)?.toLowerCase(), key);
     assert.doesNotMatch(text.replace(/\{\w+/g, ''), /\b(color|center|analyz|gray|favor|behavior)/i, `en-GB ${key}`);
   }

@@ -1,39 +1,21 @@
 // End-to-end over real HTTP: two-player rooms, logging and health, against the in-memory store.
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { parseLabel } from '@gomoku/shared/rules';
 import { createApp } from './app.ts';
 import { MemoryStore } from './store.ts';
+import { testApi } from './testApi.ts';
 
-let server: Server;
 const store = new MemoryStore();
-let base = '';
 let now = 1_000_000;
 
-before(async () => {
-  const app = createApp(
+const { call } = testApi(() =>
+  createApp(
     store,
     () => now,
     () => ({ kind: 'off', model: null, models: [] }),
-  );
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
-  });
-  base = `http://localhost:${(server.address() as AddressInfo).port}/api`;
-});
-after(() => server.close());
-
-async function call(method: string, path: string, token?: string, body?: unknown) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { status: res.status, body: (await res.json()) as any };
-}
+  ),
+);
 const L = (s: string) => parseLabel(s)!;
 
 const ready = (code: string, token: string, value = true, game = 1) =>

@@ -12,7 +12,7 @@ const SOFT_HYPHEN = '\u00ad';
 const TH = '\\u0E00-\\u0E7F';
 
 /** Thai words that count or measure the number before them (Thai has no spaces, so whatever follows is fine) */
-const TH_UNITS = 'ตัว|ตา|คน|วินาที|นาที|ชั้น|จุด|ครั้ง|เม็ด|แถว|ช่อง|แบบ|ข้อ|รอบ|เท่า|ตำแหน่ง|ทาง|ด่าน';
+const TH_UNITS = 'ตัว|ตา|คน|วินาที|นาที|วิ|ชั้น|จุด|ครั้ง|เม็ด|แถว|ช่อง|แบบ|ข้อ|รอบ|เท่า|ตำแหน่ง|ทาง|ด่าน';
 /** English units, as whole words */
 const EN_UNITS =
   'ms|s|px|players?|moves?|minutes?|seconds?|stones?|ply|plies|points?|rows?|times|ways?|nodes?|gates?|steps?';
@@ -52,6 +52,9 @@ const LAISUE_BEFORE = new RegExp(`([${TH}]) (?=[๐-๙]{1,3}(?![๐-๙.,:]))`,
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
+/** "Black · moves first": the dot ends a line, it never starts one */
+const DOT = / ·(?= )/g;
+
 /** Polish words of one letter ("w", "i", "z"), which never end a line in print. */
 const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
 
@@ -61,7 +64,7 @@ export function keepTogether(text: string, lang?: string): string {
   if (lang === 'ka') text = georgian(text);
   if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
-  text = text.replace(TIGHT_RANGE, `$1${JOINER}`);
+  text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(DOT, `${NBSP}·`);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
   const join = `$1${JOINER}`;

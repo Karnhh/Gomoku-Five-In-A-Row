@@ -403,7 +403,7 @@
   min-height: 50px;
   font-size: 15px;
 }
-.advisor summary .mono {
+.advisor summary span {
   margin-inline-start: auto;
   font-size: 13px;
   color: var(--muted);

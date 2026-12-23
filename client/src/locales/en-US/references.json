@@ -22,7 +22,7 @@
   "lineOfFiveCountingEvaluation": "The line-of-five counting evaluation function and its weights 1, 12, 120, 1500.",
   "candidateLimitingWithin2Steps": "Candidate limiting (within 2 steps of a stone), the quick score for move ordering, iterative deepening, and writing the search in negamax form, none of which are in the Chapter 6 slides.",
   "estimateOfTimeNeededTo": "The estimate of the time needed to search the whole tree (about 10⁵⁷ years), computed from a game-tree size of 10⁷⁰ and this site’s engine speed of about 10⁵ nodes per second.",
-  "neuroSymbolicBoardReadingPrompt": "The neuro-symbolic board reading: the prompt that has the model point at the grid corners and the stones, placing them with a homography, the geometry and rules checks, and the comparison of two readings, designed after the structure of the course's neuro-symbolic lab.",
+  "neuroSymbolicBoardReadingPrompt": "The neuro-symbolic board reading: the prompt that has the model point at the grid corners and the stones, placing them with a homography, the geometry and rules checks, and the comparison of two readings, designed after the structure of the course’s neuro-symbolic lab.",
   "boardReadingResultsInSection": "The board-reading results in section 10 of the Theory page (points read wrong by each method and model) come from this site’s own tests, on a small number of screenshots and photos.",
   "boardDiagramsPatternExamplesAnd": "The board, the diagrams, the pattern examples and every demo.",
   "figureOf572LinesIs": "The figure of 572 lines is computed by this site’s code and checked by a unit test; 549,946 is the number of nodes in the whole Tic-Tac-Toe game tree, which the Theory page uses for comparison.",

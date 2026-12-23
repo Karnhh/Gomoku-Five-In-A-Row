@@ -3,6 +3,7 @@
 // (3, 12, 8 / 2, 4, 6 / 14, 5, 2).
 import { useMemo, useState } from 'react';
 import { type MessageKey, type Values, useLang } from '../i18n/index.tsx';
+import { StepControls } from './StepControls.tsx';
 
 /** The leaf values under MIN nodes A, B and C. */
 const LEAVES = [
@@ -212,21 +213,9 @@ export default function MinimaxDemo({ alphaBeta }: { alphaBeta: boolean }) {
         {t(f.msg.key, f.msg.values)}
       </p>
 
-      <div className="widget-controls">
-        <button className="btn" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
-          {t('common.back')}
-        </button>
-        <button className="btn primary" onClick={() => setStep(Math.min(last, step + 1))} disabled={step >= last}>
-          {t('common.next')}
-        </button>
-        <button className="btn" onClick={() => setStep(last)} disabled={step >= last}>
-          {t('learn.skipToEnd')}
-        </button>
-        <button className="btn" onClick={() => setStep(0)} disabled={step === 0}>
-          {t('common.restart')}
-        </button>
-        <span className="muted small">{t('learn.stepOfOf9Leaves', { step, last, seen: f.seen })}</span>
-      </div>
+      <StepControls step={step} last={last} onStep={setStep} skip>
+        {t('learn.stepOfOf9Leaves', { step, last, seen: f.seen })}
+      </StepControls>
     </div>
   );
 }

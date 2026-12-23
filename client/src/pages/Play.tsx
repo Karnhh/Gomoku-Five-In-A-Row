@@ -1,6 +1,6 @@
 // The play page (/play): a two-player game on one device (clock, undo, advice),
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { boardFromMoves, cellLabel } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -10,7 +10,9 @@ import { HintBox } from '../components/HintBox.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
 import { Modes } from '../components/Studio.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
-import { SlidingChoices } from '../components/SlidingChoices.tsx';
+import { usePlacing } from '../components/usePlacing.ts';
+import { Check } from '../components/Check.tsx';
+import { ChoiceField, MinutesField } from '../components/ChoiceField.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { useCardNames } from '../components/useCardNames.ts';
 import { ONLINE_ENABLED } from '../online/flag.ts';
@@ -70,7 +72,6 @@ export default function Play() {
     hintMs: 1000,
   });
   const [game, setGame] = useState<TwoPlayerGame | null>(null);
-  const [pending, setPending] = useState<number | null>(null);
 
   const moves = game?.moves;
   const board = useMemo(() => boardFromMoves(moves ?? []), [moves]);
@@ -100,53 +101,37 @@ export default function Play() {
   function start() {
     const blackIs: 0 | 1 = settings.first === 'p1' ? 0 : settings.first === 'p2' ? 1 : Math.random() < 0.5 ? 0 : 1;
     setGame(startTwoPlayerGame(game?.bot ?? bot, blackIs, settings.minutes, performance.now()));
-    setPending(null);
+    unmark();
     // the settings page may have been scrolled down to this button: the game starts at the top
     window.scrollTo({ top: 0 });
   }
 
   const place = useCallback((cell: number, expectedMoves: TwoPlayerGame['moves']) => {
-    setPending(null);
     const now = performance.now();
     setGame((g) => (g ? placeTwoPlayerMove(g, cell, expectedMoves, now) : g));
   }, []);
 
   const botMove = useBotMove(board, turn, moves, running && botTurn, difficulty, place);
 
-  // stable references, so the board is not redrawn on every clock tick
-  const tapRef = useRef(tap);
-  tapRef.current = tap;
-  const onTap = useCallback((cell: number) => tapRef.current(cell), []);
-  const pendingStone = useMemo(
-    () => (pending !== null && running ? { cell: pending, color: turn } : null),
-    [pending, running, turn],
-  );
-
-  function tap(cell: number) {
-    if (!running || botTurn) return;
-    if (!settings.confirm || pending === cell) place(cell, game.moves);
-    else setPending(cell);
-  }
+  const { onPlay, pending, unmark } = usePlacing({
+    moves,
+    turn,
+    confirm: settings.confirm,
+    place: running && !botTurn ? (cell) => place(cell, game.moves) : null,
+  });
 
   function undo() {
-    setPending(null);
     const now = performance.now();
     setGame((g) => (g ? undoTwoPlayerMove(g, now) : g));
   }
 
   function resign() {
-    setPending(null);
     const now = performance.now();
     setGame((g) => (g ? resignTwoPlayerGame(g, now) : g));
   }
 
   // ---------- setup screen ----------
   if (!game) {
-    const firstOptions: [First, string][] = [
-      ['p1', bot ? t('play.youFirst') : t('play.player1First')],
-      ['p2', bot ? t('play.botFirst') : t('play.player2First')],
-      ['random', t('common.random')],
-    ];
     return (
       <main className="page play-setup">
         <h1>{t('common.startNewGame')}</h1>
@@ -158,73 +143,34 @@ export default function Play() {
             <h2>{bot ? t('play.playAgainstBot') : t('play.passAndPlay')}</h2>
             <p className="muted">{bot ? t('play.botPicksFromItsTop') : t('play.takeTurnsOnThisDevice')}</p>
             {bot && (
-              <div className="field">
-                <span className="field-label" id="bot-difficulty">
-                  {t('play.difficulty')}
-                </span>
-                <SlidingChoices role="group" aria-labelledby="bot-difficulty">
-                  {BOT_DIFFICULTIES.map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      aria-pressed={difficulty === level}
-                      onClick={() => setSettings((s) => ({ ...s, difficulty: level }))}
-                    >
-                      {difficultyNames[level]}
-                    </button>
-                  ))}
-                </SlidingChoices>
-              </div>
+              <ChoiceField
+                label={t('play.difficulty')}
+                options={BOT_DIFFICULTIES.map((level) => [level, difficultyNames[level]])}
+                value={difficulty}
+                onChange={(difficulty) => setSettings((s) => ({ ...s, difficulty }))}
+              />
             )}
             <GameSettings minutes={settings.minutes}>
-              <div className="field">
-                <span className="field-label" id="first-player">
-                  {t('common.whoMovesFirstPlaysBlack')}
-                </span>
-                <SlidingChoices role="group" aria-labelledby="first-player">
-                  {firstOptions.map(([v, label]) => (
-                    <button
-                      key={v}
-                      aria-pressed={settings.first === v}
-                      onClick={() => setSettings((s) => ({ ...s, first: v }))}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </SlidingChoices>
-              </div>
-              <div className="field">
-                <span className="field-label" id="game-time">
-                  {t('common.totalThinkingTimePerPlayer')}
-                </span>
-                <SlidingChoices role="group" aria-labelledby="game-time">
-                  {[0, 3, 5, 10].map((m) => (
-                    <button
-                      key={m}
-                      aria-pressed={settings.minutes === m}
-                      onClick={() => setSettings((s) => ({ ...s, minutes: m }))}
-                    >
-                      {m === 0 ? t('common.noClock') : t('common.min', { minutes: m })}
-                    </button>
-                  ))}
-                </SlidingChoices>
-              </div>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={settings.hint}
-                  onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
-                />
-                <span>{t('common.showNextMoveAdviceCan')}</span>
-              </label>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={settings.confirm}
-                  onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
-                />
-                <span>{t('common.tapTwiceToConfirmMove')}</span>
-              </label>
+              <ChoiceField
+                label={t('common.whoMovesFirstPlaysBlack')}
+                options={[
+                  ['p1', bot ? t('play.youFirst') : t('play.player1First')],
+                  ['p2', bot ? t('play.botFirst') : t('play.player2First')],
+                  ['random', t('common.random')],
+                ]}
+                value={settings.first}
+                onChange={(first) => setSettings((s) => ({ ...s, first }))}
+              />
+              <MinutesField
+                minutes={settings.minutes}
+                onChange={(minutes) => setSettings((s) => ({ ...s, minutes }))}
+              />
+              <Check checked={settings.hint} onChange={(hint) => setSettings((s) => ({ ...s, hint }))}>
+                {t('common.showNextMoveAdviceCan')}
+              </Check>
+              <Check checked={settings.confirm} onChange={(confirm) => setSettings((s) => ({ ...s, confirm }))}>
+                {t('common.tapTwiceToConfirmMove')}
+              </Check>
             </GameSettings>
             <button className="btn primary big" onClick={start}>
               {t('common.startGame')}
@@ -245,7 +191,7 @@ export default function Play() {
   if (!res) {
     status =
       pending !== null
-        ? t('common.tapAgainToConfirm', { point: cellLabel(pending) })
+        ? t('common.tapAgainToConfirm', { point: cellLabel(pending.cell) })
         : botTurn
           ? botMove.failed
             ? t('play.botCouldNotFindMove')
@@ -294,11 +240,11 @@ export default function Play() {
         <div className="play-board">
           <Board
             board={board}
-            onPlay={running && !botTurn ? onTap : undefined}
+            onPlay={onPlay}
             lastMove={game.moves[game.moves.length - 1] ?? null}
             winLine={res?.line}
             heat={advice.heat}
-            pending={pendingStone}
+            pending={pending}
             hoverColor={running && !botTurn ? turn : null}
             label={t('common.fiveInRowBoard')}
           />
@@ -335,15 +281,7 @@ export default function Play() {
             <button className="btn primary" onClick={() => requestExit(start)}>
               {t('common.newGame')}
             </button>
-            <button
-              className="btn"
-              onClick={() =>
-                requestExit(() => {
-                  setGame(null);
-                  setPending(null);
-                })
-              }
-            >
+            <button className="btn" onClick={() => requestExit(() => setGame(null))}>
               {t('common.settings')}
             </button>
           </div>

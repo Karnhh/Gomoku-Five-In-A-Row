@@ -243,6 +243,15 @@ test('the loop gives up after three tries and reports why', async () => {
   assert.equal(out.attempts[2].feedback, null); // nothing is sent after the last try
 });
 
+test('an answer without stones, as for a picture without a board, is no board and is not asked again', async () => {
+  const out = await readWithFeedback('data:,', scripted([json({ corners: snake(SQUARE), black: [], white: [] })]));
+  assert.equal(out.board, null);
+  assert.deepEqual(
+    out.attempts.map(({ failedGate, feedback }) => [failedGate, feedback]),
+    [[1, null]],
+  );
+});
+
 test('the whole pipeline with the mock model exercises the geometry and rules gates', async () => {
   const out = await boardFromPicture('data:image/png;base64,MAIN', mockModel());
   assert.deepEqual(out.board, MOCK_BOARD);

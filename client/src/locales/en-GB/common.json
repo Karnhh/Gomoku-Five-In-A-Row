@@ -83,7 +83,7 @@
   "creating": "Creating…",
   "onlineRoomsAreUnavailable": "Online rooms are unavailable.",
   "couldNotReachServerCheck": "Could not reach the server. Check your connection and try again.",
-  "couldntCreateRoomTryAgain": "Couldn't create the room. Try again.",
+  "couldntCreateRoomTryAgain": "Couldn’t create the room. Try again.",
   "orEnterYourFriendsRoom": "Or enter your friend’s room code",
   "enter5CharacterCode": "Enter the 5-character code your friend sent you.",
   "roomCodesNeverContain": "Room codes never contain 0, O, 1 or I. Check the code and try again.",

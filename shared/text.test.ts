@@ -19,8 +19,14 @@ test('a number keeps the word it counts', () => {
   assert.equal(keepTogether('ได้ 5 ตัวก่อนชนะ'), `ได้${N}5${N}ตัวก่อนชนะ`);
   assert.equal(keepTogether('Done in 1.0 s'), `Done in 1.0${N}s`);
   assert.equal(keepTogether('คิดเสร็จใน 1.0 วินาที'), `คิดเสร็จใน 1.0${N}วินาที`);
+  assert.equal(keepTogether('0.3 วิ'), `0.3${N}วิ`);
   assert.equal(keepTogether('8 players'), `8${N}players`);
   assert.equal(keepTogether('Player 8'), `Player${N}8`);
+});
+
+test('a dot between two parts stays with the first one', () => {
+  assert.equal(keepTogether('Black · moves first'), `Black${N}· moves first`);
+  assert.equal(keepTogether(' · first'), `${N}· first`);
 });
 
 test('text without numbers, long numbers and times are left alone', () => {
