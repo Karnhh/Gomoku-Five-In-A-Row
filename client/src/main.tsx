@@ -80,8 +80,8 @@ async function loadTexts(lang = initialLang()): Promise<Lang> {
     await loadMessages(lang, 'main');
     return lang;
   } catch {
-    await loadMessages('en', 'main');
-    return 'en';
+    await loadMessages('en-US', 'main');
+    return 'en-US';
   }
 }
 

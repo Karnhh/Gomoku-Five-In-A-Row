@@ -475,7 +475,7 @@ export default function PictureImport({
                 <summary>{readingSummary(result)}</summary>
                 <div className="ns-reading">
                   <b>{zoomed ? t('photo.readingPictureCroppedToBoard') : t('photo.readingPicture')}</b>
-                  {lang !== 'en' && <p className="muted small">{t('photo.reasonsInEnglish')}</p>}
+                  {!lang.startsWith('en') && <p className="muted small">{t('photo.reasonsInEnglish')}</p>}
                   <ol className="ns-attempts">
                     {result.reading.attempts.map((a, i) => (
                       <li key={i} className={a.failedGate ? 'fail' : 'pass'}>

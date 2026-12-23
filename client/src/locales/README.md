@@ -1,6 +1,6 @@
 # Site texts
 
-One folder per language, the same files in each. English (`en/`) defines which texts exist.
+One folder per language, the same files in each. American English (`en-US/`) defines which texts exist.
 
 | Files                                                                               | Loaded                              |
 | ----------------------------------------------------------------------------------- | ----------------------------------- |
@@ -12,7 +12,7 @@ A visitor downloads only the language they read.
 ## Add a language
 
 1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`. So does one with two spellings; if the registry has no tag for a spelling, use a private one: `hrx-x-boll`. Chrome knows few small languages: give those `names`, `numbersLike` and `pluralsLike` too.
-2. Copy `en/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
+2. Copy `en-US/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
 3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
 4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
 5. When every text is translated and checked on the pages, remove `draft: true`. The tests then require the language to be complete.
@@ -32,6 +32,10 @@ A visitor downloads only the language they read.
 - Keep spaces at the start or end of a text: it joins another one.
 - `\n` in `home.tagline` sets the line breaks by hand. Break where a reader would pause.
 - `photo.cameraSideWords` lists words, separated by `|`, that a camera's name uses for its side.
+
+## English
+
+`en-US` and `en-GB` hold the same sentences. Change a text in both; a test names the ones that differ in more than spelling. Browsers set to English get American English in the United States, Puerto Rico and the Philippines, and British English everywhere else.
 
 ## Right-to-left languages
 

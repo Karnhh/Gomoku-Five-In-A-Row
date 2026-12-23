@@ -21,7 +21,7 @@ function texts(lang: string): Map<string, string> {
   }
   return out;
 }
-const english = texts('en');
+const english = texts('en-US');
 
 /** The plural arguments of a message, each with its options. */
 function plurals(message: string): string[][] {
@@ -66,7 +66,7 @@ for (const language of allLanguages) {
   test(`${lang}: has rules for numbers and plurals, its own or borrowed ones`, () => {
     if (lang.endsWith('-Egyp')) return; // writes its numbers itself
     const known = (kind: { supportedLocalesOf(tags: string[]): string[] }, tags: string[]) =>
-      kind.supportedLocalesOf(tags.filter((tag) => tag !== 'en' || lang === 'en')).length > 0;
+      kind.supportedLocalesOf(tags.filter((tag) => tag !== 'en' || lang.startsWith('en'))).length > 0;
     assert.ok(known(Intl.NumberFormat, numberLocales(lang)), `${lang} needs numbersLike in languages.ts`);
     assert.ok(known(Intl.PluralRules, pluralLocales(lang)), `${lang} needs pluralsLike in languages.ts`);
   });
@@ -87,6 +87,27 @@ for (const language of allLanguages) {
     else assert.deepEqual(missing, [], `${lang} misses ${missing.length} texts`);
   });
 }
+
+test('American and British English say the same', () => {
+  const american: Record<string, string> = {
+    colour: 'color',
+    analys: 'analyz', // analyse, analysing; not analysis
+    centre: 'center',
+    licences: 'licenses',
+    specialised: 'specialized',
+    draughts: 'checkers',
+    autumn: 'fall',
+    'noughts and crosses on 3×3': 'tic-tac-toe on 3×3',
+    'noughts and crosses': 'tic-tac-toe',
+    'game tree of tic-tac-toe': 'tic-tac-toe game tree',
+  };
+  const spelling = (text: string) =>
+    Object.entries(american).reduce((s, [gb, us]) => s.replace(new RegExp(`${gb}(?!is)`, 'g'), us), text.toLowerCase());
+  for (const [key, text] of texts('en-GB')) {
+    assert.equal(spelling(text), english.get(key)?.toLowerCase(), key);
+    assert.doesNotMatch(text.replace(/\{\w+/g, ''), /\b(color|center|analyz|gray|favor|behavior)/i, `en-GB ${key}`);
+  }
+});
 
 const callee = (node: ts.Node) =>
   ts.isCallExpression(node) && ts.isIdentifier(node.expression) ? node.expression.text : undefined;

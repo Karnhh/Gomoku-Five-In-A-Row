@@ -2,23 +2,23 @@
 // they read, in two parts: what every page needs, then the long texts of the learning pages.
 import { PAGE_FILES } from './files.ts';
 import { direction, languages, type Lang } from './languages.ts';
-import type common from '../locales/en/common.json';
-import type appearance from '../locales/en/appearance.json';
-import type home from '../locales/en/home.json';
-import type play from '../locales/en/play.json';
-import type online from '../locales/en/online.json';
-import type multiplayer from '../locales/en/multiplayer.json';
-import type analyze from '../locales/en/analyze.json';
-import type photo from '../locales/en/photo.json';
-import type learn from '../locales/en/learn.json';
-import type boardReader from '../locales/en/boardReader.json';
-import type patterns from '../locales/en/patterns.json';
-import type manual from '../locales/en/manual.json';
-import type references from '../locales/en/references.json';
+import type common from '../locales/en-US/common.json';
+import type appearance from '../locales/en-US/appearance.json';
+import type home from '../locales/en-US/home.json';
+import type play from '../locales/en-US/play.json';
+import type online from '../locales/en-US/online.json';
+import type multiplayer from '../locales/en-US/multiplayer.json';
+import type analyze from '../locales/en-US/analyze.json';
+import type photo from '../locales/en-US/photo.json';
+import type learn from '../locales/en-US/learn.json';
+import type boardReader from '../locales/en-US/boardReader.json';
+import type patterns from '../locales/en-US/patterns.json';
+import type manual from '../locales/en-US/manual.json';
+import type references from '../locales/en-US/references.json';
 
 type Json<File> = Exclude<keyof File & string, 'default'>;
 
-/** The files of a language folder. English has every key, so it defines them. */
+/** The files of a language folder. American English has every key, so it defines them. */
 interface Keys {
   common: Json<typeof common>;
   appearance: Json<typeof appearance>;
@@ -64,7 +64,7 @@ async function read(lang: string, part: Part): Promise<Record<string, string>> {
  * left-to-right run (U+2066 … U+2069), or its punctuation would jump to the wrong end.
  */
 async function readEnglishFor(lang: Lang, part: Part): Promise<Record<string, string>> {
-  const texts = await read('en', part);
+  const texts = await read('en-US', part);
   if (direction(lang) === 'ltr') return texts;
   return Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, `\u2066${text}\u2069`]));
 }

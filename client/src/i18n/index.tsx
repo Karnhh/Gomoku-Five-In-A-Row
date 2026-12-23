@@ -45,7 +45,7 @@ function translateRich(lang: Lang, key: MessageKey, values: Record<string, React
   return createElement(Fragment, null, ...glue(formatParts<ReactNode>(message(lang, key), values, lang, bold)));
 }
 
-const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'en', setLang: () => {} });
+const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'en-US', setLang: () => {} });
 
 /** Holds the current language for everything inside it, and keeps the page's language, direction and title in step. */
 export function LangProvider({ initial, children }: { initial: Lang; children: ReactNode }) {

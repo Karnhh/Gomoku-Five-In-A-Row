@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { direction, languageName, languages, searchLanguages } from './languages.ts';
+import { direction, languageName, languages, searchLanguages, suited } from './languages.ts';
 
 const many = [
   ...languages,
@@ -24,6 +24,15 @@ test('knows which way a language reads, by its script', () => {
     assert.equal(direction(code), 'rtl', code);
   for (const code of ['th', 'en', 'de', 'pa-Guru', 'az', 'ja', 'mn-Mong', 'egy'])
     assert.equal(direction(code), 'ltr', code);
+});
+
+test('a browser gets its own kind of English', () => {
+  for (const tag of ['en', 'en-US', 'en-us', 'en-PH']) assert.equal(suited(tag), 'en-US', tag);
+  for (const tag of ['en-GB', 'en-AU', 'en-IN', 'en-NZ', 'en-CA']) assert.equal(suited(tag), 'en-GB', tag);
+  assert.equal(suited('de-AT'), 'de');
+  assert.equal(suited('hrx'), 'hrx');
+  assert.equal(suited('fil'), undefined); // Filipino, not Finnish
+  assert.equal(suited('not a tag'), undefined);
 });
 
 test('names a language in the language of the page', () => {
