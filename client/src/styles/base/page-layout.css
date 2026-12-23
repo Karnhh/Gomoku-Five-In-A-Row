@@ -280,12 +280,13 @@
     white-space: normal;
   }
 }
-/* Long words that browsers do not divide: these tables need the narrow form on every phone. */
+/* Long words that browsers do not divide (Polish ones only Safari and Chrome on a Mac do): these
+   tables need the narrow form on every phone. */
 @media (max-width: 440px) {
-  :root:is(:lang(hrx), :lang(ka)) .data-table {
+  :root:is(:lang(hrx), :lang(ka), :lang(pl)) .data-table {
     font-size: 13px;
   }
-  :root:is(:lang(hrx), :lang(ka)) .data-table :is(th, td) {
+  :root:is(:lang(hrx), :lang(ka), :lang(pl)) .data-table :is(th, td) {
     padding: 5px 4px;
     white-space: normal;
   }
