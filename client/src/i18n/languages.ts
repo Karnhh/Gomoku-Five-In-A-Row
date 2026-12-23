@@ -39,6 +39,36 @@ export const allLanguages = [
     },
     numbersLike: 'it',
   },
+  {
+    code: 'hrx', // Wiesemann's spelling, written as it sounds
+    name: 'Hunsrik',
+    names: {
+      th: 'ฮุนสริก ตามเสียง',
+      en: 'Hunsrik, phonetic',
+      de: 'Hunsrückisch, lautnah',
+      fa: 'هونسریکی، آوایی',
+      ja: 'フンスリック語・表音式',
+      pl: 'hunsrik, zapis fonetyczny',
+      ka: 'ჰუნსრიკული, ფონეტიკური',
+    },
+    numbersLike: 'pt',
+    pluralsLike: 'de',
+  },
+  {
+    code: 'hrx-x-boll', // Boll's spelling; the registry has no variant of hrx, so the tag is a private one
+    name: 'Hunsrickisch',
+    names: {
+      th: 'ฮุนสริก แบบเยอรมัน',
+      en: 'Hunsrik, German style',
+      de: 'Hunsrückisch, deutschnah',
+      fa: 'هونسریکی، به سبک آلمانی',
+      ja: 'フンスリック語・ドイツ語式',
+      pl: 'hunsrik, zapis niemiecki',
+      ka: 'ჰუნსრიკული, გერმანული',
+    },
+    numbersLike: 'pt',
+    pluralsLike: 'de',
+  },
   { code: 'fa', name: 'فارسی' },
   { code: 'ka', name: 'ქართული', numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
   {

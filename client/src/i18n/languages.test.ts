@@ -34,7 +34,8 @@ test('names a language in the language of the page', () => {
 });
 
 test('finds a language by its own name, the name readers use, or its code', () => {
-  for (const typed of ['Deutsch', 'german', 'เยอรมัน', 'DE']) assert.deepEqual(codes(typed), ['de'], typed);
+  // Hunsrik in German-based spelling may follow
+  for (const typed of ['Deutsch', 'german', 'เยอรมัน', 'DE']) assert.equal(codes(typed)[0], 'de', typed);
   assert.deepEqual(codes('turkce'), ['tr']);
   assert.deepEqual(codes('فار'), ['fa']);
   assert.deepEqual(codes('เนปาล'), ['ne']);
