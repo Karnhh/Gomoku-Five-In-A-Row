@@ -1,0 +1,106 @@
+// A small web host that answers like Vercel: an address it does not know gets the site's page, and so
+// does a file that is no longer there. A test can take files away or put a newer version online.
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SITE = fileURLToPath(new URL('../dist/site', import.meta.url));
+
+/** What Vercel sends with every file. */
+const { headers } = JSON.parse(readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8')) as {
+  headers: { headers: { key: string; value: string }[] }[];
+};
+const HEADERS = {
+  ...Object.fromEntries(headers[0].headers.map(({ key, value }) => [key, value])),
+  'Cache-Control': 'public, max-age=0, must-revalidate',
+};
+
+const TYPES: Record<string, string> = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+};
+
+export class Host {
+  /** How many times the site was opened or reloaded. */
+  opened = 0;
+  /** Nobody gets an answer. */
+  offline = false;
+  url = '';
+  #lost: RegExp | null = null;
+  #because: 'network' | 'replaced' = 'network';
+  #newer = false;
+  #opensOnReload = false;
+  #server = createServer((request, response) => this.#answer(request, response));
+
+  /** Start on this port, or on any free one. */
+  static async start(port = 0): Promise<Host> {
+    const host = new Host();
+    await new Promise<void>((ready) => host.#server.listen(port, 'localhost', ready));
+    host.url = `http://localhost:${(host.#server.address() as AddressInfo).port}`;
+    return host;
+  }
+
+  close(): void {
+    this.#server.closeAllConnections();
+    this.#server.close();
+  }
+
+  /** From now on these files do not arrive: the connection breaks, or something else has their place. */
+  lose(files: RegExp, because: 'network' | 'replaced'): void {
+    this.#lost = files;
+    this.#because = because;
+  }
+
+  /** Everything arrives again. */
+  restore(): void {
+    this.#lost = null;
+    this.#newer = false;
+  }
+
+  /**
+   * A newer version goes online, so the files of the old one are gone. Reloading opens it (for a test it
+   * is the same build again), unless `lost` names files that are missing from then on.
+   */
+  deploy(lost?: RegExp): void {
+    this.lose(lost ?? /./, 'replaced');
+    this.#newer = true;
+    this.#opensOnReload = !lost;
+  }
+
+  #answer(request: IncomingMessage, response: ServerResponse): void {
+    if (this.offline) {
+      request.socket.destroy();
+      return;
+    }
+    const path = new URL(request.url ?? '/', 'http://localhost').pathname; // without any ".."
+    const opening = !!request.headers.accept?.includes('text/html');
+    if (opening) {
+      this.opened += 1;
+      if (this.#newer && this.#opensOnReload) this.restore();
+    }
+
+    const lost = path.startsWith('/assets/') && this.#lost?.test(path);
+    if (lost && this.#because === 'network') {
+      request.socket.destroy();
+      return;
+    }
+    const file = join(SITE, path);
+    if (!lost && path !== '/' && existsSync(file) && statSync(file).isFile()) {
+      response.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
+      createReadStream(file).pipe(response);
+      return;
+    }
+    // The page of a newer version has another main script, which is how an old tab notices.
+    const page = readFileSync(join(SITE, 'index.html'), 'utf8');
+    response.writeHead(200, { ...HEADERS, 'Content-Type': TYPES['.html'] });
+    response.end(this.#newer && !opening ? page.replace(/index-[\w-]+\.js/, 'index-newer.js') : page);
+  }
+}

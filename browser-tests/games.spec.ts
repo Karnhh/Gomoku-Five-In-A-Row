@@ -1,0 +1,110 @@
+// Games on this device: two players, the bot, 3–8 players, and what surrounds them.
+import { expect, test } from './support/visitor.ts';
+
+/** Black wins with 112 to 116 while White fills the row below. */
+const TO_FIVE = [112, 127, 113, 128, 114, 129, 115, 130, 116];
+
+test('two players play to five in a row, take moves back and start again', async ({ visit }) => {
+  const visitor = await visit({ finger: true, size: [390, 844] });
+  await visitor.page.goto('/play');
+  await visitor.startGame();
+
+  await visitor.mark(112);
+  await expect(visitor.stones).toHaveCount(0); // one tap only marks the point
+  for (const point of TO_FIVE.slice(0, 3)) await visitor.place(point);
+  await visitor.button('common.undo').click();
+  await expect(visitor.stones).toHaveCount(2);
+  for (const point of TO_FIVE.slice(2)) await visitor.place(point);
+
+  await expect(visitor.stones).toHaveCount(TO_FIVE.length);
+  await expect(visitor.board.locator('.stone.win')).toHaveCount(5);
+  await expect(visitor.status).toHaveClass(/over/);
+  await expect(visitor.boardToPlay).toHaveCount(0);
+
+  await visitor.button('common.newGame').click(); // a finished game needs no question
+  await expect(visitor.stones).toHaveCount(0);
+  await expect(visitor.boardToPlay).toBeVisible();
+});
+
+test('the bot answers a move, and the advice names one', async ({ visit }) => {
+  const visitor = await visit();
+  await visitor.page.goto('/play?bot=1');
+  await visitor.startGame();
+  await expect(visitor.boardToPlay).toBeVisible();
+  const before = await visitor.stones.count(); // 1 if the bot went first
+  await visitor.place(before ? 98 : 112);
+  await expect(visitor.stones).toHaveCount(before + 2);
+
+  await visitor.page.locator('.hint-box input[type=checkbox]').first().check();
+  await expect(visitor.page.locator('.hint-line b')).toHaveText(/^[A-O]\d{1,2}$/);
+  await expect(visitor.board.locator('.heat.top')).toHaveCount(1);
+});
+
+test('four players take turns until their clocks run out', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.clock.install();
+  await page.goto('/multi');
+  await page.locator('.player-count-options button').filter({ hasText: '4' }).click();
+  await page.locator('.setup-card.multi-count .field').nth(1).locator('button').nth(1).click(); // 3 minutes
+  await visitor.startButton.click();
+  await page.clock.runFor(500);
+
+  const active = page.locator('.player.active .chip-stone');
+  for (const [i, point] of [112, 97, 82, 67].entries()) {
+    await expect(active).toHaveAttribute('data-seat', String(i + 1));
+    await visitor.mark(point);
+    await page.clock.runFor(100);
+    await visitor.mark(point);
+    await page.clock.runFor(100);
+  }
+  await expect(visitor.stones).toHaveCount(4);
+  await expect(active).toHaveAttribute('data-seat', '1');
+
+  for (const next of ['2', '3', '4']) {
+    await expect(visitor.status).not.toHaveClass(/over/);
+    await page.clock.fastForward(3 * 60_000);
+    if (next !== '4') await expect(active).toHaveAttribute('data-seat', next);
+  }
+  await expect(visitor.status).toHaveClass(/over/); // the last one with time left wins
+});
+
+test('a game survives Back, a change of language and a change of theme', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/');
+  await page.locator('nav a[href="/play"]').click();
+  await visitor.startGame();
+  await visitor.place(112);
+
+  await page.goBack();
+  await expect(visitor.dialog).toBeVisible();
+  await visitor.button('common.keepPlaying', visitor.dialog).click();
+  await expect(page).toHaveURL(/\/play$/);
+  await expect(visitor.stones).toHaveCount(1);
+
+  await visitor.chooseLanguage('فارسی');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(visitor.stones).toHaveCount(1);
+  visitor.lang = 'fa';
+
+  await page.goBack();
+  await visitor.button('common.leaveGame', visitor.dialog).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa'); // the choice was kept
+});
+
+test('a board read from a picture can be analyzed', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/analyze');
+  await visitor.button('analyze.photo').click();
+  // The API uses its stand-in model, which always answers with this board.
+  await page.locator('input[type=file]').first().setInputFiles('../experiments/vision/sample-mock.png');
+  await visitor.button('photo.readBoard').click();
+  await visitor.button('photo.useThisBoard').click();
+  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(12);
+  await visitor.button('analyze.suggestions').click();
+  await expect(page.locator('.best-move')).toHaveText(/^[A-O]\d{1,2}$/);
+});

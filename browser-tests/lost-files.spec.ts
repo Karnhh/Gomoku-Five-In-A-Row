@@ -1,0 +1,107 @@
+// What a tab does when files of the site do not arrive: the network is gone, or a newer version of the
+// site has replaced them while the tab was open. Each test has a host of its own.
+import { Host } from './support/host.ts';
+import { expect, test as base } from './support/visitor.ts';
+
+const test = base.extend<{ host: Host }>({
+  // eslint-disable-next-line no-empty-pattern -- Playwright reads the needed fixtures from this pattern
+  host: async ({}, use) => {
+    const host = await Host.start();
+    await use(host);
+    host.close();
+  },
+});
+
+for (const because of ['network', 'replaced'] as const)
+  for (const [path, file] of [
+    ['/analyze', /Analyze/],
+    ['/theory', /Theory/],
+  ] as const)
+    test(`${path} says that it is missing and opens on "Try again" (${because})`, async ({ host, visit }) => {
+      host.lose(file, because);
+      const visitor = await visit({ reportsErrors: true });
+      const { page } = visitor;
+      await page.goto(`${host.url}/play`);
+      await page.locator(`nav a[href="${path}"]`).click();
+      await expect(visitor.shows('common.couldNotReachServerCheck')).toBeVisible();
+
+      host.restore();
+      await visitor.button('common.tryAgain').click();
+      await expect(page.locator('main h1')).toBeVisible();
+      await expect(page).toHaveURL(host.url + path);
+      await expect(visitor.shows('common.couldNotReachServerCheck')).toHaveCount(0);
+      expect(host.opened).toBe(2);
+    });
+
+test('a language chosen without a network can be chosen again later', async ({ host, visit }) => {
+  const visitor = await visit();
+  const language = visitor.page.locator('html');
+  await visitor.page.goto(`${host.url}/play`);
+  await visitor.page.waitForLoadState('networkidle');
+  host.offline = true;
+  await visitor.chooseLanguage('Deutsch');
+  await visitor.page.waitForTimeout(700);
+  await expect(language).toHaveAttribute('lang', 'en-US');
+
+  host.offline = false;
+  await visitor.chooseLanguage('Deutsch');
+  await expect(language).toHaveAttribute('lang', 'de');
+});
+
+test('a language that does not arrive never costs a game', async ({ host, visit }) => {
+  host.lose(/locale-de/, 'network');
+  const visitor = await visit();
+  await visitor.page.goto(`${host.url}/play`);
+  await visitor.startGame();
+  await visitor.place(112);
+  await visitor.chooseLanguage('Deutsch');
+  await visitor.page.waitForTimeout(700);
+  await expect(visitor.stones).toHaveCount(1);
+  expect(host.opened).toBe(1);
+});
+
+test('a tab of an older version reloads itself to open a page', async ({ host, visit }) => {
+  host.lose(/Analyze/, 'network'); // not fetched ahead
+  const visitor = await visit({ reportsErrors: true });
+  await visitor.page.goto(`${host.url}/play`);
+  await visitor.page.waitForLoadState('networkidle');
+  host.deploy();
+  await visitor.page.locator('nav a[href="/analyze"]').click();
+  await expect(visitor.page.locator('main h1')).toHaveText(visitor.text('analyze.analyzeBoard'));
+  expect(host.opened).toBe(2);
+});
+
+test('a tab of an older version reloads itself to change the language', async ({ host, visit }) => {
+  const visitor = await visit({ reportsErrors: true });
+  await visitor.page.goto(`${host.url}/play`);
+  await visitor.page.waitForLoadState('networkidle');
+  host.deploy();
+  await visitor.chooseLanguage('Deutsch');
+  await expect(visitor.page.locator('html')).toHaveAttribute('lang', 'de');
+  expect(host.opened).toBe(2);
+});
+
+test('a tab does not reload again and again when that does not help', async ({ host, visit }) => {
+  host.deploy(/Analyze/);
+  const visitor = await visit({ reportsErrors: true });
+  await visitor.page.goto(`${host.url}/analyze`);
+  await expect(visitor.shows('common.couldNotReachServerCheck')).toBeVisible();
+  await visitor.page.waitForTimeout(2000);
+  expect(host.opened).toBe(2);
+});
+
+test('the bot plays on when a newer version comes out during a game', async ({ host, visit }) => {
+  const visitor = await visit();
+  const engine = visitor.page.waitForResponse(/\/assets\/worker-/);
+  await visitor.page.goto(`${host.url}/play?bot=1`);
+  await (await engine).finished(); // the page keeps a copy of it
+  await visitor.page.waitForTimeout(200);
+  host.deploy();
+
+  await visitor.startGame();
+  await expect(visitor.boardToPlay).toBeVisible(); // after the bot's move, if it goes first
+  const before = await visitor.stones.count();
+  await visitor.place(before ? 98 : 112);
+  await expect(visitor.stones).toHaveCount(before + 2);
+  expect(host.opened).toBe(1);
+});

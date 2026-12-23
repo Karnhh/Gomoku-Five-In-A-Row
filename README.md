@@ -173,7 +173,23 @@ npm run bundle -w server
 
 `format:check` only reports; `npm run format` lets Prettier fix the files. Tests sit next to the code they test, as `*.test.ts`.
 
-[GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes and pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
+**Browser tests**
+
+```bash
+npx playwright install chromium webkit
+npm run test:browser
+```
+
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about a minute and a half. The tests are in `browser-tests/`:
+
+- every page in every language on five screen sizes: no text cut off, on top of other text or outside the page
+- readable colors in the light and the dark theme, and every page with the keyboard alone
+- games on one device, against the bot and online with up to four windows, from the first move to the rematch
+- what goes wrong: double taps, no network, and a tab left open while a newer version goes online
+
+`npm run test:browser -- rooms --project=webkit` runs one file in one browser. They do not replace a real phone: the camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
+
+[GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
 
 **Try online rooms and picture reading locally**
 
@@ -238,6 +254,10 @@ server/   Express + TypeScript
   scripts/serve-bundle.mjs    runs that bundle on your machine
   scripts/vision-eval.ts      the board-reading experiment
   api/index.js                Vercel entry point (imports the bundle)
+browser-tests/                Playwright tests that use the built site like a visitor (see Browser tests)
+  support/host.ts             a web host that answers like Vercel and can lose files
+  support/look.ts             finds text that is cut off, covered or hard to read
+  support/visitor.ts          one person at the site, with a language, a screen and a mouse or a finger
 experiments/vision/           screenshots + right answers for the experiment
 ```
 
@@ -764,7 +784,23 @@ npm run bundle -w server
 
 `format:check` ตรวจอย่างเดียว ถ้าจะให้ Prettier จัดรูปแบบไฟล์ให้ ใช้ `npm run format` ไฟล์เทสต์อยู่ข้างโค้ดที่ทดสอบ ชื่อลงท้ายด้วย `.test.ts`
 
-[GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
+**เทสต์ในเบราว์เซอร์**
+
+```bash
+npx playwright install chromium webkit
+npm run test:browser
+```
+
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวนาทีครึ่ง เทสต์อยู่ใน `browser-tests/`
+
+- ทุกหน้า ทุกภาษา บนจอ 5 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
+- สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
+- เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
+- ตอนที่มีปัญหา: แตะรัวสองที เน็ตหลุด และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
+
+ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้อง การอ่านรูปจริง จอ 120 Hz และจอพับ
+
+[GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
 
 **ลองห้องออนไลน์และอ่านรูปในเครื่อง**
 
@@ -829,6 +865,10 @@ server/   Express + TypeScript
   scripts/serve-bundle.mjs    รันไฟล์ที่รวมแล้วบนเครื่อง
   scripts/vision-eval.ts      การทดลองอ่านกระดาน
   api/index.js                จุดเข้าของ Vercel (โหลดไฟล์ที่รวมแล้ว)
+browser-tests/                เทสต์ Playwright ที่ใช้เว็บจริงเหมือนผู้ใช้ (ดูหัวข้อเทสต์ในเบราว์เซอร์)
+  support/host.ts             เว็บเซิร์ฟเวอร์ที่ตอบเหมือน Vercel และทำไฟล์หายได้
+  support/look.ts             หาข้อความที่ถูกตัด ถูกทับ หรืออ่านยาก
+  support/visitor.ts          ผู้ใช้หนึ่งคน มีภาษา ขนาดจอ และเมาส์หรือนิ้ว
 experiments/vision/           รูปแคปจอพร้อมเฉลยสำหรับการทดลอง
 ```
 

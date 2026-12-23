@@ -1,0 +1,147 @@
+// Online rooms, played by several browser windows against the API on this machine.
+import { API_URL } from './support/addresses.ts';
+import { join, openRoom, startGame, whoseTurn } from './support/room.ts';
+import { expect, test } from './support/visitor.ts';
+
+test('the API under test keeps rooms in memory and has no real model', async ({ request }) => {
+  const health = await (await request.get(`${API_URL}/api/health`)).json();
+  expect(health).toMatchObject({ ok: true, store: 'memory', env: 'local', vision: 'mock' });
+});
+
+test('two friends play a whole game in two languages while a third watches', async ({ visit }) => {
+  test.slow();
+  const [host, guest, watcher] = [
+    await visit({ lang: 'th', size: [390, 844], finger: true }),
+    await visit({ lang: 'ja' }),
+    await visit({ lang: 'fa', size: [667, 375] }),
+  ];
+  const address = await openRoom(host, guest);
+  const [first, second] = await startGame(host, guest);
+  await join(watcher, address);
+  await expect(watcher.boardToPlay).toHaveCount(0);
+
+  await first.place(112);
+  for (const visitor of [first, second, watcher]) await expect(visitor.stones).toHaveCount(1);
+
+  await test.step('undo: refused, then accepted', async () => {
+    await first.button('online.askToUndo').click();
+    await second.button('online.decline').click();
+    await first.button('online.askToUndo').click();
+    await expect(second.stones).toHaveCount(1);
+    await second.button('online.accept').click();
+    await expect(second.stones).toHaveCount(0);
+    await first.place(112);
+  });
+
+  await test.step('a time-out hides the board and ends by itself', async () => {
+    await expect(second.boardToPlay).toBeVisible();
+    await second.button('online.askForTimeOut').click();
+    await second.page.locator('input[type=range]').fill('5');
+    await second.button('online.sendRequest').click();
+    await first.button('online.accept').click();
+    for (const visitor of [first, second]) await expect(visitor.page.locator('.pause-overlay')).toBeVisible();
+    for (const visitor of [first, second]) await expect(visitor.page.locator('.pause-overlay')).toHaveCount(0);
+  });
+
+  await test.step('a reload keeps the seat', async () => {
+    await second.page.reload();
+    await second.place(127);
+    await expect(first.stones).toHaveCount(2);
+  });
+
+  await test.step('five in a row ends the game for everybody', async () => {
+    for (const [a, b] of [
+      [113, 128],
+      [114, 129],
+      [115, 130],
+    ]) {
+      await first.place(a);
+      await second.place(b);
+    }
+    await first.place(116);
+    for (const visitor of [first, second, watcher]) {
+      await expect(visitor.board.locator('.stone.win')).toHaveCount(5);
+      await expect(visitor.status).toHaveClass(/over/);
+    }
+  });
+
+  await test.step('the rematch swaps the colors', async () => {
+    await second.button('online.askForRematch').click();
+    await first.button('online.acceptRematch').click();
+    await expect(second.boardToPlay).toBeVisible();
+    await expect(first.boardToPlay).toHaveCount(0);
+  });
+
+  await test.step('leaving goes back to the lobby', async () => {
+    await first.button('online.leaveRoom').click();
+    await first.dialog.locator('input[type=checkbox]').check();
+    await first.button('online.removeAndLeave').click();
+    await expect(first.page).toHaveURL(/\/play/);
+  });
+});
+
+test('a move without a network is not lost silently, and play goes on when it is back', async ({ visit }) => {
+  const [host, guest] = [await visit(), await visit({ lang: 'de' })];
+  await openRoom(host, guest);
+  const [first, second] = await startGame(host, guest);
+
+  await first.page.context().setOffline(true);
+  await first.place(112);
+  await expect(first.shows('online.couldNotConnectPleaseTry')).toBeVisible();
+  await expect(first.shows('common.connectionProblemRetrying')).toBeVisible();
+  await expect(first.stones).toHaveCount(0);
+
+  await first.page.context().setOffline(false);
+  await expect(first.shows('common.connectionProblemRetrying')).toHaveCount(0);
+  await first.place(112);
+  await expect(second.stones).toHaveCount(1);
+  await second.place(113);
+  await expect(first.stones).toHaveCount(2);
+});
+
+test('a room code is found from the lobby in small letters, and an unknown one is explained', async ({ visit }) => {
+  const [host, guest] = [await visit(), await visit({ lang: 'pl', size: [320, 568] })];
+  const code = (await openRoom(host)).split('/').pop()!;
+  await guest.page.goto('/play?online=1');
+  await guest.page.locator('.code-input').fill(code.toLowerCase());
+  await guest.button('common.join').click();
+  await expect(guest.page).toHaveURL(new RegExp(`/room/${code}$`));
+
+  await guest.page.goto('/room/ZZZZZ');
+  await guest.button('online.joinRoom').click();
+  await expect(guest.shows('common.roomNotFound')).toBeVisible();
+  await expect(guest.board).toHaveCount(0);
+});
+
+test('four of six seats start early, one withdraws and the others play on', async ({ visit }) => {
+  test.slow();
+  const players = [
+    await visit({ lang: 'th', size: [390, 844], finger: true }),
+    await visit({ lang: 'egy-Egyp' }),
+    await visit({ lang: 'th-x-laisue', size: [667, 375], finger: true }),
+    await visit({ lang: 'ka', size: [744, 1133] }),
+  ];
+  const [host] = players;
+  await host.page.goto('/multi');
+  await host.page.locator('.player-count-options button').filter({ hasText: '6' }).click();
+  await host.page.locator('.online-card .btn').first().click();
+  await expect(host.page).toHaveURL(/\/multi\/[A-Z0-9]{5}$/);
+  for (const guest of players.slice(1)) await join(guest, host.page.url());
+  for (const player of players) await player.button('online.readyButton').click();
+  await host.pause(); // the start button takes the place of "Ready"
+  await host.button('online.startWithPlayers', host.readyPanel).click(); // with four
+
+  for (const [seat, point] of [112, 97, 82, 67].entries()) {
+    const [mover] = await whoseTurn(players);
+    expect(players.indexOf(mover)).toBe(seat);
+    await mover.pause();
+    await mover.place(point);
+    for (const player of players) await expect(player.stones).toHaveCount(seat + 1);
+  }
+
+  await players[1].button('multiplayer.withdrawFromGame').click();
+  await players[1].button('multiplayer.yesWithdraw').click();
+  await host.place(113);
+  await expect(players[2].boardToPlay).toBeVisible(); // the second seat is passed over
+  await expect(players[1].boardToPlay).toHaveCount(0);
+});

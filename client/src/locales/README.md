@@ -16,6 +16,7 @@ A visitor downloads only the language they read.
 3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
 4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
 5. When every text is translated and checked on the pages, remove `draft: true`. The tests then require the language to be complete.
+6. Run `npm run test:browser -- look`. It opens every page in the new language on five screen sizes and names every text that does not fit.
 
 ## Writing a text
 

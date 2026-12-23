@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "workspaces": [
     "ai",
+    "browser-tests",
     "client",
     "server",
     "shared"
@@ -13,8 +14,9 @@
     "build": "npm run build -w client",
     "preview": "npm run preview -w client",
     "test": "node --experimental-strip-types --test shared/*.test.ts ai/**/*.test.ts server/src/*.test.ts client/src/*.test.ts client/src/*/*.test.ts",
+    "test:browser": "npm test -w browser-tests --",
     "dev:server": "npm run dev -w server",
-    "typecheck": "tsc -p server && tsc -b client",
+    "typecheck": "tsc -p server && tsc -b client && tsc -p browser-tests",
     "vision:eval": "npm run vision:eval -w server --",
     "lint": "eslint .",
     "format": "prettier --write .",
