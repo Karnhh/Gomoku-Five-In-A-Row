@@ -81,71 +81,6 @@
     --cols: 8;
   }
 }
-/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone) show their
-   stone a size up with the player's number on it, instead of "Play…". The number says what
-   "Player 8" said; the turn line still names whoever is to move, and every word stays in the
-   page for screen readers. In an online room your own card keeps "You" and every card keeps
-   its online dot; "not here yet" and "left" show as a faded card. */
-@container players (max-width: 337px) {
-  .players.multi:is(.n7, .n8) .player {
-    padding: 6px 2px;
-  }
-  .players.multi:is(.n7, .n8) .chip-stone[data-seat] {
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-  }
-  .players.multi:is(.n7, .n8) .chip-stone[data-seat]::after {
-    content: attr(data-seat);
-  }
-  .players.multi:is(.n7, .n8):not(.room) .player-info,
-  .players.multi:is(.n7, .n8).room .player:not(.me) .seat-name,
-  .players.multi:is(.n7, .n8).room .player-info .muted {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .players.multi:is(.n7, .n8).room .player-info b {
-    font-size: 13px;
-  }
-  .players.multi:is(.n7, .n8).room .player.empty {
-    opacity: 0.55;
-  }
-}
-@container players (max-width: 251px) {
-  .players.multi:is(.n5, .n6) .player {
-    padding: 6px 2px;
-  }
-  .players.multi:is(.n5, .n6) .chip-stone[data-seat] {
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-  }
-  .players.multi:is(.n5, .n6) .chip-stone[data-seat]::after {
-    content: attr(data-seat);
-  }
-  .players.multi:is(.n5, .n6):not(.room) .player-info,
-  .players.multi:is(.n5, .n6).room .player:not(.me) .seat-name,
-  .players.multi:is(.n5, .n6).room .player-info .muted {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .players.multi:is(.n5, .n6).room .player-info b {
-    font-size: 13px;
-  }
-  .players.multi:is(.n5, .n6).room .player.empty {
-    opacity: 0.55;
-  }
-}
 /* the number on a numbered chip: white on dark stones, ink on the light ones */
 .chip-stone[data-seat]::after {
   font: 700 15px/1 var(--font);
@@ -274,17 +209,20 @@ summary,
     display: inline;
     white-space: nowrap;
   }
-  /* a long word for "advice" keeps its room; the move and its score shorten instead */
+  /* a long word for "advice" keeps its room; the news beside it takes a second line instead */
   .play-side .hint-box:has(.hint-more) .check {
     flex: 1 0 auto;
   }
   .play-side .hint-peek {
     display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 45%;
     font-weight: 600;
+    line-height: 1.2;
+    text-align: end;
+    text-wrap: balance;
+  }
+  .play-side .hint-peek.muted {
+    font-size: 13px;
+    font-weight: 500;
   }
   .play-side .hint-peek.mono {
     color: var(--accent);
@@ -340,6 +278,15 @@ summary,
 .thinking.done .progress {
   grid-column: 1 / -1;
 }
+/* What the advice waits for may be a long sentence. It takes the place of the progress line and of
+   the unseen Stop too, so the box keeps its height when the turn comes. */
+.hint-box .thinking.idle .progress {
+  display: none;
+}
+.hint-box .thinking.idle > span {
+  grid-area: 1 / 1 / 3 / 3;
+  white-space: normal;
+}
 
 /* ---------- The 3–8 player setup page ---------- */
 /* Phones: one column. Wider: the player count across the top, the two ways to play side by
@@ -387,8 +334,14 @@ summary,
   width: 100%;
   min-width: 0;
 }
-/* The same for any number of players wherever a name does not fit its card, which depends on the
-   language as much as on the screen (useCardNames.ts). */
+/* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone, or a language
+   with a long word for it: useCardNames.ts) show their stone a size up with the player's number on
+   it, instead of "Play…". The number says what "Player 8" said; the turn line still names whoever is
+   to move, and every word stays in the page for screen readers. In an online room your own card keeps
+   "You" and every card keeps its online dot; "not here yet" and "left" show as a faded card. */
+.players.multi[data-tight] .player {
+  padding: 6px 2px;
+}
 .players.multi[data-tight] .chip-stone[data-seat] {
   width: 30px;
   height: 30px;

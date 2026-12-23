@@ -14,7 +14,6 @@
 
 import { CELLS, isValidMove } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, validPlayerCount } from '@gomoku/shared/multi';
-import { MULTI_CLOCK_MINUTES } from '@gomoku/shared/multiroom';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
 import type { Status } from '@gomoku/shared/room';
 import { done, fail } from './roomResult.ts';
@@ -342,6 +341,3 @@ export const validCell = (cell: unknown): cell is number =>
   typeof cell === 'number' && Number.isInteger(cell) && cell >= 0 && cell < CELLS;
 /** True if a request's `players` is a whole number from 3 to 8. */
 export const validPlayers = (n: unknown): n is number => typeof n === 'number' && validPlayerCount(n);
-
-export const validMultiMinutes = (minutes: unknown): minutes is number =>
-  MULTI_CLOCK_MINUTES.some((option) => option === minutes);

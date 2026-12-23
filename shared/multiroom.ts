@@ -5,8 +5,6 @@ import type { Status } from './room.ts';
 /** last and time identify why the final opponent stopped playing. */
 export type MultiReason = 'five' | 'draw' | 'last' | 'time';
 
-export const MULTI_CLOCK_MINUTES = [0, 3, 5, 10] as const;
-
 /** What a client may see of a 3–8 player room: everything except the players' tokens. */
 export interface MultiRoomView {
   code: string;

@@ -6,22 +6,14 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { parse, valueNames } from './format.ts';
 import { allLanguages, numberLocales, pluralLocales } from './languages.ts';
+import { textsOf } from './testTexts.ts';
 
 const src = new URL('../', import.meta.url);
 const folders = readdirSync(new URL('locales/', src), { withFileTypes: true })
   .filter((f) => f.isDirectory())
   .map((f) => f.name);
 
-/** All texts of a language as "file.key" → text. */
-function texts(lang: string): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const file of readdirSync(new URL(`locales/${lang}/`, src))) {
-    const json: Record<string, string> = JSON.parse(readFileSync(new URL(`locales/${lang}/${file}`, src), 'utf8'));
-    for (const [key, text] of Object.entries(json)) out.set(`${file.replace('.json', '')}.${key}`, text);
-  }
-  return out;
-}
-const english = texts('en-US');
+const english = textsOf('en-US');
 
 /** The plural arguments of a message, each with its options. */
 function plurals(message: string): string[][] {
@@ -60,7 +52,7 @@ test('every folder is a listed language and the other way round', () => {
 
 for (const language of allLanguages) {
   const lang = language.code;
-  const own = texts(lang);
+  const own = textsOf(lang);
 
   test(`${lang}: has only known texts, with the same values as English`, () => {
     for (const [key, text] of own) {
@@ -135,7 +127,7 @@ test('American and British English say the same', () => {
   };
   const spelling = (text: string) =>
     Object.entries(american).reduce((s, [gb, us]) => s.replace(new RegExp(`${gb}(?!is)`, 'g'), us), text.toLowerCase());
-  for (const [key, text] of texts('en-GB')) {
+  for (const [key, text] of textsOf('en-GB')) {
     assert.equal(spelling(text), english.get(key)?.toLowerCase(), key);
     assert.doesNotMatch(text.replace(/\{\w+/g, ''), /\b(color|center|analyz|gray|favor|behavior)/i, `en-GB ${key}`);
   }

@@ -1,4 +1,4 @@
-// Every page, running games and a room in every language on five screens, and the colors of both themes.
+// Every page, running games and a room in every language on seven screens, and the colors of both themes.
 import type { Page } from '@playwright/test';
 import { allLanguages } from '../client/src/i18n/languages.ts';
 import {
@@ -29,6 +29,8 @@ const SCREENS = [
   { name: 'short phone', width: 375, height: 667 },
   { name: 'phone on its side', width: 667, height: 375 },
   { name: 'narrowest phone', width: 320, height: 568 },
+  { name: 'folded phone on its side', width: 594, height: 368 },
+  { name: 'narrow window', width: 900, height: 820 },
   { name: 'computer', width: 1280, height: 800 },
 ];
 
@@ -75,6 +77,7 @@ for (const { code } of finished) {
       await expectToFitEveryScreen(page, `the question before leaving ${path}`);
     }
     await openRoom(visitor);
+    await page.locator('.hint-box input[type=checkbox]').first().check(); // says that advice starts with the game
     await visitor.button('online.readyButton').click();
     await expect(visitor.readyPanel.locator('.ready-confirmation')).toBeVisible();
     await expectToFitEveryScreen(page, 'a room');
@@ -140,7 +143,6 @@ for (const lang of ['th', 'fa', 'egy-Egyp'])
     const { page } = visitor;
     const [upright, , onItsSide] = SCREENS;
     for (const [path, ...screens] of [
-      ['/play', onItsSide], // upright, the names have room
       ['/multi', upright, onItsSide],
       ['/analyze', upright, onItsSide],
     ] as const) {

@@ -5,18 +5,14 @@ import { keepTogether } from '../../../shared/text.ts';
 import { format, writeNumber } from './format.ts';
 import { searchKey } from './lai-sue-thai/spelling.ts';
 import { allLanguages } from './languages.ts';
+import { assertOwnScript, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const LANG = 'th-x-laisue';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
-const folder = new URL(`../locales/${LANG}/`, import.meta.url);
-const texts = readdirSync(folder).flatMap((file) =>
-  Object.entries<string>(JSON.parse(readFileSync(new URL(file, folder), 'utf8'))).map(
-    ([key, text]) => [`${file} ${key}`, text] as const,
-  ),
-);
+const texts = textsOf(LANG);
 /** What browsers call the cameras, in today's words. */
-const CAMERAS = 'photo.json cameraSideWords';
+const CAMERAS = 'photo.cameraSideWords';
 const names = allLanguages.flatMap((l) => ('names' in l && LANG in l.names ? [l.names[LANG]] : []));
 
 const [, spelling, same] = read(`../locales/${LANG}.md`)
@@ -29,7 +25,7 @@ const words = new Map([
 ]);
 
 test('the font has every Thai letter the site shows, in both weights', () => {
-  const shown = texts.filter(([key]) => key !== CAMERAS).map(([, text]) => text);
+  const shown = [...texts].filter(([key]) => key !== CAMERAS).map(([, text]) => text);
   const used = new Set([...shown, ...names, '๐๑๒๓๔๕๖๗๘๙\u200b\u2060'].join(''));
   for (const weight of [400, 700]) {
     const font = charactersOf(read(`./lai-sue-thai/lai-sue-thai-${weight}.woff2`));
@@ -53,20 +49,11 @@ test('a cluster is marked wherever its vowel stands in front', () => {
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  const persian = new Map<string, string>(
-    readdirSync(new URL('../locales/fa/', import.meta.url)).flatMap((file) =>
-      Object.entries<string>(JSON.parse(read(`../locales/fa/${file}`).toString())).map(
-        ([key, text]): [string, string] => [`${file} ${key}`, text],
-      ),
-    ),
+  assertOwnScript(
+    new Map([...texts].filter(([key]) => key !== CAMERAS)),
+    (text) =>
+      text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>/g, ' ').match(/[A-Za-z]+/g) ?? [],
   );
-  const letters = (text: string) =>
-    text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>/g, ' ').match(/[A-Za-z]+/g) ?? [];
-  for (const [key, text] of texts) {
-    if (key === CAMERAS) continue;
-    const kept = new Set(['Gomoku', ...letters(persian.get(key)!)]);
-    for (const word of letters(text)) assert.ok(kept.has(word), `${key}: ${word}`);
-  }
 });
 
 test('a line can break only between words', () => {

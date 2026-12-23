@@ -8,6 +8,7 @@ import type { Player } from '@gomoku/shared/rules';
 import type { AdviceInfo } from '@gomoku/shared/room';
 import { turnOf } from './game.ts';
 import type { Reason, Room } from './game.ts';
+import type { MultiRoom } from './multigame.ts';
 
 /**
  * Where a record was made, so data from previews and local runs can be told apart
@@ -185,7 +186,16 @@ export const createEvent = (room: Room, color: Player, first: string, now: numbe
 /** The second player took their seat. The final confirmation is logged separately. */
 export const joinEvent = (room: Room, color: Player, now: number): LogEvent => base(room, 'join', color, now);
 
-/** A stone was placed, with the time taken and what the advisor was showing. */
+/** What a 'move' event adds: the point, the time taken and what the advisor was showing. */
+export const moveDetails = (turnStartedAt: number | null, cell: number, advice: AdviceInfo, now: number) => ({
+  cell,
+  label: cellLabel(cell),
+  thinkMs: turnStartedAt === null ? 0 : now - turnStartedAt,
+  advice,
+  adviceBest: advice.best === null ? null : cellLabel(advice.best),
+});
+
+/** A stone was placed. */
 export function moveEvent(
   before: Room,
   after: Room,
@@ -197,12 +207,8 @@ export function moveEvent(
   return {
     ...base(after, 'move', color, now),
     ply: after.moves.length,
-    cell,
-    label: cellLabel(cell),
-    thinkMs: before.turnStartedAt === null ? 0 : now - before.turnStartedAt,
     clock: after.clock,
-    advice,
-    adviceBest: advice.best === null ? null : cellLabel(advice.best),
+    ...moveDetails(before.turnStartedAt, cell, advice, now),
   };
 }
 
@@ -212,34 +218,36 @@ export const simpleEvent = (room: Room, type: EventType, color: Player, now: num
   ply: room.moves.length,
 });
 
+/** The summary of a game that has just ended, or null if this change did not end one. Both kinds of room use it. */
+export function gameSummary(
+  before: Pick<Room | MultiRoom, 'status'>,
+  after: Room | MultiRoom,
+  now: number,
+): GameRecord | null {
+  const { code, roomId, game, minutes = 0, moves, winner, reason, startedAt = null } = after;
+  if (before.status === 'finished' || after.status !== 'finished' || winner === null || reason === null) return null;
+  return {
+    code,
+    roomId,
+    game,
+    minutes,
+    moves,
+    labels: moves.map(cellLabel),
+    plies: moves.length,
+    winner,
+    reason,
+    startedAt: startedAt === null ? null : new Date(startedAt),
+    endedAt: new Date(now),
+    durationMs: startedAt === null ? null : now - startedAt,
+  };
+}
+
 /** When a game has just ended: the 'finish' event and the game summary. */
 export function finishRecords(before: Room, after: Room, now: number): { event: LogEvent; game: GameRecord } | null {
-  if (before.status === 'finished' || after.status !== 'finished' || after.winner === null || after.reason === null)
-    return null;
-  const started = after.startedAt ?? null;
-  return {
-    event: {
-      ...base(after, 'finish', null, now),
-      ply: after.moves.length,
-      winner: after.winner,
-      reason: after.reason,
-      clock: after.clock,
-    },
-    game: {
-      code: after.code,
-      roomId: after.roomId,
-      game: after.game,
-      minutes: after.minutes,
-      moves: after.moves,
-      labels: after.moves.map(cellLabel),
-      plies: after.moves.length,
-      winner: after.winner,
-      reason: after.reason,
-      startedAt: started === null ? null : new Date(started),
-      endedAt: new Date(now),
-      durationMs: started === null ? null : now - started,
-    },
-  };
+  const game = gameSummary(before, after, now);
+  if (!game) return null;
+  const { plies: ply, winner, reason } = game;
+  return { event: { ...base(after, 'finish', null, now), ply, winner, reason, clock: after.clock }, game };
 }
 
 /** The player to move ran out of time. */

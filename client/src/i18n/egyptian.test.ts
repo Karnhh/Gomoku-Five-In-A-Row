@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { format, writeNumber } from './format.ts';
+import { assertOwnScript, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
 const isSign = (char: string) => char >= '\u{13000}' && char <= '\u{1342F}';
 const words = read('../locales/egy-Egyp.md').toString();
-const folder = new URL('../locales/egy-Egyp/', import.meta.url);
-const texts = readdirSync(folder).flatMap((file) =>
-  Object.entries<string>(JSON.parse(readFileSync(new URL(file, folder), 'utf8'))).map(
-    ([key, text]) => [`${file} ${key}`, text] as const,
-  ),
-);
+const texts = textsOf('egy-Egyp');
 
 test('writes numbers with a sign for each power of ten', () => {
   assert.equal(egyptianNumber(1), '𓏺');
@@ -57,7 +53,7 @@ test('a page in Egyptian writes its numbers in hieroglyphs', () => {
 test('the font has every sign the site shows', () => {
   const numbers = [9_999_999, ...Array.from({ length: 9 }, (_, i) => (i + 1) * 11_111)].map(egyptianNumber);
   const name = read('./languages.ts').toString();
-  const used = new Set([...texts.map(([, text]) => text), ...numbers, name, words].join('').match(/\P{ASCII}/gu));
+  const used = new Set([...texts.values(), ...numbers, name, words].join('').match(/\P{ASCII}/gu));
   const font = charactersOf(read('./egyptian/noto-sans-egyptian-hieroglyphs.woff2'));
   assert.ok(font.has(0x20), 'the space sets the height of a line');
   const missing = [...used].filter((char) => isSign(char) && !font.has(char.codePointAt(0)!));
@@ -81,19 +77,11 @@ test('every word is explained in the word list', () => {
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  const persian = new Map<string, string>(
-    readdirSync(new URL('../locales/fa/', import.meta.url)).flatMap((file) =>
-      Object.entries<string>(JSON.parse(read(`../locales/fa/${file}`).toString())).map(
-        ([key, text]): [string, string] => [`${file} ${key}`, text],
-      ),
-    ),
+  assertOwnScript(
+    texts,
+    (text) =>
+      plain(text)
+        .replace(/[\u{13000}-\u{1342F}]/gu, ' ')
+        .match(/\p{L}+/gu) ?? [],
   );
-  const letters = (text: string) =>
-    plain(text)
-      .replace(/[\u{13000}-\u{1342F}]/gu, ' ')
-      .match(/\p{L}+/gu) ?? [];
-  for (const [key, text] of texts) {
-    const kept = new Set(letters(persian.get(key)!));
-    for (const word of letters(text)) assert.ok(kept.has(word), `${key}: ${word}`);
-  }
 });

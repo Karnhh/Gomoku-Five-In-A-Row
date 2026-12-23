@@ -1,17 +1,14 @@
 // End-to-end over real HTTP: a 3–8 player room against the in-memory store.
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { parseLabel } from '@gomoku/shared/rules';
 import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import { createApp } from './app.ts';
 import { OFFLINE_SKIP_MS, TURN_GRACE_MS } from './multigame.ts';
 import { MemoryStore } from './store.ts';
+import { testApi } from './testApi.ts';
 
-let server: Server;
 const store = new MemoryStore();
-let base = '';
 let now = 5_000_000;
 const L = (s: string) => parseLabel(s)!;
 const key = (i: number) =>
@@ -20,24 +17,7 @@ const key = (i: number) =>
     .slice(0, 32)
     .replace(/[^0-9a-f]/g, 'a');
 
-before(async () => {
-  const app = createApp(store, () => now);
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
-  });
-  base = `http://localhost:${(server.address() as AddressInfo).port}/api/multi`;
-});
-after(() => server.close());
-
-async function call(method: string, path: string, token?: string, body?: unknown) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { status: res.status, body: (await res.json()) as any };
-}
+const { url, call } = testApi(() => createApp(store, () => now), '/api/multi');
 
 const confirm = (code: string, token: string, game = 1, ready = true) =>
   call('POST', `/${code}/ready`, token, { ready, game });
@@ -199,7 +179,7 @@ test('a player who moves without polling is not skipped as offline', async () =>
 
 test('the two-player and the 3–8 player rooms never share a code', async () => {
   const { code } = (await call('POST', '', undefined, { players: 3 })).body;
-  const twoPlayer = await fetch(base.replace('/multi', '/rooms') + `/${code}`);
+  const twoPlayer = await fetch(url(`/${code}`).replace('/multi', '/rooms'));
   assert.equal(twoPlayer.status, 404);
 });
 

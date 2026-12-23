@@ -5,6 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { MAX_PLAYERS } from '@gomoku/shared/multi';
+import { isClockMinutes } from '@gomoku/shared/room';
 import {
   createMultiRoom,
   expireMultiClock,
@@ -18,7 +19,6 @@ import {
   skipOffline,
   startMulti,
   validCell,
-  validMultiMinutes,
   validPlayers,
 } from './multigame.ts';
 import type { MultiRoom } from './multigame.ts';
@@ -74,7 +74,7 @@ export function multiRoomsRouter(
     limit(limiter, RATE_RULES.create),
     safe(async (req, res) => {
       const { players, minutes = 0 } = req.body ?? {};
-      if (!validMultiMinutes(minutes)) return res.status(400).json({ error: 'invalid clock duration' });
+      if (!isClockMinutes(minutes)) return res.status(400).json({ error: 'invalid clock duration' });
       if (!validPlayers(players)) return res.status(400).json({ error: 'players must be a whole number from 3 to 8' });
       const token = newToken();
       for (let attempt = 0; attempt < 5; attempt++) {

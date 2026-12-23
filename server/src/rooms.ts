@@ -4,6 +4,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
+import { isClockMinutes } from '@gomoku/shared/room';
 import type { Player } from '@gomoku/shared/rules';
 import {
   colorOf,
@@ -84,7 +85,7 @@ export function roomsRouter(
     limit(limiter, RATE_RULES.create),
     safe(async (req, res) => {
       const first = ['me', 'opponent', 'random'].includes(req.body?.first) ? req.body.first : 'random';
-      const minutes = [0, 3, 5, 10].includes(req.body?.minutes) ? req.body.minutes : 5;
+      const minutes = isClockMinutes(req.body?.minutes) ? req.body.minutes : 5;
       const token = newToken();
       for (let attempt = 0; attempt < 5; attempt++) {
         const room = createRoom(newCode(), token, first, minutes, clock());

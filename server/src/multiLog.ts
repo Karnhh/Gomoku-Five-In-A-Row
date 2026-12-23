@@ -1,5 +1,5 @@
-import { cellLabel } from '@gomoku/shared/rules';
 import type { AdviceInfo } from '@gomoku/shared/room';
+import { gameSummary, moveDetails } from './log.ts';
 import type { EventType, GameRecord, LogEvent } from './log.ts';
 import type { MultiRoom } from './multigame.ts';
 import type { RoomStore } from './store.ts';
@@ -25,7 +25,7 @@ export function multiReadyEvents(before: MultiRoom, after: MultiRoom, seat: numb
   ];
 }
 
-/** A stone was placed, with the time taken and what the advisor was showing. */
+/** A stone was placed. */
 export function multiMoveEvent(
   before: MultiRoom,
   after: MultiRoom,
@@ -36,39 +36,19 @@ export function multiMoveEvent(
 ): LogEvent {
   return {
     ...multiEvent(after, 'move', seat, now),
-    cell,
-    label: cellLabel(cell),
-    thinkMs: before.turnStartedAt === null ? 0 : now - before.turnStartedAt,
-    advice,
-    adviceBest: advice.best === null ? null : cellLabel(advice.best),
+    ...moveDetails(before.turnStartedAt, cell, advice, now),
     clock: after.clock,
   };
 }
 
 /** When a game has just ended: the 'finish' event and the game summary. */
 function finish(before: MultiRoom, after: MultiRoom, now: number): { event: LogEvent; game: GameRecord } | null {
-  if (before.status === 'finished' || after.status !== 'finished' || after.winner === null || after.reason === null)
-    return null;
-  const started = after.startedAt;
+  const game = gameSummary(before, after, now);
+  if (!game) return null;
+  const { winner, reason } = game;
   return {
-    event: { ...multiEvent(after, 'finish', null, now), winner: after.winner, reason: after.reason },
-    game: {
-      code: after.code,
-      roomId: after.roomId,
-      game: after.game,
-      minutes: after.minutes ?? 0,
-      mode: 'multi',
-      players: after.players,
-      moves: after.moves,
-      by: after.by,
-      labels: after.moves.map(cellLabel),
-      plies: after.moves.length,
-      winner: after.winner,
-      reason: after.reason,
-      startedAt: started === null ? null : new Date(started),
-      endedAt: new Date(now),
-      durationMs: started === null ? null : now - started,
-    },
+    event: { ...multiEvent(after, 'finish', null, now), winner, reason },
+    game: { ...game, mode: 'multi', players: after.players, by: after.by },
   };
 }
 

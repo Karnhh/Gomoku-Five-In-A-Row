@@ -88,7 +88,10 @@
 
 /* Labels meant for one line take two where a phone has no room for them. */
 :lang(egy) .multi-roster {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+}
+:lang(egy) .multi-roster li {
+  white-space: normal;
 }
 @media (max-width: 480px), (orientation: landscape) and (max-height: 560px) {
   :lang(egy) .replay .btn {
@@ -110,6 +113,10 @@
     max-width: 100%;
     font-size: 12px;
   }
+}
+/* three gates side by side in the diagram of the board reader */
+:lang(egy) .anode.sym.col .anode-title {
+  font-size: 13px;
 }
 @media (max-width: 620px) {
   :lang(egy) .thinking > span {

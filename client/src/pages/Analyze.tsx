@@ -6,7 +6,9 @@ import type { CSSProperties } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { boardFromLabels, cellLabel, emptyBoard, findWinner, isFull, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
+import { AdviceFailed } from '../components/AdviceFailed.tsx';
 import Board from '../components/Board.tsx';
+import { Check } from '../components/Check.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { ThinkTimes } from '../components/ThinkTimes.tsx';
 import PictureImport from '../components/PictureImport.tsx';
@@ -334,14 +336,7 @@ export default function Analyze() {
 
           {myTurn && tab === 'advisor' && (
             <section className="card panel advisor">
-              {advice.failed && (
-                <div className="notice small" role="status">
-                  {t('common.couldNotCalculateSuggestions')}{' '}
-                  <button className="btn sm" onClick={advice.retry}>
-                    {t('common.retry')}
-                  </button>
-                </div>
-              )}
+              {advice.failed && <AdviceFailed retry={advice.retry} />}
               {busy && !shown && <ResultSkeleton />}
               {shown && shown.moves.length > 0 && (
                 <div className={`result-block ${stale ? 'stale' : ''}`} aria-busy={stale}>
@@ -399,10 +394,9 @@ export default function Analyze() {
                 </summary>
                 <div className="panel-head">
                   <ThinkTimes timeMs={timeMs} onTime={setTimeMs} />
-                  <label className="check">
-                    <input type="checkbox" checked={showHeat} onChange={(e) => setShowHeat(e.target.checked)} />
-                    <span>{t('common.showMoveRankings')}</span>
-                  </label>
+                  <Check checked={showHeat} onChange={setShowHeat}>
+                    {t('common.showMoveRankings')}
+                  </Check>
                 </div>
               </details>
               {shown && shown.moves.length > 0 && (

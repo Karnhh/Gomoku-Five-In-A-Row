@@ -2,7 +2,7 @@
 // turns in order 1, 2, …, n, and the first five in a row wins. Played on one
 // device here, or across devices through an online room (MultiRoom.tsx). The
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { cellLabel } from '@gomoku/shared/rules';
@@ -10,11 +10,12 @@ import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import Board from '../components/Board.tsx';
 import { HintBox } from '../components/HintBox.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
-import { MultiClockOptions } from '../components/MultiClockOptions.tsx';
+import { usePlacing } from '../components/usePlacing.ts';
+import { Check } from '../components/Check.tsx';
+import { ChoiceField, MinutesField } from '../components/ChoiceField.tsx';
 import { Clock } from '../components/Clock.tsx';
 import { Modes } from '../components/Studio.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
-import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { useBoardFit } from '../components/useBoardFit.ts';
 import { useCardNames } from '../components/useCardNames.ts';
 import { stoneClass, stoneName } from '../data/stones.ts';
@@ -66,7 +67,6 @@ export default function MultiPlay() {
     numbers: true,
   });
   const [game, setGame] = useState<MultiplayerGame | null>(null);
-  const [pending, setPending] = useState<number | null>(null);
 
   const n = game?.players ?? settings.players;
   const cards = useCardNames(`${lang} ${n} ${game?.out}`);
@@ -82,39 +82,28 @@ export default function MultiPlay() {
   }, []);
   const now = useGameClock(running && !!game.clock, tick);
   const clock = game ? multiplayerClock(game, now) : null;
-  useEffect(() => setPending(null), [turn, running]);
 
   const colorName = (p: number) => t(stoneName(p));
   const playerName = (p: number) => t('multiplayer.player', { player: p });
 
   function start() {
     setGame(startMultiplayerGame(settings.players, settings.minutes, performance.now()));
-    setPending(null);
     window.scrollTo({ top: 0 });
   }
 
   function place(cell: number) {
-    setPending(null);
     const time = performance.now();
     setGame((g) => (g ? placeMultiplayerMove(g, cell, turn, time) : g));
   }
 
-  function tap(cell: number) {
-    if (!running) return;
-    if (!settings.confirm || pending === cell) place(cell);
-    else setPending(cell);
-  }
-  // a stable handler, so the board is drawn again only when what it shows changes
-  const tapRef = useRef(tap);
-  tapRef.current = tap;
-  const onTap = useCallback((cell: number) => tapRef.current(cell), []);
-  const pendingStone = useMemo(
-    () => (pending !== null && running ? { cell: pending, color: turn } : null),
-    [pending, running, turn],
-  );
+  const { onPlay, pending } = usePlacing({
+    moves: game?.moves,
+    turn,
+    confirm: settings.confirm,
+    place: running ? place : null,
+  });
 
   function undo() {
-    setPending(null);
     const time = performance.now();
     setGame((g) => (g ? undoMultiplayerMove(g, time) : g));
   }
@@ -131,26 +120,16 @@ export default function MultiPlay() {
         <h1>{t('common.startNewGame')}</h1>
         <Modes mode="multi" />
         <section className="card setup-card multi-count">
-          <div className="field">
-            <span className="field-label" id="player-count">
-              {t('multiplayer.numberOfPlayers')}
-            </span>
-            <SlidingChoices className="player-count-options" role="group" aria-labelledby="player-count">
-              {COUNTS.map((k) => (
-                <button
-                  key={k}
-                  aria-pressed={settings.players === k}
-                  onClick={() => setSettings((s) => ({ ...s, players: k }))}
-                >
-                  {num(k)}
-                </button>
-              ))}
-            </SlidingChoices>
-          </div>
-          <MultiClockOptions
-            minutes={settings.minutes}
-            onChange={(minutes) => setSettings((s) => ({ ...s, minutes }))}
+          <ChoiceField
+            className="player-count-options"
+            label={t('multiplayer.numberOfPlayers')}
+            options={COUNTS.map((k) => [k, num(k)])}
+            value={settings.players}
+            onChange={(players) => setSettings((s) => ({ ...s, players }))}
           />
+          <MinutesField minutes={settings.minutes} onChange={(minutes) => setSettings((s) => ({ ...s, minutes }))}>
+            {settings.minutes > 0 && <p className="muted small">{t('multiplayer.yourClockRunsOnYour')}</p>}
+          </MinutesField>
           <ol className="multi-roster" aria-label={t('multiplayer.eachPlayersColor')}>
             {Array.from({ length: settings.players }, (_, i) => i + 1).map((p) => (
               <li key={p}>
@@ -172,26 +151,15 @@ export default function MultiPlay() {
             {/* the extras sit under the main button, level with the room-code row beside it */}
             <div className="card-extra">
               <GameSettings>
-                <label className="check">
-                  <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
-                  <span>{t('multiplayer.showPlayerNumbersOnStones')}</span>
-                </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={settings.hint}
-                    onChange={(e) => setSettings((s) => ({ ...s, hint: e.target.checked }))}
-                  />
-                  <span>{t('common.showNextMoveAdviceCan')}</span>
-                </label>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={settings.confirm}
-                    onChange={(e) => setSettings((s) => ({ ...s, confirm: e.target.checked }))}
-                  />
-                  <span>{t('common.tapTwiceToConfirmMove')}</span>
-                </label>
+                <Check checked={settings.numbers} onChange={setNumbers}>
+                  {t('multiplayer.showPlayerNumbersOnStones')}
+                </Check>
+                <Check checked={settings.hint} onChange={(hint) => setSettings((s) => ({ ...s, hint }))}>
+                  {t('common.showNextMoveAdviceCan')}
+                </Check>
+                <Check checked={settings.confirm} onChange={(confirm) => setSettings((s) => ({ ...s, confirm }))}>
+                  {t('common.tapTwiceToConfirmMove')}
+                </Check>
               </GameSettings>
             </div>
           </section>
@@ -216,7 +184,7 @@ export default function MultiPlay() {
   if (!res) {
     status =
       pending !== null
-        ? t('common.tapAgainToConfirm', { point: cellLabel(pending) })
+        ? t('common.tapAgainToConfirm', { point: cellLabel(pending.cell) })
         : t('common.playerToMove', { player: playerName(turn), color: colorName(turn) });
   } else if (res.winner === 0) {
     status = t('common.drawBoardIsFull');
@@ -235,11 +203,11 @@ export default function MultiPlay() {
         <div className="play-board">
           <Board
             board={board}
-            onPlay={running ? onTap : undefined}
+            onPlay={onPlay}
             lastMove={game.moves[game.moves.length - 1] ?? null}
             winLine={res?.line}
             heat={advice.heat}
-            pending={pendingStone}
+            pending={pending}
             hoverColor={running ? turn : null}
             stoneNumbers={settings.numbers}
             label={t('multiplayer.fiveInRowBoardPlayers', { players: n })}
@@ -279,10 +247,9 @@ export default function MultiPlay() {
             active={running && hint}
             note={t('multiplayer.numbersOnBoardRankTop')}
           />
-          <label className="check">
-            <input type="checkbox" checked={settings.numbers} onChange={(e) => setNumbers(e.target.checked)} />
-            <span>{t('multiplayer.playerNumbersOnStones')}</span>
-          </label>
+          <Check checked={settings.numbers} onChange={setNumbers}>
+            {t('multiplayer.playerNumbersOnStones')}
+          </Check>
           <div className="play-actions">
             <button className="btn" onClick={undo} disabled={!canUndoMultiplayerMove(game)}>
               {t('common.undo')}
@@ -290,15 +257,7 @@ export default function MultiPlay() {
             <button className="btn primary" onClick={() => requestExit(start)}>
               {t('common.newGame')}
             </button>
-            <button
-              className="btn wide"
-              onClick={() =>
-                requestExit(() => {
-                  setGame(null);
-                  setPending(null);
-                })
-              }
-            >
+            <button className="btn wide" onClick={() => requestExit(() => setGame(null))}>
               {t('common.settings')}
             </button>
           </div>

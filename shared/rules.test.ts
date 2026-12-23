@@ -7,7 +7,6 @@ import {
   boardFromLabels,
   boardFromMoves,
   cellLabel,
-  checkWin,
   emptyBoard,
   findWinner,
   idx,
@@ -45,14 +44,14 @@ test('five in a row wins in all four directions', () => {
     assert.ok(line, l);
     assert.equal(line.length, 5);
     // every stone of the line reports the win
-    for (const tok of l.split(' ')) assert.ok(checkWin(b, parseLabel(tok)!));
+    for (const tok of l.split(' ')) assert.ok(winningLine(b, parseLabel(tok)!));
   }
 });
 
 test('four in a row is not a win, and an empty point never wins', () => {
   const b = boardFromLabels('E8 F8 G8 H8', '');
-  assert.equal(checkWin(b, parseLabel('H8')!), false);
-  assert.equal(checkWin(b, parseLabel('I8')!), false);
+  assert.equal(winningLine(b, parseLabel('H8')!), null);
+  assert.equal(winningLine(b, parseLabel('I8')!), null);
   assert.equal(findWinner(b), null);
 });
 

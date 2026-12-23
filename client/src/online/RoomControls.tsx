@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check } from '../components/Check.tsx';
 import { PlaySkeleton } from '../components/Skeleton.tsx';
 import { useLang } from '../i18n/index.tsx';
 import type { RoomProblem } from './roomTransport.ts';
@@ -108,9 +109,8 @@ export function RoomNotices({ notice, problem }: { notice: string; problem: Room
 export function MoveConfirmation({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   const { t } = useLang();
   return (
-    <label className="check small">
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      <span>{t('common.tapTwiceToConfirmMove')}</span>
-    </label>
+    <Check className="small" checked={checked} onChange={onChange}>
+      {t('common.tapTwiceToConfirmMove')}
+    </Check>
   );
 }
