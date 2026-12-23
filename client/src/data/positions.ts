@@ -36,9 +36,6 @@ export const cells = (labels: string): number[] =>
 /** A quiet middle-game position used by the theory demos. Black to move. */
 export const SAMPLE: Setup = { blacks: 'H8 I9 G9 H10', whites: 'H9 G8 J10 I8', turn: 1 };
 
-/** The position on the home page. */
-export const HOME_POSITION: Setup = { blacks: 'H8 I9 G9 H10 J8 F8', whites: 'H9 G8 J10 I8 G10 I7', turn: 1 };
-
 /** One entry of the pattern library. */
 export interface Pattern {
   id: string;
