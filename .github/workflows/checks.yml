@@ -53,10 +53,11 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:browser -- --project=${{ matrix.browser }}
-      # pictures of what went wrong, and a recording of the second try
+      # pictures of what went wrong, and a recording of the second try, also when that one passed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ !cancelled() }}
         with:
           name: failed-in-${{ matrix.browser }}
           path: browser-tests/dist/results
+          if-no-files-found: ignore
           retention-days: 7

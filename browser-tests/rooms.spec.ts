@@ -128,7 +128,8 @@ test('four of six seats start early, one withdraws and the others play on', asyn
   await expect(host.page).toHaveURL(/\/multi\/[A-Z0-9]{5}$/);
   for (const guest of players.slice(1)) await join(guest, host.page.url());
   for (const player of players) await player.button('online.readyButton').click();
-  await host.readyPanel.locator('.btn.primary').first().click(); // start with four
+  await host.pause(); // the start button takes the place of "Ready"
+  await host.button('online.startWithPlayers', host.readyPanel).click(); // with four
 
   for (const [seat, point] of [112, 97, 82, 67].entries()) {
     const [mover] = await whoseTurn(players);
