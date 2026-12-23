@@ -100,7 +100,7 @@
 /* phones held sideways: the lines under the title and the replay button keep to their half of the screen */
 @media (orientation: landscape) and (max-height: 560px) {
   :lang(egy) .welcome .tagline > span {
-    font-size: clamp(13px, calc(100cqi / var(--lines-k)), 1em);
+    font-size: clamp(13px, calc(var(--lines-room) / var(--lines-k)), 1em);
   }
   :lang(egy) .replay {
     width: max-content;

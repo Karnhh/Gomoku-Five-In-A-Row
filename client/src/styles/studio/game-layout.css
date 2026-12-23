@@ -1,7 +1,9 @@
 /* Lines set by hand (components/Lines.tsx): every line stays whole and the type follows the
    width it is given, so resizing never moves a line break. */
+/* Not a container with 100cqi in place of --lines-room (from Lines.tsx): in Safari 26.0 the whole page
+   then kept the layout of the old window size when an iPad was turned or its window made smaller. */
 .lines {
-  container-type: inline-size;
+  contain: inline-size;
 }
 .lines > span {
   display: block;
@@ -9,7 +11,7 @@
 }
 .lines.fitted > span {
   /* never larger than the element's own size (1em here is the parent's), smaller when it must be */
-  font-size: clamp(var(--lines-min), calc(100cqi / var(--lines-k)), 1em);
+  font-size: clamp(var(--lines-min), calc(var(--lines-room) / var(--lines-k)), 1em);
 }
 .welcome .tagline {
   max-width: 470px;
