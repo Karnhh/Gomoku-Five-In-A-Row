@@ -1,40 +1,19 @@
 // Tests for the defences in security.ts and how the routes use them: hashed seat
 // tokens, rate limits, room-code checks, security headers and the spectator cap.
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { isRoomCode } from '@gomoku/shared/room';
 import { createApp } from './app.ts';
 import { MAX_WATCHERS, newCode, spectatorPoll } from './http.ts';
-import { RATE_RULES, RateLimiter, hashToken, sameSecret, tokenMatches } from './security.ts';
+import { RATE_RULES, RateLimiter, clientNetwork, hashToken, sameSecret, tokenMatches } from './security.ts';
 import { MemoryStore } from './store.ts';
+import { testApi } from './testApi.ts';
 
-let server: Server;
 const store = new MemoryStore();
-let base = '';
 let now = 7_000_000;
 const hex = (i: number) => i.toString(16).padStart(32, '0');
 
-before(async () => {
-  const app = createApp(store, () => now);
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
-  });
-  base = `http://localhost:${(server.address() as AddressInfo).port}/api`;
-});
-after(() => server.close());
-
-async function call(method: string, path: string, token?: string, body?: unknown) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const json = (await res.json().catch(() => null)) as any;
-  return { status: res.status, headers: res.headers, body: json };
-}
+const { url, call } = testApi(() => createApp(store, () => now));
 
 // ---------- tokens ----------
 
@@ -91,9 +70,9 @@ test('every API answer carries security headers and does not name the framework'
 });
 
 test('browsers may only call the API from allowed origins', async () => {
-  const allowed = await fetch(`${base}/health`, { headers: { Origin: 'http://localhost:5173' } });
+  const allowed = await fetch(url('/health'), { headers: { Origin: 'http://localhost:5173' } });
   assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:5173');
-  const other = await fetch(`${base}/health`, { headers: { Origin: 'https://evil.example' } });
+  const other = await fetch(url('/health'), { headers: { Origin: 'https://evil.example' } });
   assert.equal(other.headers.get('access-control-allow-origin'), null);
 });
 
@@ -133,7 +112,7 @@ test('reading pictures is limited per client, before the body is read', async ()
   now += RATE_RULES.vision.windowMs;
   const statuses: number[] = [];
   for (let i = 0; i < RATE_RULES.vision.max + 1; i++) {
-    const r = await fetch(`${base}/vision/read`, {
+    const r = await fetch(url('/vision/read'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
@@ -161,6 +140,32 @@ test('the limiter counts each rule and client separately and stays bounded', () 
   limiter.take(rule, 'late');
   const kept = (limiter as unknown as { hits: Map<string, unknown> }).hits;
   assert.deepEqual([...kept.keys()], ['x:late']);
+});
+
+test('a client is its IPv4 address, or its IPv6 network', () => {
+  assert.equal(clientNetwork('203.0.113.7'), '203.0.113.7');
+  assert.equal(clientNetwork('::ffff:203.0.113.7'), '203.0.113.7');
+  assert.equal(clientNetwork('2001:db8:1:2:3:4:5:6'), '2001:db8:1:2');
+  assert.equal(clientNetwork('2001:0DB8:1:2::9'), '2001:db8:1:2');
+  assert.notEqual(clientNetwork('2001:db8:1:3::9'), clientNetwork('2001:db8:1:2::9'));
+  assert.equal(clientNetwork('2001:db8::1'), '2001:db8:0:0');
+  assert.equal(clientNetwork('::1'), '0:0:0:0');
+  assert.equal(clientNetwork('fe80::1%en0'), 'fe80:0:0:0');
+  assert.equal(clientNetwork('unknown'), 'unknown');
+});
+
+// ---------- malformed requests ----------
+
+test('a malformed request is the client’s mistake, not a server error', async () => {
+  const post = (headers: Record<string, string>, body: string) =>
+    fetch(url('/rooms'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body });
+  assert.equal((await call('GET', '/rooms/%E0%A4%A')).status, 400);
+  assert.equal((await post({}, '{')).status, 400);
+  assert.equal((await post({ 'Content-Type': 'application/json; charset=nonsense' }, '{}')).status, 415);
+  assert.equal((await post({ 'Content-Encoding': 'nonsense' }, '{}')).status, 415);
+  assert.equal((await post({ 'Content-Encoding': 'gzip' }, 'not gzip')).status, 400);
+  const unknown = await call('GET', '/<script>');
+  assert.deepEqual([unknown.status, unknown.body], [404, { error: 'not found' }]);
 });
 
 // ---------- spectators ----------

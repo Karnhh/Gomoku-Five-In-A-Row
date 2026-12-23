@@ -183,7 +183,7 @@ npm run test:browser
 
 The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about two minutes. The tests are in `browser-tests/`:
 
-- every page, running games and a room in every language on five screen sizes: no text cut off, on top of other text or outside the page
+- every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page
 - readable colors in the light and the dark theme, and every page with the keyboard alone
 - the manual: its search and the help button lead to the right heading
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch
@@ -403,7 +403,7 @@ The site has no accounts and no passwords; what it protects is who holds which s
   | Creating rooms                             | 300 every 10 minutes                                               |
   | Reading a picture                          | 20 every 10 minutes                                                |
 
-  The limiter uses a keyed digest of the IP address in process memory. Users on a shared network can share a limit. Instances and restarts have independent counters. Configure shared quotas and provider spending limits before public use.
+  The limiter uses a keyed digest of the IP address (of the /64 network for IPv6) in process memory. Users on a shared network can share a limit. Instances and restarts have independent counters. Configure shared quotas and provider spending limits before public use.
 
 - **Input:** room codes must be 5 characters of the code alphabet, cells whole numbers on the board, options one of the allowed values, and the advice block is rebuilt field by field. Database queries are built only from these checked values, so there is no NoSQL injection. Bodies are capped at 10 KB (8 MB for pictures), and a picture must really start like a PNG, JPEG or WebP file, not just claim to be one.
 - **Output:** React escapes all text and the site never inserts HTML, evaluates code, or runs shell commands. Errors from the model service are written to the server log only; visitors see a plain message.
@@ -799,7 +799,7 @@ npm run test:browser
 
 คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสองนาที เทสต์อยู่ใน `browser-tests/`
 
-- ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 5 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
+- ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
 - คู่มือ: ช่องค้นหาและปุ่มช่วยเหลือพาไปถูกหัวข้อ
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
@@ -1019,7 +1019,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
   | สร้างห้อง         | 300 ครั้งทุก 10 นาที                                       |
   | อ่านรูป           | 20 ครั้งทุก 10 นาที                                        |
 
-  ระบบจำกัดคำขอใช้ค่าแฮชของ IP ร่วมกับกุญแจในหน่วยความจำ ผู้ใช้เครือข่ายเดียวกันอาจใช้โควตาร่วมกัน แต่ละอินสแตนซ์นับแยกและเริ่มใหม่เมื่อรีสตาร์ต ก่อนเปิดสาธารณะให้กำหนดโควตารวมและเพดานค่าใช้จ่ายกับผู้ให้บริการ
+  ระบบจำกัดคำขอใช้ค่าแฮชของ IP (ถ้าเป็น IPv6 ใช้เครือข่าย /64) ร่วมกับกุญแจในหน่วยความจำ ผู้ใช้เครือข่ายเดียวกันอาจใช้โควตาร่วมกัน แต่ละอินสแตนซ์นับแยกและเริ่มใหม่เมื่อรีสตาร์ต ก่อนเปิดสาธารณะให้กำหนดโควตารวมและเพดานค่าใช้จ่ายกับผู้ให้บริการ
 
 - **ข้อมูลขาเข้า:** รหัสห้องต้องเป็นตัวอักษรของรหัสห้อง 5 ตัว ช่องต้องเป็นจำนวนเต็มบนกระดาน ตัวเลือกต้องเป็นค่าที่อนุญาต และข้อมูลคำแนะนำถูกสร้างใหม่ทีละช่อง คำสั่งฐานข้อมูลสร้างจากค่าที่ตรวจแล้วเท่านั้น จึงไม่มี NoSQL injection ขนาดคำขอจำกัด 10 KB (รูป 8 MB) และรูปต้องขึ้นต้นเหมือนไฟล์ PNG, JPEG หรือ WebP จริง ไม่ใช่แค่อ้างว่าเป็น
 - **ข้อมูลขาออก:** React escape ข้อความทั้งหมด และเว็บไม่แทรก HTML ไม่รันโค้ดจากข้อความ และไม่เรียกคำสั่ง shell ข้อผิดพลาดจากบริการโมเดลบันทึกใน log ของเซิร์ฟเวอร์เท่านั้น ผู้ใช้เห็นข้อความทั่วไป

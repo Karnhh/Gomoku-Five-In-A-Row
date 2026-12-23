@@ -64,12 +64,15 @@ export function createApp(
       res.status(503).json({ error: 'online rooms are unavailable' }),
     );
   }
+  app.use((_req, res) => res.status(404).json({ error: 'not found' }));
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     // Errors from the JSON body reader carry the raw request body, which can be a
     // whole picture: answer them plainly and never print them.
-    const e = err as { type?: string };
-    if (e?.type === 'entity.too.large') return res.status(413).json({ error: 'request is too large' });
-    if (e?.type === 'entity.parse.failed') return res.status(400).json({ error: 'request body is not valid JSON' });
+    const { type, status = 500 } = (err ?? {}) as { type?: string; status?: number };
+    if (type === 'entity.too.large') return res.status(413).json({ error: 'request is too large' });
+    if (type === 'entity.parse.failed') return res.status(400).json({ error: 'request body is not valid JSON' });
+    // a broken address, or a body in an encoding nobody knows: the client's mistake too
+    if (status >= 400 && status < 500) return res.status(status).json({ error: 'bad request' });
     console.error('API request failed', _req.method, 500);
     res.status(500).json({ error: 'server error' });
   });
