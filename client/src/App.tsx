@@ -17,6 +17,7 @@ import References from './pages/References.tsx';
 import { ONLINE_ENABLED } from './online/flag.ts';
 import { useLang } from './i18n/index.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
+import { scrollToPart } from './scrollToPart.ts';
 
 declare const __SCENE_ADMIN__: boolean;
 const AdminHome = __SCENE_ADMIN__ ? lazy(() => import('./scenery/AdminHome.tsx')) : null;
@@ -81,8 +82,7 @@ export default function App() {
       window.scrollTo(0, 0);
       return;
     }
-    const id = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 0);
-    return () => clearTimeout(id);
+    return scrollToPart(hash.slice(1));
   }, [pathname, hash]);
 
   return (
