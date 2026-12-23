@@ -82,9 +82,10 @@
   }
 }
 /* Cards too narrow for "Player 8" (a folded iPhone Duo held sideways, a 320px phone) show their
-   stone a size up with the player's number on it, instead of "Play…". The number says what "Player 8" said; the turn line still names whoever is to move, and every
-   word stays in the page for screen readers. In an online room your own card keeps "You"
-   and every card keeps its online dot; "not here yet" and "left" show as a faded card. */
+   stone a size up with the player's number on it, instead of "Play…". The number says what
+   "Player 8" said; the turn line still names whoever is to move, and every word stays in the
+   page for screen readers. In an online room your own card keeps "You" and every card keeps
+   its online dot; "not here yet" and "left" show as a faded card. */
 @container players (max-width: 337px) {
   .players.multi:is(.n7, .n8) .player {
     padding: 6px 2px;
@@ -218,7 +219,6 @@
 /* Running text: no word left alone on a last line, headings in even lines. */
 p,
 li,
-dd,
 .callout,
 .muted {
   text-wrap: pretty;

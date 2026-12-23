@@ -11,9 +11,9 @@ import type { Reason, Room } from './game.ts';
 
 /**
  * Where a record was made, so data from previews and local runs can be told apart
- * from the real site: Vercel sets VERCEL_ENV
- * to production (the main branch), preview (any other branch) or development
- * (vercel dev); anything else, such as npm run dev, is 'local'.
+ * from the real site: Vercel sets VERCEL_ENV to production (the main branch),
+ * preview (any other branch) or development (vercel dev); anything else, such
+ * as npm run dev, is 'local'.
  */
 export type DeployEnv = 'production' | 'preview' | 'development' | 'local';
 

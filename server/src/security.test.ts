@@ -159,7 +159,8 @@ test('the limiter counts each rule and client separately and stays bounded', () 
   for (let i = 0; i < 25_000; i++) limiter.take(rule, `c${i}`);
   t += 11 * 60_000;
   limiter.take(rule, 'late');
-  for (let i = 0; i < 25_000; i++) limiter.take(rule, `d${i}`);
+  const kept = (limiter as unknown as { hits: Map<string, unknown> }).hits;
+  assert.deepEqual([...kept.keys()], ['x:late']);
 });
 
 // ---------- spectators ----------

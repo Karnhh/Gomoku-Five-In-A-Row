@@ -1,6 +1,7 @@
 // The Express app: security headers, rate limits, CORS, the API routes
-// (/api/health, /api/rooms, /api/multi, /api/vision) and the error handler. local.ts serves it in development; on
-// Vercel the bundled copy runs as one serverless function (api/index.js).
+// (/api/health, /api/rooms, /api/multi, /api/vision) and the error handler.
+// local.ts serves it in development; on Vercel the bundled copy runs as one
+// serverless function (api/index.js).
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import cors from 'cors';

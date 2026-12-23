@@ -21,10 +21,7 @@
   --danger: #b42318;
   --board: #eaca91;
   --board-line: #674722;
-  --stone-b: #1d1c1a;
   --stone-b-hi: #55524c;
-  --stone-w: #f4f2ec;
-  --stone-w-hi: #ffffff;
   --stone-w-edge: #a9a498;
   /* stones of players 3–8 in a 3–8 player game; each fill has a darker edge */
   --p3: #d32f2f;
@@ -69,9 +66,7 @@
   --danger: #f97066;
   --board: #c79f66;
   --board-line: #4e3517;
-  --stone-b: #0e0e0d;
   --stone-b-hi: #4a4741;
-  --stone-w: #e9e6de;
   --stone-w-edge: #6d695f;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
   color-scheme: dark;

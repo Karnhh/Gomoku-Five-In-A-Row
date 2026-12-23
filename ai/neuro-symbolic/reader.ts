@@ -19,7 +19,7 @@ export interface ChatMessage {
   content: string | ChatPart[];
 }
 
-/** The instructions sent with the picture (the same in both site languages). */
+/** The instructions sent with the picture (in English, whatever language the page is in). */
 export const READ_PROMPT = `This picture shows a Gomoku (five in a row) board: a screenshot, or a photo of a screen or of a real board.
 The board is a grid of 15 horizontal and 15 vertical lines. Stones sit on the intersections of the lines, not inside the squares.
 

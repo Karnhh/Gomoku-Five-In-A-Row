@@ -12,7 +12,7 @@
 
 /* These keep their own direction: a board's coordinates, drawings, code, and scores, which would
    otherwise read "59−". Not on boxes that sit at the end of a row: "end" would mean the wrong side. */
-[dir='rtl'] :is(.goban, .wood, svg text, .mono:not(.clock, summary *), code, kbd, pre) {
+[dir='rtl'] :is(.goban, .wood, svg text, .mono:not(.clock, summary *), code, pre) {
   direction: ltr;
   unicode-bidi: isolate;
 }

@@ -1,5 +1,5 @@
-// What a careful eye would notice on a page. Both functions run inside the page, so they can only use
-// what is in them. look.spec.ts plants faults to prove that they are found.
+// What a careful eye would notice on a page. What runs inside the page (page.evaluate) can only use
+// what is in the function itself. look.spec.ts plants faults to prove that they are found.
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 

@@ -240,9 +240,6 @@
   align-self: stretch;
   max-width: 75ch;
 }
-.setup-card.soon {
-  opacity: 0.85;
-}
 .field {
   display: flex;
   flex-direction: column;
@@ -364,7 +361,6 @@
 .steps li {
   margin-bottom: 6px;
 }
-kbd,
 .ui {
   display: inline-block;
   padding: 0 7px;

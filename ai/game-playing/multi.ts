@@ -237,7 +237,7 @@ const ABORT = Symbol('abort');
  * Best moves for `turn` in an n-player position, by paranoid α–β with
  * iterative deepening. Same options and result shape as the two-player search;
  * scores are from `turn`'s point of view (WIN: it wins even if everyone else
- * plays against it; LOSS: the others together can force one of them a five).
+ * plays against it; −WIN: the others together can force one of them a five).
  */
 export function searchMulti(
   board: Board,
