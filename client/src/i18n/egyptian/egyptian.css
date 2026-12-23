@@ -50,7 +50,7 @@
 :lang(egy) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
   letter-spacing: normal !important;
 }
-:lang(egy) :is(p, li, td, th, .page h1, h2, h3, summary, .callout) {
+:lang(egy) :is(p, li, td, th, .page h1, h2, h3, summary, .callout, .thinking > span) {
   line-height: 1.75;
 }
 :lang(egy) :is(.status, .player-info, .seg.modes) {

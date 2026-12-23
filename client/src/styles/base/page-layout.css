@@ -280,6 +280,16 @@
     white-space: normal;
   }
 }
+/* Long words that browsers do not divide: these tables need the narrow form on every phone. */
+@media (max-width: 440px) {
+  :root:is(:lang(hrx), :lang(ka)) .data-table {
+    font-size: 13px;
+  }
+  :root:is(:lang(hrx), :lang(ka)) .data-table :is(th, td) {
+    padding: 5px 4px;
+    white-space: normal;
+  }
+}
 /* The pickers above the analysis board follow the width of the board's own column, which is
    narrow both on a phone held upright and on one held sideways (where the board fills the height):
    first tighter buttons so each fits beside its label, then the label above a picker that fills
