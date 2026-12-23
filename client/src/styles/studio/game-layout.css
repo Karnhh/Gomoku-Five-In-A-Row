@@ -367,6 +367,7 @@ summary,
   .multi-setup .setup-grid:has(.online-card) > section.setup-card {
     grid-row: 1 / span 4;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: subgrid;
     row-gap: 14px;
     align-items: start;

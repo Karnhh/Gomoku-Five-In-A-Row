@@ -273,7 +273,8 @@ details.closing > summary::after {
   .play-board {
     grid-column: 1;
     grid-row: 2 / span 24;
-    max-width: calc(100dvh - var(--nav-h) - 138px);
+    /* down to just above the edge of the window, under cards of any height (--board-top: useBoardFit.ts) */
+    max-width: calc(100dvh - var(--board-top, calc(var(--nav-h) + 122px)) - 16px);
   }
   .play-side {
     display: contents;
