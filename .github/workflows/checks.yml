@@ -36,7 +36,7 @@ jobs:
 
   # The site in real browsers. WebKit is the engine of Safari, as built for Linux.
   browsers:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright names the systems it supports; look there before moving to a newer one
     timeout-minutes: 15
     strategy:
       fail-fast: false
