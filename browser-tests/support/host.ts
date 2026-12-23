@@ -33,12 +33,17 @@ export class Host {
   opened = 0;
   /** Nobody gets an answer. */
   offline = false;
+  /** Every answer takes this long, in ms. */
+  delay = 0;
   url = '';
   #lost: RegExp | null = null;
   #because: 'network' | 'replaced' = 'network';
   #newer = false;
   #opensOnReload = false;
-  #server = createServer((request, response) => this.#answer(request, response));
+  #server = createServer((request, response) => {
+    if (this.delay) setTimeout(() => this.#answer(request, response), this.delay);
+    else this.#answer(request, response);
+  });
 
   /** Start on this port, or on any free one. */
   static async start(port = 0): Promise<Host> {

@@ -18,7 +18,7 @@ import { loadOwnFont } from './fonts.ts';
 import { format, formatParts, writeNumber, type Values } from './format.ts';
 import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
 import { loadMessages, messagesNow, partOf, type MessageKey } from './messages.ts';
-import { reloadForLanguage } from '../newVersion.ts';
+import { canReload } from '../newVersion.ts';
 
 export type { Lang, MessageKey, Values };
 /** Gives the text with this name in the page's language, with its values filled in. */
@@ -81,7 +81,12 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
         setLangState(next);
         remember();
       },
-      () => void reloadForLanguage(remember), // offline: stay in the current language
+      async () => {
+        // Offline: stay in the current language. The visitor may choose another one while this is found out.
+        if (!(await canReload()) || wanted.current !== next) return;
+        remember();
+        location.reload();
+      },
     );
   }, []);
 

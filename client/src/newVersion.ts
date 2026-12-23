@@ -37,15 +37,19 @@ export async function reloadIfReplaced(): Promise<void> {
   location.reload();
 }
 
-/**
- * Call when a language did not arrive. The browser does not ask again for a file that failed once, so
- * as soon as the site can be reached a reload is the only way to the language; `remember` saves the
- * choice for it. Not during a game on this device, which would be lost.
- */
-export async function reloadForLanguage(remember: () => void): Promise<void> {
-  if (!(await versionOnline())) return;
-  // useGameExit.tsx objects to leaving while a game is on
-  if (!window.dispatchEvent(new Event('beforeunload', { cancelable: true }))) return;
-  remember();
-  location.reload();
+/** What a reload would lose: a game on this device, a position being analyzed. */
+const unsaved = new Set<object>();
+
+/** Say that there is something to lose. Call what it returns once there no longer is. */
+export function holdPage(): () => void {
+  const hold = {};
+  unsaved.add(hold);
+  return () => void unsaved.delete(hold);
 }
+
+/**
+ * Whether reloading now would help and cost nothing: the site can be reached, and nothing on the page
+ * would be lost. For a language that did not arrive: Chrome and Safari do not ask again for a file that
+ * failed once, so a reload is the only way to it.
+ */
+export const canReload = async (): Promise<boolean> => (await versionOnline()) !== null && unsaved.size === 0;

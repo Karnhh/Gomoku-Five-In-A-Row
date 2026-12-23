@@ -20,6 +20,7 @@ import { WIN, WIN_THRESHOLD, buildTree } from '@gomoku/ai/game-playing';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import { SAMPLE } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
+import { holdPage } from '../newVersion.ts';
 
 /** What a tap does while setting up: alternate colors, always black, always white, or erase. */
 type Brush = 'auto' | 1 | 2 | 0;
@@ -51,6 +52,8 @@ export default function Analyze() {
     return { board: boardFromLabels(b ?? '', w ?? ''), turn: params.get('t') === '2' ? 2 : 1, last: null };
   });
   const [history, setHistory] = useState<Snap[]>([]);
+  const changed = history.length > 0;
+  useEffect(() => (changed ? holdPage() : undefined), [changed]);
   // 0 = advise both sides: every position gets a suggestion for whoever is to move
   const [me, setMe] = useState<Player | 0>(snap.turn);
   const [brush, setBrush] = useState<Brush>('auto');
