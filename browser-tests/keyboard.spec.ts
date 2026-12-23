@@ -6,6 +6,13 @@ import { expect, test } from './support/visitor.ts';
 
 const nextControl = (browserName: string) => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
 
+/**
+ * The screen shows what the last key did. Nobody presses the next one before that, and a browser asked
+ * to scroll to a section it has not laid out yet stops in the wrong place.
+ */
+const drawn = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
 /** What is wrong with the control that has the focus, or null outside the page. */
 const focusFaults = (page: Page) =>
   page.evaluate(() => {
@@ -41,6 +48,7 @@ for (const path of [
     let stops = 0;
     for (let i = 0; i < 60; i += 1) {
       await page.keyboard.press(nextControl(browserName));
+      await drawn(page);
       const found = await focusFaults(page);
       if (!found && stops) break; // past the last control
       if (!found) continue;

@@ -109,8 +109,10 @@ export class Visitor {
     const box = await target.boundingBox();
     if (!box) throw new Error('nothing to press');
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const began = Date.now();
     await this.press(x, y);
-    await this.page.waitForTimeout(140);
+    // counted from the first press, or a busy computer would make two slow presses of it
+    await this.page.waitForTimeout(Math.max(0, 140 - (Date.now() - began)));
     await this.press(x, y);
   }
 
