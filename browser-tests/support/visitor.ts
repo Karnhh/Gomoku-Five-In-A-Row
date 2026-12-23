@@ -93,6 +93,8 @@ export class Visitor {
 
   /** As long as a person needs before pressing the same spot on purpose: strayTap.ts ignores less. */
   async pause(): Promise<void> {
+    // counted, like there, from the moment the screen shows what the last press did
+    await this.page.evaluate(() => new Promise((shown) => requestAnimationFrame(() => requestAnimationFrame(shown))));
     await this.page.waitForTimeout(450);
   }
 
@@ -109,11 +111,10 @@ export class Visitor {
     const box = await target.boundingBox();
     if (!box) throw new Error('nothing to press');
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    const began = Date.now();
-    await this.press(x, y);
-    // counted from the first press, or a busy computer would make two slow presses of it
-    await this.page.waitForTimeout(Math.max(0, 140 - (Date.now() - began)));
-    await this.press(x, y);
+    // A finger does not wait for a busy page either, so the second press does not wait for the first.
+    const first = this.press(x, y);
+    await this.page.waitForTimeout(140);
+    await Promise.all([first, this.press(x, y)]);
   }
 
   /** Where a point of the board is on the screen. Points count from the top left, 0 to 224. */
