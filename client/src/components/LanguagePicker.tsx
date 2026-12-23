@@ -35,7 +35,7 @@ export default function LanguagePicker() {
 
   const current = languages.find((l) => l.code === lang)!;
   // In English too, so it can be found from a page in a language the visitor can't read.
-  const title = lang === 'en' ? 'Language' : t('common.language') + ' / Language';
+  const title = lang.startsWith('en') ? 'Language' : t('common.language') + ' / Language';
   const named = languages.map((l) => (l.code === 'egy-Egyp' ? { ...l, meaning: t('common.ancientEgyptian') } : l));
   const found = searchLanguages(named, typed, [lang, navigator.language, 'en']);
 

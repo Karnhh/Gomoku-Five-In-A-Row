@@ -22,7 +22,8 @@ export interface Language {
 /** Every language with a folder in locales/. */
 export const allLanguages = [
   { code: 'th', name: 'ไทย' },
-  { code: 'en', name: 'English' },
+  { code: 'en-US', name: 'English (US)' },
+  { code: 'en-GB', name: 'English (UK)' },
   { code: 'de', name: 'Deutsch' },
   { code: 'pl', name: 'Polski' },
   {
@@ -110,18 +111,31 @@ export const languages: readonly (Language & { code: Lang })[] = allLanguages.fi
 /** The localStorage key that remembers the chosen language. */
 export const LANG_STORAGE_KEY = 'gomoku-handbook-lang';
 
+/** The countries that spell the American way; the rest of the English-speaking world is closer to British. */
+const AMERICAN = ['US', 'PH', 'PR'];
+
+/** The site's language for a tag such as "de-AT", or "en", which older visits saved. Undefined if there is none. */
+export function suited(tag: string): Lang | undefined {
+  try {
+    // Whole subtags: "fil" (Filipino) must not start in "fi" (Finnish).
+    const { language, region = 'US' } = new Intl.Locale(tag).maximize();
+    const code = language === 'en' ? (AMERICAN.includes(region) ? 'en-US' : 'en-GB') : language;
+    return languages.find((l) => l.code === code && !l.draft)?.code;
+  } catch {
+    return undefined; // not a language tag
+  }
+}
+
 /** The language to start in: the one chosen on an earlier visit, else the browser's, else English. */
 export function initialLang(): Lang {
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    const known = languages.find((l) => l.code === saved);
-    if (known) return known.code;
+    const known = languages.find((l) => l.code === saved)?.code ?? (saved && suited(saved));
+    if (known) return known;
   } catch {
     /* storage unavailable */
   }
-  // Compare whole subtags: "fil" (Filipino) must not start in "fi" (Finnish).
-  const browser = typeof navigator !== 'undefined' ? navigator.language.toLowerCase().split('-')[0] : 'th';
-  return languages.find((l) => l.code === browser && !l.draft)?.code ?? 'en';
+  return suited(typeof navigator !== 'undefined' ? navigator.language : 'th') ?? 'en-US';
 }
 
 /** Scripts written from right to left, living and ancient (ISO 15924). */
