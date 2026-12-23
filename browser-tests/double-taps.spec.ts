@@ -2,7 +2,8 @@
 import { expect, test } from './support/visitor.ts';
 import { openRoom, startGame } from './support/room.ts';
 
-// a busy computer can pull the two taps apart; a fault of the site fails every time
+// A busy computer can pull the two taps more than 400 ms apart, and the site rightly takes them for
+// separate ones. A fault of the site fails every time.
 test.describe.configure({ retries: 2 });
 
 for (const { how, ...options } of [
