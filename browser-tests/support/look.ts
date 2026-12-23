@@ -33,19 +33,50 @@ export async function expectWholeLetters(page: Page, where: string): Promise<voi
   expect(count, `${where}: boxes that shorten a text`).toBeGreaterThan(0);
   for (let i = 0; i < count; i += 1) {
     const box = await boxes.evaluateHandle((all, n) => all[n], i);
-    await box.scrollIntoViewIfNeeded();
+    if (await box.evaluate((e) => getComputedStyle(e).overflowY === 'visible')) continue; // cuts sideways only
+    // to the middle of the screen, where the pictures have room above and below it
+    await box.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const place = await box.boundingBox();
     if (!place || place.height < 6) continue; // only for screen readers
-    const clip = { x: place.x, y: Math.max(0, place.y - 8), width: place.width, height: place.height + 16 };
-    // again if the text changed between the two pictures
+    const { x, width } = place;
+    // and 1px of the box itself: its edge can lie between two pixels, and that is where a foot is lost
+    const around = [
+      { x, width, y: place.y - 8, height: 9 },
+      { x, width, y: place.y + place.height - 1, height: 9 },
+    ];
+    const pictures = async () => {
+      const taken: string[] = [];
+      for (const clip of around) taken.push((await page.screenshot({ clip })).toString('base64'));
+      return taken;
+    };
+    // again if something else changed there between the pictures
     await expect(async () => {
-      const now = await page.screenshot({ clip });
+      const now = await pictures();
       await box.evaluate((e) => e.style.setProperty('overflow', 'clip visible', 'important'));
-      const whole = await page.screenshot({ clip });
+      const whole = await pictures();
       await box.evaluate((e) => e.style.removeProperty('overflow'));
-      expect(now.equals(whole), `${where}: no letter of "${await box.innerText()}" is cut`).toBe(true);
+      const lost = await page.evaluate(differentPixels, [now, whole]);
+      expect(lost, `${where}: pixels cut off "${await box.innerText()}"`).toBe(0);
     }).toPass({ timeout: 5000 });
   }
+}
+
+/** How many pixels differ clearly; browsers do not draw the same letter twice in quite the same shades. */
+async function differentPixels([before, after]: string[][]): Promise<number> {
+  const pixels = async (picture: string) => {
+    const bytes = Uint8Array.from(atob(picture), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+    canvas.drawImage(image, 0, 0);
+    return canvas.getImageData(0, 0, image.width, image.height).data;
+  };
+  let different = 0;
+  for (let i = 0; i < before.length; i += 1) {
+    const [a, b] = [await pixels(before[i]), await pixels(after[i])];
+    for (let p = 0; p < a.length; p += 4)
+      if ([0, 1, 2].some((color) => Math.abs(a[p + color] - b[p + color]) > 64)) different += 1;
+  }
+  return different;
 }
 
 /** Text that is cut off, lies over other text or leaves its box, a page that scrolls sideways, raw keys. */
