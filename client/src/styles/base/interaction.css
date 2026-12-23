@@ -224,7 +224,7 @@ sup {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important; /* any longer, and every change on the page would show a frame late */
     scroll-behavior: auto !important;
   }
   /* except the thinking bar: it tells how much time is left, so it keeps its real duration */
