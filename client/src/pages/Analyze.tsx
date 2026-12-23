@@ -390,7 +390,7 @@ export default function Analyze() {
               <details className="options">
                 <summary>
                   {t('analyze.suggestionSettings')}
-                  <span className="mono">{t('common.sec', { seconds: timeMs / 1000 })}</span>
+                  <span>{t('common.sec', { seconds: timeMs / 1000 })}</span>
                 </summary>
                 <div className="panel-head">
                   <ThinkTimes timeMs={timeMs} onTime={setTimeMs} />
