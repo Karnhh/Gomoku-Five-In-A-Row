@@ -113,6 +113,50 @@ test('a room code is found from the lobby in small letters, and an unknown one i
   await expect(guest.board).toHaveCount(0);
 });
 
+for (const [path, lang] of [
+  ['/play?online=1', 'th'],
+  ['/multi?online=1', 'egy-Egyp'],
+] as const)
+  test(`${path}: the field takes an invite link and says what is wrong with a code`, async ({ visit }) => {
+    const [host, guest] = [await visit(), await visit({ lang, size: [360, 640] })];
+    const code = (await openRoom(host)).split('/').pop()!;
+    const { page } = guest;
+    await page.goto(path);
+    const field = page.locator('.code-input');
+    const join = guest.button('common.join');
+
+    for (const wrong of ['K7P20', 'k7pi']) {
+      await field.fill(wrong);
+      await expect(guest.shows('common.roomCodesNeverContain')).toBeVisible();
+      await expect(join).toBeDisabled();
+    }
+    await field.fill('https://example.invalid/');
+    await expect(guest.shows('common.enter5CharacterCode')).toBeVisible();
+    await expect(join).toBeDisabled();
+    await field.fill('K7');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    // as "Copy link" gives it, in the middle of a message; both kinds of room are found from both pages
+    await field.fill(`Come and play! http://localhost:4300/room/${code} Now`);
+    await expect(field).toHaveValue(code);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await field.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/room/${code}$`));
+  });
+
+test('the way from the online page to a room for more than two', async ({ visit }) => {
+  const host = await visit({ size: [390, 844], finger: true });
+  const { page } = host;
+  await page.goto('/play?online=1');
+  await host.button('online.createRoomFor38Players').click();
+  await expect(page).toHaveURL(/\/multi\?online=1$/);
+  // the first card on a phone is the one that was asked for
+  await expect(page.locator('.setup-grid > section').first()).toHaveClass(/online-card/);
+  await host.pause();
+  await page.locator('.online-card .btn.big').click();
+  await expect(page).toHaveURL(/\/multi\/[A-Z2-9]{5}$/);
+});
+
 test('four of six seats start early, one withdraws and the others play on', async ({ visit }) => {
   test.slow();
   const players = [

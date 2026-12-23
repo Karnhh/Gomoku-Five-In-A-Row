@@ -242,19 +242,21 @@ export default function Analyze() {
             label={t('analyze.analysisBoard')}
           />
           {reviewing && <p role="status">{t('analyze.photoPreviewSelectUseThis')}</p>}
-          <div className="board-tools bottom">
-            <div className="turn-row">
-              <span className="turn-chip">
-                <span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />
-                {t('common.colorToMove', { color: colorName(turn) })}
-              </span>
+          <div className="turn-row">
+            <span className="turn-chip">
+              <span className={`chip-stone sm ${turn === 1 ? 'black' : 'white'}`} />
+              {t('common.colorToMove', { color: colorName(turn) })}
+            </span>
+            <span className="turn-actions">
               <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>
                 {t('common.swapTurn')}
               </button>
               <button className="btn" onClick={undo} disabled={history.length === 0}>
                 ↶ {t('analyze.undo')}
               </button>
-            </div>
+            </span>
+          </div>
+          <div className="board-tools bottom">
             <details>
               <summary>{t('analyze.boardTools')}</summary>
               <div className="edit-actions">
@@ -458,6 +460,7 @@ export default function Analyze() {
                   </SlidingChoices>
                 </div>
               </div>
+              <p className="muted small">{t('common.thickLineIsBestPlay')}</p>
               <SubTreeView tree={tree} selected={path} onSelect={setPath} />
               <div className="tree-legend muted small">
                 <span>

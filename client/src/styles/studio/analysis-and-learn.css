@@ -35,6 +35,7 @@
 .ns-final-board {
   max-width: 280px;
 }
+.workspace.preview .turn-row,
 .workspace.preview .board-tools,
 .workspace.preview .help {
   display: none;
@@ -83,8 +84,9 @@
   .analyze-page {
     padding-top: 12px;
   }
-  /* On an upright screen the advice comes straight under the board, so the answer is in
-     view without scrolling past the editing tools, which follow it. The workspace box
+  /* On an upright screen the advice comes under the board, so the answer is in view without
+     scrolling past the editing tools, which follow it. Only the row with Undo stays at the
+     board: below the advice it would move with every tab. The workspace box
      steps aside (display: contents) so its board and tools can be ordered around the
      advice; the board column's width container moves up to the layout. */
   .analyze-layout {
@@ -106,8 +108,12 @@
     order: -2;
     max-width: min(560px, calc(100dvh - var(--nav-h) - 16px));
   }
-  .workspace > p[role='status'] {
+  .workspace > p[role='status'],
+  .workspace .turn-row {
     order: -2;
+  }
+  .workspace .turn-row {
+    margin-top: 0;
   }
   .analyze-side {
     order: -1;
@@ -132,7 +138,7 @@
   .analyze-layout {
     margin-top: 0;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: repeat(5, auto) 1fr;
+    grid-template-rows: repeat(6, auto) 1fr;
     gap: 0 16px;
     align-items: start;
   }
@@ -296,7 +302,7 @@
 .workspace .edit-actions {
   grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
 }
-.workspace .board-tools.bottom {
+:is(.workspace .turn-row, .workspace .board-tools.bottom) {
   font-size: 14px;
 }
 @media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {

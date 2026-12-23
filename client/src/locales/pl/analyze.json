@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Wybierz węzeł, aby zobaczyć jego ruchy, albo użyj strzałek i naciśnij Enter.",
   "followAndExpand": "Przejdź i rozwiń",
   "clearPath": "Wyczyść",
-  "treeIs2PliesDeep": "Drzewo ma 2 półruchy głębokości i zawiera tylko najbardziej obiecujące ruchy. Wartości liści pochodzą z Eval, z punktu widzenia strony, która ma ruch, i są przenoszone w górę metodą minimax. Gruba linia to najlepsza gra obu stron.",
+  "treeIs2PliesDeep": "Drzewo ma 2 półruchy głębokości i zawiera tylko najbardziej obiecujące ruchy. Wartości liści pochodzą z Eval, z punktu widzenia strony, która ma ruch, i są przenoszone w górę metodą minimax.",
   "win": "WYGRANA",
   "loss": "PRZEGRANA",
   "gameTreeUseArrowKeys": "Drzewo gry. Poruszaj się strzałkami, a Enterem pokaż wariant.",

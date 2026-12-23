@@ -4,7 +4,7 @@
 // next-move helper is the paranoid α–β search (ai/game-playing/multi.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { cellLabel } from '@gomoku/shared/rules';
 import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import Board from '../components/Board.tsx';
@@ -56,6 +56,7 @@ const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => M
 export default function MultiPlay() {
   const fitBoard = useBoardFit();
   const { t, num, lang } = useLang();
+  const [params] = useSearchParams();
   const [settings, setSettings] = useState<Settings>({
     players: 4,
     minutes: 0,
@@ -122,6 +123,9 @@ export default function MultiPlay() {
 
   // ---------- setup screen ----------
   if (!game) {
+    const lobby = ONLINE_ENABLED && <MultiLobby players={settings.players} minutes={settings.minutes} />;
+    // from "Create a room for 3–8 players": on a phone the first card is the one on screen
+    const onlineFirst = params.has('online');
     return (
       <main className="page play-setup multi-setup">
         <h1>{t('common.startNewGame')}</h1>
@@ -158,6 +162,7 @@ export default function MultiPlay() {
           </ol>
         </section>
         <div className="setup-grid">
+          {onlineFirst && lobby}
           <section className="card setup-card">
             <h2>{t('multiplayer.oneDevice')}</h2>
             <p className="muted">{t('multiplayer.takeTurnsOnThisDevice')}</p>
@@ -190,7 +195,7 @@ export default function MultiPlay() {
               </GameSettings>
             </div>
           </section>
-          {ONLINE_ENABLED && <MultiLobby players={settings.players} minutes={settings.minutes} />}
+          {!onlineFirst && lobby}
           <details className="card setup-card">
             <summary>{t('multiplayer.howMultiplayerAdviceWorks')}</summary>
             <p className="muted">{t('multiplayer.minimaxAndAlphaBetaOn')}</p>

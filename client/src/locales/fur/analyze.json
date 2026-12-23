@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Sielç un grop par viodi lis sôs mossis, o dopre lis frecis e frache Invie.",
   "followAndExpand": "Va daûr e slargje",
   "clearPath": "Nete",
-  "treeIs2PliesDeep": "L’arbul al à 2 semimossis di profonditât e al ten dome lis mossis plui promententis. I valôrs des fueis a vegnin di Eval, de bande di cui che al scuen zuiâ, e a tornin sù cun minimax. La linie penze e je il miôr zûc di ducj i doi.",
+  "treeIs2PliesDeep": "L’arbul al à 2 semimossis di profonditât e al ten dome lis mossis plui promententis. I valôrs des fueis a vegnin di Eval, de bande di cui che al scuen zuiâ, e a tornin sù cun minimax.",
   "win": "VINÇ",
   "loss": "PIERT",
   "gameTreeUseArrowKeys": "Arbul di zûc. Dopre lis frecis, po Invie par viodi une linie.",

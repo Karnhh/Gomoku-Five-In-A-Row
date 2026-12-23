@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "’A mā’iti i te hō’ē pona nō te hi’o i tōna mau tu’ura’a, ’aore rā ’a fa’a’ohipa i te mau pitopito te’a ’e ’a tāumi i te Enter.",
   "followAndExpand": "’Āpe’e ’e fa’arahi",
   "clearPath": "Tūmā",
-  "treeIs2PliesDeep": "E 2 faito te hōhonura’a o te tumu rā’au, ’e e tāpe’a noa ’oia i te mau tu’ura’a maitai roa a’e. Nō roto mai te faufa’a o te mau rau’ere i te Eval, ’ia au i te hi’ora’a a tei iāna te taime, ’e e ho’i i ni’a nā roto i te minimax. Te rēni me’ume’u, ’o te ha’utira’a maitai roa a’e ia nō nā pae e piti.",
+  "treeIs2PliesDeep": "E 2 faito te hōhonura’a o te tumu rā’au, ’e e tāpe’a noa ’oia i te mau tu’ura’a maita’i roa a’e. Nō roto mai te faufa’a o te mau rau’ere i te Eval, ’ia au i te hi’ora’a a tei iāna te taime, ’e e ho’i i ni’a nā roto i te minimax.",
   "win": "UPO’OTI’A",
   "loss": "PAU",
   "gameTreeUseArrowKeys": "Tumu rā’au ha’utira’a. ’A fa’a’ohipa i te mau pitopito te’a, i muri iho Enter nō te hi’o i te hō’ē rēni.",

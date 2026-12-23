@@ -17,6 +17,7 @@ import References from './pages/References.tsx';
 import { ONLINE_ENABLED } from './online/flag.ts';
 import { useLang } from './i18n/index.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
+import { scrollToPart } from './scrollToPart.ts';
 
 declare const __SCENE_ADMIN__: boolean;
 const AdminHome = __SCENE_ADMIN__ ? lazy(() => import('./scenery/AdminHome.tsx')) : null;
@@ -41,10 +42,19 @@ function MenuLink({
   );
 }
 
+/** The part of the manual about the page on screen. */
+function helpTopic(pathname: string, search: string): string {
+  const mode = new URLSearchParams(search);
+  if (pathname.startsWith('/multi')) return 'multi';
+  if (pathname.startsWith('/room') || (pathname === '/play' && ONLINE_ENABLED && mode.has('online'))) return 'online';
+  if (pathname === '/play') return mode.has('bot') ? 'bot' : 'play';
+  return pathname === '/analyze' ? 'next' : 'nav';
+}
+
 /** The whole site: menu, the page for the current URL, and the footer. */
 export default function App() {
   const { t } = useLang();
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const learning = ['/theory', '/patterns', '/manual', '/references'].includes(pathname);
   const playing = /^\/(multi|room|play)/.test(pathname);
   const navRef = useRef<HTMLElement>(null);
@@ -81,8 +91,7 @@ export default function App() {
       window.scrollTo(0, 0);
       return;
     }
-    const id = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 0);
-    return () => clearTimeout(id);
+    return scrollToPart(hash.slice(1));
   }, [pathname, hash]);
 
   return (
@@ -142,11 +151,7 @@ export default function App() {
             {t('common.learn')}
           </MenuLink>
         </div>
-        <Link
-          className="guide"
-          aria-label={t('common.help')}
-          to={'/manual#' + (playing ? 'play' : pathname === '/analyze' ? 'next' : 'nav')}
-        >
+        <Link className="guide" aria-label={t('common.help')} to={'/manual#' + helpTopic(pathname, search)}>
           <Icon name="help" />
         </Link>
         <ThemePicker />

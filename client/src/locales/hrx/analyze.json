@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Trik uf een knip fer sayn tsich se siin, orer nëm ti fletxe thaste un trik Enter.",
   "followAndExpand": "Hin keen un uf mache",
   "clearPath": "Leyer mache",
-  "treeIs2PliesDeep": "Te paam is 2 haleptsich tiif un pehalt noore ti peste tsich. Ti weyerte fon te pleter khome fon Eval, wii ti sayt es siit, woo aan te ray is, un keen mit Minimax nuf. Ti tik linye is tas pest xpiil fon te tswaay sayte.",
+  "treeIs2PliesDeep": "Te paam is 2 haleptsich tiif un pehalt noore ti peste tsich. Ti weyerte fon te pleter khome fon Eval, wii ti sayt es siit, woo aan te ray is, un keen mit Minimax nuf.",
   "win": "KEWUN",
   "loss": "FERLOER",
   "gameTreeUseArrowKeys": "Xpiil paam. Nëm ti fletxe thaste un tan Enter fer se siin, wiis wayter keet.",

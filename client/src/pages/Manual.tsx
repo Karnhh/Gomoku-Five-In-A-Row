@@ -12,16 +12,41 @@ const searchable = (text: string, lang: string) => {
   return lang === 'th-x-laisue' ? searchKey(plain) : plain;
 };
 
-/** Index the translated sections after they render. Typing only filters this small list. */
+/** A place in the manual that the search can lead to. */
+interface Topic {
+  id: string;
+  label: string;
+  /** the section it belongs to, for a heading inside one */
+  section?: string;
+  /** all its words, ready to compare */
+  words: string;
+}
+
+/** A section and the headings inside it, each with the text up to the next heading. */
+function topicsOf(id: string, label: string, lang: string): Topic[] {
+  const topics: Topic[] = [{ id, label, words: '' }];
+  for (const part of document.getElementById(id)?.children ?? []) {
+    const text = part.textContent ?? '';
+    if (part.tagName === 'H3') topics.push({ id: part.id, label: text, section: label, words: '' });
+    topics[topics.length - 1].words += text + ' ';
+  }
+  return topics.map((topic) => ({ ...topic, words: searchable(topic.words, lang) }));
+}
+
+/** Index the translated text after it renders. Typing only filters this small list. */
 function HelpSearch({ items }: { items: [string, string][] }) {
   const { lang, t } = useLang();
   const [query, setQuery] = useState('');
-  const [sections, setSections] = useState<string[]>([]);
+  const [topics, setTopics] = useState<Topic[]>([]);
   useLayoutEffect(() => {
-    setSections(items.map(([id]) => searchable(document.getElementById(id)?.textContent ?? '', lang)));
+    setTopics(items.flatMap(([id, label]) => topicsOf(id, label, lang)));
   }, [items, lang]);
   const term = searchable(query, lang);
-  const matches = term ? items.filter((_, i) => sections[i]?.includes(term)) : items;
+  const named = (topic: Topic) => searchable(topic.label, lang).includes(term);
+  // without a search the sections; with one, first the headings that name what was asked for
+  const matches: Pick<Topic, 'id' | 'label' | 'section'>[] = term
+    ? topics.filter((topic) => topic.words.includes(term)).sort((a, b) => Number(named(b)) - Number(named(a)))
+    : items.map(([id, label]) => ({ id, label }));
   return (
     <>
       <input
@@ -43,8 +68,9 @@ function HelpSearch({ items }: { items: [string, string][] }) {
               ? t('manual.matchingTopicMatchingTopics', { topics: matches.length })
               : t('manual.noMatchingTopics'))}
         </span>
-        {matches.map(([id, label]) => (
+        {matches.map(({ id, label, section }) => (
           <a href={'#' + id} key={id}>
+            {section && <small>{section} </small>}
             {label}
           </a>
         ))}
@@ -61,7 +87,7 @@ export default function Manual() {
   const toc: [string, string][] = [
     ['nav', t('manual.gettingAround')],
     ['rules', t('manual.rules')],
-    ['play', t('manual.playWithFriend')],
+    ['play', t('manual.gameModes')],
     ['next', t('manual.analyze')],
     ['score', t('manual.readingScore')],
     ['tree', t('manual.gameTree')],
@@ -93,11 +119,11 @@ export default function Manual() {
       </section>
 
       <section className="t-section" id="play">
-        <h2>{t('manual.playWithFriend')}</h2>
+        <h2>{t('manual.gameModes')}</h2>
         <p>{t('manual.choosePlayerCountOrOnline')}</p>
 
         <p>{t('manual.choose2PlayersToTake')}</p>
-        <h3>{t('manual.beforeGame')}</h3>
+        <h3 id="before">{t('manual.beforeGame')}</h3>
         <ol className="steps">
           <li>{rich('manual.chooseWhetherPlayer1Or', { label: t('common.whoMovesFirst') })}</li>
           <li>{rich('manual.eachPlayersTotalTimeFor', { label: t('common.thinkingTime') })}</li>
@@ -106,9 +132,9 @@ export default function Manual() {
           <li>{rich('manual.seeBelow')}</li>
           <li>{rich('manual.pressStartGame', { startGame: <U text="common.startGame" /> })}</li>
         </ol>
-        <h3>{t('manual.duringGame')}</h3>
+        <h3 id="during">{t('manual.duringGame')}</h3>
         <ul className="t-list">
-          <li>{rich('manual.tapIntersectionOnceToSee')}</li>
+          <li>{rich('manual.tapIntersectionOnceToSee', { confirm: t('common.tapTwiceToConfirmMove') })}</li>
           <li>{rich('manual.onlySideToMoveLoses')}</li>
           <li>{rich('manual.takesBackOneMoveEven', { undo: <U text="common.undo" /> })}</li>
           <li>{rich('manual.sideToMoveResigns', { resign: <U text="common.resign" /> })}</li>
@@ -119,14 +145,14 @@ export default function Manual() {
           <li>{t('manual.onceYouHavePlayedMove')}</li>
           <li>{rich('manual.opensCurrentBoardOnAnalyze')}</li>
         </ul>
-        <h3>{t('manual.playAgainstBot')}</h3>
+        <h3 id="bot">{t('manual.playAgainstBot')}</h3>
         <p>{t('manual.choosePlayVsBotAnd')}</p>
-        <h3>{t('manual.nextMoveAdviceDuringPlay')}</h3>
+        <h3 id="advice">{t('manual.nextMoveAdviceDuringPlay')}</h3>
         <p>{t('manual.tickShowNextMoveAdvice')}</p>
         <p className="muted small">{t('manual.bothPlayersSeeSameAdvice')}</p>
         {ONLINE_ENABLED ? (
           <>
-            <h3>{t('manual.twoPlayerOnlineRooms')}</h3>
+            <h3 id="online">{t('manual.twoPlayerOnlineRooms')}</h3>
             <div className="callout note">{t('manual.goToPlayOnlineCreate')}</div>
             <ul className="t-list">
               <li>{t('manual.onlyYouSeeYourMove')}</li>
@@ -139,7 +165,7 @@ export default function Manual() {
           <div className="callout note">{t('manual.onlineRoomsAreCurrentlyUnavailable')}</div>
         )}
 
-        <h3>{t('manual.playThreeToEight')}</h3>
+        <h3 id="multi">{t('manual.playThreeToEight')}</h3>
         <p>{t('manual.pressThreeToEightPlayers')}</p>
         <p>{t('manual.beforeStartingGameOrCreating')}</p>
         <ul className="t-list">
@@ -219,7 +245,7 @@ export default function Manual() {
         <ul className="t-list">
           <li>{t('manual.upwardTriangleIsMaxSide')}</li>
           <li>{t('manual.dashedBoxMarkedCutIs')}</li>
-          <li>{t('manual.thickLineIsBestPlay')}</li>
+          <li>{t('common.thickLineIsBestPlay')}</li>
           <li>{t('manual.clickNodeToPreviewIts')}</li>
           <li>{t('manual.movesPerNodeSetsHow')}</li>
         </ul>
@@ -263,17 +289,17 @@ export default function Manual() {
       <section className="t-section" id="privacy">
         <h2>{t('manual.whatSiteRecords')}</h2>
         <p>{t('manual.localGamesAndMoveSuggestions')}</p>
-        <h3>{t('manual.whatIsRecordedOnlineGames')}</h3>
+        <h3 id="recorded">{t('manual.whatIsRecordedOnlineGames')}</h3>
         <ul className="t-list">
           <li>{t('manual.everyStonePlacedPointColor')}</li>
           <li>{t('manual.useOfNextMoveAdvice')}</li>
           <li>{t('manual.eventLogCoversRoomCreation')}</li>
           <li>{t('manual.bothRoomTypesRecordTime')}</li>
         </ul>
-        <h3>{t('manual.roomDataAndGameHistory')}</h3>
+        <h3 id="room-data">{t('manual.roomDataAndGameHistory')}</h3>
         <p>{t('manual.serverKeepsReadinessInRoom')}</p>
         <p>{t('manual.eventLogsAndGameSummaries')}</p>
-        <h3>{t('manual.boardPictures')}</h3>
+        <h3 id="pictures">{t('manual.boardPictures')}</h3>
         <p>{t('manual.openingPhotoChecksServiceAvailability')}</p>
         <p>
           {t('manual.picturesAreNotSavedIn')}{' '}
@@ -281,7 +307,7 @@ export default function Manual() {
             {t('manual.googlesTerms')}
           </a>
         </p>
-        <h3>{t('manual.browserStorageAndConnections')}</h3>
+        <h3 id="storage">{t('manual.browserStorageAndConnections')}</h3>
         <p>{t('manual.yourBrowserTriesToRemember')}</p>
         <p>{t('manual.serverUsesValueDerivedFrom')}</p>
         {!ONLINE_ENABLED && <div className="callout note">{t('manual.onlinePlayIsOffThis')}</div>}
@@ -289,13 +315,13 @@ export default function Manual() {
 
       <section className="t-section" id="faq">
         <h2>{t('manual.faq')}</h2>
-        <h3>{t('manual.whyDoesScoreOfSame')}</h3>
+        <h3 id="same-score">{t('manual.whyDoesScoreOfSame')}</h3>
         <p>{t('manual.scoreDependsOnDepthReached')}</p>
-        <h3>{t('manual.whyDoesAdvisorNeverSuggest')}</h3>
+        <h3 id="far-points">{t('manual.whyDoesAdvisorNeverSuggest')}</h3>
         <p>{t('manual.itOnlyConsidersPointsWithin')}</p>
-        <h3>{t('manual.whyDoesMuchMoreTime')}</h3>
+        <h3 id="more-time">{t('manual.whyDoesMuchMoreTime')}</h3>
         <p>{t('manual.eachExtraPlyCostsSeveral')}</p>
-        <h3>{t('manual.isMyGameKeptIf')}</h3>
+        <h3 id="reload">{t('manual.isMyGameKeptIf')}</h3>
         <p>{t('manual.noLocalGameIsNot')}</p>
         <div className="hero-actions">
           <Link to="/play" className="btn primary">

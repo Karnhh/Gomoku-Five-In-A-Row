@@ -4,7 +4,7 @@
   "eachPlayersColor": "Each player’s color",
   "oneDevice": "One device",
   "takeTurnsOnThisDevice": "Take turns on this device, passing it on in color order. First to five in a row wins.",
-  "startPlayerGame": "Start a {players}-player game",
+  "startPlayerGame": "Start {players, plural, =8 {an #-player} other {a #-player}} game",
   "showPlayerNumbersOnStones": "Show player numbers on the stones (helps tell colors apart)",
   "howMultiplayerAdviceWorks": "How multiplayer advice works",
   "minimaxAndAlphaBetaOn": "Minimax and α–β on the Theory page are for two sides whose gains are each other’s losses. With 3 or more players the helper makes the paranoid assumption: every other player is on one team trying to make the player to move lose. That turns the game back into two sides, so the same α–β works.",
