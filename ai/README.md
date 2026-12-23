@@ -70,6 +70,9 @@ It follows the structure of the course lab `lab_neurosymbolic_cc_act.ipynb` (LLM
  game-playing engine finds the best move. The model never chooses a move.
 ```
 
+An answer without a single stone ends the reading at once: most likely the picture shows no board, and asking again
+would tempt the model to make stones up (measured with a real model on a picture of two balls).
+
 **Why the model points instead of writing the board.** At first the model wrote the
 board as 15 rows of `.` `X` `O`. That makes it count lines, which vision models do
 badly: on real screenshots `gemini-3.5-flash-lite` put the stones one or two lines
