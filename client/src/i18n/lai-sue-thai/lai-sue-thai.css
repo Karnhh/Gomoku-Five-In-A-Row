@@ -1,0 +1,35 @@
+/* Lai Sue Thai, the Thai script of the Sukhothai age. The font was drawn for this site: font/ has
+   its sources. Everything but the font applies to a page in this script, and to its name in the menu. */
+@font-face {
+  font-family: 'Lai Sue Thai';
+  src: url('./lai-sue-thai-400.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: block; /* empty for a moment: the spelling reads oddly in today's letters */
+  unicode-range: U+E01-E5B, U+200B-200D, U+2060;
+}
+@font-face {
+  font-family: 'Lai Sue Thai';
+  src: url('./lai-sue-thai-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+  unicode-range: U+E01-E5B, U+200B-200D, U+2060;
+}
+
+[lang='th-x-laisue'] {
+  --font: 'Lai Sue Thai', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Lai Sue Thai', ui-monospace, monospace;
+  font-family: var(--font);
+}
+/* The names of the languages in the menu that have no font of their own. Here and below html[lang]
+   and not :lang(): Safari does not match a tag with an x in :lang(). */
+html[lang='th-x-laisue'] .lang-list b:not([lang='th-x-laisue'], [lang|='egy'], [lang|='ja']) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+/* Letters stand side by side, vowels too: spacing meant for Latin capitals would tear words apart. */
+html[lang='th-x-laisue'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+/* Numbered lists count like the sentences. */
+html[lang='th-x-laisue'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: thai;
+}

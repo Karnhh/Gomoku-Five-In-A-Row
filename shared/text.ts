@@ -41,6 +41,14 @@ const KA_LONG_WORD = /[ა-ჰ]{8,}/g;
 /** the end of a syllable: the next one starts with the last consonant before a vowel */
 const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
 
+/** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
+const LAISUE_INSIDE =
+  /([ก-ฮ\u0e30\u0e32\u0e40-\u0e44](?:[\u0e34-\u0e3a]|\u0e48|\u0e49)*)(?=[ก-ฮ\u0e30\u0e32\u0e40-\u0e44])/g;
+/** "๕ ตวว", "๑๐ นาที": what is counted, in its spelling; and "ข้ ๓", "ผู้เหล้น ๑" */
+const LAISUE_UNITS = 'ตวว|ตา|คน|วินาที|นาที|วิ|ช้นน|จุด|คร้งง|แถว|ช่อง|เท่า|ด่าน|ปม|ใบ|มุม|เส้น|ปี|รูป';
+const LAISUE_AFTER = new RegExp(`(\\p{Nd}) (?=${LAISUE_UNITS})`, 'gu');
+const LAISUE_BEFORE = new RegExp(`([${TH}]) (?=[๐-๙]{1,3}(?![๐-๙.,:]))`, 'g');
+
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
@@ -51,6 +59,7 @@ const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
 export function keepTogether(text: string, lang?: string): string {
   if (lang === 'pl') text = text.replace(PL_SHORT, (_, before, words) => before + words.replace(/ /g, NBSP));
   if (lang === 'ka') text = georgian(text);
+  if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   text = text.replace(TIGHT_RANGE, `$1${JOINER}`);
   if (!/\p{Nd}/u.test(text)) return text;
@@ -69,6 +78,17 @@ function georgian(text: string): string {
     .replace(KA_LONG_WORD, (word) =>
       word.replace(KA_SYLLABLE, (part, _, start: number) => (start + part.length < 2 ? part : part + SOFT_HYPHEN)),
     );
+}
+
+/**
+ * A browser's Thai dictionary does not know the spelling of the Sukhothai age and would divide words
+ * anywhere. The texts mark the gaps between words themselves (U+200B); nothing else may be a gap.
+ */
+function laiSueThai(text: string): string {
+  return text
+    .replace(LAISUE_AFTER, `$1${NBSP}`)
+    .replace(LAISUE_BEFORE, `$1${NBSP}`)
+    .replace(LAISUE_INSIDE, `$1${JOINER}`);
 }
 
 /** The same text with ordinary spaces again, for searching and comparing. */

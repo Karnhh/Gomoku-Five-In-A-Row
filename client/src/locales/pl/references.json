@@ -27,6 +27,7 @@
   "boardDiagramsPatternExamplesAnd": "Plansza, diagramy, przykłady wzorów i wszystkie dema.",
   "figureOf572LinesIs": "Liczbę 572 linii oblicza kod tej strony, a sprawdza ją test jednostkowy; 549 946 to liczba węzłów w całym drzewie gry w kółko i krzyżyk, której strona „Teoria” używa do porównania.",
   "wordsInHieroglyphs": "Słowa w hieroglifach, dobrane po sprawdzeniu znaczeń i zapisu każdego z osobna w {dictionary}. Gdzie staroegipski nie ma słowa, zastępuje je bliskie: bot to uszebti.",
+  "lettersOfLaiSueThai": "Litery i pisownia lai sue thai, narysowane i dobrane dla tej strony według inskrypcji Ramkhamhaenga ({source}).",
   "fontsAndSoftware": "Fonty i oprogramowanie",
   "fontFilesFromFontsourceServed": "pliki fontów z Fontsource, udostępniane przez tę stronę",
   "onlySignsUsedHere": "tylko znaki użyte tutaj, udostępniane przez tę stronę",

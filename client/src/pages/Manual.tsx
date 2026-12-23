@@ -5,18 +5,22 @@ import { plainSpaces } from '@gomoku/shared/text';
 import { Contents } from '../components/Studio.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { type MessageKey, useLang } from '../i18n/index.tsx';
+import { searchKey } from '../i18n/lai-sue-thai/spelling.ts';
 
-const searchable = (text: string) => plainSpaces(text).trim().toLowerCase();
+const searchable = (text: string, lang: string) => {
+  const plain = plainSpaces(text).trim().toLowerCase();
+  return lang === 'th-x-laisue' ? searchKey(plain) : plain;
+};
 
 /** Index the translated sections after they render. Typing only filters this small list. */
 function HelpSearch({ items }: { items: [string, string][] }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const [query, setQuery] = useState('');
   const [sections, setSections] = useState<string[]>([]);
   useLayoutEffect(() => {
-    setSections(items.map(([id]) => searchable(document.getElementById(id)?.textContent ?? '')));
-  }, [items]);
-  const term = searchable(query);
+    setSections(items.map(([id]) => searchable(document.getElementById(id)?.textContent ?? '', lang)));
+  }, [items, lang]);
+  const term = searchable(query, lang);
   const matches = term ? items.filter((_, i) => sections[i]?.includes(term)) : items;
   return (
     <>

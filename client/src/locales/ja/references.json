@@ -27,6 +27,7 @@
   "boardDiagramsPatternExamplesAnd": "盤、図、石の形の例、すべてのデモ。",
   "figureOf572LinesIs": "572本という列の数は、このサイトのコードで計算し、単体テストで確かめたものです。549,946は三目並べのゲーム木全体のノード数で、「理論」のページで比較に使っています。",
   "wordsInHieroglyphs": "ヒエログリフの言葉。意味とつづりを{dictionary}で1つずつ調べて選びました。古代エジプト語にない言葉は、近い言葉で表しています。たとえば、ボットは「ウシャブティ」です。",
+  "lettersOfLaiSueThai": "ラーイスータイの文字とつづり。ラームカムヘーン王碑文（{source}）をもとに、このサイトのために描き、選びました。",
   "fontsAndSoftware": "フォントとソフトウェア",
   "fontFilesFromFontsourceServed": "フォントファイルはFontsourceのもので、このサイトから配信しています",
   "onlySignsUsedHere": "ここで使う文字だけを、このサイトから配信しています",

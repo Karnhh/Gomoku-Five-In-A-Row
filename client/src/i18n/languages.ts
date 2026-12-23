@@ -1,5 +1,6 @@
 // The site's languages, which one to start in, and where the choice is saved. To add a language, see
 // locales/README.md.
+import { searchKey } from './lai-sue-thai/spelling.ts';
 
 /** One entry in the language menu. */
 export interface Language {
@@ -7,9 +8,11 @@ export interface Language {
   code: string;
   /** Its name in the language itself, so its readers can find it whatever the page is in. */
   name: string;
+  /** What small screens show instead of the start of the code. */
+  short?: string;
   /** Its name in the page's language, for one that browsers have no name for. */
   meaning?: string;
-  /** Its name in other languages, for browsers that have none; Chrome lacks many small languages. */
+  /** Its name in other languages, before what the browser says: Chrome lacks many small languages. */
   names?: Partial<Record<string, string>>;
   /** A language that writes numbers the same way, for browsers that do not know this one. */
   numbersLike?: string;
@@ -21,16 +24,34 @@ export interface Language {
 
 /** Every language with a folder in locales/. */
 export const allLanguages = [
-  { code: 'th', name: 'ไทย' },
-  { code: 'en-US', name: 'English (US)' },
-  { code: 'en-GB', name: 'English (UK)' },
-  { code: 'de', name: 'Deutsch' },
-  { code: 'pl', name: 'Polski' },
+  { code: 'th', name: 'ไทย', names: { 'th-x-laisue': 'คำ\u200bไท\u200bใหม่' } },
+  {
+    code: 'th-x-laisue', // the script of the Sukhothai age, which has no code of its own
+    name: 'ลาย\u200bสื\u200bไท',
+    short: 'LST',
+    names: {
+      th: 'ลายสือไท (สุโขทัย)',
+      'th-x-laisue': 'ลาย\u200bสื\u200bไท',
+      en: 'Lai Sue Thai (Sukhothai)',
+      de: 'Lai Sue Thai (Sukhothai)',
+      pl: 'lai sue thai (Sukhothai)',
+      fa: 'لای سو تای (سوکوتای)',
+      ka: 'ლაი სიე ტაი (სუკოთაი)',
+      ja: 'ラーイスータイ（スコータイ文字）',
+    },
+    numbersLike: 'th-u-nu-thai',
+    pluralsLike: 'th',
+  },
+  { code: 'en-US', name: 'English (US)', names: { 'th-x-laisue': 'องงก\u0e3aริด อเมริกา' } },
+  { code: 'en-GB', name: 'English (UK)', names: { 'th-x-laisue': 'องงก\u0e3aริด บ\u0e3aริเตน' } },
+  { code: 'de', name: 'Deutsch', names: { 'th-x-laisue': 'เยอรมนน' } },
+  { code: 'pl', name: 'Polski', names: { 'th-x-laisue': 'โปแลน' } },
   {
     code: 'fur',
     name: 'Furlan',
     names: {
       th: 'ฟรูลี',
+      'th-x-laisue': 'ฟ\u0e3aรูลี',
       en: 'Friulian',
       de: 'Friaulisch',
       pl: 'friulski',
@@ -45,6 +66,7 @@ export const allLanguages = [
     name: 'Hunsrik',
     names: {
       th: 'ฮุนสริก ตามเสียง',
+      'th-x-laisue': 'หุนส\u0e3aริก ตาม\u200bสยง',
       en: 'Hunsrik, phonetic',
       de: 'Hunsrückisch, lautnah',
       fa: 'هونسریکی، آوایی',
@@ -60,6 +82,7 @@ export const allLanguages = [
     name: 'Hunsrickisch',
     names: {
       th: 'ฮุนสริก แบบเยอรมัน',
+      'th-x-laisue': 'หุนส\u0e3aริก แบบ\u200bเยอรมนน',
       en: 'Hunsrik, German style',
       de: 'Hunsrückisch, deutschnah',
       fa: 'هونسریکی، به سبک آلمانی',
@@ -70,20 +93,30 @@ export const allLanguages = [
     numbersLike: 'pt',
     pluralsLike: 'de',
   },
-  { code: 'fa', name: 'فارسی' },
-  { code: 'ka', name: 'ქართული', numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
+  { code: 'fa', name: 'فارسی', names: { 'th-x-laisue': 'เปอชียย' } },
+  { code: 'ka', name: 'ქართული', names: { 'th-x-laisue': 'จอจียย' }, numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
   {
     code: 'ss',
     name: 'siSwati',
-    names: { th: 'สวาติ', en: 'Swati', de: 'Swazi', pl: 'suazi', fa: 'سوازیایی', ka: 'სუატი', ja: 'スワジ語' },
+    names: {
+      th: 'สวาติ',
+      'th-x-laisue': 'สวาตี',
+      en: 'Swati',
+      de: 'Swazi',
+      pl: 'suazi',
+      fa: 'سوازیایی',
+      ka: 'სუატი',
+      ja: 'スワジ語',
+    },
     numbersLike: 'af', // 1 234,5
   },
-  { code: 'ja', name: '日本語' },
+  { code: 'ja', name: '日本語', names: { 'th-x-laisue': 'ญี่ปุ่น' } },
   {
     code: 'ty',
     name: 'Reo Tahiti',
     names: {
       th: 'ตาฮิตี',
+      'th-x-laisue': 'ตาหิตี',
       en: 'Tahitian',
       de: 'Tahitisch',
       pl: 'tahitański',
@@ -152,6 +185,9 @@ const entry = (code: string) => (allLanguages as readonly Language[]).find((l) =
 
 /** What a language is called in another one: languageName('en', 'th') is "อังกฤษ". Undefined if unknown. */
 export function languageName(code: string, inLang: string): string | undefined {
+  const names = entry(code)?.names;
+  const ours = names?.[inLang] ?? names?.[inLang.split('-')[0]];
+  if (ours) return ours;
   try {
     // Asked in a language it does not know, a browser would answer in its own.
     if (Intl.DisplayNames.supportedLocalesOf(inLang).length) {
@@ -161,14 +197,18 @@ export function languageName(code: string, inLang: string): string | undefined {
   } catch {
     /* not a language tag */
   }
-  return entry(code)?.names?.[inLang.split('-')[0]];
+  return undefined;
 }
 
 /**
  * What to give Intl for a language: it takes the first one the browser knows. With the language alone,
  * a browser that lacks it would use the visitor's own, and write Arabic digits on a Friulian page.
  */
-export const numberLocales = (code: string): string[] => [code, entry(code)?.numbersLike ?? 'en', 'en'];
+export const numberLocales = (code: string): string[] => {
+  const like = entry(code)?.numbersLike ?? 'en';
+  // Browsers take th-x-laisue for Thai and would write 0–9, so its own choice of digits goes first.
+  return like.startsWith(code.split('-x-')[0] + '-') ? [like, 'en'] : [code, like, 'en'];
+};
 /** The same for plural rules. */
 export const pluralLocales = (code: string): string[] => [code, entry(code)?.pluralsLike ?? 'en', 'en'];
 
@@ -187,11 +227,12 @@ const plain = (text: string) =>
 export function searchLanguages<T extends Language>(list: readonly T[], typed: string, readers: string[]): T[] {
   const query = plain(typed);
   if (!query) return [...list];
+  const oldQuery = searchKey(query); // either spelling of Thai finds a name in the other
   const rank = (l: T) => {
     if (plain(l.code) === query) return 0;
     const names = [l.name, l.meaning ?? '', ...readers.map((r) => languageName(l.code, r) ?? '')].map(plain);
-    if (names.some((n) => n.startsWith(query))) return 1;
-    return names.some((n) => n.includes(query)) ? 2 : 3;
+    if (names.some((n) => n.startsWith(query) || searchKey(n).startsWith(oldQuery))) return 1;
+    return names.some((n) => n.includes(query) || searchKey(n).includes(oldQuery)) ? 2 : 3;
   };
   return list
     .map((l) => ({ l, r: rank(l) }))

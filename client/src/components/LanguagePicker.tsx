@@ -90,7 +90,7 @@ export default function LanguagePicker() {
       >
         <Icon name="globe" />
         <span className="lang-name">{current.name}</span>
-        <span className="lang-code">{lang.split('-')[0].toUpperCase()}</span>
+        <span className="lang-code">{current.short ?? lang.split('-')[0].toUpperCase()}</span>
       </button>
       {open && (
         <div className="lang-menu" ref={menu} tabIndex={-1} role="group" aria-label={t('common.chooseLanguage')}>
