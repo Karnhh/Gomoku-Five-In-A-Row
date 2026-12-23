@@ -1,3 +1,5 @@
+import { chineseNewYear } from './chineseNewYear.ts';
+
 export const seasons = ['spring', 'summer', 'autumn', 'winter'] as const;
 export const festivals = [
   'songkran',
@@ -18,29 +20,56 @@ export function seasonFor(date: Date) {
 }
 
 // November day. 2026: https://thainews.prd.go.th/regionnews/news/view/2472917/
-// Provisional lunar calendar for 2027–30: https://goosiam.com/th/articles/loy-krathong-belief
+// Provisional lunar calendar for 2027–36: https://goosiam.com/th/festivals/loy-krathong
 // Recheck against Thai official announcements when published. Never extrapolate.
-const loyDays: Partial<Record<number, number>> = { 2026: 24, 2027: 13, 2028: 1, 2029: 20, 2030: 9 };
-// First day of the lunar year, MMDD. Hong Kong Observatory conversion tables:
-// https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/{year}e.pdf
-const lunarNewYear: Partial<Record<number, number>> = { 2026: 217, 2027: 206, 2028: 126, 2029: 213, 2030: 203 };
-
+const loyDays: Partial<Record<number, number>> = {
+  2026: 24,
+  2027: 13,
+  2028: 1,
+  2029: 20,
+  2030: 9,
+  2031: 28,
+  2032: 17,
+  2033: 6,
+  2034: 25,
+  2035: 15,
+  2036: 3,
+};
 export function festivalFor(date: Date): Festival | undefined {
   const month = date.getMonth() + 1;
   const day = date.getDate();
-  if ((month === 12 && day === 31) || (month === 1 && day <= 2)) return 'new-year';
-  if (month === 4 && day >= 13 && day <= 15) return 'songkran';
-  const full = loyDays[date.getFullYear()];
-  // Local dates also cover Oct 31 when the full moon is Nov 1.
-  if (full && ((month === 11 && (day === full || day === full - 1)) || (full === 1 && month === 10 && day === 31)))
-    return 'loy-krathong';
+  const year = date.getFullYear();
+  const full = loyDays[year];
+  const lunar = chineseNewYear[year];
+  // Use local calendar dates rather than adding 24 hours across clock changes.
+  const matches = (m: number, d: number, offset = 0) => {
+    const candidate = new Date(year, m - 1, d + offset);
+    return candidate.getFullYear() === year && candidate.getMonth() + 1 === month && candidate.getDate() === day;
+  };
+  const lunarMonth = lunar === undefined ? 0 : Math.floor(lunar / 100);
+  const lunarDay = lunar === undefined ? 0 : lunar % 100;
 
-  // Thai river scenes take precedence, including the overlap on Oct 31, 2028.
-  if (month === 10 && day >= 29) return 'halloween';
-  if (month === 12 && (day === 24 || day === 25)) return 'christmas';
+  // Observance dates always win over adjacent decorative days. Where observance
+  // dates themselves overlap, Thai festivals retain priority, then the original order.
+  if (month === 1 && day === 1) return 'new-year';
+  if (month === 4 && day >= 13 && day <= 15) return 'songkran';
+  if (full !== undefined && matches(11, full)) return 'loy-krathong';
+  if (month === 10 && day === 31) return 'halloween';
+  if (month === 12 && day === 25) return 'christmas';
   if (month === 7 && day === 7) return 'tanabata';
   if (month === 2 && day === 14) return 'valentine';
-  if (month * 100 + day === lunarNewYear[date.getFullYear()]) return 'chinese-new-year';
+  if (lunar !== undefined && matches(lunarMonth, lunarDay)) return 'chinese-new-year';
+
+  // Outside actual dates, preserve the existing festival priority on overlaps.
+  if ((month === 12 && day === 31) || (month === 1 && day === 2)) return 'new-year';
+  if (month === 4 && day === 16) return 'songkran';
+  if (full !== undefined && (matches(11, full, -1) || matches(11, full, 1))) return 'loy-krathong';
+  if (month === 10 && day >= 29 && day <= 30) return 'halloween';
+  if (month === 12 && day === 24) return 'christmas';
+  if (month === 7 && (day === 6 || day === 8)) return 'tanabata';
+  if (month === 2 && (day === 13 || day === 15)) return 'valentine';
+  if (lunar !== undefined && (matches(lunarMonth, lunarDay, -1) || matches(lunarMonth, lunarDay, 1)))
+    return 'chinese-new-year';
 }
 
 // Each festival has its own art direction, even when previewed out of season.
