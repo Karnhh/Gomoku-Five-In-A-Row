@@ -67,11 +67,12 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
 
   // The page keeps its language until the new one has arrived, so it never shows a mix or a gap.
   const setLang = useCallback((next: Lang) => {
-    const remember = () => {
+    const remember = (): boolean => {
       try {
         localStorage.setItem(LANG_STORAGE_KEY, next);
+        return true;
       } catch {
-        /* storage unavailable */
+        return false; // storage unavailable
       }
     };
     wanted.current = next;
@@ -84,8 +85,7 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
       async () => {
         // Offline: stay in the current language. The visitor may choose another one while this is found out.
         if (!(await canReload()) || wanted.current !== next) return;
-        remember();
-        location.reload();
+        if (remember()) location.reload(); // otherwise the page would come back in the old language
       },
     );
   }, []);

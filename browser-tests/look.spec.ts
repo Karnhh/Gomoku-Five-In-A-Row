@@ -70,6 +70,33 @@ async function expectToFitEveryScreen(page: Page, what: string): Promise<void> {
   }
 }
 
+test('a page that was turned looks like one opened that way', async ({ visit }) => {
+  const { page } = await visit({ lang: 'th' });
+  const [onItsSide, upright] = [
+    { width: 1158, height: 624 }, // an iPad mini
+    { width: 756, height: 1026 },
+  ];
+  // on the first screen: further down, the learning pages only guess the height of what nobody has seen
+  const places = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('nav a, nav button, main h1, main .btn')]
+        .map((e) => ({ text: e.textContent, ...e.getBoundingClientRect().toJSON() }))
+        .filter(({ top, width }) => width && top < window.innerHeight)
+        .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
+    );
+  for (const path of PAGES) {
+    await page.setViewportSize(upright);
+    await page.goto(path);
+    await settled(page);
+    const opened = await places();
+    await page.setViewportSize(onItsSide);
+    await page.goto(path);
+    await settled(page);
+    await page.setViewportSize(upright);
+    await expect.poll(places, { message: path, timeout: 3000 }).toEqual(opened);
+  }
+});
+
 // the scripts that reach furthest above and below the line
 for (const lang of ['th', 'fa', 'egy-Egyp'])
   test(`${lang}: no letter loses its foot`, async ({ visit }) => {

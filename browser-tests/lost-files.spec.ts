@@ -1,6 +1,7 @@
 // What a tab does when files of the site do not arrive: the network is gone, or a newer version of the
 // site has replaced them while the tab was open. Each test has a host of its own.
 import { Host } from './support/host.ts';
+import { openRoom } from './support/room.ts';
 import { expect, test as base } from './support/visitor.ts';
 
 const test = base.extend<{ host: Host }>({
@@ -108,6 +109,25 @@ test('nor a picture of a board', async ({ visit }) => {
   await visitor.chooseLanguage('Deutsch');
   await page.waitForTimeout(700);
   await expect(visitor.button('photo.readBoard')).toBeVisible();
+});
+
+test('nor the seat in a room when the browser keeps nothing', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.addInitScript(() => {
+    for (const storage of ['localStorage', 'sessionStorage'])
+      Object.defineProperty(window, storage, {
+        get() {
+          throw new DOMException('The operation is insecure.', 'SecurityError');
+        },
+      });
+  });
+  await page.route(/locale-de/, (route) => route.abort());
+  await openRoom(visitor);
+  await expect(visitor.button('online.readyButton')).toBeVisible();
+  await visitor.chooseLanguage('Deutsch');
+  await page.waitForTimeout(700);
+  await expect(visitor.button('online.readyButton')).toBeVisible();
 });
 
 test('a tab of an older version reloads itself to open a page', async ({ host, visit }) => {

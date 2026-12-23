@@ -64,7 +64,10 @@ export function Lines({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !em) return;
-    const check = () => setUseNarrow(el.clientWidth < em.wide * min);
+    const check = () => {
+      el.style.setProperty('--lines-room', `${el.clientWidth}px`);
+      setUseNarrow(el.clientWidth < em.wide * min);
+    };
     check();
     const ro = new ResizeObserver(check);
     ro.observe(el);

@@ -38,7 +38,7 @@ export async function reloadIfReplaced(): Promise<void> {
   location.reload();
 }
 
-/** What a reload would lose: a game on this device, a position being analyzed. */
+/** What a reload would lose: a game on this device, a position being analyzed, a seat that could not be saved. */
 const unsaved = new Set<object>();
 
 /** For a page that shows something a reload would lose, for as long as `unsavedWork` says so. */

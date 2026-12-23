@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n/index.tsx';
+import { useUnsavedWork } from '../newVersion.ts';
 import { roomProblem } from './roomTransport.ts';
 import type { RoomAction, RoomProblem } from './roomTransport.ts';
 import { forgetToken, saveToken, seatKey } from './seat.ts';
@@ -24,6 +25,7 @@ export function useRoomConnection<T>(
   const [notice, setNotice] = useState('');
   const [token, setToken] = useState(() => seatKey(code));
   const [saved, setSaved] = useState(true);
+  useUnsavedWork(!saved); // the seat is known to this page only
   const [problem, setProblem] = useState<RoomProblem | null>(null);
   const [revision, setRevision] = useState(0);
 
