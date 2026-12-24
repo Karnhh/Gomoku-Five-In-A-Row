@@ -5,6 +5,7 @@ Notes on the texts in [`bci/`](bci).
 - All sentences were written for this site, in the spelling of the Institut de linguistique appliquée of Abidjan (1979), as in the articles of the [Baoulé Wikipedia](https://incubator.wikimedia.org/wiki/Wp/bci) and the [Universal Declaration of Human Rights](https://github.com/eric-muller/udhr/blob/main/data/udhr/udhr_bci.xml). Words and grammar were checked against these two and against [SMOL](https://huggingface.co/datasets/google/smol) (Google, CC BY 4.0), whose translators spell in different ways. No sentence was copied.
 - Tones are marked only where they change the meaning: `ɔ́ fá` (will take), `kwlá` with `-man` (cannot).
 - A noun has one form. `’n` after it makes it definite, `’m` or `mun` makes it plural, and a number follows it: `yɔbuɛ 5`.
+- Labels are short, because the page uses the fonts of the device and some are wide (DejaVu Sans on Linux). `\u00ad` marks where a word may break in a narrow card.
 - Baoulé has old words for black, white and red. The other colors of the stones are described: `ble ɲanmiɛn` (dark as the sky) is blue, `ble ɲa` (leaf) green, `ble nzue` (water) cyan.
 - Words of technology are loans from French, spelled as they are said: `ɔrdinatɛli`, `navigatɛli`, `sɛrvɛli`. The game itself has Baoulé words.
 - Numbers are written as in French: `0,45`, `10 000`. Quotes are `“…”`, apostrophes `’`.

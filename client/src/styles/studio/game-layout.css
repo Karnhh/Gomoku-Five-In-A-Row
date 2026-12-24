@@ -92,14 +92,12 @@
   padding-inline: 0;
 }
 .multi-roster li {
-  white-space: nowrap;
-  min-width: 0;
+  min-width: 0; /* a long color name goes below the player, not over the next one */
 }
 @media (max-width: 380px) {
   .multi-roster li {
     font-size: 13px;
     gap: 6px;
-    white-space: normal; /* a long color name goes below the player, not over the next one */
   }
 }
 /* In a narrow card four time choices use two per row, and five difficulty levels use three then two. */
