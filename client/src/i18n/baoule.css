@@ -1,0 +1,11 @@
+/* Baoulé. The site's own font lacks ɛ, ɔ and ɲ, and a word with letters of two fonts looks broken. The fonts
+   of every current system have them, so the whole page is set in those; the name of the site and the digits
+   that are centered by their cap height (see styles.css) keep theirs. */
+[lang|='bci'] {
+  --font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
+  --mono: ui-monospace, Menlo, Consolas, 'Roboto Mono', 'Noto Sans Mono', monospace;
+  font-family: var(--font);
+}
+:lang(bci) :is(.brand, svg text, .anode-n, .anode-mark, .lg.key, .lg.block) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}

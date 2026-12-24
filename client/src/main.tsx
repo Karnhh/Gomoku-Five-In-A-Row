@@ -23,6 +23,7 @@ import './scenery/festivals.css';
 import './i18n/rtl.css';
 import './i18n/japanese.css';
 import './i18n/georgian.css';
+import './i18n/baoule.css';
 import './i18n/egyptian/egyptian.css';
 import './i18n/lai-sue-thai/lai-sue-thai.css';
 import { applyTheme, initialTheme } from './theme.ts';
