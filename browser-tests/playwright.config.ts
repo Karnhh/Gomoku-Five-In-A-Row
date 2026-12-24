@@ -26,7 +26,14 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
+    {
+      name: 'chromium',
+      // a camera that shows a test picture, and nobody to ask whether the site may use it
+      use: {
+        browserName: 'chromium',
+        launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+      },
+    },
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],
   webServer: [
