@@ -192,7 +192,7 @@ The first command downloads the two browsers and is needed once, and again after
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch
 - how often a room asks the server: less from a hidden or forgotten page, without anybody appearing offline or seeing a rematch late
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
-- what goes wrong: double taps, a turned screen, no network, a browser that keeps nothing, and a tab left open while a newer version goes online
+- what goes wrong: double taps, a turned screen, no network, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
 
 `npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: a real camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
 
@@ -816,7 +816,7 @@ npm run test:browser
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
 - ห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน: หน้าที่ซ่อนหรือเปิดทิ้งไว้ถามน้อยลง โดยไม่ขึ้นว่าออฟไลน์และไม่รู้ช้าตอนเริ่มเล่นใหม่
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
-- ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
+- ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
 
 ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้องจริง การอ่านรูปจริง จอ 120 Hz และจอพับ
 

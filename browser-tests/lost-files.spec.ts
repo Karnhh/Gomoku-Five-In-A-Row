@@ -34,6 +34,30 @@ for (const because of ['network', 'replaced'] as const)
       expect(host.opened).toBe(2);
     });
 
+for (const [file, because] of [
+  [/index-.*\.js/, 'network'], // the script itself, without which nothing else can help
+  [/index-.*\.js/, 'silence'],
+  [/locale-/, 'silence'],
+] as const)
+  test(`a page that does not start says so and starts when it is loaded again (${file}, ${because})`, async ({
+    host,
+    visit,
+  }) => {
+    host.lose(file, because);
+    const visitor = await visit({ reportsErrors: true });
+    const { page } = visitor;
+    await page.goto(`${host.url}/play`, { waitUntil: 'commit' });
+    const word = page.locator('.not-started');
+    await page.waitForTimeout(3000);
+    await expect(word).toBeHidden(); // a slow network is not a broken one yet
+    await expect(word).toBeVisible({ timeout: 12_000 });
+
+    host.restore();
+    await word.locator('a').last().click();
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(word).toHaveCount(0);
+  });
+
 test('a language chosen without a network can be chosen again later', async ({ host, visit }) => {
   const visitor = await visit();
   const language = visitor.page.locator('html');

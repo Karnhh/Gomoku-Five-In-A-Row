@@ -48,6 +48,22 @@
   color-scheme: light;
 }
 
+/* What index.html says when the site does not start. A slow network gets a while before that. */
+.not-started {
+  padding: 24px;
+  text-align: center;
+  visibility: hidden;
+  animation: not-started 1ms 8s forwards;
+}
+.not-started a {
+  color: var(--accent);
+}
+@keyframes not-started {
+  to {
+    visibility: visible;
+  }
+}
+
 :root[data-theme='dark'] {
   --bg: #161617;
   --surface: #212123;
