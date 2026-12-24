@@ -97,6 +97,10 @@ details.closing > summary::after {
 .play-setup details .check {
   margin: 8px 0 16px;
 }
+.play-setup details .check {
+  display: flex; /* one under the other, also where both are short */
+  width: fit-content;
+}
 .play-setup .setup-card h2 {
   font-size: 21px;
 }
@@ -329,7 +333,25 @@ details.closing > summary::after {
   .play-actions .btn {
     padding-inline: 4px;
   }
+  /* as high as the buttons it replaces, so that the board keeps its size when the game ends */
+  .play-actions > .callout {
+    padding-block: 0;
+  }
+  .play-actions > .callout > span {
+    flex-basis: 120px; /* beside the button on a phone 320px wide too */
+    line-height: 1.3;
+  }
+  .play-actions > .callout .btn {
+    padding-inline: 14px;
+  }
   .play-side .hint-box {
     padding: 10px 14px;
+  }
+}
+/* the smallest phones: a rematch asked for in many words still leaves room for the result above it */
+@media (max-width: 340px) {
+  .play-actions > .callout > span {
+    font-size: 13px;
+    line-height: 1.25;
   }
 }

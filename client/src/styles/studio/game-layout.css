@@ -74,6 +74,9 @@
   flex: 1 0 auto;
   max-width: 100%; /* only a label longer than the whole row breaks into two lines */
 }
+.play-side .play-actions > .callout {
+  flex: 1 1 100%;
+}
 /* In game settings, each row of options shares the full width equally. */
 .setup-card .field:has(> .seg) {
   align-self: stretch;

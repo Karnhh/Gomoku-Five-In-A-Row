@@ -186,7 +186,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about three minutes. The tests are in `browser-tests/`:
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about four minutes. The tests are in `browser-tests/`:
 
 - every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page, no button over another, and no line that starts with a comma
 - readable colors in the light and the dark theme, and every page with the keyboard alone: each control has a name, shows the focus and is never hidden behind the menu
@@ -815,7 +815,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสามนาที เทสต์อยู่ใน `browser-tests/`
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสี่นาที เทสต์อยู่ใน `browser-tests/`
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ ปุ่มไม่ทับกัน และไม่มีบรรทัดที่ขึ้นต้นด้วยเครื่องหมายอย่างจุลภาคหรือ ๆ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว: ทุกปุ่มมีชื่อ เห็นว่าเลือกอยู่ที่ปุ่มไหน และไม่ถูกเมนูด้านบนบัง

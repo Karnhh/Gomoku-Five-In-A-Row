@@ -1,7 +1,9 @@
 // Online rooms, played by several browser windows against the API on this machine.
 import { API_URL } from './support/addresses.ts';
+import { expectGoodLayout } from './support/look.ts';
 import { join, openRoom, startGame, whoseTurn } from './support/room.ts';
 import { expect, test } from './support/visitor.ts';
+import type { Visitor } from './support/visitor.ts';
 
 test('the API under test keeps rooms in memory and has no real model', async ({ request }) => {
   const health = await (await request.get(`${API_URL}/api/health`)).json();
@@ -188,4 +190,64 @@ test('four of six seats start early, one withdraws and the others play on', asyn
   await host.place(113);
   await expect(players[2].boardToPlay).toBeVisible(); // the second seat is passed over
   await expect(players[1].boardToPlay).toHaveCount(0);
+});
+
+test('what a request or the end of a game asks for is on every screen', async ({ visit }) => {
+  test.slow();
+  const [host, guest] = [await visit({ lang: 'pl' }), await visit({ lang: 'de' })];
+  await openRoom(host);
+  await join(guest, host.page.url());
+  const [first, second] = await startGame(host, guest);
+  const screens = [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [768, 1024],
+    [951, 585],
+    [1280, 800],
+  ] as const;
+
+  /** The button is on the screen and nothing lies over it; returns the width of the board on each screen. */
+  const look = async (visitor: Visitor, key: string) => {
+    const widths: number[] = [];
+    for (const [width, height] of screens) {
+      await visitor.page.setViewportSize({ width, height });
+      const button = visitor.button(key);
+      const onTop = () =>
+        button.evaluate((e) => {
+          const { left, top, width: w, height: h } = e.getBoundingClientRect();
+          return [0.1, 0.5, 0.9].every((part) => e.contains(document.elementFromPoint(left + w / 2, top + h * part)));
+        });
+      await expect.poll(onTop, { message: `"${key}" at ${width} × ${height}` }).toBe(true);
+      await expectGoodLayout(visitor.page, `${key} at ${width} × ${height}`);
+      // the board takes its size a moment after the window
+      await visitor.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      widths.push((await visitor.board.boundingBox())!.width);
+    }
+    return widths;
+  };
+
+  await first.place(112);
+  await expect(second.stones).toHaveCount(1);
+  const during = await look(first, 'common.resign');
+  await first.button('online.askToUndo').click();
+  await look(first, 'online.cancelRequest');
+  await look(second, 'online.accept');
+  await first.pause();
+  await first.button('online.cancelRequest').click();
+  await expect(second.button('online.accept')).toHaveCount(0);
+
+  await second.button('common.resign').click();
+  await look(second, 'online.yesResign');
+  await second.pause();
+  await second.button('online.yesResign').click();
+  const after = await look(first, 'online.askForRematch');
+  // the result can take a line more than whose turn it was
+  during.forEach((width, i) => expect(after[i] / width, `the board at ${screens[i]}`).toBeGreaterThan(0.85));
+  await first.pause();
+  await first.button('online.askForRematch').click();
+  await look(first, 'online.cancelRequest');
+  await look(second, 'online.acceptRematch');
 });
