@@ -111,6 +111,8 @@ export default defineConfig(({ mode, command }) => {
     plugins: [react(), contentSecurityPolicy(api), bundledNotices()],
     worker: { format: 'es' },
     build: {
+      // Vite itself asks for Safari 16 since version 7. Older phones miss some of the looks, but can play.
+      target: ['es2020', 'chrome87', 'edge88', 'firefox78', 'safari14'],
       // After a preload fails, Safari does not ask for that file again, not even when the page is
       // reloaded. The site fetches its pages ahead by itself anyway (lazyPages.ts).
       modulePreload: false,
