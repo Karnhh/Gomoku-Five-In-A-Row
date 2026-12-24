@@ -26,14 +26,14 @@ const UNIT_AFTER = new RegExp(`(\\d) (?=(?:${TH_UNITS})|(?:${EN_UNITS})(?![A-Za-
 /** a word and a short number after it: "Player 1", "ผู้เล่น 8", "Move 21" (not times or decimals) */
 const LABEL_NUMBER = new RegExp(`([A-Za-z${TH}]) (?=\\d{1,3}(?![\\d.,:]))`, 'g');
 
-/** kana and kanji */
+/** kana and kanji, also in Cantonese */
 const JA = '\\u3041-\\u30ff\\u4e00-\\u9fff';
 /** "5手", "10⁷⁰年": a number and the counter after it */
 const JA_AFTER = new RegExp(`([\\d⁰¹²³⁴-⁹])(?=[${JA}])`, 'g');
-/** "第3節", "ゲート1", "約10": a word that ends in katakana or leads up to a number */
-const JA_BEFORE = /([第各約さ\u30a1-\u30ff])(?=\d)/g;
-/** counters of two letters, which stay whole too */
-const JA_COUNTER = /(\d\u2060[手回人か番])(?=[目所用])/g;
+/** "第3節", "ゲート1", "約10", in Cantonese "玩家1": a word that ends in katakana or leads up to a number */
+const JA_BEFORE = /([第各約さ家\u30a1-\u30ff])(?=\d)/g;
+/** counters of two letters, which stay whole too, in Cantonese "5分鐘" */
+const JA_COUNTER = /(\d\u2060[手回人か番分])(?=[目所用鐘])/g;
 
 /** Georgian endings joined to Latin letters or digits: "AI-ის", "9-ვე" */
 const KA_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ა-ჰ])/gu;

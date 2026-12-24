@@ -21,7 +21,7 @@ import './scenery/scenery.css';
 import './scenery/seasons.css';
 import './scenery/festivals.css';
 import './i18n/rtl.css';
-import './i18n/japanese.css';
+import './i18n/han.css';
 import './i18n/georgian.css';
 import './i18n/egyptian/egyptian.css';
 import './i18n/lai-sue-thai/lai-sue-thai.css';

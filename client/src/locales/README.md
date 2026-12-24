@@ -49,11 +49,12 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
-## Japanese
+## Japanese and Cantonese
 
-- Kana and kanji come from the visitor's device; no font is downloaded. [`i18n/japanese.css`](../i18n/japanese.css) names the fonts, so that nobody gets the Chinese shapes, and has the line breaking.
-- No spaces between Japanese and Latin letters or digits. Digits are half-width; `、。「」（）：？` are full-width.
-- `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `第3節`) by adding U+2060. Do not type it in a text.
+- Their letters come from the visitor's device; no font is downloaded. [`i18n/han.css`](../i18n/han.css) names the fonts, so that nobody gets the shapes of another country, and has the line breaking.
+- Cantonese is written as people in Hong Kong speak (`嘅`, `喺`, `唔`, `咗`), not in Standard Chinese. Use characters every device has: `撳`, not the rare variants.
+- No spaces between these letters and Latin letters or digits. Digits are half-width; `、。「」（）：？` are full-width.
+- `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `5分鐘`, `第3節`) by adding U+2060. Do not type it in a text.
 - A text that names a button or a tab puts its exact label in `「」`.
 
 ## Polish
