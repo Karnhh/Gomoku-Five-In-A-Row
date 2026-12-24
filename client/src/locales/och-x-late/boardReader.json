@@ -44,7 +44,7 @@
   "boardPointsToCheck": "田 + 叀見交",
   "serverSendsBackBoardPoints": "臣復田 叀見交 何人步 及卜咸得",
   "checksRingsCanFix": "見赤黃 · 可正",
-  "boardIsShownWithOrange": "田示赤黃于叀見交 人可正之 乃「用茲田」· 典可曰非 弗可曰正 茲步叀有",
+  "boardIsShownWithOrange": "田示赤黃于叀見交 人可正之 乃「用茲田」 · 典可曰非 弗可曰正 茲步叀有",
   "readAgain": "又見",
   "optionalCroppedToBoard": "若求 · 折于田",
   "cropToBoardAndRead": "「折象于田 又見」用四角折田于初象 乃大 · 及初田又往見 · 二見弗同 赤黃示之",
@@ -88,7 +88,7 @@
   "geometryPassesButItCounts": "田正 · 隹見 {black} 黑 {white} 白 弗可 · 黑先 二人易步 黑白同 若黑多一 · 茲門明其非 弗明何石亡{missing, plural, =0 {} other { (象爭見之 赤示 {points})}}",
   "itPassesAll3Gates": "三門咸入{near, plural, =0 {} other { · # 石 (赤黃) 去交 {offsets} · 多于 {warnAt} 在 {limit} 中 受之 示人又見}}",
   "itFails": "{gate} 弗入",
-  "boardAsReadSeenFrom": "見田 自上見{same, select, yes { · 及象咸同} other {}} · 赤黃示叀見交 · 人及象同見 可正 乃取「用茲田」· 教二–八貞人乃取步 · 卜人弗取",
+  "boardAsReadSeenFrom": "見田 自上見{same, select, yes { · 及象咸同} other {}} · 赤黃示叀見交 · 人及象同見 可正 乃取「用茲田」 · 教二–八貞人乃取步 · 卜人弗取",
   "bigStonesInPictureSmall": "大石 = 象中石 · 小石 = 卜人示 · 幽行 = 自四角作",
   "textSentBackToModel": "告復卜人之言",
   "stepOf": "{last} 步之 {step}"

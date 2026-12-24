@@ -56,6 +56,10 @@ test('a page in this script writes its numbers so', () => {
   assert.equal(writeNumber(0.5, 'och-x-late', 1), '十分五');
 });
 
+test('the dot between two sentences stays on the line of the first', () => {
+  for (const [key, text] of early) assert.doesNotMatch(text, /[^\u00a0]·/, key);
+});
+
 test('early and late scribes write the same texts', () => {
   assert.deepEqual(textsOf('och-x-late'), early);
 });
