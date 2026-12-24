@@ -233,6 +233,7 @@ export function layoutFaults(): string[] {
 export function lineFaults(): string[] {
   const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ·،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
   const ends = /[「『（【([]$/;
+  const mayaWord = /^[ʼａ-ｚ]+$/; // its letters make signs together, so a line never ends within it
   const faults = new Set<string>();
   const range = document.createRange();
   for (const block of document.querySelectorAll('h1, h2, h3, p, li, td, th, summary, button, a.btn, .muted')) {
@@ -243,13 +244,18 @@ export function lineFaults(): string[] {
       const text = walker.currentNode.textContent ?? '';
       if (walker.currentNode.parentElement!.closest('svg, code')) continue;
       let at = 0;
+      let seen = 0; // where the last letter with a place of its own ended
       for (const letter of text) {
         range.setStart(walker.currentNode, at);
         range.setEnd(walker.currentNode, (at += letter.length));
         const box = range.getClientRects()[0];
         if (!box?.width || !letter.trim()) continue;
-        if (box.top > middle && box.bottom > bottom + 4) lines.push(''); // below the line so far
+        if (box.top > middle && box.bottom > bottom + 4) {
+          lines.push(''); // below the line so far
+          if (seen && mayaWord.test(text.slice(seen - 1, at))) faults.add(`a line ends within "${text.slice(0, at)}"`);
+        }
         [bottom, middle] = [box.bottom, box.top + box.height / 2];
+        seen = at;
         lines[lines.length - 1] += letter;
       }
     }

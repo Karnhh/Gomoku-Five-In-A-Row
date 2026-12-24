@@ -4,7 +4,6 @@
 // words use those of p. Letters that Maya lacks take the nearest one: internet is i-ni-te-le-ne-te.
 import { mayaNumber } from './numbers.ts';
 
-/** In the order of font/build.py. */
 const CONSONANTS = [
   '',
   'b',
@@ -27,9 +26,6 @@ const CONSONANTS = [
   'y',
 ];
 const VOWELS = 'aeiou';
-/** Unicode has no Maya syllables yet; these places in its Private Use Area are the site's own. */
-const FIRST = 0xe100;
-
 const NEAREST: Record<string, string> = {
   sh: 'x',
   d: 't',
@@ -63,12 +59,16 @@ const SPOKEN: Record<string, string> = {
   Khamhaeng: 'kamjeng',
 };
 
-/** The sign of a syllable: signOf('ts’', 'o'). */
+/**
+ * The sign of a syllable. Unicode has no Maya syllables yet, so the texts have them in full-width Latin
+ * letters, which the site's font draws as signs. Where that font is missing (the title of a browser tab, a
+ * screen reader, an editor) they can still be read: ｔｕｎｉｃｈｉ.
+ */
 export const signOf = (consonant: string, vowel: string) =>
-  String.fromCharCode(FIRST + CONSONANTS.indexOf(consonant) * VOWELS.length + VOWELS.indexOf(vowel));
+  [...(consonant + vowel)].map((c) => (c === '’' ? 'ʼ' : String.fromCharCode(c.charCodeAt(0) + 0xfee0))).join('');
 
-/** All syllables with their signs, for the list in locales/yua-Maya.md. */
-export const syllables = CONSONANTS.flatMap((c) => [...VOWELS].map((v) => [signOf(c, v), c + v] as const));
+/** All syllables. */
+export const syllables = CONSONANTS.flatMap((c) => [...VOWELS].map((v) => [c, v] as const));
 
 /** A word without its tones: "báaxal" → "baaxal". */
 const flat = (word: string) =>
@@ -88,6 +88,7 @@ export function spell(word: string): string {
   let vowel = sounds.find(isVowel) ?? 'a'; // the last one heard
   for (let i = 0; i < sounds.length; i++) {
     const consonant = isVowel(sounds[i]) || sounds[i] === '’' ? '' : sounds[i];
+    if (!CONSONANTS.includes(consonant)) throw new Error(`No sign for the ${consonant} of ${word}`);
     if (!isVowel(sounds[i]) && isVowel(sounds[i + 1])) i++;
     if (isVowel(sounds[i])) vowel = sounds[i];
     out += signOf(consonant, vowel);
@@ -115,7 +116,7 @@ export function toGlyphs(text: string, kept: ReadonlySet<string>): string {
     .replace(TOKENS, (all, mark, formula, word, number) => {
       if (mark || formula) return all;
       if (number) return mayaNumber(Number(number.replaceAll(',', '')));
-      if (kept.has(word)) return word;
+      if (word.split('-').every((part: string) => kept.has(part))) return word;
       // "JSONi’": a name with a Maya ending
       const name = [...kept].find((k) => /[A-Z]/.test(k) && k.length > 1 && word.startsWith(k));
       if (name) return name + spell('’' + word.slice(name.length));

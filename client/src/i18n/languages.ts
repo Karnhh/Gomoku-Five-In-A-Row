@@ -182,7 +182,7 @@ export const allLanguages = [
       ty: 'Tumera tahito',
       'egy-Egyp': '𓋴𓅱𓅓𓂋𓈉',
       yua: 'Sumerioil t’aan',
-      'yua-Maya': '\ue13b\ue129\ue125\ue103\ue102\ue125 \ue141\ue12d',
+      'yua-Maya': 'ｓｕｍｅｌｉｏｉｌｉ ｔʼａｎａ',
       'akk-Xsux': '𒅴𒋗𒈨𒊑',
     },
   },
@@ -208,7 +208,7 @@ export const allLanguages = [
       ty: '’Atati tahito',
       'egy-Egyp': '𓄿𓎡𓂧𓈉',
       yua: 'Akadioil t’aan',
-      'yua-Maya': '\ue100\ue119\ue13e\ue103\ue102\ue125 \ue141\ue12d',
+      'yua-Maya': 'ａｋａｔｉｏｉｌｉ ｔʼａｎａ',
       'sux-Xsux': '𒅴𒌵',
     },
   },
@@ -231,8 +231,8 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a word after the number shows what is counted
   },
   {
-    code: 'yua-Maya', // the same language in the signs of the ancient cities, which Unicode still lacks
-    name: '\ue128\ue15a\ue141\ue12d', // ma-ya-t’a-na
+    code: 'yua-Maya', // the same language in the signs of the ancient cities
+    name: 'ｍａｙａｔʼａｎａ', // ma-ya-t’a-na
     short: 'MAYA',
     names: {
       th: 'มายา (อักษรมายา)',
@@ -255,7 +255,7 @@ export const allLanguages = [
       'sux-Xsux': '𒅴𒈠𒅀',
       'akk-Xsux': '𒅴𒈠𒅀',
       yua: 'Úuchben ts’íib',
-      'yua-Maya': '\ue128\ue15a\ue141\ue12d',
+      'yua-Maya': 'ｍａｙａｔʼａｎａ',
     },
     pluralsLike: 'id',
   },

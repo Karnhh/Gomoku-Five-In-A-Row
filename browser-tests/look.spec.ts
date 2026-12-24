@@ -8,6 +8,7 @@ import {
   expectReadableColors,
   expectWholeLetters,
   layoutFaults,
+  lineFaults,
   settled,
 } from './support/look.ts';
 import { openRoom } from './support/room.ts';
@@ -224,6 +225,14 @@ test.describe('the checks find a planted fault', () => {
       await page.addStyleTag({ content: css.replaceAll(/;| }/g, ' !important$&') });
       await expect.poll(() => page.evaluate(layoutFaults)).toContainEqual(expect.stringContaining(fault));
     });
+
+  test('a line that ends within a Maya word', async ({ visit }) => {
+    const { page } = await visit({ lang: 'yua-Maya', size: [340, 700], bypassCSP: true });
+    await page.goto('/manual');
+    await settled(page);
+    await page.addStyleTag({ content: 'main p, main li { word-break: break-all !important }' });
+    await expect.poll(() => page.evaluate(lineFaults)).toContainEqual(expect.stringContaining('ends within'));
+  });
 
   test('pale text', async ({ visit }) => {
     const { page } = await visit({ bypassCSP: true });

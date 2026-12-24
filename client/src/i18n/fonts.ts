@@ -7,7 +7,7 @@ const OWN_FONTS: Partial<Record<Lang, [family: string, letter: string]>> = {
   'sux-Xsux': ['Noto Sans Cuneiform', '𒅴'],
   'akk-Xsux': ['Noto Sans Cuneiform', '𒀝'],
   'th-x-laisue': ['Lai Sue Thai', 'ก'],
-  'yua-Maya': ['Maya Blocks', '\ue100'],
+  'yua-Maya': ['Maya Blocks', 'ａ'],
 };
 
 /** Fetches the font a language needs, if any. Fails if it cannot: a page of empty boxes helps nobody. */

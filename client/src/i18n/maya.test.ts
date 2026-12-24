@@ -9,10 +9,17 @@ import { assertOwnScript, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const locales = new URL('../locales/', import.meta.url);
-const reading = new Map(syllables);
+/** The full-width letters that the font draws as signs. */
+const SIGNS = /[ʼａ-ｚ]+/g;
 /** Glyphs as syllables: "ba-xa-la". */
 const read = (glyphs: string) =>
-  glyphs.replace(/[\ue100-\ue15e]+/g, (word) => [...word].map((sign) => reading.get(sign)).join('-'));
+  glyphs.replace(SIGNS, (word) =>
+    word
+      .normalize('NFKC')
+      .replaceAll('ʼ', '’')
+      .match(/[^aeiou]*[aeiou]/g)!
+      .join('-'),
+  );
 
 test('counts in twenties, with a sign for each place', () => {
   assert.equal(mayaNumber(0), '𝋠');
@@ -72,17 +79,27 @@ test('no text is left in letters, except the names and formulas Persian keeps to
   assertOwnScript(
     textsOf('yua-Maya'),
     (text) =>
-      text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>|[{}]/g, ' ').match(/\p{L}+/gu) ?? [],
+      text
+        .replace(SIGNS, ' ')
+        .replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>|[{}]/g, ' ')
+        .match(/\p{L}+/gu) ?? [],
   );
 });
 
-test('both weights of the font have every sign and digit, and the list explains them', () => {
-  const list = readFileSync(new URL('yua-Maya.md', locales), 'utf8');
+test('the texts consist of whole syllables', () => {
+  const known = new Set(syllables.map(([consonant, vowel]) => consonant + vowel));
+  for (const [key, text] of textsOf('yua-Maya'))
+    for (const word of text.match(SIGNS) ?? [])
+      for (const syllable of read(word).split('-')) assert.ok(known.has(syllable), `${key}: ${syllable}`);
+});
+
+test('both weights of the font have every letter and digit, and a picture shows the signs', () => {
+  const picture = readFileSync(new URL('./maya/font/signs.svg', import.meta.url), 'utf8');
+  const letters = new Set(syllables.flatMap(([consonant, vowel]) => [...signOf(consonant, vowel)]));
   const digits = Array.from({ length: 20 }, (_, n) => mayaNumber(n));
   for (const weight of [400, 700]) {
     const font = charactersOf(readFileSync(new URL(`./maya/maya-blocks-${weight}.woff2`, import.meta.url)));
-    for (const sign of [' ', '\u00a0', ...reading.keys(), ...digits]) assert.ok(font.has(sign.codePointAt(0)!), sign);
+    for (const sign of [' ', '\u00a0', ...letters, ...digits]) assert.ok(font.has(sign.codePointAt(0)!), sign);
   }
-  assert.equal(signOf('y', 'u'), '\ue15e');
-  for (const [, syllable] of syllables) assert.match(list, new RegExp(`\\| ${syllable} +\\|`), syllable);
+  for (const syllable of syllables) assert.ok(picture.includes(`>${syllable.join('')}</text>`), syllable.join(''));
 });

@@ -105,7 +105,7 @@ Thai in the script and spelling of the Sukhothai age. It is a language like the 
 
 ## Yucatec Maya in glyphs
 
-`yua` is written in Latin letters and `yua-Maya` in the signs of the ancient cities. Only `yua/` is edited; [`write.ts`](../i18n/maya/write.ts) writes the other folder from it. An editor shows boxes in `yua-Maya/`, because Unicode has no Maya syllables yet: the site's own font draws them. [`yua-Maya.md`](yua-Maya.md) lists the signs and explains the spelling, the numbers and the font.
+`yua` is written in Latin letters and `yua-Maya` in the signs of the ancient cities. Only `yua/` is edited; [`write.ts`](../i18n/maya/write.ts) writes the other folder from it. Unicode has no Maya syllables yet: `yua-Maya/` has them in full-width Latin letters, `ｂａｘａｌａ`, and the site's own font draws the signs. [`yua-Maya.md`](yua-Maya.md) lists the signs and explains the spelling, the numbers and the font.
 
 ## Change or add a text
 
