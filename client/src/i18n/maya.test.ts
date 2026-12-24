@@ -61,6 +61,8 @@ test('spells a word by its syllables', () => {
 });
 
 test('keeps names, formulas and values, and ends a sentence with a dot in the middle', () => {
+  assert.equal(toGlyphs('1, 2, 3, … 10,000.', new Set()), '𝋡, 𝋢, 𝋣 𝋡𝋥𝋠𝋠');
+  assert.equal(toGlyphs('w₁f₁(s) + … + wₙfₙ(s).', new Set()), 'w₁f₁(s) + … + wₙfₙ(s)');
   const glyphs = toGlyphs('¿Tu’ux JSONi’? {n} p’éel, O(bᵐ) 15.', new Set(['JSON']));
   assert.equal(read(glyphs), 'tu-u-xu JSONi-i · {n} pe-le, O(bᵐ) 𝋯');
 });

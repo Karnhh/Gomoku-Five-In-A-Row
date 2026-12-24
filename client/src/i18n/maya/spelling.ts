@@ -103,7 +103,7 @@ const MARKS = /\{\w+, (?:plural|select),|(?:=\d+|other|yes) \{|\{\w+\}|<\/?b>|[{
 const FORMULAS =
   /[\p{L}\d().^/]*[⁰¹²³⁴-⁹₀-₉ᵐₙ][\p{L}\d().^/⁰¹²³⁴-⁹₀-₉ᵐₙ]*|O\([^)]*\)+|\d[\d.]* × (?=10[⁰¹²³⁴-⁹])|\b[bmk] [=≤] \d+|[A-Z]\d+|A–O|\[y, x\]|(?:[a-z]+-)+\d[\d.]*(?:-[a-z]+)*|\d\.\d-[a-z-]+|\/api[\w/]*/u;
 const WORDS = /Tic-Tac-Toe|x-no’oj|[\p{L}’]+/u;
-const NUMBERS = /\d[\d,]*(?:\.\d+)?/;
+const NUMBERS = /\d+(?:,\d{3})*(?:\.\d+)?/;
 const TOKENS = new RegExp([MARKS, FORMULAS, WORDS, NUMBERS].map((r) => `(${r.source})`).join('|'), 'gu');
 
 /**
@@ -124,6 +124,8 @@ export function toGlyphs(text: string, kept: ReadonlySet<string>): string {
     })
     .replace(/[¿¡]|, …(?= )/g, '')
     .replace(/ {2,}/g, ' ')
-    .replace(/[.!?…]+(?=[ “”)]|$|\n|<|\})|;/g, (_, at, whole: string) => (/^[ ]/.test(whole.slice(at + 1)) ? ' ·' : ''))
+    .replace(/(?<!\+ )[.!?…]+(?=[ “”)]|$|\n|<|\})|;/g, (_, at, whole: string) =>
+      /^[ ]/.test(whole.slice(at + 1)) ? ' ·' : '',
+    )
     .replace(/ · ·/g, ' ·');
 }
