@@ -198,6 +198,8 @@ The first command downloads the two browsers and is needed once, and again after
 
 [GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
 
+The browser tests are shared out among ten machines there, so all checks together take about three minutes. The machines use Playwright's own image with the browsers inside: when you upgrade `@playwright/test`, change the version of the image in the same commit.
+
 When a browser test fails there, the pictures of it are under **Artifacts** on the page of the run for 7 days. Vercel does not wait for the checks: a push to `dev` updates the dev site even if they fail.
 
 **Try online rooms and picture reading locally**
@@ -821,6 +823,8 @@ npm run test:browser
 ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้องจริง การอ่านรูปจริง จอ 120 Hz และจอพับ
 
 [GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
+
+บน GitHub เทสต์ในเบราว์เซอร์แบ่งไปรันบนสิบเครื่องพร้อมกัน การตรวจทั้งหมดจึงใช้เวลาราวสามนาที แต่ละเครื่องใช้ image ของ Playwright ที่มีเบราว์เซอร์อยู่แล้ว เมื่ออัปเกรด `@playwright/test` ให้เปลี่ยนเวอร์ชันของ image ในคอมมิตเดียวกันด้วย
 
 ถ้าเทสต์ในเบราว์เซอร์ไม่ผ่านบน GitHub ดูภาพตอนที่พลาดได้ที่ **Artifacts** ในหน้าของการรันนั้น เก็บไว้ 7 วัน Vercel ไม่รอผลตรวจ เมื่อพุชเข้า `dev` เว็บ dev จะอัปเดตแม้เทสต์ไม่ผ่าน
 
