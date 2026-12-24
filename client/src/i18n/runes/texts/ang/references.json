@@ -3,7 +3,7 @@
   "coreTheoryComesFromTextbook": "Seo lar cymþ of þære bec trametum and of þæm leornunge þingum her beneoþan. Þes stede wæs geworht for leornunge, nalæs for ceape.",
   "primarySources": "Forman æwielmas",
   "slidesAccompanying": "Trametas to {book} (oþru asending).",
-  "sourceForKindOfGame": "Æwielm for: þæs tæfles cynn (twegen plegeras, butan hlyte, eall gesewen); minimaxes geþoht and gecynd (full gif þæt treow ende hæfþ, betst wiþ þone betstan wiþerbrecan, tid O(bᵐ), rum O(bm)); þæt bysentreow 2 stæpa 3, 12, 8 / 2, 4, 6 / 14, 5, 2 and þone cyrf þæron; hwæt α and β sind; O(b^(m/2)) mid fulfremedre endebyrdnesse; þa bysene 100 bearhtma × 10⁴ cnottan; þa gemæres fandunge; gewegen rim; þæt Evales soþe rim nis nyttwierþe; and þa stillan socne.",
+  "sourceForKindOfGame": "Æwielm for: þæs tæfles cynn (twegen plegeras, butan hlyte, eall gesewen); minimaxes geþoht and gecynd (full gif þæt treow ende hæfþ, betst wiþ þone betstan wiþerwinnan, tid O(bᵐ), rum O(bm)); þæt bysentreow 2 stæpa 3, 12, 8 / 2, 4, 6 / 14, 5, 2 and þone cyrf þæron; hwæt α and β sind; O(b^(m/2)) mid fulfremedre endebyrdnesse; þa bysene 100 bearhtma × 10⁴ cnottan; þa gemæres fandunge; gewegen rim; þæt Evales soþe rim nis nyttwierþe; and þa stillan socne.",
   "editionSlidesAboveFollowSo": "Seo asending þe þa trametas folgiaþ, swa þæt þæs capitoles rim her (capitol 6) is þære oþerre asendinge.",
   "currentEditionOneShownOn": "Seo asending nu, þe on þære bec stede is, þær tæfl for to capitole 5. Her geseted þæt man þæt ilce on þære niwan finde. Þære bec stede: {site}",
   "courseMaterials": "Leornunge þing",
@@ -18,7 +18,7 @@
   "sourceForStatementThatFirst": "Æwielm for þæm cwide þæt se forma plegere hæfþ sige on borde 15×15 butan oþrum regolum.",
   "sourceForGameTreeSize": "Æwielm for þæs tæfltreowes micelnesse, ymb 10⁷⁰.",
   "originalToThisSite": "Geworht for þissum stede",
-  "allExplanationsWereRewrittenIn": "Ealle reccinga wæron niwan awritene on Þailandisce and on Englisce; nan word and nan anlicnes ne wæs of þæm trametum genumen. Þæt bysentreow on Lare hæfþ þæt ilce rim swa þa trametas, ac hit wæs niwan awriten, and his reccing is þisses stedes agen.",
+  "allExplanationsWereRewrittenIn": "Ealle raca wæron niwan awritene on Þailandisce and on Englisce; nan word and nan anlicnes ne wæs of þæm trametum genumen. Þæt bysentreow on Lare hæfþ þæt ilce rim swa þa trametas, ac hit wæs niwan awriten, and his racu is þisses stedes agen.",
   "lineOfFiveCountingEvaluation": "Eval, þe fif stana strican tellþ, and his gewihtu 1, 12, 120, 1500.",
   "candidateLimitingWithin2Steps": "Ganga gemære (binnan 2 stæpum fram stane), þæt hræde getæl to endebyrdnesse, socn deoppre and deoppre, and socn awriten swa negamax; nan þara nis on þæm trametum capitoles 6.",
   "estimateOfTimeNeededTo": "Seo wen be þære tide to secenne eall þæt treow (ymb 10⁵⁷ geara), gerimed of tæfltreowe 10⁷⁰ and þisses searwes hrædnesse, ymb 10⁵ cnottan on bearhtme.",
@@ -34,6 +34,6 @@
   "onlySignsUsedHere": "þa stafas ane þe her sind genyttode, of þissum stede gegiefene",
   "licensesForBrowserAppAnd": "Leafa weorctola and stafa",
   "modelsThatReadBoardPictures": "þa witegan þe bordes anlicnessa rædaþ, genyttode swa hie sind, na ma gelærede",
-  "thisSiteIsNotAffiliated": "Þes stede nis on geferscipe mid þære bec writerum ne mid hire asendendum. Seo ahnung þara trameta and þære bec is hira. Gedwyld on reccingum sind þisses stedes agen.",
+  "thisSiteIsNotAffiliated": "Þes stede nis on geferscipe mid þære bec writerum ne mid hire asendendum. Seo ahnung þara trameta and þære bec is hira. Gedwyld on racum sind þisses stedes agen.",
   "backToTheory": "← Eft to þære Lare"
 }

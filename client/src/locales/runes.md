@@ -77,7 +77,7 @@ The site’s own sentences, in the language of the sagas, of West Saxon prose an
 | win, loss                           | sigr, tjón (ósigr)                        | sige, lyre                                      | sigis, fralusts                                           |
 | advice, the advisor                 | ráð, ráðgjafi                             | ræd, rædbora                                    | ragin, ragineis                                           |
 | score, value                        | tala, verð                                | getæl, weorþ                                    | raþjo, wairþ                                              |
-| estimate, proof                     | ætlan, sǫnnun                             | wen, soþung                                     | wens, sunjons                                             |
+| estimate, proof                     | ætlan, sǫnnun                             | wen, seþung                                     | wens, sunjons                                             |
 | game tree, root, branch, node, leaf | taflstré, rót, kvistr, knútr (knot), lauf | tæfltreow, wyrtruma, telga, cnotta (knot), leaf | laikabagms\*, waurts, asts, liþus (joint), laufs          |
 | ply, depth                          | skref (step), dýpt                        | stæpe (step), deopnes                           | griþs (step), diupei                                      |
 | to prune                            | hǫggva (to hew)                           | ceorfan (to carve)                              | afmaitan (to cut off)                                     |
