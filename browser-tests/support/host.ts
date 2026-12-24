@@ -37,7 +37,7 @@ export class Host {
   delay = 0;
   url = '';
   #lost: RegExp | null = null;
-  #because: 'network' | 'replaced' = 'network';
+  #because: 'network' | 'silence' | 'replaced' = 'network';
   #newer = false;
   #opensOnReload = false;
   #server = createServer((request, response) => {
@@ -48,6 +48,9 @@ export class Host {
   /** Start on this port, or on any free one. */
   static async start(port = 0): Promise<Host> {
     const host = new Host();
+    // Node hangs up after 5 silent seconds, just as long as some tests look at a page before the next one.
+    // WebKit on Linux may ask for a file in that very moment, and the file is lost.
+    host.#server.keepAliveTimeout = 10 * 60_000;
     await new Promise<void>((ready) => host.#server.listen(port, 'localhost', ready));
     host.url = `http://localhost:${(host.#server.address() as AddressInfo).port}`;
     return host;
@@ -58,8 +61,8 @@ export class Host {
     this.#server.close();
   }
 
-  /** From now on these files do not arrive: the connection breaks, or something else has their place. */
-  lose(files: RegExp, because: 'network' | 'replaced'): void {
+  /** From now on these files do not arrive: the connection breaks, no answer comes, or something else has their place. */
+  lose(files: RegExp, because: 'network' | 'silence' | 'replaced'): void {
     this.#lost = files;
     this.#because = because;
   }
@@ -93,8 +96,8 @@ export class Host {
     }
 
     const lost = path.startsWith('/assets/') && this.#lost?.test(path);
-    if (lost && this.#because === 'network') {
-      request.socket.destroy();
+    if (lost && this.#because !== 'replaced') {
+      if (this.#because === 'network') request.socket.destroy();
       return;
     }
     const file = join(SITE, path);
