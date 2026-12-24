@@ -169,6 +169,14 @@
     grid-template-columns: 1fr;
   }
 }
+/* The names of the pages are wide: in the middle of the menu they would reach the help button (an open
+   iPhone Duo is 951px wide), so they stay beside it as on smaller screens. */
+@media (max-width: 1080px) {
+  :lang(egy) .nav-links {
+    position: static;
+    transform: none;
+  }
+}
 @media (max-width: 340px) {
   :lang(egy) .nav a.link {
     padding-inline: 4px;

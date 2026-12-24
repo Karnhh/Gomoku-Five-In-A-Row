@@ -228,6 +228,11 @@
     padding-inline: 9px;
   }
 }
+@media (max-width: 319px) {
+  .nav a.link svg {
+    display: none;
+  }
+}
 @media (max-width: 309px) {
   .brand-text {
     display: none;
