@@ -237,6 +237,10 @@
   display: flex;
   gap: var(--control-gap);
 }
+.turn-actions svg {
+  width: 18px;
+  flex: none;
+}
 .edit-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

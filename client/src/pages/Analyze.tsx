@@ -10,6 +10,7 @@ import { AdviceFailed } from '../components/AdviceFailed.tsx';
 import Board from '../components/Board.tsx';
 import { Check } from '../components/Check.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
+import { Icon } from '../components/Studio.tsx';
 import { ThinkTimes } from '../components/ThinkTimes.tsx';
 import PictureImport from '../components/PictureImport.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
@@ -253,7 +254,8 @@ export default function Analyze() {
                 {t('common.swapTurn')}
               </button>
               <button className="btn" onClick={undo} disabled={history.length === 0}>
-                ↶ {t('analyze.undo')}
+                <Icon name="undo" />
+                {t('analyze.undo')}
               </button>
             </span>
           </div>
