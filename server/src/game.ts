@@ -314,7 +314,7 @@ export function rematch(room: Room, color: Player, now: number): Result {
   });
 }
 
-/** A player or spectator who polled within this many ms counts as online. */
+/** A player or spectator who polled within this many ms counts as online. Hidden pages poll every 3 s (client/src/online/pollPace.ts). */
 export const ONLINE_WINDOW_MS = 6000;
 
 /** The time-out as a client sees it, or null if there is none right now. */

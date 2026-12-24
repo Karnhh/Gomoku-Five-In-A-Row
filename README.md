@@ -51,7 +51,7 @@ Choose **Play → Online** to play a friend who is on another device.
 - Players see how many spectators are watching.
 - Next-move advice is available in a room: it is computed on the player's own device and shown on their own turns only; the opponent does not see it.
 - The browser saves a seat key in `localStorage` when possible. If saving fails, the key lasts only for this page session. “Leave room” cancels your readiness or pending rematch request and keeps the key by default. On a shared device, select “Remove my saved access on this device” before confirming and close other tabs for this room. Removing the local key does not free the seat on the server.
-- Active rooms poll about once a second. MongoDB can expire room state 24 hours after its last update. Deletion is asynchronous.
+- Rooms poll about once a second. A hidden page, and a finished game that nobody has touched for a minute, poll every three seconds; they poll at once when somebody comes back, and every second again as soon as anything changes or a player asks for another game. MongoDB can expire room state 24 hours after its last update. Deletion is asynchronous.
 
 Online play requires `VITE_ONLINE=true` and an API endpoint. Development uses `http://localhost:3000` by default. Built sites require the environment-specific URL. Without online play, shared room routes return to local setup.
 
@@ -181,12 +181,13 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about two minutes. The tests are in `browser-tests/`:
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about three minutes. The tests are in `browser-tests/`:
 
 - every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page
 - readable colors in the light and the dark theme, and every page with the keyboard alone
 - the manual: its search and the help button lead to the right heading
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch
+- how often a room asks the server: less from a hidden or forgotten page, without anybody appearing offline or seeing a rematch late
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
 - what goes wrong: double taps, a turned screen, no network, a browser that keeps nothing, and a tab left open while a newer version goes online
 
@@ -239,6 +240,7 @@ client/   Vite + React + TypeScript (the website)
     useRoomMoves.ts           move confirmation and on-device advice in both online modes
     moveAdvice.ts             advice statistics for each move confirmed by the server
     roomTransport.ts          sends room requests, with their time limits and errors
+    pollPace.ts               how often a room asks the server, and when it may ask less
   src/styles/                 base/ and studio/ rules in the order set by styles.css and studio.css
   src/theory/                 interactive theory demos and diagram data
 server/   Express + TypeScript
@@ -406,7 +408,7 @@ The site has no accounts and no passwords; what it protects is who holds which s
 
   The limiter uses a keyed digest of the IP address (of the /64 network for IPv6) in process memory. Users on a shared network can share a limit. Instances and restarts have independent counters. Configure shared quotas and provider spending limits before public use.
 
-- **How many people at once** (measured in December 2026 with 100 to 3,000 simulated people, on a laptop with a stand-in for the database): the API itself answered 3,000 people in 500 rooms without an error, 99% of the requests within 30 ms. The hosting sets the limit. Each person in a room causes about 1.1 requests and 1.6 database operations a second, so a free Atlas cluster, slowed down above [100 operations a second](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), carries about 60 people in rooms at the same time, spectators included. The [million function calls a month](https://vercel.com/docs/functions/usage-and-pricing) of Vercel's free plan last for about 250 hours of one person in a room. Games on one device and the analysis page need no server.
+- **How many people at once** (measured in December 2026 with 100 to 3,000 simulated people, on a laptop with a stand-in for the database): the API itself answered 3,000 people in 500 rooms without an error, 99% of the requests within 30 ms. The hosting sets the limit. Each person who plays causes about 1.1 requests and 1.6 database operations a second (a hidden or forgotten page a third of the requests and about half of the database work), so a free Atlas cluster, slowed down above [100 operations a second](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), carries about 60 people in rooms at the same time, spectators included. The [million function calls a month](https://vercel.com/docs/functions/usage-and-pricing) of Vercel's free plan last for about 250 hours of one person in a room. Games on one device and the analysis page need no server.
 
 - **Input:** room codes must be 5 characters of the code alphabet, cells whole numbers on the board, options one of the allowed values, and the advice block is rebuilt field by field. Database queries are built only from these checked values, so there is no NoSQL injection. Bodies are capped at 10 KB (8 MB for pictures), and a picture must really start like a PNG, JPEG or WebP file, not just claim to be one.
 - **Output:** React escapes all text and the site never inserts HTML, evaluates code, or runs shell commands. Errors from the model service are written to the server log only; visitors see a plain message.
@@ -670,7 +672,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 - ผู้เล่นเห็นจำนวนผู้ชมที่กำลังดูอยู่
 - เปิดคำแนะนำตาต่อไปได้ในห้อง: คำนวณบนเครื่องของผู้เล่นเอง แสดงเฉพาะตาของตัวเอง อีกฝ่ายไม่เห็น
 - เบราว์เซอร์พยายามเก็บกุญแจที่นั่งใน `localStorage` หากบันทึกไม่ได้จะใช้ได้แค่ระหว่างเปิดหน้านี้ ปุ่ม “ออกจากห้อง” จะยกเลิกความพร้อมหรือคำขอเล่นอีกครั้งของคุณ และเก็บกุญแจไว้ตามปกติ หากใช้เครื่องร่วมกัน ให้เลือก “ลบสิทธิ์กลับเข้าเล่นบนเครื่องนี้” ก่อนยืนยันและปิดแท็บอื่นที่เปิดห้องนี้ไว้ด้วย การลบกุญแจบนเครื่องไม่ได้คืนที่นั่งให้ผู้เล่นอื่น
-- ขณะอยู่ในห้อง เว็บถามสถานะประมาณวินาทีละครั้ง MongoDB จะทยอยลบสถานะห้องหลังอัปเดตล่าสุด 24 ชั่วโมง
+- ขณะอยู่ในห้อง เว็บถามสถานะประมาณวินาทีละครั้ง ถ้าซ่อนแท็บ หรือจบเกมแล้วไม่มีใครแตะหน้านั้นเกินหนึ่งนาที จะถามทุกสามวินาที เมื่อมีคนกลับมาจะถามทันที และกลับมาถามทุกวินาทีเมื่อมีอะไรเปลี่ยนหรือมีคนขอเล่นใหม่ MongoDB จะทยอยลบสถานะห้องหลังอัปเดตล่าสุด 24 ชั่วโมง
 
 การเล่นออนไลน์ต้องมี `VITE_ONLINE=true` และปลายทาง API โหมดพัฒนาใช้ `http://localhost:3000` เป็นค่าเริ่มต้น ส่วนเว็บที่ build ต้องกำหนด URL ตามสภาพแวดล้อม หากปิดออนไลน์ ลิงก์ห้องจะพากลับไปตั้งค่าเกมในเครื่อง
 
@@ -800,12 +802,13 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสองนาที เทสต์อยู่ใน `browser-tests/`
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสามนาที เทสต์อยู่ใน `browser-tests/`
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
 - คู่มือ: ช่องค้นหาและปุ่มช่วยเหลือพาไปถูกหัวข้อ
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
+- ห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน: หน้าที่ซ่อนหรือเปิดทิ้งไว้ถามน้อยลง โดยไม่ขึ้นว่าออฟไลน์และไม่รู้ช้าตอนเริ่มเล่นใหม่
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
 
@@ -858,6 +861,7 @@ client/   Vite + React + TypeScript (ตัวเว็บ)
     useRoomMoves.ts           ยืนยันการวางหมากและแสดงคำแนะนำในเครื่องผู้เล่นทั้งสองโหมดออนไลน์
     moveAdvice.ts             เก็บสถิติการใช้คำแนะนำในแต่ละตาที่เซิร์ฟเวอร์ยืนยัน
     roomTransport.ts          ส่งคำขอของห้อง กำหนดเวลารอและข้อผิดพลาด
+    pollPace.ts               กำหนดว่าห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน และเมื่อไรถามน้อยลงได้
   src/styles/                 แยกกฎไว้ใน base/ และ studio/ โดยกำหนดลำดับโหลดใน styles.css และ studio.css
   src/theory/                 ตัวอย่างโต้ตอบและข้อมูลแผนภาพหน้าทฤษฎี
 server/   Express + TypeScript
@@ -1025,7 +1029,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
   ระบบจำกัดคำขอใช้ค่าแฮชของ IP (ถ้าเป็น IPv6 ใช้เครือข่าย /64) ร่วมกับกุญแจในหน่วยความจำ ผู้ใช้เครือข่ายเดียวกันอาจใช้โควตาร่วมกัน แต่ละอินสแตนซ์นับแยกและเริ่มใหม่เมื่อรีสตาร์ต ก่อนเปิดสาธารณะให้กำหนดโควตารวมและเพดานค่าใช้จ่ายกับผู้ให้บริการ
 
-- **รับคนพร้อมกันได้เท่าไร** (วัดเมื่อธันวาคม 2026 ด้วยผู้ใช้จำลอง 100 ถึง 3,000 คน บนโน้ตบุ๊กและฐานข้อมูลจำลอง): ตัว API ตอบคน 3,000 คนใน 500 ห้องได้โดยไม่มีข้อผิดพลาด 99% ของคำขอตอบภายใน 30 ms ตัวที่จำกัดคือโฮสติ้ง แต่ละคนในห้องทำให้เกิดคำขอราว 1.1 ครั้งและใช้ฐานข้อมูลราว 1.6 ครั้งต่อวินาที cluster ฟรีของ Atlas ซึ่งถูกหน่วงเมื่อเกิน [100 ครั้งต่อวินาที](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) จึงรับคนในห้องพร้อมกันได้ราว 60 คน รวมผู้ชม ส่วน [การเรียกฟังก์ชันหนึ่งล้านครั้งต่อเดือน](https://vercel.com/docs/functions/usage-and-pricing) ของแพ็กเกจฟรีของ Vercel พอสำหรับคนหนึ่งคนอยู่ในห้องราว 250 ชั่วโมง เกมบนเครื่องเดียวและหน้าวิเคราะห์ไม่ใช้เซิร์ฟเวอร์
+- **รับคนพร้อมกันได้เท่าไร** (วัดเมื่อธันวาคม 2026 ด้วยผู้ใช้จำลอง 100 ถึง 3,000 คน บนโน้ตบุ๊กและฐานข้อมูลจำลอง): ตัว API ตอบคน 3,000 คนใน 500 ห้องได้โดยไม่มีข้อผิดพลาด 99% ของคำขอตอบภายใน 30 ms ตัวที่จำกัดคือโฮสติ้ง แต่ละคนที่กำลังเล่นทำให้เกิดคำขอราว 1.1 ครั้งและใช้ฐานข้อมูลราว 1.6 ครั้งต่อวินาที (หน้าที่ซ่อนหรือเปิดทิ้งไว้ใช้คำขอหนึ่งในสามและฐานข้อมูลราวครึ่งหนึ่ง) cluster ฟรีของ Atlas ซึ่งถูกหน่วงเมื่อเกิน [100 ครั้งต่อวินาที](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) จึงรับคนในห้องพร้อมกันได้ราว 60 คน รวมผู้ชม ส่วน [การเรียกฟังก์ชันหนึ่งล้านครั้งต่อเดือน](https://vercel.com/docs/functions/usage-and-pricing) ของแพ็กเกจฟรีของ Vercel พอสำหรับคนหนึ่งคนอยู่ในห้องราว 250 ชั่วโมง เกมบนเครื่องเดียวและหน้าวิเคราะห์ไม่ใช้เซิร์ฟเวอร์
 
 - **ข้อมูลขาเข้า:** รหัสห้องต้องเป็นตัวอักษรของรหัสห้อง 5 ตัว ช่องต้องเป็นจำนวนเต็มบนกระดาน ตัวเลือกต้องเป็นค่าที่อนุญาต และข้อมูลคำแนะนำถูกสร้างใหม่ทีละช่อง คำสั่งฐานข้อมูลสร้างจากค่าที่ตรวจแล้วเท่านั้น จึงไม่มี NoSQL injection ขนาดคำขอจำกัด 10 KB (รูป 8 MB) และรูปต้องขึ้นต้นเหมือนไฟล์ PNG, JPEG หรือ WebP จริง ไม่ใช่แค่อ้างว่าเป็น
 - **ข้อมูลขาออก:** React escape ข้อความทั้งหมด และเว็บไม่แทรก HTML ไม่รันโค้ดจากข้อความ และไม่เรียกคำสั่ง shell ข้อผิดพลาดจากบริการโมเดลบันทึกใน log ของเซิร์ฟเวอร์เท่านั้น ผู้ใช้เห็นข้อความทั่วไป
