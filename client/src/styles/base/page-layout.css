@@ -242,7 +242,7 @@
   }
   .data-table th,
   .data-table td {
-    padding: 6px;
+    padding: 6px 4px;
   }
   /* long German words may break; English fits as it is */
   :root:not(:lang(en)) .data-table {

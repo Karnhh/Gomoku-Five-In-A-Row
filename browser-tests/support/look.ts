@@ -84,6 +84,15 @@ export function layoutFaults(): string[] {
   // The learning pages put off sections far from view (.t-section): lay them out before measuring.
   for (const section of document.querySelectorAll<HTMLElement>('.t-section'))
     section.style.contentVisibility = 'visible';
+  // Not every device can hyphenate every language, so tables have to fit without it. Safari measures a
+  // table again only when it is shown anew.
+  for (const table of document.querySelectorAll<HTMLElement>('table'))
+    if (getComputedStyle(table).hyphens === 'auto') {
+      table.style.hyphens = 'manual';
+      table.style.display = 'none';
+      table.getBoundingClientRect();
+      table.style.display = '';
+    }
 
   const faults = new Set<string>();
   const screen = document.documentElement.clientWidth;
