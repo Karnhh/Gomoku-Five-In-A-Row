@@ -32,9 +32,9 @@ function plurals(message: string): string[][] {
 /** A text as it looks on a button: no marks for bold words, no arrows or spaces around it. */
 const label = (text: string) => text.replace(/<[^>]+>/g, '').replace(/^[\s←→×☰…]+|[\s←→×☰…]+$/g, '');
 
-/** What a text has between quotation marks, whichever a language uses. */
+/** What a text has between quotation marks, whichever a language uses. Swedish has the same ones on both sides. */
 const quoted = (text: string) =>
-  [...text.matchAll(/[“„«「]([^“”„«»「」]+)[“”»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
+  [...text.matchAll(/[“”„«「]([^“”„«»「」]+)[“”»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
 
 /** The buttons, tabs and headings an English text names: for each, the keys of the texts it may be. */
 const named = new Map(
