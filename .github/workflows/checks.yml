@@ -43,15 +43,22 @@ jobs:
   # the tests of each browser: that is faster than one, and none is so busy that a page answers too late.
   # The parts of a browser together are always all tests; WebKit has more parts because it is slower.
   browsers:
-    runs-on: ubuntu-24.04 # Playwright names the systems it supports; look there before moving to a newer one
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      # Playwright's own image has the browsers and all they need. To install them each time took 221 MB
+      # from Ubuntu's servers, now and then for ten minutes and more. The version must be the one of
+      # @playwright/test in browser-tests/package.json: change both together.
+      image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d
+      options: --ipc=host --user 1001 # memory for Chromium, and the user who owns the files
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, part: 1, of: 3 }
-          - { browser: chromium, part: 2, of: 3 }
-          - { browser: chromium, part: 3, of: 3 }
+          - { browser: chromium, part: 1, of: 4 }
+          - { browser: chromium, part: 2, of: 4 }
+          - { browser: chromium, part: 3, of: 4 }
+          - { browser: chromium, part: 4, of: 4 }
           - { browser: webkit, part: 1, of: 6 }
           - { browser: webkit, part: 2, of: 6 }
           - { browser: webkit, part: 3, of: 6 }
@@ -67,10 +74,6 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      # usually under a minute; once it hung until the job was stopped, so give up early and try again
-      - run: timeout 180 $INSTALL || timeout 300 $INSTALL
-        env:
-          INSTALL: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:browser -- --project=${{ matrix.browser }} --shard=${{ matrix.part }}/${{ matrix.of }}
       # pictures of what went wrong, and a recording of the second try, also when that one passed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
