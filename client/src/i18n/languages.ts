@@ -372,6 +372,54 @@ export const allLanguages = [
     numbersLike: 'sv',
     pluralsLike: 'sv',
   },
+  {
+    code: 'och-x-early', // the scribes of King Wu Ding, about 1200 BC; the script has no code of its own
+    name: '武丁言',
+    short: 'Wu',
+    names: {
+      th: 'จีนโบราณ (กระดองเต่ายุคต้น)',
+      'th-x-laisue': 'จีน เก่า ยุคตน',
+      en: 'Old Chinese (oracle bones, early)',
+      de: 'Altchinesisch (Orakelknochen, früh)',
+      sv: 'fornkinesiska (orakelben, tidig)',
+      pl: 'starochiński (kości wróżebne, wczesny)',
+      fur: 'cinês antîc (vues di oracul, prin)',
+      hrx: 'Alt-Xineesix (Orakelknoxe, frii)',
+      'hrx-x-boll': 'Altchinesisch (Orakelknoche, früh)',
+      fa: 'چینی باستان (استخوان پیشگویی، آغازین)',
+      ka: 'ძველი ჩინური (სამკითხაო ძვლები, ადრეული)',
+      bci: 'Siin aniɛn laa (klikli)',
+      ss: 'SiShayina lesidzala (sekucala)',
+      yue: '上古漢語（甲骨文・早期）',
+      ja: '上古中国語（甲骨文・前期）',
+      ty: 'Tinitō tahito (mātāmua)',
+    },
+    pluralsLike: 'id', // one form
+  },
+  {
+    code: 'och-x-late', // those of the last Shang kings, about 1050 BC: the same texts, some signs in other shapes
+    name: '帝辛言',
+    short: 'Xin',
+    names: {
+      th: 'จีนโบราณ (กระดองเต่ายุคปลาย)',
+      'th-x-laisue': 'จีน เก่า ยุคปลาย',
+      en: 'Old Chinese (oracle bones, late)',
+      de: 'Altchinesisch (Orakelknochen, spät)',
+      sv: 'fornkinesiska (orakelben, sen)',
+      pl: 'starochiński (kości wróżebne, późny)',
+      fur: 'cinês antîc (vues di oracul, tart)',
+      hrx: 'Alt-Xineesix (Orakelknoxe, xpeet)',
+      'hrx-x-boll': 'Altchinesisch (Orakelknoche, spät)',
+      fa: 'چینی باستان (استخوان پیشگویی، پایانی)',
+      ka: 'ძველი ჩინური (სამკითხაო ძვლები, გვიანდელი)',
+      bci: 'Siin aniɛn laa (kasiɛn)',
+      ss: 'SiShayina lesidzala (sekugcina)',
+      yue: '上古漢語（甲骨文・晚期）',
+      ja: '上古中国語（甲骨文・後期）',
+      ty: 'Tinitō tahito (hope’a)',
+    },
+    pluralsLike: 'id', // one form
+  },
 ] as const satisfies readonly Language[];
 
 export type Lang = (typeof allLanguages)[number]['code'];
