@@ -74,7 +74,16 @@ html[lang*='-Runr']
   :is(
     .brand,
     .lang-code,
-    .lang-list b:not([lang*='-Runr'], [lang|='egy'], [lang$='-Xsux'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])
+    .lang-list
+      b:not(
+        [lang*='-Runr'],
+        [lang|='egy'],
+        [lang$='-Xsux'],
+        [lang|='ja'],
+        [lang|='yue'],
+        [lang|='och'],
+        [lang='th-x-laisue']
+      )
   ) {
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }

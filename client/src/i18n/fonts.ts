@@ -7,6 +7,8 @@ const OWN_FONTS: Partial<Record<Lang, [family: string, letter: string]>> = {
   'sux-Xsux': ['Noto Sans Cuneiform', '𒅴'],
   'akk-Xsux': ['Noto Sans Cuneiform', '𒀝'],
   'th-x-laisue': ['Lai Sue Thai', 'ก'],
+  'och-x-early': ['Oracle Bone Early', '貞'],
+  'och-x-late': ['Oracle Bone Late', '貞'],
   'got-Runr': ['Runes', 'ᚱ'],
   'ang-Runr': ['Runes', 'ᚱ'],
   'non-Runr-x-long': ['Runes', 'ᚱ'],

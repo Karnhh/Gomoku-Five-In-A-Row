@@ -9,6 +9,7 @@
 import { akkadianNumber, sumerianNumber } from './cuneiform/numbers.ts';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { numberLocales, pluralLocales } from './languages.ts';
+import { oracleNumber } from './oracle-bone/numbers.ts';
 import { runicNumber } from './runes/numbers.ts';
 
 export type Values = Record<string, string | number>;
@@ -127,6 +128,8 @@ export const OWN_NUMBERS: Partial<Record<string, (n: number, decimals?: number) 
   'egy-Egyp': egyptianNumber,
   'sux-Xsux': sumerianNumber,
   'akk-Xsux': akkadianNumber,
+  'och-x-early': oracleNumber,
+  'och-x-late': oracleNumber,
   'got-Runr': runicNumber,
   'ang-Runr': runicNumber,
   'non-Runr-x-long': runicNumber,

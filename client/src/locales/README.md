@@ -99,6 +99,10 @@ They are languages like the others: every text is translated, and only names, co
 
 Gothic, Old English, Old Norse in four kinds of runes, and Swedish in those of Dalarna. They are languages like the others, but nobody edits their folders by hand: the texts are written in Latin letters and a script turns them into runes. [`runes.md`](runes.md) has the rules, the words and how to change a text.
 
+## Oracle bone script
+
+The language of the Shang inscriptions, in the hands of early and of late scribes. It is a language like the others, with few words: the texts use only signs that are known from the bones. [`och-x-oracle.md`](och-x-oracle.md) explains every sign, the numbers and the two fonts, which were drawn for this site. Change a text in both folders.
+
 ## Lai Sue Thai
 
 Thai in the script and spelling of the Sukhothai age. It is a language like the others, with words of its own: modern ideas are put in plain Thai instead of loans. What is special about it:
@@ -113,6 +117,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md) and [`runes.md`](runes.md) explain the words chosen in twelve of them.
+All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in thirteen of them.
 
-The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs, cuneiform and runes. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
+The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs, cuneiform, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
