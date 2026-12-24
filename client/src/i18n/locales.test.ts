@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
-import { parse, valueNames } from './format.ts';
+import { OWN_NUMBERS, parse, valueNames } from './format.ts';
 import { allLanguages, numberLocales, pluralLocales } from './languages.ts';
 import { textsOf } from './testTexts.ts';
 
@@ -88,7 +88,7 @@ for (const language of allLanguages) {
   });
 
   test(`${lang}: has rules for numbers and plurals, its own or borrowed ones`, () => {
-    if (lang.endsWith('-Egyp')) return; // writes its numbers itself
+    if (lang in OWN_NUMBERS) return;
     const known = (kind: { supportedLocalesOf(tags: string[]): string[] }, tags: string[]) =>
       kind.supportedLocalesOf(tags.filter((tag) => tag !== 'en' || lang.startsWith('en'))).length > 0;
     assert.ok(known(Intl.NumberFormat, numberLocales(lang)), `${lang} needs numbersLike in languages.ts`);

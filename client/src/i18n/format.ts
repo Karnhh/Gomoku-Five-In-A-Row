@@ -6,6 +6,7 @@
 //   {who, select, you {win} other {wins}}           by a word the code passes in
 //   <b>Clock</b>                                    bold; no other tag is allowed
 // A brace meant as text is quoted: '{'.
+import { akkadianNumber, sumerianNumber } from './cuneiform/numbers.ts';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { numberLocales, pluralLocales } from './languages.ts';
 
@@ -120,10 +121,19 @@ function perLang<T>(cache: Map<string, T>, lang: string, make: () => T): T {
   return made;
 }
 
+/** The languages whose numbers no browser knows. */
+export const OWN_NUMBERS: Partial<Record<string, (n: number, decimals?: number) => string>> = {
+  'egy-Egyp': egyptianNumber,
+  'sux-Xsux': sumerianNumber,
+  'akk-Xsux': akkadianNumber,
+};
+
 /** A number the way the language writes it, with a fixed count of decimals if one is given. */
 export function writeNumber(n: number, lang: string, decimals?: number): string {
-  if (lang.endsWith('-Egyp')) return egyptianNumber(n, decimals);
-  return n.toLocaleString(numberLocales(lang), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return (
+    OWN_NUMBERS[lang]?.(n, decimals) ??
+    n.toLocaleString(numberLocales(lang), { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+  );
 }
 
 /** The message with its values filled in, by the rules of `lang`. */
@@ -145,13 +155,12 @@ export function formatParts<T>(
   const show = (v: string | number | T) =>
     typeof v !== 'number'
       ? v
-      : lang.endsWith('-Egyp')
-        ? egyptianNumber(v)
-        : perLang(
-            digits,
-            lang,
-            () => new Intl.NumberFormat(numberLocales(lang), { useGrouping: false, maximumFractionDigits: 20 }),
-          ).format(v);
+      : (OWN_NUMBERS[lang]?.(v) ??
+        perLang(
+          digits,
+          lang,
+          () => new Intl.NumberFormat(numberLocales(lang), { useGrouping: false, maximumFractionDigits: 20 }),
+        ).format(v));
   const write = (list: Part[]): (string | T)[] =>
     list
       .flatMap((part): (string | T)[] => {

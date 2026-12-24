@@ -40,7 +40,7 @@ function twoParts(top: number, bottom: number, from: number): number[] | undefin
 }
 
 /** Egyptian wrote a fraction as a sum of different parts: 0.7 is 1/2 + 1/5. As few as possible, up to three. */
-function parts(top: number, bottom: number): number[] | undefined {
+export function parts(top: number, bottom: number): number[] | undefined {
   if (bottom % top === 0) return [bottom / top];
   let best = twoParts(top, bottom, 2);
   if (best) return best;

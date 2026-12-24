@@ -66,7 +66,12 @@
 
 /* What stays in letters sits on the line as on every other page: the name of the site, the code of
    the language, and the names of the others in the menu but for those with a font of their own. */
-:lang(egy) :is(.brand, .lang-code, .lang-list b:not([lang|='egy'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])) {
+:lang(egy)
+  :is(
+    .brand,
+    .lang-code,
+    .lang-list b:not([lang|='egy'], [lang$='-Xsux'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])
+  ) {
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }
 :lang(egy) :is(.brand, .welcome h1) {
