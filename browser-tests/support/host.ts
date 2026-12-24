@@ -33,15 +33,17 @@ export class Host {
   opened = 0;
   /** Nobody gets an answer. */
   offline = false;
-  /** Every answer takes this long, in ms. */
+  /** Every answer takes this long, in ms, or only the answers for some files. */
   delay = 0;
+  delayed = /./;
   url = '';
   #lost: RegExp | null = null;
   #because: 'network' | 'silence' | 'replaced' = 'network';
   #newer = false;
   #opensOnReload = false;
   #server = createServer((request, response) => {
-    if (this.delay) setTimeout(() => this.#answer(request, response), this.delay);
+    if (this.delay && this.delayed.test(request.url ?? ''))
+      setTimeout(() => this.#answer(request, response), this.delay);
     else this.#answer(request, response);
   });
 

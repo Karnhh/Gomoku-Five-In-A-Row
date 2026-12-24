@@ -40,24 +40,19 @@ export function Lines({
   const [em, setEm] = useState<{ wide: number; narrow: number } | null>(null);
   const [useNarrow, setUseNarrow] = useState(false);
 
-  // Measure again once the fonts of these very lines are in, if they were not yet. (In Safari
-  // `document.fonts.ready` can come too early for that.)
+  // Measure again whenever fonts have arrived. (Asking whether one is missing is no use: Safari says no
+  // as soon as it shows a spare font instead.)
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let live = true;
     const measure = () => {
-      if (!live) return;
       const wideEm = widestEm(el, wide);
-      setEm({ wide: wideEm, narrow: narrow === wide ? wideEm : widestEm(el, narrow) });
+      const narrowEm = narrow === wide ? wideEm : widestEm(el, narrow);
+      setEm((old) => (old?.wide === wideEm && old.narrow === narrowEm ? old : { wide: wideEm, narrow: narrowEm }));
     };
     measure();
-    const font = fontOf(getComputedStyle(el));
-    const text = [...wide, ...narrow].join('');
-    if (!document.fonts.check(font, text)) document.fonts.load(font, text).then(measure, () => undefined);
-    return () => {
-      live = false;
-    };
+    document.fonts.addEventListener('loadingdone', measure);
+    return () => document.fonts.removeEventListener('loadingdone', measure);
   }, [wide, narrow]);
 
   // the wide set is used while it fits at `min` px or more

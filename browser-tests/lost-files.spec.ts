@@ -178,6 +178,27 @@ test('a tab of an older version reloads itself to change the language', async ({
   expect(host.opened).toBe(2);
 });
 
+test('lines with chosen breaks fit when their fonts come late', async ({ host, visit }) => {
+  // the width of the widest line of each text, as the page has measured it
+  const measured = async () => {
+    const { page } = await visit({ lang: 'de', size: [390, 844] });
+    const fonts = page.waitForEvent('requestfinished', (request) => /latin-400.*\.woff2/.test(request.url()));
+    await page.goto(host.url);
+    await fonts;
+    await page.waitForTimeout(500);
+    return page
+      .locator('.lines')
+      .evaluateAll((all) => all.map((e) => Number((e as HTMLElement).style.getPropertyValue('--lines-k'))));
+  };
+  const atOnce = await measured();
+  expect(atOnce.length).toBeGreaterThan(0);
+
+  host.delay = 1500; // the page does not wait that long and starts with a spare font
+  host.delayed = /\.woff2$/;
+  const late = await measured();
+  late.forEach((width, i) => expect(width).toBeCloseTo(atOnce[i], 1));
+});
+
 test('a tab does not reload again and again when that does not help', async ({ host, visit }) => {
   host.deploy(/Analyze/);
   const visitor = await visit({ reportsErrors: true });
