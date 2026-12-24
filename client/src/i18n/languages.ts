@@ -1,6 +1,7 @@
 // The site's languages, which one to start in, and where the choice is saved. To add a language, see
 // locales/README.md.
 import { searchKey } from './lai-sue-thai/spelling.ts';
+import { NAMES_IN_RUNES } from './runes/names.ts';
 
 /** One entry in the language menu. */
 export interface Language {
@@ -208,6 +209,169 @@ export const allLanguages = [
       'sux-Xsux': '𒅴𒌵',
     },
   },
+  {
+    code: 'got-Runr', // the eldest row, as on the ring of Pietroassa
+    name: 'ᚷᚢᛏᛁᛊᚲᚨ ᚱᚨᛉᛞᚨ',
+    short: 'Goth',
+    names: {
+      th: 'กอท (รูนเอลเดอร์ฟูทาร์ก)',
+      'th-x-laisue': 'กอด ลาย\u200bสื\u200bหิน',
+      en: 'Gothic (Elder Futhark)',
+      de: 'Gotisch (älteres Futhark)',
+      sv: 'gotiska (urnordiska runor)',
+      pl: 'gocki (futhark starszy)',
+      fur: 'gotic (runis antighis)',
+      hrx: 'Kootix (alte Ruune)',
+      'hrx-x-boll': 'Gotisch (alte Rune)',
+      fa: 'گوتی (فوثارک کهن)',
+      ka: 'გოთური (ძველი რუნები)',
+      bci: 'Gɔti aniɛn (runu laa)',
+      ss: 'SiGoti (emaruni lamadzala)',
+      yue: '哥德文（古弗薩克文）',
+      ja: 'ゴート語（古フサルク）',
+      ty: 'Toti (runa tahito)',
+    },
+  },
+  {
+    code: 'ang-Runr', // the English row
+    name: 'ᛖᛝᛚᛁᛊᚳ',
+    short: 'Engl',
+    names: {
+      th: 'อังกฤษโบราณ (รูนฟูทอร์ก)',
+      'th-x-laisue': 'องงก\u0e3aริด เก่า',
+      en: 'Old English (Futhorc)',
+      de: 'Altenglisch (Futhorc)',
+      sv: 'fornengelska (futhorc)',
+      pl: 'staroangielski (futhorc)',
+      fur: 'inglês antîc (runis)',
+      hrx: 'Alt-Englix (Ruune)',
+      'hrx-x-boll': 'Altenglisch (Rune)',
+      fa: 'انگلیسی باستان (فوثورک)',
+      ka: 'ძველი ინგლისური (რუნები)',
+      bci: 'Anglɛ aniɛn laa (runu)',
+      ss: 'SiNgisi lesidzala (emaruni)',
+      yue: '古英文（盎格魯撒克遜盧恩文）',
+      ja: '古英語（アングロサクソン・ルーン）',
+      ty: 'Peretāne tahito (runa)',
+    },
+  },
+  {
+    code: 'non-Runr-x-long', // the younger row, on most rune stones
+    name: 'ᚾᚢᚱᚢᚾᛅ',
+    short: 'Long',
+    names: {
+      th: 'นอร์สโบราณ (รูนกิ่งยาว)',
+      'th-x-laisue': 'นอด เก่า กิ่งยาว',
+      en: 'Old Norse (long-branch runes)',
+      de: 'Altnordisch (Langzweigrunen)',
+      sv: 'fornnordiska (långkvistrunor)',
+      pl: 'staronordyjski (runy długogałązkowe)',
+      fur: 'norvegjês antîc (ramis luncs)',
+      hrx: 'Alt-Nordix (lange Ruune)',
+      'hrx-x-boll': 'Altnordisch (lange Rune)',
+      fa: 'نورس باستان (رون شاخه‌بلند)',
+      ka: 'ძველსკანდინავიური (გრძელტოტიანი რუნები)',
+      bci: 'Nɔrsi aniɛn (runu tɛndɛn)',
+      ss: 'SiNorse (emaruni lamadze)',
+      yue: '古諾斯文（長枝盧恩文）',
+      ja: '古ノルド語（長枝ルーン）',
+      ty: 'Norese tahito (runa roa)',
+    },
+  },
+  {
+    code: 'non-Runr-x-short', // the younger row, quicker to carve, as on the Rök stone
+    name: 'ᚿᚢᚱᚢᚿᛆ',
+    short: 'Twig',
+    names: {
+      th: 'นอร์สโบราณ (รูนกิ่งส้นน)',
+      'th-x-laisue': 'นอด เก่า กิ่งส้นน',
+      en: 'Old Norse (short-twig runes)',
+      de: 'Altnordisch (Kurzzweigrunen)',
+      sv: 'fornnordiska (kortkvistrunor)',
+      pl: 'staronordyjski (runy krótkogałązkowe)',
+      fur: 'norvegjês antîc (ramis curts)',
+      hrx: 'Alt-Nordix (korze Ruune)',
+      'hrx-x-boll': 'Altnordisch (korze Rune)',
+      fa: 'نورس باستان (رون شاخه‌کوتاه)',
+      ka: 'ძველსკანდინავიური (მოკლეტოტიანი რუნები)',
+      bci: 'Nɔrsi aniɛn (runu kpɛkpɛ)',
+      ss: 'SiNorse (emaruni lamafisha)',
+      yue: '古諾斯文（短枝盧恩文）',
+      ja: '古ノルド語（短枝ルーン）',
+      ty: 'Norese tahito (runa poto)',
+    },
+  },
+  {
+    code: 'non-Runr-x-stavelos', // Hälsingland: the short twigs without their staves
+    name: 'ᚿᚢᚱᚢᚿᛆ',
+    short: 'Häls',
+    names: {
+      th: 'นอร์สโบราณ (รูนไร้แกน)',
+      'th-x-laisue': 'นอด เก่า บ่มีแกน',
+      en: 'Old Norse (staveless runes)',
+      de: 'Altnordisch (stablose Runen)',
+      sv: 'fornnordiska (stavlösa runor)',
+      pl: 'staronordyjski (runy beztrzonowe)',
+      fur: 'norvegjês antîc (cence stange)',
+      hrx: 'Alt-Nordix (Ruune uune Xtaab)',
+      'hrx-x-boll': 'Altnordisch (Rune ohne Stab)',
+      fa: 'نورس باستان (رون بی‌ستون)',
+      ka: 'ძველსკანდინავიური (უღერო რუნები)',
+      bci: 'Nɔrsi aniɛn (runu ng’ɔ leman waka)',
+      ss: 'SiNorse (emaruni lete lutsi)',
+      yue: '古諾斯文（無幹盧恩文）',
+      ja: '古ノルド語（無幹ルーン）',
+      ty: 'Norese tahito (runa pou ’ore)',
+    },
+  },
+  {
+    code: 'non-Runr-x-medieval', // a rune for every letter
+    name: 'ᚿᚮᚱᚯᚿᛆ',
+    short: 'Med',
+    names: {
+      th: 'นอร์สโบราณ (รูนยุคกลาง)',
+      'th-x-laisue': 'นอด เก่า ยุคกลาง',
+      en: 'Old Norse (medieval runes)',
+      de: 'Altnordisch (mittelalterliche Runen)',
+      sv: 'fornnordiska (medeltida runor)',
+      pl: 'staronordyjski (runy średniowieczne)',
+      fur: 'norvegjês antîc (runis medievâls)',
+      hrx: 'Alt-Nordix (Mitlalter-Ruune)',
+      'hrx-x-boll': 'Altnordisch (Mittelalter-Rune)',
+      fa: 'نورس باستان (رون سده‌های میانه)',
+      ka: 'ძველსკანდინავიური (შუა საუკუნეების რუნები)',
+      bci: 'Nɔrsi aniɛn (afiɛn blɛ runu)',
+      ss: 'SiNorse (emaruni ekhatsi nendzawo)',
+      yue: '古諾斯文（中世紀盧恩文）',
+      ja: '古ノルド語（中世ルーン）',
+      ty: 'Norese tahito (runa ’ōteatea)',
+    },
+  },
+  {
+    code: 'sv-Runr-x-dalrunor', // Dalarna, until the 20th century
+    name: 'ᛌᚢᛂᚿᛌᚴᛆ',
+    short: 'Dal',
+    names: {
+      th: 'สวีเดน (รูนดาลาร์นา)',
+      'th-x-laisue': 'สวีเดน ลาย\u200bสื\u200bหิน',
+      en: 'Swedish (Dalecarlian runes)',
+      de: 'Schwedisch (Dalrunen)',
+      sv: 'svenska (dalrunor)',
+      pl: 'szwedzki (runy z Dalarny)',
+      fur: 'svedês (runis di Dalarna)',
+      hrx: 'Xweedix (Taalruune)',
+      'hrx-x-boll': 'Schwedisch (Dalrune)',
+      fa: 'سوئدی (رون دالارنا)',
+      ka: 'შვედური (დალარნის რუნები)',
+      bci: 'Syɛdi aniɛn (Dalarna runu)',
+      ss: 'SiSwidi (emaruni aseDalarna)',
+      yue: '瑞典文（達拉納盧恩文）',
+      ja: 'スウェーデン語（ダーラナ・ルーン）',
+      ty: 'Tuete (runa no Dalarna)',
+    },
+    numbersLike: 'sv',
+    pluralsLike: 'sv',
+  },
 ] as const satisfies readonly Language[];
 
 export type Lang = (typeof allLanguages)[number]['code'];
@@ -266,7 +430,7 @@ const entry = (code: string) => (allLanguages as readonly Language[]).find((l) =
 /** What a language is called in another one: languageName('en', 'th') is "อังกฤษ". Undefined if unknown. */
 export function languageName(code: string, inLang: string): string | undefined {
   const names = entry(code)?.names;
-  const ours = names?.[inLang] ?? names?.[inLang.split('-')[0]];
+  const ours = names?.[inLang] ?? NAMES_IN_RUNES[inLang]?.[code] ?? names?.[inLang.split('-')[0]];
   if (ours) return ours;
   try {
     // Asked in a language it does not know, a browser would answer in its own.
