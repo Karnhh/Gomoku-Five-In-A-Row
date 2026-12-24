@@ -9,8 +9,10 @@ import { charactersOf } from './woff2.ts';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
 const isSign = (char: string) => char >= '\u{12000}' && char <= '\u{1247F}';
 const sumerian = textsOf('sux-Xsux');
+const akkadian = textsOf('akk-Xsux');
 const words = {
   sumerian: read('../locales/sux-Xsux.md').toString(),
+  akkadian: read('../locales/akk-Xsux.md').toString(),
 };
 
 test('writes numbers up to 60 in tens and ones', () => {
@@ -55,7 +57,7 @@ test('the font has every sign the site shows', () => {
     akkadianNumber(n),
   ]);
   const names = read('./languages.ts').toString();
-  const shown = [...sumerian.values(), ...numbers, names, ...Object.values(words)].join('');
+  const shown = [...sumerian.values(), ...akkadian.values(), ...numbers, names, ...Object.values(words)].join('');
   const font = charactersOf(read('./cuneiform/noto-sans-cuneiform.woff2'));
   assert.ok(font.has(0x20), 'the space sets the height of a line');
   const missing = [...new Set(shown)].filter((char) => isSign(char) && !font.has(char.codePointAt(0)!));
@@ -82,8 +84,14 @@ test('every word of Sumerian is explained in the word list', () => {
     }
 });
 
+test('every word of Akkadian is explained in the word list', () => {
+  const listed = new Set(words.akkadian.match(/[\u{12000}-\u{1247F}]+/gu));
+  for (const [key, text] of akkadian)
+    for (const group of groups(text)) assert.ok(listed.has(group) || !group.replace(number, ''), `${key}: ${group}`);
+});
+
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  for (const texts of [sumerian])
+  for (const texts of [sumerian, akkadian])
     assertOwnScript(
       texts,
       (text) =>

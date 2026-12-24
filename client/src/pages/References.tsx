@@ -158,16 +158,18 @@ export default function References() {
               ),
             })}
           </li>
-          <li>
-            {rich('references.wordsCheckedAgainst', {
-              language: languageName('sux-Xsux', lang) ?? 'Sumerian',
-              dataset: (
-                <a href="https://en.wiktionary.org/wiki/Category:Sumerian_lemmas" target="_blank" rel="noreferrer">
-                  Wiktionary
-                </a>
-              ),
-            })}
-          </li>
+          {(['Sumerian', 'Akkadian'] as const).map((name) => (
+            <li key={name}>
+              {rich('references.wordsCheckedAgainst', {
+                language: languageName(name === 'Sumerian' ? 'sux-Xsux' : 'akk-Xsux', lang) ?? name,
+                dataset: (
+                  <a href={`https://en.wiktionary.org/wiki/Category:${name}_lemmas`} target="_blank" rel="noreferrer">
+                    Wiktionary
+                  </a>
+                ),
+              })}
+            </li>
+          ))}
         </ul>
       </section>
 
