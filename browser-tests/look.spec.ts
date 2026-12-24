@@ -4,6 +4,7 @@ import { allLanguages } from '../client/src/i18n/languages.ts';
 import {
   contrastFaults,
   expectGoodLayout,
+  expectGoodLines,
   expectReadableColors,
   expectWholeLetters,
   layoutFaults,
@@ -118,6 +119,21 @@ const places = (page: Page) =>
       .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
   );
 
+test('the menu fits just before and after each width at which it changes, in every language', async ({ visit }) => {
+  test.slow();
+  const { page } = await visit();
+  for (const { code } of finished) {
+    await page.goto('/references'); // little else to measure
+    await page.evaluate((lang) => localStorage.setItem('gomoku-handbook-lang', lang), code);
+    await page.reload();
+    await settled(page);
+    for (const width of [280, 320, 340, 380, 480, 481, 780, 781, 900, 901, 951, 1040, 1041, 1081]) {
+      await page.setViewportSize({ width, height: 600 });
+      await expectGoodLayout(page, `${code}, ${width}px wide`);
+    }
+  }
+});
+
 test('a page that was turned looks like one opened that way', async ({ visit }) => {
   const { page } = await visit({ lang: 'th' });
   const upright = { width: 756, height: 1026 }; // an iPad mini
@@ -159,6 +175,20 @@ for (const lang of ['th', 'fa', 'egy-Egyp'])
     }
   });
 
+// These have marks that may not start a line; the other languages have commas, tested with German.
+for (const lang of ['ja', 'yue', 'th', 'egy-Egyp', 'de'])
+  test(`${lang}: no line starts with a comma or the like`, async ({ visit }) => {
+    const { page } = await visit({ lang });
+    for (const path of ['/play', '/play?bot=1', '/multi', '/manual', '/patterns', '/references']) {
+      await page.goto(path);
+      await settled(page);
+      for (const width of [340, 402, 560, 951]) {
+        await page.setViewportSize({ width, height: 700 });
+        await expectGoodLines(page, `${path}, ${width}px wide`);
+      }
+    }
+  });
+
 for (const theme of ['light', 'dark'] as const)
   test(`${theme} theme: every text can be read`, async ({ visit }) => {
     const visitor = await visit({ colorScheme: theme });
@@ -184,6 +214,7 @@ test.describe('the checks find a planted fault', () => {
     'leaves its box': '.btn.big { width: 60px; min-width: 0; white-space: nowrap }',
     'lies over': '.setup-card h2 { margin-bottom: -26px }',
     'too wide': '.setup-card { width: 420px }',
+    covers: '.guide { margin-inline-end: -30px }',
   };
   for (const [fault, css] of Object.entries(layout))
     test(`text or page that ${fault}`, async ({ visit }) => {

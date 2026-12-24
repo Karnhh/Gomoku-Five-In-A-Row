@@ -27,6 +27,8 @@ test('a number keeps the word it counts', () => {
 test('a dot between two parts stays with the first one', () => {
   assert.equal(keepTogether('Black · moves first'), `Black${N}· moves first`);
   assert.equal(keepTogether(' · first'), `${N}· first`);
+  assert.equal(keepTogether('𓅱𓈙𓃀𓏏 : 𓊪𓅱'), `𓅱𓈙𓃀𓏏${N}: 𓊪𓅱`);
+  assert.equal(keepTogether('หมากจาง ๆ ก่อน'), `หมากจาง${N}ๆ ก่อน`);
 });
 
 test('text without numbers, long numbers and times are left alone', () => {

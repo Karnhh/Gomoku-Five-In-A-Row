@@ -361,9 +361,9 @@
 .steps li {
   margin-bottom: 6px;
 }
+/* the name of a button in a sentence; not an inline-block, or a line could end before the comma after it */
 .ui {
-  display: inline-block;
-  padding: 0 7px;
+  padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface);

@@ -165,14 +165,16 @@ export default function References() {
         <h2>{t('references.fontsAndSoftware')}</h2>
         <ul className="t-list">
           <li>
-            IBM Plex Sans Thai, IBM Plex Mono (IBM Corp.) · SIL Open Font License 1.1 ·{' '}
+            IBM Plex Sans Thai, IBM Plex Mono (IBM Corp.)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
             {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
-            Noto Sans Egyptian Hieroglyphs (The Noto Project Authors) · SIL Open Font License 1.1 ·{' '}
+            Noto Sans Egyptian Hieroglyphs (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
             {t('references.onlySignsUsedHere')}
           </li>
-          <li>React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver · MIT / Apache-2.0 License</li>
+          <li>
+            React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver&nbsp;· MIT / Apache-2.0 License
+          </li>
           {import.meta.env.PROD && (
             <li>
               <a className="inline-link" href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">
@@ -181,7 +183,7 @@ export default function References() {
             </li>
           )}
           <li>
-            Google Gemini API (gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite) ·{' '}
+            Google Gemini API (gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite)&nbsp;·{' '}
             {t('references.modelsThatReadBoardPictures')}
           </li>
         </ul>

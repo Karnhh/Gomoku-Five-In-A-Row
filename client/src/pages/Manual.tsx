@@ -139,7 +139,8 @@ export default function Manual() {
           <li>{rich('manual.takesBackOneMoveEven', { undo: <U text="common.undo" /> })}</li>
           <li>{rich('manual.sideToMoveResigns', { resign: <U text="common.resign" /> })}</li>
           <li>
-            {rich('manual.startsAgainWithSameSettings', { newGame: <U text="common.newGame" /> })} ·{' '}
+            {rich('manual.startsAgainWithSameSettings', { newGame: <U text="common.newGame" /> })}
+            {t('common.separator')}
             {rich('manual.goesBackToSetupScreen', { settings: <U text="common.settings" /> })}
           </li>
           <li>{t('manual.onceYouHavePlayedMove')}</li>
@@ -216,7 +217,8 @@ export default function Manual() {
             </details>
           </li>
           <li>
-            {rich('manual.useItWhenSideTo', { swapTurn: <U text="common.swapTurn" /> })} ·{' '}
+            {rich('manual.useItWhenSideTo', { swapTurn: <U text="common.swapTurn" /> })}
+            {t('common.separator')}
             {rich('manual.loadsSamplePosition', { sample: <U text="common.sample" /> })}
           </li>
         </ul>

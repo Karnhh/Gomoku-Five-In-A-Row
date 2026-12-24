@@ -52,8 +52,10 @@ const LAISUE_BEFORE = new RegExp(`([${TH}]) (?=[๐-๙]{1,3}(?![๐-๙.,:]))`,
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
-/** "Black · moves first": the dot ends a line, it never starts one */
-const DOT = / ·(?= )/g;
+/** "Black · moves first", in Egyptian also " : ": the mark ends a line, it never starts one */
+const LOOSE_MARK = / ([·:])(?= )/g;
+/** "ต่าง ๆ": nor does the Thai sign that repeats a word */
+const TH_REPEAT = / (?=ๆ)/g;
 
 /** Polish words of one letter ("w", "i", "z"), which never end a line in print. */
 const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
@@ -64,7 +66,7 @@ export function keepTogether(text: string, lang?: string): string {
   if (lang === 'ka') text = georgian(text);
   if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
-  text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(DOT, `${NBSP}·`);
+  text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
