@@ -1,6 +1,6 @@
 {
-  "canForceWinInPly": "E nehenehe tā te {color} e upo’oti’a pāpū i roto e {plies} faito (i roto i te hōhonura’a i ’imihia)",
-  "cannotHoldWithinPlyPlies": "E’ita te {color} e mau i ni’a a’e i te {plies} faito (’ia au i te ’imira’a)",
+  "canForceWinInPly": "E nehenehe tā te {color} e upo’oti’a pāpū i roto e {plies} fāito (i roto i te hōhonura’a i ’imihia)",
+  "cannotHoldWithinPlyPlies": "E’ita te {color} e mau i ni’a a’e i te {plies} fāito (’ia au i te ’imira’a)",
   "analyzeBoard": "Hi’opo’a i te ’iri",
   "thisBoardCameFromPicture": "Nō roto mai teie ’iri i te hō’ē hōho’a. E {points} vāhi e hi’opo’a (te mau pū puatou): ’a fa’aau ’e te hōho’a ’e ’a tāumi nō te fa’atītī’aifaro, ma te mā’iti i te ’ū o te ’ōfa’i i raro a’e i te “Fa’anaho”. E mo’e te pū ’ia tāumihia tōna vāhi.",
   "allChecked": "’Ua hi’opo’ahia te tā’ato’ara’a",
@@ -48,12 +48,12 @@
   "chooseNodeToPreviewIts": "’A mā’iti i te hō’ē pona nō te hi’o i tōna mau tu’ura’a, ’aore rā ’a fa’a’ohipa i te mau pitopito te’a ’e ’a tāumi i te Enter.",
   "followAndExpand": "’Āpe’e ’e fa’arahi",
   "clearPath": "Tūmā",
-  "treeIs2PliesDeep": "E 2 faito te hōhonura’a o te tumu rā’au, ’e e tāpe’a noa ’oia i te mau tu’ura’a maita’i roa a’e. Nō roto mai te faufa’a o te mau rau’ere i te Eval, ’ia au i te hi’ora’a a tei iāna te taime, ’e e ho’i i ni’a nā roto i te minimax.",
+  "treeIs2PliesDeep": "E 2 fāito te hōhonura’a o te tumu rā’au, ’e e tāpe’a noa ’oia i te mau tu’ura’a maita’i roa a’e. Nō roto mai te faufa’a o te mau rau’ere i te Eval, ’ia au i te hi’ora’a a tei iāna te taime, ’e e ho’i i ni’a nā roto i te minimax.",
   "win": "UPO’OTI’A",
   "loss": "PAU",
   "gameTreeUseArrowKeys": "Tumu rā’au ha’utira’a. ’A fa’a’ohipa i te mau pitopito te’a, i muri iho Enter nō te hi’o i te hō’ē rēni.",
   "then": " i muri iho ",
   "currentPosition": "Huru ’iri i teie nei",
-  "nodeScore": "{move}, tai’o {score}{best, select, yes {, rēni maitai roa a’e} other {}}",
+  "nodeScore": "{move}, tai’o {score}{best, select, yes {, rēni maita’i roa a’e} other {}}",
   "nodeNotEvaluated": "{move}, tāpūhia"
 }

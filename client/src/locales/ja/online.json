@@ -60,7 +60,7 @@
   "startWithPlayers": "{players}人で始める",
   "readyForNextGame": "次の対局の準備完了",
   "readyButton": "準備完了",
-  "onlineGamesRecordMovesTiming": "オンライン対局では、分析のために着手、時間、アドバイスの利用を記録します。席の情報はブラウザーに保存されます。",
+  "onlineGamesRecordMovesTiming": "オンライン対局では、分析のために着手、時間、アドバイスの利用を記録します。ブラウザーは、あなたの席を覚えておこうとします。",
   "details": "詳しく",
   "joinRoomCode": "ルーム{code}に参加",
   "invalidRoomCode": "ルームコードが正しくありません",

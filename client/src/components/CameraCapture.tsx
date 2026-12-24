@@ -273,13 +273,13 @@ function facingOf(device: MediaDeviceInfo): Facing {
   return 'unknown';
 }
 
-/** Names as macOS, iOS and Android give them, in English, Thai and Japanese. */
+/** Names as macOS, iOS and Android give them, in English, Thai, Japanese, German and Polish. */
 function kindOf(label: string): Kind {
   const l = label.toLowerCase();
-  if (/desk ?view|โต๊ะ|デスクビュー/.test(l)) return 'desk';
+  if (/desk ?view|โต๊ะ|デスクビュー|schreibtisch|blatu/.test(l)) return 'desk';
   if (/iphone/.test(l)) return 'iphone';
   if (/dual|triple|คู่|สามตัว|สามเลนส์|デュアル|トリプル/.test(l)) return 'multi';
-  if (/ultra ?wide|อัลตร้าไวด์|อัลตราไวด์|超広角/.test(l)) return 'ultra';
+  if (/ultra[ -]?(wide|weit)|อัลตร้าไวด์|อัลตราไวด์|超広角|ultraszerok/.test(l)) return 'ultra';
   if (/tele|เทเล|望遠/.test(l)) return 'tele';
   return null;
 }
@@ -313,7 +313,7 @@ function nameTheRest<T extends { label: string; facing: Facing; kind: Kind }>(ca
     if (c.kind || c.facing !== 'unknown' || !c.label) return c;
     if (BUILT_IN.test(c.label)) return { ...c, kind: 'builtin' };
     const base = c.label
-      .replace(/camera|กล้อง/gi, '')
+      .replace(/[ck]amera|กล้อง|カメラ/gi, '')
       .trim()
       .toLowerCase();
     if (base && desks.some((d) => d.includes(base))) return { ...c, kind: 'iphone' };

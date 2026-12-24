@@ -77,7 +77,7 @@
   "zoom": "ズーム",
   "adjustExposure": "露出の調整",
   "nightMode": "ナイトモード",
-  "light": "ライト",
+  "light": "明るさ",
   "nightModeCombinesFramesOf": "ナイトモードは、約1秒分の画像（最大{frames}枚）を重ねて明るくし、暗い場所でもノイズの少ない写真にします。カメラが動くとぼやけるので、端末を何かに置いて撮るのが確実です。",
   "onMacYouCanUse": "MacではiPhoneのカメラを使えます。iPhoneの設定で連係カメラをオンにし、Macと同じApple Accountでサインインして、Wi-FiとBluetoothをオンにしたまま、iPhoneを近くに置いてください。カメラの一覧に自動で表示されます。",
   "deskViewThisBrowserDoes": "デスクビュー：このブラウザーでは、デスクビューをカメラとして選べません（Safariでは選べます）。代わりに、デスクビューアプリを開いて⌘⇧4、スペースの順に押し、Controlキーを押しながらデスクビューのウインドウをクリックすると画像がコピーされます。カメラを閉じて、このカードで⌘Vを押してください。",

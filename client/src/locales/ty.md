@@ -12,7 +12,7 @@ Notes on the texts in [`ty/`](ty).
 | -------------------------------------- | ---------------------------------------------- |
 | ’iri, ’ōfa’i, vāhi, fārereira’a        | board, stone, point, intersection              |
 | pae i te rēni                          | five in a row                                  |
-| tu’ura’a, faito, ta’ahira’a            | move (a placing), ply (a level), step          |
+| tu’ura’a, fāito, ta’ahira’a            | move (a placing), ply (a level), step          |
 | hoa tata’u                             | the opponent (a friend one competes with)      |
 | tai’o, faufa’a                         | score, value                                   |
 | tumu rā’au, ’āma’a, pona, rau’ere, a’a | tree, branch, node (a knot), leaf, root        |
