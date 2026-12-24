@@ -66,6 +66,7 @@ test('every puzzle can be solved, shown and taken to the analysis board', async 
   await expectGoodLayout(page, 'the puzzles with their answers');
 
   // all answers at once, to read the page as a reference, and back
+  await visitor.pause();
   await visitor.button('patterns.showAllAnswers').click();
   await expect(visitor.button('patterns.retry')).toHaveCount(0);
   await visitor.pause();
