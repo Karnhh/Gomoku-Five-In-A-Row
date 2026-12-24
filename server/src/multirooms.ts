@@ -4,7 +4,6 @@
 
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import { isClockMinutes } from '@gomoku/shared/room';
 import {
   createMultiRoom,
@@ -111,16 +110,15 @@ export function multiRoomsRouter(
         await store.touchMulti(loaded.code, seat, now);
         loaded.seen[seat] = now;
       }
-      const room = await settle(loaded, now);
-      if (!room) return res.status(409).json({ error: 'conflict, try again' });
+      // Everyone asks once a second, so somebody else may have written the same change first: show theirs.
+      const room = (await settle(loaded, now)) ?? (await store.getMulti(loaded.code)) ?? loaded;
       if (!seat) await trackSpectator(room, key, now, store.watchMulti.bind(store));
       res.set('Cache-Control', 'no-store');
       return res.json(multiView(room, seat, now));
     }),
   );
 
-  // All seats can confirm at once. Allow for each other seat to win a concurrent write.
-  router.post('/:code/ready', readiness(setMultiReady, multiReadyEvents, MAX_PLAYERS));
+  router.post('/:code/ready', readiness(setMultiReady, multiReadyEvents));
 
   router.post(
     '/:code/start',
@@ -153,7 +151,7 @@ export function multiRoomsRouter(
 
   router.post(
     '/:code/new-game',
-    safe((req, res) => mutate(req, res, newGameMulti, multiReadyEvents, MAX_PLAYERS)),
+    safe((req, res) => mutate(req, res, newGameMulti, multiReadyEvents)),
   );
 
   return router;

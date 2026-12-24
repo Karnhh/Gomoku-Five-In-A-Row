@@ -1,5 +1,6 @@
 // HTTP actions common to both room modes. Rules and clock settlement stay with each mode.
 import type { Request, Response } from 'express';
+import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
 import type { RoomView } from '@gomoku/shared/room';
 import { CLIENT_KEY, codeOf, newToken, roomNotFound, safe, tokenOf } from './http.ts';
@@ -16,6 +17,12 @@ interface RoomMode<R, Seat> {
   record: (before: R, after: R, events: LogEvent[], now: number) => Promise<void>;
 }
 
+/**
+ * How often a change is tried. Everybody in a room may join, confirm or leave at the same moment; one
+ * of them is written at a time, and the others look at the room again.
+ */
+const ATTEMPTS = MAX_PLAYERS;
+
 type Describe<R, Seat> = (before: R, after: R, seat: Seat, now: number) => LogEvent[];
 
 export function roomActions<R extends { version: number }, Seat extends number>(
@@ -27,11 +34,10 @@ export function roomActions<R extends { version: number }, Seat extends number>(
   async function update(
     req: Request,
     res: Response,
-    attempts: number,
     apply: (room: R, now: number) => Promise<Response | null>,
   ): Promise<Response> {
     const code = codeOf(req);
-    for (let attempt = 0; attempt < attempts; attempt++) {
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       const now = clock();
       const loaded = await mode.load(code);
       if (!loaded) return roomNotFound(limiter, req, res);
@@ -47,7 +53,7 @@ export function roomActions<R extends { version: number }, Seat extends number>(
     event: (room: R, seat: Seat, now: number) => LogEvent,
   ) {
     return safe((req, res) =>
-      update(req, res, 2, async (room, now) => {
+      update(req, res, async (room, now) => {
         // A browser can repeat a lost join with its original key and recover the same seat.
         const offered = tokenOf(req);
         const mine = mode.seatOf(room, offered);
@@ -68,10 +74,9 @@ export function roomActions<R extends { version: number }, Seat extends number>(
     res: Response,
     action: (room: R, seat: Seat, now: number) => RoomResult<R>,
     describe: Describe<R, Seat>,
-    attempts = 2,
   ) {
     const token = tokenOf(req);
-    return update(req, res, attempts, async (loaded, now) => {
+    return update(req, res, async (loaded, now) => {
       const room = await mode.settle(loaded, now, token);
       if (!room) return null;
       const seat = mode.seatOf(room, token);
@@ -90,13 +95,12 @@ export function roomActions<R extends { version: number }, Seat extends number>(
   function readiness(
     setReady: (room: R, seat: Seat, ready: boolean, game: number, now: number) => RoomResult<R>,
     describe: Describe<R, Seat>,
-    attempts?: number,
   ) {
     return safe((req, res) => {
       const { ready, game } = req.body ?? {};
       if (typeof ready !== 'boolean' || !Number.isSafeInteger(game) || game < 1)
         return res.status(400).json({ error: 'invalid readiness or game number' });
-      return mutate(req, res, (room, seat, now) => setReady(room, seat, ready, game, now), describe, attempts);
+      return mutate(req, res, (room, seat, now) => setReady(room, seat, ready, game, now), describe);
     });
   }
 

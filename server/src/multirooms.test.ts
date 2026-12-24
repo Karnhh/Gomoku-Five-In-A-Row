@@ -56,6 +56,35 @@ test('repeated write conflicts stop at the retry limit without starting the game
   assert.ok(!store.events.some((event) => event.code === code && event.type === 'start'));
 });
 
+test('whoever joins, leaves or looks at the same moment as everybody else gets an answer', async (t) => {
+  // A database takes its time, so all of them read the room before the first one writes.
+  const get = store.getMulti.bind(store);
+  const wait = () => new Promise((done) => setTimeout(done, 5));
+  t.mock.method(store, 'getMulti', async (code: string) => {
+    const room = await get(code);
+    await wait();
+    return room;
+  });
+  const { code, token } = (await call('POST', '', undefined, { players: 8, minutes: 3 })).body;
+  const keys = Array.from({ length: 7 }, (_, i) => key(i + 2));
+  const joined = await Promise.all(keys.map((k) => call('POST', `/${code}/join`, k)));
+  assert.deepEqual(joined.map((r) => r.body.seat).sort(), [2, 3, 4, 5, 6, 7, 8]);
+
+  const all = [token, ...keys];
+  for (const k of all) assert.equal((await confirm(code, k)).status, 200);
+  now += 3 * 60_000 + 1; // the first clock runs out, and every page finds out by itself
+  const looks = await Promise.all(all.map((k) => call('GET', `/${code}`, k)));
+  assert.deepEqual(new Set(looks.map((r) => r.status)), new Set([200]));
+  assert.deepEqual((await get(code))?.out, [1]);
+  assert.equal(store.events.filter((e) => e.code === code && e.type === 'timeout').length, 1);
+
+  const left = await Promise.all(keys.slice(0, 6).map((k) => call('POST', `/${code}/leave`, k)));
+  assert.deepEqual(new Set(left.map((r) => r.status)), new Set([200]));
+  const room = await get(code);
+  assert.equal(room?.status, 'finished');
+  assert.equal(room?.winner, joined[6].body.seat); // whoever stayed, in the seat they happened to get
+});
+
 test('eight players can confirm concurrently with exactly one start', async () => {
   const { code, token } = (await call('POST', '', undefined, { players: 8 })).body;
   const tokens = [token];
