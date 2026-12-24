@@ -53,6 +53,8 @@ test('a Japanese number stays with its counter and the word before it', () => {
   assert.equal(keepTogether('3手目'), `3${J}手${J}目`);
   assert.equal(keepTogether('約10⁵⁷年'), `約${J}10⁵⁷${J}年`);
   assert.equal(plainSpaces(keepTogether('第3節で5手')), '第3節で5手');
+  // Cantonese has the same letters
+  assert.equal(keepTogether('玩家1行先，每人5分鐘'), `玩家${J}1${J}行先，每人5${J}分${J}鐘`);
 });
 
 test('a one-letter Polish word moves to the next line with the word after it', () => {

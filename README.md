@@ -147,6 +147,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Persian          | فارسی                      | the whole page runs from right to left                             |
 | Georgian         | ქართული                    |                                                                    |
 | Swati            | siSwati                    |                                                                    |
+| Cantonese        | 廣東話                     | as spoken in Hong Kong, in traditional characters                  |
 | Japanese         | 日本語                     |                                                                    |
 | Tahitian         | Reo Tahiti                 |                                                                    |
 | Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                              |
@@ -769,6 +770,7 @@ flowchart TB
 | เปอร์เซีย   | فارسی                      | ทั้งหน้าเรียงจากขวาไปซ้าย                         |
 | จอร์เจีย    | ქართული                    |                                              |
 | สวาติ      | siSwati                    |                                              |
+| กวางตุ้ง    | 廣東話                     | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม             |
 | ญี่ปุ่น       | 日本語                     |                                              |
 | ตาฮิตี      | Reo Tahiti                 |                                              |
 | อียิปต์โบราณ | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                    |
