@@ -24,7 +24,7 @@
   "boardIsFull": "Plansza jest pełna.",
   "undoOrClearBoardTo": "Cofnij ruch albo wyczyść planszę, aby analizować dalej.",
   "openBoardToolsAndClear": "Otwórz „Narzędzia planszy” i wyczyść planszę, aby zacząć od nowa.",
-  "itIsSTurnNot": "Teraz ruch: {color}, nie ty",
+  "itIsSTurnNot": "Teraz ruch mają {color}, nie ty",
   "placeSActualMoveOn": "Postaw na planszy prawdziwy ruch przeciwnika ({color}) albo pozwól silnikowi zagrać podpowiedziany ruch.",
   "playSSuggestedMove": "Zagraj podpowiedziany ruch ({color}, {point})",
   "switchTo": "Przełącz na: {color}",

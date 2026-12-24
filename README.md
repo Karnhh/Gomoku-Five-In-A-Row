@@ -187,9 +187,10 @@ The first command downloads the two browsers and is needed once, and again after
 - readable colors in the light and the dark theme, and every page with the keyboard alone
 - the manual: its search and the help button lead to the right heading
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch
+- the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
 - what goes wrong: double taps, a turned screen, no network, a browser that keeps nothing, and a tab left open while a newer version goes online
 
-`npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: the camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
+`npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: a real camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
 
 [GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
 
@@ -404,6 +405,8 @@ The site has no accounts and no passwords; what it protects is who holds which s
   | Reading a picture                          | 20 every 10 minutes                                                |
 
   The limiter uses a keyed digest of the IP address (of the /64 network for IPv6) in process memory. Users on a shared network can share a limit. Instances and restarts have independent counters. Configure shared quotas and provider spending limits before public use.
+
+- **How many people at once** (measured in December 2026 with 100 to 3,000 simulated people, on a laptop with a stand-in for the database): the API itself answered 3,000 people in 500 rooms without an error, 99% of the requests within 30 ms. The hosting sets the limit. Each person in a room causes about 1.1 requests and 1.6 database operations a second, so a free Atlas cluster, slowed down above [100 operations a second](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), carries about 60 people in rooms at the same time, spectators included. The [million function calls a month](https://vercel.com/docs/functions/usage-and-pricing) of Vercel's free plan last for about 250 hours of one person in a room. Games on one device and the analysis page need no server.
 
 - **Input:** room codes must be 5 characters of the code alphabet, cells whole numbers on the board, options one of the allowed values, and the advice block is rebuilt field by field. Database queries are built only from these checked values, so there is no NoSQL injection. Bodies are capped at 10 KB (8 MB for pictures), and a picture must really start like a PNG, JPEG or WebP file, not just claim to be one.
 - **Output:** React escapes all text and the site never inserts HTML, evaluates code, or runs shell commands. Errors from the model service are written to the server log only; visitors see a plain message.
@@ -803,9 +806,10 @@ npm run test:browser
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
 - คู่มือ: ช่องค้นหาและปุ่มช่วยเหลือพาไปถูกหัวข้อ
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
+- กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
 
-ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้อง การอ่านรูปจริง จอ 120 Hz และจอพับ
+ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้องจริง การอ่านรูปจริง จอ 120 Hz และจอพับ
 
 [GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
 
@@ -1020,6 +1024,8 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
   | อ่านรูป           | 20 ครั้งทุก 10 นาที                                        |
 
   ระบบจำกัดคำขอใช้ค่าแฮชของ IP (ถ้าเป็น IPv6 ใช้เครือข่าย /64) ร่วมกับกุญแจในหน่วยความจำ ผู้ใช้เครือข่ายเดียวกันอาจใช้โควตาร่วมกัน แต่ละอินสแตนซ์นับแยกและเริ่มใหม่เมื่อรีสตาร์ต ก่อนเปิดสาธารณะให้กำหนดโควตารวมและเพดานค่าใช้จ่ายกับผู้ให้บริการ
+
+- **รับคนพร้อมกันได้เท่าไร** (วัดเมื่อธันวาคม 2026 ด้วยผู้ใช้จำลอง 100 ถึง 3,000 คน บนโน้ตบุ๊กและฐานข้อมูลจำลอง): ตัว API ตอบคน 3,000 คนใน 500 ห้องได้โดยไม่มีข้อผิดพลาด 99% ของคำขอตอบภายใน 30 ms ตัวที่จำกัดคือโฮสติ้ง แต่ละคนในห้องทำให้เกิดคำขอราว 1.1 ครั้งและใช้ฐานข้อมูลราว 1.6 ครั้งต่อวินาที cluster ฟรีของ Atlas ซึ่งถูกหน่วงเมื่อเกิน [100 ครั้งต่อวินาที](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) จึงรับคนในห้องพร้อมกันได้ราว 60 คน รวมผู้ชม ส่วน [การเรียกฟังก์ชันหนึ่งล้านครั้งต่อเดือน](https://vercel.com/docs/functions/usage-and-pricing) ของแพ็กเกจฟรีของ Vercel พอสำหรับคนหนึ่งคนอยู่ในห้องราว 250 ชั่วโมง เกมบนเครื่องเดียวและหน้าวิเคราะห์ไม่ใช้เซิร์ฟเวอร์
 
 - **ข้อมูลขาเข้า:** รหัสห้องต้องเป็นตัวอักษรของรหัสห้อง 5 ตัว ช่องต้องเป็นจำนวนเต็มบนกระดาน ตัวเลือกต้องเป็นค่าที่อนุญาต และข้อมูลคำแนะนำถูกสร้างใหม่ทีละช่อง คำสั่งฐานข้อมูลสร้างจากค่าที่ตรวจแล้วเท่านั้น จึงไม่มี NoSQL injection ขนาดคำขอจำกัด 10 KB (รูป 8 MB) และรูปต้องขึ้นต้นเหมือนไฟล์ PNG, JPEG หรือ WebP จริง ไม่ใช่แค่อ้างว่าเป็น
 - **ข้อมูลขาออก:** React escape ข้อความทั้งหมด และเว็บไม่แทรก HTML ไม่รันโค้ดจากข้อความ และไม่เรียกคำสั่ง shell ข้อผิดพลาดจากบริการโมเดลบันทึกใน log ของเซิร์ฟเวอร์เท่านั้น ผู้ใช้เห็นข้อความทั่วไป

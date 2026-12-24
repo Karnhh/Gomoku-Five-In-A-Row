@@ -269,17 +269,17 @@ function facingOf(device: MediaDeviceInfo): Facing {
   if (modes.includes('user')) return 'front';
   const label = device.label.toLowerCase();
   if (/back|rear|environment|world|หลัง|背面/.test(label)) return 'back';
-  if (/front|user|face|selfie|หน้า|前面/.test(label)) return 'front';
+  if (/front|user|\bface\b|selfie|หน้า|前面/.test(label)) return 'front'; // not the FaceTime camera of a Mac
   return 'unknown';
 }
 
-/** Names as macOS, iOS and Android give them, in English, Thai and Japanese. */
+/** Names as macOS, iOS and Android give them, in English, Thai, Japanese, German and Polish. */
 function kindOf(label: string): Kind {
   const l = label.toLowerCase();
-  if (/desk ?view|โต๊ะ|デスクビュー/.test(l)) return 'desk';
+  if (/desk ?view|โต๊ะ|デスクビュー|schreibtisch|blatu/.test(l)) return 'desk';
   if (/iphone/.test(l)) return 'iphone';
   if (/dual|triple|คู่|สามตัว|สามเลนส์|デュアル|トリプル/.test(l)) return 'multi';
-  if (/ultra ?wide|อัลตร้าไวด์|อัลตราไวด์|超広角/.test(l)) return 'ultra';
+  if (/ultra[ -]?(wide|weit)|อัลตร้าไวด์|อัลตราไวด์|超広角|ultraszerok/.test(l)) return 'ultra';
   if (/tele|เทเล|望遠/.test(l)) return 'tele';
   return null;
 }
@@ -313,7 +313,7 @@ function nameTheRest<T extends { label: string; facing: Facing; kind: Kind }>(ca
     if (c.kind || c.facing !== 'unknown' || !c.label) return c;
     if (BUILT_IN.test(c.label)) return { ...c, kind: 'builtin' };
     const base = c.label
-      .replace(/camera|กล้อง/gi, '')
+      .replace(/[ck]amera|กล้อง|カメラ/gi, '')
       .trim()
       .toLowerCase();
     if (base && desks.some((d) => d.includes(base))) return { ...c, kind: 'iphone' };
@@ -381,6 +381,10 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
   const [format, setFormat] = useState<string | null>(null);
   /** null when this camera has no light the browser can switch */
   const [torch, setTorch] = useState<boolean | null>(null);
+  /** counts the cameras that went away while they ran */
+  const [losses, setLosses] = useState(0);
+  /** a camera the browser names but could not find: not to be chosen again without the person */
+  const missing = useRef<string | null>(null);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -404,6 +408,14 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
         }
         stream = s;
         const track = s.getVideoTracks()[0];
+        // Unplugged, out of reach or no longer allowed: the picture would stand still, so start again with
+        // whatever camera is left. (Switching it off here does not cause this event.)
+        track?.addEventListener('ended', () => {
+          if (cancelled) return;
+          lastChoice = null;
+          setWanted(null);
+          setLosses((n) => n + 1);
+        });
         trackRef.current = track ?? null;
         const el = videoRef.current;
         if (el) {
@@ -442,16 +454,18 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
         setCameras(found);
         // first opening, no camera chosen yet: move from the browser's pick to the main back lens
         const main = found.find((c) => c.main);
-        if (!wanted && main && main.id !== running) choose(main.id);
+        if (!wanted && main && main.id !== running && main.id !== missing.current) choose(main.id);
       })
       .catch((e: DOMException) => {
         if (cancelled) return;
         // a remembered camera that is gone (unplugged, an iPhone walked away): fall back to the default one
+        lastChoice = null;
         if (wanted && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) {
-          lastChoice = null;
+          missing.current = wanted;
           setWanted(null);
           return;
         }
+        setActive(wanted);
         setProblem(e.name);
       });
     return () => {
@@ -459,7 +473,7 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
       trackRef.current = null;
       stream?.getTracks().forEach((track) => track.stop());
     };
-  }, [wanted]);
+  }, [wanted, losses]);
 
   // a camera came or went (an iPhone nearby, a webcam plugged in): refresh the list
   useEffect(() => {
@@ -514,11 +528,15 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
     if (!el || !el.videoWidth) return;
     shutterSound();
     shutterBuzz();
+    // a photo that is finished after the camera was left is not wanted any more
+    const send = (photo: Blob | null) => {
+      if (photo && videoRef.current === el) onPhoto(photo);
+    };
     if (night) {
       setShooting(true);
       void nightShot(el).then((photo) => {
         setShooting(false);
-        if (photo) onPhoto(photo);
+        send(photo);
       });
       return;
     }
@@ -526,13 +544,7 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
     canvas.width = el.videoWidth;
     canvas.height = el.videoHeight;
     canvas.getContext('2d')?.drawImage(el, 0, 0);
-    canvas.toBlob(
-      (photo) => {
-        if (photo) onPhoto(photo);
-      },
-      'image/jpeg',
-      0.92,
-    );
+    canvas.toBlob(send, 'image/jpeg', 0.92);
   }
 
   const problemText = (name: string) =>
@@ -581,20 +593,23 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
 
   return (
     <div className="ns-camera">
+      <video ref={videoRef} hidden={!!problem} playsInline muted autoPlay aria-label={t('photo.cameraView')} />
       {problem ? (
         <p className="notice small" role="alert">
           {problemText(problem)}
         </p>
       ) : (
-        <>
-          <video ref={videoRef} playsInline muted autoPlay aria-label={t('photo.cameraView')} />
-          <p className="muted small">{t('photo.getAllFourCornersOf')}</p>
-        </>
+        <p className="muted small">{t('photo.getAllFourCornersOf')}</p>
       )}
-      {!problem && cameras.length > 1 && (
+      {/* also beside a problem: another camera may work */}
+      {cameras.length > 1 && (
         <label className="ns-camera-pick small">
           <span>{t('photo.camera')}</span>
-          <select value={active ?? ''} onChange={(e) => choose(e.target.value)} disabled={!ready || shooting}>
+          <select
+            value={active ?? ''}
+            onChange={(e) => choose(e.target.value)}
+            disabled={!(ready || problem) || shooting}
+          >
             {!cameras.some((c) => c.id === active) && <option value="">{t('photo.currentCamera')}</option>}
             {cameras.map((c, i) => (
               <option key={c.id} value={c.id}>
