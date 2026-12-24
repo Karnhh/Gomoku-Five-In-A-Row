@@ -214,16 +214,21 @@ function JoinedRoom({ code }: { code: string }) {
             </div>
           )}
 
-          <ReadyPanel
-            busy={busy}
-            open={room.status === 'finished'}
-            ready={room.ready}
-            joined={taken}
-            you={you}
-            players={n}
-            nextFirst={(room.first % n) + 1}
-            onChange={setReady}
-          />
+          {room.status === 'finished' && (
+            // in the place of the button of the game, which stays on screen
+            <div className="play-actions">
+              <ReadyPanel
+                busy={busy}
+                open
+                ready={room.ready}
+                joined={taken}
+                you={you}
+                players={n}
+                nextFirst={(room.first % n) + 1}
+                onChange={setReady}
+              />
+            </div>
+          )}
           {leaveAsk && playing && you !== null && token && (
             <div className="callout ask danger">
               <span>{t('multiplayer.withdrawFromThisGameYou')}</span>

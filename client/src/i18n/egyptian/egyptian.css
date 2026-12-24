@@ -188,6 +188,9 @@
 }
 /* The buttons of a game, the result and the way to a rematch stay on the screen of the smallest phones. */
 @media (max-width: 340px) {
+  :lang(egy) .play-side .status {
+    font-size: 14px;
+  }
   :lang(egy) .players:not(.multi) .player-info b,
   :lang(egy) .play-actions > .callout > span {
     font-size: 12px;

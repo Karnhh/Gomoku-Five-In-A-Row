@@ -192,7 +192,7 @@ The first command downloads the two browsers and is needed once, and again after
 - readable colors in the light and the dark theme, and every page with the keyboard alone: each control has a name, shows the focus and is never hidden behind the menu
 - the manual: its search and the help button lead to the right heading
 - the demos of the theory page and the puzzles, to the end
-- games on one device, against the bot and online with up to four windows, from the first move to the rematch
+- games on one device, against the bot and online with up to four windows, from the first move to the rematch; what a room asks for can be pressed on nine screen sizes without scrolling
 - how often a room asks the server: less from a hidden or forgotten page, without anybody appearing offline or seeing a rematch late
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
 - what goes wrong: double taps, a turned screen, no network, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
@@ -821,7 +821,7 @@ npm run test:browser
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว: ทุกปุ่มมีชื่อ เห็นว่าเลือกอยู่ที่ปุ่มไหน และไม่ถูกเมนูด้านบนบัง
 - คู่มือ: ช่องค้นหาและปุ่มช่วยเหลือพาไปถูกหัวข้อ
 - ตัวอย่างในหน้าทฤษฎีและโจทย์รูปแบบหมาก ลองจนจบ
-- เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
+- เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา และปุ่มที่ห้องรอให้กดต้องกดได้โดยไม่ต้องเลื่อนบนจอ 9 ขนาด
 - ห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน: หน้าที่ซ่อนหรือเปิดทิ้งไว้ถามน้อยลง โดยไม่ขึ้นว่าออฟไลน์และไม่รู้ช้าตอนเริ่มเล่นใหม่
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
