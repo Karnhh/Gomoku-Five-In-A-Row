@@ -208,6 +208,24 @@ export const allLanguages = [
       'sux-Xsux': '𒅴𒌵',
     },
   },
+  {
+    code: 'yua',
+    name: 'Maayat’aan',
+    names: {
+      th: 'มายา (ยูกาตัน)',
+      'th-x-laisue': 'มายา',
+      en: 'Yucatec Maya',
+      de: 'Yukatekisches Maya',
+      sv: 'yukatekisk maya',
+      pl: 'maja jukatecki',
+      fa: 'مایایی یوکاتان',
+      ka: 'იუკატეკური მაია',
+      yue: '猶加敦瑪雅文',
+      ja: 'マヤ語（ユカテコ）',
+    },
+    numbersLike: 'es-MX', // 1,234.5
+    pluralsLike: 'id', // one form: a word after the number shows what is counted
+  },
 ] as const satisfies readonly Language[];
 
 export type Lang = (typeof allLanguages)[number]['code'];
