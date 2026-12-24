@@ -7,6 +7,13 @@ const OWN_FONTS: Partial<Record<Lang, [family: string, letter: string]>> = {
   'sux-Xsux': ['Noto Sans Cuneiform', '𒅴'],
   'akk-Xsux': ['Noto Sans Cuneiform', '𒀝'],
   'th-x-laisue': ['Lai Sue Thai', 'ก'],
+  'got-Runr': ['Runes', 'ᚱ'],
+  'ang-Runr': ['Runes', 'ᚱ'],
+  'non-Runr-x-long': ['Runes', 'ᚱ'],
+  'non-Runr-x-short': ['Runes', 'ᚱ'],
+  'non-Runr-x-stavelos': ['Runes Staveless', 'ᚱ'],
+  'non-Runr-x-medieval': ['Runes', 'ᚱ'],
+  'sv-Runr-x-dalrunor': ['Runes Dalarna', 'ᚱ'],
 };
 
 /** Fetches the font a language needs, if any. Fails if it cannot: a page of empty boxes helps nobody. */
