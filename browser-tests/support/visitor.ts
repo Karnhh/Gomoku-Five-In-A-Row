@@ -1,6 +1,7 @@
 // One person at the site: a browser window in a language, with a mouse or a finger.
 import { expect, test as base } from '@playwright/test';
 import type { Browser, BrowserContextOptions, Locator, Page } from '@playwright/test';
+import { drawn } from './look.ts';
 import { pattern, text } from './texts.ts';
 
 export interface VisitorOptions extends BrowserContextOptions {
@@ -95,7 +96,7 @@ export class Visitor {
   /** As long as a person needs before pressing the same spot on purpose: strayTap.ts ignores less. */
   async pause(): Promise<void> {
     // counted, like there, from the moment the screen shows what the last press did
-    await this.page.evaluate(() => new Promise((shown) => requestAnimationFrame(() => requestAnimationFrame(shown))));
+    await drawn(this.page);
     await this.page.waitForTimeout(450);
   }
 
@@ -119,10 +120,11 @@ export class Visitor {
   }
 
   /** Where a point of the board is on the screen. Points count from the top left, 0 to 224. */
-  private async pointOnScreen(point: number): Promise<[number, number]> {
-    return this.board.evaluate(
+  private async pointOnScreen(point: number, board: Locator): Promise<[number, number]> {
+    return board.evaluate(
       (board: SVGSVGElement, [x, y]) => {
-        board.scrollIntoView({ block: 'nearest' });
+        // Safari scrolls to the wrong place for an outer <svg>, so its box is asked for instead
+        board.parentElement!.scrollIntoView({ block: 'nearest' });
         const at = new DOMPoint(x, y).matrixTransform(board.getScreenCTM()!);
         return [at.x, at.y] as [number, number];
       },
@@ -130,17 +132,22 @@ export class Visitor {
     );
   }
 
+  /** Tap a point of any board on the page. */
+  async tap(point: number, board: Locator): Promise<void> {
+    await expect(board).toBeVisible();
+    await this.press(...(await this.pointOnScreen(point, board)));
+  }
+
   /** Tap a point once, which only marks it while "tap twice" is on. */
   async mark(point: number): Promise<void> {
-    await expect(this.boardToPlay).toBeVisible();
-    await this.press(...(await this.pointOnScreen(point)));
+    await this.tap(point, this.boardToPlay);
   }
 
   /** Place a stone: tap the point, and tap it again to confirm. */
   async place(point: number): Promise<void> {
     await this.mark(point);
     await this.page.waitForTimeout(100);
-    await this.press(...(await this.pointOnScreen(point)));
+    await this.tap(point, this.board);
   }
 
   /** Choose a language in the menu, by its name in that language. */

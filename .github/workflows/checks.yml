@@ -49,7 +49,7 @@ jobs:
       # Playwright's own image has the browsers and all they need. To install them each time took 221 MB
       # from Ubuntu's servers, now and then for ten minutes and more. The version must be the one of
       # @playwright/test in browser-tests/package.json: change both together.
-      image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --user 1001 # memory for Chromium, and the user who owns the files
     strategy:
       fail-fast: false

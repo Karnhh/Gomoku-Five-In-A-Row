@@ -10,6 +10,7 @@ import { AdviceFailed } from '../components/AdviceFailed.tsx';
 import Board from '../components/Board.tsx';
 import { Check } from '../components/Check.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
+import { Icon } from '../components/Studio.tsx';
 import { ThinkTimes } from '../components/ThinkTimes.tsx';
 import PictureImport from '../components/PictureImport.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
@@ -118,7 +119,6 @@ export default function Analyze() {
     b[cell] = turn;
     commit({ board: b, turn: other(turn), last: cell });
   };
-  const play = place;
   const onCell = (cell: number) => {
     setSuspects((s) => (s.includes(cell) ? s.filter((c) => c !== cell) : s));
     if (brush === 'auto' && board[cell] === 0) {
@@ -254,7 +254,8 @@ export default function Analyze() {
                 {t('common.swapTurn')}
               </button>
               <button className="btn" onClick={undo} disabled={history.length === 0}>
-                ↶ {t('analyze.undo')}
+                <Icon name="undo" />
+                {t('analyze.undo')}
               </button>
             </span>
           </div>
@@ -262,7 +263,6 @@ export default function Analyze() {
             <details>
               <summary>{t('analyze.boardTools')}</summary>
               <div className="edit-actions">
-                {' '}
                 <button
                   className="btn"
                   onClick={() => {
@@ -407,7 +407,7 @@ export default function Analyze() {
                     <ol className="move-list">
                       {shown.moves.slice(0, 8).map((m, i) => (
                         <li key={m.cell}>
-                          <button disabled={stale} onClick={() => play(m.cell)} title={t('analyze.playThisMove')}>
+                          <button disabled={stale} onClick={() => place(m.cell)} title={t('analyze.playThisMove')}>
                             <span className="rank">{i + 1}</span>
                             <b className="mono">{cellLabel(m.cell)}</b>
                             <span className="pv muted small mono">{m.pv.slice(1, 5).map(cellLabel).join(' ')}</span>

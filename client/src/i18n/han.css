@@ -74,12 +74,13 @@
 :lang(ja) :is(h1, h2, h3, th, td, label, button, summary, figcaption, .btn, .status, .muted:not(.small), .tag) {
   word-break: auto-phrase;
 }
-/* Elsewhere there are no phrases to go by: there these texts break at spaces and punctuation first. */
-:lang(yue) :is(h1, h2, h3, .btn, .status, .muted, .ready-message *, .callout.ask > span) {
+/* Elsewhere there are no phrases to go by: the shortest texts break at spaces and punctuation. Only
+   those that fit between two marks: Safari cuts a longer one anywhere, even before a comma. */
+:lang(yue) :is(h1, h2, h3, .btn, .status) {
   word-break: keep-all;
 }
 @supports not (word-break: auto-phrase) {
-  :lang(ja) :is(h1, h2, h3, .btn, .status, .muted, .ready-message *, .callout.ask > span) {
+  :lang(ja) :is(.btn, .status) {
     word-break: keep-all;
   }
 }

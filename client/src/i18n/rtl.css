@@ -53,6 +53,7 @@
   :is(
     .fuji,
     .launch .primary svg:last-child,
+    .turn-actions svg,
     .advisor .btn.start span,
     .big-compare .arrow,
     .arch-arrow,

@@ -2,7 +2,7 @@
   "canForceWinInPly": "{color} al pues sfuarçâ la vitorie in {plies, plural, one {# semimosse} other {# semimossis}} (dentri de profonditât cirude)",
   "cannotHoldWithinPlyPlies": "{color} nol pues tignî dûr plui di {plies, plural, one {# semimosse} other {# semimossis}} (par ce che la ricercje e viôt)",
   "analyzeBoard": "Analize la scachiere",
-  "thisBoardCameFromPicture": "Cheste scachiere e ven di une imagjin. {points, plural, one {# pont al va controlât} other {# ponts a van controlâts}} (cercli naranç): confronte cu la imagjin e tocje par justâ, sielzint il colôr de piere sot di «Prepare». Il cercli al sparìs cuant che si tocje il so pont.",
+  "thisBoardCameFromPicture": "Cheste scachiere e ven di une imagjin. {points, plural, one {# pont al va controlât} other {# ponts a van controlâts}} (cerclis naranç): confronte cu la imagjin e tocje par justâ, sielzint il colôr de piere sot di «Prepare». Il cercli al sparìs cuant che si tocje il so pont.",
   "allChecked": "Dut controlât",
   "bothSides": "Ducj i doi",
   "alternate": "In alternance",

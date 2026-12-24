@@ -1,5 +1,6 @@
 // Steps that most tests of online rooms begin with.
 import { expect } from '@playwright/test';
+import { expectGoodLayout } from './look.ts';
 import type { Visitor } from './visitor.ts';
 
 /** The first visitor creates a two-player room and the others join by its address. Returns the address. */
@@ -43,4 +44,35 @@ export async function whoseTurn(visitors: Visitor[]): Promise<Visitor[]> {
     )
     .toBe(1);
   return [mover!, ...visitors.filter((visitor) => visitor !== mover)];
+}
+
+const SCREENS = [
+  [320, 568],
+  [375, 667],
+  [390, 844],
+  [594, 368],
+  [667, 375],
+  [844, 390],
+  [768, 1024],
+  [951, 585],
+  [1280, 800],
+] as const;
+
+/** A button can be pressed on every screen, without scrolling. Returns the width of the board on each. */
+export async function expectOnEveryScreen(visitor: Visitor, key: string): Promise<number[]> {
+  const widths: number[] = [];
+  const button = visitor.button(key);
+  for (const [width, height] of SCREENS) {
+    await visitor.page.setViewportSize({ width, height });
+    const isOnTop = () =>
+      button.evaluate((e) => {
+        const box = e.getBoundingClientRect();
+        const at = (part: number) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height * part);
+        return [0.1, 0.5, 0.9].every((part) => e.contains(at(part)));
+      });
+    await expect.poll(isOnTop, { message: `"${key}" at ${width} × ${height}` }).toBe(true);
+    await expectGoodLayout(visitor.page, `${key} at ${width} × ${height}`);
+    widths.push((await visitor.board.boundingBox())!.width);
+  }
+  return widths;
 }

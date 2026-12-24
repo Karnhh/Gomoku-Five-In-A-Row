@@ -169,12 +169,41 @@
     grid-template-columns: 1fr;
   }
 }
+/* The names of the pages are wide: in the middle of the menu they would reach the help button (an open
+   iPhone Duo is 951px wide), so they stay beside it as on smaller screens. */
+@media (max-width: 1080px) {
+  :lang(egy) .nav-links {
+    position: static;
+    transform: none;
+  }
+}
 @media (max-width: 340px) {
   :lang(egy) .nav a.link {
     padding-inline: 4px;
     font-size: 13px;
   }
   :lang(egy) .seg.modes > * {
+    font-size: 12px;
+  }
+}
+/* The buttons of a game, the result and the way to a rematch stay on the screen of the smallest phones. */
+@media (max-width: 340px) {
+  :lang(egy) .play-side .status {
+    font-size: 14px;
+  }
+  :lang(egy) .players:not(.multi) .player-info b,
+  :lang(egy) .play-actions > .callout > span {
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  :lang(egy) .play-side .status {
+    font-size: 14px;
+  }
+  :lang(egy) .play-side .play-actions .btn {
+    font-size: 12px;
+  }
+  :lang(egy) .play-actions > .callout > span {
     font-size: 12px;
   }
 }

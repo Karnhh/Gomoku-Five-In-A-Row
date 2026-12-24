@@ -16,6 +16,7 @@ import { CELLS, isValidMove } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, validPlayerCount } from '@gomoku/shared/multi';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
 import type { Status } from '@gomoku/shared/room';
+import { ONLINE_WINDOW_MS, spectatorCount } from './game.ts';
 import { done, fail } from './roomResult.ts';
 import type { RoomResult } from './roomResult.ts';
 import { hashToken, tokenMatches } from './security.ts';
@@ -57,7 +58,7 @@ export interface MultiRoom {
   seen: number[];
   /** turns passed in this game because the player was offline */
   skipped: number;
-  /** last poll time of each spectator, keyed by their browser key */
+  /** last poll time of each spectator, keyed by a hash of their browser key */
   watchers?: Record<string, number>;
   /** epoch ms when the current game started */
   startedAt: number | null;
@@ -71,8 +72,6 @@ export interface MultiRoom {
   updatedAt: Date;
 }
 
-/** A player or spectator who polled within this many ms counts as online. Hidden pages poll every 3 s (client/src/online/pollPace.ts). */
-export const ONLINE_WINDOW_MS = 6000;
 /** a player to move who has not polled for this long loses the turn… */
 export const OFFLINE_SKIP_MS = 30_000;
 /** …once the turn itself has waited this long */
@@ -300,13 +299,6 @@ export function newGameMulti(room: MultiRoom, seat: number, now: number): MultiR
   return setMultiReady(room, seat, true, room.game + 1, now);
 }
 
-/** Spectators who polled recently. */
-export function spectatorCountMulti(room: MultiRoom, now: number): number {
-  let n = 0;
-  for (const at of Object.values(room.watchers ?? {})) if (now - at < ONLINE_WINDOW_MS) n++;
-  return n;
-}
-
 /** What a client may see: everything except the tokens. */
 export function multiView(room: MultiRoom, you: number | null, now: number): MultiRoomView {
   const seats = Array.from({ length: room.players + 1 }, (_, s) => s);
@@ -329,7 +321,7 @@ export function multiView(room: MultiRoom, you: number | null, now: number): Mul
     hostAway: room.status === 'waiting' && hostAway(room, now),
     online: seats.map((s) => s >= 1 && isOnline(room, s, now)),
     skipped: room.skipped,
-    spectators: spectatorCountMulti(room, now),
+    spectators: spectatorCount(room, now),
     game: room.game,
     version: room.version,
     clock: remainingClock(room, now) ?? null,

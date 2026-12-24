@@ -1,6 +1,6 @@
 // Online rooms, played by several browser windows against the API on this machine.
 import { API_URL } from './support/addresses.ts';
-import { join, openRoom, startGame, whoseTurn } from './support/room.ts';
+import { expectOnEveryScreen, join, openRoom, startGame, whoseTurn } from './support/room.ts';
 import { expect, test } from './support/visitor.ts';
 
 test('the API under test keeps rooms in memory and has no real model', async ({ request }) => {
@@ -188,4 +188,59 @@ test('four of six seats start early, one withdraws and the others play on', asyn
   await host.place(113);
   await expect(players[2].boardToPlay).toBeVisible(); // the second seat is passed over
   await expect(players[1].boardToPlay).toHaveCount(0);
+});
+
+test('what a request or the end of a game asks for is on every screen', async ({ visit }) => {
+  test.slow();
+  const [host, guest] = [await visit({ lang: 'pl' }), await visit({ lang: 'de' })];
+  await openRoom(host);
+  await join(guest, host.page.url());
+  const [first, second] = await startGame(host, guest);
+  await first.place(112);
+  await expect(second.stones).toHaveCount(1);
+  const during = await expectOnEveryScreen(first, 'online.askToUndo');
+  await first.button('online.askToUndo').click();
+  await expectOnEveryScreen(first, 'online.cancelRequest');
+  await expectOnEveryScreen(second, 'online.accept');
+  await first.pause();
+  await first.button('online.cancelRequest').click();
+  await expect(second.button('online.accept')).toHaveCount(0);
+
+  await second.button('common.resign').click();
+  await expectOnEveryScreen(second, 'online.yesResign');
+  await second.pause();
+  await second.button('online.yesResign').click();
+  const after = await expectOnEveryScreen(first, 'online.askForRematch');
+  // the result can take a line more than whose turn it was
+  during.forEach((width, i) => expect(after[i] / width, `the board on screen ${i + 1}`).toBeGreaterThan(0.85));
+  await first.pause();
+  await first.button('online.askForRematch').click();
+  await expectOnEveryScreen(first, 'online.cancelRequest');
+  await expectOnEveryScreen(second, 'online.acceptRematch');
+});
+
+test('so is the next game of three players', async ({ visit }) => {
+  test.slow();
+  const players = [await visit({ lang: 'pl' }), await visit({ lang: 'ka' }), await visit({ lang: 'egy-Egyp' })];
+  const [host] = players;
+  await host.page.goto('/multi');
+  await host.page.locator('.player-count-options button').first().click();
+  await host.page.locator('.online-card .btn.big').click();
+  await expect(host.page).toHaveURL(/\/multi\/[A-Z0-9]{5}$/);
+  for (const guest of players.slice(1)) await join(guest, host.page.url());
+  for (const player of players) {
+    await player.pause();
+    await player.button('online.readyButton').first().click();
+  }
+  // two withdraw, so the third wins
+  await expect(host.boardToPlay).toBeVisible();
+  for (const player of players.slice(1)) {
+    await player.button('multiplayer.withdrawFromGame').click();
+    await player.pause();
+    await player.button('multiplayer.yesWithdraw').click();
+  }
+  for (const player of players) {
+    await expect(player.status).toHaveClass(/over/);
+    await expectOnEveryScreen(player, 'online.readyForNextGame');
+  }
 });

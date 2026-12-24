@@ -3,16 +3,31 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+/**
+ * The screen shows what was done last. WebKit for Linux now and then draws nothing for seconds after it
+ * was started: the page answers, but what waits for a picture, such as a ResizeObserver, waits too.
+ */
+export const drawn = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
 /** Wait until a page has its content and its fonts. */
 export async function settled(page: Page): Promise<void> {
   await expect(page.locator('main').first()).toBeVisible();
   await expect(page.locator('.skeleton')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await drawn(page);
 }
 
 /** Expect a page without faults, giving it a moment to finish moving. */
 export async function expectGoodLayout(page: Page, where: string): Promise<void> {
+  await drawn(page);
   await expect.poll(() => page.evaluate(layoutFaults), { message: where, timeout: 3000 }).toEqual([]);
+}
+
+/** No line starts with a mark that belongs to the word before it, or ends with one that opens the next. */
+export async function expectGoodLines(page: Page, where: string): Promise<void> {
+  await drawn(page);
+  await expect.poll(() => page.evaluate(lineFaults), { message: where, timeout: 3000 }).toEqual([]);
 }
 
 export async function expectReadableColors(page: Page, where: string): Promise<void> {
@@ -79,7 +94,8 @@ async function differentPixels([before, after]: string[][]): Promise<number> {
   return different;
 }
 
-/** Text that is cut off, lies over other text or leaves its box, a page that scrolls sideways, raw keys. */
+/** Text that is cut off, lies over other text or leaves its box, buttons and links that cover each other, a
+ *  page that scrolls sideways, raw keys. */
 export function layoutFaults(): string[] {
   // The learning pages put off sections far from view (.t-section): lay them out before measuring.
   for (const section of document.querySelectorAll<HTMLElement>('.t-section'))
@@ -129,6 +145,20 @@ export function layoutFaults(): string[] {
     return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
   };
 
+  const isFixed = (element: Element) =>
+    [...upwards(element)].some((e) => /fixed|sticky/.test(getComputedStyle(e).position));
+
+  type Seen = { lines: DOMRect[]; fixed: boolean };
+  const covers = (a: Seen, b: Seen) =>
+    a.fixed === b.fixed && // the menu stays above a page that scrolls
+    a.lines.some((p) =>
+      b.lines.some((q) => {
+        const width = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+        const height = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+        return width > 3 && height > Math.min(p.height, q.height) * 0.45;
+      }),
+    );
+
   // every piece of text that can be seen; behind a dialog nothing counts
   const root = document.querySelector('dialog[open], [aria-modal=true]') ?? document.body;
   const texts: { text: string; element: Element; lines: DOMRect[]; fixed: boolean }[] = [];
@@ -145,8 +175,7 @@ export function layoutFaults(): string[] {
       .map((line) => ({ seen: inSight(line, element), height: line.height }))
       .filter(({ seen, height }) => seen.width > 1 && seen.height > Math.max(1, height / 2))
       .map(({ seen }) => seen);
-    const fixed = [...upwards(element)].some((e) => /fixed|sticky/.test(getComputedStyle(e).position));
-    if (lines.length) texts.push({ text, element, lines, fixed });
+    if (lines.length) texts.push({ text, element, lines, fixed: isFixed(element) });
   }
 
   for (const { text, element, lines } of texts) {
@@ -180,21 +209,55 @@ export function layoutFaults(): string[] {
   }
 
   texts.forEach((a, i) => {
-    for (const b of texts.slice(i + 1)) {
-      if (a.fixed !== b.fixed) continue; // the menu stays above a page that scrolls
-      const covers = a.lines.some((p) =>
-        b.lines.some((q) => {
-          const width = Math.min(p.right, q.right) - Math.max(p.left, q.left);
-          const height = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
-          return width > 3 && height > Math.min(p.height, q.height) * 0.45;
-        }),
-      );
-      if (covers) faults.add(`${quote(a.text)} lies over ${quote(b.text)}`);
-    }
+    for (const b of texts.slice(i + 1)) if (covers(a, b)) faults.add(`${quote(a.text)} lies over ${quote(b.text)}`);
+  });
+
+  // buttons and links with only an icon have no text to compare
+  const controls = [...root.querySelectorAll('a, button, input, select, summary')].filter(isShown).map((element) => ({
+    element,
+    name: quote(element.getAttribute('aria-label') ?? element.textContent ?? ''),
+    lines: [...element.getClientRects()].map((line) => inSight(line, element)),
+    fixed: isFixed(element),
+  }));
+  controls.forEach((a, i) => {
+    for (const b of controls.slice(i + 1))
+      if (!a.element.contains(b.element) && covers(a, b)) faults.add(`the control ${a.name} covers ${b.name}`);
   });
 
   const raw = document.body.innerText.match(/\{\w+[,}]|\b(common|online|play|multiplayer)\.[a-z]\w{4,}|undefined|NaN/);
   if (raw) faults.add(`the page shows "${raw[0]}"`);
+  return [...faults];
+}
+
+/** Lines of running text that start or end with the wrong mark. */
+export function lineFaults(): string[] {
+  const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ·،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
+  const ends = /[「『（【([]$/;
+  const faults = new Set<string>();
+  const range = document.createRange();
+  for (const block of document.querySelectorAll('h1, h2, h3, p, li, td, th, summary, button, a.btn, .muted')) {
+    const lines: string[] = [];
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    let [bottom, middle] = [-Infinity, -Infinity];
+    while (walker.nextNode()) {
+      const text = walker.currentNode.textContent ?? '';
+      if (walker.currentNode.parentElement!.closest('svg, code')) continue;
+      let at = 0;
+      for (const letter of text) {
+        range.setStart(walker.currentNode, at);
+        range.setEnd(walker.currentNode, (at += letter.length));
+        const box = range.getClientRects()[0];
+        if (!box?.width || !letter.trim()) continue;
+        if (box.top > middle && box.bottom > bottom + 4) lines.push(''); // below the line so far
+        [bottom, middle] = [box.bottom, box.top + box.height / 2];
+        lines[lines.length - 1] += letter;
+      }
+    }
+    lines.forEach((line, i) => {
+      if (i > 0 && starts.test(line)) faults.add(`a line starts with "${line.slice(0, 20)}"`);
+      if (i < lines.length - 1 && ends.test(line)) faults.add(`a line ends with "${line.slice(-20)}"`);
+    });
+  }
   return [...faults];
 }
 

@@ -1,5 +1,6 @@
 // Decide whether the player cards beside or above a board have room for their texts.
 import { useCallback, useRef } from 'react';
+import { whenFontsArrive } from './textFonts.ts';
 
 /** A card this wide, in px, has room for a stone, but for a name only in the shortest languages. */
 const NARROW = 80;
@@ -51,13 +52,12 @@ export function useCardNames(key: string) {
         if (shortOf !== room()) later();
       });
       for (const el of [list, ...names]) watch.observe(el);
-      // A language's own font may arrive after its words.
-      document.fonts.addEventListener('loadingdone', later);
       measure();
+      const stopWaiting = whenFontsArrive([...names, ...notes], later);
       stop.current = () => {
         cancelAnimationFrame(frame);
         watch.disconnect();
-        document.fonts.removeEventListener('loadingdone', later);
+        stopWaiting();
       };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new key measures again

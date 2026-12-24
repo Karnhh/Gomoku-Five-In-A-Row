@@ -97,6 +97,10 @@ details.closing > summary::after {
 .play-setup details .check {
   margin: 8px 0 16px;
 }
+.play-setup details .check {
+  display: flex; /* one under the other, also where both are short */
+  width: fit-content;
+}
 .play-setup .setup-card h2 {
   font-size: 21px;
 }
@@ -222,6 +226,32 @@ details.closing > summary::after {
     }
   }
 }
+/* The next game of 3–8 players, where the buttons of the last one were: its words beside its button,
+   so that the board above keeps its size. */
+@media (max-width: 860px) and (orientation: portrait),
+  (max-width: 499.98px),
+  (orientation: landscape) and (max-height: 560px) {
+  .play-actions > .ready-panel {
+    grid-template-columns: minmax(0, 1fr) fit-content(52%);
+    align-items: center;
+    column-gap: 12px;
+    padding: 6px 12px;
+    text-align: start;
+    border-radius: 12px;
+  }
+  .play-actions > .ready-panel .ready-message {
+    gap: 0;
+    line-height: 1.3;
+    text-wrap: wrap;
+  }
+  .play-actions > .ready-panel strong {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .play-actions > .ready-panel .btn {
+    padding-inline: 12px;
+  }
+}
 @keyframes ready-in {
   from {
     opacity: 0;
@@ -251,12 +281,6 @@ details.closing > summary::after {
 }
 .hint-box .hint-line {
   color: var(--accent);
-}
-.play-board .goban,
-.workspace .goban {
-  box-shadow:
-    0 3px #b68952,
-    0 12px 26px #5c411918;
 }
 .play-actions {
   gap: 8px;
@@ -335,7 +359,32 @@ details.closing > summary::after {
   .play-actions .btn {
     padding-inline: 4px;
   }
+  /* as high as the buttons it replaces, so that the board keeps its size when the game ends */
+  .play-actions > .callout {
+    padding-block: 0;
+  }
+  .play-actions > .callout > span {
+    flex-basis: 120px; /* beside the button on a phone 320px wide too */
+    line-height: 1.3;
+  }
+  .play-actions > .callout .btn {
+    padding-inline: 14px;
+  }
   .play-side .hint-box {
     padding: 10px 14px;
+  }
+}
+/* the smallest phones: the way to the next game leaves room for the result above it, in any language */
+@media (max-width: 340px) {
+  .play-actions > .ready-panel .ready-message > .muted {
+    display: none;
+  }
+  .play-actions > .ready-panel .btn {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .play-actions > .callout > span {
+    font-size: 13px;
+    line-height: 1.25;
   }
 }

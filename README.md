@@ -177,6 +177,8 @@ npm run bundle -w server
 
 `format:check` only reports; `npm run format` lets Prettier fix the files. Tests sit next to the code they test, as `*.test.ts`.
 
+`npm outdated` lists some packages that are held back on purpose. TypeScript 7 does not have the programming interface that `typescript-eslint` and `locales.test.ts` use. Vite 8, with version 6 of its React plugin, makes the first screen wait for a second file. `@types/node` follows the Node.js version in `.nvmrc`.
+
 **Browser tests**
 
 ```bash
@@ -184,12 +186,13 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about three minutes. The tests are in `browser-tests/`:
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about four minutes. The tests are in `browser-tests/`:
 
-- every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page
-- readable colors in the light and the dark theme, and every page with the keyboard alone
+- every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page, no button over another, and no line that starts with a comma
+- readable colors in the light and the dark theme, and every page with the keyboard alone: each control has a name, shows the focus and is never hidden behind the menu
 - the manual: its search and the help button lead to the right heading
-- games on one device, against the bot and online with up to four windows, from the first move to the rematch
+- the demos of the theory page and the puzzles, to the end
+- games on one device, against the bot and online with up to four windows, from the first move to the rematch; what a room asks for can be pressed on nine screen sizes without scrolling
 - how often a room asks the server: less from a hidden or forgotten page, without anybody appearing offline or seeing a rematch late
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
 - what goes wrong: double taps, a turned screen, no network, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
@@ -803,6 +806,8 @@ npm run bundle -w server
 
 `format:check` ตรวจอย่างเดียว ถ้าจะให้ Prettier จัดรูปแบบไฟล์ให้ ใช้ `npm run format` ไฟล์เทสต์อยู่ข้างโค้ดที่ทดสอบ ชื่อลงท้ายด้วย `.test.ts`
 
+`npm outdated` จะแสดงบางแพ็กเกจที่ตั้งใจยังไม่อัปเกรด TypeScript 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `locales.test.ts` ต้องใช้ ส่วน Vite 8 คู่กับปลั๊กอิน React รุ่น 6 ทำให้หน้าแรกต้องรอไฟล์ที่สอง และ `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc`
+
 **เทสต์ในเบราว์เซอร์**
 
 ```bash
@@ -810,12 +815,13 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสามนาที เทสต์อยู่ใน `browser-tests/`
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสี่นาที เทสต์อยู่ใน `browser-tests/`
 
-- ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ
-- สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว
+- ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ ปุ่มไม่ทับกัน และไม่มีบรรทัดที่ขึ้นต้นด้วยเครื่องหมายอย่างจุลภาคหรือ ๆ
+- สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว: ทุกปุ่มมีชื่อ เห็นว่าเลือกอยู่ที่ปุ่มไหน และไม่ถูกเมนูด้านบนบัง
 - คู่มือ: ช่องค้นหาและปุ่มช่วยเหลือพาไปถูกหัวข้อ
-- เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา
+- ตัวอย่างในหน้าทฤษฎีและโจทย์รูปแบบหมาก ลองจนจบ
+- เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา และปุ่มที่ห้องรอให้กดต้องกดได้โดยไม่ต้องเลื่อนบนจอ 9 ขนาด
 - ห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน: หน้าที่ซ่อนหรือเปิดทิ้งไว้ถามน้อยลง โดยไม่ขึ้นว่าออฟไลน์และไม่รู้ช้าตอนเริ่มเล่นใหม่
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
@@ -922,7 +928,7 @@ experiments/vision/           รูปแคปจอพร้อมเฉล�
 
 #### ส่วนที่ 2: เปิดการเล่นออนไลน์
 
-ทำตามลำดับนี้ ถ้าเปิดโหมดออนไลน์ก่อน backend พร้อม ปุ่ม “สร้างห้อง” จะขึ้นมาแต่กดแล้วใช้ไม่ได้
+ทำตามลำดับนี้ ถ้าเปิดโหมดออนไลน์ก่อน backend พร้อม ปุ่มสร้างห้องจะขึ้นมาแต่กดแล้วใช้ไม่ได้
 
 **ขั้นที่ 1 สร้างฐานข้อมูล (MongoDB Atlas)**
 
@@ -1009,7 +1015,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 | อาการ                                 | สาเหตุที่น่าจะเป็น                                                                                          |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | ไม่มีเมนูออนไลน์                          | ตรวจ `VITE_ONLINE=true` และที่อยู่ API ของสภาพแวดล้อมนี้ แล้ว build หน้าเว็บใหม่                                  |
-| กด “สร้างห้อง” แล้วขึ้นว่าติดต่อเซิร์ฟเวอร์ไม่ได้  | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend                                                             |
+| กดสร้างห้องแล้วขึ้นว่าติดต่อเซิร์ฟเวอร์ไม่ได้      | `VITE_API_URL` ผิด หรือยังไม่ได้ deploy backend                                                             |
 | console ของเบราว์เซอร์ขึ้น CORS error     | `CLIENT_ORIGIN` ไม่ตรงกับที่อยู่ของ frontend ทุกตัวอักษร                                                        |
 | สร้างห้องแล้วค้าง                         | ตรวจการเข้าถึง Atlas บัญชี สิทธิ์ฐานข้อมูล และการสร้างดัชนีจาก backend                                             |
 | Health แสดง `store: disabled`         | ตรวจ `ROOMS_DISABLED` สภาพแวดล้อม และการตั้งค่าฐานข้อมูล                                                     |

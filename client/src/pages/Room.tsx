@@ -256,31 +256,7 @@ function JoinedRoom({ code }: { code: string }) {
               </div>
             ))}
 
-          {room.status === 'finished' && you !== null && token && (
-            <div className="callout ask">
-              {room.rematchBy === you ? (
-                <>
-                  <span>{t('online.rematchRequestedWaitingForYour')}</span>
-                  <button className="btn sm" disabled={busy} onClick={cancelReady}>
-                    {t('online.cancelRequest')}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span>
-                    {room.rematchBy !== null
-                      ? t('online.yourFriendWantsRematchColors')
-                      : t('online.playAgainWithColorsSwapped')}
-                  </span>
-                  <button className="btn sm primary" onClick={() => act(() => sendRematch(code, token))}>
-                    {room.rematchBy !== null ? t('online.acceptRematch') : t('online.askForRematch')}
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-
-          {room.status !== 'waiting' && you !== null && token && (
+          {playing && you !== null && token && (
             <div className="play-actions">
               <button
                 className="btn"
@@ -289,16 +265,42 @@ function JoinedRoom({ code }: { code: string }) {
               >
                 {t('online.askToUndo')}
               </button>
-              <button className="btn" disabled={!playing || resignAsk} onClick={() => setResignAsk(true)}>
+              <button className="btn" disabled={resignAsk} onClick={() => setResignAsk(true)}>
                 {t('common.resign')}
               </button>
               <button
                 className="btn wide"
-                disabled={!playing || pauseAsk || pauseAsked || pauseOn}
+                disabled={pauseAsk || pauseAsked || pauseOn}
                 onClick={() => setPauseAsk(true)}
               >
                 {t('online.askForTimeOut')}
               </button>
+            </div>
+          )}
+          {room.status === 'finished' && you !== null && token && (
+            // in the place of the buttons of the game, which stays on screen
+            <div className="play-actions">
+              <div className="callout ask">
+                {room.rematchBy === you ? (
+                  <>
+                    <span>{t('online.rematchRequestedWaitingForYour')}</span>
+                    <button className="btn sm" disabled={busy} onClick={cancelReady}>
+                      {t('online.cancelRequest')}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {room.rematchBy !== null
+                        ? t('online.yourFriendWantsRematchColors')
+                        : t('online.playAgainWithColorsSwapped')}
+                    </span>
+                    <button className="btn sm primary" onClick={() => act(() => sendRematch(code, token))}>
+                      {room.rematchBy !== null ? t('online.acceptRematch') : t('online.askForRematch')}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           )}
           {pauseAsk && playing && you !== null && !pauseAsked && !pauseOn && (

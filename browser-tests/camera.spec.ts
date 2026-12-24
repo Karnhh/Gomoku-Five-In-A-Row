@@ -125,6 +125,25 @@ for (const [lang, mac, phone, desk] of [
     ]);
   });
 
+for (const [lang, front, main, two] of [
+  ['de', 'Frontkamera', 'Rückkamera', 'Duale Rückkamera'],
+  ['pl', 'Kamera przednia', 'Kamera tylna', 'Podwójna kamera tylna'],
+])
+  test(`a phone starts with its main lens, also where only the names tell the sides: ${lang}`, async ({ visit }) => {
+    const { page } = await openCamera(
+      visit,
+      [
+        { id: 'front', label: front },
+        { id: 'two', label: two },
+        { id: 'main', label: main },
+      ],
+      { lang, size: [390, 844], finger: true },
+    );
+    await expect(view(page).locator('select')).toHaveValue('main');
+    await expect(view(page).locator('option')).toContainText([main, two, front]);
+    await expect.poll(() => on(page)).toEqual(['main']);
+  });
+
 test('zoom, light and flash reach the camera', async ({ visit }) => {
   const visitor = await openCamera(visit, IPHONE);
   const { page } = visitor;

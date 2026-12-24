@@ -39,7 +39,7 @@
   "blackMovesFirstAndPlayers": "Schwarz beginnt und die Spieler wechseln sich ab, also hat Schwarz gleich viele Steine wie Weiß oder einen mehr. Höchstens eine Seite hat fünf in einer Reihe, und das muss die sein, die zuletzt gezogen hat.",
   "feedback": "Rückmeldung",
   "reasonsGoBack3Tries": "Gründe gehen zurück · 3 Versuche",
-  "whenGateFailsMessageSaying": "Fällt eine Prüfung durch, geht eine Nachricht an das Modell zurück, was wo falsch ist, und es sieht noch einmal hin: insgesamt 3 Versuche. Besteht keiner, meldet die Seite, dass sich das Brett nicht lesen ließ.",
+  "whenGateFailsMessageSaying": "Wird eine Prüfung nicht bestanden, geht eine Nachricht an das Modell zurück, was wo falsch ist, und es sieht noch einmal hin: insgesamt 3 Versuche. Besteht keiner, meldet die Seite, dass sich das Brett nicht lesen ließ.",
   "all3GatesPassed": "Alle 3 Prüfungen bestanden",
   "boardPointsToCheck": "Brett + Punkte zum Prüfen",
   "serverSendsBackBoardPoints": "Der Server schickt das Brett zurück, dazu die Punkte zum Prüfen, wer am Zug ist und jeden Versuch mit dem Ergebnis jeder Prüfung.",

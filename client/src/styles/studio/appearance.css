@@ -6,14 +6,12 @@
 .theme-trigger {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   cursor: pointer;
   background: none;
   border: 0;
   min-height: var(--control-height);
-}
-.theme-trigger {
-  justify-content: center;
 }
 .theme-trigger[aria-expanded='true'] {
   background: var(--accent-soft);
@@ -23,8 +21,6 @@
   position: absolute;
   inset-inline-end: 0;
   top: calc(100% + 6px);
-  padding: 8px;
-  width: 212px;
   z-index: 4;
   border: 1px solid var(--border);
   border-radius: 15px;
@@ -230,6 +226,11 @@
   }
   .lang-trigger {
     padding-inline: 9px;
+  }
+}
+@media (max-width: 319px) {
+  .nav a.link svg {
+    display: none;
   }
 }
 @media (max-width: 309px) {

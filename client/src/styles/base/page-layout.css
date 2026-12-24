@@ -248,6 +248,7 @@
   :root:not(:lang(en)) .data-table {
     hyphens: auto;
     -webkit-hyphens: auto;
+    hyphenate-limit-chars: 7; /* never "LL-M:en" */
   }
 }
 /* narrow screens: the menu drops to its own row, so the site name always fits */
