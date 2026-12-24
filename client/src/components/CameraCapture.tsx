@@ -268,8 +268,8 @@ function facingOf(device: MediaDeviceInfo): Facing {
   if (modes.includes('environment')) return 'back';
   if (modes.includes('user')) return 'front';
   const label = device.label.toLowerCase();
-  if (/back|rear|environment|world|bakre|rück|tyln|หลัง|背面|後/.test(label)) return 'back';
-  if (/front|user|\bface\b|selfie|främre|przedni|หน้า|前/.test(label)) return 'front'; // not the FaceTime camera of a Mac
+  if (/back|rear|environment|world|bakre|rück|hint|tyln|tył|หลัง|背面|後/.test(label)) return 'back';
+  if (/front|user|\bface\b|selfie|främre|vord|vorn|przedni|przód|หน้า|前/.test(label)) return 'front'; // not the FaceTime camera of a Mac
   return 'unknown';
 }
 
