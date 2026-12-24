@@ -1,0 +1,122 @@
+/* Sumerian and Akkadian in cuneiform. Everything but the font applies to a page in one of them, and to
+   its name in the language menu. */
+
+/* Only the signs this site uses: locales/README.md says how to add one. */
+@font-face {
+  font-family: 'Noto Sans Cuneiform';
+  src: url('./noto-sans-cuneiform.woff2') format('woff2');
+  font-display: block; /* empty for a moment rather than boxes */
+  unicode-range: U+20, U+A0, U+12000-1247F;
+}
+
+/* Numbered lists count like the sentences. */
+@counter-style cuneiform {
+  system: additive;
+  range: 1 59;
+  additive-symbols:
+    50 '𒐐',
+    40 '𒐏',
+    30 '𒌍',
+    20 '𒎙',
+    10 '𒌋',
+    9 '𒐎',
+    8 '𒐍',
+    7 '𒐌',
+    6 '𒐋',
+    5 '𒐊',
+    4 '𒐉',
+    3 '𒐈',
+    2 '𒈫',
+    1 '𒁹';
+  suffix: ' ';
+}
+html[lang$='-Xsux'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: cuneiform;
+}
+
+[lang$='-Xsux'] {
+  --font: 'Noto Sans Cuneiform', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Noto Sans Cuneiform', ui-monospace, monospace;
+  font-family: var(--font);
+  font-synthesis: none; /* the wedges run together when a browser thickens them */
+  overflow-wrap: break-word; /* scribes broke a line wherever it was full */
+}
+html[lang$='-Xsux'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+/* Signs have one weight. Bold words are set apart by color. */
+html[lang$='-Xsux'] :is(p, li) > b {
+  color: var(--seal);
+}
+
+/* What stays in letters sits on the line as on every other page: the name of the site, the code of
+   the language, and the names of the others in the menu but for those with a font of their own. */
+html[lang$='-Xsux']
+  :is(
+    .brand,
+    .lang-code,
+    .lang-list b:not([lang$='-Xsux'], [lang|='egy'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])
+  ) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+/* So do the numbers on the stones of the player cards, and the check mark of a player who is ready. */
+html[lang$='-Xsux'] .ready-mark,
+html[lang$='-Xsux'] .chip-stone::after {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+
+/* Labels meant for one line take two where a phone has no room for them. */
+@media (max-width: 700px) {
+  html[lang$='-Xsux'] .data-table {
+    font-size: 13px;
+  }
+  html[lang$='-Xsux'] .data-table :is(th, td) {
+    min-width: 3.6em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 540px), (orientation: landscape) and (max-height: 560px) {
+  html[lang$='-Xsux'] .seg.modes > * {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+    white-space: normal;
+    text-align: center;
+  }
+  /* four ways to play, with rooms: two rows of two */
+  html[lang$='-Xsux'] .seg.modes:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* phones held sideways: the replay button keeps to its half of the screen */
+@media (orientation: landscape) and (max-height: 560px) {
+  html[lang$='-Xsux'] .replay .btn {
+    max-width: 100%;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  html[lang$='-Xsux'] .nav a.link {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+/* small phones held sideways: the code stands in for the name of the language, as on upright ones */
+@media (max-width: 740px) {
+  html[lang$='-Xsux'] .lang-name {
+    display: none;
+  }
+  html[lang$='-Xsux'] .lang-code {
+    display: inline;
+  }
+}
+/* The names of the pages stay beside the help button, as on smaller screens, instead of in the middle. */
+@media (max-width: 1080px) {
+  html[lang$='-Xsux'] .nav-links {
+    position: static;
+    transform: none;
+  }
+}

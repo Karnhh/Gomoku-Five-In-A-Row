@@ -173,6 +173,10 @@ export default function References() {
             {t('references.onlySignsUsedHere')}
           </li>
           <li>
+            Noto Sans Cuneiform (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
+            {t('references.onlySignsUsedHere')}
+          </li>
+          <li>
             React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver&nbsp;· MIT / Apache-2.0 License
           </li>
           {import.meta.env.PROD && (

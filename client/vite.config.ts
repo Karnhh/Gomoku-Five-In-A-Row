@@ -61,8 +61,13 @@ function bundledNotices(): Plugin {
         if (!file) throw new Error(`Review the license for ${pkg.name} before distributing it`);
         return `${pkg.name} ${pkg.version}\n\n${readFileSync(join(root, file), 'utf8').trim()}`;
       });
-      const license = readFileSync(new URL('src/i18n/egyptian/LICENSE.txt', import.meta.url), 'utf8');
-      sections.push(`Noto Sans Egyptian Hieroglyphs (subset)\n\n${license.trim()}`);
+      for (const [font, folder] of [
+        ['Noto Sans Cuneiform', 'cuneiform'],
+        ['Noto Sans Egyptian Hieroglyphs', 'egyptian'],
+      ]) {
+        const license = readFileSync(new URL(`src/i18n/${folder}/LICENSE.txt`, import.meta.url), 'utf8');
+        sections.push(`${font} (subset)\n\n${license.trim()}`);
+      }
       // Vite adds a few lines of its own that load the files of a page. The rest of its license file is
       // about packages it uses itself, which are not in the site.
       const vite = dirname(createRequire(import.meta.url).resolve('vite/package.json'));

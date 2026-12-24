@@ -24,6 +24,7 @@ import './i18n/rtl.css';
 import './i18n/han.css';
 import './i18n/georgian.css';
 import './i18n/baoule.css';
+import './i18n/cuneiform/cuneiform.css';
 import './i18n/egyptian/egyptian.css';
 import './i18n/lai-sue-thai/lai-sue-thai.css';
 import { applyTheme, initialTheme } from './theme.ts';
