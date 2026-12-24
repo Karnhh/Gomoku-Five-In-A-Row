@@ -28,6 +28,8 @@ test('counts in twenties, with a sign for each place', () => {
   assert.equal(mayaNumber(225), '𝋫𝋥'); // 11 × 20 + 5
   assert.equal(mayaNumber(8_000), '𝋡𝋠𝋠𝋠');
   assert.equal(mayaNumber(-3), '−𝋣');
+  const value = (signs: string) => [...signs].reduce((sum, sign) => sum * 20 + sign.codePointAt(0)! - 0x1d2e0, 0);
+  for (const n of [...Array(8_100).keys(), 159_999, 160_000, 549_946]) assert.equal(value(mayaNumber(n)), n);
 });
 
 test('writes what is less than one in twentieths', () => {
@@ -63,6 +65,7 @@ test('spells a word by its syllables', () => {
 test('keeps names, formulas and values, and ends a sentence with a dot in the middle', () => {
   assert.equal(toGlyphs('1, 2, 3, … 10,000.', new Set()), '𝋡, 𝋢, 𝋣 𝋡𝋥𝋠𝋠');
   assert.equal(toGlyphs('w₁f₁(s) + … + wₙfₙ(s).', new Set()), 'w₁f₁(s) + … + wₙfₙ(s)');
+  assert.equal(toGlyphs('0, O, 1 ⌘⇧4', new Set(['O'])), '0, O, 1 ⌘⇧4'); // characters to type
   const glyphs = toGlyphs('¿Tu’ux JSONi’? {n} p’éel, O(bᵐ) 15.', new Set(['JSON']));
   assert.equal(read(glyphs), 'tu-u-xu JSONi-i · {n} pe-le, O(bᵐ) 𝋯');
 });

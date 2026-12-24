@@ -99,9 +99,9 @@ export function spell(word: string): string {
 
 /** Marks of a message, which stay: values, choices and bold words. */
 const MARKS = /\{\w+, (?:plural|select),|(?:=\d+|other|yes) \{|\{\w+\}|<\/?b>|[{}#]/;
-/** Formulas, coordinates and names of files, which stay too. */
+/** Formulas, coordinates, names of files, and characters to type (0 and 1 in a room code, ⌘⇧4), which stay too. */
 const FORMULAS =
-  /[\p{L}\d().^/]*[⁰¹²³⁴-⁹₀-₉ᵐₙ][\p{L}\d().^/⁰¹²³⁴-⁹₀-₉ᵐₙ]*|O\([^)]*\)+|\d[\d.]* × (?=10[⁰¹²³⁴-⁹])|\b[bmk] [=≤] \d+|[A-Z]\d+|A–O|\[y, x\]|(?:[a-z]+-)+\d[\d.]*(?:-[a-z]+)*|\d\.\d-[a-z-]+|\/api[\w/]*/u;
+  /[\p{L}\d().^/]*[⁰¹²³⁴-⁹₀-₉ᵐₙ][\p{L}\d().^/⁰¹²³⁴-⁹₀-₉ᵐₙ]*|O\([^)]*\)+|\d[\d.]* × (?=10[⁰¹²³⁴-⁹])|\b[bmk] [=≤] \d+|[A-Z]\d+|A–O|\[y, x\]|\b0, O, 1\b|⌘\S+|(?:[a-z]+-)+\d[\d.]*(?:-[a-z]+)*|\d\.\d-[a-z-]+|\/api[\w/]*/u;
 const WORDS = /Tic-Tac-Toe|x-no’oj|[\p{L}’]+/u;
 const NUMBERS = /\d+(?:,\d{3})*(?:\.\d+)?/;
 const TOKENS = new RegExp([MARKS, FORMULAS, WORDS, NUMBERS].map((r) => `(${r.source})`).join('|'), 'gu');

@@ -20,6 +20,15 @@ test('writes numbers with a sign for each power of ten', () => {
   assert.equal(egyptianNumber(1_600_000_000), '𓁨\u00a0𓆼𓍧');
   assert.equal(egyptianNumber(0), '𓄤');
   assert.equal(egyptianNumber(-3), '−𓏼');
+  const groups = [1, 10, 100, 1_000, 10_000, 100_000].flatMap((ten) =>
+    Array.from({ length: 9 }, (_, i) => ten * (i + 1)),
+  );
+  const worth = new Map(groups.map((n) => [egyptianNumber(n), n]).filter(([signs]) => [...String(signs)].length === 1));
+  for (let n = 1; n < 11_000; n++)
+    assert.equal(
+      [...egyptianNumber(n)].reduce((sum, sign) => sum + Number(worth.get(sign)), 0),
+      n,
+    );
 });
 
 test('writes a fraction as a sum of different parts', () => {
