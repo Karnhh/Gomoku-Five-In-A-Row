@@ -79,9 +79,6 @@ html[lang|='och'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .bes
 html[lang|='och'] :is(p, li, .callout) {
   line-height: 1.75;
 }
-html[lang|='och'] .lang-name {
-  line-height: 1.7; /* its box cuts off what does not fit the line */
-}
 
 /* What stays in letters sits on the line as on every other page: the name of the site, the code of
    the language, and the names of the others in the menu but for those with a font of their own. */

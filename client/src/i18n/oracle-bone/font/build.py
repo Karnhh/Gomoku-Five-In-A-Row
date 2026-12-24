@@ -20,11 +20,12 @@ from signs import LATE, SIGNS
 sys.path.append(str(Path(__file__).parents[2]))
 from strokes import curves, flatten, outlines  # noqa: E402
 
-# How tall a sign is and where it starts, in a thousandth of the font size; the room on either side of it.
-# The late scribes wrote small and close.
+# How tall a sign is and where it starts, in a thousandth of the font size; the room on either side of it;
+# and how much larger the page shows the font (size-adjust in oracle-bone.css). The late scribes wrote small
+# and close.
 STYLES = {
-    'Oracle Bone Early': ('early', SIGNS, 880, -90, 62),
-    'Oracle Bone Late': ('late', {**SIGNS, **LATE}, 800, -50, 74),
+    'Oracle Bone Early': ('early', SIGNS, 880, -90, 62, 1.28),
+    'Oracle Bone Late': ('late', {**SIGNS, **LATE}, 800, -50, 74, 1.22),
 }
 LEAST = 420  # the width of the narrowest sign, or 一 and 十 would touch their neighbors
 
@@ -56,7 +57,7 @@ def draw(strokes, half, height, foot, side):
 
 
 def build(family, weight, style, half):
-    file, signs, height, start, side = STYLES[family]
+    file, signs, height, start, side, larger = STYLES[family]
     glyphs, widths, characters = {}, {}, {}
 
     def add(glyph_name, drawn, width, *codes):
@@ -74,7 +75,7 @@ def build(family, weight, style, half):
     fb.setupGlyf(glyphs)
     table = fb.font['glyf']
     fb.setupHorizontalMetrics({g: (widths[g], getattr(table[g], 'xMin', 0) or 0) for g in glyphs})
-    top, foot = 1116, -534  # as IBM Plex Sans Thai, whose lines it shares
+    top, foot = round(1116 / larger), round(-534 / larger)  # on the page as IBM Plex Sans Thai, whose lines it shares
     fb.setupHorizontalHeader(ascent=top, descent=foot)
     fb.setupNameTable({
         'copyright': 'Drawn for the Gomoku site after the shapes of the inscriptions',

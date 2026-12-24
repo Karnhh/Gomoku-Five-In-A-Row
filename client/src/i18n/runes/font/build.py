@@ -28,6 +28,7 @@ SIDE = 62  # room on either side of a rune
 DIGIT_SIDE = 58
 ZERO = 0xFF10
 MARKS = '\u0308\u030a'
+LARGER = {'Runes Staveless': 1.18}  # how the page shows it, see size-adjust in runes.css
 
 FONTS = {
     'Runes': RUNES,
@@ -91,7 +92,8 @@ def build(family, weight, style, half, digit_half):
     fb.setupGlyf(glyphs)
     table = fb.font['glyf']
     fb.setupHorizontalMetrics({g: (widths[g], getattr(table[g], 'xMin', 0) or 0) for g in glyphs})
-    top, foot = 1116, -534  # as IBM Plex Sans Thai, whose lines it shares
+    larger = LARGER.get(family, 1)
+    top, foot = round(1116 / larger), round(-534 / larger)  # on the page as IBM Plex Sans Thai, whose lines it shares
     fb.setupHorizontalHeader(ascent=top, descent=foot)
     file = family.replace(' ', '-').lower()
     fb.setupNameTable({
