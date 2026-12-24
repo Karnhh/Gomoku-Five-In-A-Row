@@ -268,18 +268,18 @@ function facingOf(device: MediaDeviceInfo): Facing {
   if (modes.includes('environment')) return 'back';
   if (modes.includes('user')) return 'front';
   const label = device.label.toLowerCase();
-  if (/back|rear|environment|world|หลัง|背面/.test(label)) return 'back';
-  if (/front|user|\bface\b|selfie|หน้า|前面/.test(label)) return 'front'; // not the FaceTime camera of a Mac
+  if (/back|rear|environment|world|bakre|หลัง|背面/.test(label)) return 'back';
+  if (/front|user|\bface\b|selfie|främre|หน้า|前面/.test(label)) return 'front'; // not the FaceTime camera of a Mac
   return 'unknown';
 }
 
-/** Names as macOS, iOS and Android give them, in English, Thai, Japanese, German and Polish. */
+/** Names as macOS, iOS and Android give them, in English, Thai, Japanese, German, Swedish and Polish. */
 function kindOf(label: string): Kind {
   const l = label.toLowerCase();
-  if (/desk ?view|โต๊ะ|デスクビュー|schreibtisch|blatu/.test(l)) return 'desk';
+  if (/desk ?view|โต๊ะ|デスクビュー|schreibtisch|bordsvisning|blatu/.test(l)) return 'desk';
   if (/iphone/.test(l)) return 'iphone';
-  if (/dual|triple|คู่|สามตัว|สามเลนส์|デュアル|トリプル/.test(l)) return 'multi';
-  if (/ultra[ -]?(wide|weit)|อัลตร้าไวด์|อัลตราไวด์|超広角|ultraszerok/.test(l)) return 'ultra';
+  if (/dual|triple|dubbel|trippel|คู่|สามตัว|สามเลนส์|デュアル|トリプル/.test(l)) return 'multi';
+  if (/ultra[ -]?(wide|weit|vid)|อัลตร้าไวด์|อัลตราไวด์|超広角|ultraszerok/.test(l)) return 'ultra';
   if (/tele|เทเล|望遠/.test(l)) return 'tele';
   return null;
 }

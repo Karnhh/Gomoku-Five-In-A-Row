@@ -1,0 +1,11 @@
+{
+  "tagline": "Turas om att placera stenar på ett bräde med 15 × 15 linjer.\nFå fem i rad åt valfritt håll så vinner du.",
+  "taglineNarrow": "Turas om att placera stenar\npå ett bräde med 15 × 15 linjer.\nFå fem i rad åt valfritt håll\nså vinner du.",
+  "fiveInRow": "Fem i rad",
+  "playNow": "Spela nu",
+  "exampleGame": "Exempelparti",
+  "pauseGameReplay": "Pausa uppspelningen av partiet",
+  "resumeGameReplay": "Fortsätt uppspelningen av partiet",
+  "gameReplay": "Uppspelning av partiet",
+  "move": "Drag {move}"
+}
