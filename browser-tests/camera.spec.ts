@@ -101,22 +101,27 @@ test('a Mac offers its own camera, the iPhone and Desk View', async ({ visit }) 
   ]);
 });
 
-test('the cameras of a Mac in German are known too', async ({ visit }) => {
-  const visitor = await openCamera(
-    visit,
-    [
-      { id: 'mac', label: 'MacBook Pro-Kamera' },
-      { id: 'phone', label: 'Pat Kamera' },
-      { id: 'desk', label: 'Pat Schreibtischansicht-Kamera' },
-    ],
-    { lang: 'de', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
-  );
-  await expect(view(visitor.page).locator('option')).toHaveText([
-    `Pat Schreibtischansicht-Kamera (${visitor.text('photo.looksDownAtDeskGood')})`,
-    `Pat Kamera (${visitor.text('photo.iphoneCameraThroughContinuityCamera')})`,
-    `MacBook Pro-Kamera (${visitor.text('photo.builtInCamera')})`,
-  ]);
-});
+for (const [lang, mac, phone, desk] of [
+  ['de', 'MacBook Pro-Kamera', 'Pat Kamera', 'Pat Schreibtischansicht-Kamera'],
+  ['sv', 'MacBook Pro-kamera', 'Pat kamera', 'Pat Bordsvisning-kamera'],
+  ['yue', 'MacBook Pro相機', 'Pat相機', 'Pat桌上視角相機'],
+])
+  test(`the cameras of a Mac are known in other languages too: ${lang}`, async ({ visit }) => {
+    const visitor = await openCamera(
+      visit,
+      [
+        { id: 'mac', label: mac },
+        { id: 'phone', label: phone },
+        { id: 'desk', label: desk },
+      ],
+      { lang, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+    );
+    await expect(view(visitor.page).locator('option')).toHaveText([
+      `${desk} (${visitor.text('photo.looksDownAtDeskGood')})`,
+      `${phone} (${visitor.text('photo.iphoneCameraThroughContinuityCamera')})`,
+      `${mac} (${visitor.text('photo.builtInCamera')})`,
+    ]);
+  });
 
 test('zoom, light and flash reach the camera', async ({ visit }) => {
   const visitor = await openCamera(visit, IPHONE);

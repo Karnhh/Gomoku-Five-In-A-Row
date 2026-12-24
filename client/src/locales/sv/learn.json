@@ -133,7 +133,7 @@
   "pressCropToBoardAnd": "<b>Läs igen (valfritt)</b> Tryck på ”Beskär till brädet och läs igen”: brädet klipps ut ur originalbilden med hjälp av de hörn som hittats, så att det får fler pixlar, och modellen läser det en gång till. Punkter där de två läsningarna skiljer sig åt får en ring så att de kan kontrolleras.",
   "boardIsShownWithPoints": "<b>{label}</b> Brädet visas med ringar runt de punkter som ska kontrolleras, och en människa kan rätta det innan det används. Sedan väljer motorn från avsnitt 2–8 draget; det gör modellen aldrig.",
   "stepThroughIt": "Gå igenom steg för steg",
-  "thisDemoUsesStandIn": "Den här demon använder en låtsasmodell som gör samma sorts misstag som riktiga modeller, och ingenting skickas någonstans. De 3 grindarna är samma kod som kontrollerar verkliga läsningar.",
+  "thisDemoUsesStandIn": "Den här demonstrationen använder en låtsasmodell som gör samma sorts misstag som riktiga modeller, och ingenting skickas någonstans. De 3 grindarna är samma kod som kontrollerar verkliga läsningar.",
   "whyModelPointsInsteadOf": "Varför modellen pekar i stället för att skriva av brädet",
   "firstVersionAskedModelTo": "Den första versionen bad modellen skriva av brädet som 15 rader med tecken. Då måste den räkna linjer, vilket bildmodeller är dåliga på, så stenarna hamnade en eller två linjer fel. Att peka på platser i en bild är de här modellerna bra på, och att räkna linjer får den symboliska delen göra.",
   "methodGemini35Flash": "Metod (gemini-3.5-flash-lite)",
