@@ -1,9 +1,7 @@
 // Keep hand-picked line breaks while CSS scales the type to the available width.
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ElementType } from 'react';
-
-const fontOf = (style: CSSStyleDeclaration) =>
-  `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+import { fontOf, whenFontsArrive } from './textFonts.ts';
 
 /**
  * Width of the widest line, in em of the element's own font. Measured at the size it is shown in: Apple's
@@ -40,8 +38,7 @@ export function Lines({
   const [em, setEm] = useState<{ wide: number; narrow: number } | null>(null);
   const [useNarrow, setUseNarrow] = useState(false);
 
-  // Measure again whenever fonts have arrived. (Asking whether one is missing is no use: Safari says no
-  // as soon as it shows a spare font instead.)
+  // Measure at once, with a spare font if need be, and again when the right one has arrived.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -51,8 +48,7 @@ export function Lines({
       setEm((old) => (old?.wide === wideEm && old.narrow === narrowEm ? old : { wide: wideEm, narrow: narrowEm }));
     };
     measure();
-    document.fonts.addEventListener('loadingdone', measure);
-    return () => document.fonts.removeEventListener('loadingdone', measure);
+    return whenFontsArrive([el], measure);
   }, [wide, narrow]);
 
   // the wide set is used while it fits at `min` px or more
