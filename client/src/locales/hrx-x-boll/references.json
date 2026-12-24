@@ -28,6 +28,7 @@
   "figureOf572LinesIs": "Die Zaal 572 (Linje) is fum Kode fun der Seit gerechend un werd fun em Test gepriefd; 549.946 is, wiffel Knipp de ganz Spielbaam fun Tic-Tac-Toe hod, das nemmd die Seit „Tëorie“ fer se fergleiche.",
   "wordsInHieroglyphs": "Die Werter in Hiroglife, eens nohm annre ausgesuchd, mit Bedeidung un Schreivweis noh {dictionary}. Wo’s uff Alt-Ëghiptisch keen Wort gebbd, stehd en ehnliches: de Bot is en Uschebti.",
   "lettersOfLaiSueThai": "Die Zeiche un Schreivweis fun Lai Sue Thai, gezeichend un ausgesuchd fer die Seit, noh de alt Schrift fun Ram Khamhaeng ({source}).",
+  "wordsCheckedAgainst": "Die Werter uff {language}, eens nohm annre mit {dataset} vergliche. Die Setz sin fun der Seit.",
   "fontsAndSoftware": "Schrifte un Programe",
   "fontFilesFromFontsourceServed": "Schriftdateie fun Fontsource, fun der Seit geschickd",
   "onlySignsUsedHere": "nore die Zeiche, wo do gebrauchd werre, fun der Seit geschickd",

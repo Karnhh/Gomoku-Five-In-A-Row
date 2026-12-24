@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [twelve languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [fifteen languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -140,12 +140,15 @@ The globe button in the header changes the language. A first visit starts in the
 | Thai             | ไทย, ลายสือไท               | also in Lai Sue Thai, the script and spelling of the Sukhothai age |
 | English          | English (US), English (UK) | American and British spelling                                      |
 | German           | Deutsch                    |                                                                    |
+| Swedish          | Svenska                    |                                                                    |
 | Polish           | Polski                     |                                                                    |
 | Friulian         | Furlan                     | from the northeast of Italy                                        |
 | Hunsrik          | Hunsrik, Hunsrickisch      | from southern Brazil, spelled by sound or closer to German         |
 | Persian          | فارسی                      | the whole page runs from right to left                             |
 | Georgian         | ქართული                    |                                                                    |
+| Baoulé           | Wawle                      | from Côte d’Ivoire                                                 |
 | Swati            | siSwati                    |                                                                    |
+| Cantonese        | 廣東話                     | as spoken in Hong Kong, in traditional characters                  |
 | Japanese         | 日本語                     |                                                                    |
 | Tahitian         | Reo Tahiti                 |                                                                    |
 | Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                              |
@@ -627,7 +630,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [12 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [15 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -761,12 +764,15 @@ flowchart TB
 | ไทย       | ไทย, ลายสือไท               | มีแบบลายสือไทด้วย ใช้ตัวอักษรและตัวสะกดสมัยสุโขทัย     |
 | อังกฤษ     | English (US), English (UK) | สะกดแบบอเมริกันและแบบบริติช                      |
 | เยอรมัน    | Deutsch                    |                                              |
+| สวีเดน     | Svenska                    |                                              |
 | โปแลนด์    | Polski                     |                                              |
 | ฟรูลี       | Furlan                     | จากตะวันออกเฉียงเหนือของอิตาลี                    |
 | ฮุนสริก     | Hunsrik, Hunsrickisch      | จากทางใต้ของบราซิล สะกดตามเสียงหรือสะกดใกล้เยอรมัน |
 | เปอร์เซีย   | فارسی                      | ทั้งหน้าเรียงจากขวาไปซ้าย                         |
 | จอร์เจีย    | ქართული                    |                                              |
+| เบาเล     | Wawle                      | จากโกตดิวัวร์                                   |
 | สวาติ      | siSwati                    |                                              |
+| กวางตุ้ง    | 廣東話                     | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม             |
 | ญี่ปุ่น       | 日本語                     |                                              |
 | ตาฮิตี      | Reo Tahiti                 |                                              |
 | อียิปต์โบราณ | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                    |

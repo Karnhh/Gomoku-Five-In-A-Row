@@ -1,0 +1,11 @@
+{
+  "tagline": "喺15 × 15嘅棋盤上輪流落子。\n橫、直、斜連成五子就贏。",
+  "taglineNarrow": "喺15 × 15嘅棋盤上輪流落子。\n橫、直、斜連成五子就贏。",
+  "fiveInRow": "五子連珠",
+  "playNow": "即刻玩",
+  "exampleGame": "示範對局",
+  "pauseGameReplay": "暫停重播",
+  "resumeGameReplay": "繼續重播",
+  "gameReplay": "對局重播",
+  "move": "第{move}步"
+}

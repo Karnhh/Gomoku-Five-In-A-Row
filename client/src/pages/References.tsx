@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
+import { languageName } from '../i18n/languages.ts';
 
 /** One source. It keeps the direction of its own title, so its full stop stays at its end. */
 function Source({ children }: { children: ReactNode }) {
@@ -15,7 +16,7 @@ function Source({ children }: { children: ReactNode }) {
 
 /** The list of sources. */
 export default function References() {
-  const { t, rich } = useLang();
+  const { t, rich, lang } = useLang();
   return (
     <main className="page refs-page">
       <span className="tag">{t('common.references')}</span>
@@ -143,6 +144,16 @@ export default function References() {
               source: (
                 <a href="https://th.wikisource.org/wiki/ประชุมจารึกสยาม/ภาคที่_1/หลักที่_1" target="_blank" rel="noreferrer">
                   Wikisource
+                </a>
+              ),
+            })}
+          </li>
+          <li>
+            {rich('references.wordsCheckedAgainst', {
+              language: languageName('bci', lang) ?? 'Baoulé',
+              dataset: (
+                <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
+                  SMOL (Google, CC BY 4.0)
                 </a>
               ),
             })}
