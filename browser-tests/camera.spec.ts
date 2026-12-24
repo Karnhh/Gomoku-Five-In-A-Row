@@ -1,5 +1,5 @@
 // Taking a picture of a board with the camera, on devices with many, few and difficult cameras.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { giveCameras } from './support/cameras.ts';
 import type { FakeCamera } from './support/cameras.ts';
 import { expect, test } from './support/visitor.ts';
@@ -41,12 +41,12 @@ async function openCamera(
   return visitor;
 }
 
-/** The color in the middle of the picture that was taken. */
-const colorTaken = (page: Page) =>
-  page.locator('.ns-shot img').evaluate(async (img: HTMLImageElement) => {
-    await img.decode();
+/** The color in the middle of the picture that was taken, or of what the camera shows. */
+const colorOf = (picture: Locator) =>
+  picture.evaluate(async (from: HTMLImageElement | HTMLVideoElement) => {
+    if (from instanceof HTMLImageElement) await from.decode();
     const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
-    pen.drawImage(img, img.naturalWidth / 2, img.naturalHeight / 2, 1, 1, 0, 0, 1, 1);
+    pen.drawImage(from, 0, 0, 1, 1);
     return [...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)];
   });
 
@@ -55,9 +55,11 @@ test('a photo is taken with the main lens and read, and the camera goes off', as
   const { page } = visitor;
   await expect(view(page).locator('select')).toHaveValue('main');
   expect(await on(page)).toEqual(['main']);
+  // WebKit may begin a drawn camera with an empty picture; a person waits until there is something to see
+  await expect.poll(async () => (await colorOf(page.locator('.ns-camera video')))[1]).toBeGreaterThan(200);
   await shutter(visitor).click();
   await expect(page.locator('.ns-shot img')).toBeVisible();
-  const [red, green] = await colorTaken(page);
+  const [red, green] = await colorOf(page.locator('.ns-shot img'));
   expect(green).toBeGreaterThan(200);
   expect(red).toBeLessThan(60);
   expect(await on(page)).toEqual([]);
@@ -144,7 +146,7 @@ test('night mode makes a dark picture brighter', async ({ visit }) => {
   await view(page).locator('input[type=checkbox]').last().check();
   await shutter(visitor).click();
   await expect(page.locator('.ns-shot img')).toBeVisible();
-  const [red, green, blue] = await colorTaken(page);
+  const [red, green, blue] = await colorOf(page.locator('.ns-shot img'));
   expect(red).toBeGreaterThan(80); // three times as bright, at most
   expect(red).toBeLessThan(110);
   expect(green).toBeGreaterThan(blue);

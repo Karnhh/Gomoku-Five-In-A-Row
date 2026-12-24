@@ -73,7 +73,7 @@
   "thinkingTime": "𓊢𓂝𓅱𓇳 𓈖 𓇋𓃀𓃙𓀁",
   "timeLimit": "𓇥𓂋 𓈖 𓈖𓍇𓏌𓏲𓇳",
   "thinkingLabel": "𓇋𓃀𓃙𓀁𓆑",
-  "doneInS": "𓂝𓂋𓈎𓍼𓏛 𓅓 𓄿𓏏𓄁𓇳 𓈖𓆓𓋴𓅪 {seconds}",
+  "doneInS": "𓄿𓏏𓄁𓇳 𓈖𓆓𓋴𓅪 {seconds}",
   "thinkingDepthFinished": "𓇋𓃀𓃙𓀁𓆑 · 𓈖𓌰𓅓𓏏𓏏𓂻 {depth}",
   "stop": "𓊢𓂝𓂻",
   "depth": "𓈖𓌰𓅓𓏏𓏏𓂻",
