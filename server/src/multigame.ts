@@ -71,7 +71,7 @@ export interface MultiRoom {
   updatedAt: Date;
 }
 
-/** A player or spectator who polled within this many ms counts as online. */
+/** A player or spectator who polled within this many ms counts as online. Hidden pages poll every 3 s (client/src/online/pollPace.ts). */
 export const ONLINE_WINDOW_MS = 6000;
 /** a player to move who has not polled for this long loses the turn… */
 export const OFFLINE_SKIP_MS = 30_000;
