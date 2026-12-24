@@ -160,6 +160,29 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a word before the noun shows the number
   },
   { code: 'egy-Egyp', name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖' },
+  {
+    code: 'sux-Xsux',
+    name: '𒅴𒂠', // "tongue of the land"
+    names: {
+      th: 'สุเมเรียน',
+      'th-x-laisue': 'สุเมรยน',
+      en: 'Sumerian',
+      de: 'Sumerisch',
+      sv: 'sumeriska',
+      pl: 'sumeryjski',
+      fur: 'sumeric',
+      hrx: 'Sumeerix',
+      'hrx-x-boll': 'Sumerisch',
+      fa: 'سومری',
+      ka: 'შუმერული',
+      bci: 'Sumɛli aniɛn',
+      ss: 'SiSumeri',
+      yue: '蘇美爾文',
+      ja: 'シュメール語',
+      ty: 'Tumera tahito',
+      'egy-Egyp': '𓋴𓅱𓅓𓂋𓈉',
+    },
+  },
 ] as const satisfies readonly Language[];
 
 export type Lang = (typeof allLanguages)[number]['code'];
