@@ -28,6 +28,7 @@
   "figureOf572LinesIs": "Siffran 572 linjer är beräknad av den här webbplatsens kod och kontrolleras av ett enhetstest; 549 946 är antalet noder i hela spelträdet för tre i rad, som sidan Teori jämför med.",
   "wordsInHieroglyphs": "Orden i hieroglyfer, valda efter att betydelser och stavningar slagits upp en för en i {dictionary}. Där fornegyptiskan saknar ett ord får ett närliggande stå i stället: boten är en ushebti.",
   "lettersOfLaiSueThai": "Bokstäverna och stavningen i lai sue thai, ritade och valda för den här webbplatsen efter Ramkhamhaeng-inskriften ({source}).",
+  "wordsCheckedAgainst": "Orden på {language}, kontrollerade ett och ett mot {dataset}. Meningarna är webbplatsens egna.",
   "fontsAndSoftware": "Typsnitt och programvara",
   "fontFilesFromFontsourceServed": "typsnittsfiler från Fontsource, levererade av den här webbplatsen",
   "onlySignsUsedHere": "bara de tecken som används här, levererade av den här webbplatsen",

@@ -116,6 +116,8 @@ export const allLanguages = [
       fa: 'بائوله',
       ka: 'ბაულე',
       ja: 'バウレ語',
+      sv: 'baule',
+      yue: '鮑勒文',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word after the noun shows the number

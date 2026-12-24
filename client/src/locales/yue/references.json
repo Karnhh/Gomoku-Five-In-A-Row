@@ -28,6 +28,7 @@
   "figureOf572LinesIs": "572條線呢個數字係由呢個網站嘅程式碼計出嚟，再由單元測試檢查；549,946係井字過三關成棵博弈樹嘅節點數目，「理論」頁用嚟做比較。",
   "wordsInHieroglyphs": "象形文字嘅字詞，逐個喺{dictionary}查過意思同寫法先揀。古埃及文冇嘅詞，就用意思相近嘅代替：電腦對手叫做「烏沙布提」。",
   "lettersOfLaiSueThai": "素可泰古泰文嘅字母同拼法，係為呢個網站參考蘭甘亨石碑（{source}）畫同揀嘅。",
+  "wordsCheckedAgainst": "{language}嘅字詞，逐個同{dataset}對照過。句子係呢個網站自己寫嘅。",
   "fontsAndSoftware": "字型同軟件",
   "fontFilesFromFontsourceServed": "Fontsource嘅字型檔，由呢個網站提供",
   "onlySignsUsedHere": "淨係呢度用到嘅符號，由呢個網站提供",
