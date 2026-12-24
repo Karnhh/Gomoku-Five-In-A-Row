@@ -1,0 +1,86 @@
+/* Japanese and Cantonese. Their letters come from the device, which has them on every current system, by
+   name, so that nobody gets the shapes of another country: 角 and 直 differ. Latin letters and digits keep
+   the site's font.
+   The first font of a list also sets where the text sits in its line. IBM Plex Sans Thai leaves room for
+   tone marks above the letters, which would lift kanji off the middle of a button, so the font of the
+   language goes first, limited to its letters and the space (Chrome looks for the font that has the space). */
+@font-face {
+  font-family: 'Japanese';
+  font-weight: 100 500;
+  src:
+    local('HiraginoSans-W4'), local('HiraginoSans-W3'), local('NotoSansCJKjp-Regular'), local('NotoSansJP-Regular'),
+    local('BIZ UDPGothic'), local('Meiryo');
+  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Japanese';
+  font-weight: 600 900;
+  src:
+    local('HiraginoSans-W6'), local('NotoSansCJKjp-Bold'), local('NotoSansJP-Bold'), local('BIZ UDPGothic Bold'),
+    local('Meiryo Bold');
+  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Cantonese';
+  font-weight: 100 500;
+  src:
+    local('PingFangHK-Regular'), local('PingFang HK'), local('NotoSansCJKhk-Regular'), local('NotoSansHK-Regular'),
+    local('Microsoft JhengHei');
+  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Cantonese';
+  font-weight: 600 900;
+  src:
+    local('PingFangHK-Semibold'), local('PingFang HK Semibold'), local('NotoSansCJKhk-Bold'), local('NotoSansHK-Bold'),
+    local('Microsoft JhengHei Bold');
+  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+}
+[lang|='ja'] {
+  /* Helvetica Neue, Segoe UI and Roboto are here for Greek: the fonts of these languages draw a wide α and β. */
+  --latin-first:
+    'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP',
+    'BIZ UDPGothic', Meiryo, system-ui, sans-serif;
+  --font: 'Japanese', var(--latin-first);
+  --mono: 'IBM Plex Mono', 'Japanese', ui-monospace, Menlo, Consolas, 'Hiragino Sans', 'Noto Sans CJK JP', monospace;
+}
+[lang|='yue'] {
+  --latin-first:
+    'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'PingFang HK', 'Noto Sans CJK HK', 'Noto Sans HK',
+    'Microsoft JhengHei', system-ui, sans-serif;
+  --font: 'Cantonese', var(--latin-first);
+  --mono: 'IBM Plex Mono', 'Cantonese', ui-monospace, Menlo, Consolas, 'PingFang HK', 'Noto Sans CJK HK', monospace;
+  -webkit-locale: 'zh-HK'; /* where none of these has a letter, the browser's own choice knows this tag */
+}
+:is([lang|='ja'], [lang|='yue']) {
+  font-family: var(--font);
+  line-break: strict; /* no small kana, long-vowel mark or closing mark at the start of a line */
+  overflow-wrap: anywhere;
+}
+/* Digits centered by their cap height (see styles.css) need the metrics of their own font, and the
+   logo stays where it is in every language. */
+:is(:lang(ja), :lang(yue)) :is(.brand, svg text, .anode-n, .anode-mark, .arch-verdict, .lg.key, .lg.block) {
+  font-family: var(--latin-first);
+}
+/* The tight spacing of Latin headings makes square letters touch. */
+:is(:lang(ja), :lang(yue)) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+:is(:lang(ja), :lang(yue)) :is(p, li, .callout) {
+  line-height: 1.8;
+}
+/* Short texts break between phrases, not inside a word, where the browser can tell them apart: Chrome
+   can in Japanese. Running text breaks anywhere, as in a book. */
+:lang(ja) :is(h1, h2, h3, th, td, label, button, summary, figcaption, .btn, .status, .muted:not(.small), .tag) {
+  word-break: auto-phrase;
+}
+/* Elsewhere there are no phrases to go by: the shortest texts break at spaces and punctuation. Only
+   those that fit between two marks: Safari cuts a longer one anywhere, even before a comma. */
+:lang(yue) :is(h1, h2, h3, .btn, .status) {
+  word-break: keep-all;
+}
+@supports not (word-break: auto-phrase) {
+  :lang(ja) :is(.btn, .status) {
+    word-break: keep-all;
+  }
+}

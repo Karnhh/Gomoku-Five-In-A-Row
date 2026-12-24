@@ -1,4 +1,4 @@
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 
 type ConfirmActionsProps = {
   confirmLabel: string;
@@ -20,7 +20,7 @@ export default function ConfirmActions({
   return (
     <div className="confirm-actions">
       <button type="button" className="btn" data-dialog-cancel="" disabled={disabled} onClick={onCancel}>
-        {cancelLabel ?? t('ยกเลิก', 'Cancel')}
+        {cancelLabel ?? t('common.cancel')}
       </button>
       <button type="button" className="btn primary" disabled={disabled} onClick={onConfirm}>
         {confirmLabel}

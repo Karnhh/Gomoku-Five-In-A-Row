@@ -1,21 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
+import { useUnsavedWork } from '../newVersion.ts';
+import { PollPace, TICK_MS } from './pollPace.ts';
+import type { PacedRoom } from './pollPace.ts';
 import { roomProblem } from './roomTransport.ts';
-import type { RoomAction } from './roomTransport.ts';
+import type { RoomAction, RoomProblem } from './roomTransport.ts';
 import { forgetToken, saveToken, seatKey } from './seat.ts';
 
 type Join = (code: string, key: string) => Promise<{ token: string } | { spectator: true }>;
 type Read<T> = (code: string, token: string | null) => Promise<T>;
 
+/** Signs that somebody is at the page. */
+const STIRS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'focus'];
+
 /** The same retry, seat and expiry rules apply to both kinds of room. */
-export function useRoomConnection<T>(
+export function useRoomConnection<T extends PacedRoom>(
   code: string,
   join: Join,
   read: Read<T>,
   readOther: Read<unknown>,
   otherPath: string,
-  accept: (room: T) => void,
+  show: (room: T) => void,
 ) {
   const navigate = useNavigate();
   const { t } = useLang();
@@ -24,14 +30,24 @@ export function useRoomConnection<T>(
   const [notice, setNotice] = useState('');
   const [token, setToken] = useState(() => seatKey(code));
   const [saved, setSaved] = useState(true);
-  const [problem, setProblem] = useState<ReturnType<typeof roomProblem> | null>(null);
+  useUnsavedWork(!saved); // the seat is known to this page only
+  const [problem, setProblem] = useState<RoomProblem | null>(null);
   const [revision, setRevision] = useState(0);
+  const [pace] = useState(() => new PollPace(performance.now()));
+  const accept = useCallback(
+    (room: T) => {
+      pace.saw(room, performance.now());
+      show(room);
+    },
+    [pace, show],
+  );
 
   useEffect(() => {
     let alive = true;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let interval: ReturnType<typeof setInterval> | undefined;
     let reading = false;
+    let joined = false; // before that a poll would ask as a stranger
     let key = seatKey(code);
 
     function failed(error: unknown, joining: boolean) {
@@ -51,6 +67,7 @@ export function useRoomConnection<T>(
     async function poll() {
       if (!alive || reading || acting.current) return;
       reading = true;
+      pace.asked(performance.now());
       try {
         const view = await read(code, key);
         if (alive) {
@@ -62,6 +79,24 @@ export function useRoomConnection<T>(
       } finally {
         reading = false;
       }
+    }
+
+    function tick() {
+      if (pace.due(document.hidden, performance.now())) void poll();
+    }
+
+    /** Whoever comes back sees the room as it is now, not as it was up to three seconds ago. */
+    function stir() {
+      const now = performance.now();
+      const slow = pace.slow(document.hidden, now);
+      pace.stirred(now);
+      if (slow && joined) void poll();
+    }
+
+    function turnedUp() {
+      if (document.hidden) return;
+      pace.stirred(performance.now());
+      if (joined) void poll();
     }
 
     async function attempt() {
@@ -76,7 +111,8 @@ export function useRoomConnection<T>(
           forgetToken(code, key);
         } else throw new Error('invalid join response');
         setToken(key);
-        interval = setInterval(poll, 1000);
+        joined = true;
+        interval = setInterval(tick, TICK_MS);
         void poll();
       } catch (error) {
         if (!alive) return;
@@ -91,13 +127,17 @@ export function useRoomConnection<T>(
       }
     }
 
+    for (const event of STIRS) window.addEventListener(event, stir, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', turnedUp);
     void attempt();
     return () => {
       alive = false;
+      for (const event of STIRS) window.removeEventListener(event, stir, { capture: true });
+      document.removeEventListener('visibilitychange', turnedUp);
       clearTimeout(retry);
       clearInterval(interval);
     };
-  }, [code, join, read, readOther, otherPath, accept, navigate, revision]);
+  }, [code, join, read, readOther, otherPath, accept, navigate, pace, revision]);
 
   function retry() {
     setProblem(null);
@@ -117,14 +157,10 @@ export function useRoomConnection<T>(
         return true;
       }
       if (result.room !== undefined) accept(result.room);
-      setNotice(
-        result.status !== 0
-          ? t('สถานะห้องเปลี่ยนไปแล้ว ลองอีกครั้ง', 'The room has changed. Please try again.')
-          : t('เชื่อมต่อไม่ได้ ลองอีกครั้ง', 'Could not connect. Please try again.'),
-      );
+      setNotice(result.status !== 0 ? t('online.roomHasChangedPleaseTry') : t('online.couldNotConnectPleaseTry'));
       return false;
     } catch {
-      setNotice(t('เชื่อมต่อไม่ได้ ลองอีกครั้ง', 'Could not connect. Please try again.'));
+      setNotice(t('online.couldNotConnectPleaseTry'));
       return false;
     } finally {
       acting.current = false;

@@ -1,0 +1,380 @@
+.analyze-page {
+  padding-top: 20px;
+}
+.analyze-page h1 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+.analyze-side .tabs {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: nowrap;
+}
+.analyze-side .tabs button {
+  flex: 1 1 auto;
+  padding-inline: 6px;
+  white-space: normal;
+}
+.analyze-side .panel,
+.analyze-side .ns-card {
+  padding: 16px;
+  margin: 0;
+}
+/* in the side panel the title and its explanation read top to bottom */
+.analyze-side .ns-head {
+  flex-direction: column;
+  gap: 4px;
+}
+.workspace > p[role='status'] {
+  margin: 12px 0 0;
+}
+.analyze-side .ns-final {
+  display: flex;
+  flex-direction: column;
+}
+.ns-final-board {
+  max-width: 280px;
+}
+.workspace.preview .turn-row,
+.workspace.preview .board-tools,
+.workspace.preview .help {
+  display: none;
+}
+.workspace.preview .goban {
+  opacity: 0.8;
+}
+.workspace .help {
+  font-size: 14px;
+}
+@media (min-width: 1080px) {
+  .analyze-page {
+    max-width: 1440px;
+    padding-left: max(4vw, env(safe-area-inset-left));
+    padding-right: max(4vw, env(safe-area-inset-right));
+  }
+  .analyze-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(380px, 1fr);
+    gap: 32px;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0 18px;
+  }
+  .workspace .board-tools.top,
+  .workspace .board-tools.top .seg {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .workspace .board-tools.top .field-label {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .workspace > :not(.top) {
+    grid-column: 2;
+  }
+  .workspace .goban {
+    grid-row: 1;
+    max-width: calc(100dvh - var(--nav-h) - 112px);
+    margin: auto;
+  }
+}
+@media (max-width: 920px) and (orientation: portrait), (max-width: 499.98px) {
+  .analyze-page {
+    padding-top: 12px;
+  }
+  /* On an upright screen the advice comes under the board, so the answer is in view without
+     scrolling past the editing tools, which follow it. Only the row with Undo stays at the
+     board: below the advice it would move with every tab. The workspace box
+     steps aside (display: contents) so its board and tools can be ordered around the
+     advice. */
+  .analyze-layout {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    gap: 12px;
+  }
+  .analyze-layout > .workspace {
+    display: contents;
+  }
+  .analyze-layout > .workspace > :not(.sr-only),
+  .analyze-side {
+    width: min(100%, 560px);
+    margin-inline: auto;
+  }
+  .workspace .goban {
+    order: -2;
+    max-width: min(560px, calc(100dvh - var(--nav-h) - 16px));
+  }
+  .workspace > p[role='status'],
+  .workspace .turn-row {
+    order: -2;
+  }
+  .workspace .turn-row {
+    margin-top: 0;
+  }
+  .analyze-side {
+    order: -1;
+  }
+}
+/* A phone held sideways (or another short landscape screen): the board fills the height on
+   the left and stays there while the page scrolls; the advice and then the editing tools
+   go in the column beside it, so no tool pushes the board below the fold. */
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 560px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 860px) {
+  /* The page title would push the board below the fold. The menu already marks Analyze,
+     so the title stays only for screen readers here. */
+  .analyze-page > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .analyze-layout {
+    margin-top: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto) 1fr;
+    gap: 0 16px;
+    align-items: start;
+  }
+  .analyze-layout > .workspace {
+    display: contents;
+  }
+  .workspace .goban {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: calc(100dvh - var(--nav-h) - 24px);
+    max-width: max(55vw, calc(100vw - 320px));
+    margin: 0;
+    position: sticky;
+    top: calc(var(--nav-h) + 12px);
+  }
+  .analyze-layout > .workspace > :not(.goban, .sr-only),
+  .analyze-side {
+    grid-column: 2;
+    margin: 0 0 14px;
+  }
+  .analyze-side {
+    order: -1;
+  }
+  /* the column is narrow, so each picker goes under its label and fills the row */
+  .workspace .board-tools.top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .workspace .board-tools.top .seg {
+    display: grid;
+    grid-auto-flow: column;
+    justify-self: stretch;
+    margin-bottom: 6px;
+  }
+}
+/* Learning library */
+.learn-nav {
+  max-width: calc(100% - 28px);
+  margin: 18px auto 0;
+}
+.help-search {
+  width: 100%;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 12px 18px;
+  margin: 12px 0 24px;
+}
+.index-nav div {
+  display: grid;
+  gap: 2px;
+}
+.index-nav a {
+  padding: 9px 12px;
+  min-height: var(--control-height);
+  text-decoration: none;
+  font-size: 14px;
+  border-radius: var(--control-radius);
+  color: var(--muted);
+}
+.index-nav a[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.index-nav button {
+  display: none;
+}
+@media (min-width: 1120px) {
+  .page:is(.theory-page, .manual-page) {
+    max-width: 1240px;
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    column-gap: 52px;
+    align-items: start;
+  }
+  .page:is(.theory-page, .manual-page) > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .page:is(.theory-page, .manual-page) > .index-nav {
+    grid-column: 1;
+    grid-row: 1 / span 16;
+    position: sticky;
+    top: calc(var(--nav-h) + 20px);
+    max-height: calc(100dvh - var(--nav-h) - 40px);
+    overflow: auto;
+  }
+}
+@media (max-width: 1119px) {
+  .index-nav {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    inset-inline-end: 16px;
+    z-index: 5;
+  }
+  .index-nav button {
+    display: block;
+    margin-inline-start: auto;
+    box-shadow: 0 4px 14px #0002;
+  }
+  .index-nav div {
+    display: none;
+  }
+  .index-nav.expanded div {
+    display: grid;
+    position: absolute;
+    bottom: 54px;
+    inset-inline-end: 0;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 12px;
+    width: min(330px, 90vw);
+    max-height: 60dvh;
+    overflow: auto;
+    box-shadow: 0 4px 35px #0002;
+  }
+}
+@media (max-width: 600px) {
+  .page:not(.play-page) {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .learn-nav {
+    font-size: 14px;
+  }
+  .learn-nav a {
+    padding-inline: clamp(6px, 2vw, 12px);
+  }
+  .play-setup .setup-card {
+    padding: 16px;
+  }
+  .modes a,
+  .seg.modes button {
+    font-size: 14px;
+  }
+  .page h1 {
+    font-size: 26px;
+  }
+  .analyze-side .tabs button {
+    font-size: 14px;
+  }
+}
+.play-layout {
+  min-width: 0;
+}
+.play-setup .setup-card details {
+  width: 100%;
+}
+.play-setup .setup-card p {
+  margin-bottom: 0;
+}
+.workspace .turn-row {
+  flex-wrap: wrap;
+}
+.workspace .seg button {
+  min-width: 44px;
+}
+.workspace .edit-actions {
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+}
+:is(.workspace .turn-row, .workspace .board-tools.bottom) {
+  font-size: 14px;
+}
+@media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
+  .play-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .play-side .players:not(.multi) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .players:not(.multi) .player {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 6px;
+  }
+  .players:not(.multi) .clock {
+    grid-column: 2;
+    margin: 0;
+  }
+  .player-info .muted {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .play-side .play-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .play-actions .btn {
+    font-size: 13px;
+  }
+  .workspace .turn-row .btn {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .workspace .turn-chip {
+    font-size: 14px;
+  }
+  .workspace .board-tools.bottom {
+    margin-top: 0;
+    gap: 4px;
+  }
+  .workspace .help {
+    margin: 0;
+  }
+}
+@media (max-width: 420px) {
+  .play-side .players:not(.multi) .player-info .muted {
+    display: none;
+  }
+  .workspace .turn-row .btn {
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  .play-setup .multi-count .field {
+    width: 100%;
+  }
+  .analyze-side .tabs button {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+  .learn-nav a {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
+  .learn-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}

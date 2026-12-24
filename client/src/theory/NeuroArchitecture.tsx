@@ -14,9 +14,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
 import { ARCH, PLAY, WHERE, playState } from './boardReaderDiagram.ts';
-import type { ArchId, ArchMark, IconName, TH_EN } from './boardReaderDiagram.ts';
+import type { ArchId, ArchMark, IconName } from './boardReaderDiagram.ts';
 
 const ICON: Record<IconName, ReactNode> = {
   picture: (
@@ -122,8 +122,7 @@ const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '
 
 /** The architecture diagram of the board reader, with its "watch it work" play-through. */
 export function NeuroArchitecture() {
-  const { t, lang } = useLang();
-  const tt = (x: TH_EN) => t(x[0], x[1]);
+  const { t, num, lang } = useLang();
   const last = PLAY.length - 1;
   const [step, setStep] = useState(-1);
   const [playing, setPlaying] = useState(false);
@@ -256,10 +255,10 @@ export function NeuroArchitecture() {
         </span>
         <span className="anode-text">
           <span className="anode-title">
-            {a.n !== undefined && <span className="anode-n">{a.n}</span>}
-            {tt(a.title)}
+            {a.n !== undefined && <span className="anode-n">{num(a.n)}</span>}
+            {t(a.title)}
           </span>
-          <span className="anode-sub">{tt(a.sub)}</span>
+          <span className="anode-sub">{t(a.sub)}</span>
         </span>
         <span className="anode-mark" aria-hidden="true">
           {m ? MARK_GLYPH[m] : ''}
@@ -280,8 +279,8 @@ export function NeuroArchitecture() {
           <Icon name="send" />
         </span>
         <span className="anode-text">
-          <span className={`anode-title${id === 'post' ? ' mono' : ''}`}>{tt(ARCH[id].title)}</span>
-          <span className="anode-sub">{tt(ARCH[id].sub)}</span>
+          <span className={`anode-title${id === 'post' ? ' mono' : ''}`}>{t(ARCH[id].title)}</span>
+          <span className="anode-sub">{t(ARCH[id].sub)}</span>
         </span>
       </button>
     </div>
@@ -301,23 +300,19 @@ export function NeuroArchitecture() {
   };
 
   return (
-    <figure
-      className="widget arch"
-      ref={figRef}
-      aria-label={t('แผนภาพสถาปัตยกรรมของการอ่านกระดานจากรูป', 'Architecture diagram of reading a board from a picture')}
-    >
+    <figure className="widget arch" ref={figRef} aria-label={t('boardReader.architectureDiagramOfReadingBoard')}>
       <div className="arch-bar">
         <button type="button" className="btn primary" onClick={toggle}>
           <svg className="arch-btn-icon fill" viewBox="0 0 24 24" aria-hidden="true">
             {playing ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
           </svg>
           {playing
-            ? t('หยุด', 'Pause')
+            ? t('boardReader.pause')
             : step >= last
-              ? t('ดูอีกครั้ง', 'Watch again')
+              ? t('boardReader.watchAgain')
               : step >= 0
-                ? t('เล่นต่อ', 'Resume')
-                : t('ดูการทำงาน', 'Watch it work')}
+                ? t('boardReader.resume')
+                : t('boardReader.watchItWork')}
         </button>
         <button
           type="button"
@@ -329,7 +324,7 @@ export function NeuroArchitecture() {
           }}
           disabled={step >= last}
         >
-          {t('ทีละขั้น', 'Step')}
+          {t('boardReader.step')}
           <svg className="arch-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h13M13 6l6 6-6 6" />
           </svg>
@@ -344,31 +339,23 @@ export function NeuroArchitecture() {
           }}
           disabled={step < 0}
         >
-          {t('เริ่มใหม่', 'Reset')}
+          {t('common.reset')}
         </button>
-        <span
-          className="arch-tries"
-          aria-label={t(`ลองครั้งที่ ${Math.max(tries, 0)} จาก 3`, `Try ${Math.max(tries, 0)} of 3`)}
-        >
-          {t('ครั้งที่', 'Try')}
+        <span className="arch-tries" aria-label={t('boardReader.tryOf3', { try: Math.max(tries, 0) })}>
+          {t('boardReader.try')}
           {[1, 2, 3].map((k) => (
             <i key={k} className={`arch-try ${results[k - 1] ?? (tries === k ? 'now' : '')}`} />
           ))}
         </span>
       </div>
-      <p className="muted small arch-hint">
-        {t(
-          'วางเมาส์หรือแตะกล่องเพื่อดูรายละเอียด หรือกด "ดูการทำงาน" เพื่อดูรูปหนึ่งรูปเดินผ่านระบบ ตามการลอง 3 ครั้งแบบเดียวกับเดโมด้านล่าง',
-          'Point at or tap a box for its details, or press "Watch it work" to follow one picture through the system, over the same 3 tries as the demo below.',
-        )}
-      </p>
+      <p className="muted small arch-hint">{t('boardReader.pointAtOrTapBox')}</p>
 
       <div className="arch-lane">
         <div className="arch-lane-head">
           <span className="lane-icon">
             <Icon name="browser" />
           </span>
-          <b>{t('เบราว์เซอร์', 'Browser')}</b>
+          <b>{t('boardReader.browser')}</b>
           <code className="arch-tag">client/src/vision</code>
         </div>
         <div className="arch-row">
@@ -385,22 +372,30 @@ export function NeuroArchitecture() {
           <span className="lane-icon">
             <Icon name="server" />
           </span>
-          <b>{t('เซิร์ฟเวอร์', 'Server')}</b>
+          <b>{t('boardReader.server')}</b>
           <span>Express · Vercel</span>
           <code className="arch-tag">ai/neuro-symbolic</code>
           <span className="arch-tag key">
             <Icon name="key" />
-            {t('API key อยู่ที่นี่ที่เดียว', 'the API key lives only here')}
+            {t('boardReader.apiKeyLivesOnlyHere')}
           </span>
         </div>
         <div className="arch-server">
           <div className="arch-group neural">
-            <div className="arch-group-head">Neural · Google Gemini</div>
+            <div className="arch-group-head">
+              {t('boardReader.neural')}
+              {t('common.separator')}
+              Google Gemini
+            </div>
             {box('point')}
           </div>
           {arrow}
           <div className="arch-group sym">
-            <div className="arch-group-head">Symbolic · TypeScript</div>
+            <div className="arch-group-head">
+              {t('boardReader.symbolic')}
+              {t('common.separator')}
+              TypeScript
+            </div>
             <div className="arch-chain">
               {box('gate1', 'col')}
               {arrow}
@@ -423,7 +418,7 @@ export function NeuroArchitecture() {
           <span className="lane-icon">
             <Icon name="browser" />
           </span>
-          <b>{t('เบราว์เซอร์', 'Browser')}</b>
+          <b>{t('boardReader.browser')}</b>
         </div>
         <div className="arch-row">
           {box('confirm')}
@@ -443,19 +438,19 @@ export function NeuroArchitecture() {
                 <Icon name={ARCH[panel.id].icon} />
               </span>
               <b>
-                {ARCH[panel.id].n !== undefined && `${ARCH[panel.id].n}. `}
-                {tt(ARCH[panel.id].title)}
+                {ARCH[panel.id].n !== undefined && `${num(ARCH[panel.id].n!)}. `}
+                {t(ARCH[panel.id].title)}
               </b>
               {panel.mark && <span className={`arch-verdict ${panel.mark}`}>{MARK_GLYPH[panel.mark]}</span>}
-              <span className="arch-where">{tt(WHERE[ARCH[panel.id].where])}</span>
+              <span className="arch-where">{t(WHERE[ARCH[panel.id].where])}</span>
             </div>
-            <p>{tt(panel.text)}</p>
+            <p>{t(panel.text)}</p>
             {focus && ARCH[focus].code && <code className="arch-tag">{ARCH[focus].code}</code>}
           </div>
         )}
       </div>
       <p className="sr-only" aria-live="polite">
-        {panel ? `${tt(ARCH[panel.id].title)}: ${tt(panel.text)}` : ''}
+        {panel ? `${t(ARCH[panel.id].title)}: ${t(panel.text)}` : ''}
       </p>
 
       <span
@@ -464,12 +459,7 @@ export function NeuroArchitecture() {
         aria-hidden="true"
       />
 
-      <figcaption className="muted small">
-        {t(
-          'ตัวเลขตรงกับขั้นตอนด้านล่าง สีแดงอ่อนคือส่วน neural ซึ่งเป็นส่วนเดียวที่ไม่มีอะไรรับประกันว่าถูก ทุกคำตอบจากส่วนนี้จึงต้องผ่านส่วน symbolic สีเขียวอมฟ้าก่อนถึงมือคน',
-          'Numbers match the steps below. The warm red tone marks the neural part, the only one with no guarantee of being right, so every answer from it must pass the teal symbolic part before a person sees it.',
-        )}
-      </figcaption>
+      <figcaption className="muted small">{t('boardReader.numbersMatchStepsBelowWarm')}</figcaption>
     </figure>
   );
 }

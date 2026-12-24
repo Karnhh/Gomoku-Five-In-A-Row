@@ -1,10 +1,12 @@
 // The page frame (menu, footer) and the routes. The heavier pages are loaded
 // on demand (see lazyPages.ts), so the home page and the game pages stay small.
-import { Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import LanguagePicker from './components/LanguagePicker.tsx';
 import ThemePicker from './components/ThemePicker.tsx';
 import { Icon, LearnNav } from './components/Studio.tsx';
+import { PageBoundary } from './components/PageBoundary.tsx';
 import { PageSkeleton } from './components/Skeleton.tsx';
 import Home from './pages/Home.tsx';
 import Play from './pages/Play.tsx';
@@ -13,8 +15,12 @@ import Manual from './pages/Manual.tsx';
 import Patterns from './pages/Patterns.tsx';
 import References from './pages/References.tsx';
 import { ONLINE_ENABLED } from './online/flag.ts';
-import { LangToggle, useLang } from './i18n.tsx';
+import { useLang } from './i18n/index.tsx';
 import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
+import { scrollToPart } from './scrollToPart.ts';
+
+declare const __SCENE_ADMIN__: boolean;
+const AdminHome = __SCENE_ADMIN__ ? lazy(() => import('./scenery/AdminHome.tsx')) : null;
 
 /** A menu item that starts loading its page as soon as a pointer, a finger or the keyboard reaches it. */
 function MenuLink({
@@ -36,10 +42,19 @@ function MenuLink({
   );
 }
 
+/** The part of the manual about the page on screen. */
+function helpTopic(pathname: string, search: string): string {
+  const mode = new URLSearchParams(search);
+  if (pathname.startsWith('/multi')) return 'multi';
+  if (pathname.startsWith('/room') || (pathname === '/play' && ONLINE_ENABLED && mode.has('online'))) return 'online';
+  if (pathname === '/play') return mode.has('bot') ? 'bot' : 'play';
+  return pathname === '/analyze' ? 'next' : 'nav';
+}
+
 /** The whole site: menu, the page for the current URL, and the footer. */
 export default function App() {
   const { t } = useLang();
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const learning = ['/theory', '/patterns', '/manual', '/references'].includes(pathname);
   const playing = /^\/(multi|room|play)/.test(pathname);
   const navRef = useRef<HTMLElement>(null);
@@ -76,8 +91,7 @@ export default function App() {
       window.scrollTo(0, 0);
       return;
     }
-    const id = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 0);
-    return () => clearTimeout(id);
+    return scrollToPart(hash.slice(1));
   }, [pathname, hash]);
 
   return (
@@ -106,7 +120,7 @@ export default function App() {
         </defs>
       </svg>
       <nav className="nav" ref={navRef}>
-        <Link to="/" className="brand" aria-label={t('หมากห้าตัว หน้าแรก', 'Gomoku home')}>
+        <Link to="/" className="brand" aria-label={t('common.gomokuHome')}>
           {/* the mark of the first site: a black and a white stone side by side, now lit like
               the stones on the board (top-left highlight, deep rim, a soft shadow under each) */}
           <svg className="brand-stones" width="44" height="30" aria-hidden="true" viewBox="0 0 44 30">
@@ -126,56 +140,55 @@ export default function App() {
         <div className="nav-links">
           <MenuLink to="/play" className={playing ? 'link active' : 'link'}>
             <Icon name="play" />
-            {t('เล่น', 'Play')}
+            {t('common.play')}
           </MenuLink>
           <MenuLink to="/analyze" className="link">
             <Icon name="analyze" />
-            {t('วิเคราะห์', 'Analyze')}
+            {t('common.analyze')}
           </MenuLink>
           <MenuLink to="/theory" className={learning ? 'link active' : 'link'}>
             <Icon name="learn" />
-            {t('เรียนรู้', 'Learn')}
+            {t('common.learn')}
           </MenuLink>
         </div>
-        <Link
-          className="guide"
-          aria-label={t('คู่มือ', 'Help')}
-          to={'/manual#' + (playing ? 'play' : pathname === '/analyze' ? 'next' : 'nav')}
-        >
+        <Link className="guide" aria-label={t('common.help')} to={'/manual#' + helpTopic(pathname, search)}>
           <Icon name="help" />
         </Link>
         <ThemePicker />
-        <LangToggle />
+        <LanguagePicker />
       </nav>
       {/* Moving between pages is a React transition, so the old page stays on screen until the
           new one is ready, and the new one then fades in whole (.route), footer included. The
           skeleton shows only if a page is opened before its file has arrived. */}
-      <Suspense fallback={<PageSkeleton label={t('กำลังโหลด…', 'Loading…')} />}>
-        <div className="route" key={pathname}>
-          {learning && <LearnNav />}
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/play" element={<Play />} />
-            <Route path="/multi" element={<MultiPlay />} />
-            <Route path="/multi/:code" element={ONLINE_ENABLED ? <MultiRoom /> : <Navigate to="/multi" replace />} />
-            <Route path="/room/:code" element={ONLINE_ENABLED ? <Room /> : <Navigate to="/play" replace />} />
-            <Route path="/manual" element={<Manual />} />
-            <Route path="/theory" element={<Theory />} />
-            <Route path="/patterns" element={<Patterns />} />
-            <Route path="/analyze" element={<Analyze />} />
-            <Route path="/references" element={<References />} />
-            <Route path="*" element={<Home />} />
-          </Routes>
-          <footer className="footer">
-            <span>{t('เว็บนี้ทำขึ้นเพื่อการศึกษา ไม่ใช่เชิงพาณิชย์', 'This site is educational and non-commercial.')}</span>
-            <span className="footer-links">
-              <Link to="/manual">{t('คู่มือการใช้งาน', 'User manual')}</Link>
-              <Link to="/manual#privacy">{t('ข้อมูลที่เว็บเก็บ', 'What we record')}</Link>
-              <Link to="/references">{t('ดูแหล่งอ้างอิง →', 'See references →')}</Link>
-            </span>
-          </footer>
-        </div>
-      </Suspense>
+      <PageBoundary path={pathname}>
+        <Suspense fallback={<PageSkeleton label={t('common.loading')} />}>
+          <div className="route" key={pathname}>
+            {learning && <LearnNav />}
+            <Routes>
+              <Route path="/" element={<Home />} />
+              {AdminHome && <Route path="/admin" caseSensitive element={<AdminHome />} />}
+              <Route path="/play" element={<Play />} />
+              <Route path="/multi" element={<MultiPlay />} />
+              <Route path="/multi/:code" element={ONLINE_ENABLED ? <MultiRoom /> : <Navigate to="/multi" replace />} />
+              <Route path="/room/:code" element={ONLINE_ENABLED ? <Room /> : <Navigate to="/play" replace />} />
+              <Route path="/manual" element={<Manual />} />
+              <Route path="/theory" element={<Theory />} />
+              <Route path="/patterns" element={<Patterns />} />
+              <Route path="/analyze" element={<Analyze />} />
+              <Route path="/references" element={<References />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+            <footer className="footer">
+              <span>{t('common.thisSiteIsEducationalAnd')}</span>
+              <span className="footer-links">
+                <Link to="/manual">{t('common.userManual')}</Link>
+                <Link to="/manual#privacy">{t('common.whatWeRecord')}</Link>
+                <Link to="/references">{t('common.seeReferences')}</Link>
+              </span>
+            </footer>
+          </div>
+        </Suspense>
+      </PageBoundary>
     </div>
   );
 }

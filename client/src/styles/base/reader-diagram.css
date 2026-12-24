@@ -1,0 +1,708 @@
+/* ---------- architecture diagram of the picture reader (Theory, section 10) ----------
+   Everything that moves animates only transform or opacity, so the GPU runs it at the
+   screen's own rate (60, 120 Hz or more) without relaying out or repainting the page. */
+.arch {
+  position: relative;
+  padding: 16px;
+}
+.arch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--control-gap);
+  margin-bottom: 14px;
+}
+.arch-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.arch-btn-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arch-btn-icon.fill {
+  fill: currentColor;
+  stroke: none;
+}
+.arch-tries {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.arch-try {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s;
+}
+.arch-try.now {
+  background: var(--accent);
+  transform: scale(1.3);
+}
+.arch-try.fail {
+  background: var(--danger);
+}
+.arch-try.pass {
+  background: var(--good);
+}
+
+.arch-lane {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+}
+.arch-lane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.arch-lane-head b {
+  font-size: 15px;
+  color: var(--text);
+}
+.lane-icon {
+  display: inline-grid;
+  color: var(--text);
+}
+.lane-icon svg,
+.arch-tag svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arch-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.arch-tag.key {
+  font-family: var(--font);
+  font-size: 12px;
+}
+.arch-tag.key svg {
+  width: 14px;
+  height: 14px;
+}
+
+.arch-row,
+.arch-chain {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.arch-row > .anode,
+.arch-chain > .anode {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.arch-arrow {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 12px;
+  align-self: center;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+
+/* one box: icon tile + name + a few words */
+.anode {
+  --tone: var(--muted);
+  --tone-soft: var(--surface-2);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s;
+  isolation: isolate;
+}
+.anode::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tone-soft);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.anode.neural {
+  --tone: var(--accent);
+  --tone-soft: var(--accent-soft);
+}
+.anode.sym {
+  --tone: var(--sym);
+  --tone-soft: var(--sym-soft);
+}
+.anode.person {
+  --tone: var(--warn);
+  --tone-soft: var(--warn-soft);
+}
+.anode.loop {
+  --tone: var(--danger);
+  --tone-soft: var(--danger-soft);
+  border-style: dashed;
+}
+.anode.option {
+  border-style: dashed;
+}
+.anode.neural,
+.anode.sym,
+.anode.person,
+.anode.loop {
+  border-color: color-mix(in srgb, var(--tone) 45%, var(--border));
+}
+.anode.col {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.anode.col .anode-text {
+  align-items: center;
+}
+.anode.col .anode-n {
+  position: absolute;
+  top: 7px;
+  inset-inline-start: 7px;
+}
+.anode-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+.anode-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.anode-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.anode-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.anode-title.mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.anode-n {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 700;
+}
+.anode-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.anode-mark {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.anode.m-pass .anode-mark {
+  background: var(--good);
+  opacity: 1;
+  transform: none;
+}
+.anode.m-fail .anode-mark {
+  background: var(--danger);
+  opacity: 1;
+  transform: none;
+}
+.anode.m-warn .anode-mark {
+  background: var(--warn);
+  opacity: 1;
+  transform: none;
+}
+.anode.m-fail {
+  --tone-soft: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
+}
+.anode.is-active::before,
+.anode.is-picked::before {
+  opacity: 1;
+}
+.anode.is-active,
+.anode.is-picked {
+  border-color: var(--tone);
+}
+.anode.plain.is-active,
+.anode.plain.is-picked {
+  --tone: var(--accent);
+  --tone-soft: color-mix(in srgb, var(--accent-soft) 60%, transparent);
+}
+/* the box the ring is on stays still, so the ring stays centered on its icon */
+.can-hover .anode:hover:not(.is-active) {
+  transform: translateY(-2px);
+}
+.anode:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* the arrows between lanes */
+.arch-link {
+  position: relative;
+  display: flex;
+  padding-block: 8px;
+  padding-inline-start: 8px;
+}
+.arch-link::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 39px;
+  top: 0;
+  bottom: 0;
+  border-inline-start: 2px dashed var(--border);
+}
+.anode.link {
+  flex: 0 1 auto;
+  padding-block: 6px;
+  padding-inline: 12px 14px;
+}
+.anode.link .anode-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+/* server: neural group → symbolic group, and the feedback loop under them */
+.arch-server {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 2.8fr);
+  gap: 6px;
+  align-items: stretch;
+}
+.arch-server > .arch-arrow {
+  align-self: center;
+}
+.arch-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1.5px dashed;
+  border-radius: 13px;
+}
+.arch-group.neural {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+}
+.arch-group.sym {
+  border-color: var(--sym);
+  background: color-mix(in srgb, var(--sym-soft) 35%, transparent);
+}
+.arch-group > .anode {
+  flex: 1;
+}
+.arch-group-head {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.arch-group.neural .arch-group-head {
+  color: var(--accent);
+}
+.arch-group.sym .arch-group-head {
+  color: var(--sym);
+}
+.arch-group.sym .arch-chain {
+  flex: 1;
+}
+.arch-back {
+  position: relative;
+  height: 26px;
+  margin-inline: 13% 36%;
+  border: 2px dashed var(--danger);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.arch-back.on {
+  opacity: 1;
+}
+.arch-back::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -8px;
+  top: -11px;
+  border: 7px solid transparent;
+  border-top: 0;
+  border-bottom: 10px solid var(--danger);
+}
+.arch-loop-row {
+  display: flex;
+  justify-content: center;
+  margin-top: -22px;
+  margin-inline: 13% 36%;
+}
+.arch-loop-row > .anode {
+  padding-block: 7px;
+  padding-inline: 11px 16px;
+}
+.arch-loop-row .anode-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.arch-option-row {
+  margin-top: 8px;
+}
+.arch-option-row > .anode {
+  flex: 0 1 auto;
+}
+
+/* the ring that travels from box to box during the play-through */
+.arch-ring {
+  position: absolute;
+  left: -23px;
+  top: -23px;
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 2.5px solid var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    transform 0.6s cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0.25s,
+    border-color 0.25s;
+}
+.arch-ring[data-round='1'] {
+  border-radius: 50%;
+}
+.arch-ring::after {
+  content: '';
+  position: absolute;
+  inset: -2.5px;
+  border-radius: inherit;
+  border: 2.5px solid;
+  border-color: inherit;
+  opacity: 0;
+}
+.arch-ring.on {
+  opacity: 1;
+}
+.arch-ring.on::after {
+  animation: arch-pulse 1.4s ease-out infinite;
+}
+.arch-ring.fail {
+  border-color: var(--danger);
+}
+.arch-ring.pass {
+  border-color: var(--good);
+}
+.arch-ring.warn {
+  border-color: var(--warn);
+}
+/* the pulse stays within the box's padding too */
+@keyframes arch-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+}
+
+/* the bubble beside the box in focus, or the box the play-through has reached */
+.arch-hint {
+  margin: -6px 0 12px;
+}
+.arch-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: min(380px, calc(100% - 16px));
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.08),
+    0 12px 32px rgb(0 0 0 / 0.16);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    transform 0.45s cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0.2s;
+}
+.arch-bubble.on {
+  opacity: 1;
+}
+.arch-bubble::before {
+  content: '';
+  position: absolute;
+  left: var(--tip, 50%);
+  width: 12px;
+  height: 12px;
+  translate: -6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.arch-bubble[data-side='below']::before {
+  top: -7px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.arch-bubble[data-side='above']::before {
+  bottom: -7px;
+  border-left: 0;
+  border-top: 0;
+}
+.arch-bubble-body {
+  position: relative;
+  animation: arch-in 0.25s ease;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.arch-bubble-body p {
+  margin: 6px 0 0;
+}
+.arch-bubble-body .arch-tag {
+  margin-top: 8px;
+}
+.arch-bubble-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.arch-bubble-head b {
+  font-size: 14.5px;
+}
+.anode-icon.small {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.anode-icon.small svg {
+  width: 18px;
+  height: 18px;
+}
+.anode-icon.small.neural {
+  --tone: var(--accent);
+  --tone-soft: var(--accent-soft);
+}
+.anode-icon.small.sym {
+  --tone: var(--sym);
+  --tone-soft: var(--sym-soft);
+}
+.anode-icon.small.person {
+  --tone: var(--warn);
+  --tone-soft: var(--warn-soft);
+}
+.anode-icon.small.loop {
+  --tone: var(--danger);
+  --tone-soft: var(--danger-soft);
+}
+.anode-icon.small.plain {
+  --tone: var(--text);
+  --tone-soft: var(--surface-2);
+}
+.arch-where {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.arch-verdict {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.arch-verdict.pass {
+  background: var(--good);
+}
+.arch-verdict.fail {
+  background: var(--danger);
+}
+.arch-verdict.warn {
+  background: var(--warn);
+}
+@keyframes arch-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.arch figcaption {
+  margin-top: 12px;
+}
+
+/* the contents stand beside the page from 1120px on, which leaves the boxes the least room */
+@media (min-width: 1120px) and (max-width: 1180px) {
+  .anode-title {
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 920px) {
+  .arch-server {
+    grid-template-columns: 1fr;
+  }
+  .arch-server > .arch-arrow,
+  .arch-chain > .arch-arrow {
+    transform: rotate(90deg);
+    margin: 0 auto;
+  }
+  .arch-chain {
+    flex-direction: column;
+  }
+  .anode.col {
+    flex-direction: row;
+    padding: 10px 12px;
+    text-align: start;
+  }
+  .anode.col .anode-text {
+    align-items: flex-start;
+  }
+  .anode.col .anode-n {
+    position: static;
+  }
+  .arch-back {
+    display: none;
+  }
+  .arch-loop-row {
+    margin-top: 8px;
+    margin-inline: 0;
+    justify-content: flex-start;
+  }
+  /* middle widths: the browser rows keep three boxes side by side, so their icons go on top */
+  .arch-row > .anode:not(.option) {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .arch-row > .anode:not(.option) .anode-text {
+    align-items: center;
+  }
+  .arch-row > .anode:not(.option) .anode-n {
+    position: absolute;
+    top: 7px;
+    inset-inline-start: 7px;
+  }
+}
+@media (max-width: 560px) {
+  .arch-row {
+    flex-direction: column;
+  }
+  .arch-row > .arch-arrow {
+    transform: rotate(90deg);
+    margin: 0 auto;
+  }
+  .arch-row > .anode:not(.option) {
+    flex-direction: row;
+    padding: 10px 12px;
+    text-align: start;
+  }
+  .arch-row > .anode:not(.option) .anode-text {
+    align-items: flex-start;
+  }
+  .arch-row > .anode:not(.option) .anode-n {
+    position: static;
+  }
+  .arch-tries {
+    margin-inline-start: 0;
+  }
+}

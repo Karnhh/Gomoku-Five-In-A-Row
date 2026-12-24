@@ -1,0 +1,594 @@
+/* The theme panel stays open for side-by-side comparisons. */
+.theme-choices {
+  width: min(344px, 94vw);
+  max-height: calc(100dvh - var(--nav-h) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px;
+  font-size: 15px;
+}
+.theme-head,
+.theme-choices label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.theme-head {
+  font-size: 18px;
+}
+.theme-choices button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.theme-close {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  border-radius: var(--control-radius);
+  margin-inline-end: -10px;
+}
+.theme-choices .seg {
+  display: flex;
+  margin: 4px 0 16px;
+}
+.theme-choices .seg button {
+  flex: 1;
+  padding: 4px;
+}
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+.scene-grid button {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 4px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.scene-grid button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.scene-grid button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  border-radius: 50%;
+  width: 20px;
+  line-height: 20px;
+  background: var(--lacquer);
+  color: white;
+}
+.scene-sample {
+  height: clamp(32px, 6vh, 60px);
+  border-radius: 8px;
+  display: block;
+  margin-bottom: 4px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--tint, #eed6d4), #fff8ee);
+}
+.scene-sample::after,
+.scene-sample::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* The previews draw their own copy of the mountains, without the rough-edge filter, which
+   doesn't show at this size. With landscape.svg drawn both here and full-width behind the home
+   page, the theme reveal fell to about 10 frames a second in Safari (measured in 27.3); it is
+   smooth with either one alone. Keep the two images separate. */
+.scene-sample::before {
+  background: url('./landscape-small.svg?inline') center bottom/100% 66% no-repeat;
+}
+.scene-sample::after {
+  background-image: var(--art);
+  background-position: right top;
+  background-size: 65% auto;
+  background-repeat: no-repeat;
+}
+[data-sample='spring'] {
+  --art: url('../blossom.svg');
+}
+[data-sample='summer'] {
+  --tint: #97d8f5;
+  --art: url('./canopy.svg?inline');
+}
+[data-sample='autumn'] {
+  --tint: #f4c999;
+  --art: url('./maple.svg?inline');
+}
+[data-sample='winter'] {
+  --tint: #adc6db;
+  --art: url('./frost.svg?inline'), url('./branch.svg?inline');
+}
+[data-sample='winter']::after {
+  background-image: radial-gradient(circle, #fff 1px, transparent 2px), var(--art);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size:
+    23px 19px,
+    65% auto,
+    65% auto;
+}
+:root[data-theme='dark'] .scene-sample {
+  background: linear-gradient(#161723, #545164);
+}
+:root[data-theme='dark'] [data-sample='summer']::after {
+  background:
+    url('../lantern.svg') 82% top / auto 83% no-repeat,
+    radial-gradient(circle at 45% 42%, #fff49b, transparent 4%),
+    radial-gradient(circle at 30% 24%, #fff49b, transparent 3%);
+}
+:root[data-theme='dark'] [data-sample='autumn']::after {
+  background:
+    url('./maple.svg?inline') right top/56% auto no-repeat,
+    radial-gradient(circle at 30% 43%, #ffe2ac 6%, #ed9e4720 7%, transparent 22%);
+}
+.scene-sample[data-sample='winter']::before {
+  background-image: url('./snowy-ridge.svg?inline'), url('./landscape-small.svg?inline');
+}
+:root[data-theme='dark'] .scene-sample[data-sample='winter']::before {
+  opacity: 0.5;
+}
+:root[data-theme='light'] [data-sample='summer']::after {
+  background:
+    url('./furin.svg?inline') 88% top/auto 86% no-repeat,
+    url('./canopy.svg?inline') right top/65% auto no-repeat,
+    radial-gradient(circle at 30% 42%, #ffcb52 7%, #ffe5a9 8%, transparent 25%);
+}
+.theme-choices .scene-sample[data-sample='minimal'] {
+  background: var(--bg);
+}
+[data-sample='minimal']::before,
+[data-sample='minimal']::after {
+  content: none;
+}
+.theme-choices label {
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+.theme-choices label:has(:disabled) {
+  color: var(--muted);
+}
+.theme-choices input {
+  appearance: none;
+  cursor: pointer;
+  width: 42px;
+  height: 24px;
+  background: var(--muted);
+  border-radius: 14px;
+  padding: 3px;
+  margin: 0;
+}
+.theme-choices input::before {
+  content: '';
+  display: block;
+  border-radius: 50%;
+  background: white;
+  height: 18px;
+  width: 18px;
+  transition: transform 0.18s;
+}
+.theme-choices input:checked {
+  background: var(--lacquer);
+}
+.theme-choices input:checked::before {
+  transform: translateX(calc(18px * var(--forward)));
+}
+.theme-choices input:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 780px), (max-height: 560px) {
+  .nav:has(.theme-choices) {
+    backdrop-filter: none;
+  }
+  .theme-choices {
+    position: fixed;
+    inset: auto 0 0;
+    margin: auto;
+    width: min(100%, 440px);
+    max-height: 90dvh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    box-shadow: 0 0 0 100vmax #100d0a50;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 780px) {
+  .theme-choices {
+    animation: sheet-rise 0.24s ease-out;
+  }
+}
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12%);
+  }
+}
+
+/* Preserve the original day blossom and summer night. */
+.landing[data-season='minimal'],
+:root[data-theme='dark'] .landing[data-season='minimal'] {
+  background: var(--bg);
+}
+.landing:is([data-season='minimal'], [data-festival='songkran'], [data-festival='loy-krathong'])::after {
+  content: none;
+}
+:root[data-theme='dark'] .landing:not([data-season='summer']) .spring {
+  display: block;
+}
+:root[data-theme='dark'] .landing[data-season='spring'] .twig {
+  opacity: 0.76;
+  filter: drop-shadow(0 0 10px #ffb6ae7a);
+}
+.landing[data-season='summer'] .twig {
+  background-image: url('./canopy.svg?inline'), url('./branch.svg?inline');
+}
+.landing[data-season='summer'] .spring i {
+  background: linear-gradient(40deg, #417856, #d1d97e);
+}
+:root[data-theme='light'] .landing[data-season='summer']:not([data-festival]) {
+  background:
+    radial-gradient(ellipse at 20% 0%, #fff3bc, transparent 40%), linear-gradient(#a7dff5, #fffdee 54%, #ffe3a8);
+}
+.landing[data-season='autumn'] .twig {
+  background-image: url('./maple.svg?inline'), url('./branch.svg?inline');
+}
+.landing[data-season='autumn'] .spring i {
+  background: linear-gradient(40deg, #a83415, #e88d26);
+  clip-path: polygon(
+    50% 0,
+    61% 33%,
+    82% 16%,
+    76% 46%,
+    99% 42%,
+    79% 67%,
+    86% 78%,
+    54% 75%,
+    50% 100%,
+    46% 75%,
+    14% 78%,
+    21% 67%,
+    1% 42%,
+    24% 46%,
+    18% 16%,
+    39% 33%
+  );
+  width: clamp(10px, 1.25vw, 19px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0;
+}
+.landing[data-season='autumn'] .scenery::after {
+  filter: sepia(0.64) saturate(1.6);
+}
+:root[data-theme='dark'] .landing[data-season='autumn'] .scenery {
+  filter: none;
+}
+:root[data-theme='dark'] .landing[data-season='autumn'] .scenery::after {
+  filter: sepia(0.72) brightness(0.72);
+}
+:root[data-theme='dark'] .landing[data-season='autumn'] :is(.twig, .spring i) {
+  opacity: 0.72;
+}
+:root[data-theme='dark'] .landing[data-season='autumn'] .scenery::before,
+:root[data-theme='dark'] .landing[data-season='autumn']::after {
+  background: linear-gradient(#fff0ca, #ffca80);
+  box-shadow: 0 0 54px #ffbb5859;
+  scale: 1.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing:not([data-still], .paused) > :is(.spring, .night, .river-scene, .scenery, .bursts) {
+    animation: scene-in 0.48s ease-out;
+  }
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Thai festivals replace the mountain and lantern layers. */
+.river-scene,
+.bursts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.river-scene {
+  background: linear-gradient(#fef2d9, #fffdf5 54%, #f4c490);
+  --water: #739ba3;
+  --rim: #eed0a1;
+}
+[data-festival='songkran'] .river-scene {
+  background: linear-gradient(#d6efee, #fffbeb 70%, #e6cd96);
+  --water: #6ba7aa;
+  --rim: #c1e4d9;
+}
+:root[data-theme='dark'] .river-scene {
+  background: linear-gradient(#15162b, #26243e 68%, #61465c);
+  --water: #171b35;
+  --rim: #514257;
+}
+.river-bank,
+.river-water,
+.river-floats {
+  position: absolute;
+  inset: auto 0 0;
+  height: 10%;
+}
+.river-bank {
+  bottom: 9.8%;
+  height: clamp(72px, 19vh, 230px);
+  background: url('./temple.svg?inline') left bottom/contain no-repeat;
+  opacity: 0.9;
+}
+[data-festival='songkran'] .river-bank {
+  background-image: url('./house.svg?inline');
+}
+.river-sun {
+  position: absolute;
+  bottom: 22%;
+  left: 49%;
+  width: min(7vw, 11vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ee9657;
+  box-shadow: 0 0 55px #ffad4677;
+}
+:root[data-theme='dark'] .river-sun {
+  background: #ffedc6;
+}
+.river-water {
+  background: radial-gradient(ellipse at 52% 0, #ffe4ac88, transparent 32%), linear-gradient(var(--rim), var(--water));
+}
+.river-water::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(177deg, transparent 0 6px, #fff6d53d 7px, transparent 8px);
+  mask-image: linear-gradient(90deg, #000, transparent 28%, black 50%, transparent 75%, black);
+}
+.river-floats i {
+  position: absolute;
+  width: clamp(28px, 4.5vw, 85px);
+  aspect-ratio: 1.375;
+  bottom: 30%;
+  left: 5%;
+  background:
+    url('./krathong.svg?inline') center/contain no-repeat,
+    radial-gradient(ellipse at 50% 30%, #ffc14996, transparent 60%);
+  animation: float-river 9s ease-in-out infinite alternate;
+}
+.river-floats i:nth-child(2) {
+  left: 23%;
+  bottom: 48%;
+  scale: 0.73;
+  animation-delay: -3s;
+}
+.river-floats i:nth-child(3) {
+  left: 42%;
+  bottom: 10%;
+  animation-delay: -5s;
+}
+.river-floats i:nth-child(4) {
+  left: 69%;
+  bottom: 52%;
+  scale: 0.68;
+  animation-delay: -7s;
+}
+.river-floats i:nth-child(5) {
+  left: 85%;
+  bottom: 24%;
+  animation-delay: -2s;
+}
+.golden-shower {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(108px, 23vw, 370px);
+  aspect-ratio: 2;
+  background: url('./gold.svg?inline') right top/contain no-repeat;
+  transform-origin: top right;
+}
+.golden-shower i {
+  position: absolute;
+  top: 45%;
+  left: 32%;
+  width: 6px;
+  height: 9px;
+  border-radius: 90% 0 80% 50%;
+  background: #f1b525;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .golden-shower {
+    animation: sway 6s ease-in-out infinite alternate;
+  }
+  .golden-shower i {
+    animation: fall 10s linear infinite;
+  }
+  .golden-shower i:nth-child(2) {
+    left: 72%;
+    animation-delay: -4s;
+  }
+  .golden-shower i:nth-child(3) {
+    left: 59%;
+    animation-delay: -7s;
+  }
+  .golden-shower i:nth-child(4) {
+    left: 91%;
+    animation-delay: -2s;
+  }
+  .golden-shower i:nth-child(5) {
+    left: 41%;
+    animation-delay: -8s;
+  }
+}
+@keyframes float-river {
+  from {
+    transform: translate(-12%, 0);
+  }
+  to {
+    transform: translate(70%, 4px);
+  }
+}
+.bursts {
+  z-index: -2;
+}
+.bursts i {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  width: min(18vw, 21vh);
+  aspect-ratio: 1;
+  background: url('./spark.svg?inline') center/contain;
+  animation: bloom 4.8s ease-out infinite;
+}
+.bursts i + i {
+  left: 45%;
+  top: 13%;
+  animation-delay: -1.6s;
+  scale: 0.88;
+}
+@keyframes bloom {
+  0%,
+  65%,
+  100% {
+    opacity: 0;
+  }
+  0% {
+    transform: translateY(25%) scale(0.03);
+  }
+  12% {
+    opacity: 1;
+  }
+  65%,
+  100% {
+    transform: translateY(8%) scale(1);
+  }
+}
+/* Phones keep the usual board size, so the river runs along the 100px strip under the board
+   (the grid's bottom padding), below the replay button; the bank stands in the room beside the
+   button (see festivals.css), and the sun or moon takes the usual moon spot in the top-left
+   corner, above the title. */
+@media (max-width: 780px) and (orientation: portrait) {
+  .river-water,
+  .river-floats {
+    height: 44px;
+  }
+  .river-bank {
+    bottom: 44px;
+    height: 54px;
+    max-width: min(30vw, 130px, calc(50vw - 118px));
+  }
+  .river-sun {
+    top: 6px;
+    bottom: auto;
+    left: 7%;
+    width: clamp(26px, 7vw, 44px);
+    transform: translateX(-50%);
+  }
+  .river-floats i:nth-child(2),
+  .river-floats i:nth-child(4) {
+    bottom: 15%;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .landing .start-grid {
+    padding-block: 12px 84px;
+    gap: 4%;
+  }
+  .landing .welcome h1 {
+    font-size: clamp(34px, 11vh, 55px);
+    margin: 2px 0;
+  }
+  .landing .welcome p {
+    font-size: 14px;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .landing .launch {
+    gap: 5px;
+  }
+  .landing .launch .btn {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  .landing .showcase {
+    width: min(80%, 50vh);
+  }
+  .landing .replay {
+    top: calc(100% + 14px);
+  }
+  .river-bank {
+    height: 19%;
+    max-width: 33%;
+  }
+  .river-sun {
+    left: 46%;
+    bottom: 15%;
+    width: 5vw;
+  }
+  .river-floats i {
+    width: min(6vw, 9vh);
+  }
+  .golden-shower {
+    width: 17vw;
+  }
+}
+.landing:is(.paused, [data-still]) > [aria-hidden],
+.landing:is(.paused, [data-still]) > [aria-hidden] *,
+.landing:is(.paused, [data-still]) > [aria-hidden] *::before {
+  animation-play-state: paused !important;
+}
+.landing[data-still] > [aria-hidden] {
+  animation: none !important;
+}
+.landing[data-still] .bursts i {
+  animation: none;
+}
+/* Keep the title clear when particles drift toward the center. */
+@media (max-width: 780px) and (orientation: portrait) {
+  .landing:is([data-season='spring'], [data-season='autumn']) .spring {
+    mask-image: linear-gradient(black 4%, transparent 12% 27%, black 45%);
+  }
+  .landing .river-floats i:nth-child(3) {
+    bottom: 3%;
+  }
+}
+.landing.paused > [aria-hidden] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .river-scene i,
+  .landing .bursts i {
+    animation: none;
+  }
+}
+.festival-name {
+  display: block;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Art in the bottom-left corner keeps 20px below the welcome text and buttons. Home measures the
+   room between them and the bottom of the landing (--corner-room, see room.ts); with less room the
+   art shrinks into its corner instead of tucking behind the buttons. */
+.landing :is(.fir, .bouquet, .pumpkins, .susuki) {
+  max-height: calc(var(--corner-room, 100vh) - 20px);
+  background-position: left bottom;
+}
+.landing .river-bank {
+  max-height: calc(var(--corner-room, 100vh) - 20px - 9.8%);
+}

@@ -69,6 +69,20 @@ export function spectatorPoll(
   return { id, stale, next };
 }
 
+/** Apply the same spectator limit and expiry policy in either room collection. */
+export async function trackSpectator(
+  room: { code: string; watchers?: Record<string, number> },
+  key: string | undefined,
+  now: number,
+  watch: (code: string, id: string, now: number, stale: string[]) => Promise<void>,
+): Promise<void> {
+  if (!key || !CLIENT_KEY.test(key)) return;
+  const poll = spectatorPoll(room.watchers, key, now);
+  if (!poll) return;
+  await watch(room.code, poll.id, now, poll.stale);
+  room.watchers = poll.next;
+}
+
 /** A route handler that may return a promise. */
 export type Handler = (req: Request, res: Response) => unknown;
 

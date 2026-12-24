@@ -4,7 +4,47 @@ import type { RoomView } from '@gomoku/shared/room';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
 import { getRoom, sendReady } from './api.ts';
 import { getMulti } from './multiApi.ts';
-import { roomProblem } from './roomTransport.ts';
+import { ApiError, roomProblem } from './roomTransport.ts';
+
+test('a stalled poll expires as a network error before the presence window closes', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const request = t.mock.method(
+    globalThis,
+    'fetch',
+    (_url: unknown, { signal }: RequestInit) =>
+      new Promise<Response>((_, reject) => {
+        signal?.addEventListener('abort', () => reject(signal.reason));
+      }),
+  );
+  const poll = getRoom('ABCDE', null);
+  const signal = request.mock.calls[0].arguments[1]?.signal;
+  assert.ok(signal);
+  t.mock.timers.tick(3_999);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(1);
+  assert.equal(signal.aborted, true);
+  await assert.rejects(
+    poll,
+    (err: unknown) => err instanceof ApiError && err.status === 0 && roomProblem(err) === 'network',
+  );
+});
+
+test('a stalled response body times out without repeating a room action', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const request = t.mock.method(globalThis, 'fetch', async (_url: unknown, { signal }: RequestInit) => {
+    const stream = new ReadableStream({
+      start(controller) {
+        signal?.addEventListener('abort', () => controller.error(signal.reason));
+      },
+    });
+    return new Response(stream, { status: 409 });
+  });
+  const action = sendReady('ABCDE', 'token', true, 1);
+  await Promise.resolve(); // Headers arrived, but the body is still pending.
+  t.mock.timers.tick(10_000);
+  assert.deepEqual(await action, { ok: false, status: 0, room: undefined });
+  assert.equal(request.mock.callCount(), 1);
+});
 
 test('only an explicit missing-room response signals expiry, never a proxy 404', async (t) => {
   const replies = [
@@ -41,6 +81,14 @@ const waiting: RoomView = {
   game: 1,
   version: 0,
 };
+
+test('completed room requests clear their timeout', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(waiting));
+  assert.deepEqual(await getRoom('ABCDE', null), waiting);
+  t.mock.timers.runAll();
+  assert.equal(request.mock.calls[0].arguments[1]?.signal?.aborted, false);
+});
 
 test('a successful HTTP status cannot pass invalid room data into the UI', async (t) => {
   const replies = [

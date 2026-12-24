@@ -1,0 +1,473 @@
+/* The color picker stays in the header even on small screens. */
+.theme-picker {
+  position: relative;
+  display: flex;
+}
+.theme-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  min-height: var(--control-height);
+}
+.theme-trigger[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.theme-choices {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 4;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: 0 14px 40px #0002;
+}
+/* As quiet as the help and theme icons beside it: most visitors need it once. */
+.lang-picker {
+  position: relative;
+  flex: none;
+}
+.lang-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 180px;
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang-trigger svg {
+  flex: none;
+}
+.lang-trigger[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lang-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lang-code {
+  display: none;
+}
+/* Hangs from its button on phones too: a sheet at the bottom would sit under the keyboard while
+   searching. */
+.lang-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 4;
+  width: min(320px, calc(100vw - 20px));
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: 0 14px 40px #0002;
+}
+.lang-menu:focus {
+  outline: none;
+}
+.lang-menu input {
+  width: 100%;
+  min-height: var(--control-height);
+  margin-bottom: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.lang-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* a longer list always ends in the middle of a row, which shows that it goes on */
+  --row: var(--control-height);
+  --room: calc(100dvh - var(--nav-h) - 96px);
+  max-height: min(9.5 * var(--row), var(--room));
+  max-height: min(9.5 * var(--row), round(down, var(--room) - var(--row) / 2, var(--row)) + var(--row) / 2);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lang-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-height);
+  padding-inline: 10px 12px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: none;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+/* Inside the row: the list scrolls, so it would cut off a ring drawn around it. */
+.lang-list button:focus-visible {
+  outline-offset: -2px;
+}
+.lang-list b {
+  flex: none;
+  max-width: 65%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 500;
+}
+.lang-list small {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance; /* a long name takes two lines, which fit the row */
+  line-height: 1.25;
+  text-align: end;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lang-list .stone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  opacity: 0;
+}
+:root[data-theme='dark'] .lang-list .stone circle {
+  fill: url(#shell);
+  stroke: var(--stone-w-edge);
+}
+/* As faint as the stone the board shows under the pointer (.hover-ghost). */
+.can-hover .lang-list button:not([aria-pressed='true']):hover .stone,
+.lang-list button:not([aria-pressed='true']):focus-visible .stone {
+  opacity: 0.45;
+}
+.lang-list button[aria-pressed='true'] b {
+  font-weight: 600;
+}
+.lang-list button[aria-pressed='true'] .stone {
+  opacity: 1;
+}
+.lang-menu p {
+  margin: 6px 12px 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lang-menu {
+    animation: lang-open 0.16s ease-out;
+  }
+  .lang-list button[aria-pressed='true'] .stone {
+    transform-origin: center;
+    animation: set-down 0.24s cubic-bezier(0.22, 0.75, 0.35, 1) 0.06s backwards;
+  }
+}
+@keyframes lang-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.nav a.link.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+@media (min-width: 901px) and (max-width: 1040px) {
+  .nav-links {
+    gap: 0;
+  }
+  .nav a.link {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 900px) {
+  .nav {
+    column-gap: 0;
+  }
+  .nav a.link {
+    padding-inline: 8px;
+  }
+}
+/* Phones: the code stands in for the name, so a long name never pushes the menu around. */
+@media (max-width: 480px) {
+  .lang-trigger {
+    gap: 6px;
+    font-size: 15px;
+  }
+  .lang-name {
+    display: none;
+  }
+  .lang-code {
+    display: inline;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 36px;
+    height: auto;
+  }
+  .nav {
+    padding-inline: 10px;
+  }
+  .lang-trigger {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 319px) {
+  .nav a.link svg {
+    display: none;
+  }
+}
+@media (max-width: 309px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+/* Lacquer, wood and sumi ink. Keep red off informational backgrounds. */
+.callout.note,
+.callout:not(.ask, .danger) {
+  background: var(--surface-2);
+  border-inline-start: 3px solid color-mix(in srgb, var(--muted) 50%, transparent);
+}
+.play-board .goban,
+.workspace .goban,
+.pattern-board .goban {
+  background:
+    url('../../grain.svg') center/cover,
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--board) 86%, white),
+      var(--board) 45%,
+      color-mix(in srgb, var(--board) 90%, #a0601f)
+    );
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 1px 2px #fff8,
+    0 3px #b88953,
+    0 5px #946431,
+    0 16px 24px -10px #3f271738;
+}
+:is(.play-board, .workspace, .pattern-board) .goban-bg {
+  fill: none;
+}
+.goban:not(.numbered) .heat.top circle {
+  fill: var(--lacquer);
+  stroke: #fff8eb;
+}
+.goban:not(.numbered) .heat text {
+  paint-order: stroke;
+  stroke: var(--wood-ink);
+  stroke-width: 2px;
+}
+.stone.win circle,
+.stone.pending circle,
+.stone.ghost circle {
+  stroke: var(--wood-ink);
+}
+.victory {
+  pointer-events: none;
+  stroke: #ed6438;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.play-setup h1,
+.analyze-page h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.play-setup h1 {
+  justify-content: center;
+}
+.analyze-page h1:after {
+  content: '';
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+  flex: 1;
+}
+.analyze-side .panel.advisor {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  box-shadow: 0 10px 36px #4028110a;
+  --space: clamp(14px, 1.55vw, 24px);
+}
+.advisor .result-block {
+  gap: 0;
+}
+.advisor .best-row {
+  min-height: 146px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(120deg, var(--surface), var(--surface-2));
+}
+.pick {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: var(--space);
+  background: linear-gradient(90deg, var(--surface) 40%, transparent);
+}
+.pick-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pick .best-move {
+  font-size: 44px;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+}
+.evaluation {
+  font-size: 14px;
+  color: var(--muted);
+}
+.evaluation b {
+  color: var(--accent);
+  font-size: 16px;
+}
+.fuji {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(80%, 338px);
+  background: url('../../fuji.svg') no-repeat right bottom / 100% auto;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 52%);
+}
+.advisor .best-desc {
+  padding: 12px var(--space) 0;
+}
+.advisor .btn.start {
+  margin: var(--space) var(--space) 0;
+  align-self: stretch;
+  justify-content: space-between;
+  padding: 10px 18px;
+  font-weight: 600;
+  min-height: 50px;
+}
+.advisor .btn.start span {
+  font-size: 22px;
+  line-height: 1;
+}
+.advisor .thinking {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 44px;
+  position: relative;
+  margin: 2px var(--space) 6px;
+}
+.advisor .thinking > span {
+  grid-area: 1/1;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal; /* beside a small sideways board a long message takes two lines of the row */
+}
+.advisor .thinking.done > span {
+  grid-column: 1 / -1; /* over the unseen Stop */
+}
+.advisor .thinking .progress {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  height: 3px;
+  grid-area: auto;
+}
+.advisor .thinking.done span:before {
+  content: '✓';
+  margin-inline-end: 6px;
+  color: var(--good);
+}
+.advisor details {
+  margin: 0 var(--space);
+  border-top: 1px solid var(--border);
+}
+.advisor summary {
+  min-height: 50px;
+  font-size: 15px;
+}
+.advisor summary span {
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.advisor .options summary::after {
+  margin-inline-start: 6px;
+}
+.advisor details > :last-child {
+  margin-bottom: 14px;
+}
+.advisor details p {
+  margin: 0 0 12px;
+}
+.advisor .panel-head .field {
+  min-width: 0;
+}
+.advisor .meta-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.advisor .meta-row b {
+  display: block;
+  font-size: 16px;
+}
+.advisor .move-list button {
+  grid-template-columns: 18px 35px 1fr auto;
+  padding-inline: 8px;
+}
+.advisor .move-list li:first-child button {
+  border-color: transparent;
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.advisor .estimate {
+  padding: 14px var(--space);
+  font-size: 13px;
+  line-height: 1.55;
+  background: color-mix(in srgb, var(--surface-2) 52%, var(--surface));
+  color: var(--muted);
+}
+.advisor .result-skeleton {
+  padding: var(--space);
+}
+/* seven thinking times in a row: upright phones, and the column beside the board on small ones held sideways */
+@media (max-width: 420px), (orientation: landscape) and (min-width: 500px) and (max-width: 620px) {
+  .advisor .seg.fill button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .advisor .best-row {
+    min-height: 134px;
+  }
+  .pick .best-move {
+    font-size: 38px;
+  }
+  .pick-title {
+    font-size: 14px;
+  }
+  .advisor .fuji {
+    width: 76%;
+    background-size: 100% auto;
+    mask-image: linear-gradient(90deg, transparent 15%, black 65%);
+  }
+}

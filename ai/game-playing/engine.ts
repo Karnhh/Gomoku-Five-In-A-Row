@@ -8,13 +8,11 @@
 
 import { CELLS, CENTER, DIRS, SIZE, idx, inBounds } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
+import { DEFAULT_OPTIONS, Effort, INF, WIN, deepen } from './deepening.ts';
+import type { MoveOrder, SearchOptions, SearchResult } from './deepening.ts';
 
-/** Score of a won position. A win found n plies ahead scores WIN − n, so a quicker win scores higher. */
-export const WIN = 1_000_000;
-/** Scores at or beyond this mean a forced win was found inside the search depth. */
-export const WIN_THRESHOLD = WIN - 1000;
-/** Larger than any score: the starting bound of α–β. */
-export const INF = WIN * 10;
+export { WIN, WIN_THRESHOLD } from './deepening.ts';
+export type { SearchOptions, SearchResult } from './deepening.ts';
 
 /** Eval weights w[k] for a window with k own stones and no enemy stones. */
 export const EVAL_WEIGHTS: readonly number[] = [0, 1, 12, 120, 1500];
@@ -66,36 +64,68 @@ export const NEAR: number[][] = Array.from({ length: CELLS }, (_, cell) => {
   return out;
 });
 
-/**
- * Order in which candidate moves are searched: most promising first, board
- * order, or worst first (for the experiments).
- */
-export type MoveOrder = 'best' | 'index' | 'worst';
+// ---------- positions with incremental window counts ----------
 
-// ---------- position with incremental window counts ----------
+/** What the positions for two and for more players share: the stones, and the moves worth a look. */
+export abstract class SearchPosition {
+  board = new Int8Array(CELLS);
+  /** near[cell] = how many stones lie within 2 steps of cell */
+  near = new Int16Array(CELLS);
+  /** stones on the board */
+  stones = 0;
+
+  /** Cheap score of playing `cell` for the side to move. */
+  abstract quick(cell: number): number;
+
+  protected addStone(cell: number, player: number): void {
+    this.board[cell] = player;
+    for (const n of NEAR[cell]) this.near[n]++;
+    this.stones++;
+  }
+
+  protected removeStone(cell: number): void {
+    this.board[cell] = 0;
+    for (const n of NEAR[cell]) this.near[n]--;
+    this.stones--;
+  }
+
+  /** All empty points within 2 steps of a stone (the center on an empty board). */
+  nearbyEmpty(): number[] {
+    if (this.stones === 0) return [CENTER];
+    const out: number[] = [];
+    for (let cell = 0; cell < CELLS; cell++) if (this.board[cell] === 0 && this.near[cell] > 0) out.push(cell);
+    return out;
+  }
+
+  /**
+   * Candidate moves: the `width` most promising nearby points.
+   * `order` decides the order they are searched in (the set is the same).
+   */
+  candidates(width: number, order: MoveOrder = 'best'): number[] {
+    const scored = this.nearbyEmpty().map((cell) => ({ cell, s: this.quick(cell) }));
+    scored.sort((x, y) => y.s - x.s || x.cell - y.cell);
+    const top = scored.slice(0, width);
+    if (order === 'index') top.sort((x, y) => x.cell - y.cell);
+    else if (order === 'worst') top.reverse();
+    return top.map((x) => x.cell);
+  }
+}
 
 /**
  * A two-player position that keeps, for every window, how many stones of each
  * color it holds. make() and unmake() update only the windows through one
  * point (at most 20), so Eval never has to rescan the board.
  */
-export class Position {
-  board: Int8Array;
+export class Position extends SearchPosition {
   /** counts[p-1][w] = stones of player p inside window w */
   counts: [Int8Array, Int8Array];
-  /** near[cell] = how many stones lie within 2 steps of cell */
-  near: Int16Array;
   /** color to move */
   side: Player;
-  /** stones on the board */
-  stones: number;
 
   constructor(board: Board, side: Player) {
-    this.board = new Int8Array(CELLS);
+    super();
     this.counts = [new Int8Array(WINDOW_COUNT), new Int8Array(WINDOW_COUNT)];
-    this.near = new Int16Array(CELLS);
     this.side = side;
-    this.stones = 0;
     for (let cell = 0; cell < CELLS; cell++) {
       const p = board[cell];
       if (p === 1 || p === 2) this.put(cell, p);
@@ -103,11 +133,9 @@ export class Position {
   }
 
   private put(cell: number, p: Player): void {
-    this.board[cell] = p;
+    this.addStone(cell, p);
     const cnt = this.counts[p - 1];
     for (const w of CELL_WINDOWS[cell]) cnt[w]++;
-    for (const n of NEAR[cell]) this.near[n]++;
-    this.stones++;
   }
 
   /** Place a stone of the side to move on `cell` and pass the turn. */
@@ -119,11 +147,9 @@ export class Position {
   /** Take back the last move, which was played on `cell`. */
   unmake(cell: number): void {
     this.side = this.side === 1 ? 2 : 1;
+    this.removeStone(cell);
     const cnt = this.counts[this.side - 1];
-    this.board[cell] = 0;
     for (const w of CELL_WINDOWS[cell]) cnt[w]--;
-    for (const n of NEAR[cell]) this.near[n]--;
-    this.stones--;
   }
 
   /** Did player p just complete five through `cell`? */
@@ -181,95 +207,9 @@ export class Position {
     }
     return s;
   }
-
-  /** All empty points within 2 steps of a stone (the centre on an empty board). */
-  nearbyEmpty(): number[] {
-    if (this.stones === 0) return [CENTER];
-    const out: number[] = [];
-    for (let cell = 0; cell < CELLS; cell++) if (this.board[cell] === 0 && this.near[cell] > 0) out.push(cell);
-    return out;
-  }
-
-  /**
-   * Candidate moves: the `width` most promising nearby points.
-   * `order` decides the order they are searched in (the set is the same).
-   */
-  candidates(width: number, order: MoveOrder = 'best'): number[] {
-    const cells = this.nearbyEmpty();
-    const scored = cells.map((cell) => ({ cell, s: this.quick(cell) }));
-    scored.sort((x, y) => y.s - x.s || x.cell - y.cell);
-    const top = scored.slice(0, width);
-    if (order === 'index') top.sort((x, y) => x.cell - y.cell);
-    else if (order === 'worst') top.reverse();
-    return top.map((x) => x.cell);
-  }
 }
 
 // ---------- search ----------
-
-/** Search settings; DEFAULT_OPTIONS holds the values the site uses. */
-export interface SearchOptions {
-  /** deepest iteration to run */
-  maxDepth: number;
-  /** stop starting new work after this many ms (Infinity = no limit) */
-  timeMs: number;
-  /** candidate moves per node below the root */
-  width: number;
-  /** candidate moves at the root (these get scores for the heatmap) */
-  rootWidth: number;
-  /** false: plain minimax, for comparing node counts */
-  alphaBeta: boolean;
-  /** order in which candidates are searched */
-  order: MoveOrder;
-  /** true: every root move gets an exact score (heatmap). false: root moves are pruned too. */
-  exactRoot: boolean;
-  /** start at this depth instead of 1 (used by the fixed-depth experiments) */
-  minDepth: number;
-}
-
-/** Settings used by the site unless a caller overrides them. */
-export const DEFAULT_OPTIONS: SearchOptions = {
-  maxDepth: 8,
-  timeMs: 1000,
-  width: 10,
-  rootWidth: 14,
-  alphaBeta: true,
-  order: 'best',
-  exactRoot: true,
-  minDepth: 1,
-};
-
-/** A move from the root position with its score and the line of play the search expects after it. */
-export interface RootMove {
-  cell: number;
-  /** from the point of view of the side to move */
-  score: number;
-  /** principal variation: this move, then the best replies found */
-  pv: number[];
-}
-
-/** Outcome of a search: the best move, every root move's score, and counters for the explanation pages. */
-export interface SearchResult {
-  /** deepest fully finished iteration (0 = nothing finished) */
-  depth: number;
-  /** best cell, or -1 if there was no move to search */
-  best: number;
-  /** score of the best move for the side to move */
-  score: number;
-  /** root moves, best first */
-  moves: RootMove[];
-  /** positions visited, up to the last finished iteration */
-  nodes: number;
-  /** α–β cut-offs, up to the last finished iteration */
-  cutoffs: number;
-  /** total time spent, including an unfinished last iteration */
-  timeMs: number;
-  /** per-iteration totals, for the iterative-deepening table */
-  iterations: { depth: number; nodes: number; cutoffs: number; timeMs: number; best: number; score: number }[];
-}
-
-/** Thrown inside the search when the time is up, to unwind it at once. */
-const ABORT = Symbol('abort');
 
 /**
  * Best moves for `turn`, by negamax with α–β pruning and iterative deepening:
@@ -285,14 +225,11 @@ export function search(
 ): SearchResult {
   const o: SearchOptions = { ...DEFAULT_OPTIONS, ...options };
   const pos = new Position(board, turn);
-  const start = performance.now();
-  const deadline = start + o.timeMs;
-  let nodes = 0;
-  let cutoffs = 0;
+  const effort = new Effort(o.timeMs);
   const pv: number[][] = Array.from({ length: o.maxDepth + 3 }, () => []);
 
   function negamax(depth: number, alpha: number, beta: number, ply: number): number {
-    if ((++nodes & 1023) === 0 && performance.now() > deadline) throw ABORT;
+    effort.visit();
     pv[ply] = [];
     if (depth === 0) return pos.evaluate();
     const moves = pos.candidates(o.width, o.order);
@@ -314,7 +251,7 @@ export function search(
       if (o.alphaBeta) {
         if (best > alpha) alpha = best;
         if (alpha >= beta) {
-          cutoffs++;
+          effort.cutoffs++;
           break;
         }
       }
@@ -322,54 +259,19 @@ export function search(
     return best;
   }
 
-  const result: SearchResult = {
-    depth: 0,
-    best: -1,
-    score: 0,
-    moves: [],
-    nodes: 0,
-    cutoffs: 0,
-    timeMs: 0,
-    iterations: [],
-  };
-  let rootOrder = pos.candidates(o.rootWidth, o.order);
-  if (rootOrder.length === 0) return result;
-
-  try {
-    for (let depth = Math.max(1, o.minDepth); depth <= o.maxDepth; depth++) {
-      const moves: RootMove[] = [];
-      let alpha = -INF;
-      for (const m of rootOrder) {
-        pos.make(m);
-        let v: number;
-        if (pos.isWinAt(m, turn)) {
-          v = WIN - 1;
-          pv[1] = [];
-        } else v = -negamax(depth - 1, -INF, o.alphaBeta && !o.exactRoot ? -alpha : INF, 1);
-        pos.unmake(m);
-        moves.push({ cell: m, score: v, pv: [m, ...pv[1]] });
-        if (v > alpha) alpha = v;
-      }
-      moves.sort((x, y) => y.score - x.score); // stable: ties keep the previous order
-      if (o.order === 'best') rootOrder = moves.map((x) => x.cell);
-      result.depth = depth;
-      result.moves = moves;
-      result.best = moves[0].cell;
-      result.score = moves[0].score;
-      result.nodes = nodes;
-      result.cutoffs = cutoffs;
-      result.timeMs = performance.now() - start;
-      result.iterations.push({ depth, nodes, cutoffs, timeMs: result.timeMs, best: result.best, score: result.score });
-      onDepth?.({ ...result, iterations: [...result.iterations] });
-      // a forced result needs no deeper look, and past the deadline a new iteration could not finish
-      if (Math.abs(result.score) >= WIN_THRESHOLD || performance.now() > deadline) break;
-    }
-  } catch (e) {
-    if (e !== ABORT) throw e;
-    // the unfinished iteration is discarded: the last complete one stands
-  }
-  result.timeMs = performance.now() - start;
-  return result;
+  return deepen(
+    o,
+    effort,
+    pos.candidates(o.rootWidth, o.order),
+    (cell, depth, alpha) => {
+      pos.make(cell);
+      const wins = pos.isWinAt(cell, turn);
+      const score = wins ? WIN - 1 : -negamax(depth - 1, -INF, -alpha, 1);
+      pos.unmake(cell);
+      return { cell, score, pv: wins ? [cell] : [cell, ...pv[1]] };
+    },
+    onDepth,
+  );
 }
 
 // ---------- small explicit tree (for the sub-tree view) ----------

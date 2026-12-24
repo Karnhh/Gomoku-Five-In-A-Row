@@ -2,33 +2,99 @@
 // "15 × | 15", "Player | 1"). keepTogether() swaps the plain space in those spots for a
 // no-break space (U+00A0), which looks the same but lets the browser break only elsewhere.
 // Breaks inside Thai words are left to the browser's own Thai dictionary.
+// Japanese has no spaces, and a line may break almost anywhere: there an invisible word joiner
+// (U+2060) between the number and its neighbor does the same.
 
 const NBSP = '\u00a0';
+const JOINER = '\u2060';
+const SOFT_HYPHEN = '\u00ad';
 /** letters of the Thai block */
 const TH = '\\u0E00-\\u0E7F';
 
 /** Thai words that count or measure the number before them (Thai has no spaces, so whatever follows is fine) */
-const TH_UNITS = 'ตัว|ตา|คน|วินาที|นาที|ชั้น|จุด|ครั้ง|เม็ด|แถว|ช่อง|แบบ|ข้อ|รอบ|เท่า|ตำแหน่ง|ทาง|ด่าน';
+const TH_UNITS = 'ตัว|ตา|คน|วินาที|นาที|วิ|ชั้น|จุด|ครั้ง|เม็ด|แถว|ช่อง|แบบ|ข้อ|รอบ|เท่า|ตำแหน่ง|ทาง|ด่าน';
 /** English units, as whole words */
 const EN_UNITS =
   'ms|s|px|players?|moves?|minutes?|seconds?|stones?|ply|plies|points?|rows?|times|ways?|nodes?|gates?|steps?';
 
-/** "15 × 15", "3 – 8": the sign and both numbers */
-const RANGE = /(\d) ([×x–-]) (?=\d)/g;
+/** "15 × 15", "3 – 8", "۱۵ × ۱۵": the sign and both numbers, in any digits */
+const RANGE = /(\p{Nd}) ([×x–-]) (?=\p{Nd})/gu;
+/** "10–14", "α–β": a line may not end in the dash */
+const TIGHT_RANGE = /([\p{Nd}α]–)(?=[\p{Nd}β])/gu;
 /** a number and the unit after it: "5 ตัว", "5 minutes", "1.0 วินาที" (but not "15 ใคร") */
 const UNIT_AFTER = new RegExp(`(\\d) (?=(?:${TH_UNITS})|(?:${EN_UNITS})(?![A-Za-z])|%)`, 'g');
 /** a word and a short number after it: "Player 1", "ผู้เล่น 8", "Move 21" (not times or decimals) */
 const LABEL_NUMBER = new RegExp(`([A-Za-z${TH}]) (?=\\d{1,3}(?![\\d.,:]))`, 'g');
 
+/** kana and kanji, also in Cantonese */
+const JA = '\\u3041-\\u30ff\\u4e00-\\u9fff';
+/** "5手", "10⁷⁰年": a number and the counter after it */
+const JA_AFTER = new RegExp(`([\\d⁰¹²³⁴-⁹])(?=[${JA}])`, 'g');
+/** "第3節", "ゲート1", "約10", in Cantonese "玩家1": a word that ends in katakana or leads up to a number */
+const JA_BEFORE = /([第各約さ家\u30a1-\u30ff])(?=\d)/g;
+/** counters of two letters, which stay whole too, in Cantonese "5分鐘" */
+const JA_COUNTER = /(\d\u2060[手回人か番分])(?=[目所用鐘])/g;
+
+/** Georgian endings joined to Latin letters or digits: "AI-ის", "9-ვე" */
+const KA_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ა-ჰ])/gu;
+const KA_LONG_WORD = /[ა-ჰ]{8,}/g;
+/** the end of a syllable: the next one starts with the last consonant before a vowel */
+const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
+
+/** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
+const LAISUE_INSIDE =
+  /([ก-ฮ\u0e30\u0e32\u0e40-\u0e44](?:[\u0e34-\u0e3a]|\u0e48|\u0e49)*)(?=[ก-ฮ\u0e30\u0e32\u0e40-\u0e44])/g;
+/** "๕ ตวว", "๑๐ นาที": what is counted, in its spelling; and "ข้ ๓", "ผู้เหล้น ๑" */
+const LAISUE_UNITS = 'ตวว|ตา|คน|วินาที|นาที|วิ|ช้นน|จุด|คร้งง|แถว|ช่อง|เท่า|ด่าน|ปม|ใบ|มุม|เส้น|ปี|รูป';
+const LAISUE_AFTER = new RegExp(`(\\p{Nd}) (?=${LAISUE_UNITS})`, 'gu');
+const LAISUE_BEFORE = new RegExp(`([${TH}]) (?=[๐-๙]{1,3}(?![๐-๙.,:]))`, 'g');
+
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
+/** "Black · moves first", in Egyptian also " : ": the mark ends a line, it never starts one */
+const LOOSE_MARK = / ([·:])(?= )/g;
+/** "ต่าง ๆ": nor does the Thai sign that repeats a word */
+const TH_REPEAT = / (?=ๆ)/g;
+
+/** Polish words of one letter ("w", "i", "z"), which never end a line in print. */
+const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
+
 /** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
-export function keepTogether(text: string): string {
+export function keepTogether(text: string, lang?: string): string {
+  if (lang === 'pl') text = text.replace(PL_SHORT, (_, before, words) => before + words.replace(/ /g, NBSP));
+  if (lang === 'ka') text = georgian(text);
+  if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
-  if (!/\d/.test(text)) return text;
-  return text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
+  text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
+  if (!/\p{Nd}/u.test(text)) return text;
+  text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
+  const join = `$1${JOINER}`;
+  return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);
+}
+
+/**
+ * No browser knows where to divide a Georgian word. Soft hyphens (U+00AD) mark the places, two letters
+ * from either end at least; i18n/georgian.css says which parts of a page may use them.
+ */
+function georgian(text: string): string {
+  return text
+    .replace(KA_ENDING, `$1${JOINER}`)
+    .replace(KA_LONG_WORD, (word) =>
+      word.replace(KA_SYLLABLE, (part, _, start: number) => (start + part.length < 2 ? part : part + SOFT_HYPHEN)),
+    );
+}
+
+/**
+ * A browser's Thai dictionary does not know the spelling of the Sukhothai age and would divide words
+ * anywhere. The texts mark the gaps between words themselves (U+200B); nothing else may be a gap.
+ */
+function laiSueThai(text: string): string {
+  return text
+    .replace(LAISUE_AFTER, `$1${NBSP}`)
+    .replace(LAISUE_BEFORE, `$1${NBSP}`)
+    .replace(LAISUE_INSIDE, `$1${JOINER}`);
 }
 
 /** The same text with ordinary spaces again, for searching and comparing. */
-export const plainSpaces = (text: string): string => text.replace(/\u00a0/g, ' ');
+export const plainSpaces = (text: string): string => text.replace(/\u00a0/g, ' ').replace(/[\u2060\u00ad]/g, '');

@@ -1,0 +1,102 @@
+# Site texts
+
+One folder per language, the same files in each. American English (`en-US/`) defines which texts exist.
+
+| Files                                                                               | Loaded                              |
+| ----------------------------------------------------------------------------------- | ----------------------------------- |
+| `common`, `appearance`, `home`, `play`, `online`, `multiplayer`, `analyze`, `photo` | before the first screen             |
+| `learn`, `boardReader`, `patterns`, `manual`, `references`                          | after it, or when such a page opens |
+
+A visitor downloads only the language they read.
+
+## Add a language
+
+1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`. So does one with two spellings; if the registry has no tag for a spelling, use a private one: `hrx-x-boll`. Chrome knows few small languages: give those `names`, `numbersLike` and `pluralsLike` too.
+2. Copy `en-US/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
+3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
+4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
+5. When every text is translated and checked on the pages, remove `draft: true`. The tests then require the language to be complete.
+6. Run `npm run test:browser -- look`. It opens every page in the new language on seven screen sizes and names every text that does not fit.
+
+## Writing a text
+
+| Syntax                                      | Meaning                                                                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `{player} to move`                          | A value from the code. Move it anywhere in the sentence.                                                                   |
+| `{n, plural, one {# move} other {# moves}}` | By the plural rules of the language; `#` is the number. Russian needs `one`, `few`, `many` and `other`; Thai only `other`. |
+| `{n, plural, =0 {none} other {#}}`          | An exact number first                                                                                                      |
+| `{you, select, yes {win} other {wins}}`     | By a word from the code                                                                                                    |
+| `'{'`                                       | A brace shown as text                                                                                                      |
+| `Press <b>Next</b>`                         | Bold words. The only tag there is.                                                                                         |
+
+- One sentence is one text, so that every language can choose its own word order. Bold words are part of it, and a button or a link inside it is a value like any other: `{undo} takes back one move`. The tests reject a sentence in pieces.
+- Keep spaces at the start or end of a text: it joins another one.
+- `\n` in `home.tagline` sets the line breaks by hand. Break where a reader would pause.
+- `photo.cameraSideWords` lists words, separated by `|`, that a camera's name uses for its side.
+
+## English
+
+`en-US` and `en-GB` hold the same sentences. Change a text in both; a test names the ones that differ in more than spelling. Browsers set to English get American English in the United States, Puerto Rico and the Philippines, and British English everywhere else.
+
+## Right-to-left languages
+
+The script decides the direction, and the whole page is mirrored: nothing to set per language. In the code:
+
+- Use `margin-inline-start`, `inset-inline-end`, `text-align: start` and so on, not `left` and `right`. A test checks the spacing. Only the safe area around a phone's camera keeps its real side.
+- What a mirrored page needs on top of that is in [`i18n/rtl.css`](../i18n/rtl.css): arrows, scenery, and the parts that keep their direction (boards, coordinates, scores, code).
+- Arrows typed in a text belong to the translator: `Next →` is `بعدی ←`.
+- Formulas in a text go between U+2066 and U+2069, or they turn around: `9 = 3²`.
+- Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
+- Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
+
+## Japanese and Cantonese
+
+- Their letters come from the visitor's device; no font is downloaded. [`i18n/han.css`](../i18n/han.css) names the fonts, so that nobody gets the shapes of another country, and has the line breaking.
+- Cantonese is written as people in Hong Kong speak (`嘅`, `喺`, `唔`, `咗`), not in Standard Chinese. Use characters every device has: `撳`, not the rare variants.
+- No spaces between these letters and Latin letters or digits. Digits are half-width; `、。「」（）：？` are full-width.
+- `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `5分鐘`, `第3節`) by adding U+2060. Do not type it in a text.
+- A text that names a button or a tab puts its exact label in `「」`.
+
+## Polish
+
+`keepTogether()` ties a one-letter word (`w`, `z`, `i`, `o`…) to the next one with a no-break space, so that no line ends in it. Do not type it in a text.
+
+## Georgian
+
+- The letters come from the visitor's device; no font is downloaded. There are no capitals.
+- `keepTogether()` keeps an ending with its word (`AI-ის`) and puts soft hyphens (U+00AD) in long words, because browsers cannot divide them. Do not type either in a text. [`i18n/georgian.css`](../i18n/georgian.css) says which parts of a page use the hyphens.
+
+## Hunsrik
+
+`hrx` and `hrx-x-boll` hold the same sentences in two spellings. Change a text in both. [`hrx.md`](hrx.md) explains them.
+
+## Ancient Egyptian
+
+It is a language like the others: every text is translated, and only names, code and formulas that Persian keeps in Latin letters stay so (a test checks this). What is special about it:
+
+- [`egy-Egyp.md`](egy-Egyp.md) lists every word with its spelling and meaning. A test rejects a word that is not in it.
+- Browsers know neither the language nor its numbers. [`i18n/egyptian/`](../i18n/egyptian) has the numbers, the styles and the font. A text needs only the plural forms `other` and `=0`, `=1`, `=2`.
+- The font holds only the signs in use, and a test names the ones it lacks. To add some, install [fonttools](https://github.com/fonttools/fonttools), take `noto-sans-egyptian-hieroglyphs-egyptian-hieroglyphs-400-normal.woff2` from the npm package `@fontsource/noto-sans-egyptian-hieroglyphs`, put every sign (the old ones, the new ones, the space and the no-break space) in `signs.txt` and run:
+
+  ```sh
+  pyftsubset noto-sans-egyptian-hieroglyphs-egyptian-hieroglyphs-400-normal.woff2 --text-file=signs.txt \
+    --flavor=woff2 --layout-features='' --no-hinting --name-IDs='*' --output-file=noto-sans-egyptian-hieroglyphs.woff2
+  ```
+
+## Lai Sue Thai
+
+Thai in the script and spelling of the Sukhothai age. It is a language like the others, with words of its own: modern ideas are put in plain Thai instead of loans. What is special about it:
+
+- [`th-x-laisue.md`](th-x-laisue.md) has the spelling rules, the marks a text needs (U+200B between words, U+0E3A in some clusters) and every word. A test rejects a word that is not in it.
+- The script has no place in Unicode, so the texts are ordinary Thai characters and the font does the rest. It was drawn for this site: [`i18n/lai-sue-thai/font/`](../i18n/lai-sue-thai/font) has the strokes and the script that builds it. It lacks the letters the inscription does not use, and a test names them.
+- [`i18n/lai-sue-thai/spelling.ts`](../i18n/lai-sue-thai/spelling.ts) lets a reader search in today's spelling.
+
+## Change or add a text
+
+Add the key to every finished language, then call `t('file.key', { value })`. A text with bold words, or with a page element as a value, needs `rich('file.key', { undo: <button>…</button> })` instead. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
+
+## Languages and fonts
+
+All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md) and [`egy-Egyp.md`](egy-Egyp.md) explain the words chosen in seven of them.
+
+The site ships Latin and Thai letters, Lai Sue Thai and hieroglyphs. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).

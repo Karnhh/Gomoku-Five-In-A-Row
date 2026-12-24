@@ -1,10 +1,12 @@
 // Vite build settings for the client. The engine worker is built as an ES module,
 // and the built page gets a Content Security Policy naming exactly what it may load.
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { defineConfig, loadEnv } from 'vite';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { defineConfig, loadEnv, version as viteVersion } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { PAGE_FILES } from './src/i18n/files.ts';
 
 /**
  * Adds a Content Security Policy to the built index.html. If an attacker ever
@@ -19,7 +21,8 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
-    "worker-src 'self'",
+    // blob: is the page's own copy of the engine (keepEngine in ai-worker/client.ts)
+    "worker-src 'self' blob:",
     "style-src 'self'",
     "font-src 'self'",
     // pictures chosen for import are shown from blob: URLs and drawn as data: URLs
@@ -58,6 +61,14 @@ function bundledNotices(): Plugin {
         if (!file) throw new Error(`Review the license for ${pkg.name} before distributing it`);
         return `${pkg.name} ${pkg.version}\n\n${readFileSync(join(root, file), 'utf8').trim()}`;
       });
+      const license = readFileSync(new URL('src/i18n/egyptian/LICENSE.txt', import.meta.url), 'utf8');
+      sections.push(`Noto Sans Egyptian Hieroglyphs (subset)\n\n${license.trim()}`);
+      // Vite adds a few lines of its own that load the files of a page. The rest of its license file is
+      // about packages it uses itself, which are not in the site.
+      const vite = dirname(createRequire(import.meta.url).resolve('vite/package.json'));
+      const own = readFileSync(join(vite, 'LICENSE.md'), 'utf8').match(/^MIT License\n[^]*?SOFTWARE\.\n/m)?.[0];
+      if (!own) throw new Error('Review the license for vite before distributing it');
+      sections.push(`vite ${viteVersion}\n\n${own.trim()}`);
       this.emitFile({
         type: 'asset',
         fileName: 'THIRD_PARTY_NOTICES.txt',
@@ -87,16 +98,35 @@ export default defineConfig(({ mode, command }) => {
       throw new Error('Use an HTTPS API URL without credentials, query or fragment');
     }
   }
+  // The local dev server and the Vercel preview built from dev; never the live site.
+  const devSite =
+    command === 'serve' || (command === 'build' && preview && process.env.VERCEL_GIT_COMMIT_REF === 'dev');
   return {
     define: {
+      __SCENE_ADMIN__: JSON.stringify(devSite), // the scenery inspector at /admin
+      __DRAFT_LANGUAGES__: JSON.stringify(devSite), // languages still being translated
       'import.meta.env.VITE_API_URL': JSON.stringify(api),
       'import.meta.env.VITE_ONLINE': JSON.stringify(api ? env.VITE_ONLINE || 'false' : 'false'),
     },
     plugins: [react(), contentSecurityPolicy(api), bundledNotices()],
     worker: { format: 'es' },
     build: {
+      // Vite itself asks for Safari 16 since version 7. Older phones miss some of the looks, but can play.
+      target: ['es2020', 'chrome87', 'edge88', 'firefox78', 'safari14'],
+      // After a preload fails, Safari does not ask for that file again, not even when the page is
+      // reloaded. The site fetches its pages ahead by itself anyway (lazyPages.ts).
+      modulePreload: false,
       // fonts always stay files, so the policy's font-src 'self' covers them (Vite would inline the smallest as data: URLs)
       assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
+      rollupOptions: {
+        output: {
+          // Two downloads per language, however many files its folder has: see i18n/files.ts.
+          manualChunks: (id: string) => {
+            const [, lang, file] = /\/locales\/([\w-]+)\/(\w+)\.json$/.exec(id) ?? [];
+            return lang && `locale-${lang}${PAGE_FILES.includes(file) ? '-pages' : ''}`;
+          },
+        },
+      },
     },
   };
 });

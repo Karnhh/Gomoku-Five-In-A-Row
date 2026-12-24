@@ -14,7 +14,22 @@ export type EngineOutcome = { status: 'finished'; result: SearchResult } | Inter
 type WorkerPort = Pick<Worker, 'onmessage' | 'onmessageerror' | 'onerror' | 'postMessage' | 'terminate'>;
 type Job = { resolve: (outcome: EngineOutcome) => void; onDepth?: (r: SearchResult) => void };
 
+/** Where the page keeps its own copy of the engine, once it has one. */
+let copy: string | undefined;
+
+/**
+ * Keeps a copy of the engine's file in the page. Every search starts a new worker, and by then a
+ * newer version of the site may have replaced the file: the bot would stop in the middle of a game.
+ */
+export async function keepEngine(file: string): Promise<void> {
+  if (copy) return;
+  const reply = await fetch(file);
+  if (reply.ok && reply.headers.get('content-type')?.includes('javascript'))
+    copy = URL.createObjectURL(await reply.blob());
+}
+
 function createWorker(): WorkerPort {
+  if (copy) return new Worker(copy, { type: 'module' });
   return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 }
 

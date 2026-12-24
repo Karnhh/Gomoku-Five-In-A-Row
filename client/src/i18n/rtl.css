@@ -1,0 +1,88 @@
+/* What a page that reads from right to left needs beyond the logical properties (margin-inline-start
+   and the like) the other stylesheets use. Nothing here applies to left-to-right languages. */
+[dir='rtl'] {
+  --forward: -1;
+  /* The device's own font first. Chrome on a Mac picks its Arabic letters only from the first font,
+     and falls back to one that tears 0.45 apart in Persian. */
+  --font: system-ui, 'IBM Plex Sans Thai', 'Segoe UI', sans-serif;
+}
+[dir='rtl'] .brand {
+  font-family: 'IBM Plex Sans Thai', sans-serif;
+}
+
+/* These keep their own direction: a board's coordinates, drawings, code, and scores, which would
+   otherwise read "59−". Not on boxes that sit at the end of a row: "end" would mean the wrong side. */
+[dir='rtl'] :is(.goban, .wood, svg text, .mono:not(.clock, summary *), code, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* The name "Gomoku." keeps its full stop at the end, on the side the text starts. */
+[dir='rtl'] .welcome h1 {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+@media (max-width: 780px) {
+  [dir='rtl'] .welcome h1 {
+    text-align: center;
+  }
+}
+
+/* Arabic letters join. Any extra or missing space between them breaks the word apart. */
+[dir='rtl'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+
+/* The scenery is composed around the text, so it swaps sides with it, like a mirror image. */
+[dir='rtl'] .landing > [aria-hidden] {
+  scale: -1 1;
+}
+[dir='rtl'] .scene-sample::before,
+[dir='rtl'] .scene-sample::after {
+  scale: -1 1;
+}
+@supports (anchor-name: --gap-side) {
+  @media (orientation: landscape) and (max-height: 560px) {
+    [dir='rtl'] .landing::after {
+      left: anchor(--showcase right, 46%);
+      right: anchor(--welcome left, 46%);
+    }
+  }
+}
+/* Arrows point the way the text goes on. */
+[dir='rtl']
+  :is(
+    .fuji,
+    .launch .primary svg:last-child,
+    .turn-actions svg,
+    .advisor .btn.start span,
+    .big-compare .arrow,
+    .arch-arrow,
+    .arch-btn-icon:not(.fill)
+  ) {
+  scale: -1 1;
+}
+[dir='rtl'] .fuji {
+  inset: 0 auto 0 0;
+}
+[dir='rtl'] .pick {
+  background: linear-gradient(-90deg, var(--surface) 40%, transparent);
+}
+[dir='rtl'] .analyze-page h1::after {
+  background: linear-gradient(-90deg, var(--border), transparent);
+}
+/* The ring waits outside the diagram's left edge, where such a page would scroll to it. */
+[dir='rtl'] .arch {
+  overflow-x: clip;
+}
+/* Figures line up under the heading of their column. */
+[dir='rtl'] .data-table .mono {
+  text-align: right;
+}
+/* Numbered lists count in Persian figures, like the sentences. */
+:lang(fa) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: persian;
+}
+/* Bars fill from the side the text starts. */
+[dir='rtl'] :is(.progress i, .bar i) {
+  transform-origin: right;
+}

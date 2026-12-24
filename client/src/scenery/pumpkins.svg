@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 170">
+ <defs>
+  <radialGradient id="r" cx=".55" cy=".26" r=".76"><stop stop-color="#ffad39"/><stop offset=".6" stop-color="#dd561c"/><stop offset="1" stop-color="#722035"/></radialGradient>
+  <linearGradient id="lit" x2="0" y2="1"><stop stop-color="#fff9b4"/><stop offset="1" stop-color="#ffba20"/></linearGradient>
+  <g id="jack">
+   <path fill="#554336" d="M64 30Q78 11 58 3L73 1Q90 13 80 36Z"/>
+   <path fill="url(#r)" d="M72 28C2 2-21 114 27 130Q69 143 116 130C164 118 151 3 72 28"/>
+   <g fill="none" stroke="#883025" opacity=".52" stroke-width="3"><path d="M60 26C26 25 10 116 45 134M80 27C114 24 138 116 100 134M72 29C56 44 53 111 65 136M73 29Q100 57 83 136"/></g>
+   <path fill="url(#lit)" stroke="#532039" stroke-width="5" stroke-linejoin="round" d="M27 53L60 69 35 77ZM115 53L84 69 110 77ZM70 70L63 83H78ZM22 84L47 98 54 94 61 103H78L84 96 95 99 122 84Q106 115 91 115L83 109 80 120H60L59 112 49 116Q28 108 22 84Z"/>
+   <path stroke="#ffde89" d="M30 39L43 31M48 43L57 35" stroke-width="5" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <ellipse cx="127" cy="152" rx="121" ry="8" fill="#25152f" opacity=".5"/>
+ <use href="#jack" transform="translate(27 13) rotate(-5 74 69)"/><use href="#jack" transform="translate(148 75) rotate(8 45 30) scale(.61)"/>
+</svg>

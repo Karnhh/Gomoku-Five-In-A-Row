@@ -1,7 +1,12 @@
 // Theme controls in the main menu.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { SlidingChoices } from './SlidingChoices.tsx';
+import { choices, seasonFor, festivalFor } from '../scenery/calendar.ts';
+import { useSceneLabels } from '../scenery/labels.ts';
+import { changeScenery, useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
 import { applyTheme, darkScreen, initialTheme, rememberTheme } from '../theme.ts';
-import { useLang } from '../i18n.tsx';
+import { useLang } from '../i18n/index.tsx';
+import { useDismiss } from './useDismiss.ts';
 
 /** Saves explicit choices and follows system changes only while the system option is selected. */
 export default function ThemePicker() {
@@ -10,12 +15,18 @@ export default function ThemePicker() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const prefs = useScenery();
+  const today = useLocalDay();
+  const reduced = useReducedMotion();
+  const minimal = prefs.choice === 'minimal';
+  const active = !minimal && prefs.festivals ? festivalFor(today) : undefined;
+  const { names, festivalNames } = useSceneLabels();
   const labels = {
-    system: t('ตามระบบ', 'System'),
-    light: t('กระดาษ · สว่าง', 'Paper · Light'),
-    dark: t('ถ่าน · มืด', 'Charcoal · Dark'),
+    system: t('appearance.system'),
+    light: t('appearance.light'),
+    dark: t('appearance.dark'),
   };
-  const title = t('ธีม', 'Theme');
+  const title = t('appearance.theme');
   useEffect(() => {
     const update = () => applyTheme(theme, trigger.current);
     update();
@@ -23,18 +34,8 @@ export default function ThemePicker() {
     darkScreen.addEventListener('change', update);
     return () => darkScreen.removeEventListener('change', update);
   }, [theme]);
-  useEffect(() => {
-    if (!open) return;
-    function close(e: Event) {
-      if (e.target instanceof Node && !root.current?.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener('pointerdown', close);
-    document.addEventListener('focusin', close);
-    return () => {
-      document.removeEventListener('pointerdown', close);
-      document.removeEventListener('focusin', close);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, root, close);
   return (
     <div
       className="theme-picker"
@@ -49,7 +50,7 @@ export default function ThemePicker() {
       <button
         className="theme-trigger"
         ref={trigger}
-        aria-label={title + ' · ' + labels[theme]}
+        aria-label={title + t('common.separator') + labels[theme]}
         aria-expanded={open}
         title={title}
         onClick={() => setOpen(!open)}
@@ -71,23 +72,66 @@ export default function ThemePicker() {
       </button>
       {open && (
         <div className="theme-choices" role="group" aria-label={title}>
-          <b>{title}</b>
-          {(['system', 'light', 'dark'] as const).map((mode) => (
+          <div className="theme-head">
+            <strong>{t('appearance.appearance')}</strong>
             <button
-              key={mode}
-              aria-pressed={theme === mode}
+              className="theme-close"
+              aria-label={t('appearance.close')}
               onClick={() => {
-                setTheme(mode);
-                rememberTheme(mode);
                 setOpen(false);
                 trigger.current?.focus();
               }}
             >
-              <i className={mode} />
-              {labels[mode]}
-              {theme === mode && <span aria-hidden="true">✓</span>}
+              ×
             </button>
-          ))}
+          </div>
+          <SlidingChoices role="group" aria-label={title}>
+            {(['system', 'light', 'dark'] as const).map((mode) => (
+              <button
+                key={mode}
+                aria-pressed={theme === mode}
+                onClick={() => {
+                  setTheme(mode);
+                  rememberTheme(mode);
+                }}
+              >
+                {labels[mode]}
+              </button>
+            ))}
+          </SlidingChoices>
+          <strong>{t('appearance.scenery')}</strong>
+          <div className="scene-grid" role="group" aria-label={t('appearance.scenery')}>
+            {choices.map((c) => (
+              <button key={c} aria-pressed={prefs.choice === c} onClick={() => changeScenery({ choice: c })}>
+                <span aria-hidden="true" className="scene-sample" data-sample={c === 'auto' ? seasonFor(today) : c} />
+                {names[c]}
+              </button>
+            ))}
+          </div>
+          <label>
+            <span>
+              {t('appearance.festivalScenes')}
+              {active && <small className="festival-name">{festivalNames[active]}</small>}
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              disabled={minimal}
+              checked={!minimal && prefs.festivals}
+              onChange={(e) => changeScenery({ festivals: e.target.checked })}
+            />
+          </label>
+          <label>
+            {t('appearance.animations')}
+            <input
+              type="checkbox"
+              role="switch"
+              disabled={minimal || reduced}
+              checked={!minimal && !reduced && prefs.motion}
+              onChange={(e) => changeScenery({ motion: e.target.checked })}
+            />
+          </label>
+          {reduced && <small>{t('appearance.reduceMotionIsEnabledOn')}</small>}
         </div>
       )}
     </div>

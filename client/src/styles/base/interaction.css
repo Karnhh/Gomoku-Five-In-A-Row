@@ -1,0 +1,265 @@
+/* ---------- hover: mouse, trackpad, and Apple Pencil hovering over an iPad ----------
+   Only once such a pointer has been seen (App adds .can-hover), so a finger tap
+   on a phone never leaves an effect stuck. Everything here moves with transform,
+   color or shadow, which the browser animates at the screen's own rate. */
+.ns-camera-pick select,
+.ns-drop {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+.can-hover .ns-camera-pick select:hover:not(:disabled),
+.can-hover .ns-drop:hover {
+  border-color: var(--accent);
+}
+.can-hover .ns-camera-pick input[type='range']:hover,
+.can-hover .pause-range input:hover {
+  filter: brightness(1.15);
+}
+
+/* the board: a faint stone of the color a tap would place, under a mouse or a hovering Pencil */
+.stone.hover-ghost {
+  opacity: 0.45;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ghost-in 0.14s ease-out;
+}
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+}
+.goban.ghosting .hit:hover {
+  fill: transparent;
+}
+/* keyboard: the board takes focus as one stop; a ring marks the point in focus */
+.goban:focus {
+  outline: none;
+}
+.goban:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.kbd-focus {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+/* very large screens (iMac, Studio Display, Pro Display XDR): a bigger board */
+@media (min-width: 1600px) {
+  .play-page,
+  .analyze-page {
+    max-width: 1440px;
+  }
+  .play-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .play-board {
+    max-width: min(1000px, calc(100dvh - var(--nav-h) - 48px));
+  }
+  .analyze-layout {
+    grid-template-columns: minmax(0, 780px) minmax(0, 1fr);
+  }
+}
+
+/* ---------- 3–8 players (pages/MultiPlay.tsx) ---------- */
+/* with numbers on the stones, the advice ranks become dashed rings so they never look like a numbered stone;
+   deep red ink reads on both the light and the dark wood */
+.goban.numbered .heat circle {
+  fill: none;
+  stroke: var(--wood-ink);
+  stroke-width: 2.4;
+  stroke-dasharray: 4 3;
+  opacity: 0.85 !important;
+}
+.goban.numbered .heat.top circle {
+  stroke-width: 3.2;
+  stroke-dasharray: none;
+  opacity: 1 !important;
+}
+.goban.numbered .heat text {
+  fill: var(--wood-ink);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--board);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.multi-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px 14px;
+  width: 100%;
+}
+.multi-roster li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.players.multi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.players.multi .chip-stone {
+  width: 22px;
+  height: 22px;
+}
+.players.multi .player.out {
+  opacity: 0.55;
+}
+.players.multi .player.out .chip-stone {
+  filter: grayscale(0.6);
+}
+.multi-count {
+  margin-top: 24px;
+}
+.multi-count + .setup-grid {
+  margin-top: 20px;
+}
+@media (max-width: 860px) {
+  /* above the board on narrow screens: up to 4 players a row, names only */
+  .players.multi {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .players.multi .player-info .muted {
+    display: none;
+  }
+  .players.multi .player-info b {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+/* exponents (10<sup>70</sup>, see components/Sup.tsx): the face's own digits, smaller and raised,
+   without making the line taller */
+sup {
+  position: relative;
+  top: -0.62em;
+  vertical-align: baseline;
+  font-size: 0.62em;
+  line-height: 0;
+  margin-inline-start: 0.03em;
+}
+
+/* ---------- glyphs centered in circles and on shapes ----------
+   IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centring
+   a line box (or SVG's dominant-baseline: central) leaves a digit about 0.09em high: 1 px in
+   the 18 px circles. Where the browser can, center the glyph's cap height instead, which is
+   exact for whatever font is in use. */
+.anode-n {
+  --badge: 18px;
+}
+.anode-mark {
+  --badge: 20px;
+}
+.arch-verdict {
+  --badge: 22px;
+}
+.lg.key,
+.lg.block {
+  --badge: 16px; /* inside a 2 px border */
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .anode-n,
+  .anode-mark,
+  .arch-verdict,
+  .lg.key,
+  .lg.block {
+    display: inline-block;
+    text-align: center;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+    padding-top: calc((var(--badge) - 1cap) / 2);
+  }
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  /* measured for IBM Plex Sans Thai: move the glyph down by 0.09em */
+  .anode-n,
+  .anode-mark,
+  .arch-verdict {
+    padding-top: 0.18em;
+  }
+  .lg.key,
+  .lg.block {
+    line-height: calc(16px + 0.18em);
+  }
+}
+/* SVG labels: put the alphabetic baseline half a cap height below the point, so the
+   middle of the digits and capitals lands exactly on it */
+@supports (transform: translateY(1cap)) {
+  .goban-coords text,
+  .stone-text,
+  .heat text,
+  .mark text,
+  .tnode .tval,
+  .tnode .tmove,
+  .mm-node text,
+  .mm-leaf text {
+    dominant-baseline: alphabetic;
+    transform: translateY(0.5cap);
+  }
+}
+
+/* people who ask their device for less motion get (almost) none */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important; /* any longer, and every change on the page would show a frame late */
+    scroll-behavior: auto !important;
+  }
+  /* except the thinking bar: it tells how much time is left, so it keeps its real duration */
+  .progress i {
+    animation-duration: var(--run, 1s) !important;
+  }
+}
+
+/* text for screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* folded-away detail: camera settings, how a picture was read */
+.ns-more {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.ns-more > summary {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 4px 0;
+}
+.ns-more[open] > summary {
+  margin-bottom: 8px;
+}
+.ns-more > :not(summary) + :not(summary) {
+  margin-top: 8px;
+}

@@ -4,10 +4,15 @@ on:
   pull_request:
     branches: [dev]
   push:
-    branches: [dev]
+    branches: [dev, 'feat/**', 'fix/**', 'docs/**']
 
 permissions:
   contents: read
+
+# A newer push makes the run of the older one pointless.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -33,3 +38,48 @@ jobs:
       - run: npm run bundle -w server
       - run: npm run vision:eval -- --mock
       - run: npm audit --audit-level=high --ignore-scripts
+
+  # The site in real browsers. WebKit is the engine of Safari, as built for Linux. Several machines share
+  # the tests of each browser: that is faster than one, and none is so busy that a page answers too late.
+  # The parts of a browser together are always all tests; WebKit has more parts because it is slower.
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      # Playwright's own image has the browsers and all they need. To install them each time took 221 MB
+      # from Ubuntu's servers, now and then for ten minutes and more. The version must be the one of
+      # @playwright/test in browser-tests/package.json: change both together.
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      options: --ipc=host --user 1001 # memory for Chromium, and the user who owns the files
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, part: 1, of: 4 }
+          - { browser: chromium, part: 2, of: 4 }
+          - { browser: chromium, part: 3, of: 4 }
+          - { browser: chromium, part: 4, of: 4 }
+          - { browser: webkit, part: 1, of: 6 }
+          - { browser: webkit, part: 2, of: 6 }
+          - { browser: webkit, part: 3, of: 6 }
+          - { browser: webkit, part: 4, of: 6 }
+          - { browser: webkit, part: 5, of: 6 }
+          - { browser: webkit, part: 6, of: 6 }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:browser -- --project=${{ matrix.browser }} --shard=${{ matrix.part }}/${{ matrix.of }}
+      # pictures of what went wrong, and a recording of the second try, also when that one passed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: failed-in-${{ matrix.browser }}-${{ matrix.part }}
+          path: browser-tests/dist/results
+          if-no-files-found: ignore
+          retention-days: 7

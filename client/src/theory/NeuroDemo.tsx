@@ -15,7 +15,8 @@ import type { Attempt, BoardFromPicture, Corners, Point } from '@gomoku/ai/neuro
 import { cellLabel } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
-import { useLang } from '../i18n.tsx';
+import { StepControls } from '../components/StepControls.tsx';
+import { useLang } from '../i18n/index.tsx';
 
 /** One of the model's answers, laid out for drawing: the grid its corners give and where each stone lands. */
 function readTry(a: Attempt) {
@@ -121,7 +122,7 @@ function DemoPicture({
  * code that checks real readings.
  */
 export function NeuroDemo() {
-  const { t } = useLang();
+  const { t, num } = useLang();
   const [run, setRun] = useState<BoardFromPicture | null>(null);
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -136,35 +137,26 @@ export function NeuroDemo() {
   if (!run)
     return (
       <div className="widget">
-        <p className="muted">{t('กำลังเตรียมเดโม…', 'Getting the demo ready…')}</p>
+        <p className="muted">{t('boardReader.gettingDemoReady')}</p>
       </div>
     );
 
   const tries = run.reading.attempts;
   const last = tries.length + 1; // 0: the picture · 1..n: each try · n+1: the board as read
   const count = (b: ArrayLike<number>, v: number) => Array.from(b).filter((x) => x === v).length;
-  const colorName = (c: Player) => (c === 1 ? t('ดำ', 'black') : t('ขาว', 'white'));
-  const gateNames = [
-    t('ด่าน 1 รูปแบบคำตอบ', 'Gate 1 answer format'),
-    t('ด่าน 2 เรขาคณิต', 'Gate 2 geometry'),
-    t('ด่าน 3 กติกา', 'Gate 3 rules'),
-  ];
+  const colorName = (c: Player) => (c === 1 ? t('boardReader.black') : t('boardReader.white'));
+  const gateNames = [t('boardReader.gate1AnswerFormat'), t('boardReader.gate2Geometry'), t('boardReader.gate3Rules')];
 
-  let picture = (
-    <DemoPicture
-      overlay={null}
-      label={t('รูปจำลองของกระดานที่ถ่ายเอียง', 'A made-up photo of a board, taken at an angle')}
-    />
-  );
+  let picture = <DemoPicture overlay={null} label={t('boardReader.madeUpPhotoOfBoard')} />;
   let gates: ('pass' | 'fail' | 'skip')[] | null = null;
   let msg: string;
   let feedback: string | null = null;
 
   if (step === 0) {
-    msg = t(
-      `รูปจำลองของกระดานที่ถ่ายเอียงเล็กน้อย มีหมากดำ ${count(MOCK_BOARD, 1)} ขาว ${count(MOCK_BOARD, 2)} เม็ด กด "ถัดไป" เพื่อส่งให้โมเดลอ่าน`,
-      `A made-up photo of a board, taken slightly from the side, with ${count(MOCK_BOARD, 1)} black and ${count(MOCK_BOARD, 2)} white stones. Press "Next" to send it to the model.`,
-    );
+    msg = t('boardReader.madeUpPhotoOfBoardTakenSlightly', {
+      black: count(MOCK_BOARD, 1),
+      white: count(MOCK_BOARD, 2),
+    });
   } else if (step <= tries.length) {
     const a = tries[step - 1];
     const read = readTry(a);
@@ -186,34 +178,22 @@ export function NeuroDemo() {
             suspect: failed === null ? near.map((s) => s.p) : [],
             missing,
           }}
-          label={t(`คำตอบครั้งที่ ${step} ของโมเดล วาดทับบนรูป`, `The model's answer ${step}, drawn over the picture`)}
+          label={t('boardReader.modelsAnswerDrawnOverPicture', { step })}
         />
       );
     }
-    const intro = t(
-      `ครั้งที่ ${step}: โมเดลระบุตำแหน่งมุมตาราง 4 มุม (สี่เหลี่ยมสีฟ้า) และหมาก ${read?.stones.length ?? 0} เม็ด (จุดเล็ก) จาก 4 มุมนั้น homography คำนวณเส้นตาราง (สีฟ้า) แล้ววางหมากแต่ละเม็ดลงจุดตัดที่ใกล้ที่สุด`,
-      `Try ${step}: the model points at the 4 grid corners (blue squares) and at ${read?.stones.length ?? 0} stones (small dots). From those corners a homography works out the grid lines (blue), and each stone goes to its nearest intersection.`,
-    );
+    const intro = t('boardReader.tryModelPointsAt4', { step, stones: read?.stones.length ?? 0 });
     if (failed === 2 && far.length) {
       const s = far[0];
-      msg = `${intro} ${t(
-        `แต่หมาก${colorName(s.color)}ในวงแดงอยู่กึ่งกลางระหว่างสองจุดตัด ห่างจุดที่ใกล้ที่สุด ${s.offset.toFixed(2)} ช่อง (เกณฑ์ไม่เกิน ${MAX_OFFSET}) หมากจริงวางบนจุดตัดเสมอ คำตอบนี้จึงผิดแน่ ระบบไม่เดาเองว่าควรเป็นจุดไหน แต่ส่งเหตุผลกลับให้โมเดลดูรูปใหม่`,
-        `But the ${colorName(s.color)} stone in the red ring is halfway between two intersections, ${s.offset.toFixed(2)} of a square from the nearest (the limit is ${MAX_OFFSET}). Real stones always sit on an intersection, so this answer is certainly wrong. The system does not guess where it should be; it sends the reason back and the model looks again.`,
-      )}`;
+      msg = `${intro} ${t('boardReader.butStoneInRedRing', { color: colorName(s.color), offset: num(s.offset, 2), limit: MAX_OFFSET })}`;
     } else if (failed === 3 && read) {
       const b = read.stones.filter((s) => s.color === 1).length;
       const w = read.stones.length - b;
-      msg = `${intro} ${t(
-        `เรขาคณิตผ่านแล้ว แต่นับได้ดำ ${b} ขาว ${w} ซึ่งเป็นไปไม่ได้ เพราะดำเดินก่อนและผลัดกันเดิน ดำจึงต้องเท่ากับขาวหรือมากกว่า 1 เม็ด ด่านนี้รู้ว่าผิดแน่ แต่ไม่รู้ว่าเม็ดไหนหาย${missing.length ? ` (เดโมนี้รู้คำตอบ จึงวงประสีแดงไว้ให้ดูที่ ${missing.map(cellLabel).join(', ')})` : ''}`,
-        `The geometry passes, but it counts ${b} black and ${w} white, which is impossible: black moves first and the players alternate, so black has as many stones as white or one more. This gate knows the answer is wrong but not which stone is missing${missing.length ? ` (the demo knows the answer, so it marks ${missing.map(cellLabel).join(', ')} with a dashed red ring)` : ''}.`,
-      )}`;
+      msg = `${intro} ${t('boardReader.geometryPassesButItCounts', { black: b, white: w, missing: missing.length, points: missing.map(cellLabel).join(', ') })}`;
     } else if (failed === null) {
-      msg = `${intro} ${t(
-        `ผ่านครบ 3 ด่าน${near.length ? ` มี ${near.length} เม็ด (วงส้ม) ที่ห่างจุดตัด ${near.map((s) => s.offset.toFixed(2)).join(', ')} ช่อง เกิน ${SUSPECT_OFFSET} แต่ไม่เกิน ${MAX_OFFSET} จึงยอมรับ แต่วงไว้ให้คนตรวจ` : ''}`,
-        `It passes all 3 gates.${near.length ? ` ${near.length} stone (orange ring) is ${near.map((s) => s.offset.toFixed(2)).join(', ')} of a square from its intersection: more than ${SUSPECT_OFFSET} but within ${MAX_OFFSET}, so it is accepted but marked for a person to check.` : ''}`,
-      )}`;
+      msg = `${intro} ${t('boardReader.itPassesAll3Gates', { near: near.length, offsets: near.map((s) => num(s.offset, 2)).join(', '), warnAt: SUSPECT_OFFSET, limit: MAX_OFFSET })}`;
     } else {
-      msg = `${intro} ${t(`ไม่ผ่าน${gateNames[(failed ?? 1) - 1]}`, `It fails ${gateNames[(failed ?? 1) - 1]}.`)}`;
+      msg = `${intro} ${t('boardReader.itFails', { gate: gateNames[(failed ?? 1) - 1] })}`;
     }
   } else {
     const same = run.board !== null && run.board.every((v, i) => v === MOCK_BOARD[i]);
@@ -222,15 +202,12 @@ export function NeuroDemo() {
         board={run.board}
         marks={run.suspects.map((cell) => ({ cell, kind: 'suspect' as const }))}
         coords
-        label={t('กระดานที่อ่านได้', 'The board as read')}
+        label={t('common.boardAsRead')}
       />
     ) : (
       picture
     );
-    msg = t(
-      `กระดานที่อ่านได้ มองจากด้านบน${same ? ' ตรงกับรูปทุกจุด' : ''} จุดวงส้มคือจุดที่ควรตรวจ คนดูเทียบกับรูปและแก้ได้ก่อนกด "ใช้กระดานนี้" จากนั้น engine ในข้อ 2–8 เป็นผู้เลือกตาที่แนะนำ โมเดลไม่ได้เลือกตาเดิน`,
-      `The board as read, seen from above${same ? '; it matches the picture at every point' : ''}. Orange rings mark points to check: a person compares them with the picture and can fix them before pressing "Use this board". Then the engine from sections 2–8 chooses the move; the model never does.`,
-    );
+    msg = t('boardReader.boardAsReadSeenFrom', { same: same ? 'yes' : 'no' });
   }
 
   return (
@@ -239,12 +216,7 @@ export function NeuroDemo() {
         <div className="ns-demo-left">
           {picture}
           {step > 0 && step <= tries.length && (
-            <p className="ns-legend muted small">
-              {t(
-                'ภาพใหญ่ = หมากในรูป · จุดเล็ก = ตำแหน่งที่โมเดลระบุ · เส้นฟ้า = ตารางที่คำนวณจาก 4 มุม',
-                'Big = stones in the picture · small dots = where the model pointed · blue lines = the grid worked out from the 4 corners',
-              )}
-            </p>
+            <p className="ns-legend muted small">{t('boardReader.bigStonesInPictureSmall')}</p>
           )}
         </div>
         <div className="ns-demo-right">
@@ -262,26 +234,15 @@ export function NeuroDemo() {
           </p>
           {feedback && (
             <div className="ns-feedback">
-              <span className="muted small">
-                {t('ข้อความที่ส่งกลับให้โมเดล (เป็นภาษาอังกฤษ เพราะโมเดลอ่านโดยตรง)', 'The text sent back to the model')}
-              </span>
+              <span className="muted small">{t('boardReader.textSentBackToModel')}</span>
               <pre className="code small">{feedback}</pre>
             </div>
           )}
         </div>
       </div>
-      <div className="widget-controls">
-        <button className="btn" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
-          {t('← ก่อนหน้า', '← Back')}
-        </button>
-        <button className="btn primary" onClick={() => setStep(Math.min(last, step + 1))} disabled={step >= last}>
-          {t('ถัดไป →', 'Next →')}
-        </button>
-        <button className="btn" onClick={() => setStep(0)} disabled={step === 0}>
-          {t('เริ่มใหม่', 'Restart')}
-        </button>
-        <span className="muted small">{t(`ขั้นที่ ${step} จาก ${last}`, `Step ${step} of ${last}`)}</span>
-      </div>
+      <StepControls step={step} last={last} onStep={setStep}>
+        {t('boardReader.stepOf', { step, last })}
+      </StepControls>
     </div>
   );
 }

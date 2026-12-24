@@ -1,16 +1,14 @@
 // End-to-end over real HTTP: a 3–8 player room against the in-memory store.
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { parseLabel } from '@gomoku/shared/rules';
+import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import { createApp } from './app.ts';
 import { OFFLINE_SKIP_MS, TURN_GRACE_MS } from './multigame.ts';
 import { MemoryStore } from './store.ts';
+import { testApi } from './testApi.ts';
 
-let server: Server;
 const store = new MemoryStore();
-let base = '';
 let now = 5_000_000;
 const L = (s: string) => parseLabel(s)!;
 const key = (i: number) =>
@@ -19,24 +17,7 @@ const key = (i: number) =>
     .slice(0, 32)
     .replace(/[^0-9a-f]/g, 'a');
 
-before(async () => {
-  const app = createApp(store, () => now);
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
-  });
-  base = `http://localhost:${(server.address() as AddressInfo).port}/api/multi`;
-});
-after(() => server.close());
-
-async function call(method: string, path: string, token?: string, body?: unknown) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { status: res.status, body: (await res.json()) as any };
-}
+const { url, call } = testApi(() => createApp(store, () => now), '/api/multi');
 
 const confirm = (code: string, token: string, game = 1, ready = true) =>
   call('POST', `/${code}/ready`, token, { ready, game });
@@ -58,6 +39,50 @@ test('readiness is per seat, cancellable, and scoped to the requested game', asy
   assert.equal((await confirm(code, token)).body.version, first.version);
   assert.deepEqual((await confirm(code, token, 1, false)).body.ready, []);
   assert.equal((await confirm(code, key(4))).status, 403);
+});
+
+test('repeated write conflicts stop at the retry limit without starting the game', async (t) => {
+  const { code, token } = (await call('POST', '', undefined, { players: 3 })).body;
+  for (const seat of [2, 3]) {
+    await call('POST', `/${code}/join`, key(seat));
+    await confirm(code, key(seat));
+  }
+  const replace = t.mock.method(store, 'replaceMulti', async () => false);
+  const reply = await confirm(code, token);
+  assert.equal(reply.status, 409);
+  assert.deepEqual(reply.body, { error: 'conflict, try again' });
+  assert.equal(replace.mock.callCount(), MAX_PLAYERS);
+  assert.deepEqual((await store.getMulti(code))?.ready, [2, 3]);
+  assert.ok(!store.events.some((event) => event.code === code && event.type === 'start'));
+});
+
+test('whoever joins, leaves or looks at the same moment as everybody else gets an answer', async (t) => {
+  // A database takes its time, so all of them read the room before the first one writes.
+  const get = store.getMulti.bind(store);
+  const wait = () => new Promise((done) => setTimeout(done, 5));
+  t.mock.method(store, 'getMulti', async (code: string) => {
+    const room = await get(code);
+    await wait();
+    return room;
+  });
+  const { code, token } = (await call('POST', '', undefined, { players: 8, minutes: 3 })).body;
+  const keys = Array.from({ length: 7 }, (_, i) => key(i + 2));
+  const joined = await Promise.all(keys.map((k) => call('POST', `/${code}/join`, k)));
+  assert.deepEqual(joined.map((r) => r.body.seat).sort(), [2, 3, 4, 5, 6, 7, 8]);
+
+  const all = [token, ...keys];
+  for (const k of all) assert.equal((await confirm(code, k)).status, 200);
+  now += 3 * 60_000 + 1; // the first clock runs out, and every page finds out by itself
+  const looks = await Promise.all(all.map((k) => call('GET', `/${code}`, k)));
+  assert.deepEqual(new Set(looks.map((r) => r.status)), new Set([200]));
+  assert.deepEqual((await get(code))?.out, [1]);
+  assert.equal(store.events.filter((e) => e.code === code && e.type === 'timeout').length, 1);
+
+  const left = await Promise.all(keys.slice(0, 6).map((k) => call('POST', `/${code}/leave`, k)));
+  assert.deepEqual(new Set(left.map((r) => r.status)), new Set([200]));
+  const room = await get(code);
+  assert.equal(room?.status, 'finished');
+  assert.equal(room?.winner, joined[6].body.seat); // whoever stayed, in the seat they happened to get
 });
 
 test('eight players can confirm concurrently with exactly one start', async () => {
@@ -183,7 +208,7 @@ test('a player who moves without polling is not skipped as offline', async () =>
 
 test('the two-player and the 3–8 player rooms never share a code', async () => {
   const { code } = (await call('POST', '', undefined, { players: 3 })).body;
-  const twoPlayer = await fetch(base.replace('/multi', '/rooms') + `/${code}`);
+  const twoPlayer = await fetch(url(`/${code}`).replace('/multi', '/rooms'));
   assert.equal(twoPlayer.status, 404);
 });
 

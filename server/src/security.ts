@@ -9,6 +9,7 @@
 //     memory: the address itself is never kept, logged or stored.
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { isIPv6 } from 'node:net';
 import type { NextFunction, Request, Response } from 'express';
 
 // ---------- seat tokens ----------
@@ -51,9 +52,29 @@ function clientAddress(req: Request): string {
   return req.socket.remoteAddress ?? 'unknown';
 }
 
+/**
+ * The part of an address that stands for one client. A home, a school or a phone holds a whole IPv6
+ * network (/64) and may take a new address from it for every request, so the network is what counts.
+ */
+export function clientNetwork(address: string): string {
+  if (!isIPv6(address)) return address;
+  const ipv4 = address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (ipv4) return ipv4[1];
+  const [left, right] = address.split('::').map((side) => (side ? side.split(':') : []));
+  const zeros = right ? Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0') : [];
+  const groups = [...left, ...zeros, ...(right ?? [])];
+  return groups
+    .slice(0, 4)
+    .map((group) => parseInt(group, 16).toString(16))
+    .join(':');
+}
+
 /** A scrambled, process-local id for the client: enough to count its requests, useless for anything else. */
 export const clientId = (req: Request): string =>
-  createHmac('sha256', CLIENT_SALT).update(clientAddress(req)).digest('base64url').slice(0, 22);
+  createHmac('sha256', CLIENT_SALT)
+    .update(clientNetwork(clientAddress(req)))
+    .digest('base64url')
+    .slice(0, 22);
 
 // ---------- rate limits ----------
 
@@ -86,8 +107,9 @@ export const RATE_RULES = {
  * firewall (such as Vercel's) can add a shared limit in front of it.
  */
 export class RateLimiter {
-  private hits = new Map<string, { start: number; count: number }>();
+  private hits = new Map<string, { end: number; count: number }>();
   private clock: () => number;
+  private nextSweep = 0;
 
   constructor(clock: () => number = Date.now) {
     this.clock = clock;
@@ -98,27 +120,27 @@ export class RateLimiter {
     const now = this.clock();
     const key = `${rule.name}:${client}`;
     let entry = this.hits.get(key);
-    if (!entry || now - entry.start >= rule.windowMs) {
-      entry = { start: now, count: 0 };
+    if (!entry || now >= entry.end) {
+      entry = { end: now + rule.windowMs, count: 0 };
       this.hits.set(key, entry);
     }
     entry.count++;
-    if (this.hits.size > 20_000) this.sweep(now);
-    return entry.count > rule.max ? entry.start + rule.windowMs - now : 0;
+    if (this.hits.size > 20_000 && now >= this.nextSweep) this.sweep(now);
+    return entry.count > rule.max ? entry.end - now : 0;
   }
 
   /** Has the client already used up this limit (without counting a request)? */
   over(rule: RateRule, client: string): number {
     const entry = this.hits.get(`${rule.name}:${client}`);
     const now = this.clock();
-    if (!entry || now - entry.start >= rule.windowMs) return 0;
-    return entry.count >= rule.max ? entry.start + rule.windowMs - now : 0;
+    if (!entry || now >= entry.end) return 0;
+    return entry.count >= rule.max ? entry.end - now : 0;
   }
 
-  /** Forget windows that have ended, so memory stays bounded. */
+  /** Forget windows that have ended, so memory stays bounded; not at every request, which a flood would make costly. */
   private sweep(now: number): void {
-    const longest = Math.max(...Object.values(RATE_RULES).map((r) => r.windowMs));
-    for (const [key, entry] of this.hits) if (now - entry.start >= longest) this.hits.delete(key);
+    for (const [key, entry] of this.hits) if (now >= entry.end) this.hits.delete(key);
+    this.nextSweep = now + 10_000;
   }
 }
 

@@ -1,50 +1,37 @@
 // End-to-end over real HTTP: the picture-reading route with a scripted model in place of Gemini.
-import { test, before, after, beforeEach } from 'node:test';
+import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { MOCK_BOARD, READ_FORMAT, boardToRows, mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { BoardFromPicture, ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { createApp } from './app.ts';
 import { MemoryStore } from './store.ts';
+import { testApi } from './testApi.ts';
 import { GEMINI, geminiModel, modelFromEnv, paidOnlyRegion } from './vision.ts';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 let model: () => ModelCall | null = () => null;
 let mode: 'mock' | 'gemini' = 'mock';
-let server: Server;
-let base = '';
 
 // Isolate the route's rate-limit window between independent test cases.
 let now = 0;
 beforeEach(() => {
   now += 11 * 60_000;
 });
-before(async () => {
-  const app = createApp(
-    new MemoryStore(),
-    () => now,
-    () => {
-      const call = model();
-      return call ? { kind: mode, model: call, models: ['fixture'] } : { kind: 'off', model: null, models: [] };
-    },
-  );
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
-  });
-  base = `http://localhost:${(server.address() as AddressInfo).port}/api/vision`;
-});
-after(() => server.close());
-
-async function read(body: unknown) {
-  const response = await fetch(`${base}/read`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const result = (await response.json()) as BoardFromPicture | { error: string };
-  return { status: response.status, body: result };
-}
+const { url, call } = testApi(
+  () =>
+    createApp(
+      new MemoryStore(),
+      () => now,
+      () => {
+        const reader = model();
+        return reader ? { kind: mode, model: reader, models: ['fixture'] } : { kind: 'off', model: null, models: [] };
+      },
+    ),
+  '/api/vision',
+);
+const read = async (body: unknown) =>
+  (await call('POST', '/read', undefined, body)) as { status: number; body: BoardFromPicture | { error: string } };
 
 test('disabling both room APIs preserves mock reading and reports the disabled store', async (t) => {
   const app = createApp(null, Date.now, () => modelFromEnv({ VISION_MOCK: 'true' }));
@@ -56,16 +43,16 @@ test('disabling both room APIs preserves mock reading and reports the disabled s
     isolated.once('listening', resolve);
     isolated.once('error', reject);
   });
-  const url = `http://127.0.0.1:${(isolated.address() as AddressInfo).port}/api`;
-  const health = (await (await fetch(url + '/health')).json()) as { store: string; vision: string };
+  const api = `http://127.0.0.1:${(isolated.address() as AddressInfo).port}/api`;
+  const health = (await (await fetch(api + '/health')).json()) as { store: string; vision: string };
   assert.equal(health.store, 'disabled');
   assert.equal(health.vision, 'mock');
   for (const path of ['/rooms', '/multi', '/rooms/ABCDE/join', '/multi/ABCDE/join']) {
-    const response = await fetch(url + path, { method: 'POST' });
+    const response = await fetch(api + path, { method: 'POST' });
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), { error: 'online rooms are unavailable' });
   }
-  const reading = await fetch(url + '/vision/read', {
+  const reading = await fetch(api + '/vision/read', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ image: PNG, expectedMode: 'mock' }),
@@ -153,13 +140,13 @@ test('a broken or oversized request body is answered plainly, and never printed 
     printed.push(args.map(String).join(' '));
   };
   try {
-    const broken = await fetch(`${base}/read`, {
+    const broken = await fetch(url('/read'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{"image": "data:image/png;base64,SECRETPICTURE',
     });
     assert.equal(broken.status, 400);
-    const huge = await fetch(`${base}/read`, {
+    const huge = await fetch(url('/read'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ image: 'data:image/png;base64,' + 'A'.repeat(9_000_000) }),

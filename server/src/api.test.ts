@@ -1,39 +1,21 @@
 // End-to-end over real HTTP: two-player rooms, logging and health, against the in-memory store.
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { parseLabel } from '@gomoku/shared/rules';
 import { createApp } from './app.ts';
 import { MemoryStore } from './store.ts';
+import { testApi } from './testApi.ts';
 
-let server: Server;
 const store = new MemoryStore();
-let base = '';
 let now = 1_000_000;
 
-before(async () => {
-  const app = createApp(
+const { call } = testApi(() =>
+  createApp(
     store,
     () => now,
     () => ({ kind: 'off', model: null, models: [] }),
-  );
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
-  });
-  base = `http://localhost:${(server.address() as AddressInfo).port}/api`;
-});
-after(() => server.close());
-
-async function call(method: string, path: string, token?: string, body?: unknown) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { status: res.status, body: (await res.json()) as any };
-}
+  ),
+);
 const L = (s: string) => parseLabel(s)!;
 
 const ready = (code: string, token: string, value = true, game = 1) =>
@@ -358,6 +340,28 @@ test('joining is repeatable: the same browser key always gets the same seat', as
   assert.equal((await call('GET', `/rooms/${code}`, 'b'.repeat(32))).body.you, null);
   // only one join was logged
   assert.equal(store.events.filter((e) => e.code === code && e.type === 'join').length, 1);
+});
+
+test('a conflicted move is retried against the latest room and logged only once', async (t) => {
+  const { code, host } = await startGame(0);
+  const before = await store.get(code);
+  assert.ok(before);
+  const replace = store.replace.bind(store);
+  // Another request wins the first write, incrementing the stored version.
+  t.mock.method(
+    store,
+    'replace',
+    async () => {
+      await replace(before);
+      return false;
+    },
+    { times: 1 },
+  );
+  const move = await call('POST', `/rooms/${code}/move`, host, { cell: L('H8') });
+  assert.equal(move.status, 200);
+  assert.equal(move.body.version, before.version + 2);
+  assert.deepEqual(move.body.moves, [L('H8')]);
+  assert.equal(store.events.filter((event) => event.code === code && event.type === 'move').length, 1);
 });
 
 test('a malformed browser key is replaced by a server-made token', async () => {

@@ -1,15 +1,20 @@
 // Keep hand-picked line breaks while CSS scales the type to the available width.
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ElementType } from 'react';
+import { fontOf, whenFontsArrive } from './textFonts.ts';
 
-/** Width of the widest line, in em of the element's own font. */
+/**
+ * Width of the widest line, in em of the element's own font. Measured at the size it is shown in: Apple's
+ * system font sets small letters wider apart than large ones.
+ */
 function widestEm(el: HTMLElement, lines: readonly string[]): number {
   const style = getComputedStyle(el);
   const ctx = document.createElement('canvas').getContext('2d');
   if (!ctx) return 0;
-  ctx.font = `${style.fontStyle} ${style.fontWeight} 100px ${style.fontFamily}`;
-  const spacing = parseFloat(style.letterSpacing) / parseFloat(style.fontSize) || 0;
-  return Math.max(...lines.map((l) => ctx.measureText(l).width / 100 + spacing * l.length));
+  ctx.font = fontOf(style);
+  const size = parseFloat(style.fontSize);
+  const spacing = parseFloat(style.letterSpacing) || 0;
+  return Math.max(...lines.map((l) => ctx.measureText(l).width + spacing * l.length)) / size;
 }
 
 /** Switch to the shorter lines when the wide set no longer fits at the minimum font size. */
@@ -33,28 +38,27 @@ export function Lines({
   const [em, setEm] = useState<{ wide: number; narrow: number } | null>(null);
   const [useNarrow, setUseNarrow] = useState(false);
 
-  // Measure again after the web fonts load if the initial render used fallback fonts.
+  // Measure at once, with a spare font if need be, and again when the right one has arrived.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let live = true;
     const measure = () => {
-      if (!live) return;
       const wideEm = widestEm(el, wide);
-      setEm({ wide: wideEm, narrow: narrow === wide ? wideEm : widestEm(el, narrow) });
+      const narrowEm = narrow === wide ? wideEm : widestEm(el, narrow);
+      setEm((old) => (old?.wide === wideEm && old.narrow === narrowEm ? old : { wide: wideEm, narrow: narrowEm }));
     };
     measure();
-    if (document.fonts.status !== 'loaded') void document.fonts.ready.then(measure);
-    return () => {
-      live = false;
-    };
+    return whenFontsArrive([el], measure);
   }, [wide, narrow]);
 
   // the wide set is used while it fits at `min` px or more
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !em) return;
-    const check = () => setUseNarrow(el.clientWidth < em.wide * min);
+    const check = () => {
+      el.style.setProperty('--lines-room', `${el.clientWidth}px`);
+      setUseNarrow(el.clientWidth < em.wide * min);
+    };
     check();
     const ro = new ResizeObserver(check);
     ro.observe(el);

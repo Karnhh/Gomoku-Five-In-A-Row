@@ -10,12 +10,25 @@ test('a board size stays whole', () => {
   assert.equal(keepTogether('กระดาน 15 × 15 ใคร'), `กระดาน${N}15${N}×${N}15 ใคร`);
 });
 
+test('a range stays whole', () => {
+  assert.equal(keepTogether('10–14 moves, α–β'), '10–\u206014 moves, α–\u2060β'.replace(' m', `${N}m`));
+  assert.equal(plainSpaces(keepTogether('10–14 moves')), '10–14 moves');
+});
+
 test('a number keeps the word it counts', () => {
   assert.equal(keepTogether('ได้ 5 ตัวก่อนชนะ'), `ได้${N}5${N}ตัวก่อนชนะ`);
   assert.equal(keepTogether('Done in 1.0 s'), `Done in 1.0${N}s`);
   assert.equal(keepTogether('คิดเสร็จใน 1.0 วินาที'), `คิดเสร็จใน 1.0${N}วินาที`);
+  assert.equal(keepTogether('0.3 วิ'), `0.3${N}วิ`);
   assert.equal(keepTogether('8 players'), `8${N}players`);
   assert.equal(keepTogether('Player 8'), `Player${N}8`);
+});
+
+test('a dot between two parts stays with the first one', () => {
+  assert.equal(keepTogether('Black · moves first'), `Black${N}· moves first`);
+  assert.equal(keepTogether(' · first'), `${N}· first`);
+  assert.equal(keepTogether('𓅱𓈙𓃀𓏏 : 𓊪𓅱'), `𓅱𓈙𓃀𓏏${N}: 𓊪𓅱`);
+  assert.equal(keepTogether('หมากจาง ๆ ก่อน'), `หมากจาง${N}ๆ ก่อน`);
 });
 
 test('text without numbers, long numbers and times are left alone', () => {
@@ -33,4 +46,30 @@ test('plainSpaces undoes it for search', () => {
 test('the goal stays in one piece', () => {
   assert.equal(keepTogether('First to five in a row wins.'), `First to five${N}in${N}a${N}row wins.`);
   assert.equal(keepTogether('Line up 5 in a row'), `Line up${N}5${N}in${N}a${N}row`);
+});
+
+test('a Japanese number stays with its counter and the word before it', () => {
+  const J = '\u2060';
+  assert.equal(keepTogether('先に5つ並べた方の勝ち'), `先に5${J}つ並べた方の勝ち`);
+  assert.equal(keepTogether('プレイヤー1の番'), `プレイヤー${J}1${J}の番`);
+  assert.equal(keepTogether('3手目'), `3${J}手${J}目`);
+  assert.equal(keepTogether('約10⁵⁷年'), `約${J}10⁵⁷${J}年`);
+  assert.equal(plainSpaces(keepTogether('第3節で5手')), '第3節で5手');
+  // Cantonese has the same letters
+  assert.equal(keepTogether('玩家1行先，每人5分鐘'), `玩家${J}1${J}行先，每人5${J}分${J}鐘`);
+});
+
+test('a one-letter Polish word moves to the next line with the word after it', () => {
+  assert.equal(keepTogether('Kamień w rzędzie', 'pl'), `Kamień w${N}rzędzie`);
+  assert.equal(keepTogether('I z kim, i o co?', 'pl'), `I${N}z${N}kim, i${N}o${N}co?`);
+  assert.equal(keepTogether('Kamień w rzędzie'), 'Kamień w rzędzie');
+});
+
+test('a Georgian ending stays with its word, and long words get soft hyphens', () => {
+  const S = '\u00ad';
+  assert.equal(keepTogether('AI-ის 9-ვე', 'ka'), 'AI-\u2060ის 9-\u2060ვე');
+  assert.equal(keepTogether('შემთხვევით', 'ka'), `შემთხ${S}ვე${S}ვით`);
+  assert.equal(keepTogether('მოთამაშე', 'ka'), `მო${S}თა${S}მა${S}შე`);
+  assert.equal(keepTogether('ანალიზი', 'ka'), 'ანალიზი');
+  assert.equal(plainSpaces(keepTogether('საანალიზო დაფა', 'ka')), 'საანალიზო დაფა');
 });

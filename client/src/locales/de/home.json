@@ -1,0 +1,11 @@
+{
+  "tagline": "Setzt abwechselnd Steine auf ein Brett mit 15 × 15 Punkten.\nWer zuerst fünf in einer Reihe hat, gewinnt.",
+  "taglineNarrow": "Setzt abwechselnd Steine\nauf ein Brett (15 × 15).\nWer zuerst fünf in einer\nReihe hat, gewinnt.",
+  "fiveInRow": "Fünf in einer Reihe",
+  "playNow": "Jetzt spielen",
+  "exampleGame": "Beispielspiel",
+  "pauseGameReplay": "Wiedergabe anhalten",
+  "resumeGameReplay": "Wiedergabe fortsetzen",
+  "gameReplay": "Beispielspiel",
+  "move": "Zug {move}"
+}

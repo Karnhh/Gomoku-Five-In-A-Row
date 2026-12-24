@@ -1,0 +1,11 @@
+{
+  "tagline": "Take turns placing stones on a 15 × 15 board.\nLine up five in any direction to win.",
+  "taglineNarrow": "Take turns placing stones\non a 15 × 15 board.\nLine up five in any\ndirection to win.",
+  "fiveInRow": "Five in a row",
+  "playNow": "Play now",
+  "exampleGame": "Example game",
+  "pauseGameReplay": "Pause game replay",
+  "resumeGameReplay": "Resume game replay",
+  "gameReplay": "Game replay",
+  "move": "Move {move}"
+}

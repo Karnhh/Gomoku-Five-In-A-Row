@@ -10,6 +10,11 @@ const ROOM_CODE = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
 /** True if `s` can be a room code (two-player or 3–8 player; both kinds share one code space). */
 export const isRoomCode = (s: string): boolean => ROOM_CODE.test(s);
 
+/** The thinking times a room or a local game may have, in minutes per player; 0 = no clock. */
+export const CLOCK_MINUTES = [0, 3, 5, 10] as const;
+export const isClockMinutes = (minutes: unknown): minutes is number =>
+  CLOCK_MINUTES.some((option) => option === minutes);
+
 /** Who moves first, chosen by the player who creates the room. */
 export type First = 'me' | 'opponent' | 'random';
 /** Where a room is: waiting for players, in a game, or between games. */

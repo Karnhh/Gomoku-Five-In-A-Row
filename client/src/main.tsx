@@ -3,8 +3,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App.tsx';
-import { LangProvider } from './i18n.tsx';
-import { initialLang } from './lang.ts';
+import { PageProblem } from './components/PageBoundary.tsx';
+import { LangProvider, type Lang } from './i18n/index.tsx';
+import { direction, initialLang } from './i18n/languages.ts';
+import { loadOwnFont } from './i18n/fonts.ts';
+import { loadMessages } from './i18n/messages.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
 import '@fontsource/ibm-plex-sans-thai/400.css';
@@ -14,10 +17,25 @@ import '@fontsource/ibm-plex-sans-thai/700.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import './styles.css';
 import './studio.css';
+import './scenery/scenery.css';
+import './scenery/seasons.css';
+import './scenery/festivals.css';
+import './i18n/rtl.css';
+import './i18n/han.css';
+import './i18n/georgian.css';
+import './i18n/baoule.css';
+import './i18n/egyptian/egyptian.css';
+import './i18n/lai-sue-thai/lai-sue-thai.css';
 import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';
+import { watchSmallWindow } from './smallWindow.ts';
+import { ignoreStrayTaps } from './strayTap.ts';
+import { keepFocusInView } from './focusInView.ts';
 applyTheme(initialTheme());
+ignoreStrayTaps();
+keepFocusInView();
 animateDisclosures();
+watchSmallWindow();
 
 /**
  * Fetch the fonts the first screen uses before anything is drawn, so the text never
@@ -31,15 +49,29 @@ function loadFonts(text = initialLang() === 'th' ? 'กa' : 'a'): Promise<unknow
   return Promise.all(faces.map((f) => document.fonts.load(f, text))).catch(() => undefined);
 }
 
+/**
+ * Safari can run this file before the stylesheet has arrived. Until then the browser knows none of the
+ * fonts, so loading them does nothing, and text measured to fit a line gets the wrong width.
+ */
+function stylesheet(): Promise<unknown> {
+  const late = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter((l) => !l.sheet);
+  if (!late.length || document.readyState === 'complete') return Promise.resolve();
+  const arrived = late.map((l) => new Promise((done) => l.addEventListener('load', done, { once: true })));
+  // the window's own event comes last, also when the file could not be loaded
+  const over = new Promise((done) => window.addEventListener('load', done, { once: true }));
+  return Promise.race([Promise.all(arrived), over]);
+}
+
 /** Give up waiting after this long: a slow network still gets a page, with a font swap at worst. */
 const MAX_WAIT_MS = 600;
 
-function start() {
+function start(initial: Lang) {
+  document.documentElement.dir = direction(initial); // before the first drawing, not after it
   // A data router can block Back and Forward as well as in-app links during a game.
-  const router = createBrowserRouter([{ path: '*', element: <App /> }]);
+  const router = createBrowserRouter([{ path: '*', element: <App />, errorElement: <PageProblem /> }]);
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <LangProvider>
+      <LangProvider initial={initial}>
         <RouterProvider router={router} />
       </LangProvider>
     </React.StrictMode>,
@@ -49,8 +81,32 @@ function start() {
   setTimeout(() => void loadFonts('กa'), 1500);
 }
 
-// The first screen appears in one piece: its fonts and its page file first, then draw.
-void Promise.race([
-  Promise.all([loadFonts(), preloadPage(location.pathname)]),
-  new Promise((done) => setTimeout(done, MAX_WAIT_MS)),
-]).then(start);
+/** Loads the texts in the visitor's language, or in English if that download fails. */
+async function loadTexts(lang = initialLang()): Promise<Lang> {
+  try {
+    await loadMessages(lang, 'main');
+    return lang;
+  } catch {
+    await loadMessages('en-US', 'main');
+    return 'en-US';
+  }
+}
+
+// The first screen appears in one piece: its fonts, its page file and its texts first, then draw.
+// Fonts and the page file may be late; without the texts and the stylesheet there is nothing to draw.
+const styled = stylesheet();
+const fonts = styled.then(() => Promise.all([loadFonts(), loadOwnFont(initialLang()).catch(() => undefined)]));
+void Promise.all([
+  loadTexts(),
+  styled,
+  Promise.race([
+    Promise.all([fonts, preloadPage(location.pathname)]),
+    styled.then(() => new Promise((done) => setTimeout(done, MAX_WAIT_MS))),
+  ]),
+]).then(
+  ([lang]) => start(lang),
+  () => {
+    document.getElementById('root')!.textContent =
+      'โหลดหน้าเว็บไม่สำเร็จ ลองโหลดใหม่ · Could not load the page. Reload to try again.';
+  },
+);

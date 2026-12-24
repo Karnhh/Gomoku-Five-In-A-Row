@@ -1,0 +1,526 @@
+.festival-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.festival-art > *,
+.festival-art i,
+.splash,
+.splash i {
+  position: absolute;
+  transform-origin: center top;
+}
+/* Lanterns hang on cords of different lengths. */
+:root .landing[data-festival='chinese-new-year'] {
+  background: linear-gradient(#ffd5ac, #fff4e1 48%, #ffc18b);
+}
+:root[data-theme='dark'] .landing[data-festival='chinese-new-year'] {
+  background: radial-gradient(ellipse at right top, #8f3627, transparent 49%), linear-gradient(#281222, #4c1920);
+}
+.landing[data-festival='chinese-new-year'] .scenery::after {
+  background-image: url('../landscape.svg');
+  filter: sepia(0.9) saturate(2.4);
+}
+.red-lanterns {
+  top: 0;
+  right: 1%;
+  width: clamp(100px, 20vw, 320px);
+  height: clamp(95px, 17vw, 260px);
+}
+.red-lanterns i {
+  width: 36%;
+  aspect-ratio: 140/225;
+  background: url('./red-silk.svg?inline') center/contain no-repeat;
+  right: 5%;
+  top: 18%;
+  filter: drop-shadow(0 5px 12px #ff802966);
+}
+.red-lanterns i::before {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 80%;
+  bottom: 99%;
+  left: 50%;
+  background: #bd8631;
+}
+.red-lanterns i:nth-child(2) {
+  width: 25%;
+  right: 48%;
+  top: 7%;
+  animation-delay: -2s;
+}
+.red-lanterns i:nth-child(3) {
+  width: 17%;
+  right: 80%;
+  top: 0;
+  animation-delay: -3s;
+}
+.cloud-scroll {
+  bottom: 0;
+  height: 15%;
+  width: 100%;
+  opacity: 0.5;
+  background: repeating-radial-gradient(circle at 50% 100%, transparent 0 6px, #d7973c 7px 8px) left bottom / 56px 28px;
+  mask-image: linear-gradient(transparent, black);
+}
+/* Cut roses in a paper wrap, with a few drifting paper hearts. */
+:root .landing[data-festival='valentine'] {
+  background: linear-gradient(#fbe1df, #fff4f3 54%, #eab4b5);
+}
+:root[data-theme='dark'] .landing[data-festival='valentine'] {
+  background: linear-gradient(#301527, #592b40);
+}
+.bouquet {
+  left: 0;
+  bottom: -1%;
+  width: min(21vw, 30vh, 310px);
+  aspect-ratio: 300/254;
+  background: url('./roses.svg?inline') center/contain no-repeat;
+  filter: drop-shadow(2px 5px 8px #6220332b);
+}
+.paper-hearts {
+  inset: 0;
+}
+.paper-hearts i {
+  left: 6%;
+  bottom: 21%;
+  opacity: 0.72;
+  rotate: -14deg;
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  background: linear-gradient(130deg, #ff9498, #bc2257);
+  clip-path: polygon(50% 96%, 5% 50%, 0 29%, 10% 10%, 32% 5%, 50% 20%, 68% 5%, 90% 10%, 100% 29%, 95% 50%);
+}
+.paper-hearts i:nth-child(2) {
+  left: 2%;
+  bottom: 34%;
+  scale: 0.64;
+  animation-delay: -3s;
+}
+.paper-hearts i:nth-child(3) {
+  left: 15%;
+  bottom: 16%;
+  scale: 0.76;
+  animation-delay: -5s;
+}
+.paper-hearts i:nth-child(4) {
+  left: 92%;
+  bottom: 69%;
+  rotate: 22deg;
+  animation-delay: -7s;
+}
+.paper-hearts i:nth-child(5) {
+  left: 87%;
+  bottom: 81%;
+  scale: 0.7;
+  animation-delay: -4s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-hearts i {
+    animation-name: heart-drift;
+    animation-duration: 9s;
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes heart-drift {
+  0% {
+    opacity: 0;
+    transform: translateY(4vh);
+  }
+  24%,
+  64% {
+    opacity: 0.76;
+  }
+  54% {
+    transform: translate(1vw, -7vh) rotate(23deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-2vw, -16vh) rotate(-18deg);
+  }
+}
+/* Tanabata */
+:root .landing[data-festival='tanabata'] {
+  background: linear-gradient(#a5d5e3, #fcf5dc 58%, #88cfcf);
+}
+:root[data-theme='dark'] .landing[data-festival='tanabata'] {
+  background: radial-gradient(ellipse at 38% 0, #354572, transparent 56%), linear-gradient(#0b1631, #153749);
+}
+.star-river {
+  inset: 0;
+  height: 60%;
+  background:
+    radial-gradient(circle, #fff 1px, transparent 2px) 0 0/61px 37px,
+    radial-gradient(circle, #ffc75e 1.5px, transparent 3px) 0 0/113px 83px,
+    radial-gradient(circle, #fff 1px, transparent 1.6px) 0 0/23px 43px,
+    linear-gradient(165deg, transparent 14%, #b2d9ff40 24%, transparent 38%);
+  mask-image: linear-gradient(165deg, transparent 11%, black 22%, transparent 36%);
+}
+.wishes {
+  top: 0;
+  right: 0;
+  width: clamp(127px, 28vw, 420px);
+  aspect-ratio: 400/235;
+  background: url('./bamboo.svg?inline') right top/contain no-repeat;
+}
+.wishes i {
+  top: 19%;
+  left: 70%;
+  width: 8%;
+  height: 60%;
+  background: linear-gradient(110deg, #f97570, #cc3549);
+  border-top: 4px solid #ffd988;
+  box-shadow:
+    inset -3px 0 #ffffff52,
+    0 3px 2px #10132918;
+  rotate: 10deg;
+}
+.wishes i:nth-child(2) {
+  left: 39%;
+  top: 35%;
+  height: 52%;
+  background: #178bb0;
+  animation-delay: -1s;
+}
+.wishes i:nth-child(3) {
+  left: 87%;
+  top: 15%;
+  height: 43%;
+  background: #f3b125;
+  animation-delay: -3s;
+}
+.wishes i::after {
+  content: '';
+  position: absolute;
+  inset: 15% 40% 22%;
+  background: repeating-linear-gradient(transparent 0 11%, #fff9 12% 20%);
+}
+/* Halloween */
+:root .landing[data-festival='halloween'] {
+  background: linear-gradient(#ffb06d, #ffefd3 46%, #e28960);
+}
+:root[data-theme='dark'] .landing[data-festival='halloween'] {
+  background: radial-gradient(ellipse at 50% 100%, #8d4234, transparent 58%), linear-gradient(#151329, #37253d);
+}
+.landing[data-festival='halloween'] .twig {
+  background-image: url('./branch.svg?inline');
+  filter: brightness(0.45);
+}
+.landing[data-festival='halloween'] .scenery::before,
+.landing[data-festival='halloween']::after {
+  background: #ffce78;
+  box-shadow: 0 0 40px #ff8528a1;
+}
+.mist {
+  width: 135%;
+  left: -18%;
+  height: 25%;
+  bottom: -6%;
+  background:
+    radial-gradient(ellipse at 28% 52%, #fff2d678, transparent 53%),
+    radial-gradient(ellipse at 74% 74%, #ffe4e475, transparent 37%);
+}
+.pumpkins {
+  bottom: 1%;
+  left: 0;
+  width: clamp(96px, 20vw, 320px);
+  aspect-ratio: 29/17;
+  background: url('./pumpkins.svg?inline') center/contain no-repeat;
+  filter: drop-shadow(0 0 12px #ff772c70);
+}
+.bats {
+  width: min(26vw, 320px);
+  height: 12%;
+  left: 5%;
+  top: 4%;
+}
+.bats i {
+  width: 24%;
+  aspect-ratio: 104/48;
+  background: url('./bat.svg?inline') center/contain no-repeat;
+  rotate: -12deg;
+}
+.bats i:nth-child(2) {
+  top: 44%;
+  left: 29%;
+  width: 16%;
+  rotate: 14deg;
+  animation-delay: -1.5s;
+}
+.bats i:nth-child(3) {
+  top: 22%;
+  left: 55%;
+  width: 12%;
+  animation-delay: -3s;
+}
+:root[data-theme='dark'] .bats i {
+  filter: brightness(0) drop-shadow(0 0 4px #ffbc7566);
+}
+/* Christmas and New Year */
+.fir {
+  left: 1%;
+  bottom: 0;
+  width: min(13vw, 22vh, 220px);
+  aspect-ratio: 220/275;
+  background: url('./fir.svg?inline') center/contain no-repeat;
+}
+.garland {
+  top: 0;
+  right: 0;
+  width: clamp(131px, 27vw, 460px);
+  aspect-ratio: 320/115;
+  background: url('./garland.svg?inline') center/contain no-repeat;
+}
+:root[data-theme='light'] .landing[data-festival='new-year'] {
+  background: linear-gradient(#ccc8ea, #fff4e9 49%, #f6d2ac);
+}
+:root[data-theme='dark'] .landing[data-festival='new-year'] {
+  background: linear-gradient(#16142d, #32314c 54%, #57434b);
+}
+.landing[data-festival='new-year'] .bursts {
+  z-index: -1;
+}
+.bursts i:first-child {
+  top: 0;
+  left: 0;
+}
+.bursts i:nth-child(2) {
+  top: 3%;
+  left: 78%;
+}
+.bursts i:nth-child(3) {
+  top: 1%;
+  left: 38%;
+  animation-delay: -3.2s;
+}
+.bursts i:nth-child(even) {
+  filter: hue-rotate(310deg);
+}
+.bursts i:last-child {
+  filter: hue-rotate(145deg);
+}
+:root[data-theme='light'] .bursts {
+  filter: saturate(1.85) brightness(0.64);
+}
+:root[data-theme='dark'] .bursts {
+  filter: drop-shadow(0 0 5px #ffd680);
+}
+/* The Thai river is a separate landscape. */
+.water-bowl {
+  position: absolute;
+  width: clamp(84px, 16vw, 238px);
+  right: 0;
+  bottom: 0;
+  aspect-ratio: 260/154;
+  background: url('./jasmine.svg?inline') right bottom/contain no-repeat;
+}
+.splash {
+  bottom: clamp(33px, 6.4vw, 95px);
+  right: 1%;
+  height: 15%;
+  width: clamp(84px, 16vw, 238px);
+}
+.splash i {
+  bottom: 0;
+  left: 35%;
+  width: clamp(6px, 0.75vw, 12px);
+  aspect-ratio: 1;
+  border-radius: 75% 16% 64% 50%;
+  background: radial-gradient(circle at 32% 25%, #fff 13%, #8fe1ed 36%, #369bb8);
+  animation-delay: -0.25s;
+}
+.splash i:nth-child(2n) {
+  left: 72%;
+  animation-delay: -1.3s;
+}
+.splash i:nth-child(3n) {
+  left: 52%;
+  animation-delay: -0.85s;
+}
+.splash i:nth-child(n + 4) {
+  scale: 0.64;
+  animation-duration: 3.4s;
+}
+[data-festival='loy-krathong'] .river-floats i::before {
+  content: '';
+  position: absolute;
+  inset: 92% 15% -48%;
+  background: repeating-linear-gradient(#ffba50aa 0 8%, transparent 9% 22%);
+  clip-path: polygon(0 0, 100% 0, 54% 100%);
+}
+/* Phones: the replay button, up to 220px wide and 44px tall, sits under the board 36–80px above
+   the bottom of the landing. Art at the bottom corners stays within the room beside it,
+   50vw − 118px, or, at its smallest (56px wide), short enough to pass under it. */
+@media (max-width: 780px) and (orientation: portrait) {
+  .bouquet {
+    width: min(25vw, 124px, calc(52vw - 118px));
+    left: -2%;
+    bottom: 0;
+  }
+  .fir {
+    width: min(21vw, 96px, calc(50vw - 118px));
+    left: 0;
+  }
+  .pumpkins {
+    bottom: 0;
+    width: clamp(56px, calc(50vw - 118px), 112px);
+  }
+  .water-bowl,
+  .splash {
+    width: clamp(56px, calc(50vw - 118px), 84px);
+  }
+  .splash {
+    bottom: 24px;
+    height: 70px;
+  }
+  .star-river {
+    height: 40%;
+    mask-image: linear-gradient(163deg, transparent 8%, black 15%, transparent 24%);
+  }
+  .landing[data-festival='tanabata'] .eyebrow {
+    text-shadow: 0 0 5px var(--bg);
+  }
+  .bats {
+    top: 1%;
+    left: 1%;
+    height: 7%;
+    width: 24%;
+  }
+  :root[data-theme='dark'] .bats {
+    top: 6%;
+    left: 0;
+  }
+  .bats i:nth-child(3) {
+    display: none;
+  }
+  .red-lanterns {
+    width: 24vw;
+    height: 16vw;
+  }
+  .garland {
+    width: 28vw;
+  }
+  .wishes {
+    width: 27vw;
+  }
+  .bursts i:first-child {
+    top: 7%;
+    left: -3%;
+  }
+  .bursts i:nth-child(2) {
+    top: 0;
+    left: 78%;
+  }
+  .bursts i:last-child {
+    top: 46%;
+    left: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .red-lanterns,
+  .wishes,
+  .garland {
+    width: min(15vw, 33vh);
+    height: 18vh;
+  }
+  .star-river {
+    left: 46%;
+  }
+  .bats {
+    top: auto;
+    bottom: 20%;
+    left: 1%;
+    width: 14%;
+  }
+  .fir {
+    width: 22vh;
+  }
+  .pumpkins {
+    width: 35vh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .red-lanterns i,
+  .wishes i {
+    animation-name: ring;
+    animation-duration: 5s;
+    animation-iteration-count: infinite;
+  }
+  .mist {
+    animation: fog-roll 11s ease-in-out infinite alternate;
+  }
+  .star-river,
+  .garland {
+    animation: twinkle 3.5s ease-in-out infinite alternate;
+  }
+  .bats i {
+    animation-name: wing;
+    animation-duration: 4.2s;
+    animation-iteration-count: infinite;
+  }
+  .splash i {
+    animation-name: spray;
+    animation-duration: 2.8s;
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes fog-roll {
+  from {
+    transform: translateX(-9%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes wing {
+  0%,
+  100% {
+    transform: translate(0, 0) scaleY(0.7);
+  }
+  12% {
+    transform: translate(23%, -40%) scaleY(1);
+  }
+  24% {
+    transform: translate(41%, -36%) scaleY(0.45);
+  }
+  37% {
+    transform: translate(55%, -62%) scaleY(1);
+  }
+  50% {
+    transform: translate(69%, -54%) scaleY(0.6);
+  }
+  66% {
+    transform: translate(58%, -23%) scaleY(1);
+  }
+  80% {
+    transform: translate(30%, 2%) scaleY(0.5);
+  }
+}
+@keyframes spray {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(2vw, -7vh);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(5vw, 1vh);
+  }
+}

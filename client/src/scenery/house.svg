@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 240">
+<defs>
+<g id="house">
+<path stroke="#754535" stroke-width="9" d="M25 143v97M80 143v97M138 143v97M222 143v97M281 143v97"/>
+<path fill="#aa5c3c" d="M20 95H282V177H20Z"/><path fill="#713929" d="M145 100H282V175H145Z"/>
+<path fill="#e8ab67" d="M48 115h21v45H48ZM95 115h21v45H95ZM167 115h24v40H167ZM203 115h24v40H203ZM240 115h24v40H240Z"/>
+<path fill="#823726" stroke="#d79058" stroke-width="3" d="M82 22H212Q270 119 307 73L295 105H150Z"/>
+<path fill="#b25934" stroke="#6a3621" stroke-width="4" d="M0 74Q7 133 71 23L82 0 93 23Q154 132 168 74L156 105H10Z"/>
+<path fill="#6b352c" stroke="#edba70" stroke-width="4" d="M33 101Q55 85 82 38Q110 85 133 101Z"/>
+<path stroke="#603928" stroke-width="8" d="M8 180H303M9 161H303"/><path stroke="#be8056" stroke-width="4" d="M6 185H303"/>
+</g></defs>
+<path fill="#5d8971" d="M0 102Q28 87 52 124Q102 76 139 176Q290 143 327 190Q352 130 389 179Q441 165 475 238H0Z"/>
+<use href="#house" transform="translate(220 87) scale(.65)"/><use href="#house" x="4"/>
+<path fill="#406452" d="M0 218Q63 203 101 222L320 232Q387 194 442 218L539 240H0Z"/>
+</svg>
