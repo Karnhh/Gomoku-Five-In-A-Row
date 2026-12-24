@@ -14,7 +14,7 @@ export default defineConfig({
   // new window and stays at about:blank. The report still calls such a test flaky; any other reason for
   // it is worth a look.
   retries: ci ? 1 : 0,
-  workers: ci ? 4 : undefined,
+  workers: ci ? 2 : undefined, // with four, WebKit on GitHub's machines took over 10 s to answer a click
   timeout: 45_000,
   expect: { timeout: 8000 },
   reporter: ci ? [['list'], ['github']] : 'list',
