@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [sixteen languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [seventeen languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -153,6 +153,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Tahitian         | Reo Tahiti                 |                                                                    |
 | Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                              |
 | Sumerian         | 𒅴𒂠                         | in cuneiform, with numbers that count in sixties                   |
+| Akkadian         | 𒀝𒅗𒁺𒌑                       | the Babylonian of Hammurabi’s time, in cuneiform                   |
 
 Every language covers the whole site. To correct one or add another, see [the guide to the texts](client/src/locales/README.md).
 
@@ -187,7 +188,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about four minutes. The tests are in `browser-tests/`:
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about five minutes. The tests are in `browser-tests/`:
 
 - every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page, no button over another, and no line that starts with a comma
 - readable colors in the light and the dark theme, and every page with the keyboard alone: each control has a name, shows the focus and is never hidden behind the menu
@@ -636,7 +637,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [16 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [17 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -783,6 +784,7 @@ flowchart TB
 | ตาฮิตี      | Reo Tahiti                 |                                              |
 | อียิปต์โบราณ | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                    |
 | สุเมเรียน   | 𒅴𒂠                         | เป็นอักษรลิ่ม และใช้ตัวเลขฐานหกสิบ                  |
+| อัคคาเดียน  | 𒀝𒅗𒁺𒌑                       | เป็นอักษรลิ่ม ภาษาบาบิโลนสมัยพระเจ้าฮัมมูราบี          |
 
 ทุกภาษาแปลครบทั้งเว็บ ถ้าจะแก้คำแปลหรือเพิ่มภาษา ดู[คู่มือเรื่องข้อความ](client/src/locales/README.md)
 
@@ -817,7 +819,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวสี่นาที เทสต์อยู่ใน `browser-tests/`
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวห้านาที เทสต์อยู่ใน `browser-tests/`
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ ปุ่มไม่ทับกัน และไม่มีบรรทัดที่ขึ้นต้นด้วยเครื่องหมายอย่างจุลภาคหรือ ๆ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว: ทุกปุ่มมีชื่อ เห็นว่าเลือกอยู่ที่ปุ่มไหน และไม่ถูกเมนูด้านบนบัง

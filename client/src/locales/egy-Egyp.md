@@ -24,6 +24,7 @@ The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary 
 | 𓊢𓂝𓂻     | ꜥḥꜥ             | to stand, to wait                                        |
 | 𓊢𓂝𓅱𓇳    | ꜥḥꜥw            | span of time                                             |
 | 𓊢𓂝𓅱𓂻    | ꜥḥꜥw            | stoppage, standstill                                     |
+| 𓄿𓎡𓂧𓈉    | ꜣ-k-d *         | Akkadian, spelled by its sounds                          |
 | 𓅜𓐍      | ꜣḫ              | useful                                                   |
 | 𓄿𓆷𓐍𓏏    | ꜣḫt             | the flood season, July to November                       |
 | 𓅡𓎡𓀀     | bꜣk             | servant; here the server                                 |
