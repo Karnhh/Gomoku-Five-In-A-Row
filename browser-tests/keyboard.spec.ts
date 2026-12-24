@@ -26,7 +26,10 @@ const focusFaults = (page: Page) =>
     if (!name) faults.push('has no name');
     if (style.boxShadow === 'none' && (style.outlineStyle === 'none' || parseFloat(style.outlineWidth) === 0))
       faults.push('does not show the focus');
+    const menu = document.querySelector('.nav')!;
+    const top = menu.contains(e) ? 0 : menu.getBoundingClientRect().bottom;
     if (box.bottom <= 0 || box.top >= innerHeight) faults.push('is off the screen');
+    else if (box.top < top - 1) faults.push('is behind the menu');
     return faults.map((fault) => `${e.tagName} "${(e.innerText || e.ariaLabel || '').slice(0, 30)}" ${fault}`);
   });
 
@@ -41,23 +44,26 @@ for (const path of [
   '/manual',
   '/references',
 ])
-  test(`${path}: every stop has a name and can be seen`, async ({ visit, browserName }) => {
+  test(`${path}: every stop has a name and can be seen, there and back`, async ({ visit, browserName }) => {
     const { page } = await visit({ size: [390, 844] });
     await page.goto(path);
     await settled(page);
-    let stops = 0;
-    for (let i = 0; i < 60; i += 1) {
-      await page.keyboard.press(nextControl(browserName));
-      await drawn(page);
-      const found = await focusFaults(page);
-      if (!found && stops) break; // past the last control
-      if (!found) continue;
-      stops += 1;
-      // the page may still be scrolling to it
-      if (found.length)
-        await expect.poll(() => focusFaults(page), { message: `stop ${stops}`, timeout: 2000 }).toEqual([]);
+    const next = nextControl(browserName);
+    for (const key of [next, next.replace('Tab', 'Shift+Tab')]) {
+      let stops = 0;
+      for (let i = 0; i < 60; i += 1) {
+        await page.keyboard.press(key);
+        await drawn(page);
+        const found = await focusFaults(page);
+        if (!found && stops) break; // past the last control
+        if (!found) continue;
+        stops += 1;
+        // the page may still be scrolling to it
+        if (found.length)
+          await expect.poll(() => focusFaults(page), { message: `${key} ${stops}`, timeout: 2000 }).toEqual([]);
+      }
+      expect(stops).toBeGreaterThan(5);
     }
-    expect(stops).toBeGreaterThan(5);
   });
 
 test('a game, its dialog and the language menu', async ({ visit, browserName }) => {

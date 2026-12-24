@@ -30,8 +30,10 @@ import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';
 import { watchSmallWindow } from './smallWindow.ts';
 import { ignoreStrayTaps } from './strayTap.ts';
+import { keepFocusInView } from './focusInView.ts';
 applyTheme(initialTheme());
 ignoreStrayTaps();
+keepFocusInView();
 animateDisclosures();
 watchSmallWindow();
 

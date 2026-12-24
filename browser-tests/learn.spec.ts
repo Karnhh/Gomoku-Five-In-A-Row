@@ -1,0 +1,78 @@
+// The demos of the theory page and the puzzles, used until there is nothing left to press.
+import { expectGoodLayout, settled } from './support/look.ts';
+import { expect, test } from './support/visitor.ts';
+
+test('every demo of the theory page runs to its end', async ({ visit }) => {
+  test.slow();
+  const visitor = await visit({ size: [390, 844] });
+  const { page } = visitor;
+  await page.goto('/theory');
+  await settled(page);
+
+  const steps = visitor.button('common.next');
+  expect(await steps.count()).toBeGreaterThan(2);
+  for (const next of await steps.all()) {
+    let pressed = 0;
+    for (; pressed < 60 && (await next.isEnabled()); pressed += 1) await next.click();
+    expect(pressed).toBeGreaterThan(1);
+    await expect(next).toBeDisabled();
+  }
+  // the board reader ends with the board of the picture, read right
+  await expect(
+    visitor.shows('common.boardAsRead').or(page.getByLabel(visitor.text('common.boardAsRead'))),
+  ).toBeVisible();
+
+  const experiments = ['learn.runExperiment', 'learn.thinkFor1Second'];
+  for (const key of experiments) await visitor.button(key).click();
+  for (const key of experiments) await expect(visitor.button(key)).toBeEnabled({ timeout: 30_000 });
+  await expectGoodLayout(page, 'the theory page with every demo at its end');
+
+  const diagram = page.locator('.arch');
+  const step = visitor.button('boardReader.step', diagram);
+  await visitor.button('boardReader.watchItWork', diagram).click();
+  await expect(diagram.locator('.arch-ring.on')).toBeVisible();
+  while (await step.isEnabled()) await step.click(); // stops the film and goes on by hand
+  await expect(visitor.button('boardReader.watchAgain', diagram)).toBeVisible();
+});
+
+test('every puzzle can be solved, shown and taken to the analysis board', async ({ visit }) => {
+  const visitor = await visit({ size: [390, 844], finger: true });
+  const { page } = visitor;
+  await page.goto('/patterns');
+  await settled(page);
+
+  // Black F8 to I8: Black completes the five at E8. With White at E8 only J8 is left, and White blocks it.
+  const [E8, J8, I9] = [109, 114, 98];
+  for (const [id, answer] of Object.entries({ 'open-four': E8, four: J8 })) {
+    const card = page.locator(`#${id}`);
+    const board = card.locator('.goban');
+    await visitor.tap(I9, board);
+    await expect(card.getByRole('status')).toHaveText(visitor.text('patterns.tryAnotherPoint'));
+    await expect(card.locator('.mark')).toHaveCount(0);
+    await visitor.tap(answer, board);
+    await expect(card.getByRole('status')).toContainText(visitor.text('patterns.correct').trim());
+    await expect(card.locator('.mark').first()).toBeVisible();
+    await expect(visitor.button('patterns.retry', card)).toBeVisible();
+  }
+
+  const show = visitor.button('patterns.showAnswer');
+  const left = await show.count();
+  expect(left).toBeGreaterThan(3);
+  for (let i = left; i > 0; i -= 1) {
+    await visitor.pause(); // the next button can come to lie under the same finger
+    await show.first().click();
+    await expect(show).toHaveCount(i - 1);
+  }
+  await expectGoodLayout(page, 'the puzzles with their answers');
+
+  // all answers at once, to read the page as a reference, and back
+  await visitor.button('patterns.showAllAnswers').click();
+  await expect(visitor.button('patterns.retry')).toHaveCount(0);
+  await visitor.pause();
+  await visitor.button('patterns.playAsPuzzles').click();
+  await expect(visitor.button('patterns.retry')).toHaveCount(left + 2);
+
+  await visitor.button('patterns.tryOnAnalysisBoard', page.locator('#open-four')).click();
+  await expect(page).toHaveURL(/\/analyze/);
+  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(7);
+});

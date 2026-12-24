@@ -336,6 +336,10 @@ button:is(:disabled, [aria-disabled='true']) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* The menu stays on top of the page: whatever Tab reaches scrolls into view below it, not behind it. */
+.route :is(a, button, input, select, summary, [tabindex]) {
+  scroll-margin-top: calc(var(--nav-h) + 8px);
+}
 .hero-actions {
   display: flex;
   gap: var(--control-gap);
