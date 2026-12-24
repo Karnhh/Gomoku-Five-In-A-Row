@@ -146,6 +146,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Hunsrik          | Hunsrik, Hunsrickisch      | from southern Brazil, spelled by sound or closer to German         |
 | Persian          | فارسی                      | the whole page runs from right to left                             |
 | Georgian         | ქართული                    |                                                                    |
+| Baoulé           | Wawle                      | from Côte d’Ivoire                                                 |
 | Swati            | siSwati                    |                                                                    |
 | Cantonese        | 廣東話                     | as spoken in Hong Kong, in traditional characters                  |
 | Japanese         | 日本語                     |                                                                    |
@@ -769,6 +770,7 @@ flowchart TB
 | ฮุนสริก     | Hunsrik, Hunsrickisch      | จากทางใต้ของบราซิล สะกดตามเสียงหรือสะกดใกล้เยอรมัน |
 | เปอร์เซีย   | فارسی                      | ทั้งหน้าเรียงจากขวาไปซ้าย                         |
 | จอร์เจีย    | ქართული                    |                                              |
+| เบาเล     | Wawle                      | จากโกตดิวัวร์                                   |
 | สวาติ      | siSwati                    |                                              |
 | กวางตุ้ง    | 廣東話                     | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม             |
 | ญี่ปุ่น       | 日本語                     |                                              |

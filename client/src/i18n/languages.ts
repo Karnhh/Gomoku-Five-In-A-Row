@@ -105,6 +105,22 @@ export const allLanguages = [
   { code: 'fa', name: 'فارسی', names: { 'th-x-laisue': 'เปอชียย' } },
   { code: 'ka', name: 'ქართული', names: { 'th-x-laisue': 'จอจียย' }, numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
   {
+    code: 'bci',
+    name: 'Wawle',
+    names: {
+      th: 'เบาเล',
+      'th-x-laisue': 'เบาเล',
+      en: 'Baoulé',
+      de: 'Baule',
+      pl: 'baule',
+      fa: 'بائوله',
+      ka: 'ბაულე',
+      ja: 'バウレ語',
+    },
+    numbersLike: 'fr',
+    pluralsLike: 'id', // one form: a word after the noun shows the number
+  },
+  {
     code: 'ss',
     name: 'siSwati',
     names: {

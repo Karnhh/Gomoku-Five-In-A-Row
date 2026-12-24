@@ -28,6 +28,7 @@
   "figureOf572LinesIs": "Il numar di 572 riis al è calcolât dal codiç di chest sît e controlât di un test; 549.946 al è il numar di grops tal arbul complet dal Tic-Tac-Toe, che la pagjine di teorie e dopre par confront.",
   "wordsInHieroglyphs": "Lis peraulis in gjeroglifics, sielzudis daspò di vê controlât un par un significâts e grafiis tal {dictionary}. Dulà che l’egjizian antîc nol à une peraule, and è une dongje: il bot al è un ushabti.",
   "lettersOfLaiSueThai": "I caratars e la grafie dal Lai Sue Thai, dissegnâts e sielzûts par chest sît daûr de iscrizion di Ram Khamhaeng ({source}).",
+  "wordsCheckedAgainst": "Lis peraulis in {language}, controladis une par une cun {dataset}. Lis frasis a son di chest sît.",
   "fontsAndSoftware": "Caratars e programs",
   "fontFilesFromFontsourceServed": "files dai caratars di Fontsource, furnîts di chest sît",
   "onlySignsUsedHere": "dome i segns doprâts chi, furnîts di chest sît",

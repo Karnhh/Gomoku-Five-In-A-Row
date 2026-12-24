@@ -28,6 +28,7 @@
   "figureOf572LinesIs": "Die Zahl von 572 Linien berechnet der Code dieser Website, und ein Unit-Test prüft sie; 549.946 ist die Zahl der Knoten im ganzen Spielbaum von Tic-Tac-Toe, mit dem die Theorieseite vergleicht.",
   "wordsInHieroglyphs": "Die Wörter in Hieroglyphen. Bedeutung und Schreibung wurden einzeln im {dictionary} nachgeschlagen. Wo das Altägyptische kein Wort hat, steht ein ähnliches: Der Bot ist ein Uschebti.",
   "lettersOfLaiSueThai": "Die Buchstaben und die Schreibung von Lai Sue Thai, für diese Website nach der Ramkhamhaeng-Inschrift ({source}) gezeichnet und ausgewählt.",
+  "wordsCheckedAgainst": "Die Wörter auf {language}, einzeln mit {dataset} abgeglichen. Die Sätze stammen von dieser Website.",
   "fontsAndSoftware": "Schriften und Software",
   "fontFilesFromFontsourceServed": "Schriftdateien von Fontsource, von dieser Website ausgeliefert",
   "onlySignsUsedHere": "nur die hier verwendeten Zeichen, von dieser Website ausgeliefert",
