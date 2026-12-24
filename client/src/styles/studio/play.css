@@ -252,12 +252,6 @@ details.closing > summary::after {
 .hint-box .hint-line {
   color: var(--accent);
 }
-.play-board .goban,
-.workspace .goban {
-  box-shadow:
-    0 3px #b68952,
-    0 12px 26px #5c411918;
-}
 .play-actions {
   gap: 8px;
 }

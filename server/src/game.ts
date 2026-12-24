@@ -47,7 +47,7 @@ export interface Room {
   seen: { 1: number; 2: number };
   /** a time-out request, or a running time-out (see pauseState) */
   pause?: Pause | null;
-  /** last poll time of each spectator, keyed by their browser key */
+  /** last poll time of each spectator, keyed by a hash of their browser key */
   watchers?: Record<string, number>;
   /** counts games played in this room (colors swap on a rematch) */
   game: number;
@@ -326,8 +326,8 @@ function pauseView(room: Room, now: number): PauseView | null {
   return { by: p.by, seconds: p.seconds, state, msLeft };
 }
 
-/** Spectators who polled recently. */
-export function spectatorCount(room: Room, now: number): number {
+/** Spectators of either kind of room who polled recently. */
+export function spectatorCount(room: Pick<Room, 'watchers'>, now: number): number {
   let n = 0;
   for (const at of Object.values(room.watchers ?? {})) if (now - at < ONLINE_WINDOW_MS) n++;
   return n;

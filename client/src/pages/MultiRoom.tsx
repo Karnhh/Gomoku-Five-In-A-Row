@@ -7,6 +7,7 @@ import { useParams } from 'react-router-dom';
 import { cellLabel } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
+import { Check } from '../components/Check.tsx';
 import { Clock } from '../components/Clock.tsx';
 import Board from '../components/Board.tsx';
 import { HintBox } from '../components/HintBox.tsx';
@@ -250,10 +251,9 @@ function JoinedRoom({ code }: { code: string }) {
               </button>
             </div>
           )}
-          <label className="check small">
-            <input type="checkbox" checked={numbers} onChange={(e) => setNumbers(e.target.checked)} />
-            <span>{t('multiplayer.playerNumbersOnStones')}</span>
-          </label>
+          <Check className="small" checked={numbers} onChange={setNumbers}>
+            {t('multiplayer.playerNumbersOnStones')}
+          </Check>
           <MoveConfirmation {...confirmation} />
           <RoomFooter
             key={room.status}
