@@ -158,6 +158,7 @@ The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary 
 | 𓆳𓏏𓏤     | rnpt            | year                                                     |
 | 𓂋𓏙      | rḏj             | to give, to let                                          |
 | 𓂋𓐍𓏛     | rḫ              | to learn, knowledge                                      |
+| 𓋴𓅱𓅓𓂋𓈉   | s-w-m-r *       | Sumerian, spelled by its sounds                          |
 | 𓋴𓃀𓄿𓇼𓇳   | sbꜣ             | star                                                     |
 | 𓋴𓃀𓇼𓄿𓀜   | sbꜣ             | to teach                                                 |
 | 𓋴𓃀𓇼𓄿𓉐   | sbꜣ             | gate, doorway                                            |

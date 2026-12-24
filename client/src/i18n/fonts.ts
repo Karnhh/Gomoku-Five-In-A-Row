@@ -4,6 +4,7 @@ import type { Lang } from './languages.ts';
 /** A family declared in this folder's stylesheets, and a letter from it. */
 const OWN_FONTS: Partial<Record<Lang, [family: string, letter: string]>> = {
   'egy-Egyp': ['Noto Sans Egyptian Hieroglyphs', '𓂋'],
+  'sux-Xsux': ['Noto Sans Cuneiform', '𒅴'],
   'th-x-laisue': ['Lai Sue Thai', 'ก'],
 };
 

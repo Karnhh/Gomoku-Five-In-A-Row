@@ -158,6 +158,16 @@ export default function References() {
               ),
             })}
           </li>
+          <li>
+            {rich('references.wordsCheckedAgainst', {
+              language: languageName('sux-Xsux', lang) ?? 'Sumerian',
+              dataset: (
+                <a href="https://en.wiktionary.org/wiki/Category:Sumerian_lemmas" target="_blank" rel="noreferrer">
+                  Wiktionary
+                </a>
+              ),
+            })}
+          </li>
         </ul>
       </section>
 

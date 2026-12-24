@@ -154,7 +154,7 @@ test('a page that was turned looks like one opened that way', async ({ visit }) 
 });
 
 // the scripts that reach furthest above and below the line
-for (const lang of ['th', 'fa', 'egy-Egyp'])
+for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux'])
   test(`${lang}: no letter loses its foot`, async ({ visit }) => {
     // Safari's pictures add a style, which the site's own rules (CSP) would report
     const visitor = await visit({ lang, deviceScaleFactor: 2, bypassCSP: true });

@@ -83,6 +83,18 @@ It is a language like the others: every text is translated, and only names, code
     --flavor=woff2 --layout-features='' --no-hinting --name-IDs='*' --output-file=noto-sans-egyptian-hieroglyphs.woff2
   ```
 
+## Sumerian
+
+It is a language like the others: every text is translated, and only names, code and formulas that Persian keeps in Latin letters stay so (a test checks this). What is special about it:
+
+- [`sux-Xsux.md`](sux-Xsux.md) lists every word with its signs, reading and meaning. A test rejects a word that is not in it.
+- Browsers know neither the language nor its numbers. [`i18n/cuneiform/`](../i18n/cuneiform) has the numbers, the styles and the font. A text needs only the plural forms `other` and `=0`, `=1`, `=2`.
+- The font holds only the signs in use, and a test names the ones it lacks. To add some, write the texts first, install [fonttools](https://github.com/fonttools/fonttools), take `noto-sans-cuneiform-cuneiform-400-normal.woff2` from the npm package `@fontsource/noto-sans-cuneiform` and run:
+
+  ```sh
+  python3 client/src/i18n/cuneiform/font/build.py noto-sans-cuneiform-cuneiform-400-normal.woff2
+  ```
+
 ## Lai Sue Thai
 
 Thai in the script and spelling of the Sukhothai age. It is a language like the others, with words of its own: modern ideas are put in plain Thai instead of loans. What is special about it:
@@ -97,6 +109,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md) and [`egy-Egyp.md`](egy-Egyp.md) explain the words chosen in seven of them.
+All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md) and [`sux-Xsux.md`](sux-Xsux.md) explain the words chosen in eight of them.
 
 The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs and cuneiform. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
