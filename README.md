@@ -154,7 +154,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                              |
 | Sumerian         | 𒅴𒂠                         | in cuneiform, with numbers that count in sixties                   |
 | Akkadian         | 𒀝𒅗𒁺𒌑                       | the Babylonian of Hammurabi’s time, in cuneiform                   |
-| Yucatec Maya     | Maayat’aan                 | as spoken in Yucatán today                                         |
+| Yucatec Maya     | Maayat’aan, and in glyphs  | also in the signs of the ancient cities, with Maya numbers         |
 
 Every language covers the whole site. To correct one or add another, see [the guide to the texts](client/src/locales/README.md).
 
@@ -786,7 +786,7 @@ flowchart TB
 | อียิปต์โบราณ | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                    |
 | สุเมเรียน   | 𒅴𒂠                         | เป็นอักษรลิ่ม และใช้ตัวเลขฐานหกสิบ                  |
 | อัคคาเดียน  | 𒀝𒅗𒁺𒌑                       | เป็นอักษรลิ่ม ภาษาบาบิโลนสมัยพระเจ้าฮัมมูราบี          |
-| มายายูกาตัน | Maayat’aan                 | แบบที่พูดในยูกาตันทุกวันนี้                           |
+| มายายูกาตัน | Maayat’aan และแบบอักษรมายา  | มีแบบอักษรมายาโบราณด้วย และใช้เลขมายา            |
 
 ทุกภาษาแปลครบทั้งเว็บ ถ้าจะแก้คำแปลหรือเพิ่มภาษา ดู[คู่มือเรื่องข้อความ](client/src/locales/README.md)
 

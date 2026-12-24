@@ -176,7 +176,7 @@ for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux'])
   });
 
 // These have marks that may not start a line; the other languages have commas, tested with German.
-for (const lang of ['ja', 'yue', 'th', 'egy-Egyp', 'akk-Xsux', 'de'])
+for (const lang of ['ja', 'yue', 'th', 'egy-Egyp', 'akk-Xsux', 'yua-Maya', 'de'])
   test(`${lang}: no line starts with a comma or the like`, async ({ visit }) => {
     const { page } = await visit({ lang });
     for (const path of ['/play', '/play?bot=1', '/multi', '/manual', '/patterns', '/references']) {

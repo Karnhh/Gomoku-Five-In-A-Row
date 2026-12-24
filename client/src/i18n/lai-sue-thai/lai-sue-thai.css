@@ -24,7 +24,7 @@
    and not :lang(): Safari does not match a tag with an x in :lang(). */
 html[lang='th-x-laisue']
   .lang-list
-  b:not([lang='th-x-laisue'], [lang|='egy'], [lang$='-Xsux'], [lang|='ja'], [lang|='yue']) {
+  b:not([lang='th-x-laisue'], [lang|='egy'], [lang$='-Xsux'], [lang$='-Maya'], [lang|='ja'], [lang|='yue']) {
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }
 /* Letters stand side by side, vowels too: spacing meant for Latin capitals would tear words apart. */

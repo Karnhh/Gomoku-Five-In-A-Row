@@ -70,7 +70,7 @@
   :is(
     .brand,
     .lang-code,
-    .lang-list b:not([lang|='egy'], [lang$='-Xsux'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])
+    .lang-list b:not([lang|='egy'], [lang$='-Xsux'], [lang$='-Maya'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])
   ) {
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }

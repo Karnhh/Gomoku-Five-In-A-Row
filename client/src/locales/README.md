@@ -103,12 +103,16 @@ Thai in the script and spelling of the Sukhothai age. It is a language like the 
 - The script has no place in Unicode, so the texts are ordinary Thai characters and the font does the rest. It was drawn for this site: [`i18n/lai-sue-thai/font/`](../i18n/lai-sue-thai/font) has the strokes and the script that builds it. It lacks the letters the inscription does not use, and a test names them.
 - [`i18n/lai-sue-thai/spelling.ts`](../i18n/lai-sue-thai/spelling.ts) lets a reader search in today's spelling.
 
+## Yucatec Maya in glyphs
+
+`yua` is written in Latin letters and `yua-Maya` in the signs of the ancient cities. Only `yua/` is edited; [`write.ts`](../i18n/maya/write.ts) writes the other folder from it. An editor shows boxes in `yua-Maya/`, because Unicode has no Maya syllables yet: the site's own font draws them. [`yua-Maya.md`](yua-Maya.md) lists the signs and explains the spelling, the numbers and the font.
+
 ## Change or add a text
 
 Add the key to every finished language, then call `t('file.key', { value })`. A text with bold words, or with a page element as a value, needs `rich('file.key', { undo: <button>…</button> })` instead. TypeScript rejects a key that does not exist, and the tests find texts nothing uses.
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`yua.md`](yua.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md) and [`akk-Xsux.md`](akk-Xsux.md) explain the words chosen in ten of them.
+All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`yua.md`](yua.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md) and [`akk-Xsux.md`](akk-Xsux.md) explain the words chosen in ten of them, and [`yua-Maya.md`](yua-Maya.md) the Maya glyphs.
 
-The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs and cuneiform. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
+The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs, cuneiform and Maya glyphs. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).

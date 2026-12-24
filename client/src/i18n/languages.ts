@@ -181,6 +181,8 @@ export const allLanguages = [
       ja: 'シュメール語',
       ty: 'Tumera tahito',
       'egy-Egyp': '𓋴𓅱𓅓𓂋𓈉',
+      yua: 'Sumerioil t’aan',
+      'yua-Maya': '\ue13b\ue129\ue125\ue103\ue102\ue125 \ue141\ue12d',
       'akk-Xsux': '𒅴𒋗𒈨𒊑',
     },
   },
@@ -205,6 +207,8 @@ export const allLanguages = [
       ja: 'アッカド語',
       ty: '’Atati tahito',
       'egy-Egyp': '𓄿𓎡𓂧𓈉',
+      yua: 'Akadioil t’aan',
+      'yua-Maya': '\ue100\ue119\ue13e\ue103\ue102\ue125 \ue141\ue12d',
       'sux-Xsux': '𒅴𒌵',
     },
   },
@@ -225,6 +229,35 @@ export const allLanguages = [
     },
     numbersLike: 'es-MX', // 1,234.5
     pluralsLike: 'id', // one form: a word after the number shows what is counted
+  },
+  {
+    code: 'yua-Maya', // the same language in the signs of the ancient cities, which Unicode still lacks
+    name: '\ue128\ue15a\ue141\ue12d', // ma-ya-t’a-na
+    short: 'MAYA',
+    names: {
+      th: 'มายา (อักษรมายา)',
+      'th-x-laisue': 'มายา แบบ\u200bเก่า',
+      en: 'Maya glyphs',
+      de: 'Maya-Schrift',
+      sv: 'mayaskrift',
+      pl: 'pismo Majów',
+      fur: 'glifs maya',
+      hrx: 'Maya-tsaychen',
+      'hrx-x-boll': 'Maya-Zeiche',
+      fa: 'خط مایا',
+      ka: 'მაიას დამწერლობა',
+      bci: 'Maya klɛlɛ laa',
+      ss: 'Umbhalo wemaMaya',
+      yue: '瑪雅文字',
+      ja: 'マヤ文字',
+      ty: 'Pāpa’i maya tahito',
+      'egy-Egyp': '𓅓𓄿𓇋𓇋𓄿𓈉',
+      'sux-Xsux': '𒅴𒈠𒅀',
+      'akk-Xsux': '𒅴𒈠𒅀',
+      yua: 'Úuchben ts’íib',
+      'yua-Maya': '\ue128\ue15a\ue141\ue12d',
+    },
+    pluralsLike: 'id',
   },
 ] as const satisfies readonly Language[];
 
