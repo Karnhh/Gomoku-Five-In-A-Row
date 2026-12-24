@@ -1,6 +1,7 @@
 // One person at the site: a browser window in a language, with a mouse or a finger.
 import { expect, test as base } from '@playwright/test';
 import type { Browser, BrowserContextOptions, Locator, Page } from '@playwright/test';
+import { drawn } from './look.ts';
 import { pattern, text } from './texts.ts';
 
 export interface VisitorOptions extends BrowserContextOptions {
@@ -95,7 +96,7 @@ export class Visitor {
   /** As long as a person needs before pressing the same spot on purpose: strayTap.ts ignores less. */
   async pause(): Promise<void> {
     // counted, like there, from the moment the screen shows what the last press did
-    await this.page.evaluate(() => new Promise((shown) => requestAnimationFrame(() => requestAnimationFrame(shown))));
+    await drawn(this.page);
     await this.page.waitForTimeout(450);
   }
 

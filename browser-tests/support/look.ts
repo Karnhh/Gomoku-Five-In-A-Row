@@ -3,16 +3,31 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+/**
+ * The screen shows what was done last. WebKit for Linux now and then draws nothing for seconds after it
+ * was started: the page answers, but what waits for a picture, such as a ResizeObserver, waits too.
+ */
+export const drawn = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
 /** Wait until a page has its content and its fonts. */
 export async function settled(page: Page): Promise<void> {
   await expect(page.locator('main').first()).toBeVisible();
   await expect(page.locator('.skeleton')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await drawn(page);
 }
 
 /** Expect a page without faults, giving it a moment to finish moving. */
 export async function expectGoodLayout(page: Page, where: string): Promise<void> {
+  await drawn(page);
   await expect.poll(() => page.evaluate(layoutFaults), { message: where, timeout: 3000 }).toEqual([]);
+}
+
+/** No line starts with a mark that belongs to the word before it, or ends with one that opens the next. */
+export async function expectGoodLines(page: Page, where: string): Promise<void> {
+  await drawn(page);
+  await expect.poll(() => page.evaluate(lineFaults), { message: where, timeout: 3000 }).toEqual([]);
 }
 
 export async function expectReadableColors(page: Page, where: string): Promise<void> {
@@ -23,11 +38,6 @@ export async function expectReadableColors(page: Page, where: string): Promise<v
  * Expect every box that shortens a long text to leave the feet of its letters alone. Too little is lost
  * to measure, so this compares pictures: as it is, and with the letters let out of the box.
  */
-/** No line starts with a mark that belongs to the word before it, or ends with one that opens the next. */
-export async function expectGoodLines(page: Page, where: string): Promise<void> {
-  await expect.poll(() => page.evaluate(lineFaults), { message: where, timeout: 3000 }).toEqual([]);
-}
-
 export async function expectWholeLetters(page: Page, where: string): Promise<void> {
   const boxes = await page.evaluateHandle(() =>
     [...document.querySelectorAll<HTMLElement>('main *')].filter(

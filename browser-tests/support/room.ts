@@ -72,8 +72,6 @@ export async function expectOnEveryScreen(visitor: Visitor, key: string): Promis
       });
     await expect.poll(isOnTop, { message: `"${key}" at ${width} × ${height}` }).toBe(true);
     await expectGoodLayout(visitor.page, `${key} at ${width} × ${height}`);
-    // the board takes its size a moment after the window
-    await visitor.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     widths.push((await visitor.board.boundingBox())!.width);
   }
   return widths;
