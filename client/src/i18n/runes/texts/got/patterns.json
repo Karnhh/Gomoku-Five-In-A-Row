@@ -5,10 +5,10 @@
   "whereShouldBlackPlay": "Ƕar skal Swarts gaggan?",
   "whereMustWhiteBlock": "Ƕar skal Ƕeits warjan?",
   "correct": "Raihtaba! ",
-  "tryAnotherPoint": "Fraisei anþaris stadis.",
-  "retry": "Fraisei aftra",
+  "tryAnotherPoint": "Frais anþaris stadis.",
+  "retry": "Frais aftra",
   "showAnswer": "Ataugei andawaurdi",
-  "tryOnAnalysisBoard": "Fraisei ana gakiuseinais baurda →",
+  "tryOnAnalysisBoard": "Frais ana gakiuseinais baurda →",
   "patternLibrary": "Hiwje huzd",
   "findWhereBlackShouldPlay": "Bigit ƕar Swarts skuli gaggan aiþþau Ƕeits warjan. Þo hiwja ataugjand þo frisaht aina, swaei raþjo staine nist swe in fullamma laika.",
   "whereBlackShouldPlay": "ƕar Swarts skuli gaggan",
@@ -38,5 +38,5 @@
   "fork44": "Gafla 4-4",
   "oneMoveMakesTwoFours": "Ain gagg taujiþ twans fidwor. Twai stadeis giband sigis, jah sa andastaþjis mag ainana niman.",
   "fork33": "Gafla 3-3",
-  "oneMoveMakesTwoOpen": "Ain gagg taujiþ twans uslukanans þrins. Sa andastaþjis wariþ ainans, jah anþarai wairþand uslukanai fidwor."
+  "oneMoveMakesTwoOpen": "Ain gagg taujiþ twans uslukanans þrins. Sa andastaþjis warjiþ ainans, jah anþarai wairþand uslukanai fidwor."
 }

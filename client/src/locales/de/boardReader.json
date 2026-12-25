@@ -33,7 +33,7 @@
   "fourCornersFixExactlyOne": "Vier Ecken legen genau eine perspektivische Abbildung zwischen Bild und Brett fest. So gehört jeder Punkt im Bild zu einem Ort auf dem Gitter und kommt auf den nächsten Schnittpunkt. Schräge Fotos funktionieren, und das Modell zählt nie Linien.",
   "gate2": "Prüfung 2",
   "geometry": "Geometrie",
-  "cornersMustFormRealBoard": "Die Ecken müssen ein echtes Brett ergeben; jeder Stein muss darauf liegen, höchstens 0,45 Felder von einem Schnittpunkt entfernt und dort allein. Von 0,35 bis 0,45 wird er angenommen, aber für einen Menschen orange umringt.",
+  "cornersMustFormRealBoard": "Die Ecken müssen ein echtes Brett ergeben; jeder Stein muss darauf liegen, höchstens 0,45 Felder von einem Schnittpunkt entfernt und dort allein. Von 0,35 bis 0,45 wird er angenommen, aber für einen Menschen orange eingekreist.",
   "gate3": "Prüfung 3",
   "rulesOfGame": "Spielregeln",
   "blackMovesFirstAndPlayers": "Schwarz beginnt und die Spieler wechseln sich ab, also hat Schwarz gleich viele Steine wie Weiß oder einen mehr. Höchstens eine Seite hat fünf in einer Reihe, und das muss die sein, die zuletzt gezogen hat.",

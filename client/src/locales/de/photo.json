@@ -85,7 +85,7 @@
   "takePhoto": "Foto aufnehmen",
   "openingCamera": "Kamera wird geöffnet …",
   "lightStaysOnUntilYou": "Das Licht bleibt an, bis du es ausschaltest oder die Kamera schließt",
-  "flashOff": "Blitz aus",
-  "flashOn": "Blitz an",
+  "flashOff": "Blitz ausschalten",
+  "flashOn": "Blitz einschalten",
   "closeCamera": "Kamera schließen"
 }
