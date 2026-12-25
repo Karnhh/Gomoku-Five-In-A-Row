@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "als Einziger übrig",
   "lastOpponentRanOutOf": "die Zeit des letzten Gegners ist abgelaufen",
   "winnerAndReason": "{player} gewinnt · {reason}",
-  "watching": "{spectators} schauen zu",
+  "watching": "{spectators, plural, one {# Person schaut} other {# Personen schauen}} zu",
   "notHereYet": "noch nicht da",
   "withdrew": "ausgeschieden",
   "first": " · beginnt",

@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "kanfuɛ kasiɛn m’ɔ kali",
   "lastOpponentRanOutOf": "i kpɔfuɛ kasiɛn’n i blɛ’n w’a wie",
   "winnerAndReason": "{player} ɲannin ngoa’n · {reason}",
-  "watching": "Sran {spectators} be su nian",
+  "watching": "{spectators, plural, =1 {Sran kun su nian} other {Sran # be su nian}}",
   "notHereYet": "ɔ nin a baman",
   "withdrew": "w’a fite",
   "first": " · ɔ dun mmua",

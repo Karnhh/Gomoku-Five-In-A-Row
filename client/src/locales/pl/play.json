@@ -26,7 +26,7 @@
   "retryBotMove": "Ponów ruch bota",
   "analyzeThisPosition": "Analizuj tę pozycję →",
   "gameSettings": "Ustawienia gry",
-  "minEach": "Po {minutes} min",
+  "minEach": "{minutes} min na gracza",
   "untimed": "Bez limitu czasu",
   "searchFailed": "Wyszukiwanie nie powiodło się",
   "showNextMoveAdvice": "Podpowiadaj następny ruch",

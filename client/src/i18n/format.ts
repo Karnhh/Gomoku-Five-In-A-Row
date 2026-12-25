@@ -10,6 +10,8 @@ import { akkadianNumber, sumerianNumber } from './cuneiform/numbers.ts';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { numberLocales, pluralLocales } from './languages.ts';
 import { mayaNumber } from './maya/numbers.ts';
+import { oracleNumber } from './oracle-bone/numbers.ts';
+import { runicNumber } from './runes/numbers.ts';
 
 export type Values = Record<string, string | number>;
 
@@ -128,6 +130,14 @@ export const OWN_NUMBERS: Partial<Record<string, (n: number, decimals?: number) 
   'sux-Xsux': sumerianNumber,
   'akk-Xsux': akkadianNumber,
   'yua-Maya': mayaNumber,
+  'och-x-early': oracleNumber,
+  'och-x-late': oracleNumber,
+  'got-Runr': runicNumber,
+  'ang-Runr': runicNumber,
+  'non-Runr-x-long': runicNumber,
+  'non-Runr-x-short': runicNumber,
+  'non-Runr-x-stavelos': runicNumber,
+  'non-Runr-x-medieval': runicNumber,
 };
 
 /** A number the way the language writes it, with a fixed count of decimals if one is given. */

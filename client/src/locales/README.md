@@ -49,6 +49,25 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Tigrinya
+
+- The spelling is that of Eritrea: `ጸ` and `ኣ`, not `ፀ` and `አ`; `ቈ` and `ቝ` are kept (`ዕምቈት`, `ኣቝጽልቲ`). A comma is `፣`, a full stop `።`, a colon before a list or a quote `፦`. Numbers use 0–9, as in the newspapers.
+- The reader is addressed with respect: `-ኩም` and the plural of the verb (`ምረጹ`, `ጠውቑ`). Decline is `ኣይፋል`, accept is `ሕራይ`.
+- How common a word is and how it is used was checked in [TLMD](https://doi.org/10.5281/zenodo.5139094) (Gaim et al., CC BY 4.0), 35 million words from Eritrean newspapers and other pages. No sentence was copied.
+- The game is `ሓሙሽተ ብሓደ መስርዕ`, a stone `እምኒ` (`ኣእማን`), an intersection `ነጥቢ`, a move and a ply `ስጉምቲ` (a step), a score `ግምት` (an estimate). Shapes: `ክፉት` open, `ዕጹው` closed, `ማንታ` (twins) a fork.
+- The letters come from the visitor's device; [`i18n/ethiopic.css`](../i18n/ethiopic.css) says when a font is downloaded.
+
+## Udmurt
+
+[`udm.md`](udm.md) has the words and the rules. `keepTogether()` ties an ending to its number (`1-тӥ`) and a number to what it counts. The letters `ӝ ӟ ӥ ӧ ӵ` come from IBM Plex Sans, see [`i18n/more-letters.css`](../i18n/more-letters.css).
+
+## Vietnamese
+
+- The site's own font lacks its letters (`ư`, `ạ`, `ế`); [`i18n/more-letters.css`](../i18n/more-letters.css) adds them from IBM Plex Sans, the same design. Type every letter as one character (NFC), not a letter and its marks; a test checks it.
+- The game is `cờ caro`, a stone is `quân`, a move and a ply are `nước`, an intersection is `giao điểm`. The reader is `bạn`; the friend in an online room is `bạn chơi`, so that the two do not mix.
+- Shapes have the names players use: bốn thoáng, bốn bị chặn, ba thoáng, ba nhảy, nước đôi.
+- Decimals have a comma (`0,45`) and thousands a dot (`10.000`).
+
 ## Japanese and Cantonese
 
 - Their letters come from the visitor's device; no font is downloaded. [`i18n/han.css`](../i18n/han.css) names the fonts, so that nobody gets the shapes of another country, and has the line breaking.
@@ -56,6 +75,14 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - No spaces between these letters and Latin letters or digits. Digits are half-width; `、。「」（）：？` are full-width.
 - `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `5分鐘`, `第3節`) by adding U+2060. Do not type it in a text.
 - A text that names a button or a tab puts its exact label in `「」`.
+
+## Korean
+
+- One entry: the standard of South Korea, in polite sentences that end in `-습니다`; buttons are nouns or end in `-기`.
+- The letters come from the visitor's device; no font is downloaded. [`i18n/korean.css`](../i18n/korean.css) names the fonts and lets a line end only between words.
+- A particle depends on the last sound of the word before it (`돌을`, `수를`). Do not put `은/는`, `이/가`, `을/를` or `(으)로` right after a value whose sound can differ, such as `{color}` or `{player}`: write `{color} 차례` or `{color} 쪽이`. `에`, `에서` and `의` fit every word.
+- A number and its counter have no space between them: `5초`, `3명`. `keepTogether()` ties a number to the word before it (`관문 2`).
+- Shapes have the names players use: 열린 4, 막힌 4, 띈 3, 사삼, 사사, 쌍삼.
 
 ## Polish
 
@@ -95,6 +122,14 @@ They are languages like the others: every text is translated, and only names, co
   python3 client/src/i18n/cuneiform/font/build.py noto-sans-cuneiform-cuneiform-400-normal.woff2
   ```
 
+## Runes
+
+Gothic, Old English, Old Norse in four kinds of runes, and Swedish in those of Dalarna. They are languages like the others, but nobody edits their folders by hand: the texts are written in Latin letters and a script turns them into runes. [`runes.md`](runes.md) has the rules, the words and how to change a text.
+
+## Oracle bone script
+
+The language of the Shang inscriptions, in the hands of early and of late scribes. It is a language like the others, with few words: the texts use only signs that are known from the bones. [`och-x-oracle.md`](och-x-oracle.md) explains every sign, the numbers and the two fonts, which were drawn for this site. Change a text in both folders.
+
 ## Lai Sue Thai
 
 Thai in the script and spelling of the Sukhothai age. It is a language like the others, with words of its own: modern ideas are put in plain Thai instead of loans. What is special about it:
@@ -113,6 +148,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`yua.md`](yua.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md) and [`akk-Xsux.md`](akk-Xsux.md) explain the words chosen in ten of them, and [`yua-Maya.md`](yua-Maya.md) the Maya glyphs.
+All languages are complete and have the same standing. [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`udm.md`](udm.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in thirteen of them.
 
-The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs, cuneiform and Maya glyphs. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
+The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).

@@ -1,0 +1,42 @@
+/* Korean. Its letters come from the device; Latin letters and digits keep the site's font. As in han.css,
+   the font of the language goes first, limited to its letters and the space, because the first font of a
+   list also sets where the text sits in its line. */
+@font-face {
+  font-family: 'Korean';
+  font-weight: 100 500;
+  src:
+    local('AppleSDGothicNeo-Regular'), local('NotoSansCJKkr-Regular'), local('NotoSansKR-Regular'),
+    local('Malgun Gothic');
+  unicode-range: U+20, U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+}
+@font-face {
+  font-family: 'Korean';
+  font-weight: 600 900;
+  src:
+    local('AppleSDGothicNeo-Bold'), local('NotoSansCJKkr-Bold'), local('NotoSansKR-Bold'), local('Malgun Gothic Bold');
+  unicode-range: U+20, U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+}
+[lang|='ko'] {
+  /* Helvetica Neue, Segoe UI and Roboto are here for Greek: the Korean fonts draw a wide α and β. */
+  --latin-first:
+    'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Noto Sans CJK KR',
+    'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --font: 'Korean', var(--latin-first);
+  --mono:
+    'IBM Plex Mono', 'Korean', ui-monospace, Menlo, Consolas, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', monospace;
+  font-family: var(--font);
+  word-break: keep-all; /* a line ends between words, not between any two syllables */
+  overflow-wrap: break-word;
+}
+/* Digits centered by their cap height (see styles.css) need the metrics of their own font, and the
+   logo stays where it is in every language. */
+:lang(ko) :is(.brand, svg text, .anode-n, .anode-mark, .arch-verdict, .lg.key, .lg.block) {
+  font-family: var(--latin-first);
+}
+/* The tight spacing of Latin headings makes square letters touch. */
+:lang(ko) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+:lang(ko) :is(p, li, .callout) {
+  line-height: 1.75;
+}

@@ -52,7 +52,18 @@ html[lang$='-Maya']
   :is(
     .brand,
     .lang-code,
-    .lang-list b:not([lang$='-Maya'], [lang$='-Xsux'], [lang|='egy'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])
+    .lang-list
+      b:not(
+        [lang$='-Maya'],
+        [lang$='-Xsux'],
+        [lang|='egy'],
+        [lang*='-Runr'],
+        [lang|='ja'],
+        [lang|='yue'],
+        [lang|='ko'],
+        [lang|='och'],
+        [lang='th-x-laisue']
+      )
   ) {
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }

@@ -13,7 +13,7 @@
   "wins": "{color} al à vinçût · {reason}",
   "youLose": "Tu âs pierdût · {reason}",
   "openSeat": "Puest libar",
-  "watchingIncludingYou": "{spectators} a cjalin (ancje tu)",
+  "watchingIncludingYou": "{spectators, plural, one {# al cjale} other {# a cjalin}} (ancje tu)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# spetatôr al cjale} other {# spetatôrs a cjalin}}",
   "undoRequestedWaitingForYour": "Tu âs domandât di tornâ indaûr. Si spiete il to amì.",
   "cancelRequest": "Anule la domande",

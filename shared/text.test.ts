@@ -59,6 +59,26 @@ test('a Japanese number stays with its counter and the word before it', () => {
   assert.equal(keepTogether('玩家1行先，每人5分鐘'), `玩家${J}1${J}行先，每人5${J}分${J}鐘`);
 });
 
+test('a Vietnamese number stays with the words around it', () => {
+  assert.equal(keepTogether('Người 1 có 5 giây', 'vi'), `Người${N}1 có 5${N}giây`);
+  assert.equal(keepTogether('khoảng 10⁵ nút, 15 dòng chữ', 'vi'), `khoảng${N}10⁵${N}nút, 15${N}dòng chữ`);
+});
+
+test('a Tigrinya number stays with what it counts or numbers', () => {
+  assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
+  assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);
+});
+
+test('an Udmurt number stays with its ending and with what it counts', () => {
+  assert.equal(keepTogether('1-тӥ капка, 5 вамыш', 'udm'), `1-\u2060тӥ капка, 5${N}вамыш`);
+  assert.equal(keepTogether('MAX-лы ог 10⁵ герӟет', 'udm'), `MAX-\u2060лы ог 10⁵${N}герӟет`);
+});
+
+test('a Korean number stays with the word before it', () => {
+  assert.equal(keepTogether('플레이어 1 차례'), `플레이어${N}1 차례`);
+  assert.equal(keepTogether('백돌 6개와 약 10⁷⁰'), `백돌${N}6개와 약${N}10⁷⁰`);
+});
+
 test('a one-letter Polish word moves to the next line with the word after it', () => {
   assert.equal(keepTogether('Kamień w rzędzie', 'pl'), `Kamień w${N}rzędzie`);
   assert.equal(keepTogether('I z kim, i o co?', 'pl'), `I${N}z${N}kim, i${N}o${N}co?`);

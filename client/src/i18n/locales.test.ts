@@ -54,6 +54,10 @@ for (const language of allLanguages) {
   const lang = language.code;
   const own = textsOf(lang);
 
+  test(`${lang}: every letter with a mark is one character where Unicode has it`, () => {
+    for (const [key, text] of own) assert.equal(text, text.normalize('NFC'), `${lang} ${key}`);
+  });
+
   test(`${lang}: has only known texts, with the same values as English`, () => {
     for (const [key, text] of own) {
       const source = english.get(key);
@@ -117,7 +121,7 @@ test('American and British English say the same', () => {
     colour: 'color',
     analys: 'analyz', // analyse, analysing; not analysis
     centre: 'center',
-    licences: 'licenses',
+    licence: 'license',
     specialised: 'specialized',
     draughts: 'checkers',
     autumn: 'fall',

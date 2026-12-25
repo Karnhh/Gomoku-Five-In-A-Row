@@ -155,7 +155,7 @@ test('a page that was turned looks like one opened that way', async ({ visit }) 
 });
 
 // the scripts that reach furthest above and below the line
-for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux'])
+for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux', 'got-Runr', 'och-x-early'])
   test(`${lang}: no letter loses its foot`, async ({ visit }) => {
     // Safari's pictures add a style, which the site's own rules (CSP) would report
     const visitor = await visit({ lang, deviceScaleFactor: 2, bypassCSP: true });
@@ -177,7 +177,7 @@ for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux'])
   });
 
 // These have marks that may not start a line; the other languages have commas, tested with German.
-for (const lang of ['ja', 'yue', 'th', 'egy-Egyp', 'akk-Xsux', 'yua-Maya', 'de'])
+for (const lang of ['ja', 'yue', 'ko', 'ti', 'th', 'egy-Egyp', 'akk-Xsux', 'yua-Maya', 'got-Runr', 'och-x-early', 'de'])
   test(`${lang}: no line starts with a comma or the like`, async ({ visit }) => {
     const { page } = await visit({ lang });
     for (const path of ['/play', '/play?bot=1', '/multi', '/manual', '/patterns', '/references']) {

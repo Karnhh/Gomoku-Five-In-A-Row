@@ -68,7 +68,7 @@ details.closing > summary::after {
 /* Four labels do not fit one row in every language: there they stand two by two. The same on short
    landscape screens, where this group has less than half the width: responsive.css. */
 @media (max-width: 400px) {
-  .seg.modes:is(:lang(ss), :lang(ka)):has(> :nth-child(4)) {
+  .seg.modes:is(:lang(ss), :lang(ka), :lang(ti)):has(> :nth-child(4)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

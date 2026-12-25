@@ -268,19 +268,30 @@ function facingOf(device: MediaDeviceInfo): Facing {
   if (modes.includes('environment')) return 'back';
   if (modes.includes('user')) return 'front';
   const label = device.label.toLowerCase();
-  if (/back|rear|environment|world|bakre|rück|hint|tyln|tył|หลัง|背面|後/.test(label)) return 'back';
-  if (/front|user|\bface\b|selfie|främre|vord|vorn|przedni|przód|หน้า|前/.test(label)) return 'front'; // not the FaceTime camera of a Mac
+  if (/back|rear|environment|world|bakre|rück|hint|tyln|tył|หลัง|背面|後|후면|\bsau\b|задн|тыл/.test(label))
+    return 'back';
+  if (/front|user|\bface\b|selfie|främre|vord|vorn|przedni|przód|หน้า|前|전면|trước|фронт|передн/.test(label))
+    return 'front'; // not the FaceTime camera of a Mac
   return 'unknown';
 }
 
-/** Names as macOS, iOS and Android give them, in English, Thai, Japanese, Cantonese, German, Swedish and Polish. */
+/** Names as macOS, iOS and Android give them, in English, Thai, Vietnamese, Japanese, Korean, Cantonese,
+ * German, Swedish, Polish and Russian (the phones of Udmurt readers speak it). */
 function kindOf(label: string): Kind {
   const l = label.toLowerCase();
-  if (/desk ?view|โต๊ะ|デスクビュー|桌上視角|schreibtisch|bordsvisning|blatu/.test(l)) return 'desk';
+  if (/desk ?view|โต๊ะ|デスクビュー|桌上視角|schreibtisch|bordsvisning|blatu|데스크 ?뷰|обзор.? стола/.test(l))
+    return 'desk';
   if (/iphone/.test(l)) return 'iphone';
-  if (/dual|triple|dubbel|trippel|podwójn|potrójn|คู่|สามตัว|สามเลนส์|デュアル|トリプル|雙|三鏡/.test(l)) return 'multi';
-  if (/ultra[ -]?(wide|weit|vid)|อัลตร้าไวด์|อัลตราไวด์|超広角|超廣角|ultraszerok/.test(l)) return 'ultra';
-  if (/tele|เทเล|望遠|遠攝|長焦/.test(l)) return 'tele';
+  if (
+    /dual|triple|dubbel|trippel|podwójn|potrójn|คู่|สามตัว|สามเลนส์|デュアル|トリプル|雙|三鏡|듀얼|트리플|kép|двойн|тройн/.test(
+      l,
+    )
+  )
+    return 'multi';
+  const ultra =
+    /ultra[ -]?(wide|weit|vid)|อัลตร้าไวด์|อัลตราไวด์|超広角|超廣角|ultraszerok|울트라 ?와이드|초광각|(cực|siêu) rộng|(сверх|ультра) ?широк/;
+  if (ultra.test(l)) return 'ultra';
+  if (/tele|เทเล|望遠|遠攝|長焦|망원/.test(l)) return 'tele';
   return null;
 }
 
@@ -313,7 +324,7 @@ function nameTheRest<T extends { label: string; facing: Facing; kind: Kind }>(ca
     if (c.kind || c.facing !== 'unknown' || !c.label) return c;
     if (BUILT_IN.test(c.label)) return { ...c, kind: 'builtin' };
     const base = c.label
-      .replace(/[ck]amera|กล้อง|カメラ|相機/gi, '')
+      .replace(/[ck]amera|กล้อง|カメラ|相機|카메라|камера|[()]/gi, '')
       .trim()
       .toLowerCase();
     if (base && desks.some((d) => d.includes(base))) return { ...c, kind: 'iphone' };

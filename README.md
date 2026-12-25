@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [eighteen languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [twenty-six languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -135,28 +135,56 @@ flowchart TB
 
 The globe button in the header changes the language. A first visit starts in the browser's language, or in American English if the site does not have it. The browser remembers the choice.
 
-| Language         | In the menu                | About it                                                           |
-| ---------------- | -------------------------- | ------------------------------------------------------------------ |
-| Thai             | ไทย, ลายสือไท               | also in Lai Sue Thai, the script and spelling of the Sukhothai age |
-| English          | English (US), English (UK) | American and British spelling                                      |
-| German           | Deutsch                    |                                                                    |
-| Swedish          | Svenska                    |                                                                    |
-| Polish           | Polski                     |                                                                    |
-| Friulian         | Furlan                     | from the northeast of Italy                                        |
-| Hunsrik          | Hunsrik, Hunsrickisch      | from southern Brazil, spelled by sound or closer to German         |
-| Persian          | فارسی                      | the whole page runs from right to left                             |
-| Georgian         | ქართული                    |                                                                    |
-| Baoulé           | Wawle                      | from Côte d’Ivoire                                                 |
-| Swati            | siSwati                    |                                                                    |
-| Cantonese        | 廣東話                     | as spoken in Hong Kong, in traditional characters                  |
-| Japanese         | 日本語                     |                                                                    |
-| Tahitian         | Reo Tahiti                 |                                                                    |
-| Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                              |
-| Sumerian         | 𒅴𒂠                         | in cuneiform, with numbers that count in sixties                   |
-| Akkadian         | 𒀝𒅗𒁺𒌑                       | the Babylonian of Hammurabi’s time, in cuneiform                   |
-| Yucatec Maya     | Maayat’aan, and in glyphs  | also in the signs of the ancient cities, with Maya numbers         |
+| Language         | In the menu                | About it                                                            |
+| ---------------- | -------------------------- | ------------------------------------------------------------------- |
+| Thai             | ไทย, ลายสือไท               | also in Lai Sue Thai, the script and spelling of the Sukhothai age  |
+| English          | English (US), English (UK) | American and British spelling                                       |
+| German           | Deutsch                    |                                                                     |
+| Swedish          | Svenska, ᛌᚢᛂᚿᛌᚴᛆ           | also in the runes of Dalarna                                        |
+| Polish           | Polski                     |                                                                     |
+| Friulian         | Furlan                     | from the northeast of Italy                                         |
+| Hunsrik          | Hunsrik, Hunsrickisch      | from southern Brazil, spelled by sound or closer to German          |
+| Udmurt           | Удмурт                     | from Udmurtia, in the east of European Russia                       |
+| Persian          | فارسی                      | the whole page runs from right to left                              |
+| Georgian         | ქართული                    |                                                                     |
+| Baoulé           | Wawle                      | from Côte d’Ivoire                                                  |
+| Swati            | siSwati                    |                                                                     |
+| Tigrinya         | ትግርኛ                       | from Eritrea and the north of Ethiopia, in the Ge’ez script         |
+| Vietnamese       | Tiếng Việt                 |                                                                     |
+| Cantonese        | 廣東話                     | as spoken in Hong Kong, in traditional characters                   |
+| Japanese         | 日本語                     |                                                                     |
+| Korean           | 한국어                     |                                                                     |
+| Tahitian         | Reo Tahiti                 |                                                                     |
+| Yucatec Maya     | Maayat’aan, and in glyphs  | also in the signs of the ancient cities, with Maya numbers          |
+| Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                               |
+| Sumerian         | 𒅴𒂠                         | in cuneiform, with numbers that count in sixties                    |
+| Akkadian         | 𒀝𒅗𒁺𒌑                       | the Babylonian of Hammurabi’s time, in cuneiform                    |
+| Old Norse        | ᚾᚢᚱᚢᚾᛅ, ᚿᚢᚱᚢᚿᛆ, ᚿᚮᚱᚯᚿᛆ     | in runes: long branches, short twigs, without staves, or medieval   |
+| Old English      | ᛖᛝᛚᛁᛊᚳ                     | in the runes of England                                             |
+| Gothic           | ᚷᚢᛏᛁᛊᚲᚨ ᚱᚨᛉᛞᚨ              | in the eldest runes                                                 |
+| Old Chinese      | 武丁言, 帝辛言             | in the oracle bone script of the Shang, in an early and a late hand |
 
 Every language covers the whole site. To correct one or add another, see [the guide to the texts](client/src/locales/README.md).
+
+### Where the site is open
+
+For now in Thailand only. Visitors from anywhere else get a page that says so, whatever language they read.
+
+Before the site opens in more countries, read up on these first. A student wrote this list, not a lawyer.
+
+| Country           | Why                                                                                                                                                                                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vietnam           | whoever offers online games there, also from abroad, needs a company and a license ([ministry](https://mst.gov.vn/quy-dinh-moi-ve-cung-cap-dich-vu-tro-choi-dien-tu-tren-mang-197241224215413858.htm))                                                            |
+| Taiwan            | games, gomoku by name, need a rating label and an entry in a database ([regulation](https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=J0030086))                                                                                                                  |
+| Indonesia         | games need an official rating and their websites a registration ([law firm](https://www.abnrlaw.com/news/start-a-new-game-entering-the-indonesian-video-game-market))                                                                                             |
+| Mainland China    | online games need an approval that foreigners cannot ask for ([regulation](https://www.cac.gov.cn/2016-02/15/c_1118048596.htm)); Hong Kong and Macau have laws of their own                                                                                       |
+| North Korea, Cuba | the host’s terms on sanctions ([Vercel](https://vercel.com/legal/terms))                                                                                                                                                                                          |
+| Iran              | unclear: foreign games may need a license ([interview](https://www.zoomg.ir/game-news/270286-illegal-games-ban-bonyad/)), and the host’s terms on sanctions                                                                                                       |
+| Turkey            | unclear: since November 2026 game platforms have to rate their games by age ([law firm](https://cms.law/en/tur/legal-updates/tuerkiye-s-amends-internet-law-with-new-framework-for-digital-game-platforms-and-enhanced-obligations-for-social-network-providers)) |
+| South Korea       | unclear: games need a rating, but for non-profit ones made “in the country” ([government guide](https://www.easylaw.go.kr/CSA/template/hwp/csm/2858/1-1-1-1/parsed/content.view.html))                                                                            |
+| Brazil            | unclear: a law of 2025 protects children in online games ([law](https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Lei/L15211.htm))                                                                                                                         |
+
+Vercel tells the site which country a connection comes from. [`client/vercel.json`](client/vercel.json) sends visitors from outside Thailand to [`closed.html`](client/public/closed.html) before any file of the site, and [`server/src/security.ts`](server/src/security.ts) closes the API to them. A test keeps the two the same. To open more countries, change both. The country is not saved, and somebody who uses a VPN in Thailand is not stopped. Search engines visit from abroad too, so they do not list the site.
 
 ### Getting started
 
@@ -638,7 +666,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [18 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [26 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -767,28 +795,56 @@ flowchart TB
 
 ปุ่มลูกโลกด้านบนใช้เปลี่ยนภาษา ครั้งแรกเว็บจะใช้ภาษาของเบราว์เซอร์ ถ้าเว็บไม่มีภาษานั้นจะขึ้นเป็นอังกฤษแบบอเมริกัน จากนั้นเบราว์เซอร์จะจำภาษาที่เลือกไว้
 
-| ภาษา      | ชื่อในเมนู                    | รายละเอียด                                    |
-| --------- | -------------------------- | -------------------------------------------- |
-| ไทย       | ไทย, ลายสือไท               | มีแบบลายสือไทด้วย ใช้ตัวอักษรและตัวสะกดสมัยสุโขทัย     |
-| อังกฤษ     | English (US), English (UK) | สะกดแบบอเมริกันและแบบบริติช                      |
-| เยอรมัน    | Deutsch                    |                                              |
-| สวีเดน     | Svenska                    |                                              |
-| โปแลนด์    | Polski                     |                                              |
-| ฟรูลี       | Furlan                     | จากตะวันออกเฉียงเหนือของอิตาลี                    |
-| ฮุนสริก     | Hunsrik, Hunsrickisch      | จากทางใต้ของบราซิล สะกดตามเสียงหรือสะกดใกล้เยอรมัน |
-| เปอร์เซีย   | فارسی                      | ทั้งหน้าเรียงจากขวาไปซ้าย                         |
-| จอร์เจีย    | ქართული                    |                                              |
-| เบาเล     | Wawle                      | จากโกตดิวัวร์                                   |
-| สวาติ      | siSwati                    |                                              |
-| กวางตุ้ง    | 廣東話                     | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม             |
-| ญี่ปุ่น       | 日本語                     |                                              |
-| ตาฮิตี      | Reo Tahiti                 |                                              |
-| อียิปต์โบราณ | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                    |
-| สุเมเรียน   | 𒅴𒂠                         | เป็นอักษรลิ่ม และใช้ตัวเลขฐานหกสิบ                  |
-| อัคคาเดียน  | 𒀝𒅗𒁺𒌑                       | เป็นอักษรลิ่ม ภาษาบาบิโลนสมัยพระเจ้าฮัมมูราบี          |
-| มายายูกาตัน | Maayat’aan และแบบอักษรมายา  | มีแบบอักษรมายาโบราณด้วย และใช้เลขมายา            |
+| ภาษา       | ชื่อในเมนู                    | รายละเอียด                                        |
+| ---------- | -------------------------- | ------------------------------------------------ |
+| ไทย        | ไทย, ลายสือไท               | มีแบบลายสือไทด้วย ใช้ตัวอักษรและตัวสะกดสมัยสุโขทัย         |
+| อังกฤษ      | English (US), English (UK) | สะกดแบบอเมริกันและแบบบริติช                          |
+| เยอรมัน     | Deutsch                    |                                                  |
+| สวีเดน      | Svenska, ᛌᚢᛂᚿᛌᚴᛆ           | มีแบบอักษรรูนของแคว้นดาลาร์นาด้วย                      |
+| โปแลนด์     | Polski                     |                                                  |
+| ฟรูลี        | Furlan                     | จากตะวันออกเฉียงเหนือของอิตาลี                        |
+| ฮุนสริก      | Hunsrik, Hunsrickisch      | จากทางใต้ของบราซิล สะกดตามเสียงหรือสะกดใกล้เยอรมัน     |
+| อุดมูร์ต      | Удмурт                     | จากอุดมูร์เตีย ทางตะวันออกของรัสเซียฝั่งยุโรป              |
+| เปอร์เซีย    | فارسی                      | ทั้งหน้าเรียงจากขวาไปซ้าย                             |
+| จอร์เจีย     | ქართული                    |                                                  |
+| เบาเล      | Wawle                      | จากโกตดิวัวร์                                       |
+| สวาติ       | siSwati                    |                                                  |
+| ติกรินยา     | ትግርኛ                       | จากเอริเทรียและตอนเหนือของเอธิโอเปีย ใช้อักษรเกอเอซ     |
+| เวียดนาม    | Tiếng Việt                 |                                                  |
+| กวางตุ้ง     | 廣東話                     | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม                 |
+| ญี่ปุ่น        | 日本語                     |                                                  |
+| เกาหลี      | 한국어                     |                                                  |
+| ตาฮิตี       | Reo Tahiti                 |                                                  |
+| มายายูกาตัน  | Maayat’aan และอักษรภาพ      | มีแบบอักษรภาพของเมืองโบราณด้วย ใช้ตัวเลขมายา           |
+| อียิปต์โบราณ  | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                        |
+| สุเมเรียน    | 𒅴𒂠                         | เป็นอักษรลิ่ม และใช้ตัวเลขฐานหกสิบ                      |
+| อัคคาเดียน   | 𒀝𒅗𒁺𒌑                       | เป็นอักษรลิ่ม ภาษาบาบิโลนสมัยพระเจ้าฮัมมูราบี              |
+| นอร์สโบราณ  | ᚾᚢᚱᚢᚾᛅ, ᚿᚢᚱᚢᚿᛆ, ᚿᚮᚱᚯᚿᛆ     | เป็นอักษรรูน 4 แบบ: กิ่งยาว กิ่งสั้น ไร้แกน และยุคกลาง      |
+| อังกฤษโบราณ | ᛖᛝᛚᛁᛊᚳ                     | เป็นอักษรรูนของอังกฤษ                                |
+| กอท        | ᚷᚢᛏᛁᛊᚲᚨ ᚱᚨᛉᛞᚨ              | เป็นอักษรรูนชุดเก่าแก่ที่สุด                              |
+| จีนโบราณ    | 武丁言, 帝辛言             | เป็นอักษรกระดองเต่าสมัยราชวงศ์ชาง มีลายมือยุคต้นและยุคปลาย |
 
 ทุกภาษาแปลครบทั้งเว็บ ถ้าจะแก้คำแปลหรือเพิ่มภาษา ดู[คู่มือเรื่องข้อความ](client/src/locales/README.md)
+
+### ประเทศที่เว็บเปิด
+
+ตอนนี้เปิดเฉพาะในประเทศไทย ผู้ที่เปิดเว็บจากที่อื่นจะเห็นหน้าที่บอกเรื่องนี้ ไม่ว่าใช้ภาษาไหน
+
+ก่อนเปิดในประเทศอื่น ให้ดูประเทศเหล่านี้ก่อน รายการนี้นักศึกษาเป็นคนทำ ไม่ใช่นักกฎหมาย
+
+| ประเทศ         | เหตุผล                                                                                                                                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| เวียดนาม        | ใครเปิดเกมออนไลน์ให้คนที่นั่นเล่น แม้อยู่ต่างประเทศ ต้องตั้งบริษัทและมีใบอนุญาต ([กระทรวง](https://mst.gov.vn/quy-dinh-moi-ve-cung-cap-dich-vu-tro-choi-dien-tu-tren-mang-197241224215413858.htm))                                                           |
+| ไต้หวัน          | เกมต้องติดป้ายเรตและลงทะเบียนในฐานข้อมูล กฎระบุชื่อหมากห้าตัวไว้ด้วย ([ระเบียบ](https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=J0030086))                                                                                                            |
+| อินโดนีเซีย       | เกมต้องมีเรตทางการ และเว็บเกมต้องลงทะเบียน ([สำนักงานกฎหมาย](https://www.abnrlaw.com/news/start-a-new-game-entering-the-indonesian-video-game-market))                                                                                          |
+| จีนแผ่นดินใหญ่     | เกมออนไลน์ต้องผ่านการอนุมัติ ซึ่งต่างชาติขอเองไม่ได้ ([ระเบียบ](https://www.cac.gov.cn/2016-02/15/c_1118048596.htm)) ส่วนฮ่องกงและมาเก๊าใช้กฎหมายแยก                                                                                                       |
+| เกาหลีเหนือ คิวบา | ข้อตกลงของโฮสต์เรื่องการคว่ำบาตร ([Vercel](https://vercel.com/legal/terms))                                                                                                                                                                    |
+| อิหร่าน          | ไม่ชัด: เกมต่างชาติอาจต้องมีใบอนุญาต ([บทสัมภาษณ์](https://www.zoomg.ir/game-news/270286-illegal-games-ban-bonyad/)) และข้อตกลงของโฮสต์เรื่องการคว่ำบาตร                                                                                                |
+| ตุรกี            | ไม่ชัด: ตั้งแต่พฤศจิกายน 2026 แพลตฟอร์มเกมต้องจัดเรตอายุ ([สำนักงานกฎหมาย](https://cms.law/en/tur/legal-updates/tuerkiye-s-amends-internet-law-with-new-framework-for-digital-game-platforms-and-enhanced-obligations-for-social-network-providers)) |
+| เกาหลีใต้        | ไม่ชัด: เกมต้องจัดเรต ยกเว้นเกมไม่หากำไรที่ทำ “ในประเทศ” ([คู่มือของรัฐ](https://www.easylaw.go.kr/CSA/template/hwp/csm/2858/1-1-1-1/parsed/content.view.html))                                                                                       |
+| บราซิล          | ไม่ชัด: กฎหมายปี 2025 คุ้มครองเด็กในเกมออนไลน์ ([กฎหมาย](https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Lei/L15211.htm))                                                                                                               |
+
+Vercel บอกเว็บว่าการเชื่อมต่อมาจากประเทศใด [`client/vercel.json`](client/vercel.json) พาผู้ที่อยู่นอกไทยไปที่ [`closed.html`](client/public/closed.html) ก่อนไฟล์อื่นของเว็บ และ [`server/src/security.ts`](server/src/security.ts) ปิด API มีเทสต์คุมให้สองที่ตรงกัน ถ้าจะเปิดประเทศเพิ่มต้องแก้ทั้งสองที่ เว็บไม่บันทึกประเทศ และกั้นคนที่ใช้ VPN ของไทยไม่ได้ เครื่องมือค้นหาเข้าเว็บจากต่างประเทศเช่นกัน จึงไม่แสดงเว็บนี้ในผลค้นหา
 
 ### เริ่มใช้งาน
 

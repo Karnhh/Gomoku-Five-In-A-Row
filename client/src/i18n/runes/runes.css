@@ -1,0 +1,115 @@
+/* The languages in runes. The fonts were drawn for this site: font/ has their sources. Everything but the
+   font applies to a page in runes, and to the names of these languages in the menu. */
+@font-face {
+  font-family: 'Runes';
+  src: url('./runes-400.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: block; /* empty for a moment rather than boxes */
+  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
+}
+@font-face {
+  font-family: 'Runes';
+  src: url('./runes-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
+}
+@font-face {
+  font-family: 'Runes Staveless';
+  size-adjust: 118%; /* what is left without the staves is small */
+  src: url('./runes-staveless-400.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: block;
+  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
+}
+@font-face {
+  font-family: 'Runes Staveless';
+  size-adjust: 118%;
+  src: url('./runes-staveless-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
+}
+@font-face {
+  font-family: 'Runes Dalarna';
+  src: url('./runes-dalarna-400.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: block;
+  unicode-range: U+20, U+A0, U+308, U+30A, U+16A0-16F8;
+}
+@font-face {
+  font-family: 'Runes Dalarna';
+  src: url('./runes-dalarna-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+  unicode-range: U+20, U+A0, U+308, U+30A, U+16A0-16F8;
+}
+
+/* Numbered lists count like the sentences. */
+@counter-style runes {
+  system: numeric;
+  symbols: '０' '１' '２' '３' '４' '５' '６' '７' '８' '９';
+  suffix: ' ';
+}
+html[lang*='-Runr']:not([lang^='sv']) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: runes;
+}
+
+[lang*='-Runr'] {
+  --runes: 'Runes';
+  --font: var(--runes), 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--runes), ui-monospace, monospace;
+  font-family: var(--font);
+}
+[lang$='-stavelos'] {
+  --runes: 'Runes Staveless';
+}
+[lang$='-dalrunor'] {
+  --runes: 'Runes Dalarna';
+}
+
+/* What stays in letters sits on the line as on every other page: the name of the site, the code of
+   the language, and the names of the others in the menu but for those with a font of their own. */
+html[lang*='-Runr']
+  :is(
+    .brand,
+    .lang-code,
+    .lang-list
+      b:not(
+        [lang*='-Runr'],
+        [lang$='-Maya'],
+        [lang|='egy'],
+        [lang$='-Xsux'],
+        [lang|='ja'],
+        [lang|='yue'],
+        [lang|='ko'],
+        [lang|='och'],
+        [lang='th-x-laisue']
+      )
+  ) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+/* So do the numbers on the stones of the player cards, and the check mark of a player who is ready. */
+html[lang*='-Runr'] .ready-mark,
+html[lang*='-Runr'] .chip-stone::after {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+
+/* No browser knows where to divide a word in runes. Carvers went on around the corner wherever it was. */
+@media (max-width: 700px) {
+  html[lang*='-Runr'] .data-table :is(th, td) {
+    min-width: 3.6em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* The names of the ways to play are long in Gothic and Old English: two lines where one has no room. */
+@media (max-width: 540px), (orientation: landscape) and (max-height: 560px) {
+  html:is([lang='got-Runr'], [lang='ang-Runr']) .seg.modes > * {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+    white-space: normal;
+    text-align: center;
+  }
+}

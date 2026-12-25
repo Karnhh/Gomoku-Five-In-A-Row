@@ -13,7 +13,7 @@
   "wins": "{color} kewint · {reason}",
   "youLose": "Tuu host ferloer · {reason}",
   "openSeat": "Frayer plats",
-  "watchingIncludingYou": "{spectators} kuke tsu (tuu aach)",
+  "watchingIncludingYou": "{spectators, plural, one {# mënx kukt} other {# layt kuke}} tsu (tuu aach)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# mënx kukt} other {# layt kuke}} tsu",
   "undoRequestedWaitingForYour": "Tuu host kefroot fer een tsuch tsurik se nëme. Meyer waarte uf tayn fraaynt.",
   "cancelRequest": "Toch net frooe",

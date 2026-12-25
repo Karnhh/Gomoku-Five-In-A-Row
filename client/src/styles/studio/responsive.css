@@ -334,7 +334,7 @@ html {
     grid-row: 2;
     margin: 0;
   }
-  .play-setup > .seg.modes:is(:lang(ss), :lang(ka), :lang(hrx)):has(> :nth-child(4)) {
+  .play-setup > .seg.modes:is(:lang(ss), :lang(ka), :lang(ti), :lang(hrx)):has(> :nth-child(4)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -6,7 +6,7 @@ import App from './App.tsx';
 import { PageProblem } from './components/PageBoundary.tsx';
 import { LangProvider, type Lang } from './i18n/index.tsx';
 import { direction, initialLang } from './i18n/languages.ts';
-import { loadOwnFont } from './i18n/fonts.ts';
+import { lettersOf, loadOwnFont, loadSiteFont } from './i18n/fonts.ts';
 import { loadMessages } from './i18n/messages.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
@@ -20,14 +20,19 @@ import './studio.css';
 import './scenery/scenery.css';
 import './scenery/seasons.css';
 import './scenery/festivals.css';
+import './i18n/more-letters.css';
 import './i18n/rtl.css';
 import './i18n/han.css';
+import './i18n/korean.css';
+import './i18n/ethiopic.css';
 import './i18n/georgian.css';
 import './i18n/baoule.css';
 import './i18n/cuneiform/cuneiform.css';
 import './i18n/egyptian/egyptian.css';
 import './i18n/lai-sue-thai/lai-sue-thai.css';
 import './i18n/maya/maya.css';
+import './i18n/oracle-bone/oracle-bone.css';
+import './i18n/runes/runes.css';
 import { applyTheme, initialTheme } from './theme.ts';
 import { animateDisclosures } from './disclosureMotion.ts';
 import { watchSmallWindow } from './smallWindow.ts';
@@ -41,14 +46,14 @@ watchSmallWindow();
 
 /**
  * Fetch the fonts the first screen uses before anything is drawn, so the text never
- * appears in a stand-in font and then jumps to the real one. Thai readers also get
- * the Thai letters; the font files split by script, so only what is needed loads.
+ * appears in a stand-in font and then jumps to the real one. The font files split by script,
+ * so only what the language needs loads.
  */
-function loadFonts(text = initialLang() === 'th' ? 'กa' : 'a'): Promise<unknown> {
+function loadFonts(letters = lettersOf(initialLang())): Promise<unknown> {
   if (!('fonts' in document)) return Promise.resolve();
-  const faces = ['400', '500', '600', '700'].map((w) => `${w} 1em "IBM Plex Sans Thai"`);
-  faces.push('500 1em "IBM Plex Mono"');
-  return Promise.all(faces.map((f) => document.fonts.load(f, text))).catch(() => undefined);
+  return Promise.all([loadSiteFont(letters), document.fonts.load('500 1em "IBM Plex Mono"', 'a')]).catch(
+    () => undefined,
+  );
 }
 
 /**

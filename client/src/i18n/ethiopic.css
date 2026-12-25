@@ -1,0 +1,42 @@
+/* Tigrinya. Every current system has a font for its letters, so nobody downloads one: many readers have a
+   slow connection. Only where there is none (some Linux) the browser fetches Noto Sans Ethiopic from this
+   site. Latin letters and digits keep the site's font. */
+@font-face {
+  font-family: 'Ethiopic';
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local('KefaIII-Regular'),
+    local('Kefa-Regular'),
+    local('NotoSansEthiopic-Regular'),
+    local('Noto Sans Ethiopic'),
+    local('Ebrima'),
+    local('Nyala'),
+    url('@fontsource/noto-sans-ethiopic/files/noto-sans-ethiopic-ethiopic-400-normal.woff2') format('woff2');
+  unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F;
+}
+@font-face {
+  font-family: 'Ethiopic';
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local('KefaIII-Bold'),
+    local('Kefa-Bold'),
+    local('NotoSansEthiopic-Bold'),
+    local('Noto Sans Ethiopic Bold'),
+    local('Ebrima Bold'),
+    url('@fontsource/noto-sans-ethiopic/files/noto-sans-ethiopic-ethiopic-700-normal.woff2') format('woff2');
+  unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F;
+}
+[lang|='ti'] {
+  --font: 'IBM Plex Sans Thai', 'Ethiopic', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Ethiopic', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* The tight spacing of Latin headings makes these wide letters touch. */
+:lang(ti) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+:lang(ti) :is(p, li, .callout) {
+  line-height: 1.75;
+}

@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/:path((?!closed\\.html$).*)",
+      "missing": [{ "type": "header", "key": "x-vercel-ip-country", "value": "TH" }],
+      "destination": "/closed.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {

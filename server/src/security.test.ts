@@ -2,10 +2,11 @@
 // tokens, rate limits, room-code checks, security headers and the spectator cap.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { isRoomCode } from '@gomoku/shared/room';
 import { createApp } from './app.ts';
 import { MAX_WATCHERS, newCode, spectatorPoll } from './http.ts';
-import { RATE_RULES, RateLimiter, clientNetwork, hashToken, sameSecret, tokenMatches } from './security.ts';
+import { RATE_RULES, RateLimiter, clientNetwork, hashToken, sameSecret, shutOut, tokenMatches } from './security.ts';
 import { MemoryStore } from './store.ts';
 import { testApi } from './testApi.ts';
 
@@ -234,4 +235,40 @@ test('the database never holds a seat key, and the log holds neither keys nor th
   }
   // the rooms hold the hashes, which is all they need to recognise a seat
   assert.ok(rooms.includes(hashToken(two.token)) && rooms.includes(hashToken(hex(902))));
+});
+
+// ---------- where the site is open ----------
+
+test('the site and its API are open in the same country', async (t) => {
+  const from = (country?: string) =>
+    ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
+  const vercel = { VERCEL: '1' };
+  assert.equal(shutOut(from('VN'), {}), false); // elsewhere anyone could send this header
+  for (const unknown of ['', 'ZZ', undefined]) assert.equal(shutOut(from(unknown), vercel), true);
+
+  const settings = JSON.parse(readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8')) as {
+    redirects: { missing: { key: string; value: string }[]; permanent: boolean }[];
+  };
+  const [rule, ...others] = settings.redirects;
+  assert.deepEqual(others, []);
+  const [header, ...more] = rule.missing;
+  assert.deepEqual(more, []);
+  assert.equal(header.key, 'x-vercel-ip-country');
+  const open = Array.from({ length: 26 * 26 }, (_, i) =>
+    String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
+  ).filter((country) => !shutOut(from(country), vercel));
+  assert.deepEqual(open, [header.value]);
+  assert.equal(rule.permanent, false); // a browser may not remember it: the visitor travels, or the site opens
+
+  const before = process.env.VERCEL;
+  t.after(() => (before === undefined ? delete process.env.VERCEL : (process.env.VERCEL = before)));
+  process.env.VERCEL = '1';
+  const ask = (country: string) =>
+    fetch(url('/rooms'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-vercel-ip-country': country },
+      body: JSON.stringify({ first: 'me', minutes: 5 }),
+    });
+  assert.equal((await ask('VN')).status, 451);
+  assert.equal((await ask('TH')).status, 201);
 });
