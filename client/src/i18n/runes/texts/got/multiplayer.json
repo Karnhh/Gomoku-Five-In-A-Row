@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "ains laikands bilaif",
   "lastOpponentRanOutOf": "mel spedumistins andastaþjis ist usgaggan",
   "winnerAndReason": "{player} habaiþ sigis · {reason}",
-  "watching": "{spectators} saiƕand",
+  "watching": "{spectators, plural, one {# saiƕiþ} other {# saiƕand}}",
   "notHereYet": "ni nauh her",
   "withdrew": "galaiþ",
   "first": " · frumist",

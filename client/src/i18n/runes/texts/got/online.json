@@ -13,7 +13,7 @@
   "wins": "{color} habaiþ sigis · {reason}",
   "youLose": "Þu fralaust · {reason}",
   "openSeat": "Laus sitls",
-  "watchingIncludingYou": "{spectators} saiƕand (jah þu)",
+  "watchingIncludingYou": "{spectators, plural, one {# saiƕiþ} other {# saiƕand}} (jah þu)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# saiƕiþ} other {# saiƕand}}",
   "undoRequestedWaitingForYour": "Þu bast gagg aftra niman. Beidiþ frijondis þeinis.",
   "cancelRequest": "Aflet þo bida",

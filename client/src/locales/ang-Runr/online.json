@@ -13,7 +13,7 @@
   "wins": "{color} ᚻᚫᚠᚦ ᛊᛁᚷᛖ · {reason}",
   "youLose": "ᚦᚢ ᚠᚩᚱᛚᚢᚱᛖ · {reason}",
   "openSeat": "ᚫᛗᛏᛁᚷ ᛊᛖᛏᛚ",
-  "watchingIncludingYou": "{spectators} ᛊᚳᛠᚹᛁᚪᚦ (ᚪᚾᛞ ᚦᚢ)",
+  "watchingIncludingYou": "{spectators, plural, one {# ᛊᚳᛠᚹᚪᚦ} other {# ᛊᚳᛠᚹᛁᚪᚦ}} (ᚪᚾᛞ ᚦᚢ)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# ᛊᚳᛠᚹᚪᚦ} other {# ᛊᚳᛠᚹᛁᚪᚦ}}",
   "undoRequestedWaitingForYour": "ᚦᚢ ᛒᚫᛞᛖ ᚷᚪᛝ ᛖᚠᛏ ᛏᚩ ᚾᛁᛗᛖᚾᛖ᛬ ᚻᛁᛏ ᛒᛁᛏ ᚦᛁᚾᛖᛊ ᚠᚱᛖᚩᚾᛞᛖᛊ᛬",
   "cancelRequest": "ᚠᚩᚱᛚᚫᛏ ᚦᚪ ᛒᛖᚾᛖ",

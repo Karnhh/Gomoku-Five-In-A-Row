@@ -74,7 +74,7 @@
   "placeOpponentsRealMoveOr": "<b>When it is not your turn</b> place the opponent’s real move, or let the engine play its suggested move for them.",
   "inPhotoChooseDropOr": "<b>{label}</b> In Photo, choose, drop or paste a picture, or open the camera. Include all four corners of the 15 × 15 board. Check who will receive the picture, then select “Read the board”. You can place stones manually if the service is off.",
   "cameraTipsAndCheckingResult": "Camera tips and checking the result",
-  "allowCameraAccessAndShoot": "Allow camera access and shoot from above. Lens, zoom, torch and exposure controls depend on your device. Hold still for about a second in night mode.",
+  "allowCameraAccessAndShoot": "Allow camera access and shoot from above. Lens, zoom, flash and exposure controls depend on your device. Hold still for about a second in night mode.",
   "checkThatBlueGridLines": "Check that the blue grid lines up with the board and review the orange rings before choosing “Use this board”. You can correct mistakes or crop and send the board for another reading.",
   "useItWhenSideTo": "{swapTurn} use it when the side to move is wrong.",
   "loadsSamplePosition": "{sample} loads a sample position.",

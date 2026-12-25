@@ -16,7 +16,7 @@
   "selectGomokuToReturnHome": "Attek “Gomoku” du qiman haim. “Laiks” letiþ þuk waljan laikis kuni jah garaideinins is, “Gakiuseins” uslukiþ þata baurd, jah “Talzeins” habaiþ laisein, hiwja, hilpa jah brunnans. Brukei midjungardis taiknais du inmaidjan razda jah sunnons taiknais du waljan gafetein.",
   "boardHas1515Lines": "Þata baurd habaiþ 15 ligandans jah 15 standandans strikans. Stainos standand ana gaqumþim, ni in rumim.",
   "blackMovesFirstThenPlayers": "Swarts gaggiþ frumist, jah þanuh inmaidjand þai laikands. Satiþs stains ni aiw wagjada.",
-  "firstToLineUpFive": "Saei fruma satjiþ fimf stainans seinans ana strika (ligandans, standandans aiþþau þwairhans) habaiþ sigis, jah sa laiks ist suns ustauhans.",
+  "firstToLineUpFive": "Saei fruma satjiþ fimf stainans seinans ana strika (ligandans, standandans aiþþau halþans) habaiþ sigis, jah sa laiks ist suns ustauhans.",
   "ifSingleMoveMakesLine": "Jabai ain gagg taujiþ strik laggizan þau fimf, þata ist jah sigis.",
   "ifBoardFillsUpWith": "Jabai þata baurd full wairþiþ inuh fimf, ist samaleiko.",
   "pointsAreNamedByColumn": "Stadeis sind haitanai bi boka A–O faur þana standandan strik jah bi raþjon 1–15 faur þana ligandan, dalaþro rahnidai; H8 ist sa midja.",

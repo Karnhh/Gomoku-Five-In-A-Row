@@ -154,7 +154,7 @@
   "notJsonCornerMissingNumber": "nist JSON, waihsta ist wans, raþjo ufar 1000",
   "gate1Passed": "✓ daur 1",
   "wrongCorners": "Unraihtai waihstans",
-  "crossedOrTooSmallTo": "ana galgin, aiþþau ufar leitilai faur baurd",
+  "crossedOrTooSmallTo": "in unraihtai garehsnai, aiþþau ufar leitilai faur baurd",
   "gate2Passed": "✓ daur 2",
   "clearlyMisplacedPoint": "Swikunþaba unraihts staþs",
   "betweenLinesOffBoardTwo": "miþ strikam, af baurda, twai stainos ana ainamma stada",

@@ -13,7 +13,7 @@
   "wins": "{color} hæfþ sige · {reason}",
   "youLose": "Þu forlure · {reason}",
   "openSeat": "Æmtig setl",
-  "watchingIncludingYou": "{spectators} sceawiaþ (and þu)",
+  "watchingIncludingYou": "{spectators, plural, one {# sceawaþ} other {# sceawiaþ}} (and þu)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# sceawaþ} other {# sceawiaþ}}",
   "undoRequestedWaitingForYour": "Þu bæde gang eft to nimenne. Hit bitt þines freondes.",
   "cancelRequest": "Forlæt þa bene",
