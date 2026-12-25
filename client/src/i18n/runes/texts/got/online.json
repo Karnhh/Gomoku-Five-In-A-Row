@@ -2,7 +2,7 @@
   "iGoFirst": "Ik",
   "myFriend": "Frijonds meins",
   "onlineWithRoomCode": "Ana natja miþ gardis taiknai",
-  "createRoomFor38Players": "Tawei gard faur 3–8 laikandans",
+  "createRoomFor38Players": "Tawei gard faur 3–8 laikands",
   "friend": "Frijonds",
   "shareCodeOrLinkWith": "Gif frijond þeinamma þo taikn aiþþau þana wig",
   "waitingForYourFriendsMove": "Beidiþ gaggis frijondis þeinis…",
@@ -39,7 +39,7 @@
   "resignThisGame": "Wileizu atgiban?",
   "yesResign": "Ja, ik atgiba",
   "numbersOnBoardRankTop": "Raþjons ana baurda ataugjand þo fimf batistona gagga þis saei nu gaggiþ. Þata ist wens, ni sunjons.",
-  "numbersOnBoardRankTop5Moves": "Raþjons ana baurda ataugjand þo fimf batistona gagga. Þata ist wens, ni sunjons. Ragin qimiþ at þamma kasa ainamma; frijonds þeins ni saiƕiþ þata, jah þein melamitaþs gaggiþ und þatei sa ragineis mitoþ.",
+  "numbersOnBoardRankTop5Moves": "Raþjons ana baurda ataugjand þo fimf batistona gagga. Þata ist wens, ni sunjons. Ragin qimiþ at þamma kasa ainamma; frijonds þeins ni saiƕiþ þata, jah þeina melamitaþs gaggiþ und þatei sa ragineis mitoþ.",
   "timeOut": "Ƕeilains",
   "youAskedForSecondTime": "Þu bast ƕeilainais {seconds} stike",
   "yourFriendAskedForSecond": "Frijonds þeins baþ ƕeilainais {seconds} stike",
@@ -74,9 +74,9 @@
   "useThisRoomCodeIn": "Brukei þizos taiknais in þamma samin augadaurin du qiman aftra du sitla þeinamma.",
   "yourBrowserCouldntSaveYour": "Þein augadauro ni mahta sitl þeinana gafastan. Jabai þo spilda galukis, mag is fraqistnan.",
   "leavingCancelsYourConfirmation": " Jabai usgaggis, þein tulgiþa ist afnumana.",
-  "gameClockKeepsRunning": " Sa melamitaþs gaggiþ framis.",
+  "gameClockKeepsRunning": " So melamitaþs gaggiþ framis.",
   "removeMySavedAccessOn": "Afnim meinana lukil us þamma kasa",
   "removeAndLeave": "Afnim jah usgagg",
-  "roomHasChangedPleaseTry": "Sa gards ist inmaidiþs. Fraisei aftra.",
-  "couldNotConnectPleaseTry": "Þata nati ni andhafjiþ. Fraisei aftra."
+  "roomHasChangedPleaseTry": "Sa gards ist inmaidiþs. Frais aftra.",
+  "couldNotConnectPleaseTry": "Þata nati ni andhafjiþ. Frais aftra."
 }

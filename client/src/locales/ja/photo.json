@@ -85,7 +85,7 @@
   "takePhoto": "写真を撮る",
   "openingCamera": "カメラを開いています…",
   "lightStaysOnUntilYou": "ライトは、消すかカメラを閉じるまで点灯したままです",
-  "flashOff": "フラッシュ オフ",
-  "flashOn": "フラッシュ オン",
+  "flashOff": "フラッシュをオフにする",
+  "flashOn": "フラッシュをオンにする",
   "closeCamera": "カメラを閉じる"
 }
