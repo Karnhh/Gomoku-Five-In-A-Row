@@ -13,7 +13,7 @@
   "wins": "{color} gewinnt · {reason}",
   "youLose": "Du verlierst · {reason}",
   "openSeat": "Freier Platz",
-  "watchingIncludingYou": "{spectators} schauen zu (mit dir)",
+  "watchingIncludingYou": "{spectators, plural, one {# Person schaut} other {# Personen schauen}} zu (mit dir)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# Person schaut} other {# Personen schauen}} zu",
   "undoRequestedWaitingForYour": "Zurücknehmen angefragt. Warten auf deinen Freund.",
   "cancelRequest": "Anfrage abbrechen",

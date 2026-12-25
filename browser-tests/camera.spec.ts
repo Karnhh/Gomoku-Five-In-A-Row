@@ -63,6 +63,7 @@ test('a photo is taken with the main lens and read, and the camera goes off', as
   expect(green).toBeGreaterThan(200);
   expect(red).toBeLessThan(60);
   expect(await on(page)).toEqual([]);
+  await visitor.pause(); // in some languages this button stands where the shutter was: a double tap there is ignored
   await visitor.button('photo.readBoard').click();
   await visitor.button('photo.useThisBoard').click();
   await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(12);
@@ -107,6 +108,9 @@ for (const [lang, mac, phone, desk] of [
   ['de', 'MacBook Pro-Kamera', 'Pat Kamera', 'Pat Schreibtischansicht-Kamera'],
   ['sv', 'MacBook Pro-kamera', 'Pat kamera', 'Pat Bordsvisning-kamera'],
   ['yue', 'MacBook Pro相機', 'Pat相機', 'Pat桌上視角相機'],
+  ['vi', 'Camera MacBook Pro', 'Camera Pat', 'Camera Desk View Pat'],
+  ['udm', 'Камера (MacBook Pro)', 'Камера (Pat)', 'Камера Обзора стола (Pat)'],
+  ['ko', 'MacBook Pro 카메라', 'Pat 카메라', 'Pat 데스크뷰 카메라'],
 ])
   test(`the cameras of a Mac are known in other languages too: ${lang}`, async ({ visit }) => {
     const visitor = await openCamera(
@@ -128,6 +132,9 @@ for (const [lang, mac, phone, desk] of [
 for (const [lang, front, main, two] of [
   ['de', 'Frontkamera', 'Rückkamera', 'Duale Rückkamera'],
   ['pl', 'Kamera przednia', 'Kamera tylna', 'Podwójna kamera tylna'],
+  ['vi', 'Camera trước', 'Camera sau', 'Camera kép mặt sau'],
+  ['udm', 'Фронтальная камера', 'Задняя камера', 'Задняя двойная камера'],
+  ['ko', '전면 카메라', '후면 카메라', '후면 듀얼 카메라'],
 ])
   test(`a phone starts with its main lens, also where only the names tell the sides: ${lang}`, async ({ visit }) => {
     const { page } = await openCamera(

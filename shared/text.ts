@@ -10,6 +10,8 @@ const JOINER = '\u2060';
 const SOFT_HYPHEN = '\u00ad';
 /** letters of the Thai block */
 const TH = '\\u0E00-\\u0E7F';
+/** Korean syllables */
+const KO = '\\uAC00-\\uD7A3';
 
 /** Thai words that count or measure the number before them (Thai has no spaces, so whatever follows is fine) */
 const TH_UNITS = 'ตัว|ตา|คน|วินาที|นาที|วิ|ชั้น|จุด|ครั้ง|เม็ด|แถว|ช่อง|แบบ|ข้อ|รอบ|เท่า|ตำแหน่ง|ทาง|ด่าน';
@@ -23,8 +25,8 @@ const RANGE = /(\p{Nd}) ([×x–-]) (?=\p{Nd})/gu;
 const TIGHT_RANGE = /([\p{Nd}α]–)(?=[\p{Nd}β])/gu;
 /** a number and the unit after it: "5 ตัว", "5 minutes", "1.0 วินาที" (but not "15 ใคร") */
 const UNIT_AFTER = new RegExp(`(\\d) (?=(?:${TH_UNITS})|(?:${EN_UNITS})(?![A-Za-z])|%)`, 'g');
-/** a word and a short number after it: "Player 1", "ผู้เล่น 8", "Move 21" (not times or decimals) */
-const LABEL_NUMBER = new RegExp(`([A-Za-z${TH}]) (?=\\d{1,3}(?![\\d.,:]))`, 'g');
+/** a word and a short number after it: "Player 1", "ผู้เล่น 8", "관문 2", "Move 21" (not times or decimals) */
+const LABEL_NUMBER = new RegExp(`([A-Za-z${TH}${KO}]) (?=\\d{1,3}(?![\\d.,:]))`, 'g');
 
 /** kana and kanji, also in Cantonese */
 const JA = '\\u3041-\\u30ff\\u4e00-\\u9fff';
@@ -40,6 +42,16 @@ const KA_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ა-ჰ])/gu;
 const KA_LONG_WORD = /[ა-ჰ]{8,}/g;
 /** the end of a syllable: the next one starts with the last consonant before a vowel */
 const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
+
+/** Udmurt endings joined to digits or Latin letters: "1-тӥ", "MAX-лы"; and "5 вамыш": what a number counts */
+const UDM_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}⁰¹²³⁴-⁹)]-)(?=\p{Script=Cyrillic})/gu;
+const UDM_AFTER = /([\p{Nd}⁰¹²³⁴-⁹]) (?=\p{Script=Cyrillic})/gu;
+
+/** Tigrinya: "5 ኣእማን" and "ኣፍደገ 2", a number with what it counts or numbers */
+const TI_UNITS =
+  'ካልኢት|ካልኢታት|ደቒቕ|ደቓይቕ|ሰዓታት|ስጉምቲ|ስጉምትታት|ተጻወትቲ|ኣእማን|እምኒ|ነጥብታት|ነጥቢ|ኩርናዓት|ኣፍደገታት|ፈተነታት|ኣቝጽልቲ|መስመራት|ርቡዕ|ዓመት|ዓመታት|ዕጽፊ|ሰባት|ሰሌዳ';
+const TI_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${TI_UNITS})(?!\\p{L}))`, 'gu');
+const TI_BEFORE = /((?:ተጻዋታይ|ኣፍደገ|ክፋል|ክፋላት|ፈተነ|ዕምቈት|ምዕራፍ|ኣስታት)) (?=\d)/g;
 
 /** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
 const LAISUE_INSIDE =
@@ -57,18 +69,34 @@ const LOOSE_MARK = / ([·:])(?= )/g;
 /** "ต่าง ๆ": nor does the Thai sign that repeats a word */
 const TH_REPEAT = / (?=ๆ)/g;
 
+/** "5 giây", "10⁵ nút": Vietnamese words that count or measure the number before them */
+const VI_UNITS =
+  'giao điểm|giây|phút|năm|người|nước|quân|nút|lá|lần|góc|cổng|dòng|dãy|ô|bước|triệu|nghìn|tỷ|cách|chỗ|điểm|lượt';
+const VI_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${VI_UNITS})(?!\\p{L}))`, 'gu');
+
 /** Polish words of one letter ("w", "i", "z"), which never end a line in print. */
 const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
+
+/** Lower case and no accents, so "viet" finds "Việt" and "duc" finds "Đức". Thai and Indic vowel signs are kept. */
+export const withoutAccents = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/đ/g, 'd');
 
 /** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
 export function keepTogether(text: string, lang?: string): string {
   if (lang === 'pl') text = text.replace(PL_SHORT, (_, before, words) => before + words.replace(/ /g, NBSP));
   if (lang === 'ka') text = georgian(text);
+  if (lang === 'udm') text = text.replace(UDM_ENDING, `$1${JOINER}`).replace(UDM_AFTER, `$1${NBSP}`);
   if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
+  if (lang === 'ti') text = text.replace(TI_AFTER, `$1${NBSP}`).replace(TI_BEFORE, `$1${NBSP}`);
+  if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
   return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);
 }

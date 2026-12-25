@@ -35,6 +35,32 @@ test('goes on in sixties in Sumerian, in hundreds and thousands in Akkadian', ()
   assert.equal(akkadianNumber(40_000), '𒐏𒇷𒅎');
 });
 
+/** What a sign is worth: ones, tens, then the units of 60, 600, 3,600 and 36,000. */
+const worth = (sign: string): number => {
+  const code = sign.codePointAt(0)!;
+  const [ones, tens] = ['𒁹𒈫', '𒌋𒎙𒌍𒐏𒐐'].map((signs) => [...signs].indexOf(sign) + 1);
+  if (ones || tens) return ones || tens * 10;
+  if (code >= 0x12408 && code <= 0x1240e) return code - 0x12405;
+  if (code >= 0x12415 && code <= 0x1241d) return (code - 0x12414) * 60;
+  if (code >= 0x1241e && code <= 0x12422) return (code - 0x1241d) * 600;
+  const sixties = [...'𒊹𒐣𒐤𒐦𒐧𒐨𒐩𒐪𒐫'].indexOf(sign) + 1;
+  return sixties * 3_600 || ([...'𒐬𒐭𒐮𒐰𒐱'].indexOf(sign) + 1) * 36_000;
+};
+const sum = (signs: string) => [...signs].reduce((total, sign) => total + worth(sign), 0);
+
+test('every number reads back as itself: Sumerian counts in sixties, Akkadian in thousands and hundreds', () => {
+  const numbers = [...Array(7_300).keys(), 9_999, 35_999, 36_000, 59_999, 99_999, 215_999].slice(1);
+  for (const n of numbers) {
+    assert.equal(sum(sumerianNumber(n)), n);
+    const [below, above = ''] = akkadianNumber(n).split('𒇷𒅎').reverse();
+    const hundreds = (signs: string) => {
+      const [rest, count = ''] = signs.split('𒈨').reverse();
+      return sum(count) * 100 + sum(rest);
+    };
+    assert.equal(hundreds(above) * 1_000 + hundreds(below), n);
+  }
+});
+
 test('writes a fraction as a sum of different parts', () => {
   for (const write of [sumerianNumber, akkadianNumber]) {
     assert.equal(write(0.5), '𒈦');

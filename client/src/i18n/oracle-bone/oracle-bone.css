@@ -1,0 +1,107 @@
+/* The oracle bone script of the Shang, in the hands of early and of late scribes. The fonts were drawn for
+   this site: font/ has their sources. Everything but the font applies to a page in this script, and to its
+   two names in the language menu. */
+@font-face {
+  font-family: 'Oracle Bone Early';
+  src: url('./oracle-bone-early-400.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: block;
+  size-adjust: 128%; /* pictures need more room than letters */
+  unicode-range: U+20, U+A0, U+4E00-9FFF;
+}
+@font-face {
+  font-family: 'Oracle Bone Early';
+  src: url('./oracle-bone-early-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+  size-adjust: 128%;
+  unicode-range: U+20, U+A0, U+4E00-9FFF;
+}
+@font-face {
+  font-family: 'Oracle Bone Late';
+  src: url('./oracle-bone-late-400.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: block;
+  size-adjust: 122%;
+  unicode-range: U+20, U+A0, U+4E00-9FFF;
+}
+@font-face {
+  font-family: 'Oracle Bone Late';
+  src: url('./oracle-bone-late-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+  size-adjust: 122%;
+  unicode-range: U+20, U+A0, U+4E00-9FFF;
+}
+
+/* Numbered lists count like the sentences. */
+@counter-style oracle-bone {
+  system: additive;
+  range: 1 99;
+  additive-symbols:
+    90 '九十',
+    80 '八十',
+    70 '七十',
+    60 '六十',
+    50 '五十',
+    40 '卌',
+    30 '卅',
+    20 '廿',
+    10 '十',
+    9 '九',
+    8 '八',
+    7 '七',
+    6 '六',
+    5 '五',
+    4 '四',
+    3 '三',
+    2 '二',
+    1 '一';
+  suffix: ' ';
+}
+html[lang|='och'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: oracle-bone;
+}
+
+[lang|='och'] {
+  --signs: 'Oracle Bone Early';
+  --font: var(--signs), 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--signs), ui-monospace, monospace;
+  font-family: var(--font);
+  line-break: strict; /* no closing mark at the start of a line */
+}
+[lang='och-x-late'] {
+  --signs: 'Oracle Bone Late';
+}
+html[lang|='och'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+html[lang|='och'] :is(p, li, .callout) {
+  line-height: 1.75;
+}
+
+/* What stays in letters sits on the line as on every other page: the name of the site, the code of
+   the language, and the names of the others in the menu but for those with a font of their own. */
+html[lang|='och']
+  :is(
+    .brand,
+    .lang-code,
+    .lang-list
+      b:not(
+        [lang|='och'],
+        [lang*='-Runr'],
+        [lang|='egy'],
+        [lang$='-Xsux'],
+        [lang|='ja'],
+        [lang|='yue'],
+        [lang|='ko'],
+        [lang='th-x-laisue']
+      )
+  ) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+/* So do the numbers on the stones of the player cards, and the check mark of a player who is ready. */
+html[lang|='och'] .ready-mark,
+html[lang|='och'] .chip-stone::after {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}

@@ -12,7 +12,7 @@ import { multiRoomsRouter } from './multirooms.ts';
 import type { VisionConfig } from './vision.ts';
 import { defaultStore, MongoStore } from './store.ts';
 import type { RoomStore } from './store.ts';
-import { RATE_RULES, RateLimiter, limit, securityHeaders } from './security.ts';
+import { RATE_RULES, RateLimiter, limit, securityHeaders, shutOut } from './security.ts';
 
 /**
  * Builds the app. The defaults are the real ones; tests pass an in-memory
@@ -39,6 +39,10 @@ export function createApp(
   if (process.env.CLIENT_ORIGIN) origins.push(...process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim()));
   // maxAge: browsers ask before a room's every request otherwise, and rooms ask once a second.
   app.use(cors({ origin: origins, maxAge: 600 }));
+  app.use((req, res, next) => {
+    if (shutOut(req)) res.status(451).json({ error: 'this site is only open in Thailand for now' });
+    else next();
+  });
   // Pictures are large, so the vision route gets its own body limit, ahead of the small
   // default. Its rate limit comes first, so a refused request is never read in full.
   app.use('/api/vision', limit(limiter, RATE_RULES.vision), express.json({ limit: '8mb' }), visionRouter(getVision));

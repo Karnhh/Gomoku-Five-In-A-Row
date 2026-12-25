@@ -34,6 +34,19 @@ export function tokenMatches(stored: string, token: string | undefined): boolean
   return stored.length === 64 ? sameSecret(stored, hashToken(token)) : sameSecret(stored, token);
 }
 
+// ---------- where the site is open ----------
+
+/**
+ * The site opens in this country only, for now: README.md says why. client/vercel.json shuts the pages
+ * everywhere else, this shuts the API.
+ */
+const OPEN_COUNTRY = 'TH';
+
+/** Reads the country Vercel tells from the connection. It is used for this answer only and not kept. */
+export function shutOut(req: Request, env: NodeJS.ProcessEnv = process.env): boolean {
+  return !!env.VERCEL && (req.header('x-vercel-ip-country') ?? '').trim().toUpperCase() !== OPEN_COUNTRY;
+}
+
 // ---------- telling clients apart without keeping their address ----------
 
 /** Random per process, so the scrambled addresses cannot be turned back or matched across restarts. */

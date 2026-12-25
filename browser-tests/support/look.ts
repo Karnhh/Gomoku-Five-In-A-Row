@@ -231,7 +231,7 @@ export function layoutFaults(): string[] {
 
 /** Lines of running text that start or end with the wrong mark. */
 export function lineFaults(): string[] {
-  const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ·،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
+  const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ·᛫᛬،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
   const ends = /[「『（【([]$/;
   const faults = new Set<string>();
   const range = document.createRange();

@@ -13,7 +13,7 @@
   "wins": "{color} gewinnd · {reason}",
   "youLose": "Du host ferloer · {reason}",
   "openSeat": "Freier Platz",
-  "watchingIncludingYou": "{spectators} gucke zu (du aach)",
+  "watchingIncludingYou": "{spectators, plural, one {# Mensch guckd} other {# Leit gucke}} zu (du aach)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# Mensch guckd} other {# Leit gucke}} zu",
   "undoRequestedWaitingForYour": "Du host gefrohd fer en Zugh zuricksenemme. Meer waarte uff dein Freind.",
   "cancelRequest": "Doch net frohe",

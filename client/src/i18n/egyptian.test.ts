@@ -20,6 +20,15 @@ test('writes numbers with a sign for each power of ten', () => {
   assert.equal(egyptianNumber(1_600_000_000), '𓁨\u00a0𓆼𓍧');
   assert.equal(egyptianNumber(0), '𓄤');
   assert.equal(egyptianNumber(-3), '−𓏼');
+  const worth = new Map<string, number>(); // the nine signs of each power of ten that has them
+  for (const ten of [1, 10, 100, 1_000, 10_000])
+    for (let i = 1; i < 10; i++)
+      if ([...egyptianNumber(ten * i)].length === 1) worth.set(egyptianNumber(ten * i), ten * i);
+  for (let n = 1; n < 11_000; n++)
+    assert.equal(
+      [...egyptianNumber(n)].reduce((sum, sign) => sum + worth.get(sign)!, 0),
+      n,
+    );
 });
 
 test('writes a fraction as a sum of different parts', () => {
@@ -58,6 +67,13 @@ test('the font has every sign the site shows', () => {
   assert.ok(font.has(0x20), 'the space sets the height of a line');
   const missing = [...used].filter((char) => isSign(char) && !font.has(char.codePointAt(0)!));
   assert.deepEqual(missing, [], 'add them as locales/README.md says');
+});
+
+test('no word or sign of the font shows a naked body', () => {
+  const unwanted = [0x130b8, 0x130b9, 0x130ba]; // Gardiner D52, D52A and D53
+  for (const [key, text] of texts) assert.ok(![...text].some((char) => unwanted.includes(char.codePointAt(0)!)), key);
+  const font = charactersOf(read('./egyptian/noto-sans-egyptian-hieroglyphs.woff2'));
+  assert.ok(!unwanted.some((sign) => font.has(sign)));
 });
 
 /** What is left of a text without its values, its choices and its markup. */

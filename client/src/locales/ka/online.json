@@ -49,7 +49,7 @@
   "playersReady": "მზადაა {ready} მოთამაშე",
   "playersReadyWithYou": "მზადაა {ready} მოთამაშე",
   "startNowOrWaitFor": "დაიწყეთ ახლა ან დაელოდეთ სხვა მოთამაშეებს.",
-  "waitingForHostToStart": "ველოდებით, სანამ მასპინძელი დაიწყებს ან სხვები შემოვლენ.",
+  "waitingForHostToStart": "ველოდებით, როდის დაიწყებს მასპინძელი ან შემოვლენ სხვა მოთამაშეები.",
   "waitingForYourFriendTo": "{players, plural, =2 {ველოდებით მეგობრის შემოსვლას.} one {ველოდებით სხვა მოთამაშეების შემოსვლას.} other {ველოდებით სხვა მოთამაშეების შემოსვლას.}}",
   "waitingForYourFriend": "ველოდებით მეგობარს.",
   "waitingForOtherPlayers": "ველოდებით დანარჩენ მოთამაშეებს.",

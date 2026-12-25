@@ -1,0 +1,11 @@
+{
+  "tagline": "15 × 15 판에 번갈아 돌을 놓습니다.\n어느 방향이든 다섯 개를 먼저 이으면 이깁니다.",
+  "taglineNarrow": "15 × 15 판에\n번갈아 돌을 놓습니다.\n어느 방향이든 다섯 개를\n먼저 이으면 이깁니다.",
+  "fiveInRow": "오목",
+  "playNow": "지금 시작",
+  "exampleGame": "예시 게임",
+  "pauseGameReplay": "게임 재생 일시 정지",
+  "resumeGameReplay": "게임 재생 계속",
+  "gameReplay": "게임 재생",
+  "move": "{move}수"
+}
