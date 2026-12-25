@@ -19,7 +19,7 @@ const OWN_FONTS: Partial<Record<Lang, [family: string, letter: string]>> = {
 };
 
 /** Languages that need more than the Latin file of the site's font, which is split by script. */
-const LETTERS: Partial<Record<Lang, string>> = { th: 'กa', vi: 'aữ' };
+const LETTERS: Partial<Record<Lang, string>> = { th: 'กa', vi: 'aữ', udm: 'aиӟ' };
 
 /** A letter from every file of the site's font that a language needs. */
 export const lettersOf = (lang: Lang) => LETTERS[lang] ?? 'a';

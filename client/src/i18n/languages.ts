@@ -44,6 +44,7 @@ export const allLanguages = [
       ko: '라이스타이 (수코타이 문자)',
       yue: '素可泰古泰文',
       vi: 'Lai Sue Thai (chữ Sukhothai)',
+      udm: 'лай сы тай (Сукхотхай)',
     },
     numbersLike: 'th-u-nu-thai',
     pluralsLike: 'th',
@@ -112,6 +113,26 @@ export const allLanguages = [
     numbersLike: 'pt',
     pluralsLike: 'de',
   },
+  {
+    code: 'udm',
+    name: 'Удмурт',
+    names: {
+      th: 'อุดมูร์ต',
+      'th-x-laisue': 'อุดมูด',
+      en: 'Udmurt',
+      de: 'Udmurtisch',
+      sv: 'udmurtiska',
+      pl: 'udmurcki',
+      fa: 'اودمورتی',
+      ka: 'უდმურტული',
+      vi: 'Tiếng Udmurt',
+      ja: 'ウドムルト語',
+      ko: '우드무르트어',
+      yue: '烏德穆爾特文',
+    },
+    numbersLike: 'ru', // 10 000 and 0,45
+    pluralsLike: 'id', // one form: a noun after a number stays as it is
+  },
   { code: 'fa', name: 'فارسی', names: { 'th-x-laisue': 'เปอชียย' } },
   { code: 'ka', name: 'ქართული', names: { 'th-x-laisue': 'จอจียย' }, numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
   {
@@ -130,6 +151,7 @@ export const allLanguages = [
       sv: 'baule',
       yue: '鮑勒文',
       vi: 'Tiếng Baoulé',
+      udm: 'бауле',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word after the noun shows the number
@@ -202,6 +224,7 @@ export const allLanguages = [
       'egy-Egyp': '𓋴𓅱𓅓𓂋𓈉',
       'akk-Xsux': '𒅴𒋗𒈨𒊑',
       vi: 'Tiếng Sumer',
+      udm: 'шумер',
     },
   },
   {
@@ -228,6 +251,7 @@ export const allLanguages = [
       'egy-Egyp': '𓄿𓎡𓂧𓈉',
       'sux-Xsux': '𒅴𒌵',
       vi: 'Tiếng Akkad',
+      udm: 'аккад',
     },
   },
   {
@@ -253,6 +277,7 @@ export const allLanguages = [
       ko: '고트어 (구 푸사르크)',
       ty: 'Toti (runa tahito)',
       vi: 'Tiếng Goth (rune Futhark cổ)',
+      udm: 'гот (вужгес футарк)',
     },
   },
   {
@@ -278,6 +303,7 @@ export const allLanguages = [
       ko: '고대 영어 (앵글로색슨 룬)',
       ty: 'Peretāne tahito (runa)',
       vi: 'Tiếng Anh cổ (rune Futhorc)',
+      udm: 'вашкала англи (футорк)',
     },
   },
   {
@@ -303,6 +329,7 @@ export const allLanguages = [
       ko: '고대 노르드어 (긴 가지 룬)',
       ty: 'Norese tahito (runa roa)',
       vi: 'Tiếng Bắc Âu cổ (rune nhánh dài)',
+      udm: 'вашкала скандинав (кузь вайем рунаос)',
     },
   },
   {
@@ -328,6 +355,7 @@ export const allLanguages = [
       ko: '고대 노르드어 (짧은 가지 룬)',
       ty: 'Norese tahito (runa poto)',
       vi: 'Tiếng Bắc Âu cổ (rune nhánh ngắn)',
+      udm: 'вашкала скандинав (вакчи вайем рунаос)',
     },
   },
   {
@@ -353,6 +381,7 @@ export const allLanguages = [
       ko: '고대 노르드어 (줄기 없는 룬)',
       ty: 'Norese tahito (runa pou ’ore)',
       vi: 'Tiếng Bắc Âu cổ (rune không thân)',
+      udm: 'вашкала скандинав (юботэм рунаос)',
     },
   },
   {
@@ -378,6 +407,7 @@ export const allLanguages = [
       ko: '고대 노르드어 (중세 룬)',
       ty: 'Norese tahito (runa ’ōteatea)',
       vi: 'Tiếng Bắc Âu cổ (rune trung đại)',
+      udm: 'вашкала скандинав (шор даурысь рунаос)',
     },
   },
   {
@@ -403,6 +433,7 @@ export const allLanguages = [
       ko: '스웨덴어 (달라르나 룬)',
       ty: 'Tuete (runa no Dalarna)',
       vi: 'Tiếng Thụy Điển (rune Dalarna)',
+      udm: 'швед (Даларна рунаос)',
     },
     numbersLike: 'sv',
     pluralsLike: 'sv',
@@ -430,6 +461,7 @@ export const allLanguages = [
       ko: '상고 중국어 (갑골문, 전기)',
       ty: 'Tinitō tahito (mātāmua)',
       vi: 'Tiếng Hán thượng cổ (giáp cốt, thời đầu)',
+      udm: 'вашкала китай (лы вылысь гожтэт, вазьгес)',
     },
     pluralsLike: 'id', // one form
   },
@@ -456,6 +488,7 @@ export const allLanguages = [
       ko: '상고 중국어 (갑골문, 후기)',
       ty: 'Tinitō tahito (hope’a)',
       vi: 'Tiếng Hán thượng cổ (giáp cốt, thời cuối)',
+      udm: 'вашкала китай (лы вылысь гожтэт, бергес)',
     },
     pluralsLike: 'id', // one form
   },

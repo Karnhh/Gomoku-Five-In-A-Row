@@ -49,6 +49,10 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Udmurt
+
+[`udm.md`](udm.md) has the words and the rules. `keepTogether()` ties an ending to its number (`1-тӥ`) and a number to what it counts. The letters `ӝ ӟ ӥ ӧ ӵ` come from IBM Plex Sans, see [`i18n/more-letters.css`](../i18n/more-letters.css).
+
 ## Vietnamese
 
 - The site's own font lacks its letters (`ư`, `ạ`, `ế`); [`i18n/more-letters.css`](../i18n/more-letters.css) adds them from IBM Plex Sans, the same design. Type every letter as one character (NFC), not a letter and its marks; a test checks it.
