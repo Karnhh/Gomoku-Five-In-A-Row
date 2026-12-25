@@ -85,7 +85,7 @@
   "takePhoto": "사진 찍기",
   "openingCamera": "카메라를 여는 중…",
   "lightStaysOnUntilYou": "조명은 직접 끄거나 카메라를 닫을 때까지 켜져 있습니다",
-  "flashOff": "플래시 끔",
-  "flashOn": "플래시 켬",
+  "flashOff": "플래시 끄기",
+  "flashOn": "플래시 켜기",
   "closeCamera": "카메라 닫기"
 }
