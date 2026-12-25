@@ -64,6 +64,14 @@ test('a Vietnamese number stays with the words around it', () => {
   assert.equal(keepTogether('khoảng 10⁵ nút, 15 dòng chữ', 'vi'), `khoảng${N}10⁵${N}nút, 15${N}dòng chữ`);
 });
 
+test('a Nepali number and a case ending stay with their word', () => {
+  assert.equal(keepTogether('खेलाडी १ वा ५ गोटी', 'ne'), `खेलाडी${N}१ वा ५${N}गोटी`);
+  assert.equal(keepTogether('AI ले १५ × १५ को बोर्ड', 'ne'), `AI${N}ले १५${N}×${N}१५${N}को बोर्ड`);
+  assert.equal(keepTogether(' ले सुरु गर्छ', 'ne'), `${N}ले सुरु गर्छ`); // after a button
+  assert.equal(keepTogether(' · ', 'ne'), `\u2060${N}· `); // or it would start a line after "।"
+  assert.equal(keepTogether('“खेल्नुहोस्” मा MAX र MIN', 'ne'), `“खेल्नुहोस्”${N}मा MAX र MIN`);
+});
+
 test('a Tigrinya number stays with what it counts or numbers', () => {
   assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
   assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);
