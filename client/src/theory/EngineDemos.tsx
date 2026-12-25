@@ -177,7 +177,7 @@ export function OrderingBench() {
                 setRows(null);
               }}
             >
-              {d}
+              {num(d)}
             </button>
           ))}
         </SlidingChoices>

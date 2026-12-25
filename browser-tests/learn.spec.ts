@@ -40,16 +40,23 @@ test('counts on the theory page are in the digits of the language', async ({ vis
   const { page } = visitor;
   await page.goto('/theory');
   await settled(page);
-  await visitor.button('learn.thinkFor1Second').click();
-  await expect(page.locator('.data-table').filter({ hasText: visitor.text('learn.timeSoFarMs') })).toBeVisible();
-  await expect(visitor.button('learn.thinkFor1Second')).toBeEnabled({ timeout: 30_000 });
-
+  // by way of the list of contents: the sections in between get their size only when they are near
+  await page.locator('a[href="#deepening"]').first().click();
+  const think = visitor.button('learn.thinkFor1Second');
+  await expect(think).toBeInViewport();
+  await visitor.pause();
+  await think.click();
   const table = page.locator('.data-table').filter({ hasText: visitor.text('learn.timeSoFarMs') });
+  await expect(table).toBeVisible();
+  await expect(think).toBeEnabled({ timeout: 30_000 });
+
+  const depths = page.getByRole('group', { name: visitor.text('learn.depth') }).locator('button');
   const counts = [
+    ...(await depths.allTextContents()),
     ...(await page.locator('.big-compare .num').allTextContents()),
     ...(await table.locator('td:nth-child(-n + 3)').allTextContents()), // depth, positions and time
   ];
-  expect(counts.length).toBeGreaterThan(4);
+  expect(counts.length).toBeGreaterThan(7);
   for (const count of counts) expect(count).toMatch(/^[۰-۹٬]+$/);
 });
 
