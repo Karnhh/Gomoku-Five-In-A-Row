@@ -34,6 +34,19 @@ export function tokenMatches(stored: string, token: string | undefined): boolean
   return stored.length === 64 ? sameSecret(stored, hashToken(token)) : sameSecret(stored, token);
 }
 
+// ---------- countries the site stays out of ----------
+
+/**
+ * Vietnam asks everyone who offers online games there, also from abroad and for free, for a company and a
+ * license (Decree 147/2024/ND-CP, article 37). client/vercel.json shuts the pages there; this shuts the API.
+ */
+const CLOSED_COUNTRIES = ['VN'];
+
+/** Reads the country Vercel tells from the connection. It is used for this answer only and not kept. */
+export function shutOut(req: Request, env: NodeJS.ProcessEnv = process.env): boolean {
+  return !!env.VERCEL && CLOSED_COUNTRIES.includes((req.header('x-vercel-ip-country') ?? '').trim().toUpperCase());
+}
+
 // ---------- telling clients apart without keeping their address ----------
 
 /** Random per process, so the scrambled addresses cannot be turned back or matched across restarts. */
