@@ -85,7 +85,7 @@
   "takePhoto": "影相",
   "openingCamera": "打開緊相機…",
   "lightStaysOnUntilYou": "盞燈會一直着，直到你熄燈或者關閉相機",
-  "flashOff": "閃光燈熄咗",
-  "flashOn": "閃光燈着咗",
+  "flashOff": "關閉閃光燈",
+  "flashOn": "打開閃光燈",
   "closeCamera": "關閉相機"
 }
