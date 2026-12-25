@@ -64,6 +64,11 @@ test('a Vietnamese number stays with the words around it', () => {
   assert.equal(keepTogether('khoảng 10⁵ nút, 15 dòng chữ', 'vi'), `khoảng${N}10⁵${N}nút, 15${N}dòng chữ`);
 });
 
+test('a Tigrinya number stays with what it counts or numbers', () => {
+  assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
+  assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);
+});
+
 test('an Udmurt number stays with its ending and with what it counts', () => {
   assert.equal(keepTogether('1-тӥ капка, 5 вамыш', 'udm'), `1-\u2060тӥ капка, 5${N}вамыш`);
   assert.equal(keepTogether('MAX-лы ог 10⁵ герӟет', 'udm'), `MAX-\u2060лы ог 10⁵${N}герӟет`);

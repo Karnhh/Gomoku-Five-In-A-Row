@@ -63,6 +63,7 @@ test('a photo is taken with the main lens and read, and the camera goes off', as
   expect(green).toBeGreaterThan(200);
   expect(red).toBeLessThan(60);
   expect(await on(page)).toEqual([]);
+  await visitor.pause(); // in some languages this button stands where the shutter was: a double tap there is ignored
   await visitor.button('photo.readBoard').click();
   await visitor.button('photo.useThisBoard').click();
   await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(12);
