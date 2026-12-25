@@ -58,7 +58,7 @@
   "isBestValueMinCan": "<b>β</b> to najlepsza wartość, jaką może sobie zapewnić MIN; na poziomach MAX przycina według tego samego rozumowania w lustrzanym odbiciu.",
   "wheneverAlphaIsGreaterThan": "Gdy w jakimś węźle α jest większe lub równe β, pozostałe dzieci tego węzła można pominąć.",
   "twoThingsToRememberPruning": "Warto zapamiętać dwie rzeczy. Przycinanie nigdy nie zmienia odpowiedzi: wartość jest zawsze taka sama jak w minimaxie. A to, ile uda się przyciąć, zależy od kolejności: gdyby w przykładzie C było przed A, z początku nie dałoby się nic przyciąć. O kolejności mówi sekcja 7.",
-  "ifEveryLineWereSearched": "Gdyby każdy wariant zbadać do końca gry, odpowiedź minimaxu byłaby dokładnie prawdziwa. W małych grach to możliwe: kółko i krzyżyk (3×3) ma b ≤ 9 i trwa najwyżej 9 ruchów, więc całe drzewo liczy tylko 549 946 węzłów, które komputer przechodzi w ułamku sekundy. Z pięcioma w rzędzie jest zupełnie inaczej.",
+  "ifEveryLineWereSearched": "Gdyby każdy wariant zbadać do końca gry, odpowiedź minimaxu byłaby całkowicie poprawna. W małych grach to możliwe: kółko i krzyżyk (3×3) ma b ≤ 9 i trwa najwyżej 9 ruchów, więc całe drzewo liczy tylko 549 946 węzłów, które komputer przechodzi w ułamku sekundy. Z pięcioma w rzędzie jest zupełnie inaczej.",
   "ticTacToe": "Kółko i krzyżyk",
   "fiveInRow15x15": "Pięć w rzędzie 15×15",
   "points": "Punkty",

@@ -35,6 +35,24 @@ test('every demo of the theory page runs to its end', async ({ visit }) => {
   await expect(visitor.button('boardReader.watchAgain', diagram)).toBeVisible();
 });
 
+test('counts on the theory page are in the digits of the language', async ({ visit }) => {
+  const visitor = await visit({ lang: 'fa' });
+  const { page } = visitor;
+  await page.goto('/theory');
+  await settled(page);
+  await visitor.button('learn.thinkFor1Second').click();
+  await expect(page.locator('.data-table').filter({ hasText: visitor.text('learn.timeSoFarMs') })).toBeVisible();
+  await expect(visitor.button('learn.thinkFor1Second')).toBeEnabled({ timeout: 30_000 });
+
+  const table = page.locator('.data-table').filter({ hasText: visitor.text('learn.timeSoFarMs') });
+  const counts = [
+    ...(await page.locator('.big-compare .num').allTextContents()),
+    ...(await table.locator('td:nth-child(-n + 3)').allTextContents()), // depth, positions and time
+  ];
+  expect(counts.length).toBeGreaterThan(4);
+  for (const count of counts) expect(count).toMatch(/^[۰-۹٬]+$/);
+});
+
 test('every puzzle can be solved, shown and taken to the analysis board', async ({ visit }) => {
   const visitor = await visit({ size: [390, 844], finger: true });
   const { page } = visitor;

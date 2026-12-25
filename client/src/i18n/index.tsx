@@ -15,7 +15,7 @@ import {
 } from 'react';
 import { keepTogether } from '@gomoku/shared/text';
 import { loadOwnFont } from './fonts.ts';
-import { format, formatParts, writeNumber, type Values } from './format.ts';
+import { format, formatParts, writeList, writeNumber, type Values } from './format.ts';
 import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
 import { loadMessages, messagesNow, partOf, type MessageKey } from './messages.ts';
 import { canReload } from '../newVersion.ts';
@@ -100,11 +100,13 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
  *   rich('manual.pressStartGame', { startGame })   a text with bold words, links or buttons in it
  *   num(3)                                        a number the way the language writes it: ۳ in
  *                                                 Persian. num(1.5, 1) always shows one decimal.
+ *   list(['2', '3'])                              2, 3 with the comma of the language
  */
 export function useLang() {
   const { lang, setLang } = useContext(LangCtx);
   const t: Translate = useCallback((key, values) => translate(lang, key, values), [lang]);
   const rich: TranslateRich = useCallback((key, values) => translateRich(lang, key, values), [lang]);
   const num = useCallback((n: number, decimals?: number) => writeNumber(n, lang, decimals), [lang]);
-  return { lang, setLang, t, rich, num };
+  const list = useCallback((items: readonly string[]) => writeList(items, lang), [lang]);
+  return { lang, setLang, t, rich, num, list };
 }

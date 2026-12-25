@@ -421,7 +421,7 @@ export default function Analyze() {
                     <summary>{t('analyze.searchStatistics')}</summary>
                     <div className="meta-row muted small">
                       <span>
-                        {t('common.depth')} <b className="mono">{shown.depth}</b>
+                        {t('common.depth')} <b className="mono">{num(shown.depth)}</b>
                       </span>
                       <span>
                         {t('analyze.positionsSearched')} <b className="mono">{num(shown.nodes)}</b>
@@ -430,7 +430,9 @@ export default function Analyze() {
                         {t('analyze.alphaBetaCutoffs')} <b className="mono">{num(shown.cutoffs)}</b>
                       </span>
                       <span>
-                        {rich('analyze.milliseconds', { time: <b className="mono">{Math.round(shown.timeMs)}</b> })}
+                        {rich('analyze.milliseconds', {
+                          time: <b className="mono">{num(Math.round(shown.timeMs))}</b>,
+                        })}
                       </span>
                     </div>
                   </details>

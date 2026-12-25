@@ -148,6 +148,13 @@ export function writeNumber(n: number, lang: string, decimals?: number): string 
   );
 }
 
+/** What stands between the items of a list in scripts that do not use the comma of the Latin one. */
+const COMMAS: Partial<Record<string, string>> = { fa: '، ', ja: '、', yue: '、', ti: '፣ ' };
+
+/** Items one after another, as in “gate 2, 3”. */
+export const writeList = (items: readonly string[], lang: string): string =>
+  items.join(COMMAS[lang] ?? (lang.includes('-Runr') ? '᛫ ' : ', '));
+
 /** The message with its values filled in, by the rules of `lang`. */
 export function format(message: string, values: Values, lang: string): string {
   return formatParts<string>(message, values, lang, (parts) => parts.join('')).join('');

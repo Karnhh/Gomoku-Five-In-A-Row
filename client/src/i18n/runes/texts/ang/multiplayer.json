@@ -25,7 +25,7 @@
   "playersJoined": "{joined}/{players} plegeras cumene",
   "timeIsUpWaitingFor": "Seo tid is agan. Hit bitt þære healle…",
   "toMove": "{player} gæþ nu",
-  "waitingFor": "Hit bitt {player}…",
+  "waitingFor": "Hit bitt: {player}…",
   "lastPlayerRemaining": "an plegere is to lafe",
   "lastOpponentRanOutOf": "þæs ytemestan wiþerwinnan tid is agan",
   "winnerAndReason": "{player} hæfþ sige · {reason}",

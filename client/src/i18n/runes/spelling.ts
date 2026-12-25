@@ -34,7 +34,8 @@ const DALARNA = table(
 type Sounds = readonly (readonly [RegExp, string])[];
 
 /** The r of these words was always one; at the end of others it had been a z and kept a rune of its own. */
-const OLD_R = /^(fyrir|eptir|undir|yfir|þar|hvar|var|hér|svar|svǫr|ár|ber|fór|far|ger|gǫr|sker|sumar|óskýr)$/;
+const OLD_R =
+  /^(fyrir|eptir|undir|yfir|þar|hvar|hver|var|vár|hér|svar|svǫr|fjǫgur|(ný)?ár|ber|fór|far|ger|gǫr|sker|sumar|óskýr)$/;
 
 /** Old Norse as the Viking Age heard it: sixteen runes for all its sounds. */
 const VIKING: Sounds = [

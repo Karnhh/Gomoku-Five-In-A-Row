@@ -27,7 +27,7 @@
   "toMove": "{player} i liɛ w’a ju",
   "waitingFor": "Ɔ su minndɛ {player}…",
   "lastPlayerRemaining": "kanfuɛ kasiɛn m’ɔ kali",
-  "lastOpponentRanOutOf": "i kpɔfuɛ kasiɛn’n i blɛ’n w’a wie",
+  "lastOpponentRanOutOf": "kpɔfuɛ kasiɛn’n i blɛ’n w’a wie",
   "winnerAndReason": "{player} ɲannin ngoa’n · {reason}",
   "watching": "{spectators, plural, =1 {Sran kun su nian} other {Sran # be su nian}}",
   "notHereYet": "ɔ nin a baman",

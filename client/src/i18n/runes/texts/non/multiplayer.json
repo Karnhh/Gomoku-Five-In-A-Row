@@ -25,7 +25,7 @@
   "playersJoined": "{joined}/{players} menn komnir",
   "timeIsUpWaitingFor": "Tími er liðinn. Bíðr stofu…",
   "toMove": "{player} á leik",
-  "waitingFor": "Bíðr {player}…",
+  "waitingFor": "Beðit er: {player}…",
   "lastPlayerRemaining": "einn maðr eptir",
   "lastOpponentRanOutOf": "tími hins síðasta mótstǫðumanns er liðinn",
   "winnerAndReason": "{player} hefir sigr · {reason}",

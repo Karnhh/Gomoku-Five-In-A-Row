@@ -41,7 +41,7 @@
   "milliseconds": "{time} ms",
   "aiEvaluatesLimitedSetOf": "AI ocenia ograniczony zbiór ruchów. Prawdziwa gra może potoczyć się inaczej.",
   "movesPerNode": "Ruchy na węzeł",
-  "prunedNeverEvaluated": "odcięte (nieocenione)",
+  "prunedNeverEvaluated": "odcięte (bez oceny)",
   "leavesEvaluated": "ocenione liście",
   "prunedCount": "odcięte",
   "rootValue": "wartość korzenia",

@@ -62,7 +62,7 @@
   "playerToMove": "Ruch: {player} ({color})",
   "drawBoardIsFull": "Remis: plansza jest pełna",
   "fiveInRow": "pięć w rzędzie",
-  "movesFirst": " · zaczyna",
+  "movesFirst": " · zaczynają",
   "fiveInRowBoard": "Plansza do gry w pięć w rzędzie",
   "undo": "Cofnij",
   "resign": "Poddaj się",

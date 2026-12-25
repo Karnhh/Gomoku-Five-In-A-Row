@@ -55,7 +55,7 @@
   "rawModelAnswer": "U núukil le aj il je’ex tu ya’alilo’",
   "browserIsNotAllowedTo": "Le ch’eenebo’ mina’an u cha’abil ti’ u k’a’abéetkunsik kaamara. Il u cha’abil kaamara ti’ u bix u meyaj le ch’eenebo’ ka ka’a je’e’, wa yéey jump’éel oochel.",
   "noCameraWasFoundOn": "Ma’ kaxta’ab kaamara te’ nu’ukula’. Yéey jump’éel oochel.",
-  "cameraCouldNotStartAnother": "Ma’ káaj le kaamarao’; míin táan u k’a’abéetkunta’al tumen uláak’ ba’al. Ka’a meente’, wa yéey jump’éel oochel.",
+  "cameraCouldNotStartAnother": "Ma’ káaj le kaamarao’; míin táan u k’a’abéetkunsa’al tumen uláak’ ba’al. Ka’a meente’, wa yéey jump’éel oochel.",
   "cameraCouldNotBeOpened": "Ma’ béeychaj u je’a’al le kaamarao’ ({name}). Yéey jump’éel oochel.",
   "backCamera": "Kaamara paachil",
   "frontCamera": "Kaamara táanil",
@@ -84,7 +84,7 @@
   "takingItHoldStill": "Táan u ch’a’abal… ma’ a péek",
   "takePhoto": "Ch’a’ le oochelo’",
   "openingCamera": "Táan u je’a’al le kaamarao’…",
-  "lightStaysOnUntilYou": "Le sáasilo’ ku p’áatal t’aba’an tak ken a tup wa ken a k’al le kaamarao’",
+  "lightStaysOnUntilYou": "Le leets’o’ ku p’áatal t’aba’an tak ken a tup wa ken a k’al le kaamarao’",
   "flashOff": "Tup le leets’o’",
   "flashOn": "T’ab le leets’o’",
   "closeCamera": "K’al le kaamarao’"

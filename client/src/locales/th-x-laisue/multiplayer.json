@@ -3,7 +3,7 @@
   "numberOfPlayers": "มี​กี่​คน",
   "eachPlayersColor": "สี​ของ​แต่​ละ​คน",
   "oneDevice": "เคฺรื่อง​ดยว",
-  "takeTurnsOnThisDevice": "ผลดด​กนน​เหล้น​บน​เคฺรื่อง​นี้ ส่ง​ต่​กนน​ไป​ตาม​สี ใคร​รยง​ห้า​ได้​ก่อน​ชนะ",
+  "takeTurnsOnThisDevice": "ผลดด​กนน​เหล้น​บน​เคฺรื่อง​นี้ ส่ง​ต่​กนน​ไป​ตาม​สี ใคร​รยง​ห้า​ได้​ก่อน คน​น้นน​ชนะ",
   "startPlayerGame": "ลง​มื​เหล้น {players} คน",
   "showPlayerNumbersOnStones": "ใศ่​เลข​ผู้​เหล้น​บน​หมาก (ช่อย​แยก​สี)",
   "howMultiplayerAdviceWorks": "คำ​บอก​เมื่ออ​เหล้น​หลาย​คน​มา​อย่างไร",

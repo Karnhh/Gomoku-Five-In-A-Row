@@ -74,7 +74,7 @@
   "placeOpponentsRealMoveOr": "<b>Mai te mea ē ’e’ere tei iā ’oe te taime</b> ’a tu’u i te tu’ura’a mau a te hoa tata’u, ’aore rā ’a vaiiho i te mātini feruri ’ia ha’uti i tāna mana’o tauturu nōna.",
   "inPhotoChooseDropOr": "<b>{label}</b> I roto i te “Hōho’a”, ’a mā’iti, ’a tu’u mai ’aore rā ’a tāpiri i te hō’ē hōho’a, ’aore rā ’a ’īriti i te pata hōho’a. ’A fa’aō i nā poro e maha o te ’iri 15 × 15. ’A hi’opo’a ’o vai te fāri’i i te hōho’a, i muri iho ’a mā’iti i te “Tai’o i te ’iri”. E nehenehe tā ’oe e tu’u i te mau ’ōfa’i ma tō ’oe rima mai te mea ē ’ua tāpe’ahia te tāvinira’a.",
   "cameraTipsAndCheckingResult": "Mana’o tauturu nō te pata hōho’a ’e te hi’opo’ara’a",
-  "allowCameraAccessAndShoot": "’A fa’ati’a i te pata hōho’a ’e ’a pata mai ni’a mai. Tei te huru o tā ’oe mauiha’a te hi’o pata, te fa’afātatara’a, te mōrī ’e te māramarama. ’Eiaha e ’āueue fātata hō’ē tetoni i roto i te huru pō.",
+  "allowCameraAccessAndShoot": "’A fa’ati’a i te pata hōho’a ’e ’a pata mai ni’a mai. Tei te huru o tā ’oe mauiha’a te hi’o pata, te fa’afātatara’a, te mōrī pata ’e te māramarama. ’Eiaha e ’āueue fātata hō’ē tetoni i roto i te huru pō.",
   "checkThatBlueGridLines": "’A hi’opo’a ē tei ni’a te mau rēni nīnamu i tō te ’iri ’e ’a hi’o i te mau pū puatou hou ’a mā’iti ai i te “Fa’a’ohipa i teie ’iri”. E nehenehe tā ’oe e fa’atītī’aifaro i te mau hape ’aore rā e tāpū i te ’iri ’e e hāpono nō te tai’o fa’ahou.",
   "useItWhenSideTo": "{swapTurn} ’a fa’a’ohipa mai te mea ē ’ua hape te taime.",
   "loadsSamplePosition": "{sample} e ’īriti i te hō’ē huru ’iri hi’ora’a.",
