@@ -86,7 +86,7 @@ export default function PictureImport({
   onPreview: (board: number[] | null) => void;
   onUse: (b: ImportedBoard) => void;
 }) {
-  const { t, rich, lang } = useLang();
+  const { t, rich, num, list, lang } = useLang();
   const [status, setStatus] = useState<VisionStatus | null>(null);
 
   /** the original file, kept to cut the board out of it at full resolution */
@@ -301,7 +301,8 @@ export default function PictureImport({
   /** one line on how the reading went: which try passed and which gates stopped the earlier ones */
   const readingSummary = (r: BoardFromPicture) => {
     const n = r.reading.attempts.length;
-    const gates = [...new Set(r.reading.attempts.map((a) => a.failedGate).filter((g) => g !== null))].join(', ');
+    const failed = new Set(r.reading.attempts.map((a) => a.failedGate).filter((g) => g !== null));
+    const gates = list([...failed].map((g) => num(g)));
     if (!r.board) return t('photo.readingDetailsNoValidReading', { tries: n });
     if (n === 1) return t('photo.readingDetailsPassedAll3');
     return t('photo.readingDetailsPassedOnTry', { tries: n, gates });

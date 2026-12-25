@@ -36,7 +36,7 @@
   "takeAnotherPhoto": "Zrób kolejne zdjęcie",
   "openCamera": "Otwórz aparat",
   "readBoard": "Odczytaj planszę",
-  "readingOrRereadingSendsPicture": "Pierwszy i każdy kolejny odczyt wysyła zdjęcie przez nasz serwer do Google Gemini. Google może używać go do ulepszania usług, a pracownicy mogą je oglądać. Użyj zdjęcia samej planszy, bez danych osobowych.",
+  "readingOrRereadingSendsPicture": "Pierwszy i każdy kolejny odczyt wysyła zdjęcie przez nasz serwer do Google Gemini. Google może używać go do ulepszania usług, a ludzie mogą je przeglądać. Użyj zdjęcia samej planszy, bez danych osobowych.",
   "blackWhite": "<b>Odczytano</b>: czarne {black}, białe {white}",
   "alreadyHasFive": "{color} mają już piątkę",
   "theyAgreeOnEveryPoint": "Porównanie z odczytem całego zdjęcia: wszystkie punkty są zgodne",
@@ -84,7 +84,7 @@
   "takingItHoldStill": "Robię zdjęcie… nie ruszaj",
   "takePhoto": "Zrób zdjęcie",
   "openingCamera": "Otwieram aparat…",
-  "lightStaysOnUntilYou": "Światło świeci, dopóki go nie wyłączysz albo nie zamkniesz aparatu",
+  "lightStaysOnUntilYou": "Lampa świeci, dopóki jej nie wyłączysz albo nie zamkniesz aparatu",
   "flashOff": "Wyłącz lampę",
   "flashOn": "Włącz lampę",
   "closeCamera": "Zamknij aparat"

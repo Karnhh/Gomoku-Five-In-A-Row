@@ -74,7 +74,7 @@
   "placeOpponentsRealMoveOr": "<b>Wenn du nicht am Zug bist</b> Setz den Zug, den der Gegner wirklich gemacht hat, oder lass die Engine ihren empfohlenen Zug für ihn spielen.",
   "inPhotoChooseDropOr": "<b>{label}</b> Im Reiter „Foto“ wählst du ein Bild aus, ziehst es hinein, fügst es ein oder öffnest die Kamera. Alle vier Ecken des Bretts mit 15 × 15 Punkten müssen zu sehen sein. Prüf, wer das Bild erhält, und wähl dann „Brett lesen“. Ist der Dienst aus, kannst du Steine von Hand setzen.",
   "cameraTipsAndCheckingResult": "Tipps zur Kamera und zum Prüfen",
-  "allowCameraAccessAndShoot": "Erlaub den Zugriff auf die Kamera und fotografiere von oben. Ob sich Objektiv, Zoom, Licht und Belichtung einstellen lassen, hängt vom Gerät ab. Halt im Nachtmodus etwa eine Sekunde still.",
+  "allowCameraAccessAndShoot": "Erlaub den Zugriff auf die Kamera und fotografiere von oben. Ob sich Objektiv, Zoom, Blitz und Belichtung einstellen lassen, hängt vom Gerät ab. Halt im Nachtmodus etwa eine Sekunde still.",
   "checkThatBlueGridLines": "Prüf, ob das blaue Gitter auf dem Brett liegt, und sieh dir die orangen Ringe an, bevor du „Dieses Brett verwenden“ wählst. Fehler kannst du selbst korrigieren, oder du lässt das Brett zugeschnitten noch einmal lesen.",
   "useItWhenSideTo": "{swapTurn} hilft, wenn die falsche Seite am Zug ist.",
   "loadsSamplePosition": "{sample} lädt eine Beispielstellung.",

@@ -22,7 +22,7 @@
   "opponentResigned": "przeciwnik się poddał",
   "winnerAndReason": "{player} ({color}) {you, select, yes {wygrywasz} other {wygrywa}} · {reason}",
   "numbersRankSuggestedMovesFor": "Liczby to ranking podpowiedzi na twój ruch.",
-  "numbersOnBoardRankTop": "Liczby na planszy to ranking 5 najlepszych ruchów strony, która ma ruch. To szacunek, a nie pewna odpowiedź, i obaj gracze widzą te same podpowiedzi.",
+  "numbersOnBoardRankTop": "Liczby na planszy to ranking 5 najlepszych ruchów strony, która ma ruch. To szacunek, a nie pewna odpowiedź, i obie osoby widzą te same podpowiedzi.",
   "retryBotMove": "Ponów ruch bota",
   "analyzeThisPosition": "Analizuj tę pozycję →",
   "gameSettings": "Ustawienia gry",

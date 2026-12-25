@@ -43,7 +43,7 @@
   "timeOut": "विश्राम",
   "youAskedForSecondTime": "तपाईंले {seconds} सेकेन्डको विश्राम माग्नुभयो",
   "yourFriendAskedForSecond": "साथीले {seconds} सेकेन्डको विश्राम माग्नुभयो",
-  "bothClocksAreStoppedBoard": "दुवै घडी रोकिएका छन्। विश्राम नसकिँदासम्म बोर्ड लुकाइन्छ, त्यसपछि खेल आफैँ सुरु हुन्छ।",
+  "bothClocksAreStoppedBoard": "दुवै घडी रोकिएका छन्। विश्राम नसकिँदासम्म बोर्ड लुकाइन्छ, त्यसपछि खेल आफैँ फेरि चल्न थाल्छ।",
   "playerIsReady": "तयार",
   "notReady": "तयार छैन",
   "playersReady": "{ready} खेलाडी तयार",

@@ -2,7 +2,7 @@
   "canForceWinInPly": "{color} ብዘየማትእ ኣብ {plies, plural, one {# ስጉምቲ} other {# ስጉምትታት}} ክዕወት ይኽእል (ኣብቲ ዝተዳህሰሰ ዕምቈት)",
   "cannotHoldWithinPlyPlies": "{color} ልዕሊ {plies, plural, one {# ስጉምቲ} other {# ስጉምትታት}} ክጻወር ኣይክእልን (እቲ ዳህሳስ ክሳብ ዝርእዮ)",
   "analyzeBoard": "ትንተና ሰሌዳ",
-  "thisBoardCameFromPicture": "እዚ ሰሌዳ ካብ ስእሊ ዝመጸ እዩ። {points, plural, one {# ነጥቢ} other {# ነጥብታት}} ክረጋገጽ ኣለዎ (ኣራንሾኒ ቀለቤት)፦ ምስቲ ስእሊ ኣወዳድርዎ፣ ኣብ “ምስራዕ ኣእማን” ሕብሪ እምኒ ምረጹ፣ ንምእራም ድማ ነቲ ነጥቢ ጠውቑዎ። ምስ ጠወቕኩምዎ እቲ ቀለቤት ይጠፍእ።",
+  "thisBoardCameFromPicture": "እዚ ሰሌዳ ካብ ስእሊ ዝመጸ እዩ። {points, plural, one {# ነጥቢ ክረጋገጽ ኣለዎ} other {# ነጥብታት ክረጋገጹ ኣለዎም}} (ኣራንሾኒ ቀለቤት)፦ ምስቲ ስእሊ ኣወዳድርዎ፣ ኣብ “ምስራዕ ኣእማን” ሕብሪ እምኒ ምረጹ፣ ንምእራም ድማ ነቲ ነጥቢ ጠውቑዎ። ምስ ጠወቕኩምዎ እቲ ቀለቤት ይጠፍእ።",
   "allChecked": "ኩሉ ተረጋጊጹ",
   "bothSides": "ክልቲኦም ወገናት",
   "alternate": "ብተራ",

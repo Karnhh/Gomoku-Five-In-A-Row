@@ -3,7 +3,7 @@
   "numberOfPlayers": "จำนวนผู้เล่น",
   "eachPlayersColor": "สีของผู้เล่นแต่ละคน",
   "oneDevice": "บนเครื่องเดียว",
-  "takeTurnsOnThisDevice": "ผลัดกันเล่นบนเครื่องนี้ ส่งต่อให้คนถัดไปทุกตาตามลำดับสี ใครเรียงได้ 5 ตัวก่อนชนะ",
+  "takeTurnsOnThisDevice": "ผลัดกันเล่นบนเครื่องนี้ ส่งต่อให้คนถัดไปทุกตาตามลำดับสี ใครเรียงได้ 5 ตัวก่อนเป็นผู้ชนะ",
   "startPlayerGame": "เริ่มเกม {players} คน",
   "showPlayerNumbersOnStones": "แสดงหมายเลขผู้เล่นบนหมาก (ช่วยแยกสี)",
   "howMultiplayerAdviceWorks": "AI คิดอย่างไรเมื่อเล่นหลายคน",

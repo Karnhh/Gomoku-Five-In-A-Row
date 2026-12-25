@@ -122,7 +122,7 @@ function DemoPicture({
  * code that checks real readings.
  */
 export function NeuroDemo() {
-  const { t, num } = useLang();
+  const { t, num, list } = useLang();
   const [run, setRun] = useState<BoardFromPicture | null>(null);
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -189,9 +189,9 @@ export function NeuroDemo() {
     } else if (failed === 3 && read) {
       const b = read.stones.filter((s) => s.color === 1).length;
       const w = read.stones.length - b;
-      msg = `${intro} ${t('boardReader.geometryPassesButItCounts', { black: b, white: w, missing: missing.length, points: missing.map(cellLabel).join(', ') })}`;
+      msg = `${intro} ${t('boardReader.geometryPassesButItCounts', { black: b, white: w, missing: missing.length, points: list(missing.map(cellLabel)) })}`;
     } else if (failed === null) {
-      msg = `${intro} ${t('boardReader.itPassesAll3Gates', { near: near.length, offsets: near.map((s) => num(s.offset, 2)).join(', '), warnAt: SUSPECT_OFFSET, limit: MAX_OFFSET })}`;
+      msg = `${intro} ${t('boardReader.itPassesAll3Gates', { near: near.length, offsets: list(near.map((s) => num(s.offset, 2))), warnAt: SUSPECT_OFFSET, limit: MAX_OFFSET })}`;
     } else {
       msg = `${intro} ${t('boardReader.itFails', { gate: gateNames[(failed ?? 1) - 1] })}`;
     }

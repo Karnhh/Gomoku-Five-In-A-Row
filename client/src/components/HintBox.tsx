@@ -122,7 +122,7 @@ export function HintBox({ on, onToggle, timeMs, onTime, advice, active, onStop, 
                     <span className="muted small">
                       {rich('play.scoreAndDepth', {
                         score: <span className="mono">{fmtScore(result.score, t)}</span>,
-                        depth: <span className="mono">{result.depth}</span>,
+                        depth: <span className="mono">{num(result.depth)}</span>,
                       })}
                     </span>
                   </>

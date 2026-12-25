@@ -46,7 +46,7 @@
   "useThisBoard": "Dieses Brett verwenden",
   "cropToBoardAndRead": "Auf das Brett zuschneiden und neu lesen",
   "sendsCroppedBoardForAnother": "Schickt das zugeschnittene Brett noch einmal zum Lesen. Der Dienst versucht es eventuell mehrmals. Unterschiede werden zum Prüfen markiert.",
-  "boardCouldNotBeReadFromThis": "Das Brett ließ sich aus diesem Bild nicht lesen. Zeig alle vier Ecken, fotografiere genau von oben oder schneide auf das Brett zu.",
+  "boardCouldNotBeReadFromThis": "Das Brett ließ sich aus diesem Bild nicht lesen. Zeig alle vier Ecken, fotografiere genau von oben oder schneide das Bild auf das Brett zu.",
   "readingPictureCroppedToBoard": "Das auf das Brett zugeschnittene Bild wird gelesen",
   "readingPicture": "Bild wird gelesen",
   "try": "Versuch {try}",
@@ -84,7 +84,7 @@
   "takingItHoldStill": "Aufnahme … stillhalten",
   "takePhoto": "Foto aufnehmen",
   "openingCamera": "Kamera wird geöffnet …",
-  "lightStaysOnUntilYou": "Das Licht bleibt an, bis du es ausschaltest oder die Kamera schließt",
+  "lightStaysOnUntilYou": "Der Blitz bleibt an, bis du ihn ausschaltest oder die Kamera schließt",
   "flashOff": "Blitz ausschalten",
   "flashOn": "Blitz einschalten",
   "closeCamera": "Kamera schließen"

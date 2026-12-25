@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { format, formatParts, parse, valueNames, writeNumber } from './format.ts';
+import { format, formatParts, parse, valueNames, writeList, writeNumber } from './format.ts';
 
 test('fills in values and leaves other text alone', () => {
   assert.equal(format("Don't move", {}, 'en'), "Don't move");
@@ -72,4 +72,9 @@ test('rejects a broken message with its text', () => {
     '<i>x</i>',
   ])
     assert.throws(() => parse(broken), new RegExp('message: .*'), broken);
+});
+
+test('a list has the comma of its script', () => {
+  const lists = ['pl', 'fa', 'ja', 'ti', 'got-Runr'].map((lang) => writeList(['2', '3'], lang));
+  assert.deepEqual(lists, ['2, 3', '2، 3', '2、3', '2፣ 3', '2᛫ 3']);
 });

@@ -370,7 +370,7 @@ async function listCameras(): Promise<Camera[]> {
 
 /** The camera view with its controls. `onPhoto` receives the JPEG; `onClose` is called when the person closes it. */
 export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onClose: () => void }) {
-  const { t } = useLang();
+  const { t, num } = useLang();
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
   /** the camera asked for; null = let the browser pick a back camera */
@@ -576,7 +576,7 @@ export default function CameraCapture({ onPhoto, onClose }: { onPhoto: (photo: B
       c.facing === 'back' ? t('photo.backCamera') : c.facing === 'front' ? t('photo.frontCamera') : t('photo.camera');
     const saysSide = new RegExp(t('photo.cameraSideWords'), 'i').test(c.label);
     const plain = c.facing === 'unknown';
-    const name = !c.label ? `${side} ${i + 1}` : saysSide || plain ? c.label : `${side} · ${c.label}`;
+    const name = !c.label ? `${side} ${num(i + 1)}` : saysSide || plain ? c.label : `${side} · ${c.label}`;
     const note = c.main
       ? t('photo.mainLensRecommended')
       : c.kind === 'desk'

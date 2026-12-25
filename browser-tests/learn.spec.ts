@@ -35,6 +35,31 @@ test('every demo of the theory page runs to its end', async ({ visit }) => {
   await expect(visitor.button('boardReader.watchAgain', diagram)).toBeVisible();
 });
 
+test('counts on the theory page are in the digits of the language', async ({ visit }) => {
+  const visitor = await visit({ lang: 'fa' });
+  const { page } = visitor;
+  await page.goto('/theory');
+  await settled(page);
+  // by way of the list of contents: the sections in between get their size only when they are near
+  await page.locator('a[href="#deepening"]').first().click();
+  const think = visitor.button('learn.thinkFor1Second');
+  await expect(think).toBeInViewport();
+  await visitor.pause();
+  await think.click();
+  const table = page.locator('.data-table').filter({ hasText: visitor.text('learn.timeSoFarMs') });
+  await expect(table).toBeVisible();
+  await expect(think).toBeEnabled({ timeout: 30_000 });
+
+  const depths = page.getByRole('group', { name: visitor.text('learn.depth') }).locator('button');
+  const counts = [
+    ...(await depths.allTextContents()),
+    ...(await page.locator('.big-compare .num').allTextContents()),
+    ...(await table.locator('td:nth-child(-n + 3)').allTextContents()), // depth, positions and time
+  ];
+  expect(counts.length).toBeGreaterThan(7);
+  for (const count of counts) expect(count).toMatch(/^[۰-۹٬]+$/);
+});
+
 test('every puzzle can be solved, shown and taken to the analysis board', async ({ visit }) => {
   const visitor = await visit({ size: [390, 844], finger: true });
   const { page } = visitor;

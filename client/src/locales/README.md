@@ -32,6 +32,8 @@ A visitor downloads only the language they read.
 - One sentence is one text, so that every language can choose its own word order. Bold words are part of it, and a button or a link inside it is a value like any other: `{undo} takes back one move`. The tests reject a sentence in pieces.
 - Keep spaces at the start or end of a text: it joins another one.
 - `\n` in `home.tagline` sets the line breaks by hand. Break where a reader would pause.
+- A value comes in as it stands in a list: `{color}` is “Black”, `{player}` is “you”, “your friend” or “Black”. Where your language needs another case or another form of the verb, set the value apart: `koniec czasu ({player})`, `Ræd: {color}`.
+- Read the text next to the button or field it speaks of, and use the same word. If the button says “flash”, the hint does not say “light”.
 - `photo.cameraSideWords` lists words, separated by `|`, that a camera's name uses for its side.
 
 ## English
@@ -47,7 +49,7 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Arrows typed in a text belong to the translator: `Next →` is `بعدی ←`.
 - Formulas in a text go between U+2066 and U+2069, or they turn around: `9 = 3²`.
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
-- Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
+- Write a number in a sentence or on a button with `num()`, so that Persian gets ۳, and several of them with `list()`, which knows the comma of each script. Coordinates, clocks and scores keep 0–9, like the board.
 
 ## Tigrinya
 

@@ -25,7 +25,7 @@
   "playersJoined": "{joined}/{players} laikands qumanai",
   "timeIsUpWaitingFor": "Mel ist usgaggan. Beidiþ gardis…",
   "toMove": "{player} gaggiþ nu",
-  "waitingFor": "Beidiþ {player}…",
+  "waitingFor": "Beidiþ: {player}…",
   "lastPlayerRemaining": "ains laikands bilaif",
   "lastOpponentRanOutOf": "mel spedumistins andastaþjis ist usgaggan",
   "winnerAndReason": "{player} habaiþ sigis · {reason}",

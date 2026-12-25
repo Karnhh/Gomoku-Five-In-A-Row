@@ -73,7 +73,7 @@
   "thinkingTime": "ยาม​คิด",
   "timeLimit": "ยาม​ที่​ให้",
   "thinkingLabel": "คิด​อฺยู่",
-  "doneInS": "แล้ว​ใน {seconds} วิ",
+  "doneInS": "คิด​แล้ว​ใน {seconds} วิ",
   "thinkingDepthFinished": "คิด​อฺยู่… ลึก {depth} แล้ว",
   "stop": "หฺยุด",
   "depth": "ลึก",

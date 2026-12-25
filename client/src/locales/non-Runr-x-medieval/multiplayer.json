@@ -25,7 +25,7 @@
   "playersJoined": "{joined}/{players} ᛘᛂᚿ ᚴᚮᛘᚿᛁᚱ",
   "timeIsUpWaitingFor": "ᛐᛁᛘᛁ ᛂᚱ ᛚᛁᚦᛁᚿ᛬ ᛒᛁᚦᚱ ᛌᛐᚮᚠᚢ…",
   "toMove": "{player} ᛆ ᛚᛂᛁᚴ",
-  "waitingFor": "ᛒᛁᚦᚱ {player}…",
+  "waitingFor": "ᛒᛂᚦᛁᛐ ᛂᚱ᛬ {player}…",
   "lastPlayerRemaining": "ᛂᛁᚿ ᛘᛆᚦᚱ ᛂᛔᛐᛁᚱ",
   "lastOpponentRanOutOf": "ᛐᛁᛘᛁ ᚼᛁᚿᛌ ᛌᛁᚦᛆᛌᛐᛆ ᛘᚮᛐᛌᛐᚮᚦᚢᛘᛆᚿᛌ ᛂᚱ ᛚᛁᚦᛁᚿ",
   "winnerAndReason": "{player} ᚼᛂᚠᛁᚱ ᛌᛁᚵᚱ · {reason}",

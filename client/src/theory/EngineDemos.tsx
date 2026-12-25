@@ -22,7 +22,7 @@ function useEngine() {
 
 /** Shows which empty points the search will even consider. */
 export function CandidateDemo() {
-  const { t } = useLang();
+  const { t, num } = useLang();
   const { candidates } = useMemo(() => evalBreakdown(sample, SAMPLE.turn), []);
   const stones = sample.filter(Boolean).length;
   return (
@@ -31,12 +31,12 @@ export function CandidateDemo() {
       <div>
         <div className="big-compare">
           <div>
-            <span className="num">{CELLS - stones}</span>
+            <span className="num">{num(CELLS - stones)}</span>
             <span className="lbl">{t('learn.emptyPoints')}</span>
           </div>
           <span className="arrow">→</span>
           <div>
-            <span className="num accent">{candidates.length}</span>
+            <span className="num accent">{num(candidates.length)}</span>
             <span className="lbl">{t('learn.within2StepsOfStone')}</span>
           </div>
         </div>
@@ -177,7 +177,7 @@ export function OrderingBench() {
                 setRows(null);
               }}
             >
-              {d}
+              {num(d)}
             </button>
           ))}
         </SlidingChoices>
@@ -257,9 +257,9 @@ export function DeepeningDemo() {
           <tbody>
             {res.iterations.map((it) => (
               <tr key={it.depth}>
-                <td className="mono">{it.depth}</td>
+                <td className="mono">{num(it.depth)}</td>
                 <td className="mono">{num(it.nodes)}</td>
-                <td className="mono">{Math.round(it.timeMs)}</td>
+                <td className="mono">{num(Math.round(it.timeMs))}</td>
                 <td className="mono">{cellLabel(it.best)}</td>
                 <td className="mono">{fmtScore(it.score, t)}</td>
               </tr>

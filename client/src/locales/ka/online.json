@@ -9,7 +9,7 @@
   "you": "თქვენ",
   "yourFriend": "თქვენი მეგობარი",
   "ranOutOfTime": "დრო ამოიწურა: {player}",
-  "resigned": "დანებდა: {player}",
+  "resigned": "დანებება: {player}",
   "wins": "იგებს {color} · {reason}",
   "youLose": "თქვენ წააგეთ · {reason}",
   "openSeat": "თავისუფალი ადგილი",
