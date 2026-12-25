@@ -284,10 +284,10 @@
 /* Languages of long words. No browser divides those of Hunsrik, few the Polish ones, and not every one
    the German ones, so these tables need the narrow form on every phone. */
 @media (max-width: 440px) {
-  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl)) .data-table {
+  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl), :lang(yua)) .data-table {
     font-size: 13px;
   }
-  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl)) .data-table :is(th, td) {
+  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl), :lang(yua)) .data-table :is(th, td) {
     padding: 5px 3px;
     white-space: normal;
   }

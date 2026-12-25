@@ -148,16 +148,18 @@ export default function References() {
               ),
             })}
           </li>
-          <li>
-            {rich('references.wordsCheckedAgainst', {
-              language: languageName('bci', lang) ?? 'Baoulé',
-              dataset: (
-                <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
-                  SMOL (Google, CC BY 4.0)
-                </a>
-              ),
-            })}
-          </li>
+          {(['bci', 'yua'] as const).map((code) => (
+            <li key={code}>
+              {rich('references.wordsCheckedAgainst', {
+                language: languageName(code, lang) ?? { bci: 'Baoulé', yua: 'Maayat’aan' }[code],
+                dataset: (
+                  <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
+                    SMOL (Google, CC BY 4.0)
+                  </a>
+                ),
+              })}
+            </li>
+          ))}
           <li>
             {rich('references.wordsCheckedAgainst', {
               language: languageName('udm', lang) ?? 'Udmurt',

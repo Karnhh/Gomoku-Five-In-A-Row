@@ -46,6 +46,7 @@ export const allLanguages = [
       vi: 'Lai Sue Thai (chữ Sukhothai)',
       udm: 'лай сы тай (Сукхотхай)',
       ti: 'ላይ ሱ ታይ (ሱክሆታይ)',
+      yua: 'Lai Sue Thai (Sukhothai)',
     },
     numbersLike: 'th-u-nu-thai',
     pluralsLike: 'th',
@@ -72,6 +73,7 @@ export const allLanguages = [
       yue: '弗留利文',
       vi: 'Tiếng Friuli',
       ti: 'ፍሪዩልኛ',
+      yua: 'Friulano',
     },
     numbersLike: 'it',
   },
@@ -92,6 +94,7 @@ export const allLanguages = [
       ka: 'ჰუნსრიკული, ფონეტიკური',
       vi: 'Tiếng Hunsrik, viết theo âm',
       ti: 'ሁንስሪክኛ (ከም ዝድመጽ)',
+      yua: 'Hunsrik, je’ex u yu’ubike’',
     },
     numbersLike: 'pt',
     pluralsLike: 'de',
@@ -113,6 +116,7 @@ export const allLanguages = [
       ka: 'ჰუნსრიკული, გერმანული',
       vi: 'Tiếng Hunsrik, viết kiểu Đức',
       ti: 'ሁንስሪክኛ (ከም ጀርመን)',
+      yua: 'Hunsrik, bey alemane’',
     },
     numbersLike: 'pt',
     pluralsLike: 'de',
@@ -134,6 +138,7 @@ export const allLanguages = [
       ko: '우드무르트어',
       yue: '烏德穆爾特文',
       ti: 'ኡድሙርት',
+      yua: 'Udmurt',
     },
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
@@ -158,6 +163,7 @@ export const allLanguages = [
       vi: 'Tiếng Baoulé',
       udm: 'бауле',
       ti: 'ባውለ',
+      yua: 'Baulé',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word after the noun shows the number
@@ -179,6 +185,7 @@ export const allLanguages = [
       yue: '史瓦濟文',
       vi: 'Tiếng Swati',
       ti: 'ስዋቲ',
+      yua: 'Suati',
     },
     numbersLike: 'af', // 1 234,5
   },
@@ -204,9 +211,32 @@ export const allLanguages = [
       yue: '大溪地文',
       vi: 'Tiếng Tahiti',
       ti: 'ታሂቲኛ',
+      yua: 'Tahitiano',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word before the noun shows the number
+  },
+  {
+    code: 'yua',
+    name: 'Maayat’aan',
+    names: {
+      th: 'มายา (ยูกาตัน)',
+      'th-x-laisue': 'มายา',
+      en: 'Yucatec Maya',
+      de: 'Yukatekisches Maya',
+      sv: 'yukatekisk maya',
+      pl: 'maja jukatecki',
+      fa: 'مایایی یوکاتان',
+      ka: 'იუკატეკური მაია',
+      udm: 'юкатек майя',
+      ti: 'ማያ (ዩካታን)',
+      vi: 'Tiếng Maya Yucatán',
+      yue: '猶加敦瑪雅文',
+      ja: 'マヤ語（ユカテコ）',
+      ko: '유카텍 마야어',
+    },
+    numbersLike: 'es-MX', // 1,234.5
+    pluralsLike: 'id', // one form: a word after the number shows what is counted
   },
   { code: 'egy-Egyp', name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖' },
   {
@@ -235,6 +265,7 @@ export const allLanguages = [
       vi: 'Tiếng Sumer',
       udm: 'шумер',
       ti: 'ሱመርኛ',
+      yua: 'Sumerio',
     },
   },
   {
@@ -263,6 +294,7 @@ export const allLanguages = [
       vi: 'Tiếng Akkad',
       udm: 'аккад',
       ti: 'ኣካድኛ',
+      yua: 'Akadio',
     },
   },
   {
@@ -290,6 +322,7 @@ export const allLanguages = [
       vi: 'Tiếng Goth (rune Futhark cổ)',
       udm: 'гот (вужгес футарк)',
       ti: 'ጎቲክ (ጥንታዊ ሩን)',
+      yua: 'Gótico (úuchben runas)',
     },
   },
   {
@@ -317,6 +350,7 @@ export const allLanguages = [
       vi: 'Tiếng Anh cổ (rune Futhorc)',
       udm: 'вашкала англи (футорк)',
       ti: 'ጥንታዊ እንግሊዝኛ (ሩን)',
+      yua: 'Úuchben inglés (runas)',
     },
   },
   {
@@ -344,6 +378,7 @@ export const allLanguages = [
       vi: 'Tiếng Bắc Âu cổ (rune nhánh dài)',
       udm: 'вашкала скандинав (кузь вайем рунаос)',
       ti: 'ጥንታዊ ኖርስ (ሩን ምስ ነዋሕቲ ጨናፍር)',
+      yua: 'Úuchben nórdico (runas chowak u k’ab)',
     },
   },
   {
@@ -371,6 +406,7 @@ export const allLanguages = [
       vi: 'Tiếng Bắc Âu cổ (rune nhánh ngắn)',
       udm: 'вашкала скандинав (вакчи вайем рунаос)',
       ti: 'ጥንታዊ ኖርስ (ሩን ምስ ሓጸርቲ ጨናፍር)',
+      yua: 'Úuchben nórdico (runas kóom u k’ab)',
     },
   },
   {
@@ -398,6 +434,7 @@ export const allLanguages = [
       vi: 'Tiếng Bắc Âu cổ (rune không thân)',
       udm: 'вашкала скандинав (юботэм рунаос)',
       ti: 'ጥንታዊ ኖርስ (ሩን ብዘይ ዓንዲ)',
+      yua: 'Úuchben nórdico (runas mina’an u chuunil)',
     },
   },
   {
@@ -425,6 +462,7 @@ export const allLanguages = [
       vi: 'Tiếng Bắc Âu cổ (rune trung đại)',
       udm: 'вашкала скандинав (шор даурысь рунаос)',
       ti: 'ጥንታዊ ኖርስ (ሩን ማእከላይ ዘመን)',
+      yua: 'Úuchben nórdico (runas medievales)',
     },
   },
   {
@@ -452,6 +490,7 @@ export const allLanguages = [
       vi: 'Tiếng Thụy Điển (rune Dalarna)',
       udm: 'швед (Даларна рунаос)',
       ti: 'ሽወደንኛ (ሩን ዳላርና)',
+      yua: 'Sueco (runas ti’ Dalarna)',
     },
     numbersLike: 'sv',
     pluralsLike: 'sv',
@@ -481,6 +520,7 @@ export const allLanguages = [
       vi: 'Tiếng Hán thượng cổ (giáp cốt, thời đầu)',
       udm: 'вашкала китай (лы вылысь гожтэт, вазьгес)',
       ti: 'ጥንታዊ ቻይንኛ (ጽሑፍ ዓጽሚ፣ ቀዳማይ እዋን)',
+      yua: 'Úuchben chino (ts’íib ti’ baak, yáax)',
     },
     pluralsLike: 'id', // one form
   },
@@ -509,6 +549,7 @@ export const allLanguages = [
       vi: 'Tiếng Hán thượng cổ (giáp cốt, thời cuối)',
       udm: 'вашкала китай (лы вылысь гожтэт, бергес)',
       ti: 'ጥንታዊ ቻይንኛ (ጽሑፍ ዓጽሚ፣ ዳሕራይ እዋን)',
+      yua: 'Úuchben chino (ts’íib ti’ baak, ts’ook)',
     },
     pluralsLike: 'id', // one form
   },
