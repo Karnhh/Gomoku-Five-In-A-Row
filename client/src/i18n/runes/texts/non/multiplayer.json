@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "einn maðr eptir",
   "lastOpponentRanOutOf": "tími hins síðasta mótstǫðumanns er liðinn",
   "winnerAndReason": "{player} hefir sigr · {reason}",
-  "watching": "{spectators} horfa á",
+  "watching": "{spectators, plural, one {# horfir á} other {# horfa á}}",
   "notHereYet": "eigi kominn",
   "withdrew": "fór brott",
   "first": " · fyrst",

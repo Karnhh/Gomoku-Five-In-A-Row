@@ -13,7 +13,7 @@
   "wins": "{color} hefir sigr · {reason}",
   "youLose": "Þú hefir ósigr · {reason}",
   "openSeat": "Tómt sæti",
-  "watchingIncludingYou": "{spectators} horfa á (ok þú)",
+  "watchingIncludingYou": "{spectators, plural, one {# horfir á} other {# horfa á}} (ok þú)",
   "spectatorIsSpectatorsAreWatching": "{spectators, plural, one {# horfir á} other {# horfa á}}",
   "undoRequestedWaitingForYour": "Þú baðt at taka aptr. Bíðr vinar þíns.",
   "cancelRequest": "Hætta bœn",

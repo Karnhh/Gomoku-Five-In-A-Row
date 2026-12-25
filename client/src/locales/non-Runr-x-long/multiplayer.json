@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "ᛅᛁᚾ ᛘᛅᚦᚱ ᛁᛒᛏᛁᚱ",
   "lastOpponentRanOutOf": "ᛏᛁᛘᛁ ᚼᛁᚾᛌ ᛌᛁᚦᛅᛌᛏᛅ ᛘᚢᛏᛌᛏᛅᚢᚦᚢᛘᚬᚾᛌ ᛁᛦ ᛚᛁᚦᛁᚾ",
   "winnerAndReason": "{player} ᚼᛁᚠᛁᛦ ᛌᛁᚴᛦ · {reason}",
-  "watching": "{spectators} ᚼᚢᚱᚠᛅ ᚬ",
+  "watching": "{spectators, plural, one {# ᚼᚢᚱᚠᛁᛦ ᚬ} other {# ᚼᚢᚱᚠᛅ ᚬ}}",
   "notHereYet": "ᛅᛁᚴᛁ ᚴᚢᛘᛁᚾ",
   "withdrew": "ᚠᚢᚱ ᛒᚱᚢᛏ",
   "first": "⁠ · ᚠᚢᚱᛌᛏ",

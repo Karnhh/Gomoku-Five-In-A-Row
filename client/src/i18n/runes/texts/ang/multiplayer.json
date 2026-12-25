@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "an plegere is to lafe",
   "lastOpponentRanOutOf": "þæs ytemestan wiþerwinnan tid is agan",
   "winnerAndReason": "{player} hæfþ sige · {reason}",
-  "watching": "{spectators} sceawiaþ",
+  "watching": "{spectators, plural, one {# sceawaþ} other {# sceawiaþ}}",
   "notHereYet": "nis get her",
   "withdrew": "for aweg",
   "first": " · ærest",
