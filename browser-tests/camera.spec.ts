@@ -107,6 +107,7 @@ for (const [lang, mac, phone, desk] of [
   ['de', 'MacBook Pro-Kamera', 'Pat Kamera', 'Pat Schreibtischansicht-Kamera'],
   ['sv', 'MacBook Pro-kamera', 'Pat kamera', 'Pat Bordsvisning-kamera'],
   ['yue', 'MacBook Pro相機', 'Pat相機', 'Pat桌上視角相機'],
+  ['ko', 'MacBook Pro 카메라', 'Pat 카메라', 'Pat 데스크뷰 카메라'],
 ])
   test(`the cameras of a Mac are known in other languages too: ${lang}`, async ({ visit }) => {
     const visitor = await openCamera(
@@ -128,6 +129,7 @@ for (const [lang, mac, phone, desk] of [
 for (const [lang, front, main, two] of [
   ['de', 'Frontkamera', 'Rückkamera', 'Duale Rückkamera'],
   ['pl', 'Kamera przednia', 'Kamera tylna', 'Podwójna kamera tylna'],
+  ['ko', '전면 카메라', '후면 카메라', '후면 듀얼 카메라'],
 ])
   test(`a phone starts with its main lens, also where only the names tell the sides: ${lang}`, async ({ visit }) => {
     const { page } = await openCamera(

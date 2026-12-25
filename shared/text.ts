@@ -10,6 +10,8 @@ const JOINER = '\u2060';
 const SOFT_HYPHEN = '\u00ad';
 /** letters of the Thai block */
 const TH = '\\u0E00-\\u0E7F';
+/** Korean syllables */
+const KO = '\\uAC00-\\uD7A3';
 
 /** Thai words that count or measure the number before them (Thai has no spaces, so whatever follows is fine) */
 const TH_UNITS = 'ตัว|ตา|คน|วินาที|นาที|วิ|ชั้น|จุด|ครั้ง|เม็ด|แถว|ช่อง|แบบ|ข้อ|รอบ|เท่า|ตำแหน่ง|ทาง|ด่าน';
@@ -23,8 +25,8 @@ const RANGE = /(\p{Nd}) ([×x–-]) (?=\p{Nd})/gu;
 const TIGHT_RANGE = /([\p{Nd}α]–)(?=[\p{Nd}β])/gu;
 /** a number and the unit after it: "5 ตัว", "5 minutes", "1.0 วินาที" (but not "15 ใคร") */
 const UNIT_AFTER = new RegExp(`(\\d) (?=(?:${TH_UNITS})|(?:${EN_UNITS})(?![A-Za-z])|%)`, 'g');
-/** a word and a short number after it: "Player 1", "ผู้เล่น 8", "Move 21" (not times or decimals) */
-const LABEL_NUMBER = new RegExp(`([A-Za-z${TH}]) (?=\\d{1,3}(?![\\d.,:]))`, 'g');
+/** a word and a short number after it: "Player 1", "ผู้เล่น 8", "관문 2", "Move 21" (not times or decimals) */
+const LABEL_NUMBER = new RegExp(`([A-Za-z${TH}${KO}]) (?=\\d{1,3}(?![\\d.,:]))`, 'g');
 
 /** kana and kanji, also in Cantonese */
 const JA = '\\u3041-\\u30ff\\u4e00-\\u9fff';

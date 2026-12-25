@@ -57,6 +57,14 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - `keepTogether()` in [`shared/text.ts`](../../../shared/text.ts) keeps a number with its counter (`5手`, `5分鐘`, `第3節`) by adding U+2060. Do not type it in a text.
 - A text that names a button or a tab puts its exact label in `「」`.
 
+## Korean
+
+- One entry: the standard of South Korea, in polite sentences that end in `-습니다`; buttons are nouns or end in `-기`.
+- The letters come from the visitor's device; no font is downloaded. [`i18n/korean.css`](../i18n/korean.css) names the fonts and lets a line end only between words.
+- A particle depends on the last sound of the word before it (`돌을`, `수를`). Do not put `은/는`, `이/가`, `을/를` or `(으)로` right after a value whose sound can differ, such as `{color}` or `{player}`: write `{color} 차례` or `{color} 쪽이`. `에`, `에서` and `의` fit every word.
+- A number and its counter have no space between them: `5초`, `3명`. `keepTogether()` ties a number to the word before it (`관문 2`).
+- Shapes have the names players use: 열린 4, 막힌 4, 띈 3, 사삼, 사사, 쌍삼.
+
 ## Polish
 
 `keepTogether()` ties a one-letter word (`w`, `z`, `i`, `o`…) to the next one with a no-break space, so that no line ends in it. Do not type it in a text.
