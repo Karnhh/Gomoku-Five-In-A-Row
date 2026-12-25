@@ -14,7 +14,7 @@ const { headers, redirects } = JSON.parse(
   readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8'),
 ) as {
   headers: { headers: { key: string; value: string }[] }[];
-  redirects: { source: string; has: { key: string; value: string }[]; destination: string }[];
+  redirects: { source: string; has: { key: string; value: { inc: string[] } }[]; destination: string }[];
 };
 const HEADERS = {
   ...Object.fromEntries(headers[0].headers.map(({ key, value }) => [key, value])),
@@ -95,7 +95,7 @@ export class Host {
     }
     const path = new URL(request.url ?? '/', 'http://localhost').pathname; // without any ".."
     for (const { source, has, destination } of redirects) {
-      const here = has.every(({ key, value }) => request.headers[key] === value);
+      const here = has.every(({ key, value }) => value.inc.includes(String(request.headers[key])));
       if (!here || !new RegExp(`^${source.replace(':path', '')}$`).test(path)) continue;
       response.writeHead(307, { Location: destination }).end();
       return;

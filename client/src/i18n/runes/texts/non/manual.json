@@ -110,7 +110,7 @@
   "browserStorageAndConnections": "Þat er vindauga geymir ok bǫnd",
   "yourBrowserTriesToRemember": "Vindauga þitt reynir at muna tungu þína, ásýnd ok sæti í hverri stofu. “Fara ór stofu” tekr aptr játun þína eða bœn um annat tafl. Sæti þitt stendr, svá at þú mátt koma aptr með marki stofu í sama vindauga. Ef margir eiga vélina, vel “Tak lykil minn brott af þessi vél” áðr þú staðfestir, ok lúk ǫðrum blǫðum þeirar stofu. Er lykill er brott eða gǫgn staðarins, gefr mark stofu eitt eigi sæti þitt aptr.",
   "serverUsesValueDerivedFrom": "Þjónninn nýtir í minni tǫlu gǫrva af IP þínu til at takmarka bœnir. Saga tafla hefir eigi IP. Þeir er hýsa þjón ok safn mega nýta gǫgn bands eptir sínum lǫgum.",
-  "countryIsNotSaved": "Vercel, er hýsir þenna stað, segir honum ór hverju landi band kømr. Staðrinn er lokinn þar er lǫg heimta leyfi til tafla á neti, ok myndir eru eigi lesnar þar er skilmálar spámanns banna. Landit er eigi ritat.",
+  "countryIsNotSaved": "Vercel, er hýsir þenna stað, segir honum ór hverju landi band kømr. Staðrinn er lokinn í sumum lǫndum fyrir lǫg þeira um tǫfl á neti, ok myndir eru eigi lesnar þar er skilmálar spámanns banna. Landit er eigi ritat.",
   "onlinePlayIsOffThis": "Tafl á neti er eigi á. Þessi vél má þó muna tungu þína ok ásýnd.",
   "whyDoesScoreOfSame": "Hví skiptisk tala sama borðs?",
   "scoreDependsOnDepthReached": "Talan fylgir dýpt er nát er, ok dýpt 1, 3, 5 gefr optast hærri tǫlu en 2, 4, 6. Ber at eins saman tǫlur sǫmu leitar; rǫð leika stendr optast.",

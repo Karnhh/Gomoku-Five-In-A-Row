@@ -37,10 +37,11 @@ export function tokenMatches(stored: string, token: string | undefined): boolean
 // ---------- countries the site stays out of ----------
 
 /**
- * Vietnam asks everyone who offers online games there, also from abroad and for free, for a company and a
- * license (Decree 147/2024/ND-CP, article 37). client/vercel.json shuts the pages there; this shuts the API.
+ * Countries where the site does not open: the law there asks for a license, a rating or a registration that
+ * a free student project does not have, or may ask for it, or the host may not serve the country. README.md
+ * has the reasons and sources. client/vercel.json shuts the pages there; this shuts the API.
  */
-const CLOSED_COUNTRIES = ['VN'];
+const CLOSED_COUNTRIES = ['BR', 'CN', 'CU', 'ID', 'IR', 'KP', 'KR', 'TR', 'TW', 'VN'];
 
 /** Reads the country Vercel tells from the connection. It is used for this answer only and not kept. */
 export function shutOut(req: Request, env: NodeJS.ProcessEnv = process.env): boolean {

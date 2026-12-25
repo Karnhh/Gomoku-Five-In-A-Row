@@ -110,7 +110,7 @@
   "browserStorageAndConnections": "Browser storage and connections",
   "yourBrowserTriesToRemember": "Your browser tries to remember your language, appearance settings and seat in each room. “Leave room” cancels your readiness or pending rematch request. Your seat stays reserved so you can return with the room code in the same browser. On a shared device, select “Remove my saved access on this device” before confirming and close other tabs for that room. After removing access or clearing site data, the room code alone won’t restore your seat.",
   "serverUsesValueDerivedFrom": "The server uses a value derived from your IP address in memory to limit requests. Game history omits raw IP addresses. Hosting and database providers may process connection data under their own policies.",
-  "countryIsNotSaved": "Vercel, which hosts this site, tells it which country a connection comes from. The site stays closed where the law requires a licence for online games, and picture reading is off where the model service’s terms require it. The country is not saved.",
+  "countryIsNotSaved": "Vercel, which hosts this site, tells it which country a connection comes from. The site is closed in some countries because of their laws on online games, and picture reading is off where the model service’s terms require it. The country is not saved.",
   "onlinePlayIsOffThis": "Online play is off. This device can still remember your language and appearance settings.",
   "whyDoesScoreOfSame": "Why does the score of the same position change?",
   "scoreDependsOnDepthReached": "The score depends on the depth reached, and odd depths tend to score higher than even ones. Only compare scores from the same run; the ranking of moves is usually stable.",

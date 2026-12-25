@@ -243,17 +243,19 @@ test('the site and its API are shut in the same countries', async (t) => {
   const from = (country?: string) =>
     ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
   const vercel = { VERCEL: '1' };
-  assert.equal(shutOut(from('VN'), vercel), true);
-  for (const country of ['TH', 'US', 'KR', '', undefined]) assert.equal(shutOut(from(country), vercel), false);
+  for (const country of ['TH', 'US', 'HK', '', undefined]) assert.equal(shutOut(from(country), vercel), false);
   assert.equal(shutOut(from('VN'), {}), false); // elsewhere anyone could send this header
 
   const settings = JSON.parse(readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8')) as {
-    redirects: { has: { key: string; value: string }[]; permanent: boolean }[];
+    redirects: { has: { key: string; value: { inc: string[] } }[]; permanent: boolean }[];
   };
   const [rule, ...others] = settings.redirects;
   assert.deepEqual(others, []);
   assert.equal(rule.has[0].key, 'x-vercel-ip-country');
-  assert.equal(shutOut(from(rule.has[0].value), vercel), true);
+  const closed = Array.from({ length: 26 * 26 }, (_, i) =>
+    String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
+  ).filter((country) => shutOut(from(country), vercel));
+  assert.deepEqual(rule.has[0].value.inc, closed);
   assert.equal(rule.permanent, false); // a browser may not remember it: the visitor travels, or the law changes
 
   const before = process.env.VERCEL;
