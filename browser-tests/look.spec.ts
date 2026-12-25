@@ -230,7 +230,7 @@ test.describe('the checks find a planted fault', () => {
     const { page } = await visit({ lang: 'yua-Maya', size: [340, 700], bypassCSP: true });
     await page.goto('/manual');
     await settled(page);
-    await page.addStyleTag({ content: 'main p, main li { word-break: break-all !important }' });
+    await page.addStyleTag({ content: 'html:not(#x) main :is(p, li) { word-break: break-all !important }' });
     await expect.poll(() => page.evaluate(lineFaults)).toContainEqual(expect.stringContaining('ends within'));
   });
 

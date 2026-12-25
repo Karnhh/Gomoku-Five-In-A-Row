@@ -38,6 +38,10 @@ html[lang$='-Maya'] :not(.brand, code, a) {
   word-break: keep-all !important;
   overflow-wrap: normal !important;
 }
+/* An address is one long word, wider than the narrowest phones. */
+html[lang$='-Maya'] a[href^='http'] {
+  overflow-wrap: break-word;
+}
 /* Two signs make a block: space between letters would push them apart. */
 html[lang$='-Maya'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
   letter-spacing: normal !important;
