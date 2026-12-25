@@ -64,6 +64,11 @@ test('a Vietnamese number stays with the words around it', () => {
   assert.equal(keepTogether('khoảng 10⁵ nút, 15 dòng chữ', 'vi'), `khoảng${N}10⁵${N}nút, 15${N}dòng chữ`);
 });
 
+test('an Udmurt number stays with its ending and with what it counts', () => {
+  assert.equal(keepTogether('1-тӥ капка, 5 вамыш', 'udm'), `1-\u2060тӥ капка, 5${N}вамыш`);
+  assert.equal(keepTogether('MAX-лы ог 10⁵ герӟет', 'udm'), `MAX-\u2060лы ог 10⁵${N}герӟет`);
+});
+
 test('a Korean number stays with the word before it', () => {
   assert.equal(keepTogether('플레이어 1 차례'), `플레이어${N}1 차례`);
   assert.equal(keepTogether('백돌 6개와 약 10⁷⁰'), `백돌${N}6개와 약${N}10⁷⁰`);

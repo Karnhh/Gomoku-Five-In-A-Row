@@ -43,6 +43,10 @@ const KA_LONG_WORD = /[ა-ჰ]{8,}/g;
 /** the end of a syllable: the next one starts with the last consonant before a vowel */
 const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
 
+/** Udmurt endings joined to digits or Latin letters: "1-тӥ", "MAX-лы"; and "5 вамыш": what a number counts */
+const UDM_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}⁰¹²³⁴-⁹)]-)(?=\p{Script=Cyrillic})/gu;
+const UDM_AFTER = /([\p{Nd}⁰¹²³⁴-⁹]) (?=\p{Script=Cyrillic})/gu;
+
 /** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
 const LAISUE_INSIDE =
   /([ก-ฮ\u0e30\u0e32\u0e40-\u0e44](?:[\u0e34-\u0e3a]|\u0e48|\u0e49)*)(?=[ก-ฮ\u0e30\u0e32\u0e40-\u0e44])/g;
@@ -79,6 +83,7 @@ export const withoutAccents = (text: string) =>
 export function keepTogether(text: string, lang?: string): string {
   if (lang === 'pl') text = text.replace(PL_SHORT, (_, before, words) => before + words.replace(/ /g, NBSP));
   if (lang === 'ka') text = georgian(text);
+  if (lang === 'udm') text = text.replace(UDM_ENDING, `$1${JOINER}`).replace(UDM_AFTER, `$1${NBSP}`);
   if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);

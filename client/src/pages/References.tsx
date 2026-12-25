@@ -158,6 +158,16 @@ export default function References() {
               ),
             })}
           </li>
+          <li>
+            {rich('references.wordsCheckedAgainst', {
+              language: languageName('udm', lang) ?? 'Udmurt',
+              dataset: (
+                <a href="https://github.com/timarkh/uniparser-grammar-udm" target="_blank" rel="noreferrer">
+                  uniparser-udmurt (T. Arkhangelskiy, MIT)
+                </a>
+              ),
+            })}
+          </li>
           {(['Sumerian', 'Akkadian'] as const).map((name) => (
             <li key={name}>
               {rich('references.wordsCheckedAgainst', {
