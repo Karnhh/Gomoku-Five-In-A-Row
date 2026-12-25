@@ -110,7 +110,7 @@
   "browserStorageAndConnections": "Dữ liệu trong trình duyệt và kết nối",
   "yourBrowserTriesToRemember": "Trình duyệt sẽ cố nhớ ngôn ngữ, cài đặt hiển thị và chỗ ngồi của bạn trong từng phòng. “Rời phòng” sẽ hủy trạng thái sẵn sàng hoặc lời mời đấu lại đang chờ. Chỗ ngồi vẫn được giữ để bạn quay lại bằng mã phòng trong cùng trình duyệt. Trên thiết bị dùng chung, hãy chọn “Xóa quyền vào phòng đã lưu trên thiết bị này” trước khi xác nhận và đóng các tab khác của phòng đó. Sau khi xóa quyền hoặc xóa dữ liệu trang, chỉ có mã phòng thì không lấy lại được chỗ.",
   "serverUsesValueDerivedFrom": "Máy chủ giữ trong bộ nhớ một giá trị tính từ địa chỉ IP của bạn để giới hạn số yêu cầu. Lịch sử ván cờ không chứa địa chỉ IP gốc. Nhà cung cấp máy chủ và cơ sở dữ liệu có thể xử lý dữ liệu kết nối theo chính sách của họ.",
-  "countryIsNotSaved": "Vercel, nơi đặt trang web này, cho trang biết kết nối đến từ quốc gia nào. Trang đóng cửa ở một số nước vì luật về trò chơi trực tuyến ở đó, và chức năng đọc ảnh tắt ở những nơi mà điều khoản của dịch vụ mô hình yêu cầu. Thông tin về quốc gia không được lưu lại.",
+  "countryIsNotSaved": "Vercel, nơi đặt trang web này, cho trang biết kết nối đến từ quốc gia nào. Hiện tại trang chỉ mở tại Thái Lan. Thông tin về quốc gia không được lưu lại.",
   "onlinePlayIsOffThis": "Chế độ trực tuyến đang tắt. Thiết bị này vẫn có thể nhớ ngôn ngữ và cài đặt hiển thị của bạn.",
   "whyDoesScoreOfSame": "Vì sao điểm của cùng một thế cờ lại thay đổi?",
   "scoreDependsOnDepthReached": "Điểm phụ thuộc vào độ sâu đạt được, và độ sâu lẻ thường cho điểm cao hơn độ sâu chẵn. Chỉ nên so sánh các điểm trong cùng một lần tìm; thứ hạng của các nước đi thường ổn định.",

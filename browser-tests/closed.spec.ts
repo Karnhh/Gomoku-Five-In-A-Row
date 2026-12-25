@@ -1,8 +1,8 @@
-// In a country where the site may not offer its game, every address leads to one page that says so.
+// The site is open in Thailand only. Anywhere else every address leads to one page that says so.
 import { expect, test } from './support/visitor.ts';
 import { SITE_URL } from './support/addresses.ts';
 
-test('visitors in a closed country get the page that says so and nothing else, all others the site', async ({
+test('visitors from abroad get the page that says so and nothing else, those in Thailand the site', async ({
   browser,
   request,
 }) => {
@@ -22,6 +22,6 @@ test('visitors in a closed country get the page that says so and nothing else, a
   expect(files.filter((file) => file.startsWith('/assets/'))).toEqual([]);
   await context.close();
 
-  const elsewhere = await request.get(SITE_URL + '/play', { headers: { 'x-vercel-ip-country': 'TH' } });
-  expect(await elsewhere.text()).toContain('/assets/index-');
+  const atHome = await request.get(SITE_URL + '/play', { headers: { 'x-vercel-ip-country': 'TH' } });
+  expect(await atHome.text()).toContain('/assets/index-');
 });
