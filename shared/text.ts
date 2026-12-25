@@ -59,8 +59,21 @@ const LOOSE_MARK = / ([·:])(?= )/g;
 /** "ต่าง ๆ": nor does the Thai sign that repeats a word */
 const TH_REPEAT = / (?=ๆ)/g;
 
+/** "5 giây", "10⁵ nút": Vietnamese words that count or measure the number before them */
+const VI_UNITS =
+  'giao điểm|giây|phút|năm|người|nước|quân|nút|lá|lần|góc|cổng|dòng|dãy|ô|bước|triệu|nghìn|tỷ|cách|chỗ|điểm|lượt';
+const VI_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${VI_UNITS})(?!\\p{L}))`, 'gu');
+
 /** Polish words of one letter ("w", "i", "z"), which never end a line in print. */
 const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
+
+/** Lower case and no accents, so "viet" finds "Việt" and "duc" finds "Đức". Thai and Indic vowel signs are kept. */
+export const withoutAccents = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/đ/g, 'd');
 
 /** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
 export function keepTogether(text: string, lang?: string): string {
@@ -71,6 +84,7 @@ export function keepTogether(text: string, lang?: string): string {
   text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
+  if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
   return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);
 }

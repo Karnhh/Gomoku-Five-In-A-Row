@@ -18,10 +18,22 @@ const OWN_FONTS: Partial<Record<Lang, [family: string, letter: string]>> = {
   'sv-Runr-x-dalrunor': ['Runes Dalarna', 'ᚱ'],
 };
 
+/** Languages that need more than the Latin file of the site's font, which is split by script. */
+const LETTERS: Partial<Record<Lang, string>> = { th: 'กa', vi: 'aữ' };
+
+/** A letter from every file of the site's font that a language needs. */
+export const lettersOf = (lang: Lang) => LETTERS[lang] ?? 'a';
+
+/** Fetches the files of the site's font that have these letters, in all its weights. */
+export const loadSiteFont = (letters: string) =>
+  Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(`${w} 1em "IBM Plex Sans Thai"`, letters)));
+
 /** Fetches the font a language needs, if any. Fails if it cannot: a page of empty boxes helps nobody. */
 export async function loadOwnFont(lang: Lang): Promise<void> {
+  if (!('fonts' in document)) return;
+  if (LETTERS[lang]) await loadSiteFont(LETTERS[lang]).catch(() => undefined); // the device has these letters too
   const font = OWN_FONTS[lang];
-  if (!font || !('fonts' in document)) return;
+  if (!font) return;
   // both weights, or the headings would stay empty a moment longer than the text
   const faces = await Promise.all([400, 700].map((w) => document.fonts.load(`${w} 1em "${font[0]}"`, font[1])));
   if (!faces[0].length) throw new Error(`No font for ${lang}`);

@@ -59,6 +59,11 @@ test('a Japanese number stays with its counter and the word before it', () => {
   assert.equal(keepTogether('玩家1行先，每人5分鐘'), `玩家${J}1${J}行先，每人5${J}分${J}鐘`);
 });
 
+test('a Vietnamese number stays with the words around it', () => {
+  assert.equal(keepTogether('Người 1 có 5 giây', 'vi'), `Người${N}1 có 5${N}giây`);
+  assert.equal(keepTogether('khoảng 10⁵ nút, 15 dòng chữ', 'vi'), `khoảng${N}10⁵${N}nút, 15${N}dòng chữ`);
+});
+
 test('a Korean number stays with the word before it', () => {
   assert.equal(keepTogether('플레이어 1 차례'), `플레이어${N}1 차례`);
   assert.equal(keepTogether('백돌 6개와 약 10⁷⁰'), `백돌${N}6개와 약${N}10⁷⁰`);

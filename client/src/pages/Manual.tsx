@@ -1,7 +1,7 @@
 // The user manual (/manual): how to use each page and what online games record (#privacy).
 import { type CSSProperties, useLayoutEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { plainSpaces } from '@gomoku/shared/text';
+import { plainSpaces, withoutAccents } from '@gomoku/shared/text';
 import { Contents } from '../components/Studio.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { type MessageKey, useLang } from '../i18n/index.tsx';
@@ -9,6 +9,7 @@ import { searchKey } from '../i18n/lai-sue-thai/spelling.ts';
 
 const searchable = (text: string, lang: string) => {
   const plain = plainSpaces(text).trim().toLowerCase();
+  if (lang === 'vi') return withoutAccents(plain); // often typed without its marks
   return lang === 'th-x-laisue' ? searchKey(plain) : plain;
 };
 

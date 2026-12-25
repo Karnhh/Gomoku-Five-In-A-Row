@@ -1,5 +1,6 @@
 // The site's languages, which one to start in, and where the choice is saved. To add a language, see
 // locales/README.md.
+import { withoutAccents } from '@gomoku/shared/text';
 import { searchKey } from './lai-sue-thai/spelling.ts';
 import { NAMES_IN_RUNES } from './runes/names.ts';
 
@@ -42,6 +43,7 @@ export const allLanguages = [
       ja: 'ラーイスータイ（スコータイ文字）',
       ko: '라이스타이 (수코타이 문자)',
       yue: '素可泰古泰文',
+      vi: 'Lai Sue Thai (chữ Sukhothai)',
     },
     numbersLike: 'th-u-nu-thai',
     pluralsLike: 'th',
@@ -66,6 +68,7 @@ export const allLanguages = [
       ja: 'フリウリ語',
       ko: '프리울리어',
       yue: '弗留利文',
+      vi: 'Tiếng Friuli',
     },
     numbersLike: 'it',
   },
@@ -84,6 +87,7 @@ export const allLanguages = [
       yue: '洪斯呂克文，拼音式',
       pl: 'hunsrik, zapis fonetyczny',
       ka: 'ჰუნსრიკული, ფონეტიკური',
+      vi: 'Tiếng Hunsrik, viết theo âm',
     },
     numbersLike: 'pt',
     pluralsLike: 'de',
@@ -103,6 +107,7 @@ export const allLanguages = [
       yue: '洪斯呂克文，德文式',
       pl: 'hunsrik, zapis niemiecki',
       ka: 'ჰუნსრიკული, გერმანული',
+      vi: 'Tiếng Hunsrik, viết kiểu Đức',
     },
     numbersLike: 'pt',
     pluralsLike: 'de',
@@ -124,6 +129,7 @@ export const allLanguages = [
       ko: '바울레어',
       sv: 'baule',
       yue: '鮑勒文',
+      vi: 'Tiếng Baoulé',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word after the noun shows the number
@@ -143,9 +149,11 @@ export const allLanguages = [
       ja: 'スワジ語',
       ko: '스와티어',
       yue: '史瓦濟文',
+      vi: 'Tiếng Swati',
     },
     numbersLike: 'af', // 1 234,5
   },
+  { code: 'vi', name: 'Tiếng Việt', names: { 'th-x-laisue': 'วยดนาม' } },
   { code: 'yue', name: '廣東話', names: { 'th-x-laisue': 'กวางตุ้ง' } },
   { code: 'ja', name: '日本語', names: { 'th-x-laisue': 'ญี่ปุ่น' } },
   { code: 'ko', name: '한국어', names: { 'th-x-laisue': 'เกาหลี' } },
@@ -164,6 +172,7 @@ export const allLanguages = [
       ja: 'タヒチ語',
       ko: '타히티어',
       yue: '大溪地文',
+      vi: 'Tiếng Tahiti',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word before the noun shows the number
@@ -192,6 +201,7 @@ export const allLanguages = [
       ty: 'Tumera tahito',
       'egy-Egyp': '𓋴𓅱𓅓𓂋𓈉',
       'akk-Xsux': '𒅴𒋗𒈨𒊑',
+      vi: 'Tiếng Sumer',
     },
   },
   {
@@ -217,6 +227,7 @@ export const allLanguages = [
       ty: '’Atati tahito',
       'egy-Egyp': '𓄿𓎡𓂧𓈉',
       'sux-Xsux': '𒅴𒌵',
+      vi: 'Tiếng Akkad',
     },
   },
   {
@@ -241,6 +252,7 @@ export const allLanguages = [
       ja: 'ゴート語（古フサルク）',
       ko: '고트어 (구 푸사르크)',
       ty: 'Toti (runa tahito)',
+      vi: 'Tiếng Goth (rune Futhark cổ)',
     },
   },
   {
@@ -265,6 +277,7 @@ export const allLanguages = [
       ja: '古英語（アングロサクソン・ルーン）',
       ko: '고대 영어 (앵글로색슨 룬)',
       ty: 'Peretāne tahito (runa)',
+      vi: 'Tiếng Anh cổ (rune Futhorc)',
     },
   },
   {
@@ -289,6 +302,7 @@ export const allLanguages = [
       ja: '古ノルド語（長枝ルーン）',
       ko: '고대 노르드어 (긴 가지 룬)',
       ty: 'Norese tahito (runa roa)',
+      vi: 'Tiếng Bắc Âu cổ (rune nhánh dài)',
     },
   },
   {
@@ -313,6 +327,7 @@ export const allLanguages = [
       ja: '古ノルド語（短枝ルーン）',
       ko: '고대 노르드어 (짧은 가지 룬)',
       ty: 'Norese tahito (runa poto)',
+      vi: 'Tiếng Bắc Âu cổ (rune nhánh ngắn)',
     },
   },
   {
@@ -337,6 +352,7 @@ export const allLanguages = [
       ja: '古ノルド語（無幹ルーン）',
       ko: '고대 노르드어 (줄기 없는 룬)',
       ty: 'Norese tahito (runa pou ’ore)',
+      vi: 'Tiếng Bắc Âu cổ (rune không thân)',
     },
   },
   {
@@ -361,6 +377,7 @@ export const allLanguages = [
       ja: '古ノルド語（中世ルーン）',
       ko: '고대 노르드어 (중세 룬)',
       ty: 'Norese tahito (runa ’ōteatea)',
+      vi: 'Tiếng Bắc Âu cổ (rune trung đại)',
     },
   },
   {
@@ -385,6 +402,7 @@ export const allLanguages = [
       ja: 'スウェーデン語（ダーラナ・ルーン）',
       ko: '스웨덴어 (달라르나 룬)',
       ty: 'Tuete (runa no Dalarna)',
+      vi: 'Tiếng Thụy Điển (rune Dalarna)',
     },
     numbersLike: 'sv',
     pluralsLike: 'sv',
@@ -411,6 +429,7 @@ export const allLanguages = [
       ja: '上古中国語（甲骨文・前期）',
       ko: '상고 중국어 (갑골문, 전기)',
       ty: 'Tinitō tahito (mātāmua)',
+      vi: 'Tiếng Hán thượng cổ (giáp cốt, thời đầu)',
     },
     pluralsLike: 'id', // one form
   },
@@ -436,6 +455,7 @@ export const allLanguages = [
       ja: '上古中国語（甲骨文・後期）',
       ko: '상고 중국어 (갑골문, 후기)',
       ty: 'Tinitō tahito (hope’a)',
+      vi: 'Tiếng Hán thượng cổ (giáp cốt, thời cuối)',
     },
     pluralsLike: 'id', // one form
   },
@@ -523,13 +543,8 @@ export const numberLocales = (code: string): string[] => {
 /** The same for plural rules. */
 export const pluralLocales = (code: string): string[] => [code, entry(code)?.pluralsLike ?? 'en', 'en'];
 
-/** Ignores case and accents, so "turkce" finds Türkçe. Thai and Indic vowel signs are kept. */
-const plain = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+/** Ignores case and accents, so "turkce" finds Türkçe. */
+const plain = (text: string) => withoutAccents(text).trim();
 
 /**
  * The languages that match what was typed: a code, the language's own name, or its name in any of

@@ -46,6 +46,8 @@ test('finds a language by its own name, the name readers use, or its code', () =
   // Hunsrik in German-based spelling may follow
   for (const typed of ['Deutsch', 'german', 'เยอรมัน', 'DE']) assert.equal(codes(typed)[0], 'de', typed);
   assert.deepEqual(codes('turkce'), ['tr']);
+  assert.equal(codes('tieng viet')[0], 'vi');
+  assert.equal(codes('tieng duc', ['vi'])[0], 'de'); // Tiếng Đức
   assert.deepEqual(codes('فار'), ['fa']);
   assert.deepEqual(codes('เนปาล'), ['ne']);
   assert.deepEqual(codes('pona'), ['tok']);
