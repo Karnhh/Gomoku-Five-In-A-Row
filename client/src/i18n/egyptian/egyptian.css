@@ -74,6 +74,7 @@
       b:not(
         [lang|='egy'],
         [lang$='-Xsux'],
+        [lang$='-Maya'],
         [lang*='-Runr'],
         [lang|='ja'],
         [lang|='yue'],

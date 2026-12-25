@@ -90,6 +90,7 @@ html[lang|='och']
       b:not(
         [lang|='och'],
         [lang*='-Runr'],
+        [lang$='-Maya'],
         [lang|='egy'],
         [lang$='-Xsux'],
         [lang|='ja'],

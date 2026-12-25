@@ -155,7 +155,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Japanese         | 日本語                     |                                                                     |
 | Korean           | 한국어                     |                                                                     |
 | Tahitian         | Reo Tahiti                 |                                                                     |
-| Yucatec Maya     | Maayat’aan                 | as spoken in Yucatán today                                          |
+| Yucatec Maya     | Maayat’aan, and in glyphs  | also in the signs of the ancient cities, with Maya numbers          |
 | Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                               |
 | Sumerian         | 𒅴𒂠                         | in cuneiform, with numbers that count in sixties                    |
 | Akkadian         | 𒀝𒅗𒁺𒌑                       | the Babylonian of Hammurabi’s time, in cuneiform                    |
@@ -815,7 +815,7 @@ flowchart TB
 | ญี่ปุ่น        | 日本語                     |                                                  |
 | เกาหลี      | 한국어                     |                                                  |
 | ตาฮิตี       | Reo Tahiti                 |                                                  |
-| มายายูกาตัน  | Maayat’aan                 | แบบที่พูดในยูกาตันทุกวันนี้                               |
+| มายายูกาตัน  | Maayat’aan และอักษรภาพ      | มีแบบอักษรภาพของเมืองโบราณด้วย ใช้ตัวเลขมายา           |
 | อียิปต์โบราณ  | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                        |
 | สุเมเรียน    | 𒅴𒂠                         | เป็นอักษรลิ่ม และใช้ตัวเลขฐานหกสิบ                      |
 | อัคคาเดียน   | 𒀝𒅗𒁺𒌑                       | เป็นอักษรลิ่ม ภาษาบาบิโลนสมัยพระเจ้าฮัมมูราบี              |

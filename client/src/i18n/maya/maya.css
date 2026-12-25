@@ -1,0 +1,78 @@
+/* Yucatec Maya in syllable signs. The font was drawn for this site: font/ has its sources. Everything but
+   the font applies to a page in these signs, and to their name in the language menu. */
+@font-face {
+  font-family: 'Maya Blocks';
+  src: url('./maya-blocks-400.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: block; /* empty for a moment rather than boxes */
+  size-adjust: 118%; /* a block holds two signs */
+  unicode-range: U+20, U+A0, U+2BC, U+FF41-FF5A, U+1D2E0-1D2F3;
+}
+@font-face {
+  font-family: 'Maya Blocks';
+  src: url('./maya-blocks-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+  size-adjust: 118%;
+  unicode-range: U+20, U+A0, U+2BC, U+FF41-FF5A, U+1D2E0-1D2F3;
+}
+
+/* Numbered lists count in twenties too. */
+@counter-style maya {
+  system: numeric;
+  symbols: '\1D2E0' '\1D2E1' '\1D2E2' '\1D2E3' '\1D2E4' '\1D2E5' '\1D2E6' '\1D2E7' '\1D2E8' '\1D2E9' '\1D2EA' '\1D2EB'
+    '\1D2EC' '\1D2ED' '\1D2EE' '\1D2EF' '\1D2F0' '\1D2F1' '\1D2F2' '\1D2F3';
+  suffix: ' ';
+}
+html[lang$='-Maya'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: maya;
+}
+
+[lang$='-Maya'] {
+  --font: 'Maya Blocks', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Maya Blocks', ui-monospace, monospace;
+  font-family: var(--font);
+}
+/* A line never ends within a word, whose letters make signs together. Names in Latin letters may break. */
+html[lang$='-Maya'] :not(.brand, code, a) {
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+/* An address is one long word, wider than the narrowest phones. */
+html[lang$='-Maya'] a[href^='http'] {
+  overflow-wrap: break-word;
+}
+/* Two signs make a block: space between letters would push them apart. */
+html[lang$='-Maya'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+html[lang$='-Maya'] :is(p, li, td, th, .page h1, h2, h3, summary, .callout, .thinking > span) {
+  line-height: 1.75;
+}
+
+/* What stays in letters sits on the line as on every other page: the name of the site, the code of
+   the language, and the names of the others in the menu but for those with a font of their own. */
+html[lang$='-Maya']
+  :is(
+    .brand,
+    .lang-code,
+    .lang-list
+      b:not(
+        [lang$='-Maya'],
+        [lang$='-Xsux'],
+        [lang|='egy'],
+        [lang*='-Runr'],
+        [lang|='ja'],
+        [lang|='yue'],
+        [lang|='ko'],
+        [lang|='och'],
+        [lang='th-x-laisue']
+      )
+  ) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+/* So do the numbers on the stones of the player cards, and the check mark of a player who is ready. */
+html[lang$='-Maya'] .ready-mark,
+html[lang$='-Maya'] .chip-stone::after {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}

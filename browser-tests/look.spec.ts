@@ -8,6 +8,7 @@ import {
   expectReadableColors,
   expectWholeLetters,
   layoutFaults,
+  lineFaults,
   settled,
 } from './support/look.ts';
 import { openRoom } from './support/room.ts';
@@ -176,7 +177,7 @@ for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux', 'got-Runr', 'och-x-early
   });
 
 // These have marks that may not start a line; the other languages have commas, tested with German.
-for (const lang of ['ja', 'yue', 'ko', 'ti', 'th', 'egy-Egyp', 'akk-Xsux', 'got-Runr', 'och-x-early', 'de'])
+for (const lang of ['ja', 'yue', 'ko', 'ti', 'th', 'egy-Egyp', 'akk-Xsux', 'yua-Maya', 'got-Runr', 'och-x-early', 'de'])
   test(`${lang}: no line starts with a comma or the like`, async ({ visit }) => {
     const { page } = await visit({ lang });
     for (const path of ['/play', '/play?bot=1', '/multi', '/manual', '/patterns', '/references']) {
@@ -224,6 +225,14 @@ test.describe('the checks find a planted fault', () => {
       await page.addStyleTag({ content: css.replaceAll(/;| }/g, ' !important$&') });
       await expect.poll(() => page.evaluate(layoutFaults)).toContainEqual(expect.stringContaining(fault));
     });
+
+  test('a line that ends within a Maya word', async ({ visit }) => {
+    const { page } = await visit({ lang: 'yua-Maya', size: [340, 700], bypassCSP: true });
+    await page.goto('/manual');
+    await settled(page);
+    await page.addStyleTag({ content: 'html:not(#x) main :is(p, li) { word-break: break-all !important }' });
+    await expect.poll(() => page.evaluate(lineFaults)).toContainEqual(expect.stringContaining('ends within'));
+  });
 
   test('pale text', async ({ visit }) => {
     const { page } = await visit({ bypassCSP: true });

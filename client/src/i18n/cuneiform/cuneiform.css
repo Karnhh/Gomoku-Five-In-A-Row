@@ -59,6 +59,7 @@ html[lang$='-Xsux']
       b:not(
         [lang$='-Xsux'],
         [lang|='egy'],
+        [lang$='-Maya'],
         [lang*='-Runr'],
         [lang|='ja'],
         [lang|='yue'],

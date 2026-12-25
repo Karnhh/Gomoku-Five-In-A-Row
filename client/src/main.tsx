@@ -30,6 +30,7 @@ import './i18n/baoule.css';
 import './i18n/cuneiform/cuneiform.css';
 import './i18n/egyptian/egyptian.css';
 import './i18n/lai-sue-thai/lai-sue-thai.css';
+import './i18n/maya/maya.css';
 import './i18n/oracle-bone/oracle-bone.css';
 import './i18n/runes/runes.css';
 import { applyTheme, initialTheme } from './theme.ts';
