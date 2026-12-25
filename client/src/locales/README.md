@@ -57,6 +57,16 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - The game is `ሓሙሽተ ብሓደ መስርዕ`, a stone `እምኒ` (`ኣእማን`), an intersection `ነጥቢ`, a move and a ply `ስጉምቲ` (a step), a score `ግምት` (an estimate). Shapes: `ክፉት` open, `ዕጹው` closed, `ማንታ` (twins) a fork.
 - The letters come from the visitor's device; [`i18n/ethiopic.css`](../i18n/ethiopic.css) says when a font is downloaded.
 
+## Nepali
+
+- The reader is `तपाईं` and the friend in a room is spoken of with the same respect (`माग्नुभयो`); buttons end in `-नुहोस्`. Black, White and the pieces are things: `कालोले खेल्छ`.
+- Numbers use १२३, also with a point (`०.४५`) and grouped by hundreds after the thousand (`५,४९,९४६`). Formulas, coordinates and room codes keep 0–9.
+- A case ending is joined to a Nepali word (`कालोको`) and to a value such as `{color}` or `{player}`; after Latin letters, digits and quotation marks it stands apart (`AI ले`), and `keepTogether()` keeps it on the same line. A sentence ends with `।`, with no space before it.
+- The game keeps its name, Gomoku; the goal is `एकै लहरमा पाँच`. A stone is `गोटी`, a move `चाल`, a ply `अर्धचाल`, an intersection `काटिने बिन्दु`, a square `कोठा`, a score `स्कोर`, a gate `जाँच` (a check), pruning `छँटाइ`. The game tree is a `रूख` with `जरा`, `हाँगा` and `पात`. Shapes: `खुला` open, `बन्द` closed, `रोकिएको` blocked, `दोबाटो` (where a road splits) a fork.
+- The bot is `कम्प्युटर`: `बोट` means a plant.
+- Every word was compared with the Nepali lexicon in Google's [Language Resources](https://github.com/google/language-resources) (CC BY 4.0), 54,000 words; the forms it lacks were checked by hand. No sentence was copied.
+- The letters come from the visitor's device; [`i18n/devanagari.css`](../i18n/devanagari.css) says when a font is downloaded.
+
 ## Udmurt
 
 [`udm.md`](udm.md) has the words and the rules. `keepTogether()` ties an ending to its number (`1-тӥ`) and a number to what it counts. The letters `ӝ ӟ ӥ ӧ ӵ` come from IBM Plex Sans, see [`i18n/more-letters.css`](../i18n/more-letters.css).

@@ -71,6 +71,12 @@ for (const language of allLanguages) {
     }
   });
 
+  test(`${lang}: a text that another one follows ends in a space`, () => {
+    if (lang === 'ja') return; // no spaces between words
+    for (const [key, text] of own)
+      assert.ok(!english.get(key)?.endsWith(' ') || text.endsWith(' '), `${lang} ${key} needs a space at its end`);
+  });
+
   test(`${lang}: the manual calls the player-number option what the game calls it`, () => {
     const option = own.get('multiplayer.playerNumbersOnStones');
     assert.ok(own.get('manual.showsEachStonesPlayerNumber')?.startsWith(`<b>${option}</b>`));

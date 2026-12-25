@@ -25,6 +25,7 @@ import './i18n/rtl.css';
 import './i18n/han.css';
 import './i18n/korean.css';
 import './i18n/ethiopic.css';
+import './i18n/devanagari.css';
 import './i18n/georgian.css';
 import './i18n/baoule.css';
 import './i18n/cuneiform/cuneiform.css';

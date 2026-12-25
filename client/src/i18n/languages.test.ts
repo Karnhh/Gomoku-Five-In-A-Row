@@ -6,7 +6,6 @@ const many = [
   ...languages,
   { code: 'tr', name: 'Türkçe' },
   { code: 'lt', name: 'Lietuvių' },
-  { code: 'ne', name: 'नेपाली' },
   { code: 'tok', name: 'toki pona' },
 ];
 const codes = (typed: string, readers = ['th', 'en']) => searchLanguages(many, typed, readers).map((l) => l.code);

@@ -53,6 +53,20 @@ const TI_UNITS =
 const TI_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${TI_UNITS})(?!\\p{L}))`, 'gu');
 const TI_BEFORE = /((?:ተጻዋታይ|ኣፍደገ|ክፋል|ክፋላት|ፈተነ|ዕምቈት|ምዕራፍ|ኣስታት)) (?=\d)/g;
 
+/** Nepali: "५ गोटी" and "जाँच २", a number with what it counts or numbers; and "AI ले", "१५ मा", with its case ending */
+const NE_UNITS =
+  'सेकेन्ड|सेकेन्डको|सेकेन्डमा|सेकेन्डभित्र|मिनेट|घण्टा|वर्ष|अर्धचाल|अर्धचालभित्र|अर्धचालको|चाल|चालमा|खेलाडी|जना|गोटी|बिन्दु|बिन्दुमा|कुना|कुनाले|जाँच|प्रयास|पात|नोड|रेखा|कोठा|कदम|कदमभित्र|पङ्क्ति|पटक|गुणा|अर्ब|वटा|से';
+const NE_ENDINGS = 'ले|लाई|को|का|की|मा|बाट|सँग|सम्म|देखि|भन्दा|मै|कै';
+const NE_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${NE_UNITS})(?![\\p{L}\\p{M}]))`, 'gu');
+const NE_BEFORE = /((?:खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब)) (?=\p{Nd})/gu;
+const NE_ENDING = new RegExp(
+  `(^|[\\p{Script=Latin}\\p{Script=Greek}\\p{Nd}⁰¹²³⁴-⁹)”]) (?=(?:${NE_ENDINGS})(?![\\p{L}\\p{M}]))`,
+  'gu',
+);
+
+/** a mark between two sentences: the first ends with "।", after which a line may end even before a no-break space */
+const NE_MARK = /\u00a0[·:](?= )/g;
+
 /** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
 const LAISUE_INSIDE =
   /([ก-ฮ\u0e30\u0e32\u0e40-\u0e44](?:[\u0e34-\u0e3a]|\u0e48|\u0e49)*)(?=[ก-ฮ\u0e30\u0e32\u0e40-\u0e44])/g;
@@ -90,12 +104,15 @@ export function keepTogether(text: string, lang?: string): string {
   if (lang === 'pl') text = text.replace(PL_SHORT, (_, before, words) => before + words.replace(/ /g, NBSP));
   if (lang === 'ka') text = georgian(text);
   if (lang === 'udm') text = text.replace(UDM_ENDING, `$1${JOINER}`).replace(UDM_AFTER, `$1${NBSP}`);
+  if (lang === 'ne') text = text.replace(NE_ENDING, `$1${NBSP}`);
   if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
+  if (lang === 'ne') text = text.replace(NE_MARK, `${JOINER}$&`);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
   if (lang === 'ti') text = text.replace(TI_AFTER, `$1${NBSP}`).replace(TI_BEFORE, `$1${NBSP}`);
+  if (lang === 'ne') text = text.replace(NE_AFTER, `$1${NBSP}`).replace(NE_BEFORE, `$1${NBSP}`);
   if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
   return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);

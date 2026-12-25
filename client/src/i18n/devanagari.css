@@ -1,0 +1,49 @@
+/* Nepali. Every current system has a font for its letters, so nobody downloads one: many readers have a
+   slow connection. Only where there is none (some Linux) the browser fetches IBM Plex Sans Devanagari, the
+   same design as the site's font, from this site. Latin letters and signs keep the site's font. */
+@font-face {
+  font-family: 'Devanagari';
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local('KohinoorDevanagari-Regular'),
+    local('NotoSansDevanagari-Regular'),
+    local('Noto Sans Devanagari'),
+    local('Nirmala UI'),
+    local('DevanagariSangamMN'),
+    url('@fontsource/ibm-plex-sans-devanagari/files/ibm-plex-sans-devanagari-devanagari-400-normal.woff2')
+      format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF;
+}
+@font-face {
+  font-family: 'Devanagari';
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local('KohinoorDevanagari-Semibold'),
+    local('NotoSansDevanagari-SemiBold'),
+    local('NotoSansDevanagari-Bold'),
+    local('Noto Sans Devanagari Bold'),
+    local('Nirmala UI Bold'),
+    local('DevanagariSangamMN-Bold'),
+    url('@fontsource/ibm-plex-sans-devanagari/files/ibm-plex-sans-devanagari-devanagari-600-normal.woff2')
+      format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF;
+}
+[lang|='ne'] {
+  --font: 'Devanagari', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Devanagari', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* The line along the top joins the letters of a word: any space between them would tear it. */
+:lang(ne) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+/* Numbered lists count in the same digits as the sentences. */
+:lang(ne) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: devanagari;
+}
+/* Vowels stand above and below the letters. */
+:lang(ne) :is(p, li, .callout) {
+  line-height: 1.75;
+}
