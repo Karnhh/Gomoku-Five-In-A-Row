@@ -2,7 +2,7 @@
 // and the built page gets a Content Security Policy naming exactly what it may load.
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { defineConfig, loadEnv, version as viteVersion } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -48,9 +48,13 @@ function bundledNotices(): Plugin {
   return {
     name: 'bundled-notices',
     apply: 'build',
-    generateBundle() {
+    generateBundle(_, bundle) {
       const roots = new Set<string>();
-      for (const id of this.getModuleIds()) {
+      // code, and files such as the fonts that a stylesheet of the site takes from a package
+      const files = Object.values(bundle).flatMap((f) =>
+        f.type === 'asset' ? f.originalFileNames.map((name) => resolve(import.meta.dirname, name)) : [],
+      );
+      for (const id of [...this.getModuleIds(), ...files]) {
         if (id.startsWith('\0')) continue;
         const root = id.match(/^(.+\/node_modules\/(?:@[^/]+\/)?[^/]+)\//)?.[1];
         if (root) roots.add(root);

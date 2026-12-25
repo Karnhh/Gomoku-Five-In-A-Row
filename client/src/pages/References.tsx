@@ -177,7 +177,7 @@ export default function References() {
         <h2>{t('references.fontsAndSoftware')}</h2>
         <ul className="t-list">
           <li>
-            IBM Plex Sans Thai, IBM Plex Mono (IBM Corp.)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
+            IBM Plex Sans, IBM Plex Sans Thai, IBM Plex Mono (IBM Corp.)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
             {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>

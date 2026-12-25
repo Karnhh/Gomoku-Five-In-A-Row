@@ -24,6 +24,7 @@ for (const [lang, word, size] of [
   ['en-US', 'bot', [1280, 800]],
   ['th', 'บอท', [390, 844]],
   ['ka', 'ბოტ', [844, 390]],
+  ['vi', 'choi voi bot', [844, 390]], // typed without its marks
 ] as const)
   test(`${lang}: the search leads to the heading, not to the chapter`, async ({ visit }) => {
     const reader = await visit({ lang, size });

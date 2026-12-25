@@ -49,6 +49,13 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Vietnamese
+
+- The site's own font lacks its letters (`ư`, `ạ`, `ế`); [`i18n/more-letters.css`](../i18n/more-letters.css) adds them from IBM Plex Sans, the same design. Type every letter as one character (NFC), not a letter and its marks; a test checks it.
+- The game is `cờ caro`, a stone is `quân`, a move and a ply are `nước`, an intersection is `giao điểm`. The reader is `bạn`; the friend in an online room is `bạn chơi`, so that the two do not mix.
+- Shapes have the names players use: bốn thoáng, bốn bị chặn, ba thoáng, ba nhảy, nước đôi.
+- Decimals have a comma (`0,45`) and thousands a dot (`10.000`).
+
 ## Japanese and Cantonese
 
 - Their letters come from the visitor's device; no font is downloaded. [`i18n/han.css`](../i18n/han.css) names the fonts, so that nobody gets the shapes of another country, and has the line breaking.
