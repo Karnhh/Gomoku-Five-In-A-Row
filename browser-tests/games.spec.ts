@@ -90,7 +90,7 @@ test('four players take turns until their clocks run out', async ({ visit }) => 
   const { page } = visitor;
   await page.clock.install();
   await page.goto('/multi');
-  await page.locator('.player-count-options button').filter({ hasText: '4' }).click();
+  await page.locator('.player-count-options button').nth(1).click(); // 3, 4, …, in the digits of any language
   await page.locator('.setup-card.multi-count .field').nth(1).locator('button').nth(1).click(); // 3 minutes
   await visitor.startButton.click();
   await page.clock.runFor(500);

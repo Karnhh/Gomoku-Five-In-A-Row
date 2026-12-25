@@ -116,6 +116,19 @@ export function layoutFaults(): string[] {
   if (tooWide > 0) faults.add(`the page is ${tooWide}px too wide`);
 
   const quote = (text: string) => `"${[...text].slice(0, 30).join('')}"`;
+
+  // A section draws nothing outside its box, and the marks of some scripts rise far above a heading's line.
+  const pen = document.createElement('canvas').getContext('2d')!;
+  for (const section of document.querySelectorAll('.t-section')) {
+    const heading = section.querySelector('h2, h3');
+    if (!heading) continue;
+    const { font, lineHeight } = getComputedStyle(heading);
+    pen.font = font;
+    const ink = pen.measureText(heading.textContent);
+    const half = (parseFloat(lineHeight) - ink.fontBoundingBoxAscent - ink.fontBoundingBoxDescent) / 2;
+    const top = heading.getBoundingClientRect().top + half + ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent;
+    if (top < section.getBoundingClientRect().top) faults.add(`${quote(heading.textContent)} is cut at the top`);
+  }
   const upwards = function* (element: Element | null) {
     for (let e = element; e && e !== document.documentElement; e = e.parentElement) yield e;
   };
@@ -231,7 +244,7 @@ export function layoutFaults(): string[] {
 
 /** Lines of running text that start or end with the wrong mark. */
 export function lineFaults(): string[] {
-  const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ·᛫᛬،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
+  const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ।·᛫᛬،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
   const ends = /[「『（【([]$/;
   const mayaWord = /^[ʼａ-ｚ]+$/; // its letters make signs together, so a line never ends within it
   const faults = new Set<string>();

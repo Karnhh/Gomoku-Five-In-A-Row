@@ -167,7 +167,7 @@ test('four of six seats start early, one withdraws and the others play on', asyn
   ];
   const [host] = players;
   await host.page.goto('/multi');
-  await host.page.locator('.player-count-options button').filter({ hasText: '6' }).click();
+  await host.page.locator('.player-count-options button').nth(3).click();
   await host.page.locator('.online-card .btn').first().click();
   await expect(host.page).toHaveURL(/\/multi\/[A-Z0-9]{5}$/);
   for (const guest of players.slice(1)) await join(guest, host.page.url());

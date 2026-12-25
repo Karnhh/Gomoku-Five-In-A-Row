@@ -134,7 +134,7 @@ test('a finished room for more than two rests too, until somebody is ready', asy
   const [host, second, third] = players;
   for (const { page } of players) await page.clock.install();
   await host.page.goto('/multi');
-  await host.page.locator('.player-count-options button').filter({ hasText: '3' }).click();
+  await host.page.locator('.player-count-options button').first().click();
   await host.page.locator('.online-card .btn').first().click();
   await expect(host.page).toHaveURL(/\/multi\/[A-Z0-9]{5}$/);
   for (const guest of [second, third]) await join(guest, host.page.url());

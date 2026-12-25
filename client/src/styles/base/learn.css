@@ -69,8 +69,9 @@
   font-weight: 400;
 }
 .t-section {
-  margin-top: 44px;
-  scroll-margin-top: calc(var(--nav-h) + 12px);
+  margin-top: 32px;
+  padding-top: 12px; /* room for marks that rise above the heading: nothing is drawn outside the section */
+  scroll-margin-top: var(--nav-h);
   /* sections far from view are laid out and drawn only as they come near, so a long page opens
      within one frame; "auto" remembers each real height once seen. Chrome and Firefox keep the view
      still as sections fill in (scroll anchoring, which needs .route to fade without moving).
