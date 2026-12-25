@@ -165,23 +165,25 @@ The globe button in the header changes the language. A first visit starts in the
 
 Every language covers the whole site. To correct one or add another, see [the guide to the texts](client/src/locales/README.md).
 
-### Where the site is closed
+### Where the site is open
 
-Visitors in ten countries get a page that says the site is not available there, whatever language they read. A student wrote this list, not a lawyer.
+For now in Thailand only. Visitors from anywhere else get a page that says so, whatever language they read.
+
+Before the site opens in more countries, read up on these first. A student wrote this list, not a lawyer.
 
 | Country           | Why                                                                                                                                                                                                                                                               |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Vietnam           | whoever offers online games there, also from abroad, needs a company and a license ([ministry](https://mst.gov.vn/quy-dinh-moi-ve-cung-cap-dich-vu-tro-choi-dien-tu-tren-mang-197241224215413858.htm))                                                            |
 | Taiwan            | games, gomoku by name, need a rating label and an entry in a database ([regulation](https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=J0030086))                                                                                                                  |
 | Indonesia         | games need an official rating and their websites a registration ([law firm](https://www.abnrlaw.com/news/start-a-new-game-entering-the-indonesian-video-game-market))                                                                                             |
-| Mainland China    | online games need an approval that foreigners cannot ask for ([regulation](https://www.cac.gov.cn/2016-02/15/c_1118048596.htm)); Hong Kong and Macau are open                                                                                                     |
+| Mainland China    | online games need an approval that foreigners cannot ask for ([regulation](https://www.cac.gov.cn/2016-02/15/c_1118048596.htm)); Hong Kong and Macau have laws of their own                                                                                       |
 | North Korea, Cuba | the host’s terms on sanctions ([Vercel](https://vercel.com/legal/terms))                                                                                                                                                                                          |
 | Iran              | unclear: foreign games may need a license ([interview](https://www.zoomg.ir/game-news/270286-illegal-games-ban-bonyad/)), and the host’s terms on sanctions                                                                                                       |
 | Turkey            | unclear: since November 2026 game platforms have to rate their games by age ([law firm](https://cms.law/en/tur/legal-updates/tuerkiye-s-amends-internet-law-with-new-framework-for-digital-game-platforms-and-enhanced-obligations-for-social-network-providers)) |
 | South Korea       | unclear: games need a rating, but for non-profit ones made “in the country” ([government guide](https://www.easylaw.go.kr/CSA/template/hwp/csm/2858/1-1-1-1/parsed/content.view.html))                                                                            |
 | Brazil            | unclear: a law of 2025 protects children in online games ([law](https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Lei/L15211.htm))                                                                                                                         |
 
-Vercel tells the site which country a connection comes from. [`client/vercel.json`](client/vercel.json) sends visitors from these countries to [`closed.html`](client/public/closed.html) before any file of the site, and [`server/src/security.ts`](server/src/security.ts) closes the API there. A test keeps the two lists the same. The country is not saved, and somebody who uses a VPN is not stopped.
+Vercel tells the site which country a connection comes from. [`client/vercel.json`](client/vercel.json) sends visitors from outside Thailand to [`closed.html`](client/public/closed.html) before any file of the site, and [`server/src/security.ts`](server/src/security.ts) closes the API to them. A test keeps the two the same. To open more countries, change both. The country is not saved, and somebody who uses a VPN in Thailand is not stopped. Search engines visit from abroad too, so they do not list the site.
 
 ### Getting started
 
@@ -822,23 +824,25 @@ flowchart TB
 
 ทุกภาษาแปลครบทั้งเว็บ ถ้าจะแก้คำแปลหรือเพิ่มภาษา ดู[คู่มือเรื่องข้อความ](client/src/locales/README.md)
 
-### ประเทศที่เว็บปิด
+### ประเทศที่เว็บเปิด
 
-ผู้ที่เปิดเว็บจาก 10 ประเทศนี้จะเห็นหน้าที่บอกว่าเว็บไม่เปิดให้บริการที่นั่น ไม่ว่าใช้ภาษาไหน รายการนี้นักศึกษาเป็นคนทำ ไม่ใช่นักกฎหมาย
+ตอนนี้เปิดเฉพาะในประเทศไทย ผู้ที่เปิดเว็บจากที่อื่นจะเห็นหน้าที่บอกเรื่องนี้ ไม่ว่าใช้ภาษาไหน
+
+ก่อนเปิดในประเทศอื่น ให้ดูประเทศเหล่านี้ก่อน รายการนี้นักศึกษาเป็นคนทำ ไม่ใช่นักกฎหมาย
 
 | ประเทศ         | เหตุผล                                                                                                                                                                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | เวียดนาม        | ใครเปิดเกมออนไลน์ให้คนที่นั่นเล่น แม้อยู่ต่างประเทศ ต้องตั้งบริษัทและมีใบอนุญาต ([กระทรวง](https://mst.gov.vn/quy-dinh-moi-ve-cung-cap-dich-vu-tro-choi-dien-tu-tren-mang-197241224215413858.htm))                                                           |
 | ไต้หวัน          | เกมต้องติดป้ายเรตและลงทะเบียนในฐานข้อมูล กฎระบุชื่อหมากห้าตัวไว้ด้วย ([ระเบียบ](https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=J0030086))                                                                                                            |
 | อินโดนีเซีย       | เกมต้องมีเรตทางการ และเว็บเกมต้องลงทะเบียน ([สำนักงานกฎหมาย](https://www.abnrlaw.com/news/start-a-new-game-entering-the-indonesian-video-game-market))                                                                                          |
-| จีนแผ่นดินใหญ่     | เกมออนไลน์ต้องผ่านการอนุมัติ ซึ่งต่างชาติขอเองไม่ได้ ([ระเบียบ](https://www.cac.gov.cn/2016-02/15/c_1118048596.htm)) ส่วนฮ่องกงและมาเก๊าเปิดปกติ                                                                                                            |
+| จีนแผ่นดินใหญ่     | เกมออนไลน์ต้องผ่านการอนุมัติ ซึ่งต่างชาติขอเองไม่ได้ ([ระเบียบ](https://www.cac.gov.cn/2016-02/15/c_1118048596.htm)) ส่วนฮ่องกงและมาเก๊าใช้กฎหมายแยก                                                                                                       |
 | เกาหลีเหนือ คิวบา | ข้อตกลงของโฮสต์เรื่องการคว่ำบาตร ([Vercel](https://vercel.com/legal/terms))                                                                                                                                                                    |
 | อิหร่าน          | ไม่ชัด: เกมต่างชาติอาจต้องมีใบอนุญาต ([บทสัมภาษณ์](https://www.zoomg.ir/game-news/270286-illegal-games-ban-bonyad/)) และข้อตกลงของโฮสต์เรื่องการคว่ำบาตร                                                                                                |
 | ตุรกี            | ไม่ชัด: ตั้งแต่พฤศจิกายน 2026 แพลตฟอร์มเกมต้องจัดเรตอายุ ([สำนักงานกฎหมาย](https://cms.law/en/tur/legal-updates/tuerkiye-s-amends-internet-law-with-new-framework-for-digital-game-platforms-and-enhanced-obligations-for-social-network-providers)) |
 | เกาหลีใต้        | ไม่ชัด: เกมต้องจัดเรต ยกเว้นเกมไม่หากำไรที่ทำ “ในประเทศ” ([คู่มือของรัฐ](https://www.easylaw.go.kr/CSA/template/hwp/csm/2858/1-1-1-1/parsed/content.view.html))                                                                                       |
 | บราซิล          | ไม่ชัด: กฎหมายปี 2025 คุ้มครองเด็กในเกมออนไลน์ ([กฎหมาย](https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2025/Lei/L15211.htm))                                                                                                               |
 
-Vercel บอกเว็บว่าการเชื่อมต่อมาจากประเทศใด [`client/vercel.json`](client/vercel.json) พาผู้ที่มาจากประเทศเหล่านี้ไปที่ [`closed.html`](client/public/closed.html) ก่อนไฟล์อื่นของเว็บ และ [`server/src/security.ts`](server/src/security.ts) ปิด API มีเทสต์คุมให้สองรายการตรงกัน เว็บไม่บันทึกประเทศ และกั้นคนที่ใช้ VPN ไม่ได้
+Vercel บอกเว็บว่าการเชื่อมต่อมาจากประเทศใด [`client/vercel.json`](client/vercel.json) พาผู้ที่อยู่นอกไทยไปที่ [`closed.html`](client/public/closed.html) ก่อนไฟล์อื่นของเว็บ และ [`server/src/security.ts`](server/src/security.ts) ปิด API มีเทสต์คุมให้สองที่ตรงกัน ถ้าจะเปิดประเทศเพิ่มต้องแก้ทั้งสองที่ เว็บไม่บันทึกประเทศ และกั้นคนที่ใช้ VPN ของไทยไม่ได้ เครื่องมือค้นหาเข้าเว็บจากต่างประเทศเช่นกัน จึงไม่แสดงเว็บนี้ในผลค้นหา
 
 ### เริ่มใช้งาน
 

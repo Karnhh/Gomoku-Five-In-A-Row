@@ -110,7 +110,7 @@
   "browserStorageAndConnections": "Pamięć przeglądarki i połączenia",
   "yourBrowserTriesToRemember": "Przeglądarka stara się zapamiętać twój język, ustawienia wyglądu i miejsce w każdym pokoju. „Opuść pokój” cofa twoją gotowość albo oczekującą prośbę o rewanż. Miejsce pozostaje zarezerwowane, więc możesz wrócić, wpisując kod pokoju w tej samej przeglądarce. Na wspólnym urządzeniu przed potwierdzeniem zaznacz „Usuń mój zapisany dostęp z tego urządzenia” i zamknij inne karty z tym pokojem. Po usunięciu dostępu lub danych strony sam kod nie przywróci miejsca.",
   "serverUsesValueDerivedFrom": "Aby ograniczać liczbę żądań, serwer używa w pamięci wartości obliczonej z adresu IP. Historia gier nie zawiera samych adresów IP. Dostawcy hostingu i bazy danych mogą przetwarzać dane połączeń według własnych zasad.",
-  "countryIsNotSaved": "Vercel, firma hostująca tę stronę, podaje jej, z jakiego kraju pochodzi połączenie. W niektórych krajach strona jest zamknięta z powodu tamtejszych przepisów o grach online, a odczyt zdjęć jest wyłączony tam, gdzie wymagają tego warunki usługi modelu. Kraj nie jest zapisywany.",
+  "countryIsNotSaved": "Vercel, firma hostująca tę stronę, podaje jej, z jakiego kraju pochodzi połączenie. Strona jest na razie dostępna tylko w Tajlandii. Kraj nie jest zapisywany.",
   "onlinePlayIsOffThis": "Gra online jest wyłączona. To urządzenie nadal może pamiętać twój język i ustawienia wyglądu.",
   "whyDoesScoreOfSame": "Dlaczego ocena tej samej pozycji się zmienia?",
   "scoreDependsOnDepthReached": "Ocena zależy od osiągniętej głębokości, a głębokości nieparzyste dają zwykle wyższe oceny niż parzyste. Porównuj tylko oceny z tego samego wyszukiwania; ranking ruchów jest zwykle stabilny.",

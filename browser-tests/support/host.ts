@@ -14,7 +14,7 @@ const { headers, redirects } = JSON.parse(
   readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8'),
 ) as {
   headers: { headers: { key: string; value: string }[] }[];
-  redirects: { source: string; has: { key: string; value: { inc: string[] } }[]; destination: string }[];
+  redirects: { source: string; missing: { key: string; value: string }[]; destination: string }[];
 };
 const HEADERS = {
   ...Object.fromEntries(headers[0].headers.map(({ key, value }) => [key, value])),
@@ -94,8 +94,10 @@ export class Host {
       return;
     }
     const path = new URL(request.url ?? '/', 'http://localhost').pathname; // without any ".."
-    for (const { source, has, destination } of redirects) {
-      const here = has.every(({ key, value }) => value.inc.includes(String(request.headers[key])));
+    for (const { source, missing, destination } of redirects) {
+      // Vercel adds the country to every request. A test that names none visits from Thailand.
+      const sent = { 'x-vercel-ip-country': 'TH', ...request.headers };
+      const here = missing.every(({ key, value }) => sent[key as keyof typeof sent] !== value);
       if (!here || !new RegExp(`^${source.replace(':path', '')}$`).test(path)) continue;
       response.writeHead(307, { Location: destination }).end();
       return;

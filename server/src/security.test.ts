@@ -237,26 +237,28 @@ test('the database never holds a seat key, and the log holds neither keys nor th
   assert.ok(rooms.includes(hashToken(two.token)) && rooms.includes(hashToken(hex(902))));
 });
 
-// ---------- countries the site stays out of ----------
+// ---------- where the site is open ----------
 
-test('the site and its API are shut in the same countries', async (t) => {
+test('the site and its API are open in the same country', async (t) => {
   const from = (country?: string) =>
     ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
   const vercel = { VERCEL: '1' };
-  for (const country of ['TH', 'US', 'HK', '', undefined]) assert.equal(shutOut(from(country), vercel), false);
   assert.equal(shutOut(from('VN'), {}), false); // elsewhere anyone could send this header
+  for (const unknown of ['', 'ZZ', undefined]) assert.equal(shutOut(from(unknown), vercel), true);
 
   const settings = JSON.parse(readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8')) as {
-    redirects: { has: { key: string; value: { inc: string[] } }[]; permanent: boolean }[];
+    redirects: { missing: { key: string; value: string }[]; permanent: boolean }[];
   };
   const [rule, ...others] = settings.redirects;
   assert.deepEqual(others, []);
-  assert.equal(rule.has[0].key, 'x-vercel-ip-country');
-  const closed = Array.from({ length: 26 * 26 }, (_, i) =>
+  const [header, ...more] = rule.missing;
+  assert.deepEqual(more, []);
+  assert.equal(header.key, 'x-vercel-ip-country');
+  const open = Array.from({ length: 26 * 26 }, (_, i) =>
     String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
-  ).filter((country) => shutOut(from(country), vercel));
-  assert.deepEqual(rule.has[0].value.inc, closed);
-  assert.equal(rule.permanent, false); // a browser may not remember it: the visitor travels, or the law changes
+  ).filter((country) => !shutOut(from(country), vercel));
+  assert.deepEqual(open, [header.value]);
+  assert.equal(rule.permanent, false); // a browser may not remember it: the visitor travels, or the site opens
 
   const before = process.env.VERCEL;
   t.after(() => (before === undefined ? delete process.env.VERCEL : (process.env.VERCEL = before)));

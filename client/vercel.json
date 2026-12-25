@@ -2,13 +2,7 @@
   "redirects": [
     {
       "source": "/:path((?!closed\\.html$).*)",
-      "has": [
-        {
-          "type": "header",
-          "key": "x-vercel-ip-country",
-          "value": { "inc": ["BR", "CN", "CU", "ID", "IR", "KP", "KR", "TR", "TW", "VN"] }
-        }
-      ],
+      "missing": [{ "type": "header", "key": "x-vercel-ip-country", "value": "TH" }],
       "destination": "/closed.html",
       "permanent": false
     }

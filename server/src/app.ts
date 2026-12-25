@@ -40,7 +40,7 @@ export function createApp(
   // maxAge: browsers ask before a room's every request otherwise, and rooms ask once a second.
   app.use(cors({ origin: origins, maxAge: 600 }));
   app.use((req, res, next) => {
-    if (shutOut(req)) res.status(451).json({ error: 'this site is not available in your country' });
+    if (shutOut(req)) res.status(451).json({ error: 'this site is only open in Thailand for now' });
     else next();
   });
   // Pictures are large, so the vision route gets its own body limit, ahead of the small
