@@ -69,6 +69,13 @@ test('the font has every sign the site shows', () => {
   assert.deepEqual(missing, [], 'add them as locales/README.md says');
 });
 
+test('no word or sign of the font shows a naked body', () => {
+  const unwanted = [0x130b8, 0x130b9, 0x130ba]; // Gardiner D52, D52A and D53
+  for (const [key, text] of texts) assert.ok(![...text].some((char) => unwanted.includes(char.codePointAt(0)!)), key);
+  const font = charactersOf(read('./egyptian/noto-sans-egyptian-hieroglyphs.woff2'));
+  assert.ok(!unwanted.some((sign) => font.has(sign)));
+});
+
 /** What is left of a text without its values, its choices and its markup. */
 const plain = (text: string) =>
   text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>|[{}()“”:#]/g, ' ');

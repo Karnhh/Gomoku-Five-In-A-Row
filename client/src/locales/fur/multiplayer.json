@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "al è restât dome un zuiadôr",
   "lastOpponentRanOutOf": "l’ultin aversari al à finît il timp",
   "winnerAndReason": "{player} al à vinçût · {reason}",
-  "watching": "{spectators} a cjalin",
+  "watching": "{spectators, plural, one {# al cjale} other {# a cjalin}}",
   "notHereYet": "nol è ancjemò chi",
   "withdrew": "si è ritirât",
   "first": " · prin",

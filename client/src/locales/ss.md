@@ -16,7 +16,7 @@ Notes on the texts in [`ss/`](ss).
 | umnyakato, sigaba, sinyatselo        | move, ply, step of an explanation |
 | emaphuzu, linani                     | score, value                      |
 | sihlahla, ligatja, lifindvo, licembe | tree, branch, node (a knot), leaf |
-| kutsena                              | pruning, as in a garden           |
+| kujuba                               | pruning, as in a garden           |
 | lisango                              | a gate of the board reading       |
 | injini                               | the engine that gives the advice  |
 | imbangi                              | the opponent (a rival)            |

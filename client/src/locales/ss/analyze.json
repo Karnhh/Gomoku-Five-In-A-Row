@@ -37,13 +37,13 @@
   "playThisMove": "Dlala lomnyakato",
   "searchStatistics": "Tibalobalo tekusesha",
   "positionsSearched": "timo letiseshiwe",
-  "alphaBetaCutoffs": "kutsena kwe-α–β",
+  "alphaBetaCutoffs": "kujuba kwe-α–β",
   "milliseconds": "{time} ms",
   "aiEvaluatesLimitedSetOf": "I-AI ihlola linani lelincane leminyakato. Umdlalo wangempela ungehluka.",
   "movesPerNode": "Iminyakato ngelifindvo",
-  "prunedNeverEvaluated": "latseniwe (akakaze ahlolwe)",
+  "prunedNeverEvaluated": "lajutjiwe (akakaze ahlolwe)",
   "leavesEvaluated": "emacembe lahloliwe",
-  "prunedCount": "latseniwe",
+  "prunedCount": "lajutjiwe",
   "rootValue": "linani lemphandze",
   "chooseNodeToPreviewIts": "Khetsa lifindvo kute ubone iminyakato yalo, nobe usebentise tinkinobho temicibisholo bese ucindzetela Enter.",
   "followAndExpand": "Landzela wandzise",
@@ -55,5 +55,5 @@
   "then": " bese ",
   "currentPosition": "Simo sanyalo",
   "nodeScore": "{move}, emaphuzu {score}{best, select, yes {, umugca loncono kakhulu} other {}}",
-  "nodeNotEvaluated": "{move}, utseniwe"
+  "nodeNotEvaluated": "{move}, ujutjiwe"
 }

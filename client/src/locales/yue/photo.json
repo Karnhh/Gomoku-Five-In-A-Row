@@ -79,7 +79,7 @@
   "nightMode": "夜間模式",
   "light": "亮度",
   "nightModeCombinesFramesOf": "夜間模式會將大約一秒嘅畫面（最多{frames}格）疊埋再調光，所以暗嘅相會清啲。相機郁咗，張相就會矇；最好將部機挨住啲嘢。",
-  "onMacYouCanUse": "喺Mac可以用iPhone嘅相機：喺iPhone嘅設定打開「相機接續互通」，用同Mac一樣嘅Apple 帳户，打開Wi-Fi同藍牙，再將iPhone放近啲。之後佢會自動喺相機清單出現。",
+  "onMacYouCanUse": "喺Mac可以用iPhone嘅相機：喺iPhone嘅設定打開「相機接續互通」，用同Mac一樣嘅Apple帳戶，打開Wi-Fi同藍牙，再將iPhone放近啲。之後佢會自動喺相機清單出現。",
   "deskViewThisBrowserDoes": "桌上視角：呢個瀏覽器唔可以將「桌上視角」當相機用（Safari就得）。或者：打開「桌上視角」app，撳⌘⇧4再撳空白鍵，撳住Control再撳「桌上視角」視窗（張相會複製咗），然後關閉相機，再喺呢張卡撳⌘V。",
   "takingItHoldStill": "影緊… 揸穩",
   "takePhoto": "影相",
