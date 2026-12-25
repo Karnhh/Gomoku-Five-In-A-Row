@@ -45,6 +45,7 @@ export const allLanguages = [
       yue: '素可泰古泰文',
       vi: 'Lai Sue Thai (chữ Sukhothai)',
       udm: 'лай сы тай (Сукхотхай)',
+      ti: 'ላይ ሱ ታይ (ሱክሆታይ)',
     },
     numbersLike: 'th-u-nu-thai',
     pluralsLike: 'th',
@@ -70,6 +71,7 @@ export const allLanguages = [
       ko: '프리울리어',
       yue: '弗留利文',
       vi: 'Tiếng Friuli',
+      ti: 'ፍሪዩልኛ',
     },
     numbersLike: 'it',
   },
@@ -89,6 +91,7 @@ export const allLanguages = [
       pl: 'hunsrik, zapis fonetyczny',
       ka: 'ჰუნსრიკული, ფონეტიკური',
       vi: 'Tiếng Hunsrik, viết theo âm',
+      ti: 'ሁንስሪክኛ (ከም ዝድመጽ)',
     },
     numbersLike: 'pt',
     pluralsLike: 'de',
@@ -109,6 +112,7 @@ export const allLanguages = [
       pl: 'hunsrik, zapis niemiecki',
       ka: 'ჰუნსრიკული, გერმანული',
       vi: 'Tiếng Hunsrik, viết kiểu Đức',
+      ti: 'ሁንስሪክኛ (ከም ጀርመን)',
     },
     numbersLike: 'pt',
     pluralsLike: 'de',
@@ -129,6 +133,7 @@ export const allLanguages = [
       ja: 'ウドムルト語',
       ko: '우드무르트어',
       yue: '烏德穆爾特文',
+      ti: 'ኡድሙርት',
     },
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
@@ -152,6 +157,7 @@ export const allLanguages = [
       yue: '鮑勒文',
       vi: 'Tiếng Baoulé',
       udm: 'бауле',
+      ti: 'ባውለ',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word after the noun shows the number
@@ -172,9 +178,11 @@ export const allLanguages = [
       ko: '스와티어',
       yue: '史瓦濟文',
       vi: 'Tiếng Swati',
+      ti: 'ስዋቲ',
     },
     numbersLike: 'af', // 1 234,5
   },
+  { code: 'ti', name: 'ትግርኛ', names: { th: 'ติกรินยา', 'th-x-laisue': 'ติก\u0e3aรินยา' } },
   { code: 'vi', name: 'Tiếng Việt', names: { 'th-x-laisue': 'วยดนาม' } },
   { code: 'yue', name: '廣東話', names: { 'th-x-laisue': 'กวางตุ้ง' } },
   { code: 'ja', name: '日本語', names: { 'th-x-laisue': 'ญี่ปุ่น' } },
@@ -195,6 +203,7 @@ export const allLanguages = [
       ko: '타히티어',
       yue: '大溪地文',
       vi: 'Tiếng Tahiti',
+      ti: 'ታሂቲኛ',
     },
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word before the noun shows the number
@@ -225,6 +234,7 @@ export const allLanguages = [
       'akk-Xsux': '𒅴𒋗𒈨𒊑',
       vi: 'Tiếng Sumer',
       udm: 'шумер',
+      ti: 'ሱመርኛ',
     },
   },
   {
@@ -252,6 +262,7 @@ export const allLanguages = [
       'sux-Xsux': '𒅴𒌵',
       vi: 'Tiếng Akkad',
       udm: 'аккад',
+      ti: 'ኣካድኛ',
     },
   },
   {
@@ -278,6 +289,7 @@ export const allLanguages = [
       ty: 'Toti (runa tahito)',
       vi: 'Tiếng Goth (rune Futhark cổ)',
       udm: 'гот (вужгес футарк)',
+      ti: 'ጎቲክ (ጥንታዊ ሩን)',
     },
   },
   {
@@ -304,6 +316,7 @@ export const allLanguages = [
       ty: 'Peretāne tahito (runa)',
       vi: 'Tiếng Anh cổ (rune Futhorc)',
       udm: 'вашкала англи (футорк)',
+      ti: 'ጥንታዊ እንግሊዝኛ (ሩን)',
     },
   },
   {
@@ -330,6 +343,7 @@ export const allLanguages = [
       ty: 'Norese tahito (runa roa)',
       vi: 'Tiếng Bắc Âu cổ (rune nhánh dài)',
       udm: 'вашкала скандинав (кузь вайем рунаос)',
+      ti: 'ጥንታዊ ኖርስ (ሩን ምስ ነዋሕቲ ጨናፍር)',
     },
   },
   {
@@ -356,6 +370,7 @@ export const allLanguages = [
       ty: 'Norese tahito (runa poto)',
       vi: 'Tiếng Bắc Âu cổ (rune nhánh ngắn)',
       udm: 'вашкала скандинав (вакчи вайем рунаос)',
+      ti: 'ጥንታዊ ኖርስ (ሩን ምስ ሓጸርቲ ጨናፍር)',
     },
   },
   {
@@ -382,6 +397,7 @@ export const allLanguages = [
       ty: 'Norese tahito (runa pou ’ore)',
       vi: 'Tiếng Bắc Âu cổ (rune không thân)',
       udm: 'вашкала скандинав (юботэм рунаос)',
+      ti: 'ጥንታዊ ኖርስ (ሩን ብዘይ ዓንዲ)',
     },
   },
   {
@@ -408,6 +424,7 @@ export const allLanguages = [
       ty: 'Norese tahito (runa ’ōteatea)',
       vi: 'Tiếng Bắc Âu cổ (rune trung đại)',
       udm: 'вашкала скандинав (шор даурысь рунаос)',
+      ti: 'ጥንታዊ ኖርስ (ሩን ማእከላይ ዘመን)',
     },
   },
   {
@@ -434,6 +451,7 @@ export const allLanguages = [
       ty: 'Tuete (runa no Dalarna)',
       vi: 'Tiếng Thụy Điển (rune Dalarna)',
       udm: 'швед (Даларна рунаос)',
+      ti: 'ሽወደንኛ (ሩን ዳላርና)',
     },
     numbersLike: 'sv',
     pluralsLike: 'sv',
@@ -462,6 +480,7 @@ export const allLanguages = [
       ty: 'Tinitō tahito (mātāmua)',
       vi: 'Tiếng Hán thượng cổ (giáp cốt, thời đầu)',
       udm: 'вашкала китай (лы вылысь гожтэт, вазьгес)',
+      ti: 'ጥንታዊ ቻይንኛ (ጽሑፍ ዓጽሚ፣ ቀዳማይ እዋን)',
     },
     pluralsLike: 'id', // one form
   },
@@ -489,6 +508,7 @@ export const allLanguages = [
       ty: 'Tinitō tahito (hope’a)',
       vi: 'Tiếng Hán thượng cổ (giáp cốt, thời cuối)',
       udm: 'вашкала китай (лы вылысь гожтэт, бергес)',
+      ti: 'ጥንታዊ ቻይንኛ (ጽሑፍ ዓጽሚ፣ ዳሕራይ እዋን)',
     },
     pluralsLike: 'id', // one form
   },

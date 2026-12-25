@@ -168,6 +168,16 @@ export default function References() {
               ),
             })}
           </li>
+          <li>
+            {rich('references.wordsCheckedAgainst', {
+              language: languageName('ti', lang) ?? 'Tigrinya',
+              dataset: (
+                <a href="https://doi.org/10.5281/zenodo.5139094" target="_blank" rel="noreferrer">
+                  TLMD (F. Gaim et al., CC BY 4.0)
+                </a>
+              ),
+            })}
+          </li>
           {(['Sumerian', 'Akkadian'] as const).map((name) => (
             <li key={name}>
               {rich('references.wordsCheckedAgainst', {
@@ -188,6 +198,10 @@ export default function References() {
         <ul className="t-list">
           <li>
             IBM Plex Sans, IBM Plex Sans Thai, IBM Plex Mono (IBM Corp.)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
+            {t('references.fontFilesFromFontsourceServed')}
+          </li>
+          <li>
+            Noto Sans Ethiopic (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
             {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>

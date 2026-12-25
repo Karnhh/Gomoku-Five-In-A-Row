@@ -47,6 +47,12 @@ const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ
 const UDM_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}⁰¹²³⁴-⁹)]-)(?=\p{Script=Cyrillic})/gu;
 const UDM_AFTER = /([\p{Nd}⁰¹²³⁴-⁹]) (?=\p{Script=Cyrillic})/gu;
 
+/** Tigrinya: "5 ኣእማን" and "ኣፍደገ 2", a number with what it counts or numbers */
+const TI_UNITS =
+  'ካልኢት|ካልኢታት|ደቒቕ|ደቓይቕ|ሰዓታት|ስጉምቲ|ስጉምትታት|ተጻወትቲ|ኣእማን|እምኒ|ነጥብታት|ነጥቢ|ኩርናዓት|ኣፍደገታት|ፈተነታት|ኣቝጽልቲ|መስመራት|ርቡዕ|ዓመት|ዓመታት|ዕጽፊ|ሰባት|ሰሌዳ';
+const TI_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${TI_UNITS})(?!\\p{L}))`, 'gu');
+const TI_BEFORE = /((?:ተጻዋታይ|ኣፍደገ|ክፋል|ክፋላት|ፈተነ|ዕምቈት|ምዕራፍ|ኣስታት)) (?=\d)/g;
+
 /** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
 const LAISUE_INSIDE =
   /([ก-ฮ\u0e30\u0e32\u0e40-\u0e44](?:[\u0e34-\u0e3a]|\u0e48|\u0e49)*)(?=[ก-ฮ\u0e30\u0e32\u0e40-\u0e44])/g;
@@ -89,6 +95,7 @@ export function keepTogether(text: string, lang?: string): string {
   text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
+  if (lang === 'ti') text = text.replace(TI_AFTER, `$1${NBSP}`).replace(TI_BEFORE, `$1${NBSP}`);
   if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
   return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);

@@ -49,6 +49,14 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Tigrinya
+
+- The spelling is that of Eritrea: `ጸ` and `ኣ`, not `ፀ` and `አ`; `ቈ` and `ቝ` are kept (`ዕምቈት`, `ኣቝጽልቲ`). A comma is `፣`, a full stop `።`, a colon before a list or a quote `፦`. Numbers use 0–9, as in the newspapers.
+- The reader is addressed with respect: `-ኩም` and the plural of the verb (`ምረጹ`, `ጠውቑ`). Decline is `ኣይፋል`, accept is `ሕራይ`.
+- How common a word is and how it is used was checked in [TLMD](https://doi.org/10.5281/zenodo.5139094) (Gaim et al., CC BY 4.0), 35 million words from Eritrean newspapers and other pages. No sentence was copied.
+- The game is `ሓሙሽተ ብሓደ መስርዕ`, a stone `እምኒ` (`ኣእማን`), an intersection `ነጥቢ`, a move and a ply `ስጉምቲ` (a step), a score `ግምት` (an estimate). Shapes: `ክፉት` open, `ዕጹው` closed, `ማንታ` (twins) a fork.
+- The letters come from the visitor's device; [`i18n/ethiopic.css`](../i18n/ethiopic.css) says when a font is downloaded.
+
 ## Udmurt
 
 [`udm.md`](udm.md) has the words and the rules. `keepTogether()` ties an ending to its number (`1-тӥ`) and a number to what it counts. The letters `ӝ ӟ ӥ ӧ ӵ` come from IBM Plex Sans, see [`i18n/more-letters.css`](../i18n/more-letters.css).
