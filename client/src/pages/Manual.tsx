@@ -312,6 +312,7 @@ export default function Manual() {
         <h3 id="storage">{t('manual.browserStorageAndConnections')}</h3>
         <p>{t('manual.yourBrowserTriesToRemember')}</p>
         <p>{t('manual.serverUsesValueDerivedFrom')}</p>
+        <p>{t('manual.countryIsNotSaved')}</p>
         {!ONLINE_ENABLED && <div className="callout note">{t('manual.onlinePlayIsOffThis')}</div>}
       </section>
 

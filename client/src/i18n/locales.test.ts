@@ -117,7 +117,7 @@ test('American and British English say the same', () => {
     colour: 'color',
     analys: 'analyz', // analyse, analysing; not analysis
     centre: 'center',
-    licences: 'licenses',
+    licence: 'license',
     specialised: 'specialized',
     draughts: 'checkers',
     autumn: 'fall',

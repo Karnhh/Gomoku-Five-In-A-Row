@@ -10,8 +10,11 @@ import { fileURLToPath } from 'node:url';
 const SITE = fileURLToPath(new URL('../dist/site', import.meta.url));
 
 /** What Vercel sends with every file. */
-const { headers } = JSON.parse(readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8')) as {
+const { headers, redirects } = JSON.parse(
+  readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8'),
+) as {
   headers: { headers: { key: string; value: string }[] }[];
+  redirects: { source: string; has: { key: string; value: { inc: string[] } }[]; destination: string }[];
 };
 const HEADERS = {
   ...Object.fromEntries(headers[0].headers.map(({ key, value }) => [key, value])),
@@ -91,6 +94,12 @@ export class Host {
       return;
     }
     const path = new URL(request.url ?? '/', 'http://localhost').pathname; // without any ".."
+    for (const { source, has, destination } of redirects) {
+      const here = has.every(({ key, value }) => value.inc.includes(String(request.headers[key])));
+      if (!here || !new RegExp(`^${source.replace(':path', '')}$`).test(path)) continue;
+      response.writeHead(307, { Location: destination }).end();
+      return;
+    }
     const opening = !!request.headers.accept?.includes('text/html');
     if (opening) {
       this.opened += 1;
