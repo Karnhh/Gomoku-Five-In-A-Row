@@ -52,7 +52,7 @@
   "noClock": "Nan dægmæl",
   "min": "{minutes} minutan",
   "sec": "{seconds} bearhtma",
-  "secChoice": "{seconds} bearhtma",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Iew ræd ymb þone niehstan gang (man mæg hit on tæfle wendan)",
   "tapTwiceToConfirmMove": "Hrin tuwa to getrymmenne",
   "startGame": "Ongin tæfl",

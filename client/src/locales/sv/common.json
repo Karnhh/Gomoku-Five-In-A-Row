@@ -52,7 +52,7 @@
   "noClock": "Ingen klocka",
   "min": "{minutes} min",
   "sec": "{seconds} s",
-  "secChoice": "{seconds} s",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Visa dragförslag (kan ändras under partiet)",
   "tapTwiceToConfirmMove": "Tryck två gånger för att bekräfta ett drag",
   "startGame": "Starta partiet",

@@ -52,7 +52,7 @@
   "noClock": "Mina’an u p’iis k’iin",
   "min": "{minutes} min",
   "sec": "{seconds} s",
-  "secChoice": "{seconds} s",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "E’es tsolnu’uk ti’al u péeksajil (ku páajtal u k’e’exel ichil báaxal)",
   "tapTwiceToConfirmMove": "Ka’atéen pets’ ti’al a jaajkuntik",
   "startGame": "Káajs le báaxalo’",

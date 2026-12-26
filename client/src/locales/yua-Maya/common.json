@@ -52,7 +52,7 @@
   "noClock": "ｍｉｎａａｎａ ｕ ｐｉｓｉ ｋʼｉｎｉ",
   "min": "{minutes} ｍｉｎｕｔｏ",
   "sec": "{seconds} ｓｅｋｕｎｕｔｏ",
-  "secChoice": "{seconds} ｓｅｋｕｎｕｔｏ",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "ｅｅｓｅ ｔｓｏｌｏｎｕｕｋｕ ｔｉａｌａ ｕ ｐｅｋｅｓａｊｉｌｉ (ｋｕ ｐａｊａｔａｌａ ｕ ｋʼｅｅｘｅｌｅ ｉｃｈｉｌｉ ｂａｘａｌａ)",
   "tapTwiceToConfirmMove": "ｋａａｔｅｎｅ ｐｅｔｓʼｅ ｔｉａｌａ ａ ｊａｊａｋｕｎｕｔｉｋｉ",
   "startGame": "ｋａｊａｓａ ｌｅ ｂａｘａｌｏｏ",

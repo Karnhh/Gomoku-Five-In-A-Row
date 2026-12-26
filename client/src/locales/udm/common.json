@@ -52,7 +52,7 @@
   "noClock": "Частэк",
   "min": "{minutes} минут",
   "sec": "{seconds} сек",
-  "secChoice": "{seconds} сек",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Вамыш ӵектонъёсты возьматоно (шудыкуды но воштыны луэ)",
   "tapTwiceToConfirmMove": "Вамышез юнматон понна кык пол зӥбоно",
   "startGame": "Кутсконо",

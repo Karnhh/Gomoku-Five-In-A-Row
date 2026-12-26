@@ -52,7 +52,7 @@
   "noClock": "ᚾᚪᚾ ᛞᚫᚷᛗᚫᛚ",
   "min": "{minutes} ᛗᛁᚾᚢᛏᚪᚾ",
   "sec": "{seconds} ᛒᛠᚱᚻᛏᛗᚪ",
-  "secChoice": "{seconds} ᛒᛠᚱᚻᛏᛗᚪ",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "ᛁᛖᚹ ᚱᚫᛞ ᚣᛗᛒ ᚦᚩᚾᛖ ᚾᛁᛖᚻᛊᛏᚪᚾ ᚷᚪᛝ (ᛗᚪᚾ ᛗᚫᚷ ᚻᛁᛏ ᚩᚾ ᛏᚫᚠᛚᛖ ᚹᛖᚾᛞᚪᚾ)",
   "tapTwiceToConfirmMove": "ᚻᚱᛁᚾ ᛏᚢᚹᚪ ᛏᚩ ᚷᛖᛏᚱᚣᛗᛖᚾᛖ",
   "startGame": "ᚩᛝᛁᚾ ᛏᚫᚠᛚ",

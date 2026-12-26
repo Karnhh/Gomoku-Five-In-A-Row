@@ -52,7 +52,7 @@
   "noClock": "Không tính giờ",
   "min": "{minutes} phút",
   "sec": "{seconds} giây",
-  "secChoice": "{seconds} giây",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Hiện gợi ý nước đi (có thể bật tắt trong khi chơi)",
   "tapTwiceToConfirmMove": "Chạm hai lần để xác nhận nước đi",
   "startGame": "Bắt đầu",

@@ -52,7 +52,7 @@
   "noClock": "亡日",
   "min": "{minutes} 分",
   "sec": "{seconds} 小分",
-  "secChoice": "{seconds} 小分",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "示翌步占 (爭中可易)",
   "tapTwiceToConfirmMove": "取二 乃若",
   "startGame": "作爭",

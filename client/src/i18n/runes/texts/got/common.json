@@ -52,7 +52,7 @@
   "noClock": "Ni aina melamitaþs",
   "min": "{minutes} minutos",
   "sec": "{seconds} stikeis",
-  "secChoice": "{seconds} stikeis",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Ataugei ragin bi iftumo gagg (magt þata in laika inmaidjan)",
   "tapTwiceToConfirmMove": "Attek twaim sinþam du gatulgjan",
   "startGame": "Duginn laik",

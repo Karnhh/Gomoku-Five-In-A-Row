@@ -10,6 +10,7 @@ import {
   layoutFaults,
   lineFaults,
   settled,
+  unfold,
 } from './support/look.ts';
 import { openRoom } from './support/room.ts';
 import { expect, test } from './support/visitor.ts';
@@ -52,6 +53,7 @@ for (const { code } of finished) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await settled(page);
+      await unfold(page);
       await expectToFitEveryScreen(page, path);
       if (path === '/play?online=1') {
         await page.locator('.code-input').fill('K7P20');
@@ -74,6 +76,7 @@ for (const { code } of finished) {
       await visitor.startGame();
       await visitor.place(112);
       await page.locator('.hint-box input[type=checkbox]').first().check();
+      await unfold(page);
       await expectToFitEveryScreen(page, `a game on ${path}`);
       await visitor.button('common.newGame').click();
       await expectToFitEveryScreen(page, `the question before leaving ${path}`);
