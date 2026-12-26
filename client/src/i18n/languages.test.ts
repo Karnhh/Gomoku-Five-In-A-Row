@@ -68,7 +68,23 @@ test('finds a language by its own name, the name readers use, or its code', () =
 
 test('the languages of the sources page have a name in scripts whose names Chrome lacks', () => {
   for (const page of ['ka', 'ne', 'yue', 'udm'])
-    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne', 'te', 'tcy', 'ace', 'sat', 'cy', 'it', 'sm', 'zgh-Tfng', 'ur'])
+    for (const code of [
+      'bci',
+      'yua',
+      'udm',
+      'ti',
+      'ne',
+      'te',
+      'tcy',
+      'ace',
+      'sat',
+      'cy',
+      'it',
+      'sm',
+      'zgh-Tfng',
+      'ur',
+      'tn',
+    ])
       if (code !== page) assert.ok(namesOf(page).has(code), `${code} in ${page}`);
 });
 

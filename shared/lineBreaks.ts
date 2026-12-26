@@ -175,6 +175,15 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('ተጻዋታይ|ኣፍደገ|ክፋል|ክፋላት|ፈተነ|ዕምቈት|ንዕምቈት|ምዕራፍ|ኣስታት'),
     ],
   },
+  tn: {
+    // "le" stands between a noun and its number: "matlapa a le 5"
+    numbers: [
+      counted('px|ms|s'),
+      labeled(
+        '[Ll]e|jwa|nnang|maduo|[Mm]otshameki|[Bb]oteng|[Kk]gato|(?:[Tt]lhatlhobo|[Tt]eko|(?:[Kk]|[Dd]ik)arolo|(?:[Kk]|[Dd]ik)gaolo)(?:ng)?',
+      ),
+    ],
+  },
   udm: {
     // endings joined to digits or Latin letters, "1-тӥ", "MAX-лы"; and any word behind a number, "5 вамыш"
     words: [

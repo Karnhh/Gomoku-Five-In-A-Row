@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [37 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [38 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -154,6 +154,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Georgian         | ქართული                      |                                                                     |
 | Baoulé           | Wawle                        | from Côte d’Ivoire                                                  |
 | Swati            | siSwati                      |                                                                     |
+| Tswana           | Setswana                     | from Botswana and South Africa                                      |
 | Tigrinya         | ትግርኛ                         | from Eritrea and the north of Ethiopia, in the Ge’ez script         |
 | Nepali           | नेपाली                        | with Nepali numbers                                                 |
 | Telugu           | తెలుగు                        |                                                                     |
@@ -681,7 +682,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [37 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [38 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -829,6 +830,7 @@ flowchart TB
 | จอร์เจีย     | ქართული                      |                                                  |
 | เบาเล      | Wawle                        | จากโกตดิวัวร์                                       |
 | สวาติ       | siSwati                      |                                                  |
+| ซวานา      | Setswana                     | จากบอตสวานาและแอฟริกาใต้                           |
 | ติกรินยา     | ትግርኛ                         | จากเอริเทรียและตอนเหนือของเอธิโอเปีย ใช้อักษรเกอเอซ     |
 | เนปาล      | नेपाली                        | ใช้ตัวเลขเนปาล                                     |
 | เตลูกู       | తెలుగు                        |                                                  |

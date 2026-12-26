@@ -105,6 +105,13 @@ export const allLanguages = [
     english: 'Swati',
     numbersLike: 'af', // 1 234,5
   },
+  {
+    code: 'tn',
+    name: 'Setswana',
+    english: 'Tswana',
+    letters: 'aš',
+    numbersLike: 'en-GB', // 1,234.5
+  },
   { code: 'ti', name: 'ትግርኛ' },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
   { code: 'te', name: 'తెలుగు' },

@@ -67,6 +67,15 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 
 One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`. Change a text in `zgh-Tfng/` only, then run [`i18n/writeSpellings.ts`](../i18n/writeSpellings.ts). [`zgh-Tfng.md`](zgh-Tfng.md) explains the words and the spelling tables. The Tifinagh letters come from the npm package `@fontsource/noto-sans-tifinagh`; the other two use the fonts of the device.
 
+## Tswana
+
+- The spelling is the one of schools and newspapers in Botswana and South Africa: `š` is written (`mošwa`, `tšhono`), `ê` and `ô` only stand in textbooks and are left out.
+- The reader is `o` (one person), in the plain polite style of public notices. The greeting for a man is `Dumela rra`, for a woman `Dumela mma`: the site cannot know which, so it does not greet.
+- Every verb and adjective agrees with the class of its noun. A stone is a `letlapa` (`le lentsho`, `le lesweu`), stones are `matlapa` (`a mantsho`, `a masweu`), and in the shapes only the number is left: `a le mararo a a bulegileng`. The colors by themselves are nouns: `Bontsho`, `Bosweu`.
+- A number follows its noun with `le`: `matlapa a le 5`. The rules in [`shared/lineBreaks.ts`](../../../shared/lineBreaks.ts) keep `le` and the number on one line.
+- A turn is a `tšhono`, a move a `motsamao`, a ply a `kgato` (a step), an intersection a `makopanelo`, a node a `lefuto` (a knot), a gate a `tlhatlhobo` (a check), pruning `go kgaola dikala` (to cut branches). "Boto" is the board, so the bot is the `khomputara`.
+- The words were counted in GATITOS, SMOL, FineWeb-2 and the Tswana Wikipedia (10 million words). No sentence was copied.
+
 ## Tigrinya
 
 - The spelling is that of Eritrea: `ጸ` and `ኣ`, not `ፀ` and `አ`; `ቈ` and `ቝ` are kept (`ዕምቈት`, `ኣቝጽልቲ`). A comma is `፣`, a full stop `።`, a colon before a list or a quote `፦`. Numbers use 0–9, as in the newspapers.
