@@ -101,9 +101,19 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   dv: {
     numbers: [
       countedByStem(
-        'ވަނަ|ހިލަ|މިނެޓް|ސިކުން|ގަޑިއިރް|އަހަރު|ތަން|ނުކުތާ|ގޮޅި|ހަރަކާތް|ފިޔަވަޅް|ފަހަރު|ޗެކް|ކަން|ފަތް|ގޮށް|ކުޅުން|މީހުން|އަކުރު|ރޮނގު|މަރުހަލާ|ޖޯޑު|މައުޟޫޢް|ބައި|ކަޅު|ހުދު|ދުރު|ގެ|ގައި|ގައެވެ|އަށް|އާއި|އާ|އިން|އެވެ|އަކީ|ވެސް',
+        'ވަނަ|ހިލަ|މިނެޓ|ސިކުން|ގަޑިއިރ|އަހަރު|ތަން|ނުކުތާ|ގޮޅި|ހަރަކާތ|ފިޔަވަޅ|ފަހަރު|ޗެކ|ކަން|ފަތ|ގޮށ|ކުޅުން|މީހުން|އަކުރު|ރޮނގު|މަރުހަލާ|ޖޯޑު|މައުޟޫޢ|ބައި|ކަޅު|ހުދު|ދުރު|ގެ|ގައި|ގައެވެ|އަށް|އާއި|އާ|އިން|އެވެ|އަކީ|ވެސް',
       ),
       labeled('ކުޅުންތެރިޔާ|ފުންމިން|ޕޮއިންޓު|ފުންމިނުގައި|ގާތްގަނޑަކަށް|އެންމެ|ޖުމްލަ'),
+    ],
+  },
+  'dv-Latn': {
+    // an ending behind a hyphen: "kure-eve", "ekuveriyaa-ah"
+    words: [join(/(\p{L}-)(?=(?:eve|ee|eh|ah|ai|aa|aai|aaeku|akee)(?!\p{L}))/gu)],
+    numbers: [
+      countedByStem(
+        'vana|hila|minetu|sikunthu|gadiiru|aharu|than|nukuthaa|golhi|harakaa|fiyavalh|faharu|chek|kan|faiy|fath|goh|gosh|kulhun|meehun|akuru|rongu|maruhalaa|joadu|mauloo|bai|kalhu|hudhu|dhuru|ge|gai|ah|aai|aa|in|eve|akee|ves',
+      ),
+      labeled('[Kk]ulhuntheriyaa|[Ff]unmin|[Ff]unminugai|[Pp]ointu|gaaiygandakah|enme|[Jj]umla'),
     ],
   },
   ka: {

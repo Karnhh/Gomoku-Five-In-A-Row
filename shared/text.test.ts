@@ -113,6 +113,18 @@ test('a Tamazight number stays with the little word behind it and what it counts
   assert.equal(keepTogether('أمورار 1، 5 ن إڞران', 'zgh-Arab'), `أمورار${N}1، 5${N}ن${N}إڞران`);
 });
 
+test('a Dhivehi number stays with what it counts, and in Latin letters an ending with its word', () => {
+  assert.equal(keepTogether('5 މިނެޓު، 2 ފިޔަވަޅުގެ', 'dv'), `5${N}މިނެޓު، 2${N}ފިޔަވަޅުގެ`);
+  assert.equal(keepTogether('ކުޅުންތެރިޔާ 1', 'dv'), `ކުޅުންތެރިޔާ${N}1`);
+  assert.equal(keepTogether('5 minetu hure-eve', 'dv-Latn'), `5${N}minetu hure-\u2060eve`);
+});
+
+test('a Tswana number stays with the little word before it, an Urdu one with what it counts', () => {
+  assert.equal(keepTogether('matlapa a le 5, Motshameki 2', 'tn'), `matlapa a le${N}5, Motshameki${N}2`);
+  assert.equal(keepTogether('5 منٹ', 'ur'), `5${N}منٹ`);
+  assert.equal(keepTogether('5 minute', 'ur-Latn'), `5${N}minute`);
+});
+
 test('a Tigrinya number stays with what it counts or numbers', () => {
   assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
   assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);
