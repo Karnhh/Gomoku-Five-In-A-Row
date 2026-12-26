@@ -138,6 +138,15 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - The names of the cameras are those of macOS and iOS: `Fotocamera Continuity`, `Panoramica Scrivania`.
 - Every word was compared with the Italian Wikipedia (14 million words read); the ones it lacks were checked by hand. No sentence was copied.
 
+## Samoan
+
+- `sm` has the glottal stop and the macrons (`taʻaloga`, `lē`); `sm-x-nomarks` is the same without them (`taaloga`, `le`), as most newspapers and letters have it. Change a text in `sm/` only, then run [`i18n/writeSpellings.ts`](../i18n/writeSpellings.ts). A test compares the two.
+- The glottal stop is `ʻ` (U+02BB), not a quotation mark. The site's font draws it as wide as an m, so [`i18n/samoan/`](../i18n/samoan) has a font with this one sign.
+- The reader is `oe`. Verbs have no person, so `{player}` fits in front or behind.
+- A noun has one form; `le`, `se` and `ni` before it show the number. People are counted with `toʻa`: `tagata e toʻalua`, `Toʻa 2`.
+- The game is a `taʻaloga`, the board a `laupapa`, a stone a `maʻa`, a point a `nofoaga`, a move a `gaioiga`, a ply a `laʻasaga` (a step), a score `togi`, a gate a `siaki` (a check), a time-out a `mālōlōga`, a fork a `maga`. The game tree is a `lāʻau` with `aʻa`, `lālā`, `pona` and `lau`. Shapes: `matala` open, `tapunia` closed.
+- Every word was looked up in 82 million words of Samoan web pages (FineWeb-2) and in the Samoan Wikipedia; the ones they lack were checked by hand. No sentence was copied.
+
 ## Greek
 
 - The reader is addressed in the polite plural (`Πατήστε`, `η σειρά σας`). The friend in a room is `ο φίλος σας`. Quotes are `«…»`, a semicolon is `·`, a question ends with `;`.

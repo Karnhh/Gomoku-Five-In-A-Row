@@ -42,6 +42,14 @@ const labeled = (words: string): Rule => tie(`(${START}(?:${words})) (?=\\p{Nd})
 /** The end of a Georgian syllable: the next one starts with the last consonant before a vowel. */
 const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
 
+/** Samoan, with its marks or without. */
+const SAMOAN: LineRules = {
+  numbers: [
+    counted('px|ms|sekone|minute|it[ūu]l[āa]|tausaga|laina|uliuli|paʻ?epaʻ?e|maʻ?a|pona|lau|laʻ?asaga|taumafaiga'),
+    labeled('[Ee]|[Ll]e|[Tt]oʻ?a|[Tt]aʻ?alo|[Ss]iaki|[Vv]aega|[Tt]aumafaiga|[Mm]aga|[Mm]ataupu|[Ll]oloto|mamafa|tau'),
+  ],
+};
+
 export const LINE_RULES: Partial<Record<string, LineRules>> = {
   ace: {
     numbers: [
@@ -126,6 +134,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('ᱠᱷᱮᱞᱚᱸᱰᱤᱭᱟᱹ|ᱡᱟᱸᱪ|ᱫᱷᱟᱯ|ᱫᱷᱟᱣ|ᱦᱟᱹᱴᱤᱧ|ᱪᱟᱞ|ᱜᱟᱦᱤᱨ|ᱥᱠᱳᱨ|ᱱᱚᱢᱵᱚᱨ|ᱡᱚᱛᱚ'),
     ],
   },
+  sm: SAMOAN,
+  'sm-x-nomarks': SAMOAN,
   tcy: {
     numbers: [
       countedByStem(

@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [34 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [35 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -162,6 +162,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Cantonese        | 廣東話                     | as spoken in Hong Kong, in traditional characters                   |
 | Japanese         | 日本語                     |                                                                     |
 | Korean           | 한국어                     |                                                                     |
+| Samoan           | Gagana Sāmoa, Gagana Samoa | with or without the marks of the glottal stop and the long vowels   |
 | Tahitian         | Reo Tahiti                 |                                                                     |
 | Yucatec Maya     | Maayat’aan, and in glyphs  | also in the signs of the ancient cities, with Maya numbers          |
 | Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | in hieroglyphs, with Egyptian numbers                               |
@@ -677,7 +678,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [34 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [35 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -833,6 +834,7 @@ flowchart TB
 | กวางตุ้ง     | 廣東話                     | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม                 |
 | ญี่ปุ่น        | 日本語                     |                                                  |
 | เกาหลี      | 한국어                     |                                                  |
+| ซามัว       | Gagana Sāmoa, Gagana Samoa | แบบใส่และแบบไม่ใส่เครื่องหมายเสียงกักกับสระยาว           |
 | ตาฮิตี       | Reo Tahiti                 |                                                  |
 | มายายูกาตัน  | Maayat’aan และอักษรภาพ      | มีแบบอักษรภาพของเมืองโบราณด้วย ใช้ตัวเลขมายา           |
 | อียิปต์โบราณ  | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                    | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                        |

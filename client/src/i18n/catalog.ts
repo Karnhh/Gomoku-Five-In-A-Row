@@ -106,6 +106,21 @@ export const allLanguages = [
   { code: 'ja', name: '日本語' },
   { code: 'ko', name: '한국어' },
   {
+    code: 'sm',
+    name: 'Gagana Sāmoa',
+    letters: 'aā',
+    font: { family: 'Samoan Glottal Stop', letter: 'ʻ' },
+    numbersLike: 'en-GB', // 1,234.5
+    pluralsLike: 'id', // one form: a word before the noun shows the number
+  },
+  {
+    code: 'sm-x-nomarks',
+    name: 'Gagana Samoa',
+    english: 'Samoan, without marks',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id',
+  },
+  {
     code: 'ty',
     name: 'Reo Tahiti',
     english: 'Tahitian',

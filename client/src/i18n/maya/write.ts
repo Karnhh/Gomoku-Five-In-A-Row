@@ -1,15 +1,12 @@
 // Writes locales/yua-Maya/ from the texts of locales/yua/: the same sentences in glyphs. Run it after
 // changing one of them: node --experimental-strip-types client/src/i18n/maya/write.ts
 import { wordsOf } from '../markup.ts';
-import { NAMES_FILE, readTexts, textFiles, writeLanguage, type Texts } from '../textFiles.ts';
+import { mapTexts, NAMES_FILE, readTexts, textFiles, writeLanguage, type Texts } from '../textFiles.ts';
 import { toGlyphs } from './spelling.ts';
 
 /** One file in glyphs, without the words that Persian leaves in letters. */
-function fileInGlyphs(maya: Texts, persian: Texts = {}): Texts {
-  return Object.fromEntries(
-    Object.entries(maya).map(([key, text]) => [key, toGlyphs(text, new Set(wordsOf(persian[key] ?? '')))]),
-  );
-}
+const fileInGlyphs = (maya: Texts, persian: Texts = {}): Texts =>
+  mapTexts(maya, (text, key) => toGlyphs(text, new Set(wordsOf(persian[key] ?? ''))));
 
 /** All files in glyphs. */
 export function inGlyphs(): Map<string, Texts> {
