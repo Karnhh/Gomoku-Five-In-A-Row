@@ -1,10 +1,57 @@
 // The sources page (/references): books, papers and software the site is built on.
+import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
 import { languageFor } from '../i18n/languages.ts';
 import { useLanguageNames } from '../i18n/useLanguageNames.ts';
+
+interface WordSource {
+  name: string;
+  url: string;
+}
+const SMOL: WordSource = {
+  name: 'SMOL (Google, CC BY 4.0)',
+  url: 'https://huggingface.co/datasets/google/smol',
+};
+const wikipedia = (code: string): WordSource => ({
+  name: 'Wikipedia (CC BY-SA 4.0)',
+  url: `https://${code}.wikipedia.org/`,
+});
+const wiktionary = (language: string): WordSource => ({
+  name: 'Wiktionary',
+  url: `https://en.wiktionary.org/wiki/Category:${language}_lemmas`,
+});
+
+/** Where the words of languages without a common spelling checker were looked up. */
+const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: WordSource[]])[] = [
+  ['bci', 'Baoulé', SMOL],
+  ['yua', 'Maayat’aan', SMOL],
+  [
+    'udm',
+    'Udmurt',
+    {
+      name: 'uniparser-udmurt (T. Arkhangelskiy, MIT)',
+      url: 'https://github.com/timarkh/uniparser-grammar-udm',
+    },
+  ],
+  ['ti', 'Tigrinya', { name: 'TLMD (F. Gaim et al., CC BY 4.0)', url: 'https://doi.org/10.5281/zenodo.5139094' }],
+  [
+    'ne',
+    'Nepali',
+    {
+      name: 'Language Resources, Nepali lexicon (Google, CC BY 4.0)',
+      url: 'https://github.com/google/language-resources',
+    },
+  ],
+  ['te', 'Telugu', SMOL, wikipedia('te')],
+  ['sat', 'Santali', SMOL, wikipedia('sat')],
+  ['ace', 'Acehnese', SMOL, wikipedia('ace')],
+  ['cy', 'Welsh', wikipedia('cy')],
+  ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
+  ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
+];
 
 /** One source. It keeps the direction of its own title, so its full stop stays at its end. */
 function Source({ children }: { children: ReactNode }) {
@@ -153,75 +200,18 @@ export default function References() {
               ),
             })}
           </li>
-          {(['bci', 'yua'] as const).map((code) => (
+          {LOOKED_UP.map(([code, latin, ...sources]) => (
             <li key={code}>
               {rich('references.wordsCheckedAgainst', {
-                language: nameOf(code, { bci: 'Baoulé', yua: 'Maayat’aan' }[code]),
-                dataset: (
-                  <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
-                    SMOL (Google, CC BY 4.0)
-                  </a>
-                ),
-              })}
-            </li>
-          ))}
-          <li>
-            {rich('references.wordsCheckedAgainst', {
-              language: nameOf('udm', 'Udmurt'),
-              dataset: (
-                <a href="https://github.com/timarkh/uniparser-grammar-udm" target="_blank" rel="noreferrer">
-                  uniparser-udmurt (T. Arkhangelskiy, MIT)
-                </a>
-              ),
-            })}
-          </li>
-          <li>
-            {rich('references.wordsCheckedAgainst', {
-              language: nameOf('ti', 'Tigrinya'),
-              dataset: (
-                <a href="https://doi.org/10.5281/zenodo.5139094" target="_blank" rel="noreferrer">
-                  TLMD (F. Gaim et al., CC BY 4.0)
-                </a>
-              ),
-            })}
-          </li>
-          <li>
-            {rich('references.wordsCheckedAgainst', {
-              language: nameOf('ne', 'Nepali'),
-              dataset: (
-                <a href="https://github.com/google/language-resources" target="_blank" rel="noreferrer">
-                  Language Resources, Nepali lexicon (Google, CC BY 4.0)
-                </a>
-              ),
-            })}
-          </li>
-          {(['te', 'sat', 'ace'] as const).map((code) => (
-            <li key={code}>
-              {rich('references.wordsCheckedAgainst', {
-                language: nameOf(code, { te: 'Telugu', sat: 'Santali', ace: 'Acehnese' }[code]),
-                dataset: (
-                  <>
-                    <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
-                      SMOL (Google, CC BY 4.0)
+                language: nameOf(code, latin),
+                dataset: sources.map(({ name, url }, i) => (
+                  <Fragment key={url}>
+                    {i > 0 && ', '}
+                    <a href={url} target="_blank" rel="noreferrer">
+                      {name}
                     </a>
-                    {', '}
-                    <a href={`https://${code}.wikipedia.org/`} target="_blank" rel="noreferrer">
-                      Wikipedia (CC BY-SA 4.0)
-                    </a>
-                  </>
-                ),
-              })}
-            </li>
-          ))}
-          {(['Sumerian', 'Akkadian'] as const).map((name) => (
-            <li key={name}>
-              {rich('references.wordsCheckedAgainst', {
-                language: nameOf(name === 'Sumerian' ? 'sux-Xsux' : 'akk-Xsux', name),
-                dataset: (
-                  <a href={`https://en.wiktionary.org/wiki/Category:${name}_lemmas`} target="_blank" rel="noreferrer">
-                    Wiktionary
-                  </a>
-                ),
+                  </Fragment>
+                )),
               })}
             </li>
           ))}

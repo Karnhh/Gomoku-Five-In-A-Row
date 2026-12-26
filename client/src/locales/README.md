@@ -121,6 +121,14 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 
 `keepTogether()` ties a one-letter word (`w`, `z`, `i`, `o`…) to the next one with a no-break space, so that no line ends in it. Do not type it in a text.
 
+## Welsh
+
+- The reader is `chi`. The friend in a room is `eich ffrind`, which says neither he nor she. The style is that of public services: short sentences, `Nid yw’r …`, `Methwyd …`.
+- The first letter of many words changes with what stands before it: `carreg`, `y garreg`, `a charreg`. A number does it too, and digits are read as words: `1 carreg` and `5 carreg`, but `2 garreg` and `6 charreg`. The noun stays singular. So a text with a number needs all six plural forms, unless the word starts with a letter that never changes (`symudiad`, `chwaraewr`).
+- `{color}` and `{player}` stand behind a colon or in brackets, where nothing changes.
+- A site is `gwefan`; `safle`, which can also mean that, is only a position on the board. The game keeps its name, Gomoku; the goal is `pump mewn rhes`. A stone is `carreg`, an intersection `croestoriad`, a move `symudiad`, a ply `hanner symudiad` (half a move), a gate `gwiriad` (a check), pruning `tocio`, a time-out `egwyl`. The game tree is a `coeden` with `gwraidd`, `cangen` and `deilen`. Shapes: `agored` open, `caeedig` closed, `hollt` split, `fforch` a fork.
+- Every word was looked up in the Welsh Hunspell dictionary of Bangor University and in the Welsh Wikipedia; the new ones were checked by hand. No sentence was copied.
+
 ## Greek
 
 - The reader is addressed in the polite plural (`Πατήστε`, `η σειρά σας`). The friend in a room is `ο φίλος σας`. Quotes are `«…»`, a semicolon is `·`, a question ends with `;`.

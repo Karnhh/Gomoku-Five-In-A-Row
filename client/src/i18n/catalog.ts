@@ -39,6 +39,7 @@ export const allLanguages = [
   { code: 'en-GB', name: 'English (UK)' },
   { code: 'de', name: 'Deutsch' },
   { code: 'sv', name: 'Svenska' },
+  { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski' },
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
