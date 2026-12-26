@@ -35,3 +35,25 @@ test('every language in the menu says what the page calls it', async ({ visit })
     expect(unnamed.length, `${lang}: ${unnamed.join(', ')}`).toBeLessThan(4); // the page's own, and its other kinds
   }
 });
+
+// Browsers do not name the script of a language alike: for Urdu Safari says "Aran", Chrome "Arab".
+test('a page reads from right to left in every language that the browser says does', async ({ visit }) => {
+  const { page } = await visit({ lang: 'en-US' });
+  await page.goto('/');
+  await page.locator('.lang-trigger').click();
+  const rightToLeft = await page.locator('.lang-list button b').evaluateAll((names) =>
+    names
+      .map((name) => (name.closest('[lang]') ?? name).getAttribute('lang') ?? '')
+      .filter((code) => {
+        const locale = new Intl.Locale(code) as Intl.Locale & { getTextInfo(): { direction: string } };
+        return locale.getTextInfo().direction === 'rtl';
+      }),
+  );
+  expect(rightToLeft).toContain('fa');
+  // not every browser knows these
+  for (const lang of new Set([...rightToLeft, 'ur', 'dv', 'zgh-Arab'])) {
+    const visitor = await visit({ lang });
+    await visitor.page.goto('/play');
+    await expect(visitor.page.locator('html'), lang).toHaveAttribute('dir', 'rtl');
+  }
+});

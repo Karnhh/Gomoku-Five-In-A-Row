@@ -63,9 +63,9 @@ export function initialLang(): Lang {
 /** American, British or any other English. */
 export const isEnglish = (tag: string) => tag.split('-')[0] === 'en';
 
-/** Scripts written from right to left, living and ancient (ISO 15924). */
+/** Scripts written from right to left, living and ancient (ISO 15924). Safari says of Urdu "Aran", the Nastaliq hand. */
 const RIGHT_TO_LEFT =
-  'Adlm Arab Armi Avst Chrs Cprt Elym Gara Hatr Hebr Hung Khar Lydi Mand Mani Mend Merc Mero Narb Nbat Nkoo Orkh Ougr Palm Phli Phlp Phnx Prti Rohg Samr Sarb Sidt Sogd Sogo Syrc Thaa Yezi';
+  'Adlm Arab Aran Armi Avst Chrs Cprt Elym Gara Hatr Hebr Hung Khar Lydi Mand Mani Mend Merc Mero Narb Nbat Nkoo Orkh Ougr Palm Phli Phlp Phnx Prti Rohg Samr Sarb Sidt Sogd Sogo Syrc Thaa Yezi';
 
 /** Which way a language reads. The script decides, not the language: pa-Guru and pa-Arab differ. */
 export function direction(code: string): 'ltr' | 'rtl' {
