@@ -107,6 +107,12 @@ test('a Samoan number stays with the word before it and what it counts, with or 
   assert.equal(keepTogether('Toa 2 e 3 taumafaiga', 'sm-x-nomarks'), `Toa${N}2 e${N}3${N}taumafaiga`);
 });
 
+test('a Tamazight number stays with the little word behind it and what it counts, in every script', () => {
+  assert.equal(keepTogether('Amurar 1, 5 n iẓṛan', 'zgh-Latn'), `Amurar${N}1, 5${N}n${N}iẓṛan`);
+  assert.equal(keepTogether('ⴰⵎⵓⵔⴰⵔ 1, 5 ⵏ ⵉⵥⵕⴰⵏ', 'zgh-Tfng'), `ⴰⵎⵓⵔⴰⵔ${N}1, 5${N}ⵏ${N}ⵉⵥⵕⴰⵏ`);
+  assert.equal(keepTogether('أمورار 1، 5 ن إڞران', 'zgh-Arab'), `أمورار${N}1، 5${N}ن${N}إڞران`);
+});
+
 test('a Tigrinya number stays with what it counts or numbers', () => {
   assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
   assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);
