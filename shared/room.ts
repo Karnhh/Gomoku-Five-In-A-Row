@@ -10,6 +10,12 @@ const ROOM_CODE = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
 /** True if `s` can be a room code (two-player or 3–8 player; both kinds share one code space). */
 export const isRoomCode = (s: string): boolean => ROOM_CODE.test(s);
 
+// Both room APIs use the same machine-readable reasons. The English message stays for older clients.
+export const ROOM_ERRORS = {
+  notfound: { status: 404, body: { code: 'ROOM_NOT_FOUND', error: 'room not found' } },
+  disabled: { status: 503, body: { code: 'ROOMS_DISABLED', error: 'online rooms are unavailable' } },
+} as const;
+
 /** The thinking times a room or a local game may have, in minutes per player; 0 = no clock. */
 export const CLOCK_MINUTES = [0, 3, 5, 10] as const;
 export const isClockMinutes = (minutes: unknown): minutes is number =>

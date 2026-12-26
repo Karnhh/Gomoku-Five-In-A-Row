@@ -1,6 +1,11 @@
-// Tests for the MongoDB store's connection handling, against an address where no database answers.
+// Storage invariants and connection handling. The only MongoDB connection is to a closed port.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ROOM_CODE_ALPHABET } from '@gomoku/shared/room';
+import { createRoom } from './game.ts';
+import { createMultiRoom } from './multigame.ts';
+import { MAX_WATCHERS } from './presence.ts';
+import { canAllocate, newCode } from './roomCodes.ts';
 import { defaultStore, MemoryStore, mongoDatabase, MongoStore, mongoUri, mongoVar } from './store.ts';
 
 test('an unreachable database fails each request, retries on the next, and never stops the process', async () => {
@@ -42,6 +47,7 @@ test('a deployment never falls back to the other database', () => {
   // a blank value counts as unset
   assert.equal(mongoUri({ MONGODB_URI_DEV: '  ' }), undefined);
 });
+
 test('a test URI without an isolated database cannot write to production', () => {
   const preview = { VERCEL_ENV: 'preview', MONGODB_URI_DEV: 'mongodb://example/gomoku' };
   assert.equal(mongoDatabase({ VERCEL_ENV: 'production', MONGODB_DB_DEV: 'elsewhere' }), 'gomoku');
@@ -54,4 +60,57 @@ test('a test URI without an isolated database cannot write to production', () =>
   assert.equal(defaultStore({ ...ready, ROOMS_DISABLED: 'true' }), null);
   assert.equal(defaultStore({ VERCEL_ENV: 'preview' }), null);
   assert.ok(defaultStore({}) instanceof MemoryStore);
+});
+
+test('each possible final character belongs to one allocator, and only one create can win', async () => {
+  const store = new MemoryStore();
+  for (const last of ROOM_CODE_ALPHABET) {
+    const code = 'ABCD' + last;
+    const two = canAllocate(code, 'two');
+    assert.notEqual(two, canAllocate(code, 'multi'));
+    const a = createRoom(code, 'a', 'me', 0, 0);
+    const b = createMultiRoom(code, 'b', 3, 0);
+    const writes = await Promise.all([store.insert(a), store.insert(b), store.insert(a), store.insert(b)]);
+    assert.deepEqual(writes, [two, !two, false, false]);
+    assert.equal(!!(await store.get(code)), two);
+    assert.equal(!!(await store.getMulti(code)), !two);
+  }
+});
+
+test('a delayed poll cannot follow a player into the other seat on a rematch or move time backwards', async () => {
+  const store = new MemoryStore();
+  const room = createRoom(newCode('two'), 'a', 'me', 0, 0);
+  await store.insert(room);
+  assert.ok(await store.touch(room, 1, 4000));
+  assert.equal(await store.touch(room, 1, 3000), false);
+  const latest = await store.get(room.code);
+  assert.ok(latest);
+  assert.equal(latest.seen[1], 4000);
+  assert.equal(latest.version, room.version);
+  assert.equal(latest.updatedAt.getTime(), 0);
+  assert.ok(await store.replace({ ...latest, game: 2, seen: { 1: 0, 2: 4000 } }));
+  assert.equal(await store.touch(latest, 1, 8000), false);
+  assert.deepEqual((await store.get(room.code))?.seen, { 1: 0, 2: 4000 });
+});
+
+test('a game write and delayed watcher cleanup preserve a spectator who just returned', async () => {
+  const store = new MemoryStore();
+  const room = createMultiRoom(newCode('multi'), 'a', 3, 0);
+  room.watchers = { spectator: 1 };
+  await store.insert(room);
+  await store.watch(room, 'spectator', 70000, []);
+  await store.watch(room, 'spectator', 60000, []);
+  await store.watch(room, 'other', 70001, ['spectator']);
+  assert.ok(await store.replace({ ...room, ready: [1] }));
+  assert.equal((await store.getMulti(room.code))?.watchers?.spectator, 70000);
+});
+
+test('simultaneous spectators cannot both fill the final free slot', async () => {
+  const store = new MemoryStore();
+  const room = createRoom(newCode('two'), 'a', 'me', 0, 0);
+  room.watchers = Object.fromEntries(Array.from({ length: MAX_WATCHERS - 1 }, (_, i) => [i, 5000]));
+  await store.insert(room);
+  const writes = await Promise.all([store.watch(room, 'a', 5000, []), store.watch(room, 'b', 5000, [])]);
+  assert.equal(writes.filter(Boolean).length, 1);
+  assert.equal(Object.keys((await store.get(room.code))?.watchers ?? {}).length, MAX_WATCHERS);
 });

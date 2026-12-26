@@ -271,7 +271,7 @@ shared/   rules.ts            the rules: winningLine, isValidMove (used by clien
 client/   Vite + React + TypeScript (the website)
   src/App.tsx                 the menu, the footer and the address of every page
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
-  src/vision/                 shrinks screenshots and calls the server to read them
+  src/vision/                 runs the camera, shrinks pictures and calls the server to read them
   src/components/             shared board, clock, advice panel and picture input
   src/locales/                the site's texts, one folder per language — see its README.md to add one
   src/i18n/                   loads a language and its font, fills in values and plurals, keeps the folders in step
@@ -292,13 +292,15 @@ server/   Express + TypeScript
   src/game.ts                 two-player room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
   src/store.ts                room storage and deployment-specific database selection
-  src/roomActions.ts          shared joins, readiness checks and retries on conflicting updates
+  src/roomActions.ts          shared polls, joins, readiness checks and retries on conflicting updates
   src/roomResult.ts           what an action on a room returns: the new room or an error
   src/rooms.ts                two-player room routes (/api/rooms)
   src/multirooms.ts           3–8 player room routes (/api/multi)
   src/log.ts                  the fields of an event and of a finished game (see Logging)
   src/multiLog.ts             multiplayer event and finished-game records
-  src/http.ts                 helpers both room routers share (codes, tokens, errors)
+  src/http.ts                 helpers both room routers share (tokens, errors)
+  src/roomCodes.ts            new room codes: the last character tells the two kinds of room apart
+  src/presence.ts             who is still there: the polls of players and spectators
   src/security.ts             security headers, rate limits, hashed seat tokens
   src/vision.ts               board-reading route: calls the vision model (Gemini)
   scripts/bundle.mjs          bundles the server into one file for Vercel
@@ -936,7 +938,7 @@ shared/   rules.ts            กติกา: winningLine, isValidMove (ใช�
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/App.tsx                 เมนู ส่วนท้าย และที่อยู่ของทุกหน้า
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
-  src/vision/                 ย่อรูปแคปจอ แล้วส่งให้เซิร์ฟเวอร์อ่าน
+  src/vision/                 คุมกล้อง ย่อรูป แล้วส่งให้เซิร์ฟเวอร์อ่าน
   src/components/             กระดาน นาฬิกา แผงคำแนะนำ และตัวรับรูปที่ใช้ร่วมกัน
   src/locales/                ข้อความบนเว็บ ภาษาละโฟลเดอร์ วิธีเพิ่มภาษาอยู่ใน README.md ข้างใน
   src/i18n/                   โหลดภาษาและฟอนต์ของภาษานั้น ใส่ค่าและพหูพจน์ และตรวจให้ทุกโฟลเดอร์ตรงกัน
@@ -957,13 +959,15 @@ server/   Express + TypeScript
   src/game.ts                 ตรรกะของห้อง 2 คน เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
   src/store.ts                เก็บห้องและเลือกฐานข้อมูลตามสภาพแวดล้อม
-  src/roomActions.ts          จัดการการเข้าห้อง ยืนยันความพร้อม และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
+  src/roomActions.ts          ตอบสถานะห้อง จัดการการเข้าห้อง ยืนยันความพร้อม และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
   src/roomResult.ts           ผลของแต่ละรายการในห้อง: สถานะห้องใหม่หรือข้อผิดพลาด
   src/rooms.ts                route ของห้อง 2 คน (/api/rooms)
   src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
   src/log.ts                  ฟิลด์ของเหตุการณ์และของเกมที่จบแล้ว (ดูหัวข้อการเก็บ log)
   src/multiLog.ts             สร้างบันทึกเหตุการณ์และสรุปผลเกม 3–8 คน
-  src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (รหัสห้อง token การจัดการข้อผิดพลาด)
+  src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (token การจัดการข้อผิดพลาด)
+  src/roomCodes.ts            สร้างรหัสห้องใหม่ ตัวสุดท้ายแยกห้องสองแบบออกจากกัน
+  src/presence.ts             ใครยังอยู่ในห้อง: การถามเซิร์ฟเวอร์ของผู้เล่นและผู้ชม
   src/security.ts             security header การจำกัดจำนวนคำขอ และการเก็บ token แบบ hash
   src/vision.ts               route อ่านกระดานจากรูป: เรียกโมเดล (Gemini)
   scripts/bundle.mjs          รวมเซิร์ฟเวอร์เป็นไฟล์เดียวสำหรับ Vercel

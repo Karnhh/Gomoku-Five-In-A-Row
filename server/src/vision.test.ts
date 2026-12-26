@@ -1,12 +1,11 @@
 // End-to-end over real HTTP: the picture-reading route with a scripted model in place of Gemini.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import type { AddressInfo } from 'node:net';
 import { MOCK_BOARD, READ_FORMAT, boardToRows, mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { BoardFromPicture, ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { createApp } from './app.ts';
 import { MemoryStore } from './store.ts';
-import { testApi } from './testApi.ts';
+import { startTestApi, testApi } from './testApi.ts';
 import { GEMINI, geminiModel, modelFromEnv, paidOnlyRegion } from './vision.ts';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
@@ -35,22 +34,16 @@ const read = async (body: unknown) =>
 
 test('disabling both room APIs preserves mock reading and reports the disabled store', async (t) => {
   const app = createApp(null, Date.now, () => modelFromEnv({ VISION_MOCK: 'true' }));
-  const isolated = app.listen(0, '127.0.0.1');
-  t.after(() => {
-    isolated.close();
-  });
-  await new Promise<void>((resolve, reject) => {
-    isolated.once('listening', resolve);
-    isolated.once('error', reject);
-  });
-  const api = `http://127.0.0.1:${(isolated.address() as AddressInfo).port}/api`;
+  const { server, origin } = await startTestApi(app);
+  t.after(() => server.close());
+  const api = origin + '/api';
   const health = (await (await fetch(api + '/health')).json()) as { store: string; vision: string };
   assert.equal(health.store, 'disabled');
   assert.equal(health.vision, 'mock');
   for (const path of ['/rooms', '/multi', '/rooms/ABCDE/join', '/multi/ABCDE/join']) {
     const response = await fetch(api + path, { method: 'POST' });
     assert.equal(response.status, 503);
-    assert.deepEqual(await response.json(), { error: 'online rooms are unavailable' });
+    assert.deepEqual(await response.json(), { code: 'ROOMS_DISABLED', error: 'online rooms are unavailable' });
   }
   const reading = await fetch(api + '/vision/read', {
     method: 'POST',

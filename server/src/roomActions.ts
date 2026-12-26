@@ -3,14 +3,15 @@ import type { Request, Response } from 'express';
 import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
 import type { RoomView } from '@gomoku/shared/room';
-import { CLIENT_KEY, codeOf, newToken, roomNotFound, safe, tokenOf } from './http.ts';
+import { codeOf, newToken, roomNotFound, safe, tokenOf } from './http.ts';
 import type { LogEvent } from './log.ts';
 import type { RoomResult } from './roomResult.ts';
 import type { RateLimiter } from './security.ts';
+import { CLIENT_KEY, trackPlayer, trackSpectator } from './presence.ts';
+import type { LiveRoom, RoomStore } from './store.ts';
 
 interface RoomMode<R, Seat> {
   load: (code: string) => Promise<R | null>;
-  replace: (room: R) => Promise<boolean>;
   settle: (room: R, now: number, token: string | undefined) => Promise<R | null>;
   seatOf: (room: R, token: string | undefined) => Seat | null;
   view: (room: R, seat: Seat | null, now: number) => RoomView | MultiRoomView;
@@ -25,9 +26,10 @@ const ATTEMPTS = MAX_PLAYERS;
 
 type Describe<R, Seat> = (before: R, after: R, seat: Seat, now: number) => LogEvent[];
 
-export function roomActions<R extends { version: number }, Seat extends number>(
+export function roomActions<R extends LiveRoom, Seat extends number>(
   clock: () => number,
   limiter: RateLimiter,
+  store: RoomStore,
   mode: RoomMode<R, Seat>,
 ) {
   // Only a lost compare-and-swap returns null. Retry against a fresh room and clock.
@@ -47,6 +49,21 @@ export function roomActions<R extends { version: number }, Seat extends number>(
     return res.status(409).json({ error: 'conflict, try again' });
   }
 
+  // Presence is part of the decision to skip a turn. If the decision loses
+  // a race with a returning player, update() recalculates from a new snapshot.
+  const poll = safe((req, res) =>
+    update(req, res, async (loaded, now) => {
+      const key = tokenOf(req);
+      const seat = mode.seatOf(loaded, key);
+      if (seat) await trackPlayer(store, loaded, seat, now);
+      const room = await mode.settle(loaded, now, undefined);
+      if (!room) return null;
+      if (!seat) await trackSpectator(store, room, key, now);
+      res.set('Cache-Control', 'no-store');
+      return res.json(mode.view(room, seat, now));
+    }),
+  );
+
   function joinRoom(
     field: 'color' | 'seat',
     join: (room: R, token: string, now: number) => RoomResult<R>,
@@ -61,7 +78,7 @@ export function roomActions<R extends { version: number }, Seat extends number>(
         const token = offered && CLIENT_KEY.test(offered) ? offered : newToken();
         const result = join(room, token, now);
         if (!result.ok) return res.json({ spectator: true });
-        if (!(await mode.replace(result.room))) return null;
+        if (!(await store.replace(result.room))) return null;
         const seat = mode.seatOf(result.room, token)!;
         await mode.record(room, result.room, [event(result.room, seat, now)], now);
         return res.json({ token, [field]: seat });
@@ -85,7 +102,7 @@ export function roomActions<R extends { version: number }, Seat extends number>(
       if (!result.ok) return res.status(result.status).json({ error: result.error, room: mode.view(room, seat, now) });
       const next = result.room;
       if (next === room) return res.json(mode.view(room, seat, now));
-      if (!(await mode.replace(next))) return null;
+      if (!(await store.replace(next))) return null;
       await mode.record(room, next, describe(room, next, seat, now), now);
       // Colors can swap on a rematch. Resolve the caller again after the change.
       return res.json(mode.view({ ...next, version: next.version + 1 }, mode.seatOf(next, token), now));
@@ -104,5 +121,5 @@ export function roomActions<R extends { version: number }, Seat extends number>(
     });
   }
 
-  return { joinRoom, mutate, readiness };
+  return { poll, joinRoom, mutate, readiness };
 }

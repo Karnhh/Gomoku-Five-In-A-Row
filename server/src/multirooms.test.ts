@@ -47,7 +47,7 @@ test('repeated write conflicts stop at the retry limit without starting the game
     await call('POST', `/${code}/join`, key(seat));
     await confirm(code, key(seat));
   }
-  const replace = t.mock.method(store, 'replaceMulti', async () => false);
+  const replace = t.mock.method(store, 'replace', async () => false);
   const reply = await confirm(code, token);
   assert.equal(reply.status, 409);
   assert.deepEqual(reply.body, { error: 'conflict, try again' });
@@ -244,4 +244,32 @@ test('timed rooms start on readiness, eliminate expired seats, and reset in a re
   await confirm(code, key(2), 2);
   const restarted = (await confirm(code, key(3), 2)).body;
   assert.deepEqual([restarted.turn, restarted.clock, restarted.out], [2, fullClock, []]);
+});
+
+test('a player returning while a skip is being saved keeps the turn', async (t) => {
+  const { code, token } = (await call('POST', '', undefined, { players: 3 })).body;
+  await call('POST', `/${code}/join`, key(2));
+  await call('POST', `/${code}/join`, key(3));
+  for (const player of [token, key(2), key(3)]) await confirm(code, player);
+  now += OFFLINE_SKIP_MS + 1;
+
+  const replace = store.replace.bind(store);
+  // A poll from seat 2 finds seat 1 offline. Seat 1 polls before the skip is committed.
+  t.mock.method(
+    store,
+    'replace',
+    async (next: Parameters<typeof replace>[0]) => {
+      const latest = await store.getMulti(code);
+      assert.ok(latest);
+      assert.ok(await store.touch(latest, 1, now));
+      return replace(next);
+    },
+    { times: 1 },
+  );
+  const response = await call('GET', `/${code}`, key(2));
+  assert.equal(response.status, 200);
+  assert.equal(response.body.turn, 1);
+  assert.equal(response.body.skipped, 0);
+  assert.equal((await store.getMulti(code))?.seen[1], now);
+  assert.ok(!store.events.some((e) => e.code === code && e.type === 'skip'));
 });

@@ -1,3 +1,4 @@
+import { ROOM_ERRORS } from '@gomoku/shared/room';
 import { API } from '../apiBase.ts';
 import { isRecord } from './roomPayload.ts';
 import type { Guard } from './roomPayload.ts';
@@ -8,21 +9,26 @@ const ROOM_TIMEOUT_MS = { GET: 4_000, POST: 10_000 };
 export class ApiError extends Error {
   readonly status: number;
   readonly room: unknown;
+  readonly code: unknown;
 
-  constructor(status: number, message: string, room?: unknown) {
+  constructor(status: number, message: string, room?: unknown, code?: unknown) {
     super(message);
     this.status = status;
     this.room = room;
+    this.code = code;
   }
 }
 
-export type RoomProblem = 'notfound' | 'disabled' | 'network';
+export type RoomProblem = keyof typeof ROOM_ERRORS | 'network';
 
 /** Only an explicit API response can expire a saved seat or disable the lobby. */
 export function roomProblem(error: unknown): RoomProblem {
-  if (error instanceof ApiError) {
-    if (error.status === 404 && error.message === 'room not found') return 'notfound';
-    if (error.status === 503 && error.message === 'online rooms are unavailable') return 'disabled';
+  if (!(error instanceof ApiError)) return 'network';
+  for (const reason of ['notfound', 'disabled'] as const) {
+    const { status, body } = ROOM_ERRORS[reason];
+    if (status !== error.status) continue;
+    // An older deployment sends the English message alone. Never infer expiry from a proxy response.
+    if (error.code === undefined ? error.message === body.error : error.code === body.code) return reason;
   }
   return 'network';
 }
@@ -58,7 +64,12 @@ export async function readRoomReply<T>(
   }
   if (!response.ok) {
     const error = isRecord(data) ? data : {};
-    throw new ApiError(response.status, typeof error.error === 'string' ? error.error : 'error', error.room);
+    throw new ApiError(
+      response.status,
+      typeof error.error === 'string' ? error.error : 'error',
+      error.room,
+      error.code,
+    );
   }
   if (!check(data)) throw new ApiError(0, 'invalid response');
   return data;

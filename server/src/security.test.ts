@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isRoomCode } from '@gomoku/shared/room';
 import { createApp } from './app.ts';
-import { MAX_WATCHERS, newCode, spectatorPoll } from './http.ts';
+import { MAX_WATCHERS, spectatorPoll } from './presence.ts';
+import { newCode } from './roomCodes.ts';
 import { RATE_RULES, RateLimiter, clientNetwork, hashToken, sameSecret, shutOut, tokenMatches } from './security.ts';
 import { MemoryStore } from './store.ts';
 import { testApi } from './testApi.ts';
@@ -47,11 +48,12 @@ test('token comparison: hashes, rooms stored before hashing, and near misses', (
 });
 
 test('room codes come from the safe alphabet and are checked before any lookup', async () => {
-  for (let i = 0; i < 200; i++) assert.ok(isRoomCode(newCode()));
+  for (let i = 0; i < 200; i++) assert.ok(isRoomCode(newCode(i % 2 ? 'two' : 'multi')));
   for (const bad of ['ABC', 'ABCDEF', 'ABCD0', 'ABCDI', 'AB$CD', '%24where']) assert.equal(isRoomCode(bad), false, bad);
   // a malformed code is a 404 without touching the database
   const r = await call('GET', `/rooms/${encodeURIComponent('{"$gt":""}')}`);
   assert.equal(r.status, 404);
+  assert.equal(r.body.code, 'ROOM_NOT_FOUND');
   assert.equal((await call('POST', '/multi/ab$cd/join', hex(1))).status, 404);
 });
 
