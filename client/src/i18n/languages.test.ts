@@ -87,6 +87,11 @@ test('puts an exact code, then names that start with the text, first', () => {
   assert.equal(codes('t')[0], 'th');
 });
 
+test('a code finds the language in all its scripts and spellings', () => {
+  assert.deepEqual(codes('zgh'), ['zgh-Tfng', 'zgh-Latn', 'zgh-Arab']);
+  assert.deepEqual(codes('SM').slice(0, 2), ['sm', 'sm-x-nomarks']);
+});
+
 test('an empty search keeps the whole list in order and a wrong one finds nothing', () => {
   assert.deepEqual(
     codes('  '),

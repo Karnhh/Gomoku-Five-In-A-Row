@@ -15,8 +15,9 @@ interface SearchEntry<T> {
 }
 
 /**
- * The languages that match what was typed: a code, the language's own name, or its name in the words of any
- * reader. The names are brought to one form once; matches of the same kind keep the order of the menu.
+ * The languages that match what was typed: a code ("zgh" finds all its scripts), the language's own name, or
+ * its name in the words of any reader. The names are brought to one form once; matches of the same kind keep
+ * the order of the menu.
  */
 export class LanguageSearch<T extends Language> {
   private readonly entries: SearchEntry<T>[];
@@ -39,7 +40,7 @@ export class LanguageSearch<T extends Language> {
     const starts: T[] = [];
     const contains: T[] = [];
     for (const { language, code, names, thai } of this.entries) {
-      if (code === query) exact.push(language);
+      if (code === query || code.startsWith(`${query}-`)) exact.push(language);
       else if (names.some((n) => n.startsWith(query)) || (old && thai.some((n) => n.startsWith(old))))
         starts.push(language);
       else if (names.some((n) => n.includes(query)) || (old && thai.some((n) => n.includes(old))))
