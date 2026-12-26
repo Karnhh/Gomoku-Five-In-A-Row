@@ -121,6 +121,14 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 
 `keepTogether()` ties a one-letter word (`w`, `z`, `i`, `o`…) to the next one with a no-break space, so that no line ends in it. Do not type it in a text.
 
+## Greek
+
+- The reader is addressed in the polite plural (`Πατήστε`, `η σειρά σας`). The friend in a room is `ο φίλος σας`. Quotes are `«…»`, a semicolon is `·`, a question ends with `;`.
+- Colors are neuter nouns, `Μαύρο` and `Λευκό`, and stand behind a colon or in brackets (`Παίζει: {color}`): a noun before them would need another ending. The same goes for `{player}`.
+- The game keeps its name, Gomoku; the goal is `πέντε στη σειρά`. The board is `ταμπλό`, a stone `πέτρα` as in go, an intersection `διασταύρωση`, a move `κίνηση`, a ply `ημικίνηση` (half a move), a score `σκορ`, a gate `έλεγχος` (a check), pruning `κλάδεμα`. The game tree is a `δέντρο` with `ρίζα`, `κλαδί` and `φύλλο`. Shapes: `ανοιχτή` open, `κλειστή` closed, `σπαστή` split, `διπλή απειλή` (a double threat) a fork.
+- Every word was looked up in the Greek Hunspell dictionary and the Greek Wikipedia; the new ones were checked by hand. No sentence was copied.
+- The letters are those of IBM Plex Sans, which the site ships: [`i18n/greek.css`](../i18n/greek.css).
+
 ## Georgian
 
 - The letters come from the visitor's device; no font is downloaded. There are no capitals.
@@ -183,4 +191,4 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`udm.md`](udm.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in fifteen of them.
 
-The site ships Latin and Thai letters, Lai Sue Thai, Ol Chiki, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
+The site ships Latin, Greek and Thai letters, Lai Sue Thai, Ol Chiki, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).

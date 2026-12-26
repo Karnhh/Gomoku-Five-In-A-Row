@@ -40,6 +40,7 @@ export const allLanguages = [
   { code: 'de', name: 'Deutsch' },
   { code: 'sv', name: 'Svenska' },
   { code: 'pl', name: 'Polski' },
+  { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
   {
     code: 'hrx', // Wiesemann's spelling, written as it sounds

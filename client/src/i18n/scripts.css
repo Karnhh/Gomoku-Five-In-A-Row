@@ -1,6 +1,7 @@
 /* The scripts of the world, one file each: fonts, line heights and line breaks. A browser downloads a font
    only when a page shows its letters. */
 @import './more-letters.css';
+@import './greek.css';
 @import './rtl.css';
 @import './han.css';
 @import './korean.css';
