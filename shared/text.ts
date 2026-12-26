@@ -66,7 +66,7 @@ const NE_ENDING = new RegExp(
   'gu',
 );
 
-/** a mark between two sentences: the first ends with "।", after which a line may end even before a no-break space */
+/** a mark between two sentences: the first ends with "।" or "᱾", after which a line may end even before a no-break space */
 const NE_MARK = /\u00a0[·:](?= )/g;
 
 /** Telugu: "5 పావులు" and "తనిఖీ 2". What a number counts takes endings, so these are the starts of the words */
@@ -75,6 +75,12 @@ const TE_UNITS =
 const TE_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=${TE_UNITS})`, 'gu');
 const TE_BEFORE =
   /((?:^|[^\p{L}\p{M}])(?:ప్లేయర్|తనిఖీ|ప్రయత్నం|లోతు|ఎత్తు|దశ|అధ్యాయం|భాగాలు|అంశాలు|స్కోరు|సుమారు|దాదాపు|మొత్తం|మొదటి|కనీసం)) (?=\d)/gu;
+
+/** Santali: "᱕ ᱫᱷᱤᱨᱤ" and "ᱡᱟᱸᱪ ᱒", a number with what it counts or numbers */
+const SAT_UNITS =
+  'ᱠᱷᱮᱞᱚᱸᱰᱤᱭᱟᱹ|ᱢᱤᱱᱤᱴ|ᱥᱮᱠᱮᱱᱰ|ᱜᱷᱚᱱᱴᱟ|ᱪᱟᱞ|ᱫᱷᱟᱯ|ᱴᱩᱰᱟᱹᱜ|ᱫᱷᱤᱨᱤ|ᱠᱚᱴᱷᱟ|ᱜᱩᱱᱟ|ᱥᱮᱨᱢᱟ|ᱱᱳᱰ|ᱡᱟᱸᱪ|ᱫᱷᱟᱣ|ᱠᱚᱬ|ᱥᱟᱠᱟᱢ|ᱛᱷᱟᱨ|ᱪᱤᱠᱤ|ᱯᱟᱹᱨᱤ|ᱦᱚᱲ|ᱫᱚᱞ|ᱵᱤᱥᱚᱭ|ᱞᱟᱠᱷ|ᱠᱚᱴᱤ|ᱡᱚᱲ|ᱛᱷᱚᱠ|ᱜᱟᱨ|ᱥᱚᱨᱮᱥ';
+const SAT_AFTER = new RegExp(`(\\p{Nd}) (?=(?:${SAT_UNITS})(?![\\p{L}\\p{M}]))`, 'gu');
+const SAT_BEFORE = /((?:^|[^\p{L}\p{M}])(?:ᱠᱷᱮᱞᱚᱸᱰᱤᱭᱟᱹ|ᱡᱟᱸᱪ|ᱫᱷᱟᱯ|ᱫᱷᱟᱣ|ᱦᱟᱹᱴᱤᱧ|ᱪᱟᱞ|ᱜᱟᱦᱤᱨ|ᱥᱠᱳᱨ|ᱱᱚᱢᱵᱚᱨ|ᱡᱚᱛᱚ)) (?=\p{Nd})/gu;
 
 /** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
 const LAISUE_INSIDE =
@@ -122,11 +128,12 @@ export function keepTogether(text: string, lang?: string): string {
   if (lang === 'th-x-laisue') text = laiSueThai(text);
   if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
   text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
-  if (lang === 'ne') text = text.replace(NE_MARK, `${JOINER}$&`);
+  if (lang === 'ne' || lang === 'sat') text = text.replace(NE_MARK, `${JOINER}$&`);
   if (!/\p{Nd}/u.test(text)) return text;
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
   if (lang === 'ti') text = text.replace(TI_AFTER, `$1${NBSP}`).replace(TI_BEFORE, `$1${NBSP}`);
   if (lang === 'ne') text = text.replace(NE_AFTER, `$1${NBSP}`).replace(NE_BEFORE, `$1${NBSP}`);
+  if (lang === 'sat') text = text.replace(SAT_AFTER, `$1${NBSP}`).replace(SAT_BEFORE, `$1${NBSP}`);
   if (lang === 'te') text = text.replace(TE_AFTER, `$1${NBSP}`).replace(TE_BEFORE, `$1${NBSP}`);
   if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
   if (lang === 'ace') text = text.replace(ACE_AFTER, `$1${NBSP}`);
