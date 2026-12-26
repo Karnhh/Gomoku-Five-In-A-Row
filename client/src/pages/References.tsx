@@ -195,6 +195,16 @@ export default function References() {
               ),
             })}
           </li>
+          <li>
+            {rich('references.wordsCheckedAgainst', {
+              language: nameOf('te', 'Telugu'),
+              dataset: (
+                <a href="https://te.wikipedia.org/" target="_blank" rel="noreferrer">
+                  Wikipedia (CC BY-SA 4.0)
+                </a>
+              ),
+            })}
+          </li>
           {(['Sumerian', 'Akkadian'] as const).map((name) => (
             <li key={name}>
               {rich('references.wordsCheckedAgainst', {
@@ -218,7 +228,7 @@ export default function References() {
             License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
-            Noto Sans Ethiopic (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
+            Noto Sans Ethiopic, Noto Sans Telugu (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
             {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>

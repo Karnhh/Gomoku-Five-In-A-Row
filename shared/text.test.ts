@@ -73,6 +73,11 @@ test('a Nepali number and a case ending stay with their word', () => {
   assert.equal(keepTogether('“खेल्नुहोस्” मा MAX र MIN', 'ne'), `“खेल्नुहोस्”${N}मा MAX र MIN`);
 });
 
+test('a Telugu number stays with what it counts or numbers, whatever its ending', () => {
+  assert.equal(keepTogether('ప్లేయర్ 1కు 5 పావులు', 'te'), `ప్లేయర్${N}1కు 5${N}పావులు`);
+  assert.equal(keepTogether('తనిఖీ 2, 30 సెకన్లలోగా', 'te'), `తనిఖీ${N}2, 30${N}సెకన్లలోగా`);
+});
+
 test('a Tigrinya number stays with what it counts or numbers', () => {
   assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
   assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);

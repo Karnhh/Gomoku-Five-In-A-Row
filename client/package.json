@@ -14,6 +14,7 @@
     "@fontsource/ibm-plex-sans-devanagari": "^5.3.1",
     "@fontsource/ibm-plex-sans-thai": "^5.3.1",
     "@fontsource/noto-sans-ethiopic": "^5.3.1",
+    "@fontsource/noto-sans-telugu": "^5.3.1",
     "@gomoku/ai": "*",
     "@gomoku/shared": "*",
     "react": "^19.3.1",

@@ -58,7 +58,7 @@ test('the languages of the sources page have a name in scripts whose names Chrom
     return language.names?.[inLang];
   };
   for (const page of ['ka', 'ne', 'yue', 'udm'])
-    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne'])
+    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne', 'te'])
       if (code !== page) assert.ok(ours(code, page), `${code} in ${page}`);
 });
 

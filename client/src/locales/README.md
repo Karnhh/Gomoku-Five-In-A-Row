@@ -69,6 +69,16 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Every word was compared with the Nepali lexicon in Google's [Language Resources](https://github.com/google/language-resources) (CC BY 4.0), 54,000 words; the forms it lacks were checked by hand. No sentence was copied.
 - The letters come from the visitor's device; [`i18n/devanagari.css`](../i18n/devanagari.css) says when a font is downloaded.
 
+## Telugu
+
+- The reader is `మీరు` and the friend in a room `మీ ఫ్రెండ్`, with the verb of respect, which also says neither he nor she (`అడుగుతున్నారు`). Buttons end in `-ండి`. Black, White, the bot and the advisor are things: `నలుపు ఆడుతుంది`.
+- Endings are joined to the word, also to digits and Latin letters: `AIకి`, `Googleకు`, `10⁷⁰కు`. They are not joined to `{player}`, which can be `మీరు`: a colon or brackets set it apart (`సమయం ముగిసింది ({player})`).
+- A zero-width non-joiner (U+200C) stands inside loans where two consonants must not melt into one sign: `ఆన్‌లైన్`, `ట్యాబ్‌లు`.
+- Numbers use 0–9, as Telugu newspapers do, and are grouped as in India: `5,49,946`; a million is `పది లక్షలు`.
+- The game keeps its name, Gomoku; the goal is `ఒకే వరుసలో ఐదు`. A stone is `పావు`, a move `ఎత్తు` (as in chess), a ply `అంచె` (a stage), an intersection `ఖండన బిందువు`, a square `గడి`, a gate `తనిఖీ` (a check), pruning `కోత` (cutting). The game tree is a `చెట్టు` with `వేరు`, `కొమ్మ` and `ఆకు`. Shapes: `తెరిచిన` open, `మూసిన` closed, `జంట దాడి` (a double attack) a fork.
+- Every word was compared with the Telugu Wikipedia (26 million words read); the forms it lacks were checked by hand. No sentence was copied.
+- The letters come from the visitor's device; [`i18n/telugu.css`](../i18n/telugu.css) says when a font is downloaded.
+
 ## Udmurt
 
 [`udm.md`](udm.md) has the words and the rules. `keepTogether()` ties an ending to its number (`1-тӥ`) and a number to what it counts. The letters `ӝ ӟ ӥ ӧ ӵ` come from IBM Plex Sans, see [`i18n/more-letters.css`](../i18n/more-letters.css).
