@@ -1,0 +1,28 @@
+/* Dhivehi in Thaana. Many devices have no font for its letters, or only one without bold, so every reader gets
+   Noto Sans Thaana from this site: 8 KB for each of two weights. Latin letters, digits and signs keep the
+   fonts of the other right-to-left pages (rtl.css). */
+@font-face {
+  font-family: 'Noto Sans Thaana';
+  font-weight: 100 500;
+  font-display: swap;
+  size-adjust: 118%; /* its letters are small beside digits and Latin ones */
+  src: url('@fontsource/noto-sans-thaana/files/noto-sans-thaana-thaana-400-normal.woff2') format('woff2');
+  unicode-range: U+0780-07BF;
+}
+@font-face {
+  font-family: 'Noto Sans Thaana';
+  font-weight: 600 900;
+  font-display: swap;
+  size-adjust: 118%; /* its letters are small beside digits and Latin ones */
+  src: url('@fontsource/noto-sans-thaana/files/noto-sans-thaana-thaana-600-normal.woff2') format('woff2');
+  unicode-range: U+0780-07BF;
+}
+[lang='dv'] {
+  --font: 'Noto Sans Thaana', system-ui, 'IBM Plex Sans Thai', 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', 'Noto Sans Thaana', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* The vowels stand above and below the letters. */
+[lang='dv'] :is(p, li, .callout) {
+  line-height: 1.8;
+}

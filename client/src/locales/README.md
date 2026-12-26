@@ -54,9 +54,35 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳, and several of them with `list()`, which knows the comma of each script. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Urdu
+
+- `ur` is written in Urdu letters, `ur-Latn` in Latin ones, as many people write it in chats, on posters and in film titles. They hold the same sentences. Change a text in both.
+- The reader is `آپ` (`aap`), with polite imperatives (`چنیں`, `chunein`). Verbs agree with a man or a woman, so what `{player}` does is said with a noun behind a colon: `جیت: {player}`, `باری: {player}`.
+- A stone is a `مہرہ` (a piece of a board game), an intersection a `چوراہا` (a crossroads), a point a `نقطہ`, a ply a `قدم` (a step), pruning `چھنٹائی`, a gate a `جانچ` (a check), a fork a `دوہرا حملہ` (a double attack). Shapes: `کھلے` open, `بند` closed, `ٹوٹے` split.
+- Roman Urdu has no official spelling. The texts write long vowels double (`khaali`, `qataar`), `keh` for "that" and `ke` for "of".
+- The full stop is `۔`, calculations go between U+2066 and U+2069 as in Persian. The letters come from the device: Apple's draw Urdu in the hanging Nastaliq hand, others in Naskh.
+- Every word in Urdu letters was looked up in the Urdu Wikipedia (16 million words read); the ones it lacks are technical loans, checked by hand. No sentence was copied.
+
 ## Tamazight
 
 One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`. Change a text in `zgh-Tfng/` only, then run [`i18n/writeSpellings.ts`](../i18n/writeSpellings.ts). [`zgh-Tfng.md`](zgh-Tfng.md) explains the words and the spelling tables. The Tifinagh letters come from the npm package `@fontsource/noto-sans-tifinagh`; the other two use the fonts of the device.
+
+## Tswana
+
+- The spelling is the one of schools and newspapers in Botswana and South Africa: `š` is written (`mošwa`, `tšhono`), `ê` and `ô` only stand in textbooks and are left out.
+- The reader is `o` (one person), in the plain polite style of public notices. The greeting for a man is `Dumela rra`, for a woman `Dumela mma`: the site cannot know which, so it does not greet.
+- Every verb and adjective agrees with the class of its noun. A stone is a `letlapa` (`le lentsho`, `le lesweu`), stones are `matlapa` (`a mantsho`, `a masweu`), and in the shapes only the number is left: `a le mararo a a bulegileng`. The colors by themselves are nouns: `Bontsho`, `Bosweu`.
+- A number follows its noun with `le`: `matlapa a le 5`. The rules in [`shared/lineBreaks.ts`](../../../shared/lineBreaks.ts) keep `le` and the number on one line.
+- A turn is a `tšhono`, a move a `motsamao`, a ply a `kgato` (a step), an intersection a `makopanelo`, a node a `lefuto` (a knot), a gate a `tlhatlhobo` (a check), pruning `go kgaola dikala` (to cut branches). "Boto" is the board, so the bot is the `khomputara`.
+- The words were counted in GATITOS, SMOL, FineWeb-2 and the Tswana Wikipedia (10 million words). No sentence was copied.
+
+## Dhivehi
+
+- `dv` is written in Thaana, from right to left; `dv-Latn` is made from it by the rules in [`i18n/thaana/spelling.ts`](../i18n/thaana/spelling.ts), the Latin letters the government laid down in 1976. Change `dv`, then run `node --experimental-strip-types client/src/i18n/writeSpellings.ts`.
+- Thaana marks every vowel. A consonant without one carries a sukun; only `ނ` before another consonant and `ރ` in loans stand bare. A word can never end in `ހް`: the h that is heard at the end is `އް` or `ށް` (`އެއް` is "eh", `ރަށް` is "rah").
+- Requests use the polite verb (`ކުޅުއްވާ`, `ފިއްތަވާ`), the reader is `ތިޔަ ފަރާތް`, on short labels `ތިބާ`. Sentences end in `އެވެ`, as in print.
+- A noun after a number does not change, so there is one plural form.
+- [`dv.md`](dv.md) lists the words chosen.
 
 ## Tigrinya
 
@@ -219,6 +245,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in seventeen of them.
+All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`dv.md`](dv.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in eighteen of them.
 
-The site ships Latin, Greek and Thai letters, Lai Sue Thai, Ol Chiki, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).
+The site ships Latin, Greek and Thai letters, Lai Sue Thai, Ol Chiki, Thaana, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).

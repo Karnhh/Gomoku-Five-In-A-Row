@@ -1,0 +1,15 @@
+// Capital letters for texts whose own script has none, when they are spelled in Latin letters.
+
+/**
+ * Finds the first letter of the text, of its sentences and of the words in quotation marks, unless the English text
+ * begins there with a small letter. `letter` is what matches one letter of the script the text is written in.
+ */
+export function firstLetters(english: string, letter: string): RegExp {
+  const starts = ['[.!?…]\\s', ': <b>'];
+  if (/^\{\w+, plural, [^{]*\{\p{Lu}/u.test(english)) starts.push('^\\{\\w+, plural, .*(?:=\\d+|other) \\{');
+  if (!/^\s*\p{Ll}/u.test(english)) starts.push('^\\s*(?:<b>)?');
+  if (!/“\p{Ll}/u.test(english)) starts.push('“');
+  return new RegExp(`(?<=${starts.join('|')})${letter}`, 'gu');
+}
+
+export const upper = (letter: string): string => letter.toUpperCase();

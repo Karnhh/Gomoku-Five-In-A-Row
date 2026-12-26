@@ -98,6 +98,24 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     // a line may end anywhere in Japanese, but on a small button half of "プレイヤー1" is no word
     numbers: [[/プレイヤー(?=\d)/g, (word) => [...word].join(JOINER)]],
   },
+  dv: {
+    numbers: [
+      countedByStem(
+        'ވަނަ|ހިލަ|މިނެޓ|ސިކުން|ގަޑިއިރ|އަހަރު|ތަން|ނުކުތާ|ގޮޅި|ހަރަކާތ|ފިޔަވަޅ|ފަހަރު|ޗެކ|ކަން|ފަތ|ގޮށ|ކުޅުން|މީހުން|އަކުރު|ރޮނގު|މަރުހަލާ|ޖޯޑު|މައުޟޫޢ|ބައި|ކަޅު|ހުދު|ދުރު|ގެ|ގައި|ގައެވެ|އަށް|އާއި|އާ|އިން|އެވެ|އަކީ|ވެސް',
+      ),
+      labeled('ކުޅުންތެރިޔާ|ފުންމިން|ޕޮއިންޓު|ފުންމިނުގައި|ގާތްގަނޑަކަށް|އެންމެ|ޖުމްލަ'),
+    ],
+  },
+  'dv-Latn': {
+    // an ending behind a hyphen: "kure-eve", "ekuveriyaa-ah"
+    words: [join(/(\p{L}-)(?=(?:eve|ee|eh|ah|ai|aa|aai|aaeku|akee)(?!\p{L}))/gu)],
+    numbers: [
+      countedByStem(
+        'vana|hila|minetu|sikunthu|gadiiru|aharu|than|nukuthaa|golhi|harakaa|fiyavalh|faharu|chek|kan|faiy|fath|goh|gosh|kulhun|meehun|akuru|rongu|maruhalaa|joadu|mauloo|bai|kalhu|hudhu|dhuru|ge|gai|ah|aai|aa|in|eve|akee|ves',
+      ),
+      labeled('[Kk]ulhuntheriyaa|[Ff]unmin|[Ff]unminugai|[Pp]ointu|gaaiygandakah|enme|[Jj]umla'),
+    ],
+  },
   ka: {
     words: [
       // endings joined to Latin letters or digits: "AI-ის", "9-ვე"
@@ -175,6 +193,15 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('ተጻዋታይ|ኣፍደገ|ክፋል|ክፋላት|ፈተነ|ዕምቈት|ንዕምቈት|ምዕራፍ|ኣስታት'),
     ],
   },
+  tn: {
+    // "le" stands between a noun and its number: "matlapa a le 5"
+    numbers: [
+      counted('px|ms|s'),
+      labeled(
+        '[Ll]e|jwa|nnang|maduo|[Mm]otshameki|[Bb]oteng|[Kk]gato|(?:[Tt]lhatlhobo|[Tt]eko|(?:[Kk]|[Dd]ik)arolo|(?:[Kk]|[Dd]ik)gaolo)(?:ng)?',
+      ),
+    ],
+  },
   udm: {
     // endings joined to digits or Latin letters, "1-тӥ", "MAX-лы"; and any word behind a number, "5 вамыш"
     words: [
@@ -195,4 +222,22 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     '[Aa]murar|[Uu]murar|[Tt]aggurt|[Tt]irmt|[Aa]swir|[Uu]swir|[Uu]gzzum|[Ii]gzzumn|[Ii]xf|[Yy]ixf|[Tt]asurift|n|sg|s|ar|gr',
   ),
   'zgh-Arab': tamazight('ن', 'أمورار|أومورار|تاݣّورت|تيرمت|أسوير|أوسوير|أوݣزّوم|إݣزّومن|إخف|ييخف|تاسوريفت|ن|سݣ|س|أر|ݣر'),
+  ur: {
+    numbers: [
+      counted(
+        'منٹ|سیکنڈ|گھنٹے|سال|کھلاڑی|کھلاڑیوں|چالیں|چالوں|قدم|نقطہ|نقطے|نقطوں|مہرہ|مہرے|مہروں|سیاہ|سفید|کونے|کونوں|سطروں|سطریں|جانچیں|کوشش|کوششوں|کوششیں|پتے|نوڈ|بار|گنا|حروف|موضوع|جگہ',
+      ),
+      labeled('کھلاڑی|جانچ|کوشش|حصہ|حصے|حصوں|گہرائی|قدم|باب|موضوع|اسکور|تقریباً|کل|درجہ|زیادہ سے زیادہ|کم از کم'),
+    ],
+  },
+  'ur-Latn': {
+    numbers: [
+      counted(
+        'minute|second|ghante|saal|khiladi|khiladiyon|chaalein|chaalon|qadam|nuqta|nuqte|nuqton|mohra|mohre|mohron|siyah|safed|kone|konon|satron|satrein|jaanchein|koshish|koshishon|koshishein|patte|node|baar|guna|huroof|mauzu|jagah',
+      ),
+      labeled(
+        '[Kk]hiladi|[Jj]aanch|[Kk]oshish|[Hh]issa|[Hh]isse|[Hh]isson|[Gg]ehrai|[Qq]adam|baab|mauzu|[Ss]core|taqreeban|kul|darja|zyada se zyada|kam az kam',
+      ),
+    ],
+  },
 };

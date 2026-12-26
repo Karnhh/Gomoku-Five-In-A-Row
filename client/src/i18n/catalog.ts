@@ -67,6 +67,8 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
   { code: 'fa', name: 'فارسی' },
+  { code: 'ur', name: 'اردو' },
+  { code: 'ur-Latn', name: 'Roman Urdu', english: 'Urdu (Latin letters)' },
   {
     code: 'zgh-Tfng',
     name: 'ⵜⴰⵎⴰⵣⵉⵖⵜ',
@@ -103,6 +105,13 @@ export const allLanguages = [
     english: 'Swati',
     numbersLike: 'af', // 1 234,5
   },
+  {
+    code: 'tn',
+    name: 'Setswana',
+    english: 'Tswana',
+    letters: 'aš',
+    numbersLike: 'en-GB', // 1,234.5
+  },
   { code: 'ti', name: 'ትግርኛ' },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
   { code: 'te', name: 'తెలుగు' },
@@ -115,6 +124,21 @@ export const allLanguages = [
     font: { family: 'Noto Sans Ol Chiki', letter: 'ᱚ' },
     numbersLike: 'en-u-nu-olck', // ᱑,᱒᱓᱔.᱕
     pluralsLike: 'he', // one, two and more
+  },
+  {
+    code: 'dv',
+    name: 'ދިވެހި',
+    english: 'Dhivehi',
+    font: { family: 'Noto Sans Thaana', letter: 'ދ' },
+    numbersLike: 'en-GB', // 1,234.5
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dv-Latn',
+    name: 'Dhivehi',
+    english: 'Dhivehi (Latin letters)',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id',
   },
   { code: 'vi', name: 'Tiếng Việt', letters: 'aữ' },
   {
