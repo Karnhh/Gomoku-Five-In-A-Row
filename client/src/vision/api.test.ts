@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readBoardFromPicture, visionStatus } from './api.ts';
+import { pictureSize, readBoardFromPicture, visionStatus } from './api.ts';
+
+test('night shots and uploads use one pixel budget without enlarging small pictures', () => {
+  assert.deepEqual(pictureSize(3840, 2160), { width: 1280, height: 720 });
+  assert.deepEqual(pictureSize(2160, 3840), { width: 720, height: 1280 });
+  assert.deepEqual(pictureSize(480, 320), { width: 480, height: 320 });
+  assert.deepEqual(pictureSize(1, 4000), { width: 1, height: 1280 });
+});
 
 const sample = {
   board: Array(225).fill(0),

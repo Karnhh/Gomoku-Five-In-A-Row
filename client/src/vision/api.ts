@@ -2,6 +2,7 @@
 // the server. The neuro-symbolic logic itself is in ai/neuro-symbolic and runs
 // on the server, where the API key is.
 import type { BoardFromPicture, Corners } from '@gomoku/ai/neuro-symbolic';
+import { CELLS, SIZE } from '@gomoku/shared/rules';
 import { API } from '../apiBase.ts';
 
 export type VisionMode = 'mock' | 'gemini';
@@ -23,6 +24,12 @@ export async function visionStatus(signal?: AbortSignal): Promise<VisionStatus> 
 
 /** Longest side of the pictures sent: enough to see the stones, small enough to upload quickly. */
 const MAX_SIDE = 1280;
+
+/** Upload and night mode share the same pixel budget. Keep the aspect ratio and never upscale. */
+export function pictureSize(w: number, h: number) {
+  const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+}
 
 function loadImage(file: Blob): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -49,9 +56,7 @@ export interface Picture {
 
 /** Draw part of an image (sx, sy, sw, sh, in its own pixels) into a JPEG no larger than MAX_SIDE. */
 function toJpeg(img: HTMLImageElement, sx: number, sy: number, sw: number, sh: number): Picture {
-  const scale = Math.min(1, MAX_SIDE / Math.max(sw, sh));
-  const width = Math.max(1, Math.round(sw * scale));
-  const height = Math.max(1, Math.round(sh * scale));
+  const { width, height } = pictureSize(sw, sh);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -78,7 +83,7 @@ export async function cropToBoard(file: Blob, corners: Corners): Promise<Picture
   const pts = [corners.topLeft, corners.topRight, corners.bottomRight, corners.bottomLeft];
   const xs = pts.map(([, x]) => (x / 1000) * W);
   const ys = pts.map(([y]) => (y / 1000) * H);
-  const margin = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 14;
+  const margin = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / (SIZE - 1);
   const x0 = Math.max(0, Math.min(...xs) - margin);
   const y0 = Math.max(0, Math.min(...ys) - margin);
   const x1 = Math.min(W, Math.max(...xs) + margin);
@@ -127,7 +132,7 @@ export async function readBoardFromPicture(
   return data;
 }
 
-const cellIndex = (value: number) => Number.isInteger(value) && value >= 0 && value < 225;
+const cellIndex = (value: number) => Number.isInteger(value) && value >= 0 && value < CELLS;
 const point = (value: unknown) => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 
 /** Check the fields used by the board, grid overlay and reading details before rendering. */
@@ -138,7 +143,7 @@ function validResult(data: BoardFromPicture | null): data is BoardFromPicture {
   return (
     (data.board === null ||
       (Array.isArray(data.board) &&
-        data.board.length === 225 &&
+        data.board.length === CELLS &&
         data.board.every((value) => value === 0 || value === 1 || value === 2))) &&
     [null, 1, 2].includes(data.toMove) &&
     [null, 1, 2].includes(data.winner) &&
