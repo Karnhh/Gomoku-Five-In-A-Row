@@ -22,7 +22,7 @@ test('every language has a unique valid tag and its own name', () => {
 });
 
 test('knows which way a language reads, by its script', () => {
-  for (const code of ['fa', 'zgh-Arab', 'ar', 'he', 'ur', 'yi', 'dv', 'pa-Arab', 'az-Arab', 'syr'])
+  for (const code of ['fa', 'zgh-Arab', 'ar', 'he', 'ur', 'ur-Aran', 'yi', 'dv', 'pa-Arab', 'az-Arab', 'syr'])
     assert.equal(direction(code), 'rtl', code);
   for (const code of ['th', 'en', 'de', 'zgh-Tfng', 'zgh-Latn', 'pa-Guru', 'az', 'ja', 'mn-Mong', 'egy'])
     assert.equal(direction(code), 'ltr', code);
