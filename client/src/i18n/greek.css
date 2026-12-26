@@ -1,0 +1,31 @@
+/* Greek, from IBM Plex Sans: the same design as the site's font, which lacks its letters. It has a name of its
+   own, so that the α and β on the pages of other languages stay as they are. */
+@font-face {
+  font-family: 'IBM Plex Sans Greek';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-greek-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Greek';
+  font-weight: 500;
+  font-display: swap;
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-greek-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Greek';
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-greek-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Greek';
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-greek-700-normal.woff2') format('woff2');
+}
+[lang|='el'] {
+  --font: 'IBM Plex Sans Thai', 'IBM Plex Sans Greek', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'IBM Plex Sans Greek', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}

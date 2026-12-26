@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [thirty languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [31 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -142,6 +142,7 @@ The globe button in the header changes the language. A first visit starts in the
 | German           | Deutsch                    |                                                                     |
 | Swedish          | Svenska, ᛌᚢᛂᚿᛌᚴᛆ           | also in the runes of Dalarna                                        |
 | Polish           | Polski                     |                                                                     |
+| Greek            | Ελληνικά                   |                                                                     |
 | Friulian         | Furlan                     | from the northeast of Italy                                         |
 | Hunsrik          | Hunsrik, Hunsrickisch      | from southern Brazil, spelled by sound or closer to German          |
 | Udmurt           | Удмурт                     | from Udmurtia, in the east of European Russia                       |
@@ -673,7 +674,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [30 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [31 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -809,6 +810,7 @@ flowchart TB
 | เยอรมัน     | Deutsch                    |                                                  |
 | สวีเดน      | Svenska, ᛌᚢᛂᚿᛌᚴᛆ           | มีแบบอักษรรูนของแคว้นดาลาร์นาด้วย                      |
 | โปแลนด์     | Polski                     |                                                  |
+| กรีก        | Ελληνικά                   |                                                  |
 | ฟรูลี        | Furlan                     | จากตะวันออกเฉียงเหนือของอิตาลี                        |
 | ฮุนสริก      | Hunsrik, Hunsrickisch      | จากทางใต้ของบราซิล สะกดตามเสียงหรือสะกดใกล้เยอรมัน     |
 | อุดมูร์ต      | Удмурт                     | จากอุดมูร์เตีย ทางตะวันออกของรัสเซียฝั่งยุโรป              |
@@ -846,7 +848,6 @@ flowchart TB
 | ประเทศ         | เหตุผล                                                                                                                                                                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | เวียดนาม        | ใครเปิดเกมออนไลน์ให้คนที่นั่นเล่น แม้อยู่ต่างประเทศ ต้องตั้งบริษัทและมีใบอนุญาต ([กระทรวง](https://mst.gov.vn/quy-dinh-moi-ve-cung-cap-dich-vu-tro-choi-dien-tu-tren-mang-197241224215413858.htm))                                                           |
-| อาเจะห์         | Bahsa Acèh                                                                                                                                                                                                                                | จากตอนเหนือของเกาะสุมาตรา อินโดนีเซีย |
 | ไต้หวัน          | เกมต้องติดป้ายเรตและลงทะเบียนในฐานข้อมูล กฎระบุชื่อหมากห้าตัวไว้ด้วย ([ระเบียบ](https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=J0030086))                                                                                                            |
 | อินโดนีเซีย       | เกมต้องมีเรตทางการ และเว็บเกมต้องลงทะเบียน ([สำนักงานกฎหมาย](https://www.abnrlaw.com/news/start-a-new-game-entering-the-indonesian-video-game-market))                                                                                          |
 | จีนแผ่นดินใหญ่     | เกมออนไลน์ต้องผ่านการอนุมัติ ซึ่งต่างชาติขอเองไม่ได้ ([ระเบียบ](https://www.cac.gov.cn/2016-02/15/c_1118048596.htm)) ส่วนฮ่องกงและมาเก๊าใช้กฎหมายแยก                                                                                                       |
