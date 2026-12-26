@@ -6,17 +6,20 @@ One folder per language, the same files in each. American English (`en-US/`) def
 | ----------------------------------------------------------------------------------- | ----------------------------------- |
 | `common`, `appearance`, `home`, `play`, `online`, `multiplayer`, `analyze`, `photo` | before the first screen             |
 | `learn`, `boardReader`, `patterns`, `manual`, `references`                          | after it, or when such a page opens |
+| `names`: what the language calls the others, where browsers have no name            | before the first screen             |
 
-A visitor downloads only the language they read.
+A visitor downloads only the language they read, and that of their browser once they open the language menu. Drafts also load English to fill gaps. [The build plugin](../../localeBundles.ts) creates both bundles for each available language from [the same file list](../i18n/files.ts). Adding a language requires no new import or route.
 
 ## Add a language
 
-1. Add it to `allLanguages` in [`i18n/languages.ts`](../i18n/languages.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. A language written in two scripts gets one entry per script: `pa-Guru`, `pa-Arab`. So does one with two spellings; if the registry has no tag for a spelling, use a private one: `hrx-x-boll`. Chrome knows few small languages: give those `names`, `numbersLike` and `pluralsLike` too.
-2. Copy `en-US/` to a folder named after the tag and translate the values. Leave the keys alone. Files or texts you have not translated yet can be deleted; the site shows English there.
-3. Run `npm test`. It lists missing texts, unknown values and missing plural forms.
-4. Check it with `npm run dev`. Drafts appear in the language menu only there and on the dev site.
-5. When every text is translated and checked on the pages, remove `draft: true`. The tests then require the language to be complete.
-6. Run `npm run test:browser -- look`. It opens every page in the new language on seven screen sizes and names every text that does not fit.
+1. Add an entry to `allLanguages` in [`i18n/catalog.ts`](../i18n/catalog.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. Use one entry per script (e.g. `pa-Guru`, `pa-Arab`) or spelling. Use a private subtag such as `hrx-x-boll` if no registered tag fits. Give `english`, `numbersLike` and `pluralsLike` where browsers lack a name or the rules: Chrome knows few small languages.
+2. Create a folder named after the tag. Start with one translated file using the keys from `en-US/`. Omit untranslated keys and files so the site can show English there. In `photo.cameraSideWords`, separate the words for the front and back cameras with a literal `|`.
+3. Run `npm run test:i18n` from the project root. It counts translated keys for each draft and checks placeholders, plural forms and script rules.
+4. Run `npm run dev` and select the draft from the language menu. Check numbers, text direction, fonts and the fallback for unfinished pages. Only the local development server and the Vercel preview of the `dev` branch include draft bundles.
+5. If browsers lack its name in other languages, add it to their `names.json`. Its own `names.json` names the languages they lack in it. The languages in runes need a name for every other one, in [`runes/texts/`](../i18n/runes/texts)`*/names.json`; then run `node --experimental-strip-types client/src/i18n/runes/write.ts`.
+6. Give it an entry in [`shared/lineBreaks.ts`](../../../shared/lineBreaks.ts) with the words that count or number something, so that no line ends between `5` and `stones`. If its letters need a font, add a stylesheet to [`i18n/scripts.css`](../i18n/scripts.css); a font that must load before the text also goes into `font` in the catalog.
+7. Remove `draft: true` and rerun `npm run test:i18n`. Every English key must now have a translation.
+8. Run `npm run test:browser -- --project=chromium look.spec.ts --grep 'th:'`, replacing `th` with the new tag. This checks the menu, pages, games and rooms at different screen sizes. Run `npm test` before merging.
 
 ## Writing a text
 

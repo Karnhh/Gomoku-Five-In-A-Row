@@ -24,7 +24,8 @@ import type { Room } from './game.ts';
 import { createEvent, finishRecords, joinEvent, moveEvent, sanitizeAdvice, simpleEvent, timeoutEvent } from './log.ts';
 import type { GameRecord, LogEvent } from './log.ts';
 import type { RoomStore } from './store.ts';
-import { checkCode, codeOf, newCode, newToken, roomNotFound, safe, trackSpectator, tokenOf } from './http.ts';
+import { newCode } from './roomCodes.ts';
+import { checkCode, newToken, safe } from './http.ts';
 import { roomActions } from './roomActions.ts';
 import { RATE_RULES, RateLimiter, limit } from './security.ts';
 
@@ -51,12 +52,12 @@ async function recordChange(
 }
 
 /** Rewrite a room whose clock has run out, so every later read sees the result. */
-async function settle(store: RoomStore, room: Room, now: number): Promise<Room> {
+async function settle(store: RoomStore, room: Room, now: number): Promise<Room | null> {
   const over = timeout(room, now);
   if (!over) return room;
-  // if someone else wrote first, the reload below picks that up (and they logged it)
-  if (await store.replace(over)) await recordChange(store, room, over, [timeoutEvent(room, now)], now);
-  return (await store.get(room.code)) ?? over;
+  if (!(await store.replace(over))) return null;
+  await recordChange(store, room, over, [timeoutEvent(room, now)], now);
+  return { ...over, version: over.version + 1 };
 }
 
 /**
@@ -71,9 +72,8 @@ export function roomsRouter(
   const router = Router();
   router.param('code', checkCode(limiter));
 
-  const { joinRoom, mutate, readiness } = roomActions<Room, Player>(clock, limiter, {
+  const { poll, joinRoom, mutate, readiness } = roomActions<Room, Player>(clock, limiter, store, {
     load: (code) => store.get(code),
-    replace: (room) => store.replace(room),
     settle: (room, now) => settle(store, room, now),
     seatOf: colorOf,
     view,
@@ -88,12 +88,8 @@ export function roomsRouter(
       const minutes = isClockMinutes(req.body?.minutes) ? req.body.minutes : 5;
       const token = newToken();
       for (let attempt = 0; attempt < 5; attempt++) {
-        const room = createRoom(newCode(), token, first, minutes, clock());
+        const room = createRoom(newCode('two'), token, first, minutes, clock());
         room.roomId = randomUUID();
-        // one code space for both kinds of room: skip codes a 3–8 player room is using.
-        // Two-player rooms must never depend on the 3–8 player storage, so a failed look-up counts as free.
-        const taken = await store.getMulti(room.code).catch(() => null);
-        if (taken) continue;
         if (await store.insert(room)) {
           await record(store, [createEvent(room, colorOf(room, token) as Player, first, clock())]);
           return res.status(201).json({ code: room.code, token, color: colorOf(room, token) });
@@ -105,24 +101,7 @@ export function roomsRouter(
 
   router.post('/:code/join', joinRoom('color', join, joinEvent));
 
-  router.get(
-    '/:code',
-    safe(async (req, res) => {
-      const now = clock();
-      const loaded = await store.get(codeOf(req));
-      if (!loaded) return roomNotFound(limiter, req, res);
-      const room = await settle(store, loaded, now);
-      const key = tokenOf(req);
-      const color = colorOf(room, key);
-      if (color && now - room.seen[color] > 2000) {
-        await store.touch(room.code, color, now);
-        room.seen[color] = now;
-      }
-      if (!color) await trackSpectator(room, key, now, store.watch.bind(store));
-      res.set('Cache-Control', 'no-store');
-      return res.json(view(room, color, now));
-    }),
-  );
+  router.get('/:code', poll);
 
   router.post(
     '/:code/ready',

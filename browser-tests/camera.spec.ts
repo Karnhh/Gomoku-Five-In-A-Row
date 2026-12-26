@@ -178,6 +178,41 @@ test('night mode makes a dark picture brighter', async ({ visit }) => {
   expect(green).toBeGreaterThan(blue);
 });
 
+test('a failed night frame leaves both retry and close available', async ({ visit }) => {
+  const visitor = await openCamera(visit, [{ id: 'dark', label: 'Webcam' }]);
+  const { page } = visitor;
+  await visitor.button('photo.cameraSettings').click();
+  await view(page).locator('input[type=checkbox]').last().check();
+  await page.evaluate(() => {
+    const canvas = CanvasRenderingContext2D.prototype;
+    const original = canvas.getImageData;
+    canvas.getImageData = () => {
+      canvas.getImageData = original;
+      throw new DOMException('Frame unavailable', 'InvalidStateError');
+    };
+  });
+  await shutter(visitor).click();
+  await expect(view(page).getByRole('alert')).toHaveText(visitor.text('common.tryAgain'));
+  await expect(shutter(visitor)).toBeEnabled();
+  await expect(visitor.button('photo.closeCamera')).toBeEnabled();
+  await expect(page.locator('.ns-shot img')).toHaveCount(0);
+  await shutter(visitor).click();
+  await expect(page.locator('.ns-shot img')).toBeVisible();
+  await expect.poll(() => on(page)).toEqual([]);
+});
+
+test('a failed JPEG can be dismissed and releases the camera', async ({ visit }) => {
+  const visitor = await openCamera(visit, [{ id: 'webcam', label: 'Webcam' }]);
+  const { page } = visitor;
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = (done) => done(null);
+  });
+  await shutter(visitor).click();
+  await expect(view(page).getByRole('alert')).toHaveText(visitor.text('common.tryAgain'));
+  await visitor.button('photo.closeCamera').click();
+  await expect.poll(() => on(page)).toEqual([]);
+});
+
 test('a refused or missing camera is explained, and can be tried again', async ({ visit }) => {
   const visitor = await openCamera(visit, []);
   const { page } = visitor;

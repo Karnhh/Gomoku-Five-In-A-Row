@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
-import { languageName, languages } from '../i18n/languages.ts';
+import { languageFor } from '../i18n/languages.ts';
+import { useLanguageNames } from '../i18n/useLanguageNames.ts';
 
 /** One source. It keeps the direction of its own title, so its full stop stays at its end. */
 function Source({ children }: { children: ReactNode }) {
@@ -17,11 +18,10 @@ function Source({ children }: { children: ReactNode }) {
 /** The list of sources. */
 export default function References() {
   const { t, rich, lang } = useLang();
+  const names = useLanguageNames();
   /** A language in the words of the page. On its own page that is its own name, which nobody has to translate. */
   const nameOf = (code: string, latin: string) =>
-    code.split('-')[0] === lang.split('-')[0]
-      ? languages.find((l) => l.code === lang)?.name
-      : (languageName(code, lang) ?? latin);
+    code.split('-')[0] === lang.split('-')[0] ? languageFor(lang).name : (names.of(code) ?? latin);
   return (
     <main className="page refs-page">
       <span className="tag">{t('common.references')}</span>

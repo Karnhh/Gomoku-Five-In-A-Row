@@ -4,8 +4,7 @@ import { test } from 'node:test';
 import { keepTogether } from '../../../shared/text.ts';
 import { format, writeNumber } from './format.ts';
 import { searchKey } from './lai-sue-thai/spelling.ts';
-import { allLanguages } from './languages.ts';
-import { assertOwnScript, textsOf } from './testTexts.ts';
+import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const LANG = 'th-x-laisue';
@@ -13,7 +12,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url));
 const texts = textsOf(LANG);
 /** What browsers call the cameras, in today's words. */
 const CAMERAS = 'photo.cameraSideWords';
-const names = allLanguages.flatMap((l) => ('names' in l && LANG in l.names ? [l.names[LANG]] : []));
+const names = [...namesOf(LANG).values()];
 
 const [, spelling, same] = read(`../locales/${LANG}.md`)
   .toString()
@@ -49,11 +48,7 @@ test('a cluster is marked wherever its vowel stands in front', () => {
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  assertOwnScript(
-    new Map([...texts].filter(([key]) => key !== CAMERAS)),
-    (text) =>
-      text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>/g, ' ').match(/[A-Za-z]+/g) ?? [],
-  );
+  assertOwnScript(new Map([...texts].filter(([key]) => key !== CAMERAS)), /[\u0e00-\u0e7f]+/g);
 });
 
 test('a line can break only between words', () => {

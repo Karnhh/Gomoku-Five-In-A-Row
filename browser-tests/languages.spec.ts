@@ -1,0 +1,37 @@
+// The language menu: finding a language by what the visitor calls it, and changing to it.
+import { expect, test } from './support/visitor.ts';
+
+test('a language is found by its name in the page’s language, the browser’s and English', async ({ visit }) => {
+  // a Thai browser on a Japanese page
+  const { page } = await visit({ lang: 'ja', locale: 'th-TH' });
+  await page.goto('/');
+  await page.locator('.lang-trigger').click();
+  const search = page.locator('.lang-menu input');
+  const found = page.locator('.lang-list button');
+  // Friulian, for which Chrome has no name in any of the three
+  for (const typed of ['フリウリ', 'ฟรูลี', 'friulian', 'furlan', 'fur']) {
+    await search.fill(typed);
+    await expect(found.first().locator('b'), typed).toHaveText('Furlan');
+    await expect(found.first().locator('small'), typed).toHaveText('フリウリ語');
+  }
+  await search.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fur');
+  await expect(page.locator('.lang-menu')).toHaveCount(0);
+});
+
+test('every language in the menu says what the page calls it', async ({ visit }) => {
+  for (const [lang, name] of [
+    ['en-US', 'Ancient Egyptian'],
+    ['th', 'อียิปต์โบราณ'],
+    ['fa', 'مصری باستان'],
+  ]) {
+    const { page } = await visit({ lang });
+    await page.goto('/');
+    await page.locator('.lang-trigger').click();
+    await expect(page.locator('.lang-list button', { has: page.locator('[lang="egy-Egyp"]') })).toContainText(name);
+    const unnamed = await page
+      .locator('.lang-list button:not(:has(small))')
+      .evaluateAll((rows) => rows.map((row) => row.textContent));
+    expect(unnamed.length, `${lang}: ${unnamed.join(', ')}`).toBeLessThan(4); // the page's own, and its other kinds
+  }
+});

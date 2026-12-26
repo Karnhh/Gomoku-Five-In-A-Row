@@ -5,113 +5,100 @@
 
 import { MongoClient } from 'mongodb';
 import type { Collection } from 'mongodb';
-import type { Player } from '@gomoku/shared/rules';
+import { MAX_WATCHERS } from './presence.ts';
+import { canAllocate } from './roomCodes.ts';
+import type { RoomKind } from './roomCodes.ts';
 import type { Room } from './game.ts';
 import type { MultiRoom } from './multigame.ts';
 import { deployEnv } from './log.ts';
 import type { GameRecord, LogEvent } from './log.ts';
 
+export type LiveRoom = Room | MultiRoom;
+
+const kindOf = (room: LiveRoom): RoomKind => ('players' in room ? 'multi' : 'two');
+
+/** The fields a game write stores. */
+function gameUpdate(room: LiveRoom) {
+  // Polls of spectators have no bearing on the game and must survive every move.
+  const { watchers: _watchers, ...state } = room;
+  return { ...state, version: room.version + 1, updatedAt: new Date() };
+}
+
 /** Storage for rooms and the analysis log. The routes only ever talk to this interface. */
 export interface RoomStore {
-  /** false if the code is already taken */
-  insert(room: Room): Promise<boolean>;
-  /** the room with this code, or null */
+  /** False if a code belongs to the other mode or is already taken. */
+  insert(room: LiveRoom): Promise<boolean>;
+  /** The two-player room with this code, or null. */
   get(code: string): Promise<Room | null>;
-  /**
-   * Compare-and-swap: write only if nobody else wrote since we read
-   * (the stored version still equals room.version). Returns false on a conflict.
-   */
-  replace(room: Room): Promise<boolean>;
-  /** record that a player polled; does not bump the version */
-  touch(code: string, color: Player, now: number): Promise<void>;
-  /** record that a spectator polled, and forget the ones in `drop`; does not bump the version */
-  watch(code: string, key: string, now: number, drop: string[]): Promise<void>;
-  // 3–8 player rooms: the same operations on their own collection (codes are unique across both)
-  /** like insert() */
-  insertMulti(room: MultiRoom): Promise<boolean>;
-  /** like get() */
+  /** The 3–8 player room with this code, or null. */
   getMulti(code: string): Promise<MultiRoom | null>;
-  /** like replace() */
-  replaceMulti(room: MultiRoom): Promise<boolean>;
-  /** like touch(), with a seat number instead of a color */
-  touchMulti(code: string, seat: number, now: number): Promise<void>;
-  /** like watch() */
-  watchMulti(code: string, key: string, now: number, drop: string[]): Promise<void>;
-  /** append one event to the log */
+  /** A newer player poll or game action invalidates a decision made on an older room. */
+  replace(room: LiveRoom): Promise<boolean>;
+  /** Record a player poll without changing the public game version or extending the TTL. */
+  touch(room: LiveRoom, seat: number, now: number): Promise<boolean>;
+  /** Record a spectator poll independently of the players. */
+  watch(room: LiveRoom, key: string, now: number, drop: string[]): Promise<boolean>;
+  /** Append one event to the log. */
   log(event: LogEvent): Promise<void>;
-  /** store the summary of a finished game (once per room + game number) */
+  /** Store the summary of a finished game (once per room + game number). */
   saveGame(game: GameRecord): Promise<void>;
 }
 
 /** Everything in process memory: for tests and local development. Lost on restart. */
 export class MemoryStore implements RoomStore {
-  private rooms = new Map<string, Room>();
-  private multis = new Map<string, MultiRoom>();
+  private readonly rooms = new Map<string, LiveRoom>();
   /** the event log, kept so tests (and local development) can inspect it */
   events: LogEvent[] = [];
   /** the game summaries, likewise */
   games: GameRecord[] = [];
 
-  async insert(room: Room): Promise<boolean> {
-    if (this.rooms.has(room.code)) return false;
+  async insert(room: LiveRoom): Promise<boolean> {
+    if (!canAllocate(room.code, kindOf(room)) || this.rooms.has(room.code)) return false;
     this.rooms.set(room.code, structuredClone(room));
     return true;
   }
 
   async get(code: string): Promise<Room | null> {
     const room = this.rooms.get(code);
-    return room ? structuredClone(room) : null;
-  }
-
-  async replace(room: Room): Promise<boolean> {
-    const current = this.rooms.get(room.code);
-    if (!current || current.roomId !== room.roomId || current.version !== room.version) return false;
-    this.rooms.set(room.code, structuredClone({ ...room, version: room.version + 1, updatedAt: new Date() }));
-    return true;
-  }
-
-  async touch(code: string, color: Player, now: number): Promise<void> {
-    const room = this.rooms.get(code);
-    if (room) room.seen[color] = now;
-  }
-
-  async watch(code: string, key: string, now: number, drop: string[]): Promise<void> {
-    const room = this.rooms.get(code);
-    if (!room) return;
-    const watchers = { ...(room.watchers ?? {}), [key]: now };
-    for (const k of drop) delete watchers[k];
-    room.watchers = watchers;
-  }
-
-  async insertMulti(room: MultiRoom): Promise<boolean> {
-    if (this.multis.has(room.code)) return false;
-    this.multis.set(room.code, structuredClone(room));
-    return true;
+    return room && !('players' in room) ? structuredClone(room) : null;
   }
 
   async getMulti(code: string): Promise<MultiRoom | null> {
-    const room = this.multis.get(code);
-    return room ? structuredClone(room) : null;
+    const room = this.rooms.get(code);
+    return room && 'players' in room ? structuredClone(room) : null;
   }
 
-  async replaceMulti(room: MultiRoom): Promise<boolean> {
-    const current = this.multis.get(room.code);
-    if (!current || current.roomId !== room.roomId || current.version !== room.version) return false;
-    this.multis.set(room.code, structuredClone({ ...room, version: room.version + 1, updatedAt: new Date() }));
+  private current(room: LiveRoom) {
+    const stored = this.rooms.get(room.code);
+    return stored && stored.roomId === room.roomId && kindOf(stored) === kindOf(room) ? stored : null;
+  }
+
+  async replace(room: LiveRoom): Promise<boolean> {
+    const stored = this.current(room);
+    if (!stored || stored.version !== room.version || stored.pollVersion !== room.pollVersion) return false;
+    Object.assign(stored, structuredClone(gameUpdate(room)));
     return true;
   }
 
-  async touchMulti(code: string, seat: number, now: number): Promise<void> {
-    const room = this.multis.get(code);
-    if (room) room.seen[seat] = now;
+  async touch(room: LiveRoom, seat: number, now: number): Promise<boolean> {
+    const stored = this.current(room);
+    if (!stored || stored.game !== room.game) return false;
+    const seen: Record<number, number> = stored.seen;
+    if (seen[seat] >= now) return false;
+    seen[seat] = now;
+    stored.pollVersion = (stored.pollVersion ?? 0) + 1;
+    return true;
   }
 
-  async watchMulti(code: string, key: string, now: number, drop: string[]): Promise<void> {
-    const room = this.multis.get(code);
-    if (!room) return;
-    const watchers = { ...(room.watchers ?? {}), [key]: now };
+  async watch(room: LiveRoom, key: string, now: number, drop: string[]): Promise<boolean> {
+    const stored = this.current(room);
+    if (!stored) return false;
+    const watchers = (stored.watchers ??= {});
+    if (drop.some((k) => watchers[k] !== room.watchers?.[k])) return false;
+    if (!(key in watchers) && Object.keys(watchers).length - drop.length >= MAX_WATCHERS) return false;
+    watchers[key] = Math.max(watchers[key] ?? 0, now);
     for (const k of drop) delete watchers[k];
-    room.watchers = watchers;
+    return true;
   }
 
   async log(event: LogEvent): Promise<void> {
@@ -127,8 +114,8 @@ export class MemoryStore implements RoomStore {
 
 /** Legacy game summaries retain their original unique index. */
 interface Collections {
-  rooms: Collection<Room>;
-  multis: Collection<MultiRoom>;
+  rooms: Collection<LiveRoom>;
+  multis: Collection<LiveRoom>;
   events: Collection<LogEvent>;
   games: Collection<GameRecord>;
   gamesV2: Collection<GameRecord>;
@@ -145,8 +132,8 @@ async function open(uri: string, database: string): Promise<Collections> {
   try {
     await client.connect();
     const db = client.db(database);
-    const rooms = db.collection<Room>('rooms');
-    const multis = db.collection<MultiRoom>('multirooms');
+    const rooms = db.collection<LiveRoom>('rooms');
+    const multis = db.collection<LiveRoom>('multirooms');
     // No automatic expiry for logs. Old code + game keys may collide after a room expires.
     const events = db.collection<LogEvent>('events');
     const games = db.collection<GameRecord>('games');
@@ -172,8 +159,8 @@ async function open(uri: string, database: string): Promise<Collections> {
 
 /** Keep the connection scoped to one store and retry after failed initialization. */
 export class MongoStore implements RoomStore {
-  private uri: string;
-  private database: string;
+  private readonly uri: string;
+  private readonly database: string;
   private pending?: Promise<Collections>;
 
   constructor(uri: string, database: string) {
@@ -189,53 +176,19 @@ export class MongoStore implements RoomStore {
     return this.pending;
   }
 
-  private get col(): Promise<Collection<Room>> {
-    return this.connect().then((c) => c.rooms);
-  }
-  private get multis(): Promise<Collection<MultiRoom>> {
-    return this.connect().then((c) => c.multis);
-  }
-  private get events(): Promise<Collection<LogEvent>> {
-    return this.connect().then((c) => c.events);
+  /** The collection a room belongs in, and that of the other mode. */
+  private async tables(room: LiveRoom): Promise<{ own: Collection<LiveRoom>; other: Collection<LiveRoom> }> {
+    const { rooms, multis } = await this.connect();
+    return kindOf(room) === 'multi' ? { own: multis, other: rooms } : { own: rooms, other: multis };
   }
 
-  async insert(room: Room): Promise<boolean> {
+  async insert(room: LiveRoom): Promise<boolean> {
+    if (!canAllocate(room.code, kindOf(room))) return false;
+    const { own, other } = await this.tables(room);
+    // An older room may still use this ending. On a failed check, never assume the code is free.
+    if (await other.findOne({ code: room.code }, { projection: { _id: 1 } })) return false;
     try {
-      await (await this.col).insertOne({ ...room });
-      return true;
-    } catch (e) {
-      if ((e as { code?: number }).code === 11000) return false; // duplicate code
-      throw e;
-    }
-  }
-
-  async get(code: string): Promise<Room | null> {
-    return (await this.col).findOne({ code }, { projection: { _id: 0 } }) as Promise<Room | null>;
-  }
-
-  async replace(room: Room): Promise<boolean> {
-    const next: Room = { ...room, version: room.version + 1, updatedAt: new Date() };
-    const r = await (
-      await this.col
-    ).replaceOne({ code: room.code, roomId: room.roomId ?? { $exists: false }, version: room.version }, next);
-    return r.matchedCount === 1;
-  }
-
-  async touch(code: string, color: Player, now: number): Promise<void> {
-    await (await this.col).updateOne({ code }, { $set: { [`seen.${color}`]: now } });
-  }
-
-  async watch(code: string, key: string, now: number, drop: string[]): Promise<void> {
-    const unset: Record<string, 1> = {};
-    for (const k of drop) unset[`watchers.${k}`] = 1;
-    await (
-      await this.col
-    ).updateOne({ code }, { $set: { [`watchers.${key}`]: now }, ...(drop.length ? { $unset: unset } : {}) });
-  }
-
-  async insertMulti(room: MultiRoom): Promise<boolean> {
-    try {
-      await (await this.multis).insertOne({ ...room });
+      await own.insertOne({ ...room });
       return true;
     } catch (e) {
       if ((e as { code?: number }).code === 11000) return false;
@@ -243,32 +196,66 @@ export class MongoStore implements RoomStore {
     }
   }
 
+  async get(code: string): Promise<Room | null> {
+    const room = await (await this.connect()).rooms.findOne({ code }, { projection: { _id: 0 } });
+    return room && !('players' in room) ? room : null;
+  }
+
   async getMulti(code: string): Promise<MultiRoom | null> {
-    return (await this.multis).findOne({ code }, { projection: { _id: 0 } }) as Promise<MultiRoom | null>;
+    const room = await (await this.connect()).multis.findOne({ code }, { projection: { _id: 0 } });
+    return room && 'players' in room ? room : null;
   }
 
-  async replaceMulti(room: MultiRoom): Promise<boolean> {
-    const next: MultiRoom = { ...room, version: room.version + 1, updatedAt: new Date() };
-    const r = await (
-      await this.multis
-    ).replaceOne({ code: room.code, roomId: room.roomId ?? { $exists: false }, version: room.version }, next);
-    return r.matchedCount === 1;
+  private identity(room: LiveRoom) {
+    return { code: room.code, roomId: room.roomId ?? { $exists: false } };
   }
 
-  async touchMulti(code: string, seat: number, now: number): Promise<void> {
-    await (await this.multis).updateOne({ code }, { $set: { [`seen.${seat}`]: now } });
+  async replace(room: LiveRoom): Promise<boolean> {
+    const { own } = await this.tables(room);
+    const result = await own.updateOne(
+      { ...this.identity(room), version: room.version, pollVersion: room.pollVersion ?? { $exists: false } },
+      { $set: gameUpdate(room) },
+    );
+    return result.matchedCount === 1;
   }
 
-  async watchMulti(code: string, key: string, now: number, drop: string[]): Promise<void> {
+  async touch(room: LiveRoom, seat: number, now: number): Promise<boolean> {
+    // A delayed poll must not move a timestamp backwards or follow a seat across a color swap.
+    const field = `seen.${seat}`;
+    const { own } = await this.tables(room);
+    const result = await own.updateOne(
+      { ...this.identity(room), game: room.game, [field]: { $lt: now } },
+      { $set: { [field]: now }, $inc: { pollVersion: 1 } },
+    );
+    return result.matchedCount === 1;
+  }
+
+  async watch(room: LiveRoom, key: string, now: number, drop: string[]): Promise<boolean> {
     const unset: Record<string, 1> = {};
-    for (const k of drop) unset[`watchers.${k}`] = 1;
-    await (
-      await this.multis
-    ).updateOne({ code }, { $set: { [`watchers.${key}`]: now }, ...(drop.length ? { $unset: unset } : {}) });
+    const stale: Record<string, number> = {};
+    for (const k of drop) {
+      const at = room.watchers?.[k];
+      if (at === undefined) return false;
+      unset[`watchers.${k}`] = 1;
+      stale[`watchers.${k}`] = at;
+    }
+    // Recheck capacity and stale entries atomically. Two new spectators may have seen the last slot.
+    const count = { $size: { $objectToArray: { $ifNull: ['$watchers', {}] } } };
+    const field = `watchers.${key}`;
+    const { own } = await this.tables(room);
+    const result = await own.updateOne(
+      {
+        ...this.identity(room),
+        ...stale,
+        $or: [{ [field]: { $exists: true } }, { $expr: { $lt: [count, MAX_WATCHERS + drop.length] } }],
+      },
+      { $max: { [field]: now }, ...(drop.length ? { $unset: unset } : {}) },
+    );
+    return result.matchedCount === 1;
   }
 
   async log(event: LogEvent): Promise<void> {
-    await (await this.events).insertOne({ ...event, env: deployEnv() });
+    await (await this.connect()).events.insertOne({ ...event, env: deployEnv() });
   }
 
   async saveGame(game: GameRecord): Promise<void> {

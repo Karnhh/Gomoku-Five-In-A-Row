@@ -51,7 +51,9 @@ export interface Room {
   watchers?: Record<string, number>;
   /** counts games played in this room (colors swap on a rematch) */
   game: number;
-  /** bumped on every write; used for compare-and-swap */
+  /** Advances with player polls only. Internal to storage, independent of the public game version. */
+  pollVersion?: number;
+  /** Advances with game writes. */
   version: number;
   /** TTL index: quiet rooms are deleted after 24 h */
   updatedAt: Date;
@@ -157,7 +159,7 @@ export function setReady(room: Room, color: Player, ready: boolean, game: number
   if (cancelRematch) return done(room.rematchBy === color ? { ...room, rematchBy: null } : room);
   const confirmed = room.ready ?? [];
   if (confirmed.includes(color) === ready) return done(room);
-  const seen = { ...room.seen, [color]: now };
+  const seen = { ...room.seen, [color]: Math.max(room.seen[color], now) };
   if (ready && room.tokens[other(color)] && confirmed.includes(other(color))) {
     return done({ ...room, seen, ready: [], status: 'playing', startedAt: now, turnStartedAt: now });
   }

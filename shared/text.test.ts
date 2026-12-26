@@ -1,6 +1,7 @@
 // Unit tests for keepTogether() in text.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { LINE_RULES } from './lineBreaks.ts';
 import { keepTogether, plainSpaces } from './text.ts';
 
 const N = '\u00a0';
@@ -8,6 +9,14 @@ const N = '\u00a0';
 test('a board size stays whole', () => {
   assert.equal(keepTogether('a 15 × 15 board'), `a${N}15${N}×${N}15 board`);
   assert.equal(keepTogether('กระดาน 15 × 15 ใคร'), `กระดาน${N}15${N}×${N}15 ใคร`);
+});
+
+test('the rules of a language change nothing in another, and every space they tie can be found again', () => {
+  const text = '5 stones, 5 वटा गोटी, 5 bước, w grze 5 · 10⁵ droe';
+  for (const lang of Object.keys(LINE_RULES)) assert.equal(plainSpaces(keepTogether(text, lang)), text, lang);
+  assert.equal(keepTogether('5 bước', 'vi'), `5${N}bước`);
+  assert.equal(keepTogether('5 bước', 'ace'), '5 bước');
+  assert.equal(keepTogether('10⁵ ปม', 'th-x-laisue'), `10⁵${N}ป\u2060ม`);
 });
 
 test('a range stays whole', () => {

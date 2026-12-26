@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { format, writeNumber } from './format.ts';
-import { assertOwnScript, textsOf } from './testTexts.ts';
+import { withoutMarkup } from './markup.ts';
+import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
@@ -61,8 +62,10 @@ test('a page in Egyptian writes its numbers in hieroglyphs', () => {
 
 test('the font has every sign the site shows', () => {
   const numbers = [9_999_999, ...Array.from({ length: 9 }, (_, i) => (i + 1) * 11_111)].map(egyptianNumber);
-  const name = read('./languages.ts').toString();
-  const used = new Set([...texts.values(), ...numbers, name, words].join('').match(/\P{ASCII}/gu));
+  const name = read('./catalog.ts').toString();
+  const used = new Set(
+    [...texts.values(), ...namesOf('egy-Egyp').values(), ...numbers, name, words].join('').match(/\P{ASCII}/gu),
+  );
   const font = charactersOf(read('./egyptian/noto-sans-egyptian-hieroglyphs.woff2'));
   assert.ok(font.has(0x20), 'the space sets the height of a line');
   const missing = [...used].filter((char) => isSign(char) && !font.has(char.codePointAt(0)!));
@@ -76,9 +79,8 @@ test('no word or sign of the font shows a naked body', () => {
   assert.ok(!unwanted.some((sign) => font.has(sign)));
 });
 
-/** What is left of a text without its values, its choices and its markup. */
-const plain = (text: string) =>
-  text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>|[{}()“”:#]/g, ' ');
+/** The words of a text, between its marks. */
+const wordsIn = (text: string) => withoutMarkup(text).split(/[\s()“”:#]+/);
 
 test('every word is explained in the word list', () => {
   const listed = new Set(words.split('\n').map((line) => line.split('|')[1]?.trim()));
@@ -88,16 +90,10 @@ test('every word is explained in the word list', () => {
   const number =
     /^[𓂋𓐛𓄤𓁨𓆐\u{130AD}-\u{130B5}\u{131BC}-\u{131C4}\u{13362}-\u{1336A}\u{13386}-\u{1338E}\u{133FA}-\u{13402}]+$/u;
   for (const [key, text] of texts)
-    for (const word of plain(text).split(/\s+/))
+    for (const word of wordsIn(text))
       if ([...word].some(isSign) && !number.test(word)) assert.ok(known(word), `${key}: ${word}`);
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  assertOwnScript(
-    texts,
-    (text) =>
-      plain(text)
-        .replace(/[\u{13000}-\u{1342F}]/gu, ' ')
-        .match(/\p{L}+/gu) ?? [],
-  );
+  assertOwnScript(texts, /[\u{13000}-\u{1342F}]/gu);
 });

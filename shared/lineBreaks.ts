@@ -1,0 +1,138 @@
+// What single languages add to the line breaks of keepTogether() in text.ts: the words that count or number
+// something, the endings that belong to a number, and where a word may be divided. Most languages need only
+// `counted` and `labeled`, some nothing at all.
+
+/** A space that no line ends in. It looks like any other. */
+export const NBSP = '\u00a0';
+/** An invisible mark between two characters that no line may divide. */
+export const JOINER = '\u2060';
+/** An invisible mark where a word may be divided. */
+export const SOFT_HYPHEN = '\u00ad';
+
+/** What to look for and what to put there, as for String.replace(). */
+export type Rule = readonly [pattern: RegExp, replacement: string | ((match: string, ...groups: string[]) => string)];
+
+export interface LineRules {
+  /** For every text, before the rules for all languages. */
+  words?: readonly Rule[];
+  /** For a text with a number in it, after those rules. */
+  numbers?: readonly Rule[];
+  /** Its sentences end in a mark of their own, "।" or "᱾", after which a line may end even before a no-break space. */
+  ownFullStop?: true;
+}
+
+/** Digits of any script, also raised ones: 10⁵. */
+const DIGIT = '[\\p{Nd}⁰¹²³⁴-⁹]';
+/** Where a word starts and ends. A vowel sign is a mark (\p{M}), not a letter. */
+const START = '(?:^|[^\\p{L}\\p{M}])';
+const END = '(?![\\p{L}\\p{M}])';
+
+/** Swaps the space behind what the pattern catches for one that never breaks. */
+const tie = (pattern: string | RegExp): Rule => [new RegExp(pattern, 'gu'), `$1${NBSP}`];
+/** Joins what the pattern catches to what follows without a space. */
+const join = (pattern: RegExp): Rule => [pattern, `$1${JOINER}`];
+
+/** "5 stones": a number stays with the words that count or measure it. */
+const counted = (words: string): Rule => tie(`(${DIGIT}) (?=(?:${words})${END})`);
+/** The same by the first letters of the words, for a language that puts many endings behind them. */
+const countedByStem = (stems: string): Rule => tie(`(${DIGIT}) (?=${stems})`);
+/** "Player 1": a number stays with the words that it numbers. */
+const labeled = (words: string): Rule => tie(`(${START}(?:${words})) (?=\\p{Nd})`);
+
+/** The end of a Georgian syllable: the next one starts with the last consonant before a vowel. */
+const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
+
+export const LINE_RULES: Partial<Record<string, LineRules>> = {
+  ace: {
+    numbers: [
+      counted(
+        'detik|minèt|jeum|thôn|droe|peumeu’èn|langkah|tapak|titék|simpang|batèe|petak|baréh|garéh|sagoe|haraih|ôn|node|cabeueng|preksa|giliran|go|milyar|juta|asoe',
+      ),
+    ],
+  },
+  ja: {
+    // a line may end anywhere in Japanese, but on a small button half of "プレイヤー1" is no word
+    numbers: [[/プレイヤー(?=\d)/g, (word) => [...word].join(JOINER)]],
+  },
+  ka: {
+    words: [
+      // endings joined to Latin letters or digits: "AI-ის", "9-ვე"
+      join(/([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ა-ჰ])/gu),
+      // No browser knows where to divide a Georgian word. Soft hyphens mark the places, two letters from either
+      // end at least; client/src/i18n/georgian.css says which parts of a page may use them.
+      [
+        /[ა-ჰ]{7,}/g,
+        (word) =>
+          word.replace(KA_SYLLABLE, (part, _, start: number) => (start + part.length < 2 ? part : part + SOFT_HYPHEN)),
+      ],
+    ],
+  },
+  ne: {
+    // a case ending behind Latin letters, digits or a quotation mark: "AI ले", "१५ मा"
+    words: [
+      tie(
+        `(^|[\\p{Script=Latin}\\p{Script=Greek}\\p{Nd}⁰¹²³⁴-⁹)”]) (?=(?:ले|लाई|को|का|की|मा|बाट|सँग|सम्म|देखि|भन्दा|मै|कै)${END})`,
+      ),
+    ],
+    ownFullStop: true,
+    numbers: [
+      counted(
+        'सेकेन्ड|सेकेन्डको|सेकेन्डमा|सेकेन्डभित्र|मिनेट|घण्टा|वर्ष|अर्धचाल|अर्धचालभित्र|अर्धचालको|चाल|चालमा|खेलाडी|जना|गोटी|बिन्दु|बिन्दुमा|कुना|कुनाले|जाँच|प्रयास|पात|नोड|रेखा|कोठा|कदम|कदमभित्र|पङ्क्ति|पटक|गुणा|अर्ब|वटा|से',
+      ),
+      labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
+    ],
+  },
+  pl: {
+    // words of one letter ("w", "i", "z") never end a line in print
+    words: [[/(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu, (_, before, words) => before + words.replaceAll(' ', NBSP)]],
+  },
+  sat: {
+    ownFullStop: true,
+    numbers: [
+      counted(
+        'ᱠᱷᱮᱞᱚᱸᱰᱤᱭᱟᱹ|ᱢᱤᱱᱤᱴ|ᱥᱮᱠᱮᱱᱰ|ᱜᱷᱚᱱᱴᱟ|ᱪᱟᱞ|ᱫᱷᱟᱯ|ᱴᱩᱰᱟᱹᱜ|ᱫᱷᱤᱨᱤ|ᱠᱚᱴᱷᱟ|ᱜᱩᱱᱟ|ᱥᱮᱨᱢᱟ|ᱱᱳᱰ|ᱡᱟᱸᱪ|ᱫᱷᱟᱣ|ᱠᱚᱬ|ᱥᱟᱠᱟᱢ|ᱛᱷᱟᱨ|ᱪᱤᱠᱤ|ᱯᱟᱹᱨᱤ|ᱦᱚᱲ|ᱫᱚᱞ|ᱵᱤᱥᱚᱭ|ᱞᱟᱠᱷ|ᱠᱚᱴᱤ|ᱡᱚᱲ|ᱛᱷᱚᱠ|ᱜᱟᱨ|ᱥᱚᱨᱮᱥ',
+      ),
+      labeled('ᱠᱷᱮᱞᱚᱸᱰᱤᱭᱟᱹ|ᱡᱟᱸᱪ|ᱫᱷᱟᱯ|ᱫᱷᱟᱣ|ᱦᱟᱹᱴᱤᱧ|ᱪᱟᱞ|ᱜᱟᱦᱤᱨ|ᱥᱠᱳᱨ|ᱱᱚᱢᱵᱚᱨ|ᱡᱚᱛᱚ'),
+    ],
+  },
+  te: {
+    numbers: [
+      countedByStem(
+        'సె|నిమి|మి\\.సె|గంట|సంవత్స|ప్లేయర్|మంది|ఎత్తు|అంచె|బిందు|పావు|గడి|రెట్లు|కోట్ల|నోడ్|తనిఖీ|మూల|ఆకు|ప్రయత్న|అడుగు|వరుస|అక్షరా|వంతు|భాగా|గీత|నలుపు|తెలుపు',
+      ),
+      labeled('ప్లేయర్|తనిఖీ|ప్రయత్నం|లోతు|ఎత్తు|దశ|అధ్యాయం|భాగాలు|అంశాలు|స్కోరు|సుమారు|దాదాపు|మొత్తం|మొదటి|కనీసం'),
+    ],
+  },
+  'th-x-laisue': {
+    // A browser's Thai dictionary does not know the spelling of the Sukhothai age and would divide words anywhere.
+    // The texts mark the gaps between words themselves (U+200B); nothing else may be a gap.
+    words: [
+      countedByStem('ตวว|ตา|คน|วินาที|นาที|วิ|ช้นน|จุด|คร้งง|แถว|ช่อง|เท่า|ด่าน|ปม|ใบ|มุม|เส้น|ปี|รูป'),
+      tie(/([\u0E00-\u0E7F]) (?=[๐-๙]{1,3}(?![๐-๙.,:]))/),
+      // a letter that another one follows in the same word, with the marks it carries
+      join(/([ก-ฮ\u0e30\u0e32\u0e40-\u0e44](?:[\u0e34-\u0e3a]|\u0e48|\u0e49)*)(?=[ก-ฮ\u0e30\u0e32\u0e40-\u0e44])/g),
+    ],
+  },
+  ti: {
+    numbers: [
+      counted(
+        'ካልኢት|ካልኢታት|ደቒቕ|ደቓይቕ|ሰዓታት|ስጉምቲ|ስጉምትታት|ተጻወትቲ|ኣእማን|እምኒ|ነጥብታት|ነጥቢ|ኩርናዓት|ኣፍደገታት|ፈተነታት|ኣቝጽልቲ|መስመራት|ርቡዕ|ዓመት|ዓመታት|ዕጽፊ|ሰባት|ሰሌዳ',
+      ),
+      labeled('ተጻዋታይ|ኣፍደገ|ክፋል|ክፋላት|ፈተነ|ዕምቈት|ንዕምቈት|ምዕራፍ|ኣስታት'),
+    ],
+  },
+  udm: {
+    // endings joined to digits or Latin letters, "1-тӥ", "MAX-лы"; and any word behind a number, "5 вамыш"
+    words: [
+      join(/([\p{Script=Latin}\p{Script=Greek}\p{Nd}⁰¹²³⁴-⁹)]-)(?=\p{Script=Cyrillic})/gu),
+      tie(/([\p{Nd}⁰¹²³⁴-⁹]) (?=\p{Script=Cyrillic})/u),
+    ],
+  },
+  vi: {
+    numbers: [
+      counted(
+        'giao điểm|giây|phút|năm|người|nước|quân|nút|lá|lần|góc|cổng|dòng|dãy|ô|bước|triệu|nghìn|tỷ|cách|chỗ|điểm|lượt',
+      ),
+    ],
+  },
+};

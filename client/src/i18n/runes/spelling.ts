@@ -4,6 +4,7 @@
 //
 // The s of the younger rows is always the short ᛌ, never the angular one: that shape, single or double, was
 // taken over as a badge in the 1930s and is banned in some countries.
+import { FORMULAS, MARKS } from '../markup.ts';
 import { runicDigits } from './numbers.ts';
 
 /** From sounds to runes: the letters of the one stand above those of the other. */
@@ -128,11 +129,6 @@ export function spell(word: string, row: Row): string {
     .join('');
 }
 
-/** Marks of a message, which stay: values, choices and bold words. */
-const MARKS = /\{\w+, (?:plural|select),|(?:=\d+|other|one|yes|no) \{|\{\w+\}|<\/?b>|[{}#]/;
-/** Formulas, coordinates, names of files, and characters to type (0 and 1 in a room code, ⌘⇧4), which stay too. */
-const FORMULAS =
-  /[\p{L}\d().^/]*[⁰¹²³⁴-⁹₀-₉ᵐₙ][\p{L}\d().^/⁰¹²³⁴-⁹₀-₉ᵐₙ]*(?<!\.)|O\([^)]*\)+|\d[\d.]* × (?=10[⁰¹²³⁴-⁹])|\b[bmk] [=≤] \d+|[A-Z]\d+|A–O|\[y, x\]|\b0, O, 1\b|⌘\S+|(?:[a-z]+-)+\d[\d.]*(?:-[a-z]+)*|\d\.\d-[a-z-]+|\/api[\w/]*/u;
 const WORDS = /\p{L}+/u;
 const NUMBERS = /\d+(?:[,\u00a0]\d{3})*(?:\.\d+)?/;
 /** What ends a part of a sentence or all of it. */

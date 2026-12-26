@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { format, writeNumber } from './format.ts';
 import { allLanguages } from './languages.ts';
 import { oracleNumber } from './oracle-bone/numbers.ts';
-import { assertOwnScript, textsOf } from './testTexts.ts';
+import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
@@ -62,20 +62,18 @@ test('the dot between two sentences stays on the line of the first', () => {
 
 test('early and late scribes write the same texts', () => {
   assert.deepEqual(textsOf('och-x-late'), early);
+  assert.deepEqual(namesOf('och-x-late'), namesOf('och-x-early'));
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  assertOwnScript(
-    early,
-    (text) =>
-      text
-        .replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>|[{}]/g, ' ')
-        .match(/(?:(?![\u3400-\u9fff])\p{L})+/gu) ?? [],
-  );
+  assertOwnScript(early, /[\u3400-\u9fff]/g);
 });
 
 test('both fonts have every sign the site shows, and every sign has its notes', () => {
-  const names = allLanguages.filter((l) => l.code.startsWith('och')).map((l) => l.name);
+  const names = [
+    ...allLanguages.filter((l) => l.code.startsWith('och')).map((l) => l.name),
+    ...namesOf('och-x-early').values(),
+  ];
   const numbers = [9_999, ...Array.from({ length: 9 }, (_, i) => (i + 1) * 11_111)].map(oracleNumber);
   const used = new Set([...early.values(), ...names, ...numbers].join(''));
   const signs = [...used].filter((char) => SIGN.test(char));

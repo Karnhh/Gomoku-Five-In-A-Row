@@ -70,7 +70,7 @@ export function parse(message: string): Part[] {
         out.push({ kind: 'bold', parts: parts(plural, '</b>') });
         if (!message.startsWith('</b>', at)) fail('Missing </b>');
         at += 4;
-      } else if (/^<\/?[a-z]+>/i.test(message.slice(at))) {
+      } else if (c === '<' && /^<\/?[a-z]+>/i.test(message.slice(at))) {
         fail('Unexpected tag');
       } else if (c === NUMBER && plural) {
         flush();
@@ -96,11 +96,12 @@ export function parse(message: string): Part[] {
     const kind = word(',}');
     if (kind !== 'plural' && kind !== 'select') return fail(`Unknown kind "${kind}"`);
     at++;
-    const options: Argument['options'] = {};
+    const options: Argument['options'] = Object.create(null);
     for (skip(); message[at] !== '}'; skip()) {
       const option = word('{}');
       if (!option || message[at] !== '{') fail('Unfinished option');
       at++;
+      if (option in options) fail(`Duplicate option "${option}"`);
       options[option] = parts(kind === 'plural' ? name : null, '}');
       if (message[at] !== '}') fail('Missing }');
       at++;
@@ -116,11 +117,15 @@ export function parse(message: string): Part[] {
 const parsed = new Map<string, Part[]>();
 const plurals = new Map<string, Intl.PluralRules>();
 const digits = new Map<string, Intl.NumberFormat>();
+const numbers = new Map<string, Intl.NumberFormat>();
 
-/** Makes one of something per language, once. */
-function perLang<T>(cache: Map<string, T>, lang: string, make: () => T): T {
-  let made = cache.get(lang);
-  if (!made) cache.set(lang, (made = make()));
+/** Reuse parsed texts and Intl formatters across renders. */
+function cached<T>(cache: Map<string, T>, key: string, make: () => T): T {
+  let made = cache.get(key);
+  if (made === undefined) {
+    made = make();
+    cache.set(key, made);
+  }
   return made;
 }
 
@@ -144,7 +149,15 @@ export const OWN_NUMBERS: Partial<Record<string, (n: number, decimals?: number) 
 export function writeNumber(n: number, lang: string, decimals?: number): string {
   return (
     OWN_NUMBERS[lang]?.(n, decimals) ??
-    n.toLocaleString(numberLocales(lang), { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    cached(
+      numbers,
+      `${lang}/${decimals}`,
+      () =>
+        new Intl.NumberFormat(numberLocales(lang), {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        }),
+    ).format(n)
   );
 }
 
@@ -175,7 +188,7 @@ export function formatParts<T>(
     typeof v !== 'number'
       ? v
       : (OWN_NUMBERS[lang]?.(v) ??
-        perLang(
+        cached(
           digits,
           lang,
           () => new Intl.NumberFormat(numberLocales(lang), { useGrouping: false, maximumFractionDigits: 20 }),
@@ -193,7 +206,7 @@ export function formatParts<T>(
             ? String(value)
             : part.options[`=${value}`]
               ? `=${value}`
-              : perLang(plurals, lang, () => new Intl.PluralRules(pluralLocales(lang))).select(Number(value));
+              : cached(plurals, lang, () => new Intl.PluralRules(pluralLocales(lang))).select(Number(value));
         return write(part.options[rule] ?? part.options.other);
       })
       .reduce<(string | T)[]>((out, part) => {
@@ -202,7 +215,7 @@ export function formatParts<T>(
         else out.push(part);
         return out;
       }, []);
-  return write(perLang(parsed, message, () => parse(message)));
+  return write(cached(parsed, message, () => parse(message)));
 }
 
 /** The names of the values a message uses, for checking translations against each other. */

@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { OWN_NUMBERS, parse, valueNames } from './format.ts';
-import { allLanguages, numberLocales, pluralLocales } from './languages.ts';
+import { allLanguages, numberLocales, pluralLocales, type Language } from './languages.ts';
 import { textsOf } from './testTexts.ts';
 
 const src = new URL('../', import.meta.url);
@@ -14,6 +14,7 @@ const folders = readdirSync(new URL('locales/', src), { withFileTypes: true })
   .map((f) => f.name);
 
 const english = textsOf('en-US');
+const englishValues = new Map([...english].map(([key, text]) => [key, valueNames(text)]));
 
 /** The plural arguments of a message, each with its options. */
 function plurals(message: string): string[][] {
@@ -36,12 +37,20 @@ const label = (text: string) => text.replace(/<[^>]+>|[\u00ad\u200b]/g, '').repl
 const quoted = (text: string) =>
   [...text.matchAll(/[“”„«「]([^“”„«»「」]+)[“”»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
 
+const labelKeys = new Map<string, string[]>();
+for (const [key, text] of english) {
+  const name = label(text).toLowerCase();
+  const keys = labelKeys.get(name) ?? [];
+  keys.push(key);
+  labelKeys.set(name, keys);
+}
+
 /** The buttons, tabs and headings an English text names: for each, the keys of the texts it may be. */
 const named = new Map(
   [...english].map(([key, text]) => [
     key,
     quoted(text)
-      .map((name) => [...english.keys()].filter((k) => label(english.get(k)!).toLowerCase() === name.toLowerCase()))
+      .map((name) => labelKeys.get(name.toLowerCase()) ?? [])
       .filter((keys) => keys.length > 0),
   ]),
 );
@@ -51,7 +60,7 @@ test('every folder is a listed language and the other way round', () => {
 });
 
 for (const language of allLanguages) {
-  const lang = language.code;
+  const { code: lang, draft }: Language = language;
   const own = textsOf(lang);
 
   test(`${lang}: every letter with a mark is one character where Unicode has it`, () => {
@@ -65,7 +74,7 @@ for (const language of allLanguages) {
       // only punctuation, such as the comma in a list, may have no counterpart
       assert.ok(text.trim() || !/\p{L}/u.test(source), `${lang} ${key} is empty`);
       // a language may leave a value out ("a friend" for 1), but can't use one the code doesn't pass
-      const passed = valueNames(source);
+      const passed = englishValues.get(key)!;
       for (const name of valueNames(text)) assert.ok(passed.includes(name), `${lang} ${key} uses unknown {${name}}`);
       assert.equal(text.includes('<b>'), source.includes('<b>'), `${lang} ${key}: bold in one language only`);
     }
@@ -79,7 +88,9 @@ for (const language of allLanguages) {
 
   test(`${lang}: the manual calls the player-number option what the game calls it`, () => {
     const option = own.get('multiplayer.playerNumbersOnStones');
-    assert.ok(own.get('manual.showsEachStonesPlayerNumber')?.startsWith(`<b>${option}</b>`));
+    const description = own.get('manual.showsEachStonesPlayerNumber');
+    if (draft && (!option || !description)) return;
+    assert.ok(option && description?.startsWith(`<b>${option}</b>`));
   });
 
   test(`${lang}: a text that names a button in quotation marks uses its label`, () => {
@@ -88,7 +99,8 @@ for (const language of allLanguages) {
       const names = quoted(text);
       for (const keys of named.get(key) ?? []) {
         // the last letter may change: Georgian declines the name
-        const labels = keys.map((k) => label(own.get(k) ?? ''));
+        const labels = keys.flatMap((k) => (own.has(k) ? [label(own.get(k)!)] : []));
+        if (draft && labels.length < keys.length) continue;
         assert.ok(
           labels.some((l) => names.some((name) => name.startsWith(l.length > 3 ? l.slice(0, -1) : l))),
           `${lang} ${key} does not name “${labels[0]}”`,
@@ -97,12 +109,20 @@ for (const language of allLanguages) {
     }
   });
 
+  test(`${lang}: camera names use a pipe between words for lens detection`, () => {
+    const sides = own.get('photo.cameraSideWords');
+    if (draft && !sides) return;
+    const words = sides?.split('|') ?? [];
+    const validWord = (word: string) => /\p{L}/u.test(word) && /^[\p{L}\p{M}\p{N}\p{Cf} ’'-]+$/u.test(word);
+    assert.ok(words.length >= 2 && words.every(validWord), `${lang} photo.cameraSideWords needs | between words`);
+  });
+
   test(`${lang}: has rules for numbers and plurals, its own or borrowed ones`, () => {
     if (lang in OWN_NUMBERS) return;
     const known = (kind: { supportedLocalesOf(tags: string[]): string[] }, tags: string[]) =>
       kind.supportedLocalesOf(tags.filter((tag) => tag !== 'en' || lang.startsWith('en'))).length > 0;
-    assert.ok(known(Intl.NumberFormat, numberLocales(lang)), `${lang} needs numbersLike in languages.ts`);
-    assert.ok(known(Intl.PluralRules, pluralLocales(lang)), `${lang} needs pluralsLike in languages.ts`);
+    assert.ok(known(Intl.NumberFormat, numberLocales(lang)), `${lang} needs numbersLike in catalog.ts`);
+    assert.ok(known(Intl.PluralRules, pluralLocales(lang)), `${lang} needs pluralsLike in catalog.ts`);
   });
 
   test(`${lang}: gives every plural the forms the language needs`, () => {
@@ -117,7 +137,7 @@ for (const language of allLanguages) {
 
   test(`${lang}: is complete, or marked as a draft`, (t) => {
     const missing = [...english.keys()].filter((key) => !own.has(key));
-    if ('draft' in language) t.diagnostic(`${lang}: ${own.size} of ${english.size} texts translated`);
+    if (draft) t.diagnostic(`${lang}: ${own.size} of ${english.size} texts translated`);
     else assert.deepEqual(missing, [], `${lang} misses ${missing.length} texts`);
   });
 }

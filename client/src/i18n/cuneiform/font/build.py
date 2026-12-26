@@ -22,7 +22,7 @@ TOP, BOTTOM = 1045, -385  # of 1000 units per em
 
 here = Path(__file__).parent
 src = here.parents[2]
-texts = [*src.glob("locales/*-Xsux/*.json"), *src.glob("locales/*-Xsux.md"), src / "i18n/languages.ts"]
+texts = [*src.glob("locales/*-Xsux/*.json"), *src.glob("locales/*-Xsux.md"), src / "i18n/catalog.ts"]
 used = set(re.findall("[\U00012000-\U0001247f]", "".join(p.read_text("utf8") for p in texts)))
 used |= set(re.findall("[\U00012000-\U0001247f]", (here.parent / "numbers.ts").read_text("utf8")))
 used |= {chr(c) for c in [0x20, 0xA0, *range(0x12408, 0x12411), *range(0x12415, 0x1241E)]}  # 3–9 and 60s

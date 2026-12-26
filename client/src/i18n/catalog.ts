@@ -1,0 +1,219 @@
+// The site's languages in menu order, without any browser API: the build reads this list too.
+// To add one, see ../locales/README.md.
+
+/** One entry in the language menu. */
+export interface Language {
+  /** BCP 47 tag; a language written in two scripts gets one entry per script (pa-Guru, pa-Arab). */
+  code: string;
+  /** Its name in the language itself, so its readers can find it whatever the page is in. */
+  name: string;
+  /** What small screens show instead of the start of the code. */
+  short?: string;
+  /** What English calls it, if browsers have no good name. Other languages name it in their names.json. */
+  english?: string;
+  /** The font for signs that many devices cannot draw: its family in a stylesheet of this folder, and one sign. */
+  font?: { family: string; letter: string };
+  /** A letter from every file of the site's font that it needs, if the Latin file is not enough. */
+  letters?: string;
+  /** A language that writes numbers the same way, for browsers that do not know this one. */
+  numbersLike?: string;
+  /** A language with the same plural forms, if browsers have no plural rules for this one. */
+  pluralsLike?: string;
+  /** Still being translated: shown on local and dev sites only. */
+  draft?: boolean;
+}
+
+/** Every language with a folder in locales/. */
+export const allLanguages = [
+  { code: 'th', name: 'ไทย', letters: 'กa' },
+  {
+    code: 'th-x-laisue', // the script of the Sukhothai age, which has no code of its own
+    name: 'ลาย\u200bสื\u200bไท',
+    short: 'LST',
+    english: 'Lai Sue Thai (Sukhothai)',
+    font: { family: 'Lai Sue Thai', letter: 'ก' },
+    numbersLike: 'th-u-nu-thai',
+    pluralsLike: 'th',
+  },
+  { code: 'en-US', name: 'English (US)' },
+  { code: 'en-GB', name: 'English (UK)' },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'sv', name: 'Svenska' },
+  { code: 'pl', name: 'Polski' },
+  { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
+  {
+    code: 'hrx', // Wiesemann's spelling, written as it sounds
+    name: 'Hunsrik',
+    english: 'Hunsrik, phonetic',
+    numbersLike: 'pt',
+    pluralsLike: 'de',
+  },
+  {
+    code: 'hrx-x-boll', // Boll's spelling; the registry has no variant of hrx, so the tag is a private one
+    name: 'Hunsrickisch',
+    english: 'Hunsrik, German style',
+    numbersLike: 'pt',
+    pluralsLike: 'de',
+  },
+  {
+    code: 'udm',
+    name: 'Удмурт',
+    english: 'Udmurt',
+    letters: 'aиӟ',
+    numbersLike: 'ru', // 10 000 and 0,45
+    pluralsLike: 'id', // one form: a noun after a number stays as it is
+  },
+  { code: 'fa', name: 'فارسی' },
+  { code: 'ka', name: 'ქართული', numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
+  {
+    code: 'bci',
+    name: 'Wawle',
+    english: 'Baoulé',
+    numbersLike: 'fr',
+    pluralsLike: 'id', // one form: a word after the noun shows the number
+  },
+  {
+    code: 'ss',
+    name: 'siSwati',
+    english: 'Swati',
+    numbersLike: 'af', // 1 234,5
+  },
+  { code: 'ti', name: 'ትግርኛ' },
+  { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
+  { code: 'te', name: 'తెలుగు' },
+  {
+    code: 'sat',
+    name: 'ᱥᱟᱱᱛᱟᱲᱤ',
+    english: 'Santali',
+    font: { family: 'Noto Sans Ol Chiki', letter: 'ᱚ' },
+    numbersLike: 'en-u-nu-olck', // ᱑,᱒᱓᱔.᱕
+    pluralsLike: 'he', // one, two and more
+  },
+  { code: 'vi', name: 'Tiếng Việt', letters: 'aữ' },
+  {
+    code: 'ace',
+    name: 'Bahsa Acèh',
+    english: 'Acehnese',
+    numbersLike: 'id', // 10.000 and 0,45
+    pluralsLike: 'id', // one form
+  },
+  { code: 'yue', name: '廣東話' },
+  { code: 'ja', name: '日本語' },
+  { code: 'ko', name: '한국어' },
+  {
+    code: 'ty',
+    name: 'Reo Tahiti',
+    english: 'Tahitian',
+    numbersLike: 'fr',
+    pluralsLike: 'id', // one form: a word before the noun shows the number
+  },
+  {
+    code: 'yua',
+    name: 'Maayat’aan',
+    english: 'Yucatec Maya',
+    numbersLike: 'es-MX', // 1,234.5
+    pluralsLike: 'id', // one form: a word after the number shows what is counted
+  },
+  {
+    code: 'egy-Egyp',
+    name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖',
+    english: 'Ancient Egyptian',
+    font: { family: 'Noto Sans Egyptian Hieroglyphs', letter: '𓂋' },
+  },
+  {
+    code: 'sux-Xsux',
+    name: '𒅴𒂠', // "tongue of the land"
+    english: 'Sumerian',
+    font: { family: 'Noto Sans Cuneiform', letter: '𒅴' },
+  },
+  {
+    code: 'akk-Xsux',
+    name: '𒀝𒅗𒁺𒌑',
+    english: 'Akkadian',
+    font: { family: 'Noto Sans Cuneiform', letter: '𒀝' },
+  },
+  {
+    code: 'got-Runr', // the eldest row, as on the ring of Pietroassa
+    name: 'ᚷᚢᛏᛁᛊᚲᚨ ᚱᚨᛉᛞᚨ',
+    short: 'Goth',
+    english: 'Gothic (Elder Futhark)',
+    font: { family: 'Runes', letter: 'ᚱ' },
+  },
+  {
+    code: 'ang-Runr', // the English row
+    name: 'ᛖᛝᛚᛁᛊᚳ',
+    short: 'Engl',
+    english: 'Old English (Futhorc)',
+    font: { family: 'Runes', letter: 'ᚱ' },
+  },
+  {
+    code: 'non-Runr-x-long', // the younger row, on most rune stones
+    name: 'ᚾᚢᚱᚢᚾᛅ',
+    short: 'Long',
+    english: 'Old Norse (long-branch runes)',
+    font: { family: 'Runes', letter: 'ᚱ' },
+  },
+  {
+    code: 'non-Runr-x-short', // the younger row, quicker to carve, as on the Rök stone
+    name: 'ᚿᚢᚱᚢᚿᛆ',
+    short: 'Twig',
+    english: 'Old Norse (short-twig runes)',
+    font: { family: 'Runes', letter: 'ᚱ' },
+  },
+  {
+    code: 'non-Runr-x-stavelos', // Hälsingland: the short twigs without their staves
+    name: 'ᚿᚢᚱᚢᚿᛆ',
+    short: 'Häls',
+    english: 'Old Norse (staveless runes)',
+    font: { family: 'Runes Staveless', letter: 'ᚱ' },
+  },
+  {
+    code: 'non-Runr-x-medieval', // a rune for every letter
+    name: 'ᚿᚮᚱᚯᚿᛆ',
+    short: 'Med',
+    english: 'Old Norse (medieval runes)',
+    font: { family: 'Runes', letter: 'ᚱ' },
+  },
+  {
+    code: 'sv-Runr-x-dalrunor', // Dalarna, until the 20th century
+    name: 'ᛌᚢᛂᚿᛌᚴᛆ',
+    short: 'Dal',
+    english: 'Swedish (Dalecarlian runes)',
+    font: { family: 'Runes Dalarna', letter: 'ᚱ' },
+    numbersLike: 'sv',
+    pluralsLike: 'sv',
+  },
+  {
+    code: 'och-x-early', // the scribes of King Wu Ding, about 1200 BC; the script has no code of its own
+    name: '武丁言',
+    short: 'Wu',
+    english: 'Old Chinese (oracle bones, early)',
+    font: { family: 'Oracle Bone Early', letter: '貞' },
+    pluralsLike: 'id', // one form
+  },
+  {
+    code: 'och-x-late', // those of the last Shang kings, about 1050 BC: the same texts, some signs in other shapes
+    name: '帝辛言',
+    short: 'Xin',
+    english: 'Old Chinese (oracle bones, late)',
+    font: { family: 'Oracle Bone Late', letter: '貞' },
+    pluralsLike: 'id', // one form
+  },
+  {
+    code: 'yua-Maya', // the same language in the signs of the ancient cities
+    name: 'ｍａｙａｔʼａｎａ', // ma-ya-t’a-na
+    short: 'MAYA',
+    english: 'Maya glyphs',
+    font: { family: 'Maya Blocks', letter: 'ａ' },
+    pluralsLike: 'id',
+  },
+] as const satisfies readonly Language[];
+
+export type Lang = (typeof allLanguages)[number]['code'];
+
+export type SiteLanguage = Language & { code: Lang };
+
+/** The build and the picker must agree on which languages a visitor may load. */
+export function availableLanguages(showDrafts: boolean): readonly SiteLanguage[] {
+  return allLanguages.filter((entry: Language) => showDrafts || !entry.draft);
+}

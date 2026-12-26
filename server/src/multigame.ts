@@ -66,7 +66,9 @@ export interface MultiRoom {
   turnStartedAt: number | null;
   /** number of the current game in this room, from 1 */
   game: number;
-  /** bumped on every write; used for compare-and-swap */
+  /** Advances with player polls only. Internal to storage, independent of the public game version. */
+  pollVersion?: number;
+  /** Advances with game writes. */
   version: number;
   /** TTL index: quiet rooms are deleted after 24 h */
   updatedAt: Date;

@@ -5,6 +5,7 @@
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
+import { ROOM_ERRORS } from '@gomoku/shared/room';
 import { roomsRouter } from './rooms.ts';
 import { modelFromEnv, paidOnlyRegion, visionRouter } from './vision.ts';
 import { deployEnv } from './log.ts';
@@ -65,7 +66,7 @@ export function createApp(
     app.use('/api/multi', multiRoomsRouter(store, clock, limiter));
   } else {
     app.use(['/api/rooms', '/api/multi'], (_req, res) =>
-      res.status(503).json({ error: 'online rooms are unavailable' }),
+      res.status(ROOM_ERRORS.disabled.status).json(ROOM_ERRORS.disabled.body),
     );
   }
   app.use((_req, res) => res.status(404).json({ error: 'not found' }));

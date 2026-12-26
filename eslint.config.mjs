@@ -26,7 +26,12 @@ export default defineConfig(
     rules: {
       // Node runs the .ts files directly (--experimental-strip-types), which only works
       // when type-only imports are marked as such.
-      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'separate-type-imports' }],
+      // typeof import('./x.json') stays allowed: it names the type of a file without an import line for
+      // each, and is the only way to import a type into the declaration of a virtual module.
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { fixStyle: 'separate-type-imports', disallowTypeAnnotations: false },
+      ],
       // a leading underscore marks a parameter that is required by a signature but unused
       '@typescript-eslint/no-unused-vars': [
         'error',

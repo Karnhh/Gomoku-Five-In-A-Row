@@ -60,6 +60,19 @@ test('only an explicit missing-room response signals expiry, never a proxy 404',
   }
 });
 
+test('a room error code survives a wording change, but a wrong code or status cannot expire a seat', async (t) => {
+  const replies = [
+    Response.json({ code: 'ROOM_NOT_FOUND', error: 'gone' }, { status: 404 }),
+    Response.json({ code: 'ROOMS_DISABLED' }, { status: 503 }),
+    Response.json({ code: 'UNKNOWN', error: 'room not found' }, { status: 404 }),
+    Response.json({ code: 'ROOM_NOT_FOUND' }, { status: 503 }),
+  ];
+  t.mock.method(globalThis, 'fetch', async () => replies.shift());
+  for (const expected of ['notfound', 'disabled', 'network', 'network']) {
+    await assert.rejects(getRoom('ABCDE', null), (err: unknown) => roomProblem(err) === expected);
+  }
+});
+
 const waiting: RoomView = {
   code: 'ABCDE',
   status: 'waiting',

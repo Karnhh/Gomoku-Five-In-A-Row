@@ -9,14 +9,20 @@ import { Icon, LearnNav } from './components/Studio.tsx';
 import { PageBoundary } from './components/PageBoundary.tsx';
 import { PageSkeleton } from './components/Skeleton.tsx';
 import Home from './pages/Home.tsx';
-import Play from './pages/Play.tsx';
-import Room from './pages/Room.tsx';
-import Manual from './pages/Manual.tsx';
-import Patterns from './pages/Patterns.tsx';
-import References from './pages/References.tsx';
 import { ONLINE_ENABLED } from './online/flag.ts';
 import { useLang } from './i18n/index.tsx';
-import { Analyze, MultiPlay, MultiRoom, Theory, preloadPage } from './lazyPages.ts';
+import {
+  Analyze,
+  Manual,
+  MultiPlay,
+  MultiRoom,
+  Patterns,
+  Play,
+  References,
+  Room,
+  Theory,
+  preloadPage,
+} from './lazyPages.ts';
 import { scrollToPart } from './scrollToPart.ts';
 
 declare const __SCENE_ADMIN__: boolean;
@@ -34,7 +40,8 @@ function MenuLink({
   className: string;
   children: ReactNode;
 }) {
-  const warm = () => void preloadPage(to);
+  const { lang } = useLang();
+  const warm = () => void preloadPage(to, lang);
   return (
     <NavLink to={to} end={end} className={className} onPointerEnter={warm} onFocus={warm} onTouchStart={warm}>
       {children}
