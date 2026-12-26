@@ -31,16 +31,16 @@ export function textsOf(lang: string): Map<string, string> {
 
 /**
  * For a language in a script of its own, whose signs `sign` matches: fails at a word left in other letters,
- * unless Persian keeps it too. Those are names, code and formulas.
+ * unless Persian keeps it too. Those are names, code and formulas. `names` are kept besides.
  */
-export function assertOwnScript(texts: ReadonlyMap<string, string>, sign: RegExp): void {
+export function assertOwnScript(texts: ReadonlyMap<string, string>, sign: RegExp, ...names: string[]): void {
   const persian = textsOf('fa');
   const lettersOf = (text: string) =>
     withoutMarkup(text)
       .replace(sign, ' ')
       .match(/\p{L}+/gu) ?? [];
   for (const [key, text] of texts) {
-    const kept = new Set(['Gomoku', ...lettersOf(persian.get(key)!)]);
+    const kept = new Set(['Gomoku', ...names, ...lettersOf(persian.get(key)!)]);
     for (const word of lettersOf(text)) assert.ok(kept.has(word), `${key}: ${word}`);
   }
 }

@@ -50,6 +50,11 @@ const SAMOAN: LineRules = {
   ],
 };
 
+/** Tamazight: a number is joined to what it counts by a little word, "5 n imurarn". */
+const tamazight = (of: string, labels: string): LineRules => ({
+  numbers: [[new RegExp(`(${DIGIT}) ${of} (?=\\p{L})`, 'gu'), `$1${NBSP}${of}${NBSP}`], labeled(labels)],
+});
+
 export const LINE_RULES: Partial<Record<string, LineRules>> = {
   ace: {
     numbers: [
@@ -184,4 +189,10 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  'zgh-Tfng': tamazight('ⵏ', 'ⴰⵎⵓⵔⴰⵔ|ⵓⵎⵓⵔⴰⵔ|ⵜⴰⴳⴳⵓⵔⵜ|ⵜⵉⵔⵎⵜ|ⴰⵙⵡⵉⵔ|ⵓⵙⵡⵉⵔ|ⵓⴳⵣⵣⵓⵎ|ⵉⴳⵣⵣⵓⵎⵏ|ⵉⵅⴼ|ⵢⵉⵅⴼ|ⵜⴰⵙⵓⵔⵉⴼⵜ|ⵏ|ⵙⴳ|ⵙ|ⴰⵔ|ⴳⵔ'),
+  'zgh-Latn': tamazight(
+    'n',
+    '[Aa]murar|[Uu]murar|[Tt]aggurt|[Tt]irmt|[Aa]swir|[Uu]swir|[Uu]gzzum|[Ii]gzzumn|[Ii]xf|[Yy]ixf|[Tt]asurift|n|sg|s|ar|gr',
+  ),
+  'zgh-Arab': tamazight('ن', 'أمورار|أومورار|تاݣّورت|تيرمت|أسوير|أوسوير|أوݣزّوم|إݣزّومن|إخف|ييخف|تاسوريفت|ن|سݣ|س|أر|ݣر'),
 };

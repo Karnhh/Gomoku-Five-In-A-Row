@@ -22,9 +22,9 @@ test('every language has a unique valid tag and its own name', () => {
 });
 
 test('knows which way a language reads, by its script', () => {
-  for (const code of ['fa', 'ar', 'he', 'ur', 'yi', 'dv', 'pa-Arab', 'az-Arab', 'syr'])
+  for (const code of ['fa', 'zgh-Arab', 'ar', 'he', 'ur', 'yi', 'dv', 'pa-Arab', 'az-Arab', 'syr'])
     assert.equal(direction(code), 'rtl', code);
-  for (const code of ['th', 'en', 'de', 'pa-Guru', 'az', 'ja', 'mn-Mong', 'egy'])
+  for (const code of ['th', 'en', 'de', 'zgh-Tfng', 'zgh-Latn', 'pa-Guru', 'az', 'ja', 'mn-Mong', 'egy'])
     assert.equal(direction(code), 'ltr', code);
 });
 
@@ -37,6 +37,8 @@ test('a browser gets its own kind of English', () => {
     assert.equal(suited(tag), tag);
   assert.equal(suited('yua-Maya-MX'), 'yua-Maya');
   assert.equal(suited('yua'), 'yua');
+  for (const tag of ['zgh', 'zgh-MA']) assert.equal(suited(tag), 'zgh-Tfng', tag);
+  assert.equal(suited('zgh-Latn-MA'), 'zgh-Latn');
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish
   assert.equal(suited('not a tag'), undefined);
 });
@@ -66,7 +68,7 @@ test('finds a language by its own name, the name readers use, or its code', () =
 
 test('the languages of the sources page have a name in scripts whose names Chrome lacks', () => {
   for (const page of ['ka', 'ne', 'yue', 'udm'])
-    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne', 'te', 'tcy', 'ace', 'sat', 'cy', 'it', 'sm'])
+    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne', 'te', 'tcy', 'ace', 'sat', 'cy', 'it', 'sm', 'zgh-Tfng'])
       if (code !== page) assert.ok(namesOf(page).has(code), `${code} in ${page}`);
 });
 
@@ -83,6 +85,11 @@ test('names.json holds names of listed languages, and leaves the English ones to
 test('puts an exact code, then names that start with the text, first', () => {
   assert.deepEqual(codes('th').slice(0, 2), ['th', 'th-x-laisue']);
   assert.equal(codes('t')[0], 'th');
+});
+
+test('a code finds the language in all its scripts and spellings', () => {
+  assert.deepEqual(codes('zgh'), ['zgh-Tfng', 'zgh-Latn', 'zgh-Arab']);
+  assert.deepEqual(codes('SM').slice(0, 2), ['sm', 'sm-x-nomarks']);
 });
 
 test('an empty search keeps the whole list in order and a wrong one finds nothing', () => {

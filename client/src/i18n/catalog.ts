@@ -67,6 +67,28 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
   { code: 'fa', name: 'فارسی' },
+  {
+    code: 'zgh-Tfng',
+    name: 'ⵜⴰⵎⴰⵣⵉⵖⵜ',
+    english: 'Tamazight (Tifinagh)',
+    font: { family: 'Noto Sans Tifinagh', letter: 'ⴰ' },
+    numbersLike: 'fr', // 1 234,5
+    pluralsLike: 'id', // one form: a number is joined to the noun by ⵏ
+  },
+  {
+    code: 'zgh-Latn',
+    name: 'Tamaziɣt',
+    english: 'Tamazight (Latin letters)',
+    numbersLike: 'fr',
+    pluralsLike: 'id',
+  },
+  {
+    code: 'zgh-Arab',
+    name: 'تامازيغت',
+    english: 'Tamazight (Arabic letters)',
+    numbersLike: 'fr',
+    pluralsLike: 'id',
+  },
   { code: 'ka', name: 'ქართული', numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
   {
     code: 'bci',

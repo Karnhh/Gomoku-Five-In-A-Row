@@ -19,6 +19,10 @@ const FINEWEB: WordSource = {
   name: 'FineWeb-2 (Hugging Face, ODC-By 1.0)',
   url: 'https://huggingface.co/datasets/HuggingFaceFW/fineweb-2',
 };
+const FLORES: WordSource = {
+  name: 'FLORES-200 (Meta, CC BY-SA 4.0)',
+  url: 'https://github.com/facebookresearch/flores',
+};
 const wikipedia = (code: string): WordSource => ({
   name: 'Wikipedia (CC BY-SA 4.0)',
   url: `https://${code}.wikipedia.org/`,
@@ -56,6 +60,7 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['cy', 'Welsh', wikipedia('cy')],
   ['it', 'Italian', wikipedia('it')],
   ['sm', 'Gagana Sāmoa', FINEWEB, wikipedia('sm')],
+  ['zgh-Tfng', 'Tamazight', FLORES, SMOL, wikipedia('zgh')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
 ];
@@ -233,8 +238,8 @@ export default function References() {
             License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
-            Noto Sans Ethiopic, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Ol Chiki (The Noto Project
-            Authors)&nbsp;· SIL Open Font License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
+            Noto Sans Ethiopic, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Ol Chiki, Noto Sans Tifinagh (The Noto
+            Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
             Noto Sans Egyptian Hieroglyphs (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}

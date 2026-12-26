@@ -11,7 +11,7 @@
 @import './kannada.css';
 @import './ol-chiki.css';
 @import './georgian.css';
-@import './baoule.css';
+@import './device-latin.css';
 @import './cuneiform/cuneiform.css';
 @import './egyptian/egyptian.css';
 @import './lai-sue-thai/lai-sue-thai.css';
@@ -19,3 +19,4 @@
 @import './oracle-bone/oracle-bone.css';
 @import './runes/runes.css';
 @import './samoan/samoan.css';
+@import './tamazight/tamazight.css';
