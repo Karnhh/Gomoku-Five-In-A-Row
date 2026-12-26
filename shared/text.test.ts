@@ -87,6 +87,11 @@ test('a Telugu number stays with what it counts or numbers, whatever its ending'
   assert.equal(keepTogether('తనిఖీ 2, 30 సెకన్లలోగా', 'te'), `తనిఖీ${N}2, 30${N}సెకన్లలోగా`);
 });
 
+test('a Tulu number stays with what it counts or numbers, whatever its ending', () => {
+  assert.equal(keepTogether('ಗೊಬ್ಬುನಾರ್ 1 5 ಕಲ್ಲುಲು', 'tcy'), `ಗೊಬ್ಬುನಾರ್${N}1 5${N}ಕಲ್ಲುಲು`);
+  assert.equal(keepTogether('ಬಾಕಿಲ್ 2, 30 ಸೆಕೆಂಡ್‌ಡ್', 'tcy'), `ಬಾಕಿಲ್${N}2, 30${N}ಸೆಕೆಂಡ್‌ಡ್`);
+});
+
 test('a Santali number stays with what it counts or numbers', () => {
   assert.equal(keepTogether('ᱡᱟᱸᱪ ᱒ ᱨᱮ ᱕ ᱫᱷᱤᱨᱤ', 'sat'), `ᱡᱟᱸᱪ${N}᱒ ᱨᱮ ᱕${N}ᱫᱷᱤᱨᱤ`);
   assert.equal(keepTogether(' · ', 'sat'), `\u2060${N}· `); // or it would start a line after "᱾"

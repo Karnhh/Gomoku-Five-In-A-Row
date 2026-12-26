@@ -67,6 +67,10 @@ for (const language of allLanguages) {
     for (const [key, text] of own) assert.equal(text, text.normalize('NFC'), `${lang} ${key}`);
   });
 
+  test(`${lang}: no sign stands behind a zero-width non-joiner, where Safari draws a dotted circle`, () => {
+    for (const [key, text] of own) assert.doesNotMatch(text, /\u200c\p{M}/u, `${lang} ${key}`);
+  });
+
   test(`${lang}: has only known texts, with the same values as English`, () => {
     for (const [key, text] of own) {
       const source = english.get(key);
