@@ -86,7 +86,7 @@ export async function trackSpectator(
 /** A route handler that may return a promise. */
 export type Handler = (req: Request, res: Response) => unknown;
 
-/** Express 4 does not catch rejected promises, so send every handler's errors on to next(). */
+/** Sends every error of a handler, thrown at once or later, on to next(). */
 export const safe = (fn: Handler) => (req: Request, res: Response, next: NextFunction) => {
   Promise.resolve()
     .then(() => fn(req, res))

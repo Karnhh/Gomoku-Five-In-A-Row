@@ -153,3 +153,45 @@ test('a board read from a picture can be analyzed', async ({ visit }) => {
   await visitor.button('analyze.suggestions').click();
   await expect(page.locator('.best-move')).toHaveText(/^[A-O]\d{1,2}$/);
 });
+
+test('undo takes the marks of a picture away with its board, and back', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/analyze');
+  await visitor.button('analyze.photo').click();
+  await page.locator('input[type=file]').first().setInputFiles('../experiments/vision/sample-mock.png');
+  await visitor.button('photo.readBoard').click();
+  await visitor.button('photo.useThisBoard').click();
+
+  const marks = page.locator('.workspace .mark.suspect');
+  const notice = page.locator('.analyze-page > .callout');
+  const undo = visitor.button('analyze.undo');
+  await expect(marks).toHaveCount(1);
+  await expect(notice).toBeVisible();
+
+  // the marked stone is taken away and comes back, with its mark
+  await visitor.pause();
+  await visitor.tap(111, visitor.board); // G8
+  await expect(marks).toHaveCount(0);
+  await undo.click();
+  await expect(marks).toHaveCount(1);
+
+  await visitor.pause();
+  await undo.click(); // the board from before the picture
+  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(0);
+  await expect(marks).toHaveCount(0);
+  await expect(notice).toHaveCount(0);
+});
+
+test('the numbers under the game tree are in the digits of the language', async ({ visit }) => {
+  const visitor = await visit({ lang: 'fa' });
+  const { page } = visitor;
+  await page.goto('/analyze');
+  await visitor.button('analyze.gameTree').click();
+  const totals = page.locator('.analyze-side .meta-row > span');
+  await expect(totals).toHaveCount(3);
+  for (const total of (await totals.allTextContents()).slice(0, 2)) {
+    expect(total).toMatch(/[۰-۹]/);
+    expect(total).not.toMatch(/[0-9]/);
+  }
+});

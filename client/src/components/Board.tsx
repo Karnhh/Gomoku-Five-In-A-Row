@@ -137,7 +137,8 @@ function Board({
       : t('common.pointStone', { point, color });
   };
   const onKey = (e: React.KeyboardEvent<SVGSVGElement>) => {
-    if (!onPlay) return;
+    // with Alt, Ctrl or Cmd the arrows belong to the browser, such as Back
+    if (!onPlay || e.altKey || e.ctrlKey || e.metaKey) return;
     const r = Math.floor(focus / SIZE);
     const c = focus % SIZE;
     const move: Record<string, [number, number]> = {
