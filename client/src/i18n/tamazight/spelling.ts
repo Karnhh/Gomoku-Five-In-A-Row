@@ -52,10 +52,12 @@ export function toLatin(text: string, english = ''): string {
     .replace(NAMES, (name) => name.replace(/\b[a-z]/g, upper));
 }
 
-/** A value, a number, a name or a formula such as O(b^(m/2)). */
-const TERM = /(?:\{\w+\}|…|[\w\p{Script=Greek}⁰¹²³⁴-⁹₀-₉ᵐₙ.]+(?:\((?:[^()]|\([^()]*\))*\))?)/u.source;
+/** A value, a number, a name or a formula such as O(b^(m/2)), without the full stop behind it. */
+const LETTERS = '[\\w\\p{Script=Greek}⁰¹²³⁴-⁹₀-₉ᵐₙ]+';
+const BRACKETS = '\\((?:[^()]|\\([^()]*\\))*\\)';
+const TERM = `(?:\\{\\w+\\}|…|${LETTERS}(?:[.,\u00a0](?=\\d)${LETTERS})*(?:${BRACKETS})?)`;
 /** Terms with signs between them, which would turn around among words that run from right to left. */
-const CALCULATION = new RegExp(`${TERM}(?: [=×≤+] ${TERM})+|O\\((?:[^()]|\\([^()]*\\))*\\)`, 'gu');
+const CALCULATION = new RegExp(`${TERM}(?: [=×≤+] ${TERM})+|O${BRACKETS}`, 'gu');
 const POINTED = { ',': '،', ';': '؛', '?': '؟', '→': '←', '←': '→' } as const;
 /** A comma of a sentence, not of a message's mark or of a number. */
 const PUNCTUATION = new RegExp(`(${MARKS.source}|\\[y, x\\]|0, O, 1)|,(?=\\s|$)|[;?→←]`, 'gu');

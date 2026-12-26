@@ -32,6 +32,10 @@ test('spells Tamazight in Arabic letters, with a mark on doubled ones, and leave
   assert.equal(toArabic('ⴰⵣⵓⵍ, ⵉⵥⵕⴰⵏ ⴰⴽⴽⵯ; ⵓⵔ ⵢⵓⴼⵉ?'), 'أزول، إڞران أكّ؛ أور يوفي؟');
   assert.equal(toArabic('{n, plural, =1 {ⵢⴰⵏ} other {# ⵏ ⵉⵥⵕⴰⵏ}} →'), '{n, plural, =1 {يان} other {# ن إڞران}} ←');
   assert.equal(toArabic('ⴰⴽⵓⴷ O(b^(m/2)), 3² = 9'), 'أكود \u2066O(b^(m/2))\u2069، \u20663² = 9\u2069');
+  assert.equal(
+    toArabic('15 × 15. 1,4 × 10¹⁰, 10⁴ = 10\u00a0000.'),
+    '\u206615 × 15\u2069. \u20661,4 × 10¹⁰\u2069، \u206610⁴ = 10\u00a0000\u2069.',
+  );
 });
 
 for (const [lang, sign] of [
@@ -39,9 +43,23 @@ for (const [lang, sign] of [
   ['zgh-Arab', /[\p{Script=Arabic}\p{M}]+/gu],
 ] as const)
   test(`${lang}: no text is left in Latin letters, except the names and formulas Persian keeps too`, () => {
-    assertOwnScript(textsOf(lang), sign, 'AI', 'ms');
+    assertOwnScript(textsOf(lang), sign, 'AI', 's', 'ms');
     for (const [code, name] of namesOf(lang)) assert.match(name.replace(sign, ''), /^[ (),،]*$/, code);
   });
+
+test('the formulas of the Tamazight texts are those of the English ones', () => {
+  const formulas = (text: string) =>
+    text.match(/O\([^\p{Script=Arabic}\s]*\)|\S+\(.\)|\S+[ᵐₙ]/gu)?.map((f) => f.replace(/[.,،]$/, '')) ?? [];
+  const english = textsOf('en-US');
+  for (const lang of ['zgh-Tfng', 'zgh-Latn', 'zgh-Arab'])
+    for (const [key, text] of textsOf(lang))
+      if (key.startsWith('learn.'))
+        assert.deepEqual(
+          formulas(text.replace(/[\u2066\u2069]/g, '')).sort(),
+          formulas(english.get(key)!).sort(),
+          `${key} in ${lang}`,
+        );
+});
 
 test('the texts in a second spelling are those of the first', () => {
   for (const lang of Object.keys(SPELLED))
