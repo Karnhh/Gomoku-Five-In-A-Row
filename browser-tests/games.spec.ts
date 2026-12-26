@@ -184,7 +184,7 @@ test('undo takes the marks of a picture away with its board, and back', async ({
 });
 
 // the languages with the longest words for "win" and "cut", and the one whose signs are the widest
-for (const lang of ['ty', 'pl', 'ss', 'udm', 'egy-Egyp'])
+for (const lang of ['ty', 'pl', 'ss', 'udm', 'sat', 'egy-Egyp'])
   test(`${lang}: the words of the game tree stay in their boxes`, async ({ visit }) => {
     const visitor = await visit({ lang });
     const { page } = visitor;

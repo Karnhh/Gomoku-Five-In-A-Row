@@ -106,6 +106,10 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - A number and its counter have no space between them: `5초`, `3명`. `keepTogether()` ties a number to the word before it (`관문 2`).
 - Shapes have the names players use: 열린 4, 막힌 4, 띈 3, 사삼, 사사, 쌍삼.
 
+## Santali
+
+[`sat.md`](sat.md) has the words, the spelling and the rules.
+
 ## Acehnese
 
 [`ace.md`](ace.md) has the words, the spelling and the rules.
@@ -174,6 +178,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`ss.md`](ss.md), [`udm.md`](udm.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in fourteen of them.
+All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`udm.md`](udm.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in fifteen of them.
 
-The site ships Latin and Thai letters, Lai Sue Thai, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).
+The site ships Latin and Thai letters, Lai Sue Thai, Ol Chiki, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font in [`i18n/fonts.ts`](../i18n/fonts.ts).

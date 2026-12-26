@@ -250,7 +250,7 @@ export function layoutFaults(): string[] {
 
 /** Lines of running text that start or end with the wrong mark. */
 export function lineFaults(): string[] {
-  const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ।·᛫᛬،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
+  const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ।᱾·᛫᛬،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
   const ends = /[「『（【([]$/;
   const mayaWord = /^[ʼａ-ｚ]+$/; // its letters make signs together, so a line never ends within it
   const faults = new Set<string>();

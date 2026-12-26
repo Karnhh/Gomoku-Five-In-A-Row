@@ -195,10 +195,10 @@ export default function References() {
               ),
             })}
           </li>
-          {(['te', 'ace'] as const).map((code) => (
+          {(['te', 'sat', 'ace'] as const).map((code) => (
             <li key={code}>
               {rich('references.wordsCheckedAgainst', {
-                language: nameOf(code, { te: 'Telugu', ace: 'Acehnese' }[code]),
+                language: nameOf(code, { te: 'Telugu', sat: 'Santali', ace: 'Acehnese' }[code]),
                 dataset: (
                   <>
                     <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
@@ -236,8 +236,8 @@ export default function References() {
             License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
-            Noto Sans Ethiopic, Noto Sans Telugu (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
-            {t('references.fontFilesFromFontsourceServed')}
+            Noto Sans Ethiopic, Noto Sans Telugu, Noto Sans Ol Chiki (The Noto Project Authors)&nbsp;· SIL Open Font
+            License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
             Noto Sans Egyptian Hieroglyphs (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}

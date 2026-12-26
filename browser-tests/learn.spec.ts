@@ -61,7 +61,7 @@ test('counts on the theory page are in the digits of the language', async ({ vis
 });
 
 // the longest words for "moves", "score" and "depth"
-for (const lang of ['ss', 'ty', 'udm'])
+for (const lang of ['ss', 'ty', 'udm', 'te'])
   test(`${lang}: what the experiments found fits the narrowest phone`, async ({ visit }) => {
     const visitor = await visit({ lang, size: [320, 568] });
     const { page } = visitor;

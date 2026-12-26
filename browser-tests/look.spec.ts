@@ -186,6 +186,7 @@ for (const lang of [
   'ko',
   'ti',
   'ne',
+  'sat',
   'th',
   'egy-Egyp',
   'akk-Xsux',
