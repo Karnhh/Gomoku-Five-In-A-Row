@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { OWN_NUMBERS, parse, valueNames } from './format.ts';
+import { folderOf } from './catalog.ts';
 import { allLanguages, numberLocales, pluralLocales, type Language } from './languages.ts';
 import { textsOf } from './testTexts.ts';
 
@@ -56,7 +57,7 @@ const named = new Map(
 );
 
 test('every folder is a listed language and the other way round', () => {
-  assert.deepEqual(folders.sort(), allLanguages.map((l) => l.code).sort());
+  assert.deepEqual(folders.sort(), [...new Set(allLanguages.map(folderOf))].sort());
 });
 
 for (const language of allLanguages) {

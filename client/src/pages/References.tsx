@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
 import { languageFor } from '../i18n/languages.ts';
+import openFonts from '../i18n/open-fonts/fonts.json';
 import { useLanguageNames } from '../i18n/useLanguageNames.ts';
 
 interface WordSource {
@@ -61,6 +62,7 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['it', 'Italian', wikipedia('it')],
   ['sm', 'Gagana Sāmoa', FINEWEB, wikipedia('sm')],
   ['ur', 'Urdu', wikipedia('ur')],
+  ['nl', 'Nederlands', wikipedia('nl')],
   ['tn', 'Setswana', SMOL, FINEWEB, wikipedia('tn')],
   ['dv', 'Dhivehi', SMOL, FINEWEB, wikipedia('dv')],
   ['zgh-Tfng', 'Tamazight', FLORES, SMOL, wikipedia('zgh')],
@@ -253,6 +255,11 @@ export default function References() {
             Noto Sans Cuneiform (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
             {t('references.onlySignsUsedHere')}
           </li>
+          {openFonts.map(({ name, by }) => (
+            <li key={name}>
+              {name} ({by})&nbsp;· SIL Open Font License 1.1&nbsp;· {t('references.onlySignsUsedHere')}
+            </li>
+          ))}
           <li>
             React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver&nbsp;· MIT / Apache-2.0 License
           </li>

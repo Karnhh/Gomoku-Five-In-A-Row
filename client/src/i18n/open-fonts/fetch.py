@@ -1,0 +1,52 @@
+"""Gets the fonts of fonts.json from their authors and keeps the letters this site shows.
+
+    pip install fonttools brotli
+    python3 client/src/i18n/open-fonts/fetch.py [family ...]
+
+They are under the SIL Open Font License, which lets anyone change and share a font under the same license, but not
+under its reserved name. So the smaller files get the name of the family in our stylesheets.
+"""
+import io
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+from fontTools.subset import Options, Subsetter, parse_unicodes
+from fontTools.ttLib import TTFont
+
+HERE = Path(__file__).parent
+
+
+def fetch(url: str) -> bytes:
+    with urllib.request.urlopen(url) as answer:
+        return answer.read()
+
+
+def smaller(font: TTFont, keep: str, family: str) -> TTFont:
+    options = Options()
+    options.flavor = 'woff2'
+    options.layout_features = ['*']
+    options.name_IDs = [0, 13, 14]  # the copyright and the license
+    options.hinting = False
+    options.notdef_outline = True
+    subsetter = Subsetter(options)
+    subsetter.populate(unicodes=parse_unicodes(keep.replace(' ', '')))
+    subsetter.subset(font)
+    for name_id in (1, 4, 6):
+        font['name'].setName(f'Gomoku {family}'.replace(' ', '-' if name_id == 6 else ' '), name_id, 3, 1, 0x409)
+    font['name'].setName('Regular', 2, 3, 1, 0x409)
+    font.flavor = 'woff2'
+    return font
+
+
+for entry in json.loads((HERE / 'fonts.json').read_text()):
+    if sys.argv[1:] and entry['family'] not in sys.argv[1:]:
+        continue
+    license_text = fetch(f"{entry['source']}/{entry.get('license', 'OFL.txt')}")
+    assert b'SIL OPEN FONT LICENSE' in license_text.upper(), entry['name']
+    (HERE / f"{entry['name'].replace(' ', '-')}.LICENSE.txt").write_bytes(license_text.strip() + b'\n')
+    for source, target in entry['files'].items():
+        font = TTFont(io.BytesIO(fetch(f"{entry['source']}/{source}")))
+        smaller(font, entry['keep'], entry['family']).save(HERE / target)
+        print(target, (HERE / target).stat().st_size, 'bytes')

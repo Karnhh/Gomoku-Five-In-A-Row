@@ -1,0 +1,18 @@
+[
+  {
+    "name": "UnifrakturMaguntia",
+    "by": "J. “mach” Wust, Peter Wiegel",
+    "family": "Blackletter",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unifrakturmaguntia",
+    "files": { "UnifrakturMaguntia-Book.ttf": "blackletter-400.woff2" },
+    "keep": "U+20-7E, U+A0-FF, U+17F, U+2013-2014, U+2018-201E, U+2026"
+  },
+  {
+    "name": "UnifrakturCook",
+    "by": "J. “mach” Wust, Peter Wiegel",
+    "family": "Blackletter",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unifrakturcook",
+    "files": { "UnifrakturCook-Bold.ttf": "blackletter-700.woff2" },
+    "keep": "U+20-7E, U+A0-FF, U+17F, U+2013-2014, U+2018-201E, U+2026"
+  }
+]

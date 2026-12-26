@@ -7,6 +7,7 @@ import { defineConfig, loadEnv, version as viteVersion } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { localeBundles } from './localeBundles.ts';
+import openFonts from './src/i18n/open-fonts/fonts.json' with { type: 'json' };
 
 /**
  * Adds a Content Security Policy to the built index.html. If an attacker ever
@@ -65,13 +66,15 @@ function bundledNotices(): Plugin {
         if (!file) throw new Error(`Review the license for ${pkg.name} before distributing it`);
         return `${pkg.name} ${pkg.version}\n\n${readFileSync(join(root, file), 'utf8').trim()}`;
       });
-      for (const [font, folder] of [
-        ['Noto Sans Cuneiform', 'cuneiform'],
-        ['Noto Sans Egyptian Hieroglyphs', 'egyptian'],
-      ]) {
-        const license = readFileSync(new URL(`src/i18n/${folder}/LICENSE.txt`, import.meta.url), 'utf8');
-        sections.push(`${font} (subset)\n\n${license.trim()}`);
-      }
+      const subsets = [
+        ['Noto Sans Cuneiform', 'cuneiform/LICENSE.txt'],
+        ['Noto Sans Egyptian Hieroglyphs', 'egyptian/LICENSE.txt'],
+        ...openFonts.map(({ name }) => [name, `open-fonts/${name.replaceAll(' ', '-')}.LICENSE.txt`]),
+      ];
+      for (const [font, file] of subsets)
+        sections.push(
+          `${font} (subset)\n\n${readFileSync(new URL(`src/i18n/${file}`, import.meta.url), 'utf8').trim()}`,
+        );
       // Vite adds a few lines of its own that load the files of a page. The rest of its license file is
       // about packages it uses itself, which are not in the site.
       const vite = dirname(createRequire(import.meta.url).resolve('vite/package.json'));

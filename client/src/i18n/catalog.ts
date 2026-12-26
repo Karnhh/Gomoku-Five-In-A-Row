@@ -19,11 +19,13 @@ export interface Language {
   numbersLike?: string;
   /** A language with the same plural forms, if browsers have no plural rules for this one. */
   pluralsLike?: string;
+  /** The language whose folder it shows, if only the hand differs: the same letters in another font. */
+  texts?: string;
   /** Still being translated: shown on local and dev sites only. */
   draft?: boolean;
 }
 
-/** Every language with a folder in locales/. */
+/** Every language in the menu. Each has a folder in locales/, or names the one it shows. */
 export const allLanguages = [
   { code: 'th', name: 'ไทย', letters: 'กa' },
   {
@@ -38,6 +40,14 @@ export const allLanguages = [
   { code: 'en-US', name: 'English (US)' },
   { code: 'en-GB', name: 'English (UK)' },
   { code: 'de', name: 'Deutsch' },
+  { code: 'nl', name: 'Nederlands' },
+  {
+    code: 'nl-Latf', // the letters of Dutch books until the 18th century
+    name: 'Nederlands',
+    short: 'NL',
+    english: 'Dutch (blackletter)',
+    font: { family: 'Blackletter', letter: 'ſ' },
+  },
   { code: 'sv', name: 'Svenska' },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski' },
@@ -263,6 +273,7 @@ export const allLanguages = [
     short: 'Xin',
     english: 'Old Chinese (oracle bones, late)',
     font: { family: 'Oracle Bone Late', letter: '貞' },
+    texts: 'och-x-early',
     pluralsLike: 'id', // one form
   },
   {
@@ -274,6 +285,9 @@ export const allLanguages = [
     pluralsLike: 'id',
   },
 ] as const satisfies readonly Language[];
+
+/** The folder in locales/ that has the texts of a language. */
+export const folderOf = ({ code, texts }: Language): string => texts ?? code;
 
 export type Lang = (typeof allLanguages)[number]['code'];
 

@@ -55,6 +55,17 @@ const tamazight = (of: string, labels: string): LineRules => ({
   numbers: [[new RegExp(`(${DIGIT}) ${of} (?=\\p{L})`, 'gu'), `$1${NBSP}${of}${NBSP}`], labeled(labels)],
 });
 
+const DUTCH: LineRules = {
+  numbers: [
+    counted(
+      '[sſ]|min|m[sſ]|px|[sſ]econden|[sſ]econde|minuten|uur|jaar|[sſ]peler[sſ]?|zetten|zet|halve|punten|punt|[sſ]tenen|[sſ]teen|zwarte?|witte?|hoeken|regel[sſ]|lijnen|poorten|poging|pogingen|[sſ]tappen|knopen|bladeren|keer|teken[sſ]|onderwerpen|onderwerp|miljard|beurten|beurt|puntenparen|vak|druk',
+    ),
+    labeled(
+      '[Ss]peler|[Pp]oort|[Pp]oging|[Dd]elen|[Dd]eel|[Hh]oofd[sſ]tuk|[Dd]iepte|[ſs]core|[Vv]ork|[Ss]tap|ongeveer|hoogſten[sſ]|hoogstens|minſten[sſ]|minstens|binnen|ruim|alle|onderwerpen|waarde',
+    ),
+  ],
+};
+
 export const LINE_RULES: Partial<Record<string, LineRules>> = {
   ace: {
     numbers: [
@@ -144,6 +155,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
     ],
   },
+  nl: DUTCH,
+  'nl-Latf': DUTCH,
   pl: {
     // words of one letter ("w", "i", "z") never end a line in print
     words: [[/(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu, (_, before, words) => before + words.replaceAll(' ', NBSP)]],

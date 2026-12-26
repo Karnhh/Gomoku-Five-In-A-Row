@@ -1,6 +1,6 @@
 # Oracle bone script
 
-Notes on the texts in [`och-x-early/`](och-x-early) and [`och-x-late/`](och-x-late), the language of the inscriptions that the kings of the Shang had carved into bones and turtle shells, around 1250 to 1050 BC.
+Notes on the texts in [`och-x-early/`](och-x-early), which `och-x-late` shows in its own font, the language of the inscriptions that the kings of the Shang had carved into bones and turtle shells, around 1250 to 1050 BC.
 
 Both folders hold the same texts; change them in both. They differ in the hand that writes them:
 

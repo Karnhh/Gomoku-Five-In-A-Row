@@ -1,5 +1,6 @@
 // Writes the folders of the languages that are written in a second way: the same sentences, spelled by rules.
 // Run it after changing a source: node --experimental-strip-types client/src/i18n/writeSpellings.ts
+import { withLongS } from './dutch/blackletter.ts';
 import { withoutMarks } from './samoan/marks.ts';
 import { toArabic, toLatin } from './tamazight/spelling.ts';
 import { toLatin as dhivehiInLatin } from './thaana/spelling.ts';
@@ -8,6 +9,7 @@ import { mapTexts, NAMES_FILE, readTexts, textFiles, writeLanguage, type Texts }
 /** The language that has the texts, and what spells each of them. The English text shows where a sentence starts. */
 export const SPELLED: Record<string, readonly [source: string, spell: (text: string, english?: string) => string]> = {
   'dv-Latn': ['dv', dhivehiInLatin],
+  'nl-Latf': ['nl', withLongS],
   'sm-x-nomarks': ['sm', withoutMarks],
   'zgh-Latn': ['zgh-Tfng', toLatin],
   'zgh-Arab': ['zgh-Tfng', toArabic],
