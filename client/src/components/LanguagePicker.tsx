@@ -2,8 +2,9 @@
 // menu does: a couple of rows today, a search box once the list is too long to take in at a glance.
 // Choosing a language is a move: the current one holds a stone from the board, and the row under
 // the pointer shows the same faint stone the board shows before a move.
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { languageName, languages, numberLocales, searchLanguages, type Lang } from '../i18n/languages.ts';
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { languageFor, languageName, languages, numberLocales, type Lang } from '../i18n/languages.ts';
+import { LanguageSearch } from '../i18n/languageSearch.ts';
 import { useLang } from '../i18n/index.tsx';
 import { Icon } from './Studio.tsx';
 import { useDismiss } from './useDismiss.ts';
@@ -33,11 +34,22 @@ export default function LanguagePicker() {
     row?.scrollIntoView({ block: 'nearest' });
   }, [open]);
 
-  const current = languages.find((l) => l.code === lang)!;
+  const current = languageFor(lang);
   // In English too, so it can be found from a page in a language the visitor can't read.
-  const title = lang.startsWith('en') ? 'Language' : t('common.language') + ' / Language';
-  const named = languages.map((l) => (l.code === 'egy-Egyp' ? { ...l, meaning: t('common.ancientEgyptian') } : l));
-  const found = searchLanguages(named, typed, [lang, navigator.language, 'en']);
+  const title = lang.split('-')[0] === 'en' ? 'Language' : t('common.language') + ' / Language';
+  // Build the search index only while the menu is in use. Typing reuses all names and formatters.
+  const menuData = useMemo(() => {
+    if (!open) return null;
+    const named = languages.map((l) => ({
+      ...l,
+      meaning: l.code === 'egy-Egyp' ? t('common.ancientEgyptian') : (l.meaning ?? languageName(l.code, lang)),
+    }));
+    return {
+      search: new LanguageSearch(named, [lang, navigator.language, 'en']),
+      notes: new Intl.ListFormat(numberLocales(lang), { type: 'unit', style: 'short' }),
+    };
+  }, [open, lang, t]);
+  const found = menuData?.search.find(typed) ?? [];
 
   function choose(code: Lang, keyboard: boolean) {
     setLang(code);
@@ -92,7 +104,7 @@ export default function LanguagePicker() {
         <span className="lang-name">{current.name}</span>
         <span className="lang-code">{current.short ?? lang.split('-')[0].toUpperCase()}</span>
       </button>
-      {open && (
+      {menuData && (
         <div className="lang-menu" ref={menu} tabIndex={-1} role="group" aria-label={t('common.chooseLanguage')}>
           {languages.length > SEARCH_AFTER && (
             <input
@@ -107,7 +119,7 @@ export default function LanguagePicker() {
           )}
           <div className="lang-list" ref={list}>
             {found.map((l) => {
-              const meaning = l.meaning ?? languageName(l.code, lang);
+              const meaning = l.meaning;
               const notes = [meaning !== l.name && meaning, l.draft && t('common.draft')].filter(
                 (note) => typeof note === 'string',
               );
@@ -120,11 +132,7 @@ export default function LanguagePicker() {
                   <b lang={l.code} dir="auto">
                     {l.name}
                   </b>
-                  {notes.length > 0 && (
-                    <small>
-                      {new Intl.ListFormat(numberLocales(lang), { type: 'unit', style: 'short' }).format(notes)}
-                    </small>
-                  )}
+                  {notes.length > 0 && <small>{menuData.notes.format(notes)}</small>}
                 </button>
               );
             })}

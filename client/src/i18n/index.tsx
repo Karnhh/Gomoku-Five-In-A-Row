@@ -17,7 +17,8 @@ import { keepTogether } from '@gomoku/shared/text';
 import { loadOwnFont } from './fonts.ts';
 import { format, formatParts, writeList, writeNumber, type Values } from './format.ts';
 import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
-import { loadMessages, messagesNow, partOf, type MessageKey } from './messages.ts';
+import { bundleId } from './files.ts';
+import { messages, partOf, type MessageKey } from './messages.ts';
 import { canReload } from '../newVersion.ts';
 
 export type { Lang, MessageKey, Values };
@@ -32,12 +33,12 @@ const failures = new Map<string, unknown>();
 
 function message(lang: Lang, key: MessageKey): string {
   const part = partOf(key);
-  const messages = messagesNow(lang, part);
-  if (messages) return messages[key] ?? key;
-  const id = `${lang}/${part}`;
+  const texts = messages.get(lang, part);
+  if (texts) return texts[key] ?? key;
+  const id = bundleId(lang, part);
   if (failures.has(id)) throw failures.get(id); // PageBoundary.tsx tells the visitor
   // Not here yet: React shows the page's placeholder (Suspense) and draws it when they arrive.
-  throw loadMessages(lang, part).catch((error) => void failures.set(id, error));
+  throw messages.load(lang, part).catch((error) => void failures.set(id, error));
 }
 
 // Numbers come back glued to their units ("5 ตัว", "15 × 15"), so no line breaks between them.
@@ -76,7 +77,7 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
       }
     };
     wanted.current = next;
-    void Promise.all([loadMessages(next, 'main'), loadMessages(next, 'pages'), loadOwnFont(next)]).then(
+    void Promise.all([messages.load(next, 'main'), messages.load(next, 'pages'), loadOwnFont(next)]).then(
       () => {
         if (wanted.current !== next) return; // another language was chosen in the meantime
         setLangState(next);

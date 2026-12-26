@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { defineConfig, loadEnv, version as viteVersion } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { PAGE_FILES } from './src/i18n/files.ts';
+import { localeBundles } from './localeBundles.ts';
 
 /**
  * Adds a Content Security Policy to the built index.html. If an attacker ever
@@ -117,7 +117,7 @@ export default defineConfig(({ mode, command }) => {
       'import.meta.env.VITE_API_URL': JSON.stringify(api),
       'import.meta.env.VITE_ONLINE': JSON.stringify(api ? env.VITE_ONLINE || 'false' : 'false'),
     },
-    plugins: [react(), contentSecurityPolicy(api), bundledNotices()],
+    plugins: [react(), localeBundles(devSite), contentSecurityPolicy(api), bundledNotices()],
     worker: { format: 'es' },
     build: {
       // Vite itself asks for Safari 16 since version 7. Older phones miss some of the looks, but can play.
@@ -127,15 +127,6 @@ export default defineConfig(({ mode, command }) => {
       modulePreload: false,
       // fonts always stay files, so the policy's font-src 'self' covers them (Vite would inline the smallest as data: URLs)
       assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
-      rollupOptions: {
-        output: {
-          // Two downloads per language, however many files its folder has: see i18n/files.ts.
-          manualChunks: (id: string) => {
-            const [, lang, file] = /\/locales\/([\w-]+)\/(\w+)\.json$/.exec(id) ?? [];
-            return lang && `locale-${lang}${PAGE_FILES.includes(file) ? '-pages' : ''}`;
-          },
-        },
-      },
     },
   };
 });

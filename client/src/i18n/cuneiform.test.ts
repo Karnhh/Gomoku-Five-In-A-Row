@@ -82,7 +82,7 @@ test('the font has every sign the site shows', () => {
     sumerianNumber(n),
     akkadianNumber(n),
   ]);
-  const names = read('./languages.ts').toString();
+  const names = read('./catalog.ts').toString();
   const shown = [...sumerian.values(), ...akkadian.values(), ...numbers, names, ...Object.values(words)].join('');
   const font = charactersOf(read('./cuneiform/noto-sans-cuneiform.woff2'));
   assert.ok(font.has(0x20), 'the space sets the height of a line');

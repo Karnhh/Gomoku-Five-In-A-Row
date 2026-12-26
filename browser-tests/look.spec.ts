@@ -1,6 +1,6 @@
 // Every page, running games and a room in every language on seven screens, and the colors of both themes.
 import type { Page } from '@playwright/test';
-import { allLanguages } from '../client/src/i18n/languages.ts';
+import { languages } from '../client/src/i18n/languages.ts';
 import {
   contrastFaults,
   expectGoodLayout,
@@ -45,8 +45,18 @@ const BESIDE_THE_BOARD = [
   { name: 'tablet on its side', width: 1180, height: 760 },
 ];
 
-const finished = allLanguages.filter((language) => !('draft' in language)); // drafts are not on the site
-for (const { code } of finished) {
+for (const { code } of languages) {
+  test(`${code}: the menu fits before and after each width at which it changes`, async ({ visit }) => {
+    const { page } = await visit({ lang: code });
+    await page.goto('/references');
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    await settled(page);
+    for (const width of [280, 320, 340, 380, 480, 481, 780, 781, 900, 901, 951, 1040, 1041, 1081]) {
+      await page.setViewportSize({ width, height: 600 });
+      await expectGoodLayout(page, `${code}, ${width}px wide`);
+    }
+  });
+
   test(`${code}: every page fits every screen`, async ({ visit }) => {
     const { page } = await visit({ lang: code });
     for (const path of PAGES) {
@@ -122,21 +132,6 @@ const places = (page: Page) =>
       .filter(({ top, width }) => width && top < window.innerHeight)
       .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
   );
-
-test('the menu fits just before and after each width at which it changes, in every language', async ({ visit }) => {
-  test.slow();
-  const { page } = await visit();
-  for (const { code } of finished) {
-    await page.goto('/references'); // little else to measure
-    await page.evaluate((lang) => localStorage.setItem('gomoku-handbook-lang', lang), code);
-    await page.reload();
-    await settled(page);
-    for (const width of [280, 320, 340, 380, 480, 481, 780, 781, 900, 901, 951, 1040, 1041, 1081]) {
-      await page.setViewportSize({ width, height: 600 });
-      await expectGoodLayout(page, `${code}, ${width}px wide`);
-    }
-  }
-});
 
 test('a page that was turned looks like one opened that way', async ({ visit }) => {
   const { page } = await visit({ lang: 'th' });

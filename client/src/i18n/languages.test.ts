@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { direction, languageName, languages, searchLanguages, suited, type Language } from './languages.ts';
+import { allLanguages, direction, languageName, languages, suited, type Language } from './languages.ts';
+import { LanguageSearch } from './languageSearch.ts';
 
 const many = [
-  ...languages,
+  ...languages.filter(({ code }) => !['tr', 'lt', 'tok'].includes(code)),
   { code: 'tr', name: 'Türkçe' },
   { code: 'lt', name: 'Lietuvių' },
   { code: 'tok', name: 'toki pona' },
 ];
-const codes = (typed: string, readers = ['th', 'en']) => searchLanguages(many, typed, readers).map((l) => l.code);
+const codes = (typed: string, readers = ['th', 'en']) =>
+  new LanguageSearch(many, readers).find(typed).map((l) => l.code);
 
 test('every language has a unique valid tag and its own name', () => {
-  assert.equal(new Set(languages.map((l) => l.code)).size, languages.length);
-  for (const { code, name } of languages) {
+  assert.equal(new Set(allLanguages.map((l) => l.code)).size, allLanguages.length);
+  for (const { code, name } of allLanguages) {
     assert.equal(new Intl.Locale(code).toString(), code);
     assert.ok(name.trim());
   }
@@ -30,6 +32,9 @@ test('a browser gets its own kind of English', () => {
   for (const tag of ['en-GB', 'en-AU', 'en-IN', 'en-NZ', 'en-CA']) assert.equal(suited(tag), 'en-GB', tag);
   assert.equal(suited('de-AT'), 'de');
   assert.equal(suited('hrx'), 'hrx');
+  for (const tag of ['got-Runr', 'yua-Maya', 'th-x-laisue', 'hrx-x-boll']) assert.equal(suited(tag), tag);
+  assert.equal(suited('yua-Maya-MX'), 'yua-Maya');
+  assert.equal(suited('yua'), 'yua');
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish
   assert.equal(suited('not a tag'), undefined);
 });
@@ -73,4 +78,15 @@ test('an empty search keeps the whole list in order and a wrong one finds nothin
     many.map((l) => l.code),
   );
   assert.deepEqual(codes('zzz'), []);
+});
+
+test('a 200-entry menu keeps exact, prefix and substring matches stable across searches', () => {
+  const list = Array.from({ length: 200 }, (_, n) => ({ code: 'qaa-x-' + n, name: 'Test ' + n }));
+  const search = new LanguageSearch(list, ['en', 'en']);
+  assert.deepEqual(search.find('QAA-X-198'), [list[198]]);
+  assert.deepEqual(search.find('test 19'), [list[19], ...list.slice(190)]);
+  assert.deepEqual(search.find(''), list);
+  assert.deepEqual(search.find('199'), [list[199]]);
+  const thai = new LanguageSearch(languages, ['th']);
+  assert.equal(thai.find('องงกริด')[0]?.code, 'en-US');
 });

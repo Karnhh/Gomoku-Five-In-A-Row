@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { format, writeNumber } from './format.ts';
-import { allLanguages, languageName } from './languages.ts';
+import { languages, languageName } from './languages.ts';
 import { runicNumber } from './runes/numbers.ts';
 import { runesOf, spell, toRunes, type Row } from './runes/spelling.ts';
 import { inRunes, namesModule, WRITTEN } from './runes/write.ts';
@@ -84,13 +84,13 @@ test('the texts in runes and the names are those of the texts in letters', () =>
 
 test('every language in runes has a name for every other one', () => {
   for (const lang of Object.keys(WRITTEN))
-    for (const { code } of allLanguages) assert.match(languageName(code, lang) ?? '', RUNE, `${code} in ${lang}`);
+    for (const { code } of languages) assert.match(languageName(code, lang) ?? '', RUNE, `${code} in ${lang}`);
 });
 
 for (const [lang, [, row]] of Object.entries(WRITTEN)) {
   const shown = [
     ...textsOf(lang),
-    ...allLanguages.map((l) => [`name of ${l.code}`, languageName(l.code, lang)!] as const),
+    ...languages.map((l) => [`name of ${l.code}`, languageName(l.code, lang)!] as const),
   ];
 
   test(`${lang}: no text is left in letters, except the names and formulas Persian keeps too`, () => {

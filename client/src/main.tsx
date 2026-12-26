@@ -7,7 +7,7 @@ import { PageProblem } from './components/PageBoundary.tsx';
 import { LangProvider, type Lang } from './i18n/index.tsx';
 import { direction, initialLang } from './i18n/languages.ts';
 import { lettersOf, loadOwnFont, loadSiteFont } from './i18n/fonts.ts';
-import { loadMessages } from './i18n/messages.ts';
+import { messages } from './i18n/messages.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
 import '@fontsource/ibm-plex-sans-thai/400.css';
@@ -52,7 +52,7 @@ watchSmallWindow();
  * appears in a stand-in font and then jumps to the real one. The font files split by script,
  * so only what the language needs loads.
  */
-function loadFonts(letters = lettersOf(initialLang())): Promise<unknown> {
+function loadFonts(letters: string): Promise<unknown> {
   if (!('fonts' in document)) return Promise.resolve();
   return Promise.all([loadSiteFont(letters), document.fonts.load('500 1em "IBM Plex Mono"', 'a')]).catch(
     () => undefined,
@@ -87,30 +87,33 @@ function start(initial: Lang) {
     </React.StrictMode>,
   );
   // Warm up local assets only. Check the photo service when the player needs it.
-  preloadAllPages();
+  preloadAllPages(initial);
   setTimeout(() => void loadFonts('กa'), 1500);
 }
 
 /** Loads the texts in the visitor's language, or in English if that download fails. */
-async function loadTexts(lang = initialLang()): Promise<Lang> {
+async function loadTexts(lang: Lang): Promise<Lang> {
   try {
-    await loadMessages(lang, 'main');
+    await messages.load(lang, 'main');
     return lang;
   } catch {
-    await loadMessages('en-US', 'main');
+    await messages.load('en-US', 'main');
     return 'en-US';
   }
 }
 
 // The first screen appears in one piece: its fonts, its page file and its texts first, then draw.
 // Fonts and the page file may be late; without the texts and the stylesheet there is nothing to draw.
+const initial = initialLang();
 const styled = stylesheet();
-const fonts = styled.then(() => Promise.all([loadFonts(), loadOwnFont(initialLang()).catch(() => undefined)]));
+const fonts = styled.then(() =>
+  Promise.all([loadFonts(lettersOf(initial)), loadOwnFont(initial).catch(() => undefined)]),
+);
 void Promise.all([
-  loadTexts(),
+  loadTexts(initial),
   styled,
   Promise.race([
-    Promise.all([fonts, preloadPage(location.pathname)]),
+    Promise.all([fonts, preloadPage(location.pathname, initial)]),
     styled.then(() => new Promise((done) => setTimeout(done, MAX_WAIT_MS))),
   ]),
 ]).then(

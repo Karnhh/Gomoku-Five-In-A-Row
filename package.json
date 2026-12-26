@@ -14,6 +14,7 @@
     "build": "npm run build -w client",
     "preview": "npm run preview -w client",
     "test": "node --experimental-strip-types --test shared/*.test.ts ai/**/*.test.ts server/src/*.test.ts client/src/*.test.ts client/src/*/*.test.ts",
+    "test:i18n": "node --experimental-strip-types --test client/src/i18n/*.test.ts",
     "test:browser": "npm test -w browser-tests --",
     "dev:server": "npm run dev -w server",
     "typecheck": "tsc -p server && tsc -b client && tsc -p browser-tests",

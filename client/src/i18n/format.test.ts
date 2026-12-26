@@ -65,6 +65,7 @@ test('rejects a broken message with its text', () => {
     'a } b',
     '{n, plural, one {x}}',
     '{n, date}',
+    '{n, plural, one {a} one {b} other {c}}',
     '{two words}',
     '{n, plural, other {x}',
     '<b>x',

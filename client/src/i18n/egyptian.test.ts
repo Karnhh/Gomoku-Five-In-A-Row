@@ -61,7 +61,7 @@ test('a page in Egyptian writes its numbers in hieroglyphs', () => {
 
 test('the font has every sign the site shows', () => {
   const numbers = [9_999_999, ...Array.from({ length: 9 }, (_, i) => (i + 1) * 11_111)].map(egyptianNumber);
-  const name = read('./languages.ts').toString();
+  const name = read('./catalog.ts').toString();
   const used = new Set([...texts.values(), ...numbers, name, words].join('').match(/\P{ASCII}/gu));
   const font = charactersOf(read('./egyptian/noto-sans-egyptian-hieroglyphs.woff2'));
   assert.ok(font.has(0x20), 'the space sets the height of a line');
