@@ -48,6 +48,7 @@ export function assertOwnScript(texts: ReadonlyMap<string, string>, sign: RegExp
       .replace(sign, ' ')
       .match(/\p{L}+/gu) ?? [];
   for (const [key, text] of texts) {
+    if (key === 'photo.cameraSideWords') continue; // from the names a device gives its cameras
     const kept = new Set(['Gomoku', ...names, ...lettersOf(persian.get(key)!)]);
     for (const word of lettersOf(text)) assert.ok(kept.has(word), `${key}: ${word}`);
   }

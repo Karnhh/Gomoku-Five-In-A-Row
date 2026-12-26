@@ -9,11 +9,13 @@ under its reserved name. So the smaller files get the name of the family in our 
 import io
 import json
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 from fontTools.subset import Options, Subsetter, parse_unicodes
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 HERE = Path(__file__).parent
 
@@ -21,6 +23,14 @@ HERE = Path(__file__).parent
 def fetch(url: str) -> bytes:
     with urllib.request.urlopen(url) as answer:
         return answer.read()
+
+
+def opened(folder: str, file: str) -> TTFont:
+    """A font, or one cut of a variable font: "Name[wght].ttf, wght 700"."""
+    name, *axes = file.split(', ')
+    font = TTFont(io.BytesIO(fetch(f'{folder}/{urllib.parse.quote(name)}')), recalcTimestamp=False)
+    cut = {axis: float(value) for axis, value in (a.split() for a in axes)}
+    return instantiateVariableFont(font, cut) if cut else font
 
 
 def smaller(font: TTFont, keep: str, family: str) -> TTFont:
@@ -46,7 +56,6 @@ for entry in json.loads((HERE / 'fonts.json').read_text()):
     license_text = fetch(f"{entry['source']}/{entry.get('license', 'OFL.txt')}")
     assert b'SIL OPEN FONT LICENSE' in license_text.upper(), entry['name']
     (HERE / f"{entry['name'].replace(' ', '-')}.LICENSE.txt").write_bytes(license_text.strip() + b'\n')
-    for source, target in entry['files'].items():
-        font = TTFont(io.BytesIO(fetch(f"{entry['source']}/{source}")))
-        smaller(font, entry['keep'], entry['family']).save(HERE / target)
+    for target, file in entry['files'].items():
+        smaller(opened(entry['source'], file), entry['keep'], entry['family']).save(HERE / target)
         print(target, (HERE / target).stat().st_size, 'bytes')

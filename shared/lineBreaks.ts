@@ -55,6 +55,16 @@ const tamazight = (of: string, labels: string): LineRules => ({
   numbers: [[new RegExp(`(${DIGIT}) ${of} (?=\\p{L})`, 'gu'), `$1${NBSP}${of}${NBSP}`], labeled(labels)],
 });
 
+/** Tumbuka puts a number behind its noun, "malibwe 5"; it is spelled with c and ŵ or, in the older way, with ch and b. */
+const TUMBUKA: LineRules = {
+  numbers: [
+    counted('sek|ms|px|biliyoni|zose|ghose'),
+    labeled(
+      '[Mm]asekondi|[Ss]ekondi|[Mm]aminiti|[Mm]aora|[Vv]yaka|[Mm]useŵeri|[Mm]useberi|[Ŵŵ]aseŵeri|[Bb]aseberi|[Mm]asitepe|[Ss]itepe|[Mm]alibwe|[Mm]alo|[Mm]akona|[Mm]ahamba|[Mm]anodi|[Vv]ipata|[Cc]h?ipata|[Vv]igaŵa|[Vv]igaba|[Cc]h?igaŵa|[Cc]h?igaba|[Kk]uyezga|[Kk]uzama|[Mm]izere|[Mm]apointi|[Mm]utu|[Nn]khani|[Uu]nandi|ghafipa|ghatuŵa|ghatuba|pafupifupi|kujumpha|kufika pa|kufuma pa|pa|na|ka|ya|gha|mu|ni|b =|m =|k =',
+    ),
+  ],
+};
+
 const DUTCH: LineRules = {
   numbers: [
     counted(
@@ -71,6 +81,16 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     numbers: [
       counted(
         'detik|minèt|jeum|thôn|droe|peumeu’èn|langkah|tapak|titék|simpang|batèe|petak|baréh|garéh|sagoe|haraih|ôn|node|cabeueng|preksa|giliran|go|milyar|juta|asoe',
+      ),
+    ],
+  },
+  ar: {
+    numbers: [
+      counted(
+        'ث|ثانية|ثوانٍ|دقائق|ساعة|سنة|لاعبين|متفرج|متفرجين|متفرجًا|نقلة|نقلات|نقطة|نقاط|خطوة|خطوات|قطعة|قطع|سوداء|بيضاء|زوايا|سطرًا|خطًا|بوابات|محاولات|محاولة|عقدة|أوراق|مرة|مللي|بكسل|موضوع|موضوعًا|مواضيع|مليار|أحرف|أزواج|إلى',
+      ),
+      labeled(
+        '[وال]*(?:لاعب|بوابة|قسم|قسمين|أقسام|محاولة|نقلة|مرحلة|فصل|عمق|ورقة|مواضيع)|إلى|من|نحو|في|أفضل|كل|على|مع|أكثر من',
       ),
     ],
   },
@@ -215,6 +235,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  tum: TUMBUKA,
+  'tum-x-old': TUMBUKA,
   udm: {
     // endings joined to digits or Latin letters, "1-тӥ", "MAX-лы"; and any word behind a number, "5 вамыш"
     words: [

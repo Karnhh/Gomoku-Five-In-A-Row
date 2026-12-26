@@ -76,6 +76,73 @@ export const allLanguages = [
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
+  {
+    code: 'ar', // with the digits 0–9, as in the texts
+    name: 'العربية',
+    numbersLike: 'ar-u-nu-latn',
+  },
+  {
+    code: 'ar-Latn', // Arabizi, what people type in chats
+    name: '3arabi',
+    english: 'Arabic (chat letters)',
+    numbersLike: 'ar-Latn-u-nu-latn',
+  },
+  {
+    code: 'ar-x-kufic', // the oldest Arabic letters, without dots
+    name: 'العرٮٮه',
+    english: 'Arabic (Kufic)',
+    font: { family: 'Kufic', letter: 'ٮ' },
+    numbersLike: 'ar-u-nu-latn',
+  },
+  {
+    code: 'ar-Hebr',
+    name: 'אלערביה',
+    english: 'Judeo-Arabic',
+    font: { family: 'Judeo-Arabic', letter: 'א' },
+    numbersLike: 'ar-Hebr-u-nu-latn',
+  },
+  {
+    code: 'ar-Syrc',
+    name: 'ܐܠܥܪܒܝܗ̈',
+    english: 'Arabic (Garshuni)',
+    font: { family: 'Garshuni', letter: 'ܐ' },
+    numbersLike: 'ar-Syrc-u-nu-latn',
+  },
+  {
+    code: 'ar-Samr',
+    name: 'ࠀࠋࠏࠓࠁࠉࠄ',
+    english: 'Arabic (Samaritan)',
+    font: { family: 'Samaritan', letter: 'ࠀ' },
+    numbersLike: 'ar-Samr-u-nu-latn',
+  },
+  {
+    code: 'ar-Grek', // as in a psalm from the 8th century
+    name: 'ελγαραβηἱεὑ',
+    english: 'Arabic (Greek letters)',
+    font: { family: 'Psalm Greek', letter: 'ὑ' },
+    numbersLike: 'ar-Grek-u-nu-latn',
+  },
+  {
+    code: 'ar-Nbat',
+    name: '𐢁𐢑𐢗𐢛𐢃𐢍𐢞',
+    english: 'Arabic (Nabataean)',
+    font: { family: 'Nabataean', letter: '𐢁' },
+    numbersLike: 'ar-Nbat-u-nu-latn',
+  },
+  {
+    code: 'ar-Narb',
+    name: '𐪑𐪁𐪒𐪇𐪈𐪚𐪉',
+    english: 'Arabic (Safaitic)',
+    font: { family: 'Safaitic', letter: '𐪁' },
+    numbersLike: 'ar-Narb-u-nu-latn',
+  },
+  {
+    code: 'ar-Sarb',
+    name: '𐩱𐩡𐩲𐩧𐩨𐩺𐩩',
+    english: 'Arabic (South Arabian)',
+    font: { family: 'South Arabian', letter: '𐩱' },
+    numbersLike: 'ar-Sarb-u-nu-latn',
+  },
   { code: 'fa', name: 'فارسی' },
   { code: 'ur', name: 'اردو' },
   { code: 'ur-Latn', name: 'Roman Urdu', english: 'Urdu (Latin letters)' },
@@ -114,6 +181,23 @@ export const allLanguages = [
     name: 'siSwati',
     english: 'Swati',
     numbersLike: 'af', // 1 234,5
+  },
+  { code: 'tum', name: 'Citumbuka', english: 'Tumbuka', letters: 'aŵ', numbersLike: 'en-GB', pluralsLike: 'sw' },
+  {
+    code: 'tum-x-old', // the spelling of newspapers and of the Wikipedia
+    name: 'Chitumbuka',
+    english: 'Tumbuka (older spelling)',
+    numbersLike: 'en-GB',
+    pluralsLike: 'sw',
+  },
+  {
+    code: 'tum-Mwgo', // the code its proposal asks for
+    name: '𖸂𖸡𖸓𖸣𖸥𖸁𖸣𖸊',
+    short: 'TUM',
+    english: 'Tumbuka (Mwangwego)',
+    font: { family: 'Mwangwego', letter: '\u{16e00}' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'sw',
   },
   {
     code: 'tn',

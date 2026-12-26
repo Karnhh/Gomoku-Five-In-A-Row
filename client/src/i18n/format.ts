@@ -162,7 +162,7 @@ export function writeNumber(n: number, lang: string, decimals?: number): string 
 }
 
 /** What stands between the items of a list in scripts that do not use the comma of the Latin one. */
-const COMMAS: Partial<Record<string, string>> = { fa: '، ', ja: '、', yue: '、', ti: '፣ ' };
+const COMMAS: Partial<Record<string, string>> = { fa: '، ', ur: '، ', dv: '، ', ja: '、', yue: '、', ti: '፣ ' };
 
 /** Items one after another, as in “gate 2, 3”. */
 export const writeList = (items: readonly string[], lang: string): string =>

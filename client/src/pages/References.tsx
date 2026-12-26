@@ -271,8 +271,8 @@ export default function References() {
             </li>
           )}
           <li>
-            Google Gemini API (gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite)&nbsp;·{' '}
-            {t('references.modelsThatReadBoardPictures')}
+            Google Gemini API (<bdi>gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite</bdi>)
+            &nbsp;· {t('references.modelsThatReadBoardPictures')}
           </li>
         </ul>
       </section>
