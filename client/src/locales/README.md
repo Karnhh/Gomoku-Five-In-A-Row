@@ -76,6 +76,14 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 - A turn is a `tšhono`, a move a `motsamao`, a ply a `kgato` (a step), an intersection a `makopanelo`, a node a `lefuto` (a knot), a gate a `tlhatlhobo` (a check), pruning `go kgaola dikala` (to cut branches). "Boto" is the board, so the bot is the `khomputara`.
 - The words were counted in GATITOS, SMOL, FineWeb-2 and the Tswana Wikipedia (10 million words). No sentence was copied.
 
+## Dhivehi
+
+- `dv` is written in Thaana, from right to left; `dv-Latn` is made from it by the rules in [`i18n/thaana/spelling.ts`](../i18n/thaana/spelling.ts), the Latin letters the government laid down in 1976. Change `dv`, then run `node --experimental-strip-types client/src/i18n/writeSpellings.ts`.
+- Thaana marks every vowel. A consonant without one carries a sukun; only `ނ` before another consonant and `ރ` in loans stand bare. A word can never end in `ހް`: the h that is heard at the end is `އް` or `ށް` (`އެއް` is "eh", `ރަށް` is "rah").
+- Requests use the polite verb (`ކުޅުއްވާ`, `ފިއްތަވާ`), the reader is `ތިޔަ ފަރާތް`, on short labels `ތިބާ`. Sentences end in `އެވެ`, as in print.
+- A noun after a number does not change, so there is one plural form.
+- [`dv.md`](dv.md) lists the words chosen.
+
 ## Tigrinya
 
 - The spelling is that of Eritrea: `ጸ` and `ኣ`, not `ፀ` and `አ`; `ቈ` and `ቝ` are kept (`ዕምቈት`, `ኣቝጽልቲ`). A comma is `፣`, a full stop `።`, a colon before a list or a quote `፦`. Numbers use 0–9, as in the newspapers.
@@ -237,6 +245,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in seventeen of them.
+All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`dv.md`](dv.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in eighteen of them.
 
-The site ships Latin, Greek and Thai letters, Lai Sue Thai, Ol Chiki, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).
+The site ships Latin, Greek and Thai letters, Lai Sue Thai, Ol Chiki, Thaana, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).

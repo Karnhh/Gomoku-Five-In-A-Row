@@ -5,6 +5,7 @@ import { withoutMarks } from './samoan/marks.ts';
 import { toArabic, toLatin } from './tamazight/spelling.ts';
 import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { readTexts } from './textFiles.ts';
+import { toLatin as dhivehiInLatin } from './thaana/spelling.ts';
 import { charactersOf } from './woff2.ts';
 import { inSpelling, SPELLED } from './writeSpellings.ts';
 
@@ -38,20 +39,40 @@ test('spells Tamazight in Arabic letters, with a mark on doubled ones, and leave
   );
 });
 
+test('spells Dhivehi in Latin letters as signs and chats in the Maldives do', () => {
+  for (const [thaana, latin] of [
+    ['ދިވެހި', 'Dhivehi'],
+    ['މާލެ', 'Maale'],
+    ['އައްޑޫ', 'Addoo'], // a doubled consonant
+    ['ކުޅުދުއްފުށި', 'Kulhudhuffushi'],
+    ['ފުވައްމުލައް', 'Fuvahmulah'], // no doubling before m, and h at the end
+    ['ރަށް', 'Rah'],
+    ['ރަތް', 'Raiy'],
+    ['ކިހިނެއް', 'Kihineh'],
+    ['އެއީ', 'E-ee'], // vowels that would run together
+  ])
+    assert.equal(dhivehiInLatin(thaana), latin);
+  assert.equal(dhivehiInLatin('އާނ، {n} ހިލަ؟ ނޫން ←', 'Yes, {n} stones? No →'), 'Aan, {n} hila? Noon →');
+  assert.equal(dhivehiInLatin('\u20663² = 9\u2069 ފަތް', '3² = 9 leaves'), '3² = 9 faiy');
+  assert.equal(dhivehiInLatin('ފަސް', 'five'), 'fas');
+  assert.equal(dhivehiInLatin('ނިއުރޯ-ސިމްބޮލިކް، މިނިމެކްސް', 'Neuro'), 'Neuro-Symbolic, minimax');
+});
+
 for (const [lang, sign] of [
+  ['dv', /[\u0780-\u07bf]+/g],
   ['zgh-Tfng', /[\u2d30-\u2d7f]+/g],
   ['zgh-Arab', /[\p{Script=Arabic}\p{M}]+/gu],
 ] as const)
   test(`${lang}: no text is left in Latin letters, except the names and formulas Persian keeps too`, () => {
-    assertOwnScript(textsOf(lang), sign, 'AI', 's', 'ms');
+    assertOwnScript(textsOf(lang), sign, 'AI', 's', 'ms', 'Eval');
     for (const [code, name] of namesOf(lang)) assert.match(name.replace(sign, ''), /^[ (),،]*$/, code);
   });
 
-test('the formulas of the Tamazight texts are those of the English ones', () => {
+test('the formulas of the texts in more than one spelling are those of the English ones', () => {
   const formulas = (text: string) =>
     text.match(/O\([^\p{Script=Arabic}\s]*\)|\S+\(.\)|\S+[ᵐₙ]/gu)?.map((f) => f.replace(/[.,،]$/, '')) ?? [];
   const english = textsOf('en-US');
-  for (const lang of ['zgh-Tfng', 'zgh-Latn', 'zgh-Arab'])
+  for (const lang of ['dv', 'dv-Latn', 'zgh-Tfng', 'zgh-Latn', 'zgh-Arab'])
     for (const [key, text] of textsOf(lang))
       if (key.startsWith('learn.'))
         assert.deepEqual(

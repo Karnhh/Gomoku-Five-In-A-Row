@@ -125,6 +125,21 @@ export const allLanguages = [
     numbersLike: 'en-u-nu-olck', // ᱑,᱒᱓᱔.᱕
     pluralsLike: 'he', // one, two and more
   },
+  {
+    code: 'dv',
+    name: 'ދިވެހި',
+    english: 'Dhivehi',
+    font: { family: 'Noto Sans Thaana', letter: 'ދ' },
+    numbersLike: 'en-GB', // 1,234.5
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dv-Latn',
+    name: 'Dhivehi',
+    english: 'Dhivehi (Latin letters)',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id',
+  },
   { code: 'vi', name: 'Tiếng Việt', letters: 'aữ' },
   {
     code: 'ace',

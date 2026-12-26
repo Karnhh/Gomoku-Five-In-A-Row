@@ -62,6 +62,7 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['sm', 'Gagana Sāmoa', FINEWEB, wikipedia('sm')],
   ['ur', 'Urdu', wikipedia('ur')],
   ['tn', 'Setswana', SMOL, FINEWEB, wikipedia('tn')],
+  ['dv', 'Dhivehi', SMOL, FINEWEB, wikipedia('dv')],
   ['zgh-Tfng', 'Tamazight', FLORES, SMOL, wikipedia('zgh')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
@@ -240,8 +241,9 @@ export default function References() {
             License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
-            Noto Sans Ethiopic, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Ol Chiki, Noto Sans Tifinagh (The Noto
-            Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
+            Noto Sans Ethiopic, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Ol Chiki, Noto Sans Tifinagh, Noto Sans
+            Thaana (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
+            {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
             Noto Sans Egyptian Hieroglyphs (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}

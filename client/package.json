@@ -17,6 +17,7 @@
     "@fontsource/noto-sans-kannada": "^5.3.1",
     "@fontsource/noto-sans-ol-chiki": "^5.3.1",
     "@fontsource/noto-sans-telugu": "^5.3.1",
+    "@fontsource/noto-sans-thaana": "^5.3.1",
     "@fontsource/noto-sans-tifinagh": "^5.3.1",
     "@gomoku/ai": "*",
     "@gomoku/shared": "*",

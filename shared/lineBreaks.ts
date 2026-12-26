@@ -98,6 +98,14 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     // a line may end anywhere in Japanese, but on a small button half of "プレイヤー1" is no word
     numbers: [[/プレイヤー(?=\d)/g, (word) => [...word].join(JOINER)]],
   },
+  dv: {
+    numbers: [
+      countedByStem(
+        'ވަނަ|ހިލަ|މިނެޓް|ސިކުން|ގަޑިއިރް|އަހަރު|ތަން|ނުކުތާ|ގޮޅި|ހަރަކާތް|ފިޔަވަޅް|ފަހަރު|ޗެކް|ކަން|ފަތް|ގޮށް|ކުޅުން|މީހުން|އަކުރު|ރޮނގު|މަރުހަލާ|ޖޯޑު|މައުޟޫޢް|ބައި|ކަޅު|ހުދު|ދުރު|ގެ|ގައި|ގައެވެ|އަށް|އާއި|އާ|އިން|އެވެ|އަކީ|ވެސް',
+      ),
+      labeled('ކުޅުންތެރިޔާ|ފުންމިން|ޕޮއިންޓު|ފުންމިނުގައި|ގާތްގަނޑަކަށް|އެންމެ|ޖުމްލަ'),
+    ],
+  },
   ka: {
     words: [
       // endings joined to Latin letters or digits: "AI-ის", "9-ვე"

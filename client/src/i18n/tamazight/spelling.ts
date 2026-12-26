@@ -1,6 +1,7 @@
 // Standard Moroccan Tamazight in its other two scripts. The texts are written in Tifinagh, which has one letter
 // for each sound, so every word can be spelled in Latin and in Arabic letters by a table.
 // locales/zgh-Tfng.md tells where the tables come from.
+import { firstLetters, upper } from '../capitals.ts';
 import { MARKS } from '../markup.ts';
 
 /** From Tifinagh to another script: the letters of the one stand above those of the other. */
@@ -32,7 +33,6 @@ const letterOf = (letters: ReadonlyMap<string, string>, letter: string): string 
   return written;
 };
 
-const upper = (letter: string) => letter.toUpperCase();
 /** Names in the texts, which have capitals in Latin letters. */
 const NAMES = /\b(?:taylanda|lay su tay|ram kamhang|tik-tak-tu|dalarna)\b/g;
 
@@ -41,13 +41,8 @@ const NAMES = /\b(?:taylanda|lay su tay|ram kamhang|tik-tak-tu|dalarna)\b/g;
  * marks, unless the English text begins there with a small letter.
  */
 export function toLatin(text: string, english = ''): string {
-  const starts = ['[.!?…]\\s', ': <b>'];
-  if (/^\{\w+, plural, [^{]*\{\p{Lu}/u.test(english)) starts.push('^\\{\\w+, plural, .*(?:=\\d+|other) \\{');
-  if (!/^\s*\p{Ll}/u.test(english)) starts.push('^\\s*(?:<b>)?');
-  if (!/“\p{Ll}/u.test(english)) starts.push('“');
-  const first = new RegExp(`(?<=${starts.join('|')})[\u2d30-\u2d7f]`, 'g');
   return text
-    .replace(first, (letter) => upper(letterOf(LATIN, letter)))
+    .replace(firstLetters(english, '[\u2d30-\u2d7f]'), (letter) => upper(letterOf(LATIN, letter)))
     .replace(TIFINAGH, (letter) => letterOf(LATIN, letter))
     .replace(NAMES, (name) => name.replace(/\b[a-z]/g, upper));
 }
