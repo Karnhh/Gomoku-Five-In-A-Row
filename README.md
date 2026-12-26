@@ -420,6 +420,7 @@ Most problems come from the two address variables. Each one holds the **other** 
 
 Check the production branch and deployment environment for both projects. A branch name alone does not prove which data or services it uses.
 
+- **Which branches deploy:** only `main` and `dev`, set by `git.deploymentEnabled` in `client/vercel.json` and `server/vercel.json`. The free plan allows 100 deployments a day for all projects together. Try a work branch with `npm run dev`, or on the dev site once it is merged.
 - **Data:** Production uses `MONGODB_URI` and database `gomoku`. For other environments, configure both `MONGODB_URI_DEV` and `MONGODB_DB_DEV` (e.g. `gomoku_dev`). Use a separate test account. Verify any previous data location before switching. Incomplete Preview configuration disables rooms.
 - **Preview:** with `VERCEL_ENV=preview`, the frontend uses only `VITE_PREVIEW_API_URL` (the HTTPS test API). Leave it blank to disable API features. Set `VITE_ONLINE=true` for rooms and `CLIENT_ORIGIN` on the test API to the matching frontend origin. Use `VISION_MOCK=true` or leave reading off. Live Gemini on Preview needs a separate key and `GEMINI_PREVIEW_ENABLED=true`.
 - **Scenery previews:** open `/admin` → **Admin Tools** on the local dev server (`npm run dev`) or the Vercel preview of `dev`; production builds leave it out. Anyone with preview access can try a season or festival in their own tab. The URL holds the selection. The public home page ignores these parameters.
@@ -1093,6 +1094,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 ตรวจชื่อบรานช์ที่กำหนดเป็น Production และสภาพแวดล้อมของทั้งสองโปรเจกต์ ชื่อบรานช์อย่างเดียวระบุฐานข้อมูลหรือบริการที่ใช้งานจริงไม่ได้
 
+- **บรานช์ที่ deploy:** เฉพาะ `main` กับ `dev` ตั้งไว้ที่ `git.deploymentEnabled` ใน `client/vercel.json` และ `server/vercel.json` เพราะแผนฟรี deploy ได้วันละ 100 ครั้งรวมทุกโปรเจกต์ ลองงานในบรานช์อื่นด้วย `npm run dev` หรือดูที่เว็บ dev หลัง merge
 - **ข้อมูล:** Production ใช้ `MONGODB_URI` กับฐาน `gomoku` ส่วนระบบอื่นให้ตั้งทั้ง `MONGODB_URI_DEV` และ `MONGODB_DB_DEV` เช่น `gomoku_dev` ใช้บัญชีทดสอบแยกและตรวจที่เก็บข้อมูลเดิมก่อนเปลี่ยน หากตั้งค่า Preview ไม่ครบ ระบบจะปิดห้องออนไลน์
 - **Preview:** เมื่อ `VERCEL_ENV=preview` หน้าเว็บใช้เฉพาะ `VITE_PREVIEW_API_URL` ซึ่งต้องชี้ไปที่ API ทดสอบผ่าน HTTPS เว้นว่างเพื่อปิดส่วนที่ต้องใช้ API ตั้ง `VITE_ONLINE=true` เพื่อเปิดห้อง และตั้ง `CLIENT_ORIGIN` ที่ API ทดสอบให้ตรงกับหน้าเว็บ ใช้ `VISION_MOCK=true` หรือปิดอ่านรูปไว้ หากจะใช้ Gemini จริงใน Preview ต้องตั้งคีย์แยกและ `GEMINI_PREVIEW_ENABLED=true`
 - **ทดลองฉาก:** เปิด `/admin` → **เครื่องมือผู้ดูแล** ได้บนเครื่องตัวเอง (`npm run dev`) หรือบน Vercel Preview ของบรานช์ `dev` เท่านั้น เว็บจริงไม่มีหน้านี้ ทุกคนที่เข้าถึง Preview ได้สามารถลองฤดูและเทศกาลในแท็บของตัวเองได้ ตัวเลือกอยู่ใน URL และไม่มีผลกับหน้าแรกปกติ
