@@ -6,6 +6,7 @@ Notes on the texts in [`ace/`](ace).
 - The spelling is the one with marks on the vowels (_é, è, ô, ö_), as in the Acehnese Wikipedia. Where that has two spellings of a word, the texts use the more common one, always the same: _piléh_, _peugot_, _maken_. The diphthongs are written without the final _ë_: _nyoe_, _jeuet_. The glottal stop is `’`: _meu’èn_.
 - The reader is _droeneuh_ and verbs get the prefix _neu-_ (_neupiléh_). The friend in a room gets _geu-_, which shows respect; the computer, the advisor, the model and the colors get _ji-_; we together _ta-_. Buttons are the bare verb: _Piléh bahsa_.
 - A value from the code can be any person, so it stands where no prefix depends on it: _Giliran {player}_, _{player} meunang_, _watèe ka abéh ({player})_.
+- “But” is _tapi_, “so” is _jadi_ and “and” is _ngön_. _Teuma_ (then, again) can mean either of the first two, so the texts leave it out.
 - Numbers are written as in Indonesian: `10.000`, `0,45`.
 - Quotes are `“…”`.
 

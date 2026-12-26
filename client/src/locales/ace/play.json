@@ -22,7 +22,7 @@
   "opponentResigned": "lawan ka jiakui talô",
   "winnerAndReason": "{player} ({color}) meunang · {reason}",
   "numbersRankSuggestedMovesFor": "Angka nyan nakeuh peuringkat langkah nyang geusaran bak giliran droeneuh.",
-  "numbersOnBoardRankTop": "Angka bak papeun nakeuh peuringkat 5 langkah paléng gèt keu blah nyang na giliran. Nyan kira-kira mantong, kon jaweueb nyang ka teubukti, dan mandua peumeu’èn deuh saran nyang saban.",
+  "numbersOnBoardRankTop": "Angka bak papeun nakeuh peuringkat 5 langkah paléng gèt keu blah nyang na giliran. Nyan kira-kira mantong, kon jaweueb nyang ka teubukti, ngön mandua peumeu’èn deuh saran nyang saban.",
   "retryBotMove": "Cuba lom langkah komputer",
   "analyzeThisPosition": "Analisis papeun nyoe →",
   "gameSettings": "Peungaturan meuneu’èn",
