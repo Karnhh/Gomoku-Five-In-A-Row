@@ -1,0 +1,44 @@
+/* Telugu. Every current system has a font for its letters, so nobody downloads one: many readers have a
+   slow connection. Only where there is none (some Linux) the browser fetches Noto Sans Telugu from this
+   site. Latin letters, digits and signs keep the site's font. */
+@font-face {
+  font-family: 'Telugu';
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local('KohinoorTelugu-Regular'),
+    local('NotoSansTelugu-Regular'),
+    local('Noto Sans Telugu'),
+    local('Nirmala UI'),
+    local('TeluguSangamMN'),
+    url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-400-normal.woff2') format('woff2');
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Telugu';
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local('KohinoorTelugu-Semibold'),
+    local('KohinoorTelugu-Bold'),
+    local('NotoSansTelugu-SemiBold'),
+    local('NotoSansTelugu-Bold'),
+    local('Noto Sans Telugu Bold'),
+    local('Nirmala UI Bold'),
+    local('TeluguSangamMN-Bold'),
+    url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-600-normal.woff2') format('woff2');
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
+}
+[lang|='te'] {
+  --font: 'Telugu', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Telugu', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* The tight spacing of Latin headings makes these round letters touch. */
+:lang(te) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+/* Signs stand above the letters and whole letters below them. */
+:lang(te) :is(p, li, .callout) {
+  line-height: 1.75;
+}

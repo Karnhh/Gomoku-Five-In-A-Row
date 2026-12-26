@@ -69,6 +69,13 @@ const NE_ENDING = new RegExp(
 /** a mark between two sentences: the first ends with "।", after which a line may end even before a no-break space */
 const NE_MARK = /\u00a0[·:](?= )/g;
 
+/** Telugu: "5 పావులు" and "తనిఖీ 2". What a number counts takes endings, so these are the starts of the words */
+const TE_UNITS =
+  'సె|నిమి|మి\\.సె|గంట|సంవత్స|ప్లేయర్|మంది|ఎత్తు|అంచె|బిందు|పావు|గడి|రెట్లు|కోట్ల|నోడ్|తనిఖీ|మూల|ఆకు|ప్రయత్న|అడుగు|వరుస|అక్షరా|వంతు|భాగా|గీత|నలుపు|తెలుపు';
+const TE_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=${TE_UNITS})`, 'gu');
+const TE_BEFORE =
+  /((?:^|[^\p{L}\p{M}])(?:ప్లేయర్|తనిఖీ|ప్రయత్నం|లోతు|ఎత్తు|దశ|అధ్యాయం|భాగాలు|అంశాలు|స్కోరు|సుమారు|దాదాపు|మొత్తం|మొదటి|కనీసం)) (?=\d)/gu;
+
 /** Lai Sue Thai: a letter that another one follows in the same word, with the marks it carries */
 const LAISUE_INSIDE =
   /([ก-ฮ\u0e30\u0e32\u0e40-\u0e44](?:[\u0e34-\u0e3a]|\u0e48|\u0e49)*)(?=[ก-ฮ\u0e30\u0e32\u0e40-\u0e44])/g;
@@ -115,6 +122,7 @@ export function keepTogether(text: string, lang?: string): string {
   text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
   if (lang === 'ti') text = text.replace(TI_AFTER, `$1${NBSP}`).replace(TI_BEFORE, `$1${NBSP}`);
   if (lang === 'ne') text = text.replace(NE_AFTER, `$1${NBSP}`).replace(NE_BEFORE, `$1${NBSP}`);
+  if (lang === 'te') text = text.replace(TE_AFTER, `$1${NBSP}`).replace(TE_BEFORE, `$1${NBSP}`);
   if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
   if (lang === 'ja') text = text.replace(JA_PLAYER, (word) => [...word].join(JOINER));
