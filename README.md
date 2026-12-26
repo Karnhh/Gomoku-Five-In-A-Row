@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [31 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [32 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -141,6 +141,7 @@ The globe button in the header changes the language. A first visit starts in the
 | English          | English (US), English (UK) | American and British spelling                                       |
 | German           | Deutsch                    |                                                                     |
 | Swedish          | Svenska, ᛌᚢᛂᚿᛌᚴᛆ           | also in the runes of Dalarna                                        |
+| Welsh            | Cymraeg                    |                                                                     |
 | Polish           | Polski                     |                                                                     |
 | Greek            | Ελληνικά                   |                                                                     |
 | Friulian         | Furlan                     | from the northeast of Italy                                         |
@@ -674,7 +675,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [31 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [32 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -809,6 +810,7 @@ flowchart TB
 | อังกฤษ      | English (US), English (UK) | สะกดแบบอเมริกันและแบบบริติช                          |
 | เยอรมัน     | Deutsch                    |                                                  |
 | สวีเดน      | Svenska, ᛌᚢᛂᚿᛌᚴᛆ           | มีแบบอักษรรูนของแคว้นดาลาร์นาด้วย                      |
+| เวลส์       | Cymraeg                    |                                                  |
 | โปแลนด์     | Polski                     |                                                  |
 | กรีก        | Ελληνικά                   |                                                  |
 | ฟรูลี        | Furlan                     | จากตะวันออกเฉียงเหนือของอิตาลี                        |

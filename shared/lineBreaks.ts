@@ -50,6 +50,17 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  cy: {
+    // the first letter of a word changes behind some numbers: 1 carreg, 2 garreg, 6 charreg
+    numbers: [
+      counted(
+        'eiliad|e|munud|awr|chwaraewr|berson|person|symudiad|hanner symudiad|pwynt|bwynt|phwynt|carreg|garreg|charreg|gwiriad|cynnig|gynnig|chynnig|cornel|nod|deilen|gwaith|llinell|rhes|cam|gam|du|gwyn|pwnc|bwnc|phwnc|pâr|biliwn|bl|o flynyddoedd|o sgwâr|o bwyntiau',
+      ),
+      labeled(
+        'Chwaraewr|chwaraewr|Gwiriad|gwiriad|wiriad|adran|adrannau|Cynnig|cynnig|gynnig|Symudiad|Cam|Pennod|Bennod|dyfnder|ddyfnder|Dyfnder|sgôr|tua|leiaf|at|y|Yr|yr',
+      ),
+    ],
+  },
   el: {
     numbers: [
       counted(
