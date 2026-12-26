@@ -113,7 +113,7 @@
 @media (max-width: 340px) {
   .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
     padding-inline: 3px;
-    font-size: 15px;
+    font-size: 14px;
   }
 }
 /* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
