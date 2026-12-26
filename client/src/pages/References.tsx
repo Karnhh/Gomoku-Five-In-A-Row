@@ -195,16 +195,24 @@ export default function References() {
               ),
             })}
           </li>
-          <li>
-            {rich('references.wordsCheckedAgainst', {
-              language: nameOf('te', 'Telugu'),
-              dataset: (
-                <a href="https://te.wikipedia.org/" target="_blank" rel="noreferrer">
-                  Wikipedia (CC BY-SA 4.0)
-                </a>
-              ),
-            })}
-          </li>
+          {(['te', 'ace'] as const).map((code) => (
+            <li key={code}>
+              {rich('references.wordsCheckedAgainst', {
+                language: nameOf(code, { te: 'Telugu', ace: 'Acehnese' }[code]),
+                dataset: (
+                  <>
+                    <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
+                      SMOL (Google, CC BY 4.0)
+                    </a>
+                    {', '}
+                    <a href={`https://${code}.wikipedia.org/`} target="_blank" rel="noreferrer">
+                      Wikipedia (CC BY-SA 4.0)
+                    </a>
+                  </>
+                ),
+              })}
+            </li>
+          ))}
           {(['Sumerian', 'Akkadian'] as const).map((name) => (
             <li key={name}>
               {rich('references.wordsCheckedAgainst', {

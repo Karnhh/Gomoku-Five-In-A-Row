@@ -97,6 +97,11 @@ const VI_UNITS =
   'giao điểm|giây|phút|năm|người|nước|quân|nút|lá|lần|góc|cổng|dòng|dãy|ô|bước|triệu|nghìn|tỷ|cách|chỗ|điểm|lượt';
 const VI_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${VI_UNITS})(?!\\p{L}))`, 'gu');
 
+/** "30 detik", "5 droe": Acehnese words that count or measure the number before them */
+const ACE_UNITS =
+  'detik|minèt|jeum|thôn|droe|peumeu’èn|langkah|tapak|titék|simpang|batèe|petak|baréh|garéh|sagoe|haraih|ôn|node|cabeueng|preksa|giliran|go|milyar|juta|asoe';
+const ACE_AFTER = new RegExp(`([\\p{Nd}⁰¹²³⁴-⁹]) (?=(?:${ACE_UNITS})(?!\\p{L}))`, 'gu');
+
 /** Polish words of one letter ("w", "i", "z"), which never end a line in print. */
 const PL_SHORT = /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu;
 
@@ -124,6 +129,7 @@ export function keepTogether(text: string, lang?: string): string {
   if (lang === 'ne') text = text.replace(NE_AFTER, `$1${NBSP}`).replace(NE_BEFORE, `$1${NBSP}`);
   if (lang === 'te') text = text.replace(TE_AFTER, `$1${NBSP}`).replace(TE_BEFORE, `$1${NBSP}`);
   if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
+  if (lang === 'ace') text = text.replace(ACE_AFTER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
   if (lang === 'ja') text = text.replace(JA_PLAYER, (word) => [...word].join(JOINER));
   return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);
