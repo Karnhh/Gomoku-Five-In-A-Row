@@ -2,7 +2,7 @@
 
 Notes on the texts in [`tcy/`](tcy). Tulu once had letters of its own, Tigalari; today people write it with those of Kannada, and so does this site.
 
-- All sentences were written for this site. Every word was compared with [SMOL](https://huggingface.co/datasets/google/smol) (Google, CC BY 4.0) and with the Tulu Wikipedia and Wikisource (2.2 million words read, CC BY-SA 4.0); no sentence was copied. Where writers spell a word in several ways, the most frequent one stands: ಬೊಕ್ಕ, ಅತ್ತಂಡ, ಬೊಲ್ದು, ಪಂದ್. Regular forms that the corpora lack (ದುಂಬರಿಪಾಲೆ, ನಡೆಲೆನ) follow the pattern of other words.
+- All sentences were written for this site. Every word was compared with [SMOL](https://huggingface.co/datasets/google/smol) (Google, CC BY 4.0) and with the Tulu Wikipedia and Wikisource (2.2 million words read, CC BY-SA 4.0); no sentence was copied. Where writers spell a word in several ways, the most frequent one stands: ಬೊಕ್ಕ, ಅತ್ತಂಡ, ಬೊಲ್ದು, ಪಂದ್, and the long endings of ಚಿತ್ರೊನು, ಚಿತ್ರೊಗು, ಗೊಬ್ಬುಡು. Regular forms that the corpora lack (ದುಂಬರಿಪಾಲೆ, ನಡೆಲೆನ) follow the pattern of other words.
 - The corpora hold much Kannada. A word that is only Kannada (ಮತ್ತು, ನಿಮ್ಮ, ಮಾಡಿ) has no place here; a word that both share, or a loan that Tulu writers use, may stay.
 - The reader is ಈರ್, whose verbs end in ‑ಅರ್ (ಗೆಂದಿಯರ್, ಬುಡ್ಪರಾ); buttons and requests end in ‑ಲೆ (ಗೊಬ್ಬುಲೆ, ತೂಲೆ), those of verbs in ‑ಆವು in ‑ಆಲೆ (ಉಂತಾಲೆ, ತೋಜಾಲೆ). The friend and the opponent take the polite ‑ಎರ್, which says neither he nor she; the bot, the engine and the model take the ‑ಉಂಡು of things.
 - Endings follow how long a word is: ಮಣೆಟ್, ಮಣೆತ, ಮಣೆಕ್, but ಕೋಣೆಡ್, ಕೋಣೆದ, ಕೋಣೆಗ್. They are joined to digits and Latin letters without a space: `{point}ನ್`, `AIದ`.
