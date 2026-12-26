@@ -94,6 +94,15 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  cnh: {
+    // a number stands behind what it counts: "lung 5"
+    numbers: [
+      counted('minute|sec|ms|px|hrawng|nak|vialte|tiang|lawng|chung|leng'),
+      labeled(
+        '[Ll]ung|[Cc]elhtu|[Kk]utka|[Dd]al|[Vv]oi|[Hh]mun|[Hh]nah|[Nn]ode|[Kk]um|[Ss]econd|[Kk]il|[Kk]ar|[Tt]lar|[Rr]in|[Cc]hiahnak|[Tt]huhnak|[Hh]mat|[Kk]uang|[Kk]ong|[Ss]uimilam|[Cc]afang|[Tt]ang|let|nak|rang|k =|b =|m =|dal',
+      ),
+    ],
+  },
   cy: {
     // the first letter of a word changes behind some numbers: 1 carreg, 2 garreg, 6 charreg
     numbers: [

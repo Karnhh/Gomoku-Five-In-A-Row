@@ -236,6 +236,14 @@ export const allLanguages = [
   },
   { code: 'vi', name: 'Tiếng Việt', letters: 'aữ' },
   {
+    code: 'cnh',
+    name: 'Laiholh',
+    english: 'Hakha Chin',
+    letters: 'aṭ',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
     code: 'ace',
     name: 'Bahsa Acèh',
     english: 'Acehnese',
