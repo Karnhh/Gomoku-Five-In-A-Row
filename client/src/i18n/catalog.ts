@@ -236,6 +236,81 @@ export const allLanguages = [
   },
   { code: 'vi', name: 'Tiếng Việt', letters: 'aữ' },
   {
+    code: 'bo',
+    name: 'བོད་ཡིག',
+    english: 'Tibetan',
+    font: { family: 'Tibetan', letter: 'ཀ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-x-ume', // the hand Tibetans write in
+    name: 'བོད་ཡིག',
+    english: 'Tibetan (Umê)',
+    texts: 'bo',
+    font: { family: 'Ume', letter: 'ཀ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Latn', // letter for letter, after Wylie
+    name: 'bod yig',
+    english: 'Tibetan (Wylie)',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Phag', // the script of the Mongol empire, still on seals
+    name: 'ꡎꡡꡊ ꡗꡞꡂ',
+    short: 'BO',
+    english: 'Tibetan (ʼPhags-pa)',
+    font: { family: 'Phags-pa', letter: 'ꡀ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Soyo',
+    name: '𑩲𑩕𑩭𑪚𑩻𑩑𑩞',
+    short: 'BO',
+    english: 'Tibetan (Soyombo)',
+    font: { family: 'Soyombo', letter: '𑩜' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Zanb',
+    name: '𑨠𑨆𑨛𑩁𑨪𑨁𑨍',
+    short: 'BO',
+    english: 'Tibetan (Zanabazar)',
+    font: { family: 'Zanabazar', letter: '𑨋' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dz',
+    name: 'རྫོང་ཁ',
+    english: 'Dzongkha',
+    font: { family: 'Bhutanese', letter: 'ཀ' },
+    numbersLike: 'hi-u-nu-tibt', // ༡༢,༣༤,༥༦༧.༨༩
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dz-x-joyig', // the quick hand of Bhutan, still on signs and invitations
+    name: 'རྫོང་ཁ',
+    english: 'Dzongkha (Joyig)',
+    texts: 'dz',
+    font: { family: 'Joyig', letter: 'ཀ' },
+    numbersLike: 'hi-u-nu-tibt',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dz-Latn', // as it is spoken, after the official romanization of 1991
+    name: 'Dzongkha',
+    english: 'Dzongkha (Latin)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
     code: 'cnh',
     name: 'Laiholh',
     english: 'Hakha Chin',

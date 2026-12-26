@@ -50,7 +50,7 @@
   font-family: 'Samaritan';
   src: url('../open-fonts/samaritan-400.woff2') format('woff2');
   font-display: block;
-  size-adjust: 78%; /* its letters are broad */
+  size-adjust: 74%; /* its letters are broad */
   unicode-range: U+800-83F;
 }
 @font-face {
@@ -84,7 +84,7 @@
   src: url('../open-fonts/greek-400.woff2') format('woff2');
   font-weight: 100 500;
   font-display: block;
-  size-adjust: 88%;
+  size-adjust: 84%;
   unicode-range: U+391-3CE, U+1F01, U+1F31, U+1F51, U+1FE6;
 }
 @font-face {
@@ -92,7 +92,7 @@
   src: url('../open-fonts/greek-700.woff2') format('woff2');
   font-weight: 600 900;
   font-display: block;
-  size-adjust: 88%;
+  size-adjust: 84%;
   unicode-range: U+391-3CE, U+1F01, U+1F31, U+1F51, U+1FE6;
 }
 

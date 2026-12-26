@@ -19,8 +19,6 @@
     "@fontsource/noto-sans-telugu": "^5.3.1",
     "@fontsource/noto-sans-thaana": "^5.3.1",
     "@fontsource/noto-sans-tifinagh": "^5.3.1",
-    "@fontsource/unifrakturcook": "^5.3.1",
-    "@fontsource/unifrakturmaguntia": "^5.3.1",
     "@gomoku/ai": "*",
     "@gomoku/shared": "*",
     "react": "^19.3.1",

@@ -20,6 +20,10 @@ const FINEWEB: WordSource = {
   name: 'FineWeb-2 (Hugging Face, ODC-By 1.0)',
   url: 'https://huggingface.co/datasets/HuggingFaceFW/fineweb-2',
 };
+const GATITOS: WordSource = {
+  name: 'GATITOS (Google, CC BY 4.0)',
+  url: 'https://github.com/google-research/url-nlp',
+};
 const FLORES: WordSource = {
   name: 'FLORES-200 (Meta, CC BY-SA 4.0)',
   url: 'https://github.com/facebookresearch/flores',
@@ -65,6 +69,21 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['nl', 'Nederlands', wikipedia('nl')],
   ['tn', 'Setswana', SMOL, FINEWEB, wikipedia('tn')],
   ['dv', 'Dhivehi', SMOL, FINEWEB, wikipedia('dv')],
+  ['ar', 'Arabic', SMOL, wikipedia('ar')],
+  ['tum', 'Chitumbuka', SMOL, GATITOS, FINEWEB, wikipedia('tum')],
+  ['cnh', 'Laiholh', GATITOS, FINEWEB],
+  ['bo', 'Bod-yig', SMOL, GATITOS, wikipedia('bo')],
+  [
+    'dz',
+    'Dzongkha',
+    GATITOS,
+    FINEWEB,
+    wikipedia('dz'),
+    {
+      name: 'Guide to Official Dzongkha Romanization (G. van Driem, 1991)',
+      url: 'https://web.archive.org/web/20150923221236/http://www.dzongkha.gov.bt/publications/publication_pdf/1191-1.pdf',
+    },
+  ],
   ['zgh-Tfng', 'Tamazight', FLORES, SMOL, wikipedia('zgh')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],

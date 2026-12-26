@@ -2,6 +2,7 @@
 // South Arabian (Qaryat al-Faw) and Nabataean (Namara, Hegra). They write consonants. Nabataean also writes a long
 // i and u, and the vowel at the end of a word. A doubled consonant is written once.
 import { eachWord, type Reading } from './reading.ts';
+import { withLatinMarks } from './sisters.ts';
 
 /** The consonants of a word with those of the short words before it. The sound t stands for ة, as they wrote it. */
 function consonantsOf({ before, sound, feminine }: Reading): string {
@@ -25,11 +26,11 @@ const carve = (letters: Map<string, string>, sounds: string) =>
   [...sounds].map((sound) => letters.get(sound) ?? '').join('');
 
 export const inSafaitic = (text: string): string =>
-  eachWord(text, (word) => carve(SAFAITIC, consonantsOf(word).replace(/[aiuAIU]/g, '')));
+  eachWord(withLatinMarks(text), (word) => carve(SAFAITIC, consonantsOf(word).replace(/[aiuAIU]/g, '')));
 
 /** A long i and u at the end are written, and an upright stroke parts the words. */
 export const inSouthArabian = (text: string): string =>
-  eachWord(text, (word) =>
+  eachWord(withLatinMarks(text), (word) =>
     carve(
       SOUTH_ARABIAN,
       consonantsOf(word)
@@ -40,7 +41,7 @@ export const inSouthArabian = (text: string): string =>
   ).replace(/(?<=[\u{10a60}-\u{10a7c}]) (?=[\u{10a60}-\u{10a7c}])/gu, '𐩽 ');
 
 export const inNabataean = (text: string): string =>
-  eachWord(text, (word) => {
+  eachWord(withLatinMarks(text), (word) => {
     // a hamza inside a word was no longer heard: only the letter it sits on is left
     const seats = [...word.written.slice(1).matchAll(/[أؤئء]/g)].map(([seat]) => ({ ؤ: 'w', ئ: 'y' })[seat] ?? '');
     const [first, ...rest] = consonantsOf(word);

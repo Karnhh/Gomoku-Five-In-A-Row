@@ -23,6 +23,10 @@ const speller =
   (text: string): string =>
     text.replace(ARABIC, (word) => finish([...plain(word)].map((letter) => letters.get(letter) ?? letter).join('')));
 
+/** Scripts without a comma of their own use the one of Latin letters today. */
+export const withLatinMarks = (text: string): string =>
+  text.replace(/[،؛؟]/g, (mark) => ({ '،': ',', '؛': ';', '؟': '?' })[mark]!);
+
 const DOT = '\u05c4';
 const HEBREW = table(
   'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه ة و ي',
@@ -30,9 +34,10 @@ const HEBREW = table(
 );
 const HEBREW_ENDS = table('כ מ נ פ צ', 'ך ם ן ף ץ');
 /** Judeo-Arabic. A dot marks the Arabic letters Hebrew lacks, as the dot of the Arabic letter does. */
-export const inHebrew = speller(HEBREW, (word) =>
+const hebrew = speller(HEBREW, (word) =>
   word.replace(/([כמנפצ])(\u05c4?)$/, (_, letter, dot) => HEBREW_ENDS.get(letter)! + dot),
 );
+export const inHebrew = (text: string): string => withLatinMarks(hebrew(text));
 
 /** The dot under a letter that is spoken with more breath. */
 const SOFT = '\u0742';
@@ -45,12 +50,13 @@ export const inSyriac = speller(
 );
 
 /** Samaritan, whose 22 letters stand for the related sounds of Arabic too. */
-export const inSamaritan = speller(
+const samaritan = speller(
   table(
     'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه ة و ي',
     'ࠀ ࠁ ࠕ ࠕ ࠂ ࠇ ࠊ ࠃ ࠃ ࠓ ࠆ ࠎ ࠔ ࠑ ࠑ ࠈ ࠈ ࠏ ࠂ ࠐ ࠒ ࠊ ࠋ ࠌ ࠍ ࠄ ࠄ ࠅ ࠉ',
   ),
 );
+export const inSamaritan = (text: string): string => withLatinMarks(samaritan(text));
 
 /** Kufic. Without dots several letters look alike, and a reader knows the word from the others around it. */
 export const inKufic = speller(

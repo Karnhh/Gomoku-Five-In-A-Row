@@ -5,9 +5,12 @@ import { inGreek } from './arabic/greek.ts';
 import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
 import { withLongS } from './dutch/blackletter.ts';
+import { inRoman } from './dzongkha/roman.ts';
 import { withoutMarks } from './samoan/marks.ts';
 import { toArabic, toLatin } from './tamazight/spelling.ts';
 import { toLatin as dhivehiInLatin } from './thaana/spelling.ts';
+import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
+import { inWylie } from './tibetan/wylie.ts';
 import { inMwangwego } from './tumbuka/mwangwego.ts';
 import { inOldSpelling } from './tumbuka/oldSpelling.ts';
 import { mapTexts, NAMES_FILE, readTexts, textFiles, writeLanguage, type Texts } from './textFiles.ts';
@@ -23,7 +26,12 @@ export const SPELLED: Record<string, readonly [source: string, spell: (text: str
   'ar-Nbat': ['ar', inNabataean],
   'ar-Narb': ['ar', inSafaitic],
   'ar-Sarb': ['ar', inSouthArabian],
+  'bo-Latn': ['bo', inWylie],
+  'bo-Phag': ['bo', inPhagsPa],
+  'bo-Soyo': ['bo', inSoyombo],
+  'bo-Zanb': ['bo', inZanabazar],
   'dv-Latn': ['dv', dhivehiInLatin],
+  'dz-Latn': ['dz', inRoman],
   'nl-Latf': ['nl', withLongS],
   'sm-x-nomarks': ['sm', withoutMarks],
   'tum-x-old': ['tum', inOldSpelling],

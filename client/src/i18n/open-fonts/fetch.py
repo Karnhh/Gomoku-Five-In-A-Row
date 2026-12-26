@@ -11,6 +11,7 @@ import json
 import sys
 import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
 
 from fontTools.subset import Options, Subsetter, parse_unicodes
@@ -26,11 +27,26 @@ def fetch(url: str) -> bytes:
 
 
 def opened(folder: str, file: str) -> TTFont:
-    """A font, or one cut of a variable font: "Name[wght].ttf, wght 700"."""
+    """A font, one cut of a variable font ("Name[wght].ttf, wght 700") or one in an archive ("all.zip!Name.ttf")."""
     name, *axes = file.split(', ')
-    font = TTFont(io.BytesIO(fetch(f'{folder}/{urllib.parse.quote(name)}')), recalcTimestamp=False)
+    archive, _, member = name.partition('!')
+    data = fetch(f'{folder}/{urllib.parse.quote(archive)}')
+    if member:
+        data = zipfile.ZipFile(io.BytesIO(data)).read(member)
+    font = TTFont(io.BytesIO(data), recalcTimestamp=False)
     cut = {axis: float(value) for axis, value in (a.split() for a in axes)}
     return instantiateVariableFont(font, cut) if cut else font
+
+
+def lowered(font: TTFont, by: float) -> TTFont:
+    """Moves the letters down by a part of their size. Tibetan hangs from a line; ours has to stand beside Latin."""
+    for glyph in font['glyf'].glyphs.values():
+        glyph.expand(font['glyf'])
+        if glyph.numberOfContours > 0:  # the others are made of these
+            glyph.coordinates.translate((0, -round(by * font['head'].unitsPerEm)))
+    for name in font.getGlyphOrder():
+        font['glyf'][name].recalcBounds(font['glyf'])
+    return font
 
 
 def smaller(font: TTFont, keep: str, family: str) -> TTFont:
@@ -57,5 +73,6 @@ for entry in json.loads((HERE / 'fonts.json').read_text()):
     assert b'SIL OPEN FONT LICENSE' in license_text.upper(), entry['name']
     (HERE / f"{entry['name'].replace(' ', '-')}.LICENSE.txt").write_bytes(license_text.strip() + b'\n')
     for target, file in entry['files'].items():
-        smaller(opened(entry['source'], file), entry['keep'], entry['family']).save(HERE / target)
+        font = lowered(opened(entry['source'], file), entry.get('lower', 0))
+        smaller(font, entry['keep'], entry['family']).save(HERE / target)
         print(target, (HERE / target).stat().st_size, 'bytes')

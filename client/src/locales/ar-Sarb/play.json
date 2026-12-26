@@ -22,7 +22,7 @@
   "opponentResigned": "𐩱𐩪𐩩𐩪𐩡𐩣𐩽 𐩱𐩡𐩭𐩮𐩣",
   "winnerAndReason": "{you, select, yes {𐩰𐩸𐩩} other {𐩰𐩸 {player}}} ({color}) · {reason}",
   "numbersRankSuggestedMovesFor": "𐩩𐩵𐩡𐩽 𐩱𐩡𐩱𐩧𐩤𐩣𐩽 𐩲𐩡𐩽 𐩩𐩧𐩩𐩨𐩽 𐩱𐩡𐩬𐩤𐩡𐩩𐩽 𐩱𐩡𐩣𐩤𐩩𐩧𐩢𐩩𐩽 𐩡𐩵𐩥𐩧𐩫.",
-  "numbersOnBoardRankTop": "𐩩𐩵𐩡𐩽 𐩱𐩡𐩱𐩧𐩤𐩣𐩽 𐩲𐩡𐩽 𐩱𐩡𐩧𐩤𐩲𐩩𐩽 𐩲𐩡𐩽 𐩩𐩧𐩩𐩨𐩽 𐩱𐩰𐩳𐩡 5 𐩬𐩤𐩡𐩩𐩽 𐩡𐩮𐩢𐩨𐩽 𐩱𐩡𐩵𐩥𐩧. 𐩠𐩹𐩽 𐩩𐩤𐩵𐩧𐩽 𐩡𐩽 𐩱𐩴𐩨𐩩𐩽 𐩣𐩻𐩨𐩩𐩩، 𐩥𐩺𐩧𐩽 𐩱𐩡𐩡𐩲𐩨𐩬𐩽 𐩱𐩡𐩬𐩮𐩢𐩩𐩽 𐩬𐩰𐩪𐩠.",
+  "numbersOnBoardRankTop": "𐩩𐩵𐩡𐩽 𐩱𐩡𐩱𐩧𐩤𐩣𐩽 𐩲𐩡𐩽 𐩱𐩡𐩧𐩤𐩲𐩩𐩽 𐩲𐩡𐩽 𐩩𐩧𐩩𐩨𐩽 𐩱𐩰𐩳𐩡 5 𐩬𐩤𐩡𐩩𐩽 𐩡𐩮𐩢𐩨𐩽 𐩱𐩡𐩵𐩥𐩧. 𐩠𐩹𐩽 𐩩𐩤𐩵𐩧𐩽 𐩡𐩽 𐩱𐩴𐩨𐩩𐩽 𐩣𐩻𐩨𐩩𐩩, 𐩥𐩺𐩧𐩽 𐩱𐩡𐩡𐩲𐩨𐩬𐩽 𐩱𐩡𐩬𐩮𐩢𐩩𐩽 𐩬𐩰𐩪𐩠.",
   "retryBotMove": "𐩱𐩲𐩵𐩩𐩽 𐩣𐩢𐩥𐩡𐩩𐩽 𐩬𐩤𐩡𐩩𐩽 𐩱𐩡𐩧𐩨𐩩",
   "analyzeThisPosition": "𐩩𐩢𐩡𐩡𐩽 𐩠𐩹𐩽 𐩱𐩡𐩥𐩳𐩲 ←",
   "gameSettings": "𐩱𐩲𐩵𐩵𐩩𐩽 𐩱𐩡𐩣𐩨𐩧𐩩",

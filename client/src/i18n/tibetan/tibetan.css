@@ -1,0 +1,106 @@
+/* Tibetan in the letters of print, in Umê, and in three scripts of the Mongols, and Dzongkha in print and in Joyig.
+   The fonts come from open-fonts/. */
+@font-face {
+  font-family: 'Tibetan';
+  src: url('../open-fonts/tibetan-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+F00-FFF;
+}
+@font-face {
+  font-family: 'Tibetan';
+  src: url('../open-fonts/tibetan-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+F00-FFF;
+}
+@font-face {
+  font-family: 'Ume';
+  src: url('../open-fonts/ume-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+F00-FFF;
+}
+@font-face {
+  font-family: 'Ume';
+  src: url('../open-fonts/ume-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+F00-FFF;
+}
+@font-face {
+  font-family: 'Phags-pa';
+  src: url('../open-fonts/phags-pa-400.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+A840-A87F;
+}
+@font-face {
+  font-family: 'Soyombo';
+  src: url('../open-fonts/soyombo-400.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+11A50-11AAF;
+}
+@font-face {
+  font-family: 'Zanabazar';
+  src: url('../open-fonts/zanabazar-400.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+11A00-11A4F;
+}
+@font-face {
+  font-family: 'Bhutanese';
+  src: url('../open-fonts/bhutanese-400.woff2') format('woff2');
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+F00-FFF;
+}
+@font-face {
+  font-family: 'Joyig';
+  src: url('../open-fonts/joyig-400.woff2') format('woff2');
+  font-display: block;
+  size-adjust: 132%;
+  unicode-range: U+F00-FFF;
+}
+
+[lang='bo'] {
+  --script: 'Tibetan';
+}
+[lang='bo-x-ume'] {
+  --script: 'Ume';
+}
+[lang='bo-Phag'] {
+  --script: 'Phags-pa';
+}
+[lang='bo-Soyo'] {
+  --script: 'Soyombo';
+}
+[lang='bo-Zanb'] {
+  --script: 'Zanabazar';
+}
+[lang='dz'] {
+  --script: 'Bhutanese';
+}
+[lang='dz-x-joyig'] {
+  --script: 'Joyig';
+}
+:is(
+  [lang='bo'],
+  [lang='bo-x-ume'],
+  [lang='bo-Phag'],
+  [lang='bo-Soyo'],
+  [lang='bo-Zanb'],
+  [lang='dz'],
+  [lang='dz-x-joyig']
+) {
+  --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Letters stand on top of each other, and vowels above and below them. */
+:is([lang='bo'], [lang='bo-x-ume'], [lang='bo-Soyo'], [lang='bo-Zanb'], [lang='dz'], [lang='dz-x-joyig'])
+  :is(p, li, .callout, dd, td) {
+  line-height: 1.9;
+}

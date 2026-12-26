@@ -1,0 +1,167 @@
+// Languages that this site writes in several scripts: Arabic, Tumbuka, Tibetan and Dzongkha.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { inNabataean, inSafaitic, inSouthArabian } from './arabic/consonants.ts';
+import { inGreek } from './arabic/greek.ts';
+import { inLatin } from './arabic/latin.ts';
+import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
+import { allLanguages, folderOf, type Language } from './catalog.ts';
+import { inRoman } from './dzongkha/roman.ts';
+import { direction, numberLocales } from './languages.ts';
+import { assertOwnScript, textsOf } from './testTexts.ts';
+import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
+import { parse } from './tibetan/syllables.ts';
+import { inWylie } from './tibetan/wylie.ts';
+import { inMwangwego } from './tumbuka/mwangwego.ts';
+import { inOldSpelling } from './tumbuka/oldSpelling.ts';
+import { charactersOf } from './woff2.ts';
+
+type Speller = (text: string, english?: string) => string;
+
+/** One text in several spellings. */
+const spells = (title: string, text: string, cases: readonly (readonly [Speller, string])[], english = '') =>
+  test(title, () => {
+    for (const [spell, wanted] of cases) assert.equal(spell(text, english), wanted);
+  });
+
+spells(
+  'spells Arabic in ten scripts',
+  'اللعبة، {n} الأسود؟',
+  [
+    [inLatin, 'Al-lu3ba, {n} al-aswad?'],
+    [inKufic, 'اللعٮه، {n} الاسود؟'],
+    [inHebrew, 'אללעבה, {n} אלאסוד?'],
+    [inSyriac, 'ܐܠܠܥܒܗ̈، {n} ܐܠܐܣܘܕ؟'],
+    [inSamaritan, 'ࠀࠋࠋࠏࠁࠄ, {n} ࠀࠋࠀࠎࠅࠃ?'],
+    [inGreek, 'ελλουγβεὑ, {n} ελεσοεδ?'],
+    [inNabataean, '𐢁𐢑𐢑𐢗𐢃𐢞, {n} 𐢁𐢑𐢁𐢝𐢈𐢅?'],
+    [inSafaitic, '𐪑𐪁𐪁𐪒𐪈𐪉, {n} 𐪑𐪁𐪑𐪊𐪅𐪕?'],
+    [inSouthArabian, '𐩱𐩡𐩡𐩲𐩨𐩩, {n} 𐩱𐩡𐩱𐩪𐩥𐩵?'],
+  ],
+  'The Game',
+);
+
+test('a new Arabic word needs its sound', () => {
+  assert.throws(() => inLatin('كلمةجديدة'), /readings\.json has no "كلمةجديدة"/);
+  assert.equal(inKufic('كلمةجديدة'), 'كلمهحدٮده'); // letter for letter, without the sound
+});
+
+test('spells Tumbuka as before the reform and in Mwangwego', () => {
+  assert.equal(inOldSpelling('Ŵanthu ŵa cilengiwa, chipambano {n}'), 'Banthu ba chilengiwa, chipambano {n}');
+  assert.equal(inOldSpelling('Tic-Tac-Toe, O(bᵐ)'), 'Tic-Tac-Toe, O(bᵐ)');
+  assert.equal(inMwangwego('Ŵanthu ŵa {n}'), '𖸁𖸭𖸵𖸓𖸣 𖸁𖸭 {n}');
+});
+
+test('takes a Tibetan syllable apart', () => {
+  assert.deepEqual(parse('བསྒྲིགས'), { before: 'b', stack: ['s', 'g', 'r'], vowel: 'i', after: ['g', 's'] });
+  assert.deepEqual(parse('པའི'), { before: '', stack: ['p'], vowel: 'a', after: ["'i"] });
+  assert.deepEqual(parse('ལམ'), { before: '', stack: ['l'], vowel: 'a', after: ['m'] });
+  assert.deepEqual(parse('བདག'), { before: 'b', stack: ['d'], vowel: 'a', after: ['g'] });
+  assert.deepEqual(parse('དཀརཔོ'), { before: 'd', stack: ['k'], vowel: 'a', after: ['r', 'po'] }); // Dzongkha
+  assert.throws(() => parse('ཀw'), /No Tibetan letter: w/);
+});
+
+spells('spells Tibetan in four other scripts', 'རྩེད་མོ་དང་གཡག', [
+  [inWylie, 'rtsed mo dang g.yag'],
+  [inPhagsPa, 'ꡲꡐꡠꡊ ꡏꡡ ꡊꡃ ꡂꡗꡂ'],
+  [inSoyombo, '𑪆𑩵𑩔𑩭𑪚𑩴𑩕𑪚𑩭𑩠𑪚𑩞𑩻𑩞'],
+  [inZanabazar, '𑨺𑨣𑨄𑨛𑩁𑨢𑨆𑩁𑨛𑨏𑩁𑨍𑨪𑨍'],
+]);
+
+test('ends a Tibetan sentence with the mark of each script, also where Tibetan leaves it out', () => {
+  assert.equal(inPhagsPa('ལམ།'), 'ꡙꡏ\u00a0꡶'); // no line starts with it
+  assert.equal(inWylie('ཆོག ལམ་ (ཆོག) →'), 'chog/ lam (chog) →');
+});
+
+test('spells Dzongkha as it is spoken, after the official guide', () => {
+  for (const [dzongkha, roman] of [
+    ['རྡོ', 'do'], // a stone
+    ['ང', 'nga'], // I
+    ['ལྔ', '’nga'], // five
+    ['སྒོ', 'go'], // a door
+    ['བརྒྱད', 'gä'],
+    ['སྟག', 'tâ'],
+    ['སྨན', '’men'],
+    ['ལས', 'lä'],
+    ['དཀརཔོ', 'kâp'],
+    ['གནགཔོ', '’nap'],
+    ['ཁྱོད', 'chö'],
+    ['འབདཝ', 'beu'],
+    ['ཡོདཔ', 'yöp'],
+    ['ལྷག་ནི', 'lhâni'], // to read
+    ['བཞག་ནི', 'zhâni'], // to put
+    ['ལཱ་ཁག', 'lâkha'], // difficult
+    ['བརྟག་དཔྱད', 'takcê'], // a test
+    ['པར་ཆས', 'pâchä'], // a camera
+    ['འཕྲུལ་ཆས', 'thrüchä'], // an engine
+  ])
+    assert.equal(inRoman(dzongkha), roman);
+  assert.equal(inRoman('ཁྱོད་ཀྱི་རེས། རྡོ་ ༥ བཞག་གནང་།', 'Your turn. Place 5.'), 'Chö g°i rê, do 5 zhâ ’nang.');
+  assert.equal(inRoman('<b>གནགཔོ་</b>གིས་ “ལོག་འབད”', '<b>Black</b> can “Redo”'), '<b>’Nap</b>g°i “Lok be”');
+});
+
+/** Terms that stand in brackets behind their translation, and the names of games and models. */
+const TERMS = 'negamax quiescence search paranoid schema chess checkers Go ushabti Lai Sue Thai'.split(' ');
+
+/** The signs of each script. Digits and marks are not letters, so they need no place here. */
+const SCRIPTS = {
+  ar: /[\p{Script=Arabic}\p{M}]+/gu,
+  'ar-x-kufic': /[\p{Script=Arabic}\p{M}]+/gu,
+  'ar-Hebr': /[\p{Script=Hebrew}\p{M}]+/gu,
+  'ar-Syrc': /[\p{Script=Syriac}\p{M}]+/gu,
+  'ar-Samr': /[\p{Script=Samaritan}\p{M}]+/gu,
+  'ar-Grek': /[\p{Script=Greek}\p{M}]+/gu,
+  'ar-Nbat': /\p{Script=Nabataean}+/gu,
+  'ar-Narb': /\p{Script=Old_North_Arabian}+/gu,
+  'ar-Sarb': /\p{Script=Old_South_Arabian}+/gu,
+  bo: /[\p{Script=Tibetan}\p{M}]+/gu,
+  'bo-Phag': /\p{Script=Phags_Pa}+/gu,
+  'bo-Soyo': /[\p{Script=Soyombo}\p{M}]+/gu,
+  'bo-Zanb': /[\p{Script=Zanabazar_Square}\p{M}]+/gu,
+  dz: /[\p{Script=Tibetan}\p{M}]+/gu,
+};
+for (const [lang, sign] of Object.entries(SCRIPTS))
+  test(`${lang}: no text is left in other letters, except the names and formulas Persian keeps too`, () => {
+    assertOwnScript(textsOf(lang), sign, 'AI', 's', 'ms', 'px', 'Eval', 'k', 'n', 'α', 'β', ...TERMS);
+  });
+
+const byCode = new Map<string, Language>(allLanguages.map((language) => [language.code, language]));
+
+/** The fonts that open-fonts/fetch.py makes: family → files. */
+const openFonts: readonly { family: string; files: Record<string, string> }[] = JSON.parse(
+  readFileSync(new URL('./open-fonts/fonts.json', import.meta.url), 'utf8'),
+);
+const FILES = new Map([
+  ...openFonts.map(({ family, files }) => [family, Object.keys(files).map((file) => `open-fonts/${file}`)] as const),
+  ['Safaitic', ['arabic/safaitic-400.woff2', 'arabic/safaitic-700.woff2']] as const,
+]);
+
+test('a font of this site has every sign its language shows', () => {
+  let checked = 0;
+  for (const language of byCode.values()) {
+    const files = FILES.get(language.font?.family ?? '') ?? [];
+    const script = SCRIPTS[folderOf(language) as keyof typeof SCRIPTS];
+    if (!files.length || !script) continue;
+    const texts = textsOf(language.code);
+    texts.delete('photo.cameraSideWords'); // from the names a device gives its cameras
+    const signs = new Set([...texts.values()].flatMap((text) => text.match(script) ?? []).join(''));
+    for (const file of files) {
+      const has = new Set(charactersOf(readFileSync(new URL(file, import.meta.url))));
+      const lacks = [...signs].filter((sign) => !has.has(sign.codePointAt(0)!));
+      assert.deepEqual(lacks, [], `${language.code}: ${file}`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 10, `only ${checked} fonts`);
+});
+
+test('the script decides which way a page of Arabic reads and which digits a page of Dzongkha has', () => {
+  for (const { code } of allLanguages.filter(({ code }) => code.split('-')[0] === 'ar'))
+    assert.equal(direction(code), /-(?:Latn|Grek)$/.test(code) ? 'ltr' : 'rtl', code);
+  const digits = (lang: string) => new Intl.NumberFormat(numberLocales(lang)).format(123456);
+  assert.equal(digits('dz'), '༡,༢༣,༤༥༦');
+  assert.equal(digits('dz-x-joyig'), '༡,༢༣,༤༥༦');
+  assert.equal(digits('dz-Latn'), '1,23,456');
+  assert.equal(digits('ar-Samr'), '123,456');
+});

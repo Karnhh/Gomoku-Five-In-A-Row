@@ -228,6 +228,12 @@
     padding-inline: 9px;
   }
 }
+/* the narrowest phones, for the longest words */
+@media (max-width: 340px) {
+  .nav a.link {
+    padding-inline: 4px;
+  }
+}
 @media (max-width: 319px) {
   .nav a.link svg {
     display: none;

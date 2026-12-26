@@ -32,7 +32,7 @@
   "askForRematch": "Pemphani kuseberaso",
   "askToUndo": "Pemphani kuwezga",
   "askForTimeOut": "Pemphani kupumula",
-  "stopClocksForSeconds": "Imiskani makoloko ghose kwa {seconds} sek",
+  "stopClocksForSeconds": "Yimiskani makoloko ghose kwa {seconds} sek",
   "lengthOfTimeOutSeconds": "Utali wa kupumula (masekondi)",
   "yourFriendHas5Seconds": "Mubwezi winu wali na masekondi 5 ghakuzgolera, ndipo masebero ghakulutilira nyengo iyi. Para wazomera, makoloko ghose ghabiri ghakwima ndipo bolodi likubisika.",
   "sendRequest": "Tumizgani pempho",

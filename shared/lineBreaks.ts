@@ -65,6 +65,9 @@ const TUMBUKA: LineRules = {
   ],
 };
 
+/** Tibetan has a dot behind every syllable, and a line may end there, but not between a word and its number. */
+const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
+
 const DUTCH: LineRules = {
   numbers: [
     counted(
@@ -94,6 +97,10 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  bo: TIBETAN,
+  'bo-x-ume': TIBETAN,
+  dz: TIBETAN,
+  'dz-x-joyig': TIBETAN,
   cnh: {
     // a number stands behind what it counts: "lung 5"
     numbers: [
