@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "{moves, plural, one {# drag spelat} other {# drag spelade}} · {players} spelare",
   "yourClockRunsOnYour": "Din klocka går när det är ditt drag. Om tiden tar slut spelar du inte längre, men dina stenar ligger kvar på brädet.",
   "separateDevicesOnline": "Olika enheter (online)",
-  "shareRoomCodeGameStarts": "Dela rumskoden. Partiet startar när alla {players} spelarna väljer Redo.",
+  "shareRoomCodeGameStarts": "Dela rumskoden. Partiet startar när alla {players} spelarna har tryckt på ”Redo”.",
   "hostCanStartEarlyWith": " Värden kan börja tidigare med minst {players} spelare om alla i rummet är redo.",
   "createPlayerPlayerRoom": "Skapa ett rum för {players, plural, one {# spelare} other {# spelare}}",
   "playerAndColor": "Spelare {player} ({color})",

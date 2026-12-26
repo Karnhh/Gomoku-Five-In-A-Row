@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} habaiþ ju fimf.",
   "boardIsFull": "Þata baurd ist full.",
   "undoOrClearBoardTo": "Nim aftra aiþþau afhrainei þata baurd du gakiusan framis.",
-  "openBoardToolsAndClear": "Usluk Baurdis kasa jah afhrainei þata baurd du duginnan aftra.",
+  "openBoardToolsAndClear": "Usluk “Baurdis kasa” jah afhrainei þata baurd du duginnan aftra.",
   "itIsSTurnNot": "{color} gaggiþ nu, ni þu",
   "placeSActualMoveOn": "Satei þata sunjeino gagg þatei {color} gatawida, aiþþau let þana waurstwjan raginis gagg gaggan faur ina.",
   "playSSuggestedMove": "Gagg raginis gagg: {color} ({point})",

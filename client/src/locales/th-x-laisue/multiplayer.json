@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "เดืน​แล้ว {moves, plural, other {# ตา}} · {players} คน",
   "yourClockRunsOnYour": "ยาม​ของ​ท่าน​เดืน​เมื่ออ​เถืง​ตา​ของ​ท่าน ถ้า​หมด​ยาม ท่าน​ต้อง​หฺยุด​เหล้น แต่​หมาก​ของ​ท่าน​ญงง​อฺยู่​บน​ขดาน",
   "separateDevicesOnline": "คน​ละ​เคฺรื่อง (ทาง​ไกล)",
-  "shareRoomCodeGameStarts": "ส่ง​คำ​ลบบ​ห้อง​ให้​เพื่อน เมื่ออ​ครบ {players} คน​แล่​ทุก​คน​กด​พร้อม จึ่ง​ลง​มื​เหล้น",
+  "shareRoomCodeGameStarts": "ส่ง​คำ​ลบบ​ห้อง​ให้​เพื่อน เมื่ออ​ครบ {players} คน​แล่​ทุก​คน​กด “พร้อม” จึ่ง​ลง​มื​เหล้น",
   "hostCanStartEarlyWith": " เจ้า​ห้อง​ส่งง​เหล้น​ก่อน​ได้ ถ้า​มี {players} คน​ฃึ้น​ไป​แล่​ทุก​คน​ใน​ห้อง​พร้อม​แล้ว",
   "createPlayerPlayerRoom": "ก่​ห้อง {players, plural, =8 {# คน} other {# คน}}",
   "playerAndColor": "ผู้​เหล้น {player} ({color})",

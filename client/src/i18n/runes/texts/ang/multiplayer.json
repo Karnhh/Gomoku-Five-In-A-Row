@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "{moves, plural, one {# gang} other {# ganga}} gedon · {players} plegeras",
   "yourClockRunsOnYour": "Þin dægmæl gæþ þonne þu gæst. Gif þin tid biþ agan, þu ne plegast na ma and þine stanas standaþ on borde.",
   "separateDevicesOnline": "Manig tol (on nette)",
-  "shareRoomCodeGameStarts": "Gief þæt healltacen. Þæt tæfl onginþ þonne ealle {players} plegeras beoþ gearwe.",
+  "shareRoomCodeGameStarts": "Gief þæt healltacen. Þæt tæfl onginþ þonne ealle {players} plegeras hrinaþ “Gearu”.",
   "hostCanStartEarlyWith": " Se hlaford mæg ær onginnan mid {players} plegerum oþþe ma, gif ealle on healle sind gearwe.",
   "createPlayerPlayerRoom": "Wyrc healle for {players} plegeras",
   "playerAndColor": "Plegere {player} ({color})",

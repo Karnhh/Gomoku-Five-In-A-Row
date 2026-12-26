@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "{moves} 步 · {players} 人",
   "yourClockRunsOnYour": "女步 乃日行 · 日亡 女弗又步 乃石在田",
   "separateDevicesOnline": "多皿 (在网)",
-  "shareRoomCodeGameStarts": "告眾室名 · {players} 人咸立 爭乃作",
+  "shareRoomCodeGameStarts": "告眾室名 · {players} 人咸取「立」爭乃作",
   "hostCanStartEarlyWith": " 室中人咸立 {players} 人至 王可先作",
   "createPlayerPlayerRoom": "作 {players} 人室",
   "playerAndColor": "人 {player} ({color})",

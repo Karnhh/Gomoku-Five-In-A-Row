@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "เดินไปแล้ว {moves} ตา · {players} คน",
   "yourClockRunsOnYour": "นาฬิกาเดินเฉพาะตาของคุณ เวลาหมดจะไม่ได้เดินต่อ แต่หมากเดิมยังอยู่",
   "separateDevicesOnline": "คนละเครื่อง (ออนไลน์)",
-  "shareRoomCodeGameStarts": "ส่งรหัสห้องให้เพื่อน เกมจะเริ่มเมื่อทั้ง {players} คนกดพร้อมเล่น",
+  "shareRoomCodeGameStarts": "ส่งรหัสห้องให้เพื่อน เกมจะเริ่มเมื่อทั้ง {players} คนกด “พร้อมเล่น”",
   "hostCanStartEarlyWith": " ถ้ามีอย่างน้อย {players} คนและทุกคนในห้องพร้อม เจ้าของห้องเริ่มก่อนได้",
   "createPlayerPlayerRoom": "สร้างห้อง {players} คน",
   "playerAndColor": "ผู้เล่น {player} ({color})",

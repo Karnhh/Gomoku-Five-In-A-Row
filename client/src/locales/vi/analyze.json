@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} đã có năm quân liền.",
   "boardIsFull": "Bàn cờ đã kín.",
   "undoOrClearBoardTo": "Hãy hoàn tác hoặc xóa bàn cờ để phân tích tiếp.",
-  "openBoardToolsAndClear": "Mở Công cụ bàn cờ và xóa bàn cờ để bắt đầu lại.",
+  "openBoardToolsAndClear": "Mở “Công cụ bàn cờ” và xóa bàn cờ để bắt đầu lại.",
   "itIsSTurnNot": "Đang là lượt của {color}, không phải của bạn",
   "placeSActualMoveOn": "Đặt nước {color} đã thực sự đi lên bàn cờ, hoặc để máy đi nước gợi ý cho {color}.",
   "playSSuggestedMove": "Đi nước gợi ý của {color} ({point})",

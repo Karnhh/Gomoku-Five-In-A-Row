@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "{moves, plural, one {# gagg} other {# gagga}} gatauhana · {players} laikands",
   "yourClockRunsOnYour": "Þeina melamitaþs gaggiþ þan þu gaggis. Jabai mel þein usgaggiþ, ni laikis þanamais, iþ stainos þeinai standand ana baurda.",
   "separateDevicesOnline": "Manag kas (ana natja)",
-  "shareRoomCodeGameStarts": "Gif gardis taikn. Sa laiks duginniþ þan allai {players} laikands sind manwjai.",
+  "shareRoomCodeGameStarts": "Gif gardis taikn. Sa laiks duginniþ þan allai {players} laikands attekand “Manwus”.",
   "hostCanStartEarlyWith": " Sa heiwafrauja mag faur þata duginnan miþ {players} laikandam aiþþau mais, jabai allai in garda sind manwjai.",
   "createPlayerPlayerRoom": "Tawei gard faur {players} laikands",
   "playerAndColor": "Laikands {player} ({color})",

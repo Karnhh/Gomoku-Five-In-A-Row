@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "Đã đi {moves} nước · {players} người chơi",
   "yourClockRunsOnYour": "Đồng hồ của bạn chạy khi đến lượt bạn. Nếu hết giờ, bạn ngừng chơi và quân của bạn vẫn ở trên bàn cờ.",
   "separateDevicesOnline": "Mỗi người một máy (trực tuyến)",
-  "shareRoomCodeGameStarts": "Hãy chia sẻ mã phòng. Ván cờ bắt đầu khi cả {players} người đều chọn Sẵn sàng.",
+  "shareRoomCodeGameStarts": "Hãy chia sẻ mã phòng. Ván cờ bắt đầu khi cả {players} người đều bấm “Sẵn sàng”.",
   "hostCanStartEarlyWith": " Chủ phòng có thể bắt đầu sớm khi có ít nhất {players} người và mọi người trong phòng đều đã sẵn sàng.",
   "createPlayerPlayerRoom": "Tạo phòng {players} người",
   "playerAndColor": "Người {player} ({color})",

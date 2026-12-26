@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "{moves, plural, one {# ᛑᚱᛆᚵ ᛌᛔᛂᛚᛆᛐ} other {# ᛑᚱᛆᚵ ᛌᛔᛂᛚᛆᛑᛂ}} · {players} ᛌᛔᛂᛚᛆᚱᛂ",
   "yourClockRunsOnYour": "ᛑᛁᚿ ᚴᛚᚮᛍᚴᛆ ᚵᛆ̊ᚱ ᚿᛆ̈ᚱ ᛑᛂᛐ ᛆ̈ᚱ ᛑᛁᛐ ᛑᚱᛆᚵ᛬ ᚮᛘ ᛐᛁᛑᛂᚿ ᛐᛆᚱ ᛌᛚᚢᛐ ᛌᛔᛂᛚᛆᚱ ᛑᚢ ᛁᚿᛐᛂ ᛚᛆ̈ᚿᚵᚱᛂ᛫ ᛘᛂᚿ ᛑᛁᚿᛆ ᛌᛐᛂᚿᛆᚱ ᛚᛁᚵᛂᚱ ᚴᚢᛆᚱ ᛔᛆ̊ ᛒᚱᛆ̈ᛑᛂᛐ᛬",
   "separateDevicesOnline": "ᚮᛚᛁᚴᛆ ᛂᚿᚼᛂᛐᛂᚱ (ᚮᚿᛚᛁᚿᛂ)",
-  "shareRoomCodeGameStarts": "ᛑᛂᛚᛆ ᚱᚢᛘᛌᚴᚮᛑᛂᚿ᛬ ᛔᛆᚱᛐᛁᛂᛐ ᛌᛐᛆᚱᛐᛆᚱ ᚿᛆ̈ᚱ ᛆᛚᛆ {players} ᛌᛔᛂᛚᛆᚱᚿᛆ ᚢᛆ̈ᛚᛁᛂᚱ ᚱᛂᛑᚮ᛬",
+  "shareRoomCodeGameStarts": "ᛑᛂᛚᛆ ᚱᚢᛘᛌᚴᚮᛑᛂᚿ᛬ ᛔᛆᚱᛐᛁᛂᛐ ᛌᛐᛆᚱᛐᛆᚱ ᚿᛆ̈ᚱ ᛆᛚᛆ {players} ᛌᛔᛂᛚᛆᚱᚿᛆ ᚼᛆᚱ ᛐᚱᛦᛍᚴᛐ ᛔᛆ̊ ”ᚱᛂᛑᚮ”᛬",
   "hostCanStartEarlyWith": " ᚢᛆ̈ᚱᛑᛂᚿ ᚴᛆᚿ ᛒᚮ̈ᚱᛁᛆ ᛐᛁᛑᛁᚵᛆᚱᛂ ᛘᛂᛑ ᛘᛁᚿᛌᛐ {players} ᛌᛔᛂᛚᛆᚱᛂ ᚮᛘ ᛆᛚᛆ ᛁ ᚱᚢᛘᛂᛐ ᛆ̈ᚱ ᚱᛂᛑᚮ᛬",
   "createPlayerPlayerRoom": "ᛌᚴᛆᛔᛆ ᛂᛐ ᚱᚢᛘ ᚠᚮ̈ᚱ {players, plural, one {# ᛌᛔᛂᛚᛆᚱᛂ} other {# ᛌᛔᛂᛚᛆᚱᛂ}}",
   "playerAndColor": "ᛌᛔᛂᛚᛆᚱᛂ {player} ({color})",
