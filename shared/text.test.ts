@@ -78,6 +78,11 @@ test('a Telugu number stays with what it counts or numbers, whatever its ending'
   assert.equal(keepTogether('తనిఖీ 2, 30 సెకన్లలోగా', 'te'), `తనిఖీ${N}2, 30${N}సెకన్లలోగా`);
 });
 
+test('an Acehnese number stays with what it counts', () => {
+  assert.equal(keepTogether('Peumeu’èn 2 na 30 detik', 'ace'), `Peumeu’èn${N}2 na${N}30${N}detik`);
+  assert.equal(keepTogether('bak 5 droe', 'ace'), `bak${N}5${N}droe`);
+});
+
 test('a Tigrinya number stays with what it counts or numbers', () => {
   assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
   assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);
