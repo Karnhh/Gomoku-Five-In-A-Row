@@ -83,6 +83,8 @@ export const allLanguages = [
   { code: 'ti', name: 'ትግርኛ' },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
   { code: 'te', name: 'తెలుగు' },
+  // its own letters, Tigalari, are used no more: people write Tulu with those of Kannada
+  { code: 'tcy', name: 'ತುಳು', english: 'Tulu', numbersLike: 'kn', pluralsLike: 'kn' },
   {
     code: 'sat',
     name: 'ᱥᱟᱱᱛᱟᱲᱤ',
