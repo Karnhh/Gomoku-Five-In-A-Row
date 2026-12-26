@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
-import { languageName } from '../i18n/languages.ts';
+import { languageName, languages } from '../i18n/languages.ts';
 
 /** One source. It keeps the direction of its own title, so its full stop stays at its end. */
 function Source({ children }: { children: ReactNode }) {
@@ -17,6 +17,11 @@ function Source({ children }: { children: ReactNode }) {
 /** The list of sources. */
 export default function References() {
   const { t, rich, lang } = useLang();
+  /** A language in the words of the page. On its own page that is its own name, which nobody has to translate. */
+  const nameOf = (code: string, latin: string) =>
+    code.split('-')[0] === lang.split('-')[0]
+      ? languages.find((l) => l.code === lang)?.name
+      : (languageName(code, lang) ?? latin);
   return (
     <main className="page refs-page">
       <span className="tag">{t('common.references')}</span>
@@ -151,7 +156,7 @@ export default function References() {
           {(['bci', 'yua'] as const).map((code) => (
             <li key={code}>
               {rich('references.wordsCheckedAgainst', {
-                language: languageName(code, lang) ?? { bci: 'Baoulé', yua: 'Maayat’aan' }[code],
+                language: nameOf(code, { bci: 'Baoulé', yua: 'Maayat’aan' }[code]),
                 dataset: (
                   <a href="https://huggingface.co/datasets/google/smol" target="_blank" rel="noreferrer">
                     SMOL (Google, CC BY 4.0)
@@ -162,7 +167,7 @@ export default function References() {
           ))}
           <li>
             {rich('references.wordsCheckedAgainst', {
-              language: languageName('udm', lang) ?? 'Udmurt',
+              language: nameOf('udm', 'Udmurt'),
               dataset: (
                 <a href="https://github.com/timarkh/uniparser-grammar-udm" target="_blank" rel="noreferrer">
                   uniparser-udmurt (T. Arkhangelskiy, MIT)
@@ -172,7 +177,7 @@ export default function References() {
           </li>
           <li>
             {rich('references.wordsCheckedAgainst', {
-              language: languageName('ti', lang) ?? 'Tigrinya',
+              language: nameOf('ti', 'Tigrinya'),
               dataset: (
                 <a href="https://doi.org/10.5281/zenodo.5139094" target="_blank" rel="noreferrer">
                   TLMD (F. Gaim et al., CC BY 4.0)
@@ -182,7 +187,7 @@ export default function References() {
           </li>
           <li>
             {rich('references.wordsCheckedAgainst', {
-              language: languageName('ne', lang) ?? 'Nepali',
+              language: nameOf('ne', 'Nepali'),
               dataset: (
                 <a href="https://github.com/google/language-resources" target="_blank" rel="noreferrer">
                   Language Resources, Nepali lexicon (Google, CC BY 4.0)
@@ -193,7 +198,7 @@ export default function References() {
           {(['Sumerian', 'Akkadian'] as const).map((name) => (
             <li key={name}>
               {rich('references.wordsCheckedAgainst', {
-                language: languageName(name === 'Sumerian' ? 'sux-Xsux' : 'akk-Xsux', lang) ?? name,
+                language: nameOf(name === 'Sumerian' ? 'sux-Xsux' : 'akk-Xsux', name),
                 dataset: (
                   <a href={`https://en.wiktionary.org/wiki/Category:${name}_lemmas`} target="_blank" rel="noreferrer">
                     Wiktionary

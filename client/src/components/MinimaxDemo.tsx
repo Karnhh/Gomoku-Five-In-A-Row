@@ -3,6 +3,7 @@
 // (3, 12, 8 / 2, 4, 6 / 14, 5, 2).
 import { useMemo, useState } from 'react';
 import { type MessageKey, type Values, useLang } from '../i18n/index.tsx';
+import { fitText } from './fitText.ts';
 import { StepControls } from './StepControls.tsx';
 
 /** The leaf values under MIN nodes A, B and C. */
@@ -119,6 +120,7 @@ export function buildFrames(alphaBeta: boolean): Frame[] {
 
 const MIN_X = [100, 280, 460];
 const LEAF_DX = [-56, 0, 56];
+const fitUnderLeaf = fitText(52);
 const ROOT = { x: 280, y: 34 };
 const MIN_Y = 122;
 const LEAF_Y = 212;
@@ -199,7 +201,7 @@ export default function MinimaxDemo({ alphaBeta }: { alphaBeta: boolean }) {
                   {LEAVES[i][j]}
                 </text>
                 {f.leaf[k] === 'pruned' && (
-                  <text className="mm-cut" x={x + dx} y={LEAF_Y + 30}>
+                  <text key={t('common.cut')} ref={fitUnderLeaf} className="mm-cut" x={x + dx} y={LEAF_Y + 30}>
                     {t('common.cut')}
                   </text>
                 )}

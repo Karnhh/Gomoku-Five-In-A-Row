@@ -86,7 +86,7 @@
   "adviceIsEstimateNotProven": "Förslaget är en uppskattning, inte ett bevisat svar. Rådgivaren söker till ett begränsat djup och överväger bara drag nära stenar som redan ligger på brädet. Sidan Teori förklarar varför.",
   "onAnalyzePageGameTree": "På sidan ”Analysera” visar fliken ”Spelträd” ett träd på 2 halvdrag från den aktuella ställningen.",
   "upwardTriangleIsMaxSide": "En triangel som pekar uppåt är MAX (den som är vid draget), en som pekar neråt är MIN (motståndaren), och en ruta är ett löv med poäng från Eval.",
-  "dashedBoxMarkedCutIs": "En streckad ruta märkt ”bortskuren” är en gren som α–β har skurit bort utan att utvärdera den.",
+  "dashedBoxMarkedCutIs": "En streckad ruta märkt ”kapad” är en gren som α–β har skurit bort utan att utvärdera den.",
   "clickNodeToPreviewIts": "Klicka på en nod för att se dess drag som numrerade stenar, och sedan på ”Följ och utvidga” för att låta ett nytt träd växa därifrån.",
   "movesPerNodeSetsHow": "”Drag per nod” bestämmer hur många grenar varje nod har, från 3 till 6.",
   "shapesWorthKnowingSuchAs": "{patterns} former som är bra att känna till, som den öppna fyran, den öppna trean och gafflarna. ”Pröva på analysbrädet” öppnar en form på sidan ”Analysera”.",

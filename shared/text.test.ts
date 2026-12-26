@@ -53,6 +53,7 @@ test('a Japanese number stays with its counter and the word before it', () => {
   assert.equal(keepTogether('先に5つ並べた方の勝ち'), `先に5${J}つ並べた方の勝ち`);
   assert.equal(keepTogether('プレイヤー1の番'), `プレイヤー${J}1${J}の番`);
   assert.equal(keepTogether('3手目'), `3${J}手${J}目`);
+  assert.equal(keepTogether('プレイヤー1が先手', 'ja'), [...'プレイヤー1が'].join(J) + '先手'); // whole, even on a small button
   assert.equal(keepTogether('約10⁵⁷年'), `約${J}10⁵⁷${J}年`);
   assert.equal(plainSpaces(keepTogether('第3節で5手')), '第3節で5手');
   // Cantonese has the same letters
@@ -98,6 +99,7 @@ test('a Georgian ending stays with its word, and long words get soft hyphens', (
   assert.equal(keepTogether('AI-ის 9-ვე', 'ka'), 'AI-\u2060ის 9-\u2060ვე');
   assert.equal(keepTogether('შემთხვევით', 'ka'), `შემთხ${S}ვე${S}ვით`);
   assert.equal(keepTogether('მოთამაშე', 'ka'), `მო${S}თა${S}მა${S}შე`);
-  assert.equal(keepTogether('ანალიზი', 'ka'), 'ანალიზი');
+  assert.equal(keepTogether('საშუალო', 'ka'), `სა${S}შუა${S}ლო`);
+  assert.equal(keepTogether('მოჭრა', 'ka'), 'მოჭრა');
   assert.equal(plainSpaces(keepTogether('საანალიზო დაფა', 'ka')), 'საანალიზო დაფა');
 });

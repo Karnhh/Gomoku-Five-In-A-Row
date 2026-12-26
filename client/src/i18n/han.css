@@ -80,7 +80,7 @@
   word-break: keep-all;
 }
 @supports not (word-break: auto-phrase) {
-  :lang(ja) :is(.btn, .status) {
-    word-break: keep-all;
+  :lang(ja) :is(.btn, .status, .seg button) {
+    word-break: keep-all; /* the texts of the choices mark their phrases (U+200B) */
   }
 }

@@ -60,6 +60,21 @@ test('counts on the theory page are in the digits of the language', async ({ vis
   for (const count of counts) expect(count).toMatch(/^[۰-۹٬]+$/);
 });
 
+// the longest words for "moves", "score" and "depth"
+for (const lang of ['ss', 'ty', 'udm'])
+  test(`${lang}: what the experiments found fits the narrowest phone`, async ({ visit }) => {
+    const visitor = await visit({ lang, size: [320, 568] });
+    const { page } = visitor;
+    await page.goto('/theory#deepening');
+    await settled(page);
+    const think = visitor.button('learn.thinkFor1Second');
+    await visitor.pause();
+    await think.click();
+    await expect(page.locator('.data-table').filter({ hasText: visitor.text('learn.timeSoFarMs') })).toBeVisible();
+    await expect(think).toBeEnabled({ timeout: 30_000 });
+    await expectGoodLayout(page, 'the table of the experiment');
+  });
+
 test('every puzzle can be solved, shown and taken to the analysis board', async ({ visit }) => {
   const visitor = await visit({ size: [390, 844], finger: true });
   const { page } = visitor;
