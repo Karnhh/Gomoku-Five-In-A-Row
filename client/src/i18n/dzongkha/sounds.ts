@@ -20,6 +20,8 @@ const WITH_R: Record<string, string> = {
   ...{ k: 'tr', t: 'tr', p: 'tr', kh: 'thr', th: 'thr', ph: 'thr', g: 'dr', d: 'dr', b: 'dr' },
   ...{ h: 'hr', s: 's', m: 'm', n: 'n', sh: 'sh' },
 };
+/** What is heard of a b with d in front: "དབང" is wang, "དབྱར" is yar. */
+const BEHIND_D: Record<string, string> = { y: 'y', r: 'r' };
 /** They lose their voice when they stand alone, and keep it behind or below another letter. */
 const VOICED = /^(?:g|j|d|b|bj|dr|zh|z)$/;
 /** They have a high tone behind or below another letter, and a low one alone. */
@@ -45,8 +47,7 @@ function onsetOf({ before, stack }: Syllable, bright: boolean): string {
   const below = letters[1];
   if (sound === 'a') return HIGH;
   if (sound === "'") return '';
-  if (sound === 'b' && before === 'd')
-    [sound] = below === 'y' ? ['y'] : below === 'r' ? ['r'] : ['w']; // "དབང" is wang
+  if (sound === 'b' && before === 'd') sound = BEHIND_D[below] ?? 'w';
   else if (below === 'y') sound = WITH_Y[sound]?.[bright ? 1 : 0] ?? sound;
   else if (below === 'r') sound = WITH_R[sound] ?? sound;
   else if (below === 'l') [sound, covered] = sound === 'z' ? ['d', true] : ['l', true]; // "ཟླ" is da, "བླ" ’la
