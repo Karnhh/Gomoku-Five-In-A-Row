@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "Sielɛ {moves, plural, other {#}} b’a wie · kanfuɛ {players}",
   "yourClockRunsOnYour": "Kɛ ɔ liɛ’n ju’n, ɔ dɔ’n nanti. Sɛ ɔ blɛ’n wie’n, a kanman ngoa’n kun, sanngɛ ɔ yɔbuɛ’m be ka tablo’n su.",
   "separateDevicesOnline": "Aparɛyi fanunfanun (ɛntɛnɛti su)",
-  "shareRoomCodeGameStarts": "Man be sua’n i kɔdi’n. Kɛ kanfuɛ {players} be kwlaa be siesie be wun’n, ngoa’n bo i bo.",
+  "shareRoomCodeGameStarts": "Man be sua’n i kɔdi’n. Kɛ kanfuɛ {players} be kwlaa be tin “M’an siesie min wun” su’n, ngoa’n bo i bo.",
   "hostCanStartEarlyWith": " Sua’n i fuɛ’n kwla dun mmua bo i bo nin kanfuɛ {players} annzɛ ɔ tra sɔ, sɛ sran kwlaa nga be o nun’n b’a siesie be wun.",
   "createPlayerPlayerRoom": "Yi sua kanfuɛ {players, plural, other {#}} be ti",
   "playerAndColor": "Kanfuɛ {player} ({color})",

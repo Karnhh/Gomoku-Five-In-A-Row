@@ -36,10 +36,12 @@ const JA_AFTER = new RegExp(`([\\d⁰¹²³⁴-⁹])(?=[${JA}])`, 'g');
 const JA_BEFORE = /([第各約さ家\u30a1-\u30ff])(?=\d)/g;
 /** counters of two letters, which stay whole too, in Cantonese "5分鐘" */
 const JA_COUNTER = /(\d\u2060[手回人か番分])(?=[目所用鐘])/g;
+/** "プレイヤー1": a line may end anywhere in Japanese, but on a small button half of this word is no word */
+const JA_PLAYER = /プレイヤー(?=\d)/g;
 
 /** Georgian endings joined to Latin letters or digits: "AI-ის", "9-ვე" */
 const KA_ENDING = /([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ა-ჰ])/gu;
-const KA_LONG_WORD = /[ა-ჰ]{8,}/g;
+const KA_LONG_WORD = /[ა-ჰ]{7,}/g;
 /** the end of a syllable: the next one starts with the last consonant before a vowel */
 const KA_SYLLABLE = /([აეიოუ][^აეიოუ]*?)(?=[^აეიოუ][აეიოუ])/g;
 
@@ -115,6 +117,7 @@ export function keepTogether(text: string, lang?: string): string {
   if (lang === 'ne') text = text.replace(NE_AFTER, `$1${NBSP}`).replace(NE_BEFORE, `$1${NBSP}`);
   if (lang === 'vi') text = text.replace(VI_AFTER, `$1${NBSP}`);
   const join = `$1${JOINER}`;
+  if (lang === 'ja') text = text.replace(JA_PLAYER, (word) => [...word].join(JOINER));
   return text.replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join);
 }
 

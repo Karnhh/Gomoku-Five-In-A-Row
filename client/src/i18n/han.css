@@ -79,8 +79,14 @@
 :lang(yue) :is(h1, h2, h3, .btn, .status) {
   word-break: keep-all;
 }
+/* "プレイヤー" just fits a third of the narrowest phones */
+@media (max-width: 359.98px) {
+  :lang(ja) .setup-card .seg button {
+    font-size: 13px;
+  }
+}
 @supports not (word-break: auto-phrase) {
-  :lang(ja) :is(.btn, .status) {
-    word-break: keep-all;
+  :lang(ja) :is(.btn, .status, .seg button) {
+    word-break: keep-all; /* the texts of the choices mark their phrases (U+200B) */
   }
 }

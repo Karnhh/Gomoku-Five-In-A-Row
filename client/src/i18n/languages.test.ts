@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { direction, languageName, languages, searchLanguages, suited } from './languages.ts';
+import { direction, languageName, languages, searchLanguages, suited, type Language } from './languages.ts';
 
 const many = [
   ...languages,
@@ -50,6 +50,16 @@ test('finds a language by its own name, the name readers use, or its code', () =
   assert.deepEqual(codes('فار'), ['fa']);
   assert.deepEqual(codes('เนปาล'), ['ne']);
   assert.deepEqual(codes('pona'), ['tok']);
+});
+
+test('the languages of the sources page have a name in scripts whose names Chrome lacks', () => {
+  const ours = (code: string, inLang: string) => {
+    const language: Language = languages.find((l) => l.code === code)!;
+    return language.names?.[inLang];
+  };
+  for (const page of ['ka', 'ne', 'yue', 'udm'])
+    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne'])
+      if (code !== page) assert.ok(ours(code, page), `${code} in ${page}`);
 });
 
 test('puts an exact code, then names that start with the text, first', () => {

@@ -78,6 +78,7 @@
      Safari does not, so links to a section go through scrollToPart.ts. */
   content-visibility: auto;
   contain-intrinsic-size: auto 700px;
+  overflow: clip; /* the same for browsers without it: a closed note of a diagram must not widen the page */
 }
 .t-section h2 {
   font-size: 24px;

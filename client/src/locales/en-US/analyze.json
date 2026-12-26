@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} already has five.",
   "boardIsFull": "The board is full.",
   "undoOrClearBoardTo": "Undo or clear the board to keep analyzing.",
-  "openBoardToolsAndClear": "Open Board tools and clear the board to start again.",
+  "openBoardToolsAndClear": "Open “Board tools” and clear the board to start again.",
   "itIsSTurnNot": "It is {color}’s turn, not yours",
   "placeSActualMoveOn": "Place {color}’s actual move on the board, or let the engine play its suggested move for {color}.",
   "playSSuggestedMove": "Play {color}’s suggested move ({point})",

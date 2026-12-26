@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} hæfþ ær fif.",
   "boardIsFull": "Þæt bord is full.",
   "undoOrClearBoardTo": "Nim eft oþþe adilega þæt bord to furþorre smeagunge.",
-  "openBoardToolsAndClear": "Opena Bordes tol and adilega þæt bord to niwum fruman.",
+  "openBoardToolsAndClear": "Opena “Bordes tol” and adilega þæt bord to niwum fruman.",
   "itIsSTurnNot": "{color} gæþ nu, nalæs þu",
   "placeSActualMoveOn": "Sete þone soþan gang þe {color} eode, oþþe læt þæt searu his rædes gang gan for hine.",
   "playSSuggestedMove": "Ga rædes gang: {color} ({point})",

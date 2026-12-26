@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} ᚽᛁᚠᛁᛧ ᚦᛁᚴᛆᛧ ᚠᛁᛙ᛬",
   "boardIsFull": "ᛓᚢᚱᚦᛁᛐ ᛁᛧ ᚠᚢᛚᛐ᛬",
   "undoOrClearBoardTo": "ᛐᛆᚴ ᛆᛓᛐᚱ ᛁᚦᛆ ᛆᚠᛙᛆ ᛓᚢᚱᚦᛁᛐ ᛐᛁᛚ ᛆᛐ ᚱᚭᚿᛌᛆᚴᛆ ᛚᛁᚿᚴᛧ᛬",
-  "openBoardToolsAndClear": "ᚢᛓᚿᛆ ᛐᚢᛚ ᛓᚢᚱᚦᛌ ᛆᚢᚴ ᛆᚠᛙᛆ ᛓᚢᚱᚦᛁᛐ ᛐᛁᛚ ᛆᛐ ᚽᛁᚠᛁᛆ ᛆᛓᛐᚱ᛬",
+  "openBoardToolsAndClear": "ᚢᛓᚿᛆ “ᛐᚢᛚ ᛓᚢᚱᚦᛌ” ᛆᚢᚴ ᛆᚠᛙᛆ ᛓᚢᚱᚦᛁᛐ ᛐᛁᛚ ᛆᛐ ᚽᛁᚠᛁᛆ ᛆᛓᛐᚱ᛬",
   "itIsSTurnNot": "{color} ᚭ ᛚᛆᛁᚴ᛫ ᛆᛁᚴᛁ ᚦᚢ",
   "placeSActualMoveOn": "ᛌᛁᛐ ᛌᚭᚿᚭᚿ ᛚᛆᛁᚴ ᛁᛧ {color} ᛚᛁᚴ᛫ ᛁᚦᛆ ᛚᛆᛐ ᚢᛁᛚᛁᚿᛆ ᛚᛆᛁᚴᛆ ᚱᛆᚦ ᛌᛁᛐ ᚠᚢᚱᛁᚱ ᚽᚭᚿ᛬",
   "playSSuggestedMove": "ᛚᛆᛁᚴ ᚱᛆᚦ᛬ {color} ({point})",

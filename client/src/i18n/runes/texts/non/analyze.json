@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} hefir þegar fimm.",
   "boardIsFull": "Borðit er fullt.",
   "undoOrClearBoardTo": "Tak aptr eða afmá borðit til at rannsaka lengr.",
-  "openBoardToolsAndClear": "Opna Tól borðs ok afmá borðit til at hefja aptr.",
+  "openBoardToolsAndClear": "Opna “Tól borðs” ok afmá borðit til at hefja aptr.",
   "itIsSTurnNot": "{color} á leik, eigi þú",
   "placeSActualMoveOn": "Set sannan leik er {color} lék, eða lát vélina leika ráð sitt fyrir hann.",
   "playSSuggestedMove": "Leik ráð: {color} ({point})",

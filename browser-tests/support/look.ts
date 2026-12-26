@@ -18,6 +18,12 @@ export async function settled(page: Page): Promise<void> {
   await drawn(page);
 }
 
+/** Open every folded part of the page, so that what is in it is checked too. */
+export const unfold = (page: Page) =>
+  page.evaluate(() => {
+    for (const part of document.querySelectorAll<HTMLDetailsElement>('main details')) part.open = true;
+  });
+
 /** Expect a page without faults, giving it a moment to finish moving. */
 export async function expectGoodLayout(page: Page, where: string): Promise<void> {
   await drawn(page);

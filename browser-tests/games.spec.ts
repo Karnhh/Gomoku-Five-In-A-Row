@@ -153,3 +153,63 @@ test('a board read from a picture can be analyzed', async ({ visit }) => {
   await visitor.button('analyze.suggestions').click();
   await expect(page.locator('.best-move')).toHaveText(/^[A-O]\d{1,2}$/);
 });
+
+test('undo takes the marks of a picture away with its board, and back', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/analyze');
+  await visitor.button('analyze.photo').click();
+  await page.locator('input[type=file]').first().setInputFiles('../experiments/vision/sample-mock.png');
+  await visitor.button('photo.readBoard').click();
+  await visitor.button('photo.useThisBoard').click();
+
+  const marks = page.locator('.workspace .mark.suspect');
+  const notice = page.locator('.analyze-page > .callout');
+  const undo = visitor.button('analyze.undo');
+  await expect(marks).toHaveCount(1);
+  await expect(notice).toBeVisible();
+
+  // the marked stone is taken away and comes back, with its mark
+  await visitor.pause();
+  await visitor.tap(111, visitor.board); // G8
+  await expect(marks).toHaveCount(0);
+  await undo.click();
+  await expect(marks).toHaveCount(1);
+
+  await visitor.pause();
+  await undo.click(); // the board from before the picture
+  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(0);
+  await expect(marks).toHaveCount(0);
+  await expect(notice).toHaveCount(0);
+});
+
+// the languages with the longest words for "win" and "cut", and the one whose signs are the widest
+for (const lang of ['ty', 'pl', 'ss', 'udm', 'egy-Egyp'])
+  test(`${lang}: the words of the game tree stay in their boxes`, async ({ visit }) => {
+    const visitor = await visit({ lang });
+    const { page } = visitor;
+    await page.goto('/analyze');
+    for (const point of [112, 97, 113, 98, 114, 99, 115, 84]) {
+      await visitor.tap(point, visitor.board);
+      await visitor.pause();
+    }
+    await visitor.button('analyze.gameTree').click();
+    const words = page.locator('.tnode .tval');
+    await expect(words.filter({ hasText: visitor.text('analyze.win') }).first()).toBeVisible();
+    await expect(words.filter({ hasText: visitor.text('common.cut') }).first()).toBeVisible();
+    const widths = await words.evaluateAll((all) => all.map((word) => (word as SVGTextElement).getBBox().width));
+    expect(Math.max(...widths)).toBeLessThan(40);
+  });
+
+test('the numbers under the game tree are in the digits of the language', async ({ visit }) => {
+  const visitor = await visit({ lang: 'fa' });
+  const { page } = visitor;
+  await page.goto('/analyze');
+  await visitor.button('analyze.gameTree').click();
+  const totals = page.locator('.analyze-side .meta-row > span');
+  await expect(totals).toHaveCount(3);
+  for (const total of (await totals.allTextContents()).slice(0, 2)) {
+    expect(total).toMatch(/[۰-۹]/);
+    expect(total).not.toMatch(/[0-9]/);
+  }
+});

@@ -29,8 +29,8 @@ function plurals(message: string): string[][] {
   return found;
 }
 
-/** A text as it looks on a button: no marks for bold words, no arrows or spaces around it. */
-const label = (text: string) => text.replace(/<[^>]+>/g, '').replace(/^[\s←→×☰…]+|[\s←→×☰…]+$/g, '');
+/** A text as it looks on a button: no marks for bold words or line breaks, no arrows or spaces around it. */
+const label = (text: string) => text.replace(/<[^>]+>|[\u00ad\u200b]/g, '').replace(/^[\s←→×☰…]+|[\s←→×☰…]+$/g, '');
 
 /** What a text has between quotation marks, whichever a language uses. Swedish has the same ones on both sides. */
 const quoted = (text: string) =>

@@ -104,3 +104,23 @@ test('"Ready" keeps the focus while the room answers', async ({ visit }) => {
   await expect(visitor.readyPanel.locator('.ready-confirmation')).toHaveCount(0);
   await expect(ready).toBeFocused();
 });
+
+test('the shortcuts of the browser work on the board too', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/play');
+  await visitor.startGame();
+  await visitor.board.focus();
+  /** Whether the board keeps this key from the browser. */
+  const taken = (modifier: object) =>
+    visitor.board.evaluate(
+      (board, keys) =>
+        !board.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true, ...keys }),
+        ),
+      modifier,
+    );
+  expect(await taken({})).toBe(true); // moves to the point on the left
+  for (const modifier of [{ altKey: true }, { metaKey: true }, { ctrlKey: true }])
+    expect(await taken(modifier)).toBe(false);
+});

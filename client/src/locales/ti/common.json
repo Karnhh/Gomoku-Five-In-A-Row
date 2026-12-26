@@ -52,7 +52,7 @@
   "noClock": "ብዘይ ሰዓት",
   "min": "{minutes} ደቒቕ",
   "sec": "{seconds} ካልኢት",
-  "secChoice": "{seconds} ካልኢት",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "ምኽሪ ናይ ዝቕጽል ስጉምቲ ኣርኢ (ኣብ ጸወታ እውን ክቕየር ይከኣል)",
   "tapTwiceToConfirmMove": "ስጉምቲ ንምርግጋጽ ክልተ ግዜ ጠውቑ",
   "startGame": "ጸወታ ጀምሩ",

@@ -112,6 +112,7 @@ const TOKENS = new RegExp([MARKS, FORMULAS, WORDS, NUMBERS].map((r) => `(${r.sou
  */
 export function toGlyphs(text: string, kept: ReadonlySet<string>): string {
   return text
+    .replaceAll('\u00ad', '') // where a word may divide in letters, a block of signs may not
     .replace(/^(\d+)\. /, '$1: ') // the number of a section
     .replace(TOKENS, (all, mark, formula, word, number) => {
       if (mark || formula) return all;

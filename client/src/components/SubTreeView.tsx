@@ -4,6 +4,7 @@ import { cellLabel } from '@gomoku/shared/rules';
 import { WIN_THRESHOLD } from '@gomoku/ai/game-playing';
 import type { SubTree, TreeNode } from '@gomoku/ai/game-playing';
 import { type Translate, useLang } from '../i18n/index.tsx';
+import { fitText } from './fitText.ts';
 
 /** A score as shown on the page; forced results read as a win or a loss in the page's language when `t` is given. */
 export function fmtScore(v: number, t?: Translate): string {
@@ -16,6 +17,8 @@ export function fmtScore(v: number, t?: Translate): string {
 
 const SLOT = 46;
 const Y = [34, 128, 226];
+/** The box of a leaf is 40 wide. */
+const fitInBox = fitText(37);
 
 interface Placed {
   node: TreeNode;
@@ -155,7 +158,12 @@ export default function SubTreeView({
               {(depth === 2 || (depth === 1 && n.children.length === 0)) && (
                 <rect x={-20} y={-14} width={40} height={28} rx={6} />
               )}
-              <text className="tval" y={depth === 0 ? 5 : depth === 1 && n.children.length > 0 ? -3 : 0}>
+              <text
+                key={val}
+                ref={fitInBox}
+                className="tval"
+                y={depth === 0 ? 5 : depth === 1 && n.children.length > 0 ? -3 : 0}
+              >
                 {val}
               </text>
               {depth > 0 && (

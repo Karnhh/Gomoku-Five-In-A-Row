@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} har redan fem i rad.",
   "boardIsFull": "Brädet är fullt.",
   "undoOrClearBoardTo": "Ångra eller rensa brädet för att fortsätta analysera.",
-  "openBoardToolsAndClear": "Öppna Brädverktyg och rensa brädet för att börja om.",
+  "openBoardToolsAndClear": "Öppna ”Brädverktyg” och rensa brädet för att börja om.",
   "itIsSTurnNot": "Nu är det {color} som är vid draget, inte du",
   "placeSActualMoveOn": "Placera det drag som {color} faktiskt gjorde, eller låt motorn spela sitt föreslagna drag för {color}.",
   "playSSuggestedMove": "Spela det föreslagna draget för {color} ({point})",

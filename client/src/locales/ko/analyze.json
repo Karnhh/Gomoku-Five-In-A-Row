@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color}: 이미 오목을 완성했습니다.",
   "boardIsFull": "판이 가득 찼습니다.",
   "undoOrClearBoardTo": "계속 분석하려면 되돌리거나 판을 지우세요.",
-  "openBoardToolsAndClear": "다시 시작하려면 판 도구를 열어 판을 지우세요.",
+  "openBoardToolsAndClear": "다시 시작하려면 “판 도구”를 열어 판을 지우세요.",
   "itIsSTurnNot": "내 차례가 아니라 {color} 차례입니다",
   "placeSActualMoveOn": "{color} 쪽이 실제로 둔 수를 판에 놓거나, 엔진이 {color} 쪽의 추천 수를 두게 하세요.",
   "playSSuggestedMove": "{color} 추천 수 두기 ({point})",

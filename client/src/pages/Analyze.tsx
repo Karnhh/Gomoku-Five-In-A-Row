@@ -33,6 +33,8 @@ interface Snap {
   turn: Player;
   /** the last stone placed, for the marker; null for a loaded position */
   last: number | null;
+  /** points a picture import marked for checking; each one clears once that point is edited */
+  suspects: number[];
 }
 
 /** The sample position the page starts with. */
@@ -40,6 +42,7 @@ const sampleSnap = (): Snap => ({
   board: boardFromLabels(SAMPLE.blacks, SAMPLE.whites),
   turn: SAMPLE.turn,
   last: null,
+  suspects: [],
 });
 
 /** The analysis page. */
@@ -51,8 +54,9 @@ export default function Analyze() {
   const [snap, setSnap] = useState<Snap>(() => {
     const b = params.get('b');
     const w = params.get('w');
-    if (b === null && w === null) return { board: emptyBoard(), turn: 1, last: null };
-    return { board: boardFromLabels(b ?? '', w ?? ''), turn: params.get('t') === '2' ? 2 : 1, last: null };
+    if (b === null && w === null) return { board: emptyBoard(), turn: 1, last: null, suspects: [] };
+    const turn = params.get('t') === '2' ? 2 : 1;
+    return { board: boardFromLabels(b ?? '', w ?? ''), turn, last: null, suspects: [] };
   });
   const [history, setHistory] = useState<Snap[]>([]);
   useUnsavedWork(history.length > 0);
@@ -68,11 +72,9 @@ export default function Analyze() {
   const [showHeat, setShowHeat] = useState(true);
   const [width, setWidth] = useState(4);
   const [path, setPath] = useState<number[]>([]);
-  /** points a picture import marked for checking; each one clears once that point is edited */
-  const [suspects, setSuspects] = useState<number[]>([]);
   const [copied, setCopied] = useState(false);
 
-  const { board, turn, last } = snap;
+  const { board, turn, last, suspects } = snap;
   const won = useMemo(() => findWinner(board), [board]);
   const over = !!won || isFull(board);
   const myTurn = !over && (me === 0 || turn === me);
@@ -97,9 +99,8 @@ export default function Analyze() {
     setHistory((h) => [...h, snap]);
     setSnap(next);
   };
-  const importBoard = ({ board: b, toMove, suspects: s }: ImportedBoard) => {
-    commit({ board: b, turn: toMove, last: null });
-    setSuspects(s);
+  const importBoard = ({ board: b, toMove, suspects }: ImportedBoard) => {
+    commit({ board: b, turn: toMove, last: null, suspects });
     setTab('advisor');
     setMe(toMove);
     setBrush(1);
@@ -117,17 +118,21 @@ export default function Analyze() {
     if (board[cell] !== 0 || over) return;
     const b = [...board];
     b[cell] = turn;
-    commit({ board: b, turn: other(turn), last: cell });
+    commit({ board: b, turn: other(turn), last: cell, suspects: suspects.filter((c) => c !== cell) });
   };
   const onCell = (cell: number) => {
-    setSuspects((s) => (s.includes(cell) ? s.filter((c) => c !== cell) : s));
-    if (brush === 'auto' && board[cell] === 0) {
+    if (brush === 'auto' && board[cell] === 0 && !over) {
       place(cell);
       return;
     }
+    const unchecked = suspects.filter((c) => c !== cell);
     const b = [...board];
     if (brush === 'auto' || brush === 0) {
-      if (b[cell] === 0) return;
+      if (b[cell] === 0) {
+        // nothing to take away, but the point has been looked at
+        if (unchecked.length < suspects.length) setSnap({ ...snap, suspects: unchecked });
+        return;
+      }
       b[cell] = 0;
     } else {
       b[cell] = b[cell] === brush ? 0 : brush;
@@ -136,10 +141,15 @@ export default function Analyze() {
     // game: black moves first, so equal counts mean it is black's turn
     const blacks = b.filter((c) => c === 1).length;
     const whites = b.filter((c) => c === 2).length;
-    commit({ board: b, turn: blacks <= whites ? 1 : 2, last: null });
+    commit({ board: b, turn: blacks <= whites ? 1 : 2, last: null, suspects: unchecked });
   };
   const playBest = () => {
     if (res && res.best >= 0) place(res.best);
+  };
+  /** Everything is right as it was read, also on the boards that undo brings back. */
+  const allChecked = () => {
+    setSnap({ ...snap, suspects: [] });
+    setHistory((h) => h.map((s) => ({ ...s, suspects: [] })));
   };
   const undo = () => {
     if (!history.length) return;
@@ -153,7 +163,8 @@ export default function Analyze() {
       b[cell] = color;
       color = other(color);
     }
-    commit({ board: b, turn: color, last: path[path.length - 1] ?? null });
+    const last = path[path.length - 1] ?? null;
+    commit({ board: b, turn: color, last, suspects: suspects.filter((c) => !path.includes(c)) });
   };
 
   const heat = myTurn && showHeat ? advice.heat : undefined;
@@ -179,7 +190,7 @@ export default function Analyze() {
       {suspects.length > 0 && (
         <div className="callout small">
           {t('analyze.thisBoardCameFromPicture', { points: suspects.length })}
-          <button className="btn sm" onClick={() => setSuspects([])}>
+          <button className="btn sm" onClick={allChecked}>
             {t('analyze.allChecked')}
           </button>
         </div>
@@ -250,7 +261,7 @@ export default function Analyze() {
               {t('common.colorToMove', { color: colorName(turn) })}
             </span>
             <span className="turn-actions">
-              <button className="btn" onClick={() => commit({ board, turn: other(turn), last })} disabled={over}>
+              <button className="btn" onClick={() => commit({ ...snap, turn: other(turn) })} disabled={over}>
                 {t('common.swapTurn')}
               </button>
               <button className="btn" onClick={undo} disabled={history.length === 0}>
@@ -265,21 +276,12 @@ export default function Analyze() {
               <div className="edit-actions">
                 <button
                   className="btn"
-                  onClick={() => {
-                    setSuspects([]);
-                    commit({ board: emptyBoard(), turn: 1, last: null });
-                  }}
+                  onClick={() => commit({ board: emptyBoard(), turn: 1, last: null, suspects: [] })}
                   disabled={empty}
                 >
                   {t('analyze.clearBoard')}
                 </button>
-                <button
-                  className="btn"
-                  onClick={() => {
-                    setSuspects([]);
-                    commit(sampleSnap());
-                  }}
-                >
+                <button className="btn" onClick={() => commit(sampleSnap())}>
                   {t('common.sample')}
                 </button>
                 <button className="btn" onClick={copyAsText} title={t('analyze.copyBoardAs15Lines')}>
@@ -474,10 +476,10 @@ export default function Analyze() {
               </div>
               <div className="meta-row muted small">
                 <span>
-                  {t('analyze.leavesEvaluated')} <b className="mono">{tree.evaluated}</b> / {tree.leaves}
+                  {t('analyze.leavesEvaluated')} <b className="mono">{num(tree.evaluated)}</b> / {num(tree.leaves)}
                 </span>
                 <span>
-                  {t('analyze.prunedCount')} <b className="mono">{tree.pruned}</b>
+                  {t('analyze.prunedCount')} <b className="mono">{num(tree.pruned)}</b>
                 </span>
                 <span>
                   {t('analyze.rootValue')} <b className="mono">{fmtScore(tree.root.value ?? 0, t)}</b>

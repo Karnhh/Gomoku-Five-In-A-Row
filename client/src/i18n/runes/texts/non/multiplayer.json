@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "{moves, plural, one {# leikr} other {# leikar}} · {players} menn",
   "yourClockRunsOnYour": "Klukka þín gengr er þú átt leik. Ef tími þinn er liðinn, ferr þú ór tafli en steinar þínir standa á borði.",
   "separateDevicesOnline": "Margar vélar (á neti)",
-  "shareRoomCodeGameStarts": "Gef mark stofu. Tafl hefsk er allir {players} menn eru búnir.",
+  "shareRoomCodeGameStarts": "Gef mark stofu. Tafl hefsk er allir {players} menn snerta “Búinn”.",
   "hostCanStartEarlyWith": " Húsbóndi má hefja fyrr með {players} mǫnnum eða fleirum, ef allir eru búnir.",
   "createPlayerPlayerRoom": "Ger stofu fyrir {players} menn",
   "playerAndColor": "Maðr {player} ({color})",

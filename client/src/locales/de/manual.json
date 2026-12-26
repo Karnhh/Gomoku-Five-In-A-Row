@@ -44,7 +44,7 @@
   "tickShowNextMoveAdvice": "Setz bei „Zugempfehlungen anzeigen“ einen Haken, vor dem Spiel oder im Feld neben dem Brett; das lässt sich jederzeit umschalten. Dann zeigt das Brett für die Seite am Zug Kreise mit den Rängen 1–5, und die Bedenkzeit lässt sich von 0,3 bis 30 Sekunden einstellen.",
   "bothPlayersSeeSameAdvice": "Beide Spieler sehen dieselben Empfehlungen, weil sie sich einen Bildschirm teilen, und die Uhr läuft weiter, während der Berater nachdenkt.",
   "twoPlayerOnlineRooms": "Online-Räume für zwei",
-  "goToPlayOnlineCreate": "Geh zu Spielen → Online, erstell einen Raum und schick den fünfstelligen Code oder den Link weiter. Spiel und Uhr starten, wenn ihr beide auf „Bereit“ tippt. Mit „Abbrechen“ nimmst du deine Bestätigung vor dem Start zurück. Zuschauer müssen nichts bestätigen.",
+  "goToPlayOnlineCreate": "Geh zu „Spielen“ → „Online“, erstell einen Raum und schick den fünfstelligen Code oder den Link weiter. Spiel und Uhr starten, wenn ihr beide auf „Bereit“ tippt. Mit „Abbrechen“ nimmst du deine Bestätigung vor dem Start zurück. Zuschauer müssen nichts bestätigen.",
   "onlyYouSeeYourMove": "Deine Zugempfehlungen siehst nur du, und nur wenn du am Zug bist. Die Zahl der Zuschauer steht unter dem Raumcode.",
   "tapAskForTimeOut": "Mit „Um Pause bitten“ schlägst du eine Pause von 5–60 Sekunden vor. Die andere Seite hat 5 Sekunden zum Antworten, während das Spiel weiterläuft. Stimmt sie zu, halten beide Uhren an, und das Brett bleibt bis zum Ende der Pause verdeckt.",
   "whenBothOfYouAgree": "Stimmt ihr beide einer Revanche zu, beginnt das nächste Spiel mit getauschten Farben.",
