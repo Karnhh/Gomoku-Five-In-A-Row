@@ -14,6 +14,7 @@ import { canUseLiveCamera } from '../vision/cameraDevices.ts';
 import { usePictureImport } from '../vision/usePictureImport.ts';
 import type { Picture } from '../vision/api.ts';
 import { useLang } from '../i18n/index.tsx';
+import { isEnglish } from '../i18n/languages.ts';
 
 /** The board the person confirmed, handed to the analysis page. */
 export interface ImportedBoard {
@@ -310,7 +311,7 @@ export default function PictureImport({
               <summary>{readingSummary(result)}</summary>
               <div className="ns-reading">
                 <b>{zoomed ? t('photo.readingPictureCroppedToBoard') : t('photo.readingPicture')}</b>
-                {!lang.startsWith('en') && <p className="muted small">{t('photo.reasonsInEnglish')}</p>}
+                {!isEnglish(lang) && <p className="muted small">{t('photo.reasonsInEnglish')}</p>}
                 <ol className="ns-attempts">
                   {result.reading.attempts.map((a, i) => (
                     <li key={i} className={a.failedGate ? 'fail' : 'pass'}>

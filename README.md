@@ -268,6 +268,7 @@ shared/   rules.ts            the rules: winningLine, isValidMove (used by clien
           room.ts             types of the online-room API
           multiroom.ts        types of the 3–8 player room API
           text.ts             line breaks: keeps a number together with what it counts
+          lineBreaks.ts       what single languages add to that
 client/   Vite + React + TypeScript (the website)
   src/App.tsx                 the menu, the footer and the address of every page
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
@@ -935,6 +936,7 @@ shared/   rules.ts            กติกา: winningLine, isValidMove (ใช�
           room.ts             type ของ API ห้องออนไลน์
           multiroom.ts        type ของ API ห้อง 3–8 คน
           text.ts             การตัดบรรทัด: ให้ตัวเลขอยู่ติดกับสิ่งที่นับ
+          lineBreaks.ts       กฎเพิ่มของแต่ละภาษา
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/App.tsx                 เมนู ส่วนท้าย และที่อยู่ของทุกหน้า
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง

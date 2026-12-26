@@ -1,7 +1,6 @@
-// Which language to start in, where the choice is saved, and how a language is named, written and counted.
+// Which language to start in, where the choice is saved, and how a language is written and counted.
 // The list itself is in catalog.ts. To add a language, see locales/README.md.
 import { allLanguages, availableLanguages, type Lang, type SiteLanguage } from './catalog.ts';
-import { NAMES_IN_RUNES } from './runes/names.ts';
 
 export { allLanguages, type Lang };
 export type { Language } from './catalog.ts';
@@ -61,6 +60,9 @@ export function initialLang(): Lang {
   return suited(typeof navigator !== 'undefined' ? navigator.language : 'th') ?? 'en-US';
 }
 
+/** American, British or any other English. */
+export const isEnglish = (tag: string) => tag.split('-')[0] === 'en';
+
 /** Scripts written from right to left, living and ancient (ISO 15924). */
 const RIGHT_TO_LEFT =
   'Adlm Arab Armi Avst Chrs Cprt Elym Gara Hatr Hebr Hung Khar Lydi Mand Mani Mend Merc Mero Narb Nbat Nkoo Orkh Ougr Palm Phli Phlp Phnx Prti Rohg Samr Sarb Sidt Sogd Sogo Syrc Thaa Yezi';
@@ -69,32 +71,6 @@ const RIGHT_TO_LEFT =
 export function direction(code: string): 'ltr' | 'rtl' {
   const { script } = new Intl.Locale(code).maximize();
   return script && RIGHT_TO_LEFT.includes(script) ? 'rtl' : 'ltr';
-}
-
-// The browser may not support the reader's language. Cache that result too.
-const displayNames = new Map<string, Intl.DisplayNames | undefined>();
-
-function namesFor(reader: string) {
-  if (!displayNames.has(reader)) {
-    const supported = Intl.DisplayNames.supportedLocalesOf(reader).length > 0;
-    displayNames.set(
-      reader,
-      supported ? new Intl.DisplayNames([reader], { type: 'language', fallback: 'none' }) : undefined,
-    );
-  }
-  return displayNames.get(reader);
-}
-
-/** What a language is called in another one: languageName('en', 'th') is "อังกฤษ". Undefined if unknown. */
-export function languageName(code: string, inLang: string): string | undefined {
-  const names = byCode.get(code)?.names;
-  const ours = names?.[inLang] ?? NAMES_IN_RUNES[inLang]?.[code] ?? names?.[inLang.split('-')[0]];
-  if (ours) return ours;
-  try {
-    return namesFor(inLang)?.of(code);
-  } catch {
-    return undefined;
-  }
 }
 
 /**

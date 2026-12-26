@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { format, writeNumber } from './format.ts';
 import { mayaNumber } from './maya/numbers.ts';
 import { signOf, spell, syllables, toGlyphs } from './maya/spelling.ts';
-import { fileInGlyphs } from './maya/write.ts';
+import { inGlyphs } from './maya/write.ts';
 import { assertOwnScript, textsOf } from './testTexts.ts';
+import { readTexts } from './textFiles.ts';
 import { charactersOf } from './woff2.ts';
 
-const locales = new URL('../locales/', import.meta.url);
 /** The full-width letters that the font draws as signs. */
 const SIGNS = /[ʼａ-ｚ]+/g;
 /** Glyphs as syllables: "ba-xa-la". */
@@ -71,24 +71,12 @@ test('keeps names, formulas and values, and ends a sentence with a dot in the mi
 });
 
 test('the texts in glyphs are those of Yucatec Maya', () => {
-  const texts = (path: string) => JSON.parse(readFileSync(new URL(path, locales), 'utf8'));
-  for (const file of readdirSync(new URL('yua/', locales)))
-    assert.deepEqual(
-      texts(`yua-Maya/${file}`),
-      fileInGlyphs(texts(`yua/${file}`), texts(`fa/${file}`)),
-      `${file}: run client/src/i18n/maya/write.ts`,
-    );
+  for (const [file, texts] of inGlyphs())
+    assert.deepEqual(readTexts(`yua-Maya/${file}`), texts, `${file}: run client/src/i18n/maya/write.ts`);
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  assertOwnScript(
-    textsOf('yua-Maya'),
-    (text) =>
-      text
-        .replace(SIGNS, ' ')
-        .replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>|[{}]/g, ' ')
-        .match(/\p{L}+/gu) ?? [],
-  );
+  assertOwnScript(textsOf('yua-Maya'), SIGNS);
 });
 
 test('the texts consist of whole syllables', () => {

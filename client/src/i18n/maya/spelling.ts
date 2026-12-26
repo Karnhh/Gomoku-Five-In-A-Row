@@ -2,6 +2,7 @@
 // consonant and a vowel. A consonant at the end of a syllable takes the vowel before it, which stays
 // silent: tuunich is tu-ni-chi. Long vowels and tones are not written, nor was there a sign for p’, whose
 // words use those of p. Letters that Maya lacks take the nearest one: internet is i-ni-te-le-ne-te.
+import { FORMULAS, MARKS } from '../markup.ts';
 import { mayaNumber } from './numbers.ts';
 
 const CONSONANTS = [
@@ -97,11 +98,6 @@ export function spell(word: string): string {
   return out;
 }
 
-/** Marks of a message, which stay: values, choices and bold words. */
-const MARKS = /\{\w+, (?:plural|select),|(?:=\d+|other|yes) \{|\{\w+\}|<\/?b>|[{}#]/;
-/** Formulas, coordinates, names of files, and characters to type (0 and 1 in a room code, ⌘⇧4), which stay too. */
-const FORMULAS =
-  /[\p{L}\d().^/]*[⁰¹²³⁴-⁹₀-₉ᵐₙ][\p{L}\d().^/⁰¹²³⁴-⁹₀-₉ᵐₙ]*|O\([^)]*\)+|\d[\d.]* × (?=10[⁰¹²³⁴-⁹])|\b[bmk] [=≤] \d+|[A-Z]\d+|A–O|\[y, x\]|\b0, O, 1\b|⌘\S+|(?:[a-z]+-)+\d[\d.]*(?:-[a-z]+)*|\d\.\d-[a-z-]+|\/api[\w/]*/u;
 const WORDS = /Tic-Tac-Toe|x-no’oj|[\p{L}’]+/u;
 const NUMBERS = /\d+(?:,\d{3})*(?:\.\d+)?/;
 const TOKENS = new RegExp([MARKS, FORMULAS, WORDS, NUMBERS].map((r) => `(${r.source})`).join('|'), 'gu');

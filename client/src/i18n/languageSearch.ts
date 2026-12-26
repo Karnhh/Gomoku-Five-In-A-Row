@@ -1,8 +1,10 @@
 // Finds a language by what a visitor types in the menu.
 import { withoutAccents } from '@gomoku/shared/text';
 import { searchKey } from './lai-sue-thai/spelling.ts';
-import { languageName, type Language } from './languages.ts';
+import type { LanguageNames } from './languageNames.ts';
+import type { Language } from './languages.ts';
 
+/** Ignores case and accents, so "turkce" finds Türkçe. */
 const plain = (text: string) => withoutAccents(text).trim();
 
 interface SearchEntry<T> {
@@ -12,14 +14,16 @@ interface SearchEntry<T> {
   thai: string[];
 }
 
-/** Normalize names once for a set of readers, then keep menu order within each match group. */
+/**
+ * The languages that match what was typed: a code, the language's own name, or its name in the words of any
+ * reader. The names are brought to one form once; matches of the same kind keep the order of the menu.
+ */
 export class LanguageSearch<T extends Language> {
   private readonly entries: SearchEntry<T>[];
 
-  constructor(list: readonly T[], readers: readonly string[]) {
-    const distinct = [...new Set(readers)];
+  constructor(list: readonly T[], readers: readonly LanguageNames[]) {
     this.entries = list.map((language) => {
-      const labels = [language.name, language.meaning, ...distinct.map((r) => languageName(language.code, r))];
+      const labels = [language.name, ...readers.map((reader) => reader.of(language.code))];
       const names = [...new Set(labels.flatMap((name) => (name ? [plain(name)] : [])))];
       // Either spelling of Thai finds a name in the other.
       const thai = names.filter((name) => /[ก-๛\u200b\u2060]/.test(name)).map(searchKey);

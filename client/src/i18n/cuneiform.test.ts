@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { akkadianNumber, sumerianNumber } from './cuneiform/numbers.ts';
 import { format, writeNumber } from './format.ts';
-import { assertOwnScript, textsOf } from './testTexts.ts';
+import { withoutMarkup } from './markup.ts';
+import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
@@ -82,7 +83,9 @@ test('the font has every sign the site shows', () => {
     sumerianNumber(n),
     akkadianNumber(n),
   ]);
-  const names = read('./catalog.ts').toString();
+  const names = [read('./catalog.ts'), ...['sux-Xsux', 'akk-Xsux'].flatMap((lang) => [...namesOf(lang).values()])].join(
+    '',
+  );
   const shown = [...sumerian.values(), ...akkadian.values(), ...numbers, names, ...Object.values(words)].join('');
   const font = charactersOf(read('./cuneiform/noto-sans-cuneiform.woff2'));
   assert.ok(font.has(0x20), 'the space sets the height of a line');
@@ -90,10 +93,8 @@ test('the font has every sign the site shows', () => {
   assert.deepEqual(missing, [], 'add them as locales/README.md says');
 });
 
-/** What is left of a text without its values, its choices and its markup. */
-const plain = (text: string) => text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>|[{}]/g, ' ');
 /** The groups of signs in a text. */
-const groups = (text: string) => plain(text).match(/[\u{12000}-\u{1247F}]+/gu) ?? [];
+const groups = (text: string) => withoutMarkup(text).match(/[\u{12000}-\u{1247F}]+/gu) ?? [];
 /** A number, which may have an ending. */
 const number = /^[𒁹𒈫𒌋𒎙𒌍𒈦𒑚𒅆𒅅𒉡𒇷𒅎𒈨𒊹\u{12400}-\u{1246F}]+/u;
 
@@ -117,12 +118,5 @@ test('every word of Akkadian is explained in the word list', () => {
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  for (const texts of [sumerian, akkadian])
-    assertOwnScript(
-      texts,
-      (text) =>
-        plain(text)
-          .replace(/[\u{12000}-\u{1247F}]/gu, ' ')
-          .match(/\p{L}+/gu) ?? [],
-    );
+  for (const texts of [sumerian, akkadian]) assertOwnScript(texts, /[\u{12000}-\u{1247F}]/gu);
 });
