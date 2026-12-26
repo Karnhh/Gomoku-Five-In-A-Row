@@ -129,6 +129,15 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - A site is `gwefan`; `safle`, which can also mean that, is only a position on the board. The game keeps its name, Gomoku; the goal is `pump mewn rhes`. A stone is `carreg`, an intersection `croestoriad`, a move `symudiad`, a ply `hanner symudiad` (half a move), a gate `gwiriad` (a check), pruning `tocio`, a time-out `egwyl`. The game tree is a `coeden` with `gwraidd`, `cangen` and `deilen`. Shapes: `agored` open, `caeedig` closed, `hollt` split, `fforch` a fork.
 - Every word was looked up in the Welsh Hunspell dictionary of Bangor University and in the Welsh Wikipedia; the new ones were checked by hand. No sentence was copied.
 
+## Italian
+
+- The reader is `tu`. The friend in a room is `il tuo amico`. What a person has done is said without a participle where that would need he or she: `Ci sono`, `Abbandono: {player}`, `Tempo scaduto: {player}`.
+- `{player}` and `{color}` behind a colon or an article that fits every color: `Tocca a: {player}`, `Vince il {color}`.
+- A plural needs the forms `one`, `many` and `other`; `many` is for millions, `1.000.000 di mosse`.
+- The board is a `tavoliere`, a stone a `pietra`, a draw a `patta`, a ply a `semimossa`, pruning `potatura`, a fork a `forchetta`, a gate a `controllo`, a time-out a `pausa`. The tabs stay short: `In due`, `Da 3 a 8`.
+- The names of the cameras are those of macOS and iOS: `Fotocamera Continuity`, `Panoramica Scrivania`.
+- Every word was compared with the Italian Wikipedia (14 million words read); the ones it lacks were checked by hand. No sentence was copied.
+
 ## Greek
 
 - The reader is addressed in the polite plural (`Πατήστε`, `η σειρά σας`). The friend in a room is `ο φίλος σας`. Quotes are `«…»`, a semicolon is `·`, a question ends with `;`.

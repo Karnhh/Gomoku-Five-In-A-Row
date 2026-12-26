@@ -71,6 +71,16 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  it: {
+    numbers: [
+      counted(
+        's|min|ms|px|secondi|minuti|ore|anni|giocatori|spettatore|spettatori|mossa|mosse|semimossa|semimosse|punto|punti|pietra|pietre|nere|bianche|angoli|righe|linee|controlli|tentativo|tentativi|passi|nodi|foglie|volte|caratteri|argomento|argomenti|miliardi|turno|turni|coppie',
+      ),
+      labeled(
+        'Giocatore|giocatore|Controllo|controllo|Tentativo|tentativo|sezione|sezioni|Mossa|Passo|capitolo|profondità|Profondità|punteggio|circa|fino a|sopra|tutti e|tutte e|almeno|b =|m =|k =',
+      ),
+    ],
+  },
   ja: {
     // a line may end anywhere in Japanese, but on a small button half of "プレイヤー1" is no word
     numbers: [[/プレイヤー(?=\d)/g, (word) => [...word].join(JOINER)]],
