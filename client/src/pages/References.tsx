@@ -60,6 +60,7 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['cy', 'Welsh', wikipedia('cy')],
   ['it', 'Italian', wikipedia('it')],
   ['sm', 'Gagana Sāmoa', FINEWEB, wikipedia('sm')],
+  ['ur', 'Urdu', wikipedia('ur')],
   ['zgh-Tfng', 'Tamazight', FLORES, SMOL, wikipedia('zgh')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],

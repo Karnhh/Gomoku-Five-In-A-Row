@@ -195,4 +195,22 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     '[Aa]murar|[Uu]murar|[Tt]aggurt|[Tt]irmt|[Aa]swir|[Uu]swir|[Uu]gzzum|[Ii]gzzumn|[Ii]xf|[Yy]ixf|[Tt]asurift|n|sg|s|ar|gr',
   ),
   'zgh-Arab': tamazight('ن', 'أمورار|أومورار|تاݣّورت|تيرمت|أسوير|أوسوير|أوݣزّوم|إݣزّومن|إخف|ييخف|تاسوريفت|ن|سݣ|س|أر|ݣر'),
+  ur: {
+    numbers: [
+      counted(
+        'منٹ|سیکنڈ|گھنٹے|سال|کھلاڑی|کھلاڑیوں|چالیں|چالوں|قدم|نقطہ|نقطے|نقطوں|مہرہ|مہرے|مہروں|سیاہ|سفید|کونے|کونوں|سطروں|سطریں|جانچیں|کوشش|کوششوں|کوششیں|پتے|نوڈ|بار|گنا|حروف|موضوع|جگہ',
+      ),
+      labeled('کھلاڑی|جانچ|کوشش|حصہ|حصے|حصوں|گہرائی|قدم|باب|موضوع|اسکور|تقریباً|کل|درجہ|زیادہ سے زیادہ|کم از کم'),
+    ],
+  },
+  'ur-Latn': {
+    numbers: [
+      counted(
+        'minute|second|ghante|saal|khiladi|khiladiyon|chaalein|chaalon|qadam|nuqta|nuqte|nuqton|mohra|mohre|mohron|siyah|safed|kone|konon|satron|satrein|jaanchein|koshish|koshishon|koshishein|patte|node|baar|guna|huroof|mauzu|jagah',
+      ),
+      labeled(
+        '[Kk]hiladi|[Jj]aanch|[Kk]oshish|[Hh]issa|[Hh]isse|[Hh]isson|[Gg]ehrai|[Qq]adam|baab|mauzu|[Ss]core|taqreeban|kul|darja|zyada se zyada|kam az kam',
+      ),
+    ],
+  },
 };

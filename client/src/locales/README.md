@@ -54,6 +54,15 @@ The script decides the direction, and the whole page is mirrored: nothing to set
 - Between two texts, use `common.separator`. The dot `·` looks like a Persian zero.
 - Write a number in a sentence or on a button with `num()`, so that Persian gets ۳, and several of them with `list()`, which knows the comma of each script. Coordinates, clocks and scores keep 0–9, like the board.
 
+## Urdu
+
+- `ur` is written in Urdu letters, `ur-Latn` in Latin ones, as many people write it in chats, on posters and in film titles. They hold the same sentences. Change a text in both.
+- The reader is `آپ` (`aap`), with polite imperatives (`چنیں`, `chunein`). Verbs agree with a man or a woman, so what `{player}` does is said with a noun behind a colon: `جیت: {player}`, `باری: {player}`.
+- A stone is a `مہرہ` (a piece of a board game), an intersection a `چوراہا` (a crossroads), a point a `نقطہ`, a ply a `قدم` (a step), pruning `چھنٹائی`, a gate a `جانچ` (a check), a fork a `دوہرا حملہ` (a double attack). Shapes: `کھلے` open, `بند` closed, `ٹوٹے` split.
+- Roman Urdu has no official spelling. The texts write long vowels double (`khaali`, `qataar`), `keh` for "that" and `ke` for "of".
+- The full stop is `۔`, calculations go between U+2066 and U+2069 as in Persian. The letters come from the device: Apple's draw Urdu in the hanging Nastaliq hand, others in Naskh.
+- Every word in Urdu letters was looked up in the Urdu Wikipedia (16 million words read); the ones it lacks are technical loans, checked by hand. No sentence was copied.
+
 ## Tamazight
 
 One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`. Change a text in `zgh-Tfng/` only, then run [`i18n/writeSpellings.ts`](../i18n/writeSpellings.ts). [`zgh-Tfng.md`](zgh-Tfng.md) explains the words and the spelling tables. The Tifinagh letters come from the npm package `@fontsource/noto-sans-tifinagh`; the other two use the fonts of the device.

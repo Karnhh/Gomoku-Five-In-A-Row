@@ -67,6 +67,8 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
   { code: 'fa', name: 'فارسی' },
+  { code: 'ur', name: 'اردو' },
+  { code: 'ur-Latn', name: 'Roman Urdu', english: 'Urdu (Latin letters)' },
   {
     code: 'zgh-Tfng',
     name: 'ⵜⴰⵎⴰⵣⵉⵖⵜ',
