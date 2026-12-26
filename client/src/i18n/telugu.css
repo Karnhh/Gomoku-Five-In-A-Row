@@ -42,3 +42,6 @@
 :lang(te) :is(p, li, .callout) {
   line-height: 1.75;
 }
+:lang(te) :is(h2, h3, summary, .btn, .seg button) {
+  line-height: 1.45;
+}
