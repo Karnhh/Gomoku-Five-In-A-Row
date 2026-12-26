@@ -15,6 +15,10 @@ const SMOL: WordSource = {
   name: 'SMOL (Google, CC BY 4.0)',
   url: 'https://huggingface.co/datasets/google/smol',
 };
+const FINEWEB: WordSource = {
+  name: 'FineWeb-2 (Hugging Face, ODC-By 1.0)',
+  url: 'https://huggingface.co/datasets/HuggingFaceFW/fineweb-2',
+};
 const wikipedia = (code: string): WordSource => ({
   name: 'Wikipedia (CC BY-SA 4.0)',
   url: `https://${code}.wikipedia.org/`,
@@ -51,6 +55,7 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['ace', 'Acehnese', SMOL, wikipedia('ace')],
   ['cy', 'Welsh', wikipedia('cy')],
   ['it', 'Italian', wikipedia('it')],
+  ['sm', 'Gagana Sāmoa', FINEWEB, wikipedia('sm')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
 ];

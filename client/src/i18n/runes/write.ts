@@ -2,7 +2,7 @@
 // Swedish from locales/sv/. What they call the languages of the menu is in texts/*/names.json. Run it after changing one of them:
 // node --experimental-strip-types client/src/i18n/runes/write.ts
 import { wordsOf } from '../markup.ts';
-import { NAMES_FILE, readTexts, textFiles, writeLanguage, type Texts } from '../textFiles.ts';
+import { mapTexts, NAMES_FILE, readTexts, textFiles, writeLanguage, type Texts } from '../textFiles.ts';
 import { toRunes, type Row } from './spelling.ts';
 
 const TEXTS = '../i18n/runes/texts/';
@@ -19,7 +19,7 @@ export const WRITTEN: Record<string, readonly [source: string, row: Row]> = {
 };
 
 const carve = (texts: Texts, row: Row, keptWords: (key: string) => string[]): Texts =>
-  Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, toRunes(text, row, new Set(keptWords(key)))]));
+  mapTexts(texts, (text, key) => toRunes(text, row, new Set(keptWords(key))));
 
 /** The files of a language in runes. The words that Persian leaves in letters stay so here. */
 export function inRunes(lang: string): Map<string, Texts> {

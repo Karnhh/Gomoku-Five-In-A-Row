@@ -102,6 +102,11 @@ test('an Acehnese number stays with what it counts', () => {
   assert.equal(keepTogether('bak 5 droe', 'ace'), `bak${N}5${N}droe`);
 });
 
+test('a Samoan number stays with the word before it and what it counts, with or without marks', () => {
+  assert.equal(keepTogether('Toʻa 2 i le 30 sekone', 'sm'), `Toʻa${N}2 i le${N}30${N}sekone`);
+  assert.equal(keepTogether('Toa 2 e 3 taumafaiga', 'sm-x-nomarks'), `Toa${N}2 e${N}3${N}taumafaiga`);
+});
+
 test('a Tigrinya number stays with what it counts or numbers', () => {
   assert.equal(keepTogether('ተጻዋታይ 1 ኣብ ኣፍደገ 2', 'ti'), `ተጻዋታይ${N}1 ኣብ ኣፍደገ${N}2`);
   assert.equal(keepTogether('28 ኣእማን ን5 ካልኢት', 'ti'), `28${N}ኣእማን ን5${N}ካልኢት`);

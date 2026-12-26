@@ -10,6 +10,10 @@ const locales = new URL('../locales/', import.meta.url);
 /** A file of texts, by its path from locales/. */
 export const readTexts = (path: string): Texts => JSON.parse(readFileSync(new URL(path, locales), 'utf8'));
 
+/** The same texts, each one changed. */
+export const mapTexts = (texts: Texts, change: (text: string, key: string) => string): Texts =>
+  Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, change(text, key)]));
+
 /** Replaces the files of a language. A soft hyphen is written as an escape, or nobody would see it. */
 export function writeLanguage(lang: string, files: ReadonlyMap<string, Texts>): void {
   const folder = new URL(`${lang}/`, locales);

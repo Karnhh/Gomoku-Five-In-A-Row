@@ -33,7 +33,8 @@ test('a browser gets its own kind of English', () => {
   for (const tag of ['en-GB', 'en-AU', 'en-IN', 'en-NZ', 'en-CA']) assert.equal(suited(tag), 'en-GB', tag);
   assert.equal(suited('de-AT'), 'de');
   assert.equal(suited('hrx'), 'hrx');
-  for (const tag of ['got-Runr', 'yua-Maya', 'th-x-laisue', 'hrx-x-boll']) assert.equal(suited(tag), tag);
+  for (const tag of ['got-Runr', 'yua-Maya', 'th-x-laisue', 'hrx-x-boll', 'sm-x-nomarks'])
+    assert.equal(suited(tag), tag);
   assert.equal(suited('yua-Maya-MX'), 'yua-Maya');
   assert.equal(suited('yua'), 'yua');
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish
@@ -65,7 +66,7 @@ test('finds a language by its own name, the name readers use, or its code', () =
 
 test('the languages of the sources page have a name in scripts whose names Chrome lacks', () => {
   for (const page of ['ka', 'ne', 'yue', 'udm'])
-    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne', 'te', 'tcy', 'ace', 'sat', 'cy', 'it'])
+    for (const code of ['bci', 'yua', 'udm', 'ti', 'ne', 'te', 'tcy', 'ace', 'sat', 'cy', 'it', 'sm'])
       if (code !== page) assert.ok(namesOf(page).has(code), `${code} in ${page}`);
 });
 
