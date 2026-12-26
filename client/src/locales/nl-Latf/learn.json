@@ -100,7 +100,7 @@
   "thereIsBonusBestMove": "Er is een voordeel bij: de beſte zet van de vorige ronde wordt in de volgende als eerſte geprobeerd, zodat α–β meer ſnoeit.",
   "allSearchingRunsInWeb": "Al het zoeken gebeurt in een Web Worker, los van de pagina, zodat het ſcherm nooit vaſtloopt tijdens het nadenken.",
   "scoresComeFromEvalAt": "<b>Een ſchatting, geen bewijs</b> De ſcores komen van Eval op een beperkte diepte. Eén halve zet verder kan het advies veranderen.",
-  "threatOneMovePastSearch": "<b>Voorbij de grens is niets te zien</b> Een dreiging die één zet voorbij de zoekdiepte ligt, blijft onzichtbaar. De gebruikelijke oploſſing is quieſcence ſearch: doorzoeken tot de ſtand ruſtig is. Dat doet deze ſite nog niet.",
+  "threatOneMovePastSearch": "<b>Voorbij de grens is niets te zien</b> Een dreiging die één zet voorbij de zoekdiepte ligt, blijft onzichtbaar. De gebruikelijke oploſſing is quiescence search: doorzoeken tot de ſtand ruſtig is. Dat doet deze ſite nog niet.",
   "atOddDepthsOurSide": "<b>De ſcore ſchommelt tuſſen oneven en even dieptes</b> Bij oneven dieptes heeft onze kant één zet meer gedaan dan de tegenſtander, dus Eval valt hoger uit dan bij even dieptes, zoals de tabel in deel 8 laat zien. Vergelijk alleen ſcores van dezelfde diepte.",
   "keeping1014MovesPer": "<b>Zetten die vooraf afvallen</b> 10–14 zetten per knoop houden is ſnel, maar kan een goede ongewone zet miſſen.",
   "fiveInRowWithoutExtra": "<b>De eerſte ſpeler is in het voordeel</b> Voor vijf op een rij zonder extra regels op een bord van 15×15 is bewezen dat zwart met perfect ſpel wint (Allis et al.), met geſpecialiſeerde zoekmethoden en niet met de gewone α–β van deze ſite.",

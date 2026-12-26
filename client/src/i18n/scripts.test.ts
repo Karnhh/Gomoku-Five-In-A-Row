@@ -49,7 +49,11 @@ test('a new Arabic word needs its sound', () => {
 
 test('spells Tumbuka as before the reform and in Mwangwego', () => {
   assert.equal(inOldSpelling('Ŵanthu ŵa cilengiwa, chipambano {n}'), 'Banthu ba chilengiwa, chipambano {n}');
-  assert.equal(inOldSpelling('Tic-Tac-Toe, O(bᵐ)'), 'Tic-Tac-Toe, O(bᵐ)');
+  // a name of the English text stays, also one letter: move C is not "Ch"
+  assert.equal(
+    inOldSpelling('Sitepe C, Mac na O(cᵐ): cakwamba', 'Move C, a Mac and O(cᵐ)'),
+    'Sitepe C, Mac na O(cᵐ): chakwamba',
+  );
   assert.equal(inMwangwego('Ŵanthu ŵa {n}'), '𖸁𖸭𖸵𖸓𖸣 𖸁𖸭 {n}');
 });
 

@@ -110,8 +110,9 @@
 .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
   flex-basis: clamp(0%, (391px - 100%) * 999, 27%);
 }
+/* Three choices in a row leave 80 px for a word like "Jamtongto" on the smallest phones. */
 @media (max-width: 340px) {
-  .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
+  .setup-card .field > .seg > button {
     padding-inline: 3px;
     font-size: 14px;
   }

@@ -315,6 +315,14 @@
     white-space: normal;
   }
 }
+@media (max-width: 340px) {
+  :root[lang|='tum'] .data-table {
+    font-size: 12px;
+  }
+  :root[lang|='tum'] .data-table :is(th, td) {
+    padding-inline: 2px;
+  }
+}
 /* The pickers above the analysis board follow the width of the board's own column, which is
    narrow both on a phone held upright and on one held sideways (where it has half the screen):
    first tighter buttons so each fits beside its label, then the label above a picker that fills

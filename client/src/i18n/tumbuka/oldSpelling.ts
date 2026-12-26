@@ -2,20 +2,17 @@
 // "chaka", where the official one has "ŵanthu" and "caka".
 import { FORMULAS, MARKS } from '../markup.ts';
 
-/** What stays as it is: the marks of a message, formulas and names. */
-const KEPT = new RegExp(
-  `${MARKS.source}|${FORMULAS.source}|\\b(?:JSON schema|quiescence search|Connect Four|Tic[- ]Tac[- ]Toe|Continuity|Control|Halloween|chess|Neuro-[Ss]ymbolic|neuro-symbolic|symbolic|[Cc]amera|Space|Mac|back|facing|Logic-LM|TypeScript|Vercel)\\b`,
-  'gu',
-);
 const LETTERS: Record<string, string> = { ŵ: 'b', Ŵ: 'B', c: 'ch', C: 'Ch' };
 
-export function inOldSpelling(text: string): string {
-  let out = '';
-  let at = 0;
-  const spell = (part: string) => part.replace(/[ŵŴ]|[cC](?!h)/g, (letter) => LETTERS[letter]);
-  for (const kept of text.matchAll(KEPT)) {
-    out += spell(text.slice(at, kept.index)) + kept[0];
-    at = kept.index + kept[0].length;
-  }
-  return out + spell(text.slice(at));
+/** What stays as it is, the marks of a message and formulas, or a word. */
+const PART = new RegExp(`(${MARKS.source}|${FORMULAS.source})|[\\p{L}'’]+`, 'gu');
+/** Names of scripts, in the names of the languages. */
+const NAMES = ['Kufic'];
+
+/** A word that the English text has too is a name or a term, such as "Mac" or "symbolic", and stays. */
+export function inOldSpelling(text: string, english = ''): string {
+  const names = new Set([...NAMES, ...(english.match(/\p{L}+/gu) ?? [])]);
+  return text.replace(PART, (part: string, mark?: string) =>
+    mark || names.has(part) ? part : part.replace(/[ŵŴ]|[cC](?!h)/g, (letter) => LETTERS[letter]),
+  );
 }

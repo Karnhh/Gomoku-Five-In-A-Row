@@ -222,7 +222,7 @@
   "sameSamplePositionBlackTo": "umo malibwe ghaliri kwenekura, mwaŵi wa Cifipa",
   "nodesSoFar": "Manodi mpaka sono",
   "timeSoFarMs": "Nyengo mpaka sono (ms)",
-  "bestMove": "Sitepe liwemi comene",
+  "bestMove": "Sitepe liwemi",
   "timeRanOutDuringDepth": "Nyengo yikamara mu kuzama {next}, ntheura tikutora zgoro la kuzama {depth}, uko kukamalizgika. Kuzama kose kwakwamba pamoza kukutora nyengo yicoko kujumpha kwaumaliro pera.",
   "twoPlyExampleTree": "Ciyelezgero ca khuni la maseŵero la masitepe 2",
   "skipToEnd": "Lutani ku umaliro",

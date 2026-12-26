@@ -2,7 +2,10 @@
 import { FORMULAS, MARKS } from '../markup.ts';
 
 /** What stays as it is: the marks of a message, formulas and names. */
-const KEPT = new RegExp(`${MARKS.source}|${FORMULAS.source}|TypeScript|flash-lite`, 'gu');
+const KEPT = new RegExp(
+  `${MARKS.source}|${FORMULAS.source}|TypeScript|flash-lite|Desk View|Fontsource|quiescence search`,
+  'gu',
+);
 
 /** Before these letters it ends a part of a word: "basis-vormen". */
 const LONG = /s(?=[^\P{L}bdfghrvwz])/gu;
