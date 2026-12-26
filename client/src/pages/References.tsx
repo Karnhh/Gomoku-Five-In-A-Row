@@ -50,6 +50,7 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['sat', 'Santali', SMOL, wikipedia('sat')],
   ['ace', 'Acehnese', SMOL, wikipedia('ace')],
   ['cy', 'Welsh', wikipedia('cy')],
+  ['it', 'Italian', wikipedia('it')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
 ];

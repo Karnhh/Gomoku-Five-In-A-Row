@@ -36,32 +36,38 @@ function facingOf(device: MediaDeviceInfo): Facing {
   if (modes.includes('environment')) return 'back';
   if (modes.includes('user')) return 'front';
   const label = device.label.toLowerCase();
-  if (/back|rear|environment|world|bakre|rück|hint|tyln|tył|หลัง|背面|後|후면|\bsau\b|задн|тыл|πίσω/.test(label))
+  if (
+    /back|rear|environment|world|bakre|rück|hint|tyln|tył|หลัง|背面|後|posterior|후면|\bsau\b|задн|тыл|πίσω/.test(label)
+  )
     return 'back';
-  if (/front|user|\bface\b|selfie|främre|vord|vorn|przedni|przód|หน้า|前|전면|trước|фронт|передн|μπροστ/.test(label))
+  if (
+    /front|user|\bface\b|selfie|främre|vord|vorn|przedni|przód|หน้า|前|anterior|frontale|전면|trước|фронт|передн|μπροστ/.test(
+      label,
+    )
+  )
     return 'front'; // not the FaceTime camera of a Mac
   return 'unknown';
 }
 
 /** Names as macOS, iOS and Android give them, in English, Thai, Vietnamese, Japanese, Korean, Cantonese,
- * German, Swedish, Polish, Greek and Russian (the phones of Udmurt readers speak it). */
+ * German, Swedish, Polish, Italian, Greek and Russian (the phones of Udmurt readers speak it). */
 function kindOf(label: string): Kind {
   const l = label.toLowerCase();
   if (
-    /desk ?view|โต๊ะ|デスクビュー|桌上視角|schreibtisch|bordsvisning|blatu|데스크 ?뷰|обзор.? стола|προβολή γραφείου/.test(
+    /desk ?view|โต๊ะ|デスクビュー|桌上視角|schreibtisch|bordsvisning|panoramica scrivania|blatu|데스크 ?뷰|обзор.? стола|προβολή γραφείου/.test(
       l,
     )
   )
     return 'desk';
   if (/iphone/.test(l)) return 'iphone';
   if (
-    /dual|triple|dubbel|trippel|podwójn|potrójn|คู่|สามตัว|สามเลนส์|デュアル|トリプル|雙|三鏡|듀얼|트리플|kép|двойн|тройн|διπλ|τριπλ/.test(
+    /dual|triple|dubbel|trippel|podwójn|potrójn|คู่|สามตัว|สามเลนส์|デュアル|トリプル|雙|三鏡|듀얼|트리플|doppi|tripl[aoi]\b|kép|двойн|тройн|διπλ|τριπλ/.test(
       l,
     )
   )
     return 'multi';
   const ultra =
-    /ultra[ -]?(wide|weit|vid)|อัลตร้าไวด์|อัลตราไวด์|超広角|超廣角|ultraszerok|울트라 ?와이드|초광각|(cực|siêu) rộng|(сверх|ультра) ?широк|υπερευρ/;
+    /ultra[ -]?(wide|weit|vid)|อัลตร้าไวด์|อัลตราไวด์|超広角|超廣角|ultraszerok|ultra-?grandangol|울트라 ?와이드|초광각|(cực|siêu) rộng|(сверх|ультра) ?широк|υπερευρ/;
   if (ultra.test(l)) return 'ultra';
   if (/tele|เทเล|望遠|遠攝|長焦|망원/.test(l)) return 'tele';
   return null;
