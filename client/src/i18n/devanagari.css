@@ -1,4 +1,4 @@
-/* Nepali and Konkani. Every current system has a font for its letters, so nobody downloads one: many readers have a
+/* Nepali, Konkani, Bhojpuri, and Punjabi for readers of Hindi. Every current system has a font for its letters, so nobody downloads one: many readers have a
    slow connection. Only where there is none (some Linux) the browser fetches IBM Plex Sans Devanagari, the
    same design as the site's font, from this site. Latin letters and signs keep the site's font. */
 @font-face {
@@ -30,13 +30,14 @@
       format('woff2');
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF;
 }
-:is([lang|='ne'], [lang='kok']) {
+:is([lang|='ne'], [lang='kok'], [lang='bho'], [lang='pa-Deva']) {
   --font: 'Devanagari', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Devanagari', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
 }
 /* The line along the top joins the letters of a word: any space between them would tear it. */
-:is(:lang(ne), [lang='kok']) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+:is(:lang(ne), [lang='kok'], [lang='bho'], [lang='pa-Deva'])
+  :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
   letter-spacing: normal !important;
 }
 /* Numbered lists count in the same digits as the sentences: Nepali ones, Konkani has those of English here. */
@@ -44,6 +45,6 @@
   list-style-type: devanagari;
 }
 /* Vowels stand above and below the letters. */
-:is(:lang(ne), [lang='kok']) :is(p, li, .callout) {
+:is(:lang(ne), [lang='kok'], [lang='bho'], [lang='pa-Deva']) :is(p, li, .callout) {
   line-height: 1.75;
 }

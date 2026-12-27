@@ -3,7 +3,7 @@
 
 /** One entry in the language menu. */
 export interface Language {
-  /** BCP 47 tag; a language written in two scripts gets one entry per script (pa-Guru, pa-Arab). */
+  /** BCP 47 tag; a language written in two scripts gets one entry per script (pa, pa-Arab). */
   code: string;
   /** Its name in the language itself, so its readers can find it whatever the page is in. */
   name: string;
@@ -76,6 +76,8 @@ export const allLanguages = [
   { code: 'sv', name: 'Svenska' },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski' },
+  { code: 'sr', name: 'Српски' },
+  { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)' },
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'it', name: 'Italiano' },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
@@ -91,6 +93,15 @@ export const allLanguages = [
     name: 'Hunsrickisch',
     english: 'Hunsrik, German style',
     numbersLike: 'pt',
+    pluralsLike: 'de',
+  },
+  { code: 'eo', name: 'Esperanto', letters: 'aŝ', numbersLike: 'fr', pluralsLike: 'de' }, // 1 234,5
+  {
+    code: 'eo-Shaw', // the alphabet named after Shaw, as John Wesley Starling arranged it for Esperanto
+    name: '𐑧𐑕𐑐𐑧𐑮𐑨𐑵𐑑𐑩',
+    english: 'Esperanto (Shavian)',
+    font: { family: 'Shavian', letter: '𐑧' },
+    numbersLike: 'fr',
     pluralsLike: 'de',
   },
   {
@@ -171,6 +182,38 @@ export const allLanguages = [
   { code: 'fa', name: 'فارسی' },
   { code: 'ur', name: 'اردو' },
   { code: 'ur-Latn', name: 'Roman Urdu', english: 'Urdu (Latin letters)' },
+  // Punjabi counts in lakhs, 12,34,567.8, in India; not every browser knows
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'hi' },
+  {
+    code: 'pa-Arab',
+    name: 'پنجابی',
+    english: 'Punjabi (Shahmukhi)',
+    numbersLike: 'en-GB-u-nu-latn', // 1,234,567.8 in Pakistan
+    pluralsLike: 'hi',
+  },
+  {
+    code: 'pa-Latn', // as people type it; no spelling is official
+    name: 'Punjabi',
+    english: 'Punjabi (Latin letters)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'hi',
+  },
+  {
+    code: 'pa-Deva',
+    name: 'पंजाबी',
+    english: 'Punjabi (Devanagari)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'hi',
+  },
+  {
+    code: 'pa-Mahj', // the account books of merchants, until the 20th century
+    name: '𑅨𑅛𑅪',
+    short: 'MAH',
+    english: 'Punjabi (Mahajani)',
+    font: { family: 'Mahajani', letter: '𑅨' },
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'hi',
+  },
   {
     code: 'zgh-Tfng',
     name: 'ⵜⴰⵎⴰⵣⵉⵖⵜ',
@@ -233,6 +276,23 @@ export const allLanguages = [
   },
   { code: 'ti', name: 'ትግርኛ' },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
+  { code: 'bho', name: 'भोजपुरी', english: 'Bhojpuri', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'id' }, // one form: a noun after a number stays as it is
+  {
+    code: 'bho-Kthi', // the hand of the scribes of Bihar, until the 20th century
+    name: '𑂦𑂷𑂔𑂣𑂳𑂩𑂲',
+    short: 'KAI',
+    english: 'Bhojpuri (Kaithi)',
+    font: { family: 'Kaithi', letter: '𑂦' },
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'id',
+  },
+  {
+    code: 'bho-Latn',
+    name: 'Bhojpuri',
+    english: 'Bhojpuri (Latin letters)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'id',
+  },
   // Konkani counts in lakhs, 12,34,567.8; not every browser knows
   { code: 'kok', name: 'कोंकणी', english: 'Konkani', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'mr' }, // browsers take "gom", Goan Konkani, for this
   {
@@ -397,6 +457,22 @@ export const allLanguages = [
     english: 'Acehnese',
     numbersLike: 'id', // 10.000 and 0,45
     pluralsLike: 'id', // one form
+  },
+  { code: 'ban', name: 'Basa Bali', english: 'Balinese', numbersLike: 'id', pluralsLike: 'id' },
+  {
+    code: 'ban-Bali',
+    name: 'ᬩᬲᬩᬮᬶ',
+    english: 'Balinese (Balinese script)',
+    font: { family: 'Balinese', letter: 'ᬩ' },
+    numbersLike: 'id',
+    pluralsLike: 'id',
+  },
+  {
+    code: 'tet',
+    name: 'Tetun',
+    english: 'Tetum',
+    numbersLike: 'pt', // 1.234,5
+    pluralsLike: 'id', // one form: a noun after a number does not change
   },
   { code: 'yue', name: '廣東話' },
   { code: 'ja', name: '日本語' },

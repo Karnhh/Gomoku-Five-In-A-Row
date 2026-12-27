@@ -1,0 +1,11 @@
+{
+  "tagline": "Igrači naizmenično stavljaju kamen na tablu 15 × 15.\nPobeđuje pet u nizu, u bilo kom pravcu.",
+  "taglineNarrow": "Igrači naizmenično\nstavljaju kamen na\ntablu 15 × 15. Pobeđuje\npet u nizu, u bilo kom pravcu.",
+  "fiveInRow": "Pet u nizu",
+  "playNow": "Igrajte",
+  "exampleGame": "Primer partije",
+  "pauseGameReplay": "Zaustavi prikaz partije",
+  "resumeGameReplay": "Nastavi prikaz partije",
+  "gameReplay": "Prikaz partije",
+  "move": "Potez {move}"
+}

@@ -2,6 +2,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { giveCameras } from './support/cameras.ts';
 import type { FakeCamera } from './support/cameras.ts';
+import { pattern } from './support/texts.ts';
 import { expect, test } from './support/visitor.ts';
 import type { Visitor, VisitorOptions } from './support/visitor.ts';
 
@@ -26,6 +27,8 @@ const MAC: FakeCamera[] = [
 const view = (page: Page) => page.locator('.ns-camera');
 const on = (page: Page) => page.evaluate(() => window.fakes.log.on);
 const shutter = (visitor: Visitor) => visitor.button('photo.takePhoto', view(visitor.page));
+/** A camera in the list: its own name and what the site says of it. */
+const named = (visitor: Visitor, camera: string, key: string) => pattern(`${camera} (${visitor.text(key)})`);
 
 /** Opens the camera on the analysis page. */
 async function openCamera(
@@ -86,9 +89,9 @@ test('every lens is offered by a name that says what it is', async ({ visit }) =
   const visitor = await openCamera(visit, IPHONE);
   const options = view(visitor.page).locator('option');
   await expect(options).toHaveText([
-    `Back Camera (${visitor.text('photo.mainLensRecommended')})`,
-    `Back Dual Wide Camera (${visitor.text('photo.severalLensesInOnePhone')})`,
-    `Back Ultra Wide Camera (${visitor.text('photo.extraWideCurvedEdges')})`,
+    named(visitor, 'Back Camera', 'photo.mainLensRecommended'),
+    named(visitor, 'Back Dual Wide Camera', 'photo.severalLensesInOnePhone'),
+    named(visitor, 'Back Ultra Wide Camera', 'photo.extraWideCurvedEdges'),
     'Front Camera',
   ]);
   await view(visitor.page).locator('select').selectOption('front');
@@ -98,9 +101,9 @@ test('every lens is offered by a name that says what it is', async ({ visit }) =
 test('a Mac offers its own camera, the iPhone and Desk View', async ({ visit }) => {
   const visitor = await openCamera(visit, MAC, { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
   await expect(view(visitor.page).locator('option')).toHaveText([
-    `Pat Desk View Camera (${visitor.text('photo.looksDownAtDeskGood')})`,
-    `Pat Camera (${visitor.text('photo.iphoneCameraThroughContinuityCamera')})`,
-    `FaceTime HD Camera (${visitor.text('photo.builtInCamera')})`,
+    named(visitor, 'Pat Desk View Camera', 'photo.looksDownAtDeskGood'),
+    named(visitor, 'Pat Camera', 'photo.iphoneCameraThroughContinuityCamera'),
+    named(visitor, 'FaceTime HD Camera', 'photo.builtInCamera'),
   ]);
 });
 
@@ -123,9 +126,9 @@ for (const [lang, mac, phone, desk] of [
       { lang, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
     );
     await expect(view(visitor.page).locator('option')).toHaveText([
-      `${desk} (${visitor.text('photo.looksDownAtDeskGood')})`,
-      `${phone} (${visitor.text('photo.iphoneCameraThroughContinuityCamera')})`,
-      `${mac} (${visitor.text('photo.builtInCamera')})`,
+      named(visitor, desk, 'photo.looksDownAtDeskGood'),
+      named(visitor, phone, 'photo.iphoneCameraThroughContinuityCamera'),
+      named(visitor, mac, 'photo.builtInCamera'),
     ]);
   });
 
@@ -170,6 +173,7 @@ test('night mode makes a dark picture brighter', async ({ visit }) => {
   const { page } = visitor;
   await visitor.button('photo.cameraSettings').click();
   await view(page).locator('input[type=checkbox]').last().check();
+  await visitor.pause(); // the shutter can come to lie where the box was
   await shutter(visitor).click();
   await expect(page.locator('.ns-shot img')).toBeVisible();
   const [red, green, blue] = await colorOf(page.locator('.ns-shot img'));
@@ -183,6 +187,7 @@ test('a failed night frame leaves both retry and close available', async ({ visi
   const { page } = visitor;
   await visitor.button('photo.cameraSettings').click();
   await view(page).locator('input[type=checkbox]').last().check();
+  await visitor.pause(); // the shutter can come to lie where the box was
   await page.evaluate(() => {
     const canvas = CanvasRenderingContext2D.prototype;
     const original = canvas.getImageData;
@@ -192,7 +197,7 @@ test('a failed night frame leaves both retry and close available', async ({ visi
     };
   });
   await shutter(visitor).click();
-  await expect(view(page).getByRole('alert')).toHaveText(visitor.text('common.tryAgain'));
+  await expect(view(page).getByRole('alert')).toHaveText(visitor.shown('common.tryAgain'));
   await expect(shutter(visitor)).toBeEnabled();
   await expect(visitor.button('photo.closeCamera')).toBeEnabled();
   await expect(page.locator('.ns-shot img')).toHaveCount(0);
@@ -208,7 +213,7 @@ test('a failed JPEG can be dismissed and releases the camera', async ({ visit })
     HTMLCanvasElement.prototype.toBlob = (done) => done(null);
   });
   await shutter(visitor).click();
-  await expect(view(page).getByRole('alert')).toHaveText(visitor.text('common.tryAgain'));
+  await expect(view(page).getByRole('alert')).toHaveText(visitor.shown('common.tryAgain'));
   await visitor.button('photo.closeCamera').click();
   await expect.poll(() => on(page)).toEqual([]);
 });
@@ -217,11 +222,11 @@ test('a refused or missing camera is explained, and can be tried again', async (
   const visitor = await openCamera(visit, []);
   const { page } = visitor;
   const problem = view(page).getByRole('alert');
-  await expect(problem).toHaveText(visitor.text('photo.noCameraWasFoundOn'));
+  await expect(problem).toHaveText(visitor.shown('photo.noCameraWasFoundOn'));
   await page.evaluate((cameras) => Object.assign(window.fakes, { cameras, denied: true }), IPHONE);
   await visitor.button('photo.closeCamera').click();
   await visitor.button('photo.openCamera').click();
-  await expect(problem).toHaveText(visitor.text('photo.browserIsNotAllowedTo'));
+  await expect(problem).toHaveText(visitor.shown('photo.browserIsNotAllowedTo'));
   await page.evaluate(() => Object.assign(window.fakes, { denied: false }));
   await visitor.button('photo.closeCamera').click();
   await visitor.button('photo.openCamera').click();
@@ -236,7 +241,7 @@ test('a chosen camera that another app uses does not stand in the way of the oth
   const { page } = visitor;
   await expect(shutter(visitor)).toBeEnabled();
   await view(page).locator('select').selectOption('phone');
-  await expect(view(page).getByRole('alert')).toHaveText(visitor.text('photo.cameraCouldNotStartAnother'));
+  await expect(view(page).getByRole('alert')).toHaveText(visitor.shown('photo.cameraCouldNotStartAnother'));
   await expect(view(page).locator('video')).toBeHidden();
   await view(page).locator('select').selectOption('desk');
   await expect.poll(() => on(page)).toEqual(['desk']);

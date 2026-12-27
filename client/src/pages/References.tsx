@@ -89,6 +89,17 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
       url: 'https://www.unicode.org/L2/L2020/20264-goyakanadi.pdf',
     },
   ],
+  ['sr', 'Srpski', wikipedia('sr')],
+  ['pa', 'Punjabi', SMOL, GATITOS, wikipedia('pa'), wikipedia('pnb')],
+  ['bho', 'Bhojpuri', GATITOS, FINEWEB, wikipedia('bh')],
+  [
+    'eo',
+    'Esperanto',
+    wikipedia('eo'),
+    { name: 'La Ŝava Alfabeto (J. W. Starling)', url: 'http://esperanto.us/sxava_alfabeto/' },
+  ],
+  ['ban', 'Basa Bali', GATITOS, FINEWEB, wikipedia('ban')],
+  ['tet', 'Tetun', GATITOS, FINEWEB, wikipedia('tet')],
   ['tn', 'Setswana', SMOL, FINEWEB, wikipedia('tn')],
   ['dv', 'Dhivehi', SMOL, FINEWEB, wikipedia('dv')],
   ['ar', 'Arabic', SMOL, wikipedia('ar')],
@@ -288,9 +299,9 @@ export default function References() {
             License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
-            Noto Sans Ethiopic, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Ol Chiki, Noto Sans Tifinagh, Noto Sans
-            Thaana (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
-            {t('references.fontFilesFromFontsourceServed')}
+            Noto Sans Ethiopic, Noto Sans Gurmukhi, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Malayalam, Noto Sans
+            Ol Chiki, Noto Sans Tifinagh, Noto Sans Thaana (The Noto Project Authors)&nbsp;· SIL Open Font License
+            1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
             Noto Sans Egyptian Hieroglyphs (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}

@@ -1,0 +1,41 @@
+/* The letters of Punjabi in India. Every current system has a font for them, so nobody downloads one. Only where there
+   is none (some Linux) the browser fetches Noto Sans Gurmukhi from this site. Latin letters, digits and signs keep the
+   site's font. */
+@font-face {
+  font-family: 'Gurmukhi';
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local('NotoSansGurmukhi-Regular'),
+    local('Noto Sans Gurmukhi'),
+    local('Nirmala UI'),
+    local('GurmukhiMN'),
+    url('@fontsource/noto-sans-gurmukhi/files/noto-sans-gurmukhi-gurmukhi-400-normal.woff2') format('woff2');
+  unicode-range: U+0A00-0A7F, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Gurmukhi';
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local('NotoSansGurmukhi-SemiBold'),
+    local('NotoSansGurmukhi-Bold'),
+    local('Noto Sans Gurmukhi Bold'),
+    local('Nirmala UI Bold'),
+    local('GurmukhiMN-Bold'),
+    url('@fontsource/noto-sans-gurmukhi/files/noto-sans-gurmukhi-gurmukhi-600-normal.woff2') format('woff2');
+  unicode-range: U+0A00-0A7F, U+0964-0965, U+200C-200D, U+25CC;
+}
+[lang='pa'] {
+  --font: 'Gurmukhi', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Gurmukhi', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* The line along the top joins the letters of a word: any space between them would tear it. */
+[lang='pa'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+/* Vowels stand above and below the letters. */
+[lang='pa'] :is(p, li, .callout) {
+  line-height: 1.75;
+}

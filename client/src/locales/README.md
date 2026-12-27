@@ -12,7 +12,7 @@ A visitor downloads only the language they read, and that of their browser once 
 
 ## Add a language
 
-1. Add an entry to `allLanguages` in [`i18n/catalog.ts`](../i18n/catalog.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. Use one entry per script (e.g. `pa-Guru`, `pa-Arab`) or spelling. Use a private subtag such as `hrx-x-boll` if no registered tag fits. Give `english`, `numbersLike` and `pluralsLike` where browsers lack a name or the rules: Chrome knows few small languages.
+1. Add an entry to `allLanguages` in [`i18n/catalog.ts`](../i18n/catalog.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. Use one entry per script (e.g. `pa`, `pa-Arab`) or spelling. Use a private subtag such as `hrx-x-boll` if no registered tag fits. Give `english`, `numbersLike` and `pluralsLike` where browsers lack a name or the rules: Chrome knows few small languages.
 2. Create a folder named after the tag. Start with one translated file using the keys from `en-US/`. Omit untranslated keys and files so the site can show English there. In `photo.cameraSideWords`, separate the words for the front and back cameras with a literal `|`.
 3. Run `npm run test:i18n` from the project root. It counts translated keys for each draft and checks placeholders, plural forms and script rules.
 4. Run `npm run dev` and select the draft from the language menu. Check numbers, text direction, fonts and the fallback for unfinished pages. Only the local development server and the Vercel preview of the `dev` branch include draft bundles.
@@ -190,6 +190,30 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 ## Konkani
 
 `kok` (Devanagari) and six other scripts: `kok-Latn`, `kok-Knda`, `kok-Mlym`, `kok-Arab`, `kok-Modi`, `kok-x-kandevi`. [`kok.md`](kok.md) has the words chosen and how each script is spelled.
+
+## Serbian
+
+`sr` (Cyrillic) and `sr-Latn`, letter for letter. [`sr.md`](sr.md) has the words chosen.
+
+## Punjabi
+
+`pa` (Gurmukhi) and four other scripts: `pa-Arab` (Shahmukhi, of Pakistan), `pa-Latn`, `pa-Deva`, `pa-Mahj` (Mahajani, of the merchants). [`pa.md`](pa.md) has the words chosen, and what a new word needs in Shahmukhi.
+
+## Bhojpuri
+
+`bho` (Devanagari), `bho-Kthi` (Kaithi) and `bho-Latn`. [`bho.md`](bho.md) has the words chosen.
+
+## Esperanto
+
+`eo` and `eo-Shaw`, in the alphabet named after Bernard Shaw. [`eo.md`](eo.md) has the words chosen.
+
+## Balinese
+
+`ban` and `ban-Bali`, in the Balinese script. [`ban.md`](ban.md) has the words chosen, where to write `é`, and the rules of the script.
+
+## Tetum
+
+[`tet.md`](tet.md) has the words chosen.
 
 ## Dutch
 
