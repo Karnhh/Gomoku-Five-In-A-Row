@@ -1,4 +1,4 @@
-// Konkani in Roman letters, as Goa has printed it since the 16th century, in the spelling of the Thomas Stephens
+// Konkani in Roman letters, as Goa has printed it since 1622, in the spelling of the Thomas Stephens
 // Konknni Kendr: a is o and ā is a, the letters of the roof of the mouth are double, x is sh, and an m at the end
 // makes the vowel before it nasal. New words keep the spelling they have in English.
 import { firstLetters, upper } from '../capitals.ts';
