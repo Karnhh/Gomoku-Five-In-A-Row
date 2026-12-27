@@ -2,7 +2,8 @@
 // those of Urdu; the table is that of the article on Konkani alphabets. It has no letters of their own for ण and ळ.
 import { turned } from '../rightToLeft.ts';
 import { WORD } from './romi.ts';
-import { spoken, type Syllable } from './syllables.ts';
+import type { Syllable } from '../devanagari/syllables.ts';
+import { spoken } from './speech.ts';
 
 const H = 'ھ'; // breath behind another consonant
 const CONSONANTS: Record<string, string> = {

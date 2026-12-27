@@ -3,7 +3,8 @@
 // makes the vowel before it nasal. New words keep the spelling they have in English.
 import { firstLetters, upper } from '../capitals.ts';
 import shared from './shared.json' with { type: 'json' };
-import { spoken, type Syllable } from './syllables.ts';
+import type { Syllable } from '../devanagari/syllables.ts';
+import { spoken } from './speech.ts';
 
 const CONSONANTS: Record<string, string> = {
   ...{ क: 'k', ख: 'kh', ग: 'g', घ: 'gh', च: 'ch', छ: 'chh', ज: 'z', झ: 'zh', ञ: 'n' },

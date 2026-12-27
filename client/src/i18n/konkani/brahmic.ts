@@ -1,6 +1,8 @@
 // Konkani in the sister scripts of Devanagari: Kannada letters in Karnataka, Malayalam letters in Kerala, and Modi,
 // the running hand of the old offices. Unicode gives a letter the same place in each of the first three blocks.
-import { spoken, type Syllable } from './syllables.ts';
+import type { Syllable } from '../devanagari/syllables.ts';
+import { spoken } from './speech.ts';
+import { inOrder, LetterTable } from '../letterTable.ts';
 import { WORD } from './romi.ts';
 
 const SILENT = '्';
@@ -77,25 +79,27 @@ export const inMalayalam = (text: string): string =>
   text.replace(WORD, (word) => inBlock(word, 0x400, MALAYALAM, joinedNasals));
 
 /** Modi has its letters in the order of Devanagari, and one sign each for both kinds of i and of u. */
-const MODI = new Map([
-  ...[...'अआइईउऊऋ'].map((letter, i) => [letter, 0x11600 + [0, 1, 3, 3, 4, 4, 6][i]] as const),
-  ...[...'एऐओऔ'].map((letter, i) => [letter, 0x1160a + i] as const),
-  ...[...'कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ'].map((letter, i) => [letter, 0x1160e + i] as const),
-  ...[...'ािीुूृ'].map((sign, i) => [sign, 0x11630 + [0, 2, 2, 3, 3, 5][i]] as const),
-  ...[...'ेैोौं'].map((sign, i) => [sign, 0x11639 + i] as const),
-  ...([
-    ['ऱ', 0x11628],
-    ['्', 0x1163f],
-    ['ॅ', 0x11640],
-    ['ँ', 0x1163d],
-  ] as const),
-]);
-const modiLetter = (letter: string): string => {
-  const at = MODI.get(letter);
-  if (at === undefined) throw new Error(`No Modi letter for ${letter}`);
-  return String.fromCodePoint(at);
-};
+const MODI = new LetterTable(
+  'Modi',
+  [
+    ...inOrder('अआ', 0x11600),
+    ...inOrder('ई', 0x11603),
+    ...inOrder('उ', 0x11604),
+    ...inOrder('ऋ', 0x11606),
+    ...inOrder('एऐओऔ', 0x1160a),
+    ...inOrder('कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ', 0x1160e),
+    ...inOrder('ा', 0x11630),
+    ...inOrder('िु', 0x11632),
+    ...inOrder('ृ', 0x11635),
+    ...inOrder('ेैोौं', 0x11639),
+    ['ऱ', '\u{11628}'],
+    ['्', '\u{1163f}'],
+    ['ॅ', '\u{11640}'],
+    ['ँ', '\u{1163d}'],
+  ],
+  { इ: 'ई', ऊ: 'उ', 'ी': 'ि', 'ू': 'ु' },
+);
 
 /** Modi is written as Devanagari is, letter by letter. */
 export const inModi = (text: string): string =>
-  text.replace(WORD, (word) => [...word.replaceAll('ॉ', 'ाॅ').replaceAll('ऑ', 'आॅ')].map(modiLetter).join(''));
+  text.replace(WORD, (word) => MODI.spell(word.replaceAll('ॉ', 'ाॅ').replaceAll('ऑ', 'आॅ')));
