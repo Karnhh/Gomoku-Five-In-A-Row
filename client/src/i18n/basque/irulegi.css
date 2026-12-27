@@ -23,6 +23,9 @@
 [lang='eu-x-irulegi'] {
   word-break: keep-all;
 }
+[lang='eu-x-irulegi'] .cite a {
+  word-break: normal; /* web addresses are in Latin letters and may be divided */
+}
 /* Any space between the letters of a syllable would keep them from joining. */
 [lang='eu-x-irulegi'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
   letter-spacing: normal !important;
