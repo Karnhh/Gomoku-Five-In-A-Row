@@ -9,6 +9,7 @@ export function firstLetters(english: string, letter: string): RegExp {
   if (/^\{\w+, plural, [^{]*\{\p{Lu}/u.test(english)) starts.push('^\\{\\w+, plural, .*(?:=\\d+|other) \\{');
   if (!/^\s*\p{Ll}/u.test(english)) starts.push('^\\s*(?:<b>)?');
   if (!/“\p{Ll}/u.test(english)) starts.push('“');
+  if (/<\/b> \p{Lu}/u.test(english)) starts.push('</b> ');
   return new RegExp(`(?<=${starts.join('|')})${letter}`, 'gu');
 }
 
