@@ -328,6 +328,9 @@
   :root:is([lang|='tum'], [lang|='kok'], [lang|='eu']) .data-table :is(th, td) {
     padding-inline: 2px;
   }
+  :root:lang(kok-Mlym) .data-table th {
+    font-size: 10.5px; /* the widest letters of all, in the fonts of Android and Windows */
+  }
 }
 /* The pickers above the analysis board follow the width of the board's own column, which is
    narrow both on a phone held upright and on one held sideways (where it has half the screen):
