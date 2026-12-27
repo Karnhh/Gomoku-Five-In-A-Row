@@ -70,6 +70,8 @@ const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
 
 /** For a text that another script spells by rules: a number stays with the words on both sides. */
 const BOTH_SIDES: LineRules = { numbers: [tie(`(${DIGIT}) (?=\\p{L})`), tie(/([\p{L}\p{M}]) (?=\p{Nd})/u)] };
+/** The same for a script with a full stop of its own. */
+const SENTENCES: LineRules = { ...BOTH_SIDES, ownFullStop: true };
 
 /** Languages that put endings upon endings: long words may be divided between syllables, three signs from either end. */
 const divided = (pattern: RegExp): LineRules => ({ ...BOTH_SIDES, words: [[pattern, SOFT_HYPHEN]] });
@@ -121,6 +123,11 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  ban: BOTH_SIDES,
+  'ban-Bali': SENTENCES,
+  bho: SENTENCES,
+  'bho-Kthi': SENTENCES,
+  'bho-Latn': BOTH_SIDES,
   bo: TIBETAN,
   'bo-x-ume': TIBETAN,
   dz: TIBETAN,
@@ -215,6 +222,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
     ],
   },
+  eo: BOTH_SIDES,
+  'eo-Shaw': BOTH_SIDES,
   eu: {
     numbers: [
       counted(
@@ -235,7 +244,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
-  'fr-Dupl': { ...BOTH_SIDES, ownFullStop: true },
+  'fr-Dupl': SENTENCES,
   kok: KONKANI,
   'kok-x-kandevi': KONKANI,
   'kok-Arab': BOTH_SIDES,
@@ -245,6 +254,11 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'kok-Modi': divided(KONKANI_AKSHARA),
   nl: DUTCH,
   'nl-Latf': DUTCH,
+  pa: SENTENCES,
+  'pa-Arab': BOTH_SIDES,
+  'pa-Deva': SENTENCES,
+  'pa-Latn': BOTH_SIDES,
+  'pa-Mahj': SENTENCES,
   pl: {
     // words of one letter ("w", "i", "z") never end a line in print
     words: [[/(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu, (_, before, words) => before + words.replaceAll(' ', NBSP)]],
@@ -260,6 +274,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   sm: SAMOAN,
   'sm-x-nomarks': SAMOAN,
+  sr: BOTH_SIDES,
+  'sr-Latn': BOTH_SIDES,
   tcy: {
     numbers: [
       countedByStem(
@@ -268,6 +284,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('ಗೊಬ್ಬುನಾರ್|ಬಾಕಿಲ್|ಪ್ರಯತ್ನ|ನಡೆ|ಆಳ|ಹಂತ|ಅಧ್ಯಾಯ|ಭಾಗ|ವಿಷಯ|ಸ್ಕೋರ್|ಸುಮಾರ್|ಒಟ್ಟು|ಸುರುತ|ಕನಿಷ್ಠ|ಜಾಸ್ತಿ ಪಂಡ|ಮಾತ'),
     ],
   },
+  tet: BOTH_SIDES,
   te: {
     numbers: [
       countedByStem(

@@ -8,6 +8,7 @@
 @import './korean.css';
 @import './ethiopic.css';
 @import './devanagari.css';
+@import './gurmukhi.css';
 @import './telugu.css';
 @import './kannada.css';
 @import './malayalam.css';
@@ -25,6 +26,7 @@
 @import './lai-sue-thai/lai-sue-thai.css';
 @import './maya/maya.css';
 @import './oracle-bone/oracle-bone.css';
+@import './open-fonts/one-script.css';
 @import './runes/runes.css';
 @import './samoan/samoan.css';
 @import './tamazight/tamazight.css';

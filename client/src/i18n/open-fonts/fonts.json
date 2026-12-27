@@ -204,5 +204,46 @@
       "modi-400.woff2": "NotoSansModi-Regular.ttf"
     },
     "keep": "U+11600-11644, U+200C-200D, U+25CC"
+  },
+  {
+    "name": "Noto Sans Mahajani",
+    "by": "The Noto Project Authors",
+    "family": "Mahajani",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmahajani",
+    "files": {
+      "mahajani-400.woff2": "NotoSansMahajani-Regular.ttf"
+    },
+    "keep": "U+11150-11176"
+  },
+  {
+    "name": "Noto Sans Kaithi",
+    "by": "The Noto Project Authors",
+    "family": "Kaithi",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanskaithi",
+    "files": {
+      "kaithi-400.woff2": "NotoSansKaithi-Regular.ttf"
+    },
+    "keep": "U+11080-110C2, U+200C-200D, U+25CC"
+  },
+  {
+    "name": "Noto Sans Shavian",
+    "by": "The Noto Project Authors",
+    "family": "Shavian",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansshavian",
+    "files": {
+      "shavian-400.woff2": "NotoSansShavian-Regular.ttf"
+    },
+    "keep": "U+10450-1047F"
+  },
+  {
+    "name": "Noto Sans Balinese",
+    "by": "The Noto Project Authors",
+    "family": "Balinese",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansbalinese",
+    "files": {
+      "balinese-400.woff2": "NotoSansBalinese[wght].ttf, wght 400",
+      "balinese-700.woff2": "NotoSansBalinese[wght].ttf, wght 700"
+    },
+    "keep": "U+1B00-1B7F, U+200B-200D, U+25CC"
   }
 ]

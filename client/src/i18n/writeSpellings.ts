@@ -4,14 +4,23 @@ import { inNabataean, inSafaitic, inSouthArabian } from './arabic/consonants.ts'
 import { inGreek } from './arabic/greek.ts';
 import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
+import { inBalineseScript } from './balinese/script.ts';
 import { inIrulegi } from './basque/irulegi.ts';
+import { inKaithi } from './bhojpuri/kaithi.ts';
+import { inLatin as bhojpuriInLatin } from './bhojpuri/latin.ts';
 import { withLongS } from './dutch/blackletter.ts';
 import { inRoman } from './dzongkha/roman.ts';
+import { inShavian } from './esperanto/shavian.ts';
 import { inShorthand } from './french/shorthand.ts';
 import { inKannada, inMalayalam, inModi } from './konkani/brahmic.ts';
 import { inNawayathi } from './konkani/nawayathi.ts';
 import { inRomi } from './konkani/romi.ts';
+import { inDevanagari } from './punjabi/devanagari.ts';
+import { inLatin as punjabiInLatin } from './punjabi/latin.ts';
+import { inMahajani } from './punjabi/mahajani.ts';
+import { inShahmukhi } from './punjabi/shahmukhi.ts';
 import { withoutMarks } from './samoan/marks.ts';
+import { toLatin as serbianInLatin } from './serbian/latin.ts';
 import { toArabic, toLatin } from './tamazight/spelling.ts';
 import { toLatin as dhivehiInLatin } from './thaana/spelling.ts';
 import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
@@ -31,12 +40,16 @@ export const SPELLED: Record<string, readonly [source: string, spell: (text: str
   'ar-Nbat': ['ar', inNabataean],
   'ar-Narb': ['ar', inSafaitic],
   'ar-Sarb': ['ar', inSouthArabian],
+  'ban-Bali': ['ban', inBalineseScript],
+  'bho-Kthi': ['bho', inKaithi],
+  'bho-Latn': ['bho', bhojpuriInLatin],
   'bo-Latn': ['bo', inWylie],
   'bo-Phag': ['bo', inPhagsPa],
   'bo-Soyo': ['bo', inSoyombo],
   'bo-Zanb': ['bo', inZanabazar],
   'dv-Latn': ['dv', dhivehiInLatin],
   'dz-Latn': ['dz', inRoman],
+  'eo-Shaw': ['eo', inShavian],
   'eu-x-irulegi': ['eu', inIrulegi],
   'fr-Dupl': ['fr', inShorthand],
   'kok-Arab': ['kok', inNawayathi],
@@ -45,7 +58,12 @@ export const SPELLED: Record<string, readonly [source: string, spell: (text: str
   'kok-Mlym': ['kok', inMalayalam],
   'kok-Modi': ['kok', inModi],
   'nl-Latf': ['nl', withLongS],
+  'pa-Arab': ['pa', inShahmukhi],
+  'pa-Deva': ['pa', inDevanagari],
+  'pa-Latn': ['pa', punjabiInLatin],
+  'pa-Mahj': ['pa', inMahajani],
   'sm-x-nomarks': ['sm', withoutMarks],
+  'sr-Latn': ['sr', serbianInLatin],
   'tum-x-old': ['tum', inOldSpelling],
   'tum-Mwgo': ['tum', inMwangwego],
   'zgh-Latn': ['zgh-Tfng', toLatin],

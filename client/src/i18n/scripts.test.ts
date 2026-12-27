@@ -1,4 +1,5 @@
-// Languages that this site writes in several scripts: Arabic, Basque, French, Konkani, Tumbuka, Tibetan and Dzongkha.
+// Languages that this site writes in several scripts: Arabic, Balinese, Basque, Bhojpuri, Esperanto,
+// French, Konkani, Punjabi, Serbian, Tumbuka, Tibetan and Dzongkha.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -6,9 +7,13 @@ import { inNabataean, inSafaitic, inSouthArabian } from './arabic/consonants.ts'
 import { inGreek } from './arabic/greek.ts';
 import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
+import { inBalineseScript } from './balinese/script.ts';
 import { inIrulegi } from './basque/irulegi.ts';
+import { inKaithi } from './bhojpuri/kaithi.ts';
+import { inLatin as bhojpuriInLatin } from './bhojpuri/latin.ts';
 import { allLanguages, folderOf, type Language } from './catalog.ts';
 import { inRoman } from './dzongkha/roman.ts';
+import { inShavian } from './esperanto/shavian.ts';
 import { inShorthand } from './french/shorthand.ts';
 import { soundsOf } from './french/sounds.ts';
 import { inKannada, inMalayalam, inModi } from './konkani/brahmic.ts';
@@ -16,6 +21,11 @@ import { inNawayathi } from './konkani/nawayathi.ts';
 import { inRomi } from './konkani/romi.ts';
 import { direction, numberLocales } from './languages.ts';
 import { ABBREVIATIONS, NAMES } from './properNames.ts';
+import { inDevanagari } from './punjabi/devanagari.ts';
+import { inLatin as punjabiInLatin } from './punjabi/latin.ts';
+import { inMahajani } from './punjabi/mahajani.ts';
+import { inShahmukhi } from './punjabi/shahmukhi.ts';
+import { toLatin as serbianInLatin } from './serbian/latin.ts';
 import { assertOwnScript, textsOf } from './testTexts.ts';
 import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
 import { parse } from './tibetan/syllables.ts';
@@ -167,6 +177,70 @@ spells(
   'Player {n}, open the camera in the browser.',
 );
 
+spells(
+  'spells Punjabi in four other scripts',
+  'ਪਹਿਲਾਂ ਕਾਲਾ ਖੇਡਦਾ ਹੈ, {n} ਗੋਟੀਆਂ ਰੱਖੋ। ਬੋਰਡ ਖੁੱਲ੍ਹਿਆ?',
+  [
+    [punjabiInLatin, 'Pehlan kaala khedda hai, {n} gotiyan rakkho. Board khullya?'],
+    [inDevanagari, 'पहिलां काला खेडदा है, {n} गोटीआं रक्खो। बोरड खुल्ल्हिआ?'],
+    [inShahmukhi, 'پہلاں کالا کھیڈدا اے، {n} گوٹیاں رکھو۔ بورڈ کھلیا؟'],
+    [inMahajani, '𑅨𑅱𑅮 𑅕𑅮 𑅖𑅠𑅥 𑅱, {n} 𑅗𑅞 𑅭𑅖। 𑅪𑅭𑅠 𑅖𑅮𑅱?'],
+  ],
+  'Black moves first, place {n} stones. Is the board open?',
+);
+
+test('Punjabi in Shahmukhi has the words of Lahore', () => {
+  for (const [gurmukhi, shahmukhi] of [
+    ['ਵਿਸ਼ਲੇਸ਼ਣ ਲਈ', 'تجزیے لئی'], // for analysis
+    ['ਤੁਸੀਂ ਖੇਡ ਸਕਦੇ ਹੋ', 'تسیں کھیڈ سکدے او'],
+    ['ਵਿਰੋਧੀ ਹਾਰ ਜਾਵੇਗਾ', 'مخالف ہار جاوے گا'],
+    ['ਕੰਪਿਊਟਰ', 'کمپیوٹر'],
+    ['ਹਿੱਸਾ, ਹਿੱਸੇ', 'حصہ، حصے'],
+  ])
+    assert.equal(inShahmukhi(gurmukhi), shahmukhi);
+  assert.throws(() => inShahmukhi('ਕਁ'), /No Shahmukhi letter/);
+});
+
+spells(
+  'spells Bhojpuri in Kaithi and Latin letters',
+  'राउर बारी ({color})। बोर्ड पर गोटी रखीं, फेर देखीं।',
+  [
+    [inKaithi, '𑂩𑂰𑂇𑂩 𑂥𑂰𑂩𑂲 ({color})𑃀 𑂥𑂷𑂩𑂹𑂙 𑂣𑂩 𑂏𑂷𑂗𑂲 𑂩𑂎𑂲𑂁, 𑂤𑂵𑂩 𑂠𑂵𑂎𑂲𑂁𑃀'],
+    [bhojpuriInLatin, 'Raur baari ({color}). Board par goti rakhin, pher dekhin.'],
+  ],
+  'Your move ({color}). Place a stone on the board, then look.',
+);
+
+test('spells Serbian in Latin letters, one or two for each of its own', () => {
+  assert.equal(
+    serbianInLatin('Љубљана, ЧЕТИРИ џепа; Њ и ЊЕГОШ: {n} ћ, ђ'),
+    'Ljubljana, ČETIRI džepa; Nj i NJEGOŠ: {n} ć, đ',
+  );
+  assert.throws(() => serbianInLatin('й'), /й/);
+});
+
+test('spells Esperanto in Shavian and keeps names, values and formulas', () => {
+  assert.equal(inShavian('Ĉu {n} ŝtonoj? Google, MAX: O(bᵐ) aŭ Loy.'), '𐑗𐑪 {n} 𐑖𐑑𐑩𐑵𐑩𐑢? Google, MAX: O(bᵐ) 𐑨𐑘 𐑤𐑩𐑢.');
+});
+
+test('spells Balinese as schools teach it', () => {
+  for (const [latin, balinese] of [
+    ['anak', 'ᬳᬦᬓ᭄'], // a vowel at the start stands on an h, a last consonant loses its a
+    ['wénten', 'ᬯᬾᬦ᭄ᬢᭂᬦ᭄'], // the next consonant hangs below
+    ['ring, becik, puniki', 'ᬭᬶᬂ᭞ ᬩᭂᬘᬶᬓ᭄᭞ ᬧᬸᬦᬶᬓᬶ'],
+    ['selem', 'ᬲᭂᬍᬫ᭄'], // le has a letter of its own
+    ['ngrereh', 'ᬗᬺᬋᬄ'], // and so has re, below another letter too
+    ['conto', 'ᬘᭀᬦ᭄ᬢᭀ'],
+    ['panjang', 'ᬧᬜ᭄ᬚᬂ'],
+    ['tiang', 'ᬢ᭄ᬬᬂ'],
+    ['temblang', 'ᬢᭂᬫ᭄\u200cᬩ᭄ᬮᬂ'], // never three letters below each other
+    ['bek raris', 'ᬩᭂ\u200bᬓ᭄ᬭᬭᬶᬲ᭄'], // no space between words
+    ['{n, plural, other {batu MAX.}}', '{n, plural, other {ᬩᬢᬸ MAX᭟}}'],
+    ['0,5 kotak: 1. ', '0,5 ᬓᭀᬢᬓ᭄᭝ 1᭟ '],
+  ])
+    assert.equal(inBalineseScript(latin), balinese, latin);
+});
+
 test('spells Basque in the signs of Irulegi, syllable by syllable', () => {
   for (const [basque, sounds] of [
     ['zorioneko', 'sorioneko'], // the hand begins with "sorioneku"
@@ -206,7 +280,7 @@ test('Konkani in Roman letters leaves out the a that is not heard', () => {
     ['कोडान', 'codan'],
   ])
     assert.equal(inRomi(devanagari, 'a word'), roman);
-  assert.throws(() => inRomi('कz्'), /No Konkani syllable/);
+  assert.throws(() => inRomi('कz्'), /No syllable/);
 });
 
 test('the font of Kandevi has a glyph for every syllable (if not: konkani/kandevi-font/build.py)', () => {
@@ -241,11 +315,15 @@ const SCRIPTS = {
   'ar-Nbat': /\p{Script=Nabataean}+/gu,
   'ar-Narb': /\p{Script=Old_North_Arabian}+/gu,
   'ar-Sarb': /\p{Script=Old_South_Arabian}+/gu,
+  'ban-Bali': /[\p{Script=Balinese}\p{M}]+/gu,
+  bho: /[\p{Script=Devanagari}\p{M}]+/gu,
+  'bho-Kthi': /[\p{Script=Kaithi}\p{M}]+/gu,
   bo: /[\p{Script=Tibetan}\p{M}]+/gu,
   'bo-Phag': /\p{Script=Phags_Pa}+/gu,
   'bo-Soyo': /[\p{Script=Soyombo}\p{M}]+/gu,
   'bo-Zanb': /[\p{Script=Zanabazar_Square}\p{M}]+/gu,
   dz: /[\p{Script=Tibetan}\p{M}]+/gu,
+  'eo-Shaw': /\p{Script=Shavian}+/gu,
   'eu-x-irulegi': /[\uff21-\uff5a]+/gu,
   'fr-Dupl': /\p{Script=Duployan}+/gu,
   kok: /[\p{Script=Devanagari}\p{M}]+/gu,
@@ -253,6 +331,11 @@ const SCRIPTS = {
   'kok-Knda': /[\p{Script=Kannada}\p{M}]+/gu,
   'kok-Mlym': /[\p{Script=Malayalam}\p{M}]+/gu,
   'kok-Modi': /[\p{Script=Modi}\p{M}]+/gu,
+  pa: /[\p{Script=Gurmukhi}\p{M}]+/gu,
+  'pa-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
+  'pa-Deva': /[\p{Script=Devanagari}\p{M}]+/gu,
+  'pa-Mahj': /\p{Script=Mahajani}+/gu,
+  sr: /\p{Script=Cyrillic}+/gu,
 };
 /** Names keep their letters, and in Basque their endings: "Googlek", "B-ren". */
 const NAMED = new RegExp(`(?:${NAMES}|AA|${ABBREVIATIONS}|[ABC])-?\\p{Ll}*`, 'gu');
