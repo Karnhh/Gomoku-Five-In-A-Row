@@ -5,7 +5,7 @@
   "slidesAccompanying": "Slajdovi uz knjigu {book} (2. izdanje).",
   "sourceForKindOfGame": "Izvor za: vrstu igre (dva igrača, bez slučajnosti, sve je vidljivo); ideju i svojstva minimaksa (potpun ako je stablo konačno, optimalan protiv optimalnog protivnika, vreme O(bᵐ), memorija O(bm)); primer stabla od 2 polupoteza 3, 12, 8 / 2, 4, 6 / 14, 5, 2 i odsecanje u njemu; značenje α i β; svojstvo O(b^(m/2)) pri savršenom redosledu; primer sa 100 s × 10⁴ čvorova/s; testove zaustavljanja; funkcije procene kao zbir sa težinama; napomenu da tačne vrednosti Eval nisu važne; i „quiescence search”.",
   "editionSlidesAboveFollowSo": "Izdanje koje prate slajdovi iznad, pa je broj poglavlja na ovom sajtu (poglavlje 6) iz 2. izdanja.",
-  "currentEditionOneShownOn": "Sadašnje izdanje, ono koje prikazuje sajt knjige, gde su igre prešle u poglavlje 5. Navedeno je da bi se ista gradiva našla i u novom izdanju. Sajt knjige: {site}",
+  "currentEditionOneShownOn": "Sadašnje izdanje, ono koje prikazuje sajt knjige, gde su igre prešle u poglavlje 5. Navedeno je da bi se isto gradivo našlo i u novom izdanju. Sajt knjige: {site}",
   "courseMaterials": "Materijali predmeta",
   "coursePage": "Stranica predmeta",
   "setsProjectsScopeTopics4": "Određuje obim projekta (teme 4–9 i neurosimbolička AI) i vodi do udžbenika i slajdova iznad. Sveske predmeta o igrama (Tic Tac Toe, pretražen potpunim minimaksom, i Connect Four, sa α–β, ograničenjem dubine i vrednošću dobijenom iz kamenja u prozorima koji još nisu blokirani) obrađuju iste ideje kao delovi 2–6 stranice Teorija. Kod ovog sajta napisan je odvojeno od njih.",

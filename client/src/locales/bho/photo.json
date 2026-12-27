@@ -57,7 +57,7 @@
   "noCameraWasFoundOn": "एह डिवाइस पर कैमरा ना मिलल। कवनो फोटो चुनीं।",
   "cameraCouldNotStartAnother": "कैमरा चालू ना हो सकल; हो सकेला कि दोसर ऐप ओकर इस्तेमाल करत होखे। फेर से कोसिस करीं, भा कवनो फोटो चुनीं।",
   "cameraCouldNotBeOpened": "कैमरा ना खुल सकल ({name})। कवनो फोटो चुन के देखीं।",
-  "backCamera": "पाछे वाला कैमरा",
+  "backCamera": "पीछे वाला कैमरा",
   "frontCamera": "आगे वाला कैमरा",
   "camera": "कैमरा",
   "mainLensRecommended": "मुख्य लेंस, सबसे ठीक",

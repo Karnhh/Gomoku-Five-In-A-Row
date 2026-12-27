@@ -3,7 +3,7 @@
 
 /** One entry in the language menu. */
 export interface Language {
-  /** BCP 47 tag; a language written in two scripts gets one entry per script (pa-Guru, pa-Arab). */
+  /** BCP 47 tag; a language written in two scripts gets one entry per script (pa, pa-Arab). */
   code: string;
   /** Its name in the language itself, so its readers can find it whatever the page is in. */
   name: string;

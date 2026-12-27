@@ -57,7 +57,7 @@
   "noCameraWasFoundOn": "Eh device par camera na milal. Kawno photo chunin.",
   "cameraCouldNotStartAnother": "Camera chaalu na ho sakal; ho sakela ki dosar app okar istemaal karat hokhe. Pher se kosis karin, bha kawno photo chunin.",
   "cameraCouldNotBeOpened": "Camera na khul sakal ({name}). Kawno photo chun ke dekhin.",
-  "backCamera": "Paachhe waala camera",
+  "backCamera": "Peechhe waala camera",
   "frontCamera": "Aage waala camera",
   "camera": "Camera",
   "mainLensRecommended": "mukhy lens, sabse theek",

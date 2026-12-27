@@ -89,7 +89,7 @@
   "roomCode": "Kódigu sala nian",
   "join": "Tama",
   "roomNotFound": "La hetan sala",
-  "thereIsNoRoomCode": "La iha sala {code}. Karik kódigu sala, ka sala hamoos ona tanba ema la joga durante oras 24.",
+  "thereIsNoRoomCode": "La iha sala {code}. Karik kódigu la loos, ka sala ne’e hamoos ona tanba ema la joga durante oras 24.",
   "backToCreateRoom": "Fila atu kria sala",
   "couldNotReachServerRetrying": "La konsege liga ba servidór. Koko fali hela…",
   "enteringRoom": "Tama hela ba sala…",

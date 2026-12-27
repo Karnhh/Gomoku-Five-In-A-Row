@@ -21,7 +21,7 @@
   "allExplanationsWereRewrittenIn": "Sabh wyaakhya Thai aa Angreji mein naya sira se likhal gail; slide se kawno likhaawat bha chitr copy na kail gail. Siddhaant waala panna ke udaahran waala per mein ank slide waala hi ba, baakir oo naya sira se banaawal gail aa deg-deg ke wyaakhya eh site ke aapan ha.",
   "lineOfFiveCountingEvaluation": "Paanch-paanch bindu ke kataar gine waala parakh function aa okar wajan 1, 12, 120, 1500.",
   "candidateLimitingWithin2Steps": "Parkhe waala chaal ke seemit kail (goti se 2 deg ke bheetar), chaal ke kram khaatir jaldi waala ank, deg-deg gahir khoj, aa khoj ke negamax roop mein likhal; eh mein se kuchhu adhyaay 6 ke slide mein naikhe.",
-  "estimateOfTimeNeededTo": "Poora per khoje mein laage waala samay ke andaaja (lagbhag 10⁵⁷ saal), jawan 10⁷⁰ gaanth ke per aa eh site ke engine ke chaal, har second lagbhag 10⁵ gaanth, se nikaalal gail.",
+  "estimateOfTimeNeededTo": "Poora per khoje mein laage waala samay ke andaaja (lagbhag 10⁵⁷ saal), jawan 10⁷⁰ gaanth ke per aa eh site ke engine ke raphtaar, har second lagbhag 10⁵ gaanth, se nikaalal gail.",
   "neuroSymbolicBoardReadingPrompt": "Board ke neuro-symbolic parhai: oo nirdesh jeh se model jaal ke kona aa goti dekhaawela, homography se okar jagah, jyaamiti aa niyam ke jaanch, aa du go parhai ke milaan; ee sabh course ke neuro-symbolic lab ke banaawat dekh ke banaawal gail.",
   "boardReadingResultsInSection": "Siddhaant waala panna ke bhaag 10 mein board parhe ke nateeja (har tareeka aa model ketna bindu galat parhlas) eh site ke aapan parakh ke ha, jawan thore screenshot aa photo par bhail.",
   "boardDiagramsPatternExamplesAnd": "Board, chitr, pattern ke udaahran aa sabh namoona.",
