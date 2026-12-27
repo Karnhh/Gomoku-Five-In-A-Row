@@ -1,6 +1,26 @@
 // For the tests of the site's own fonts: which characters a font file has.
 import { brotliDecompressSync } from 'node:zlib';
 
+type Range = readonly [start: number, end: number];
+
+/** The ranges of characters in a map, by its format. */
+const RANGES: Record<number, (table: Buffer) => Range[]> = {
+  // for characters up to U+FFFF: a list of the last characters, then one of the first
+  4: (table) => {
+    const bytes = table.readUInt16BE(6);
+    return Array.from({ length: bytes / 2 }, (_, i): Range => {
+      const at = 14 + i * 2;
+      return [table.readUInt16BE(at + bytes + 2), table.readUInt16BE(at)];
+    }).filter(([start]) => start !== 0xffff);
+  },
+  // for characters above that too
+  12: (table) =>
+    Array.from({ length: table.readUInt32BE(12) }, (_, i): Range => {
+      const at = 16 + i * 12;
+      return [table.readUInt32BE(at), table.readUInt32BE(at + 4)];
+    }),
+};
+
 /** The characters a WOFF2 font can draw. Its character map is stored as it is, only compressed. */
 export function charactersOf(font: Buffer): Set<number> {
   let at = 48; // the tables' list follows the header
@@ -28,12 +48,8 @@ export function charactersOf(font: Buffer): Set<number> {
   const found = new Set<number>();
   for (let i = 0; i < data.readUInt16BE(2); i++) {
     const table = data.subarray(data.readUInt32BE(8 + i * 8));
-    if (table.readUInt16BE(0) !== 12) continue; // the format for characters above U+FFFF
-    for (let group = 0; group < table.readUInt32BE(12); group++) {
-      const start = table.readUInt32BE(16 + group * 12);
-      const end = table.readUInt32BE(20 + group * 12);
+    for (const [start, end] of RANGES[table.readUInt16BE(0)]?.(table) ?? [])
       for (let code = start; code <= end; code++) found.add(code);
-    }
   }
   return found;
 }

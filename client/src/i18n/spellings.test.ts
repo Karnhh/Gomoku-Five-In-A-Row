@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { withLongS } from './dutch/blackletter.ts';
 import { withoutMarks } from './samoan/marks.ts';
 import { toArabic, toLatin } from './tamazight/spelling.ts';
 import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
@@ -15,6 +16,15 @@ test('takes the marks off Samoan, and nothing else', () => {
     'O le taaloga a Samoa, Aiga: {n} × 10⁵ “oo”',
   );
   assert.equal(withoutMarks('José, naïve'), 'José, naïve');
+});
+
+test('puts a long s into Dutch in blackletter, except at the end of a word and in names', () => {
+  assert.equal(
+    withLongS('Als {seconds} stenen, <b>is</b> dus vast: Eval(s)'),
+    'Als {seconds} ſtenen, <b>is</b> dus vaſt: Eval(s)',
+  );
+  assert.equal(withLongS('{n, plural, one {# steen} other {# stenen}}'), '{n, plural, one {# ſteen} other {# ſtenen}}');
+  assert.equal(withLongS('robotics-er-2-preview → 3.5-flash-lite'), 'robotics-er-2-preview → 3.5-flash-lite');
 });
 
 test('spells Tamazight in Latin letters, with capitals where a sentence starts', () => {

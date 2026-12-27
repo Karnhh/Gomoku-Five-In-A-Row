@@ -55,16 +55,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, part: 1, of: 4 }
-          - { browser: chromium, part: 2, of: 4 }
-          - { browser: chromium, part: 3, of: 4 }
-          - { browser: chromium, part: 4, of: 4 }
-          - { browser: webkit, part: 1, of: 6 }
-          - { browser: webkit, part: 2, of: 6 }
-          - { browser: webkit, part: 3, of: 6 }
-          - { browser: webkit, part: 4, of: 6 }
-          - { browser: webkit, part: 5, of: 6 }
-          - { browser: webkit, part: 6, of: 6 }
+          - { browser: chromium, part: 1, of: 6 }
+          - { browser: chromium, part: 2, of: 6 }
+          - { browser: chromium, part: 3, of: 6 }
+          - { browser: chromium, part: 4, of: 6 }
+          - { browser: chromium, part: 5, of: 6 }
+          - { browser: chromium, part: 6, of: 6 }
+          - { browser: webkit, part: 1, of: 9 }
+          - { browser: webkit, part: 2, of: 9 }
+          - { browser: webkit, part: 3, of: 9 }
+          - { browser: webkit, part: 4, of: 9 }
+          - { browser: webkit, part: 5, of: 9 }
+          - { browser: webkit, part: 6, of: 9 }
+          - { browser: webkit, part: 7, of: 9 }
+          - { browser: webkit, part: 8, of: 9 }
+          - { browser: webkit, part: 9, of: 9 }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:

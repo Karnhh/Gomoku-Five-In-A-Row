@@ -1,0 +1,78 @@
+"""Gets the fonts of fonts.json from their authors and keeps the letters this site shows.
+
+    pip install fonttools brotli
+    python3 client/src/i18n/open-fonts/fetch.py [family ...]
+
+They are under the SIL Open Font License, which lets anyone change and share a font under the same license, but not
+under its reserved name. So the smaller files get the name of the family in our stylesheets.
+"""
+import io
+import json
+import sys
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+from fontTools.subset import Options, Subsetter, parse_unicodes
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+HERE = Path(__file__).parent
+
+
+def fetch(url: str) -> bytes:
+    with urllib.request.urlopen(url) as answer:
+        return answer.read()
+
+
+def opened(folder: str, file: str) -> TTFont:
+    """A font, one cut of a variable font ("Name[wght].ttf, wght 700") or one in an archive ("all.zip!Name.ttf")."""
+    name, *axes = file.split(', ')
+    archive, _, member = name.partition('!')
+    data = fetch(f'{folder}/{urllib.parse.quote(archive)}')
+    if member:
+        data = zipfile.ZipFile(io.BytesIO(data)).read(member)
+    font = TTFont(io.BytesIO(data), recalcTimestamp=False)
+    cut = {axis: float(value) for axis, value in (a.split() for a in axes)}
+    return instantiateVariableFont(font, cut) if cut else font
+
+
+def lowered(font: TTFont, by: float) -> TTFont:
+    """Moves the letters down by a part of their size. Tibetan hangs from a line; ours has to stand beside Latin."""
+    for glyph in font['glyf'].glyphs.values():
+        glyph.expand(font['glyf'])
+        if glyph.numberOfContours > 0:  # the others are made of these
+            glyph.coordinates.translate((0, -round(by * font['head'].unitsPerEm)))
+    for name in font.getGlyphOrder():
+        font['glyf'][name].recalcBounds(font['glyf'])
+    return font
+
+
+def smaller(font: TTFont, keep: str, family: str) -> TTFont:
+    options = Options()
+    options.flavor = 'woff2'
+    options.layout_features = ['*']
+    options.name_IDs = [0, 13, 14]  # the copyright and the license
+    options.hinting = False
+    options.notdef_outline = True
+    subsetter = Subsetter(options)
+    subsetter.populate(unicodes=parse_unicodes(keep.replace(' ', '')))
+    subsetter.subset(font)
+    for name_id in (1, 4, 6):
+        font['name'].setName(f'Gomoku {family}'.replace(' ', '-' if name_id == 6 else ' '), name_id, 3, 1, 0x409)
+    font['name'].setName('Regular', 2, 3, 1, 0x409)
+    font.flavor = 'woff2'
+    return font
+
+
+for entry in json.loads((HERE / 'fonts.json').read_text()):
+    if sys.argv[1:] and entry['family'] not in sys.argv[1:]:
+        continue
+    license_text = fetch(f"{entry['source']}/{entry.get('license', 'OFL.txt')}")
+    assert b'SIL OPEN FONT LICENSE' in license_text.upper(), entry['name']
+    (HERE / f"{entry['name'].replace(' ', '-')}.LICENSE.txt").write_bytes(license_text.strip() + b'\n')
+    for target, file in entry['files'].items():
+        font = lowered(opened(entry['source'], file), entry.get('lower', 0))
+        smaller(font, entry['keep'], entry['family']).save(HERE / target)
+        print(target, (HERE / target).stat().st_size, 'bytes')

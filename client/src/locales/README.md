@@ -139,6 +139,26 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 - A number and its counter have no space between them: `5초`, `3명`. `keepTogether()` ties a number to the word before it (`관문 2`).
 - Shapes have the names players use: 열린 4, 막힌 4, 띈 3, 사삼, 사사, 쌍삼.
 
+## Arabic
+
+[`ar.md`](ar.md) has the words, the spelling and the rules. The folder `ar/` is edited; nine others, from the chat alphabet to the Musnad of ancient Yemen, are written from it.
+
+## Tumbuka
+
+[`tum.md`](tum.md) has the words, the spelling and the rules.
+
+## Hakha Chin
+
+[`cnh.md`](cnh.md) has the words, the spelling and the rules.
+
+## Tibetan
+
+[`bo.md`](bo.md) has the words, the spelling and the rules.
+
+## Dzongkha
+
+[`dz.md`](dz.md) has the words, the spelling and the rules. `dz-x-joyig` is the same folder in another font.
+
 ## Santali
 
 [`sat.md`](sat.md) has the words, the spelling and the rules.
@@ -158,6 +178,14 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 - `{color}` and `{player}` stand behind a colon or in brackets, where nothing changes.
 - A site is `gwefan`; `safle`, which can also mean that, is only a position on the board. The game keeps its name, Gomoku; the goal is `pump mewn rhes`. A stone is `carreg`, an intersection `croestoriad`, a move `symudiad`, a ply `hanner symudiad` (half a move), a gate `gwiriad` (a check), pruning `tocio`, a time-out `egwyl`. The game tree is a `coeden` with `gwraidd`, `cangen` and `deilen`. Shapes: `agored` open, `caeedig` closed, `hollt` split, `fforch` a fork.
 - Every word was looked up in the Welsh Hunspell dictionary of Bangor University and in the Welsh Wikipedia; the new ones were checked by hand. No sentence was copied.
+
+## Dutch
+
+- The reader is `je`. The friend in a room is `je vriend`; where a sentence would need he or she it says `je vriend` again.
+- `{color}` stands without an article (`Zwart is aan zet`), and `{player}` fits in front of any verb.
+- The board is a `bord`, a stone a `steen`, a move a `zet`, a ply a `halve zet`, an intersection a `kruispunt`, a fork a `vork`, pruning `snoeien`, a gate a `poort`. The game tree is a `boom` with `wortel`, `tak` and `blad`.
+- `nl-Latf` is the same text in blackletter, as Dutch was printed until about 1800. Change a text in `nl/` only, then run [`i18n/writeSpellings.ts`](../i18n/writeSpellings.ts), which puts the long s (`ſ`) where printers did: not at the end of a word, nor in front of tall letters. The fonts are UnifrakturMaguntia and UnifrakturCook.
+- Every word was looked up in the Dutch Wikipedia and an open dictionary; the new ones were checked by hand. No sentence was copied.
 
 ## Italian
 
@@ -245,6 +273,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`ace.md`](ace.md), [`bci.md`](bci.md), [`dv.md`](dv.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in eighteen of them.
+All languages are complete and have the same standing. [`ace.md`](ace.md), [`ar.md`](ar.md), [`bci.md`](bci.md), [`bo.md`](bo.md), [`cnh.md`](cnh.md), [`dv.md`](dv.md), [`dz.md`](dz.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`tum.md`](tum.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in twenty-three of them.
 
-The site ships Latin, Greek and Thai letters, Lai Sue Thai, Ol Chiki, Thaana, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).
+The site ships Latin, Greek, Thai and Tibetan letters, blackletter, Lai Sue Thai, Ol Chiki, Thaana, Mwangwego, Kufic, Hebrew, Syriac, Samaritan, Nabataean, Safaitic, Musnad, ʼPhags-pa, Soyombo, Zanabazar’s script, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).

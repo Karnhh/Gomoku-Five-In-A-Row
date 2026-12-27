@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { sup } from '../components/Sup.tsx';
 import { useLang } from '../i18n/index.tsx';
 import { languageFor } from '../i18n/languages.ts';
+import openFonts from '../i18n/open-fonts/fonts.json';
 import { useLanguageNames } from '../i18n/useLanguageNames.ts';
 
 interface WordSource {
@@ -18,6 +19,10 @@ const SMOL: WordSource = {
 const FINEWEB: WordSource = {
   name: 'FineWeb-2 (Hugging Face, ODC-By 1.0)',
   url: 'https://huggingface.co/datasets/HuggingFaceFW/fineweb-2',
+};
+const GATITOS: WordSource = {
+  name: 'GATITOS (Google, CC BY 4.0)',
+  url: 'https://github.com/google-research/url-nlp',
 };
 const FLORES: WordSource = {
   name: 'FLORES-200 (Meta, CC BY-SA 4.0)',
@@ -61,12 +66,32 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['it', 'Italian', wikipedia('it')],
   ['sm', 'Gagana Sāmoa', FINEWEB, wikipedia('sm')],
   ['ur', 'Urdu', wikipedia('ur')],
+  ['nl', 'Nederlands', wikipedia('nl')],
   ['tn', 'Setswana', SMOL, FINEWEB, wikipedia('tn')],
   ['dv', 'Dhivehi', SMOL, FINEWEB, wikipedia('dv')],
+  ['ar', 'Arabic', SMOL, wikipedia('ar')],
+  ['tum', 'Chitumbuka', SMOL, GATITOS, FINEWEB, wikipedia('tum')],
+  ['cnh', 'Laiholh', GATITOS, FINEWEB],
+  ['bo', 'Bod-yig', SMOL, GATITOS, wikipedia('bo')],
+  [
+    'dz',
+    'Dzongkha',
+    GATITOS,
+    FINEWEB,
+    wikipedia('dz'),
+    {
+      name: 'Guide to Official Dzongkha Romanization (G. van Driem, 1991)',
+      url: 'https://web.archive.org/web/20150923221236/http://www.dzongkha.gov.bt/publications/publication_pdf/1191-1.pdf',
+    },
+  ],
   ['zgh-Tfng', 'Tamazight', FLORES, SMOL, wikipedia('zgh')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
 ];
+
+/** Names from left to right on every page. An element around them would let Safari end the line before the dot. */
+const MODELS =
+  'Google Gemini API (\u2066gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite\u2069)';
 
 /** One source. It keeps the direction of its own title, so its full stop stays at its end. */
 function Source({ children }: { children: ReactNode }) {
@@ -253,6 +278,11 @@ export default function References() {
             Noto Sans Cuneiform (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
             {t('references.onlySignsUsedHere')}
           </li>
+          {openFonts.map(({ name, by }) => (
+            <li key={name}>
+              {name} ({by})&nbsp;· SIL Open Font License 1.1&nbsp;· {t('references.onlySignsUsedHere')}
+            </li>
+          ))}
           <li>
             React, React Router, Vite, TypeScript, Express, MongoDB Node.js driver&nbsp;· MIT / Apache-2.0 License
           </li>
@@ -264,8 +294,7 @@ export default function References() {
             </li>
           )}
           <li>
-            Google Gemini API (gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite)&nbsp;·{' '}
-            {t('references.modelsThatReadBoardPictures')}
+            {MODELS}&nbsp;· {t('references.modelsThatReadBoardPictures')}
           </li>
         </ul>
       </section>

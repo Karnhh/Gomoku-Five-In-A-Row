@@ -3,6 +3,7 @@
 @import './more-letters.css';
 @import './greek.css';
 @import './rtl.css';
+@import './arabic/arabic.css';
 @import './han.css';
 @import './korean.css';
 @import './ethiopic.css';
@@ -12,6 +13,7 @@
 @import './ol-chiki.css';
 @import './thaana.css';
 @import './georgian.css';
+@import './dutch/blackletter.css';
 @import './device-latin.css';
 @import './cuneiform/cuneiform.css';
 @import './egyptian/egyptian.css';
@@ -21,3 +23,5 @@
 @import './runes/runes.css';
 @import './samoan/samoan.css';
 @import './tamazight/tamazight.css';
+@import './tibetan/tibetan.css';
+@import './tumbuka/mwangwego.css';

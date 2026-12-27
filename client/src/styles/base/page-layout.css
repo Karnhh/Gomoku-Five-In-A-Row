@@ -284,12 +284,43 @@
 /* Languages of long words. No browser divides those of Hunsrik, few the Polish ones, and not every one
    the German ones, so these tables need the narrow form on every phone. */
 @media (max-width: 440px) {
-  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl), :lang(yua)) .data-table {
+  :root:is(
+      :lang(de),
+      :lang(hrx),
+      :lang(ka),
+      :lang(pl),
+      :lang(yua),
+      :lang(ar-Latn),
+      :lang(ar-Grek),
+      :lang(dz-Latn),
+      [lang|='tum']
+    )
+    .data-table {
     font-size: 13px;
   }
-  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl), :lang(yua)) .data-table :is(th, td) {
+  :root:is(
+      :lang(de),
+      :lang(hrx),
+      :lang(ka),
+      :lang(pl),
+      :lang(yua),
+      :lang(ar-Latn),
+      :lang(ar-Grek),
+      :lang(dz-Latn),
+      [lang|='tum']
+    )
+    .data-table
+    :is(th, td) {
     padding: 5px 3px;
     white-space: normal;
+  }
+}
+@media (max-width: 340px) {
+  :root[lang|='tum'] .data-table {
+    font-size: 12px;
+  }
+  :root[lang|='tum'] .data-table :is(th, td) {
+    padding-inline: 2px;
   }
 }
 /* The pickers above the analysis board follow the width of the board's own column, which is

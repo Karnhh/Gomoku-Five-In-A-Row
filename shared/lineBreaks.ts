@@ -55,11 +55,58 @@ const tamazight = (of: string, labels: string): LineRules => ({
   numbers: [[new RegExp(`(${DIGIT}) ${of} (?=\\p{L})`, 'gu'), `$1${NBSP}${of}${NBSP}`], labeled(labels)],
 });
 
+/** Tumbuka puts a number behind its noun, "malibwe 5"; it is spelled with c and ŵ or, in the older way, with ch and b. */
+const TUMBUKA: LineRules = {
+  numbers: [
+    counted('sek|ms|px|biliyoni|zose|ghose'),
+    labeled(
+      '[Mm]asekondi|[Ss]ekondi|[Mm]aminiti|[Mm]aora|[Vv]yaka|[Mm]useŵeri|[Mm]useberi|[Ŵŵ]aseŵeri|[Bb]aseberi|[Mm]asitepe|[Ss]itepe|[Mm]alibwe|[Mm]alo|[Mm]akona|[Mm]ahamba|[Mm]anodi|[Vv]ipata|[Cc]h?ipata|[Vv]igaŵa|[Vv]igaba|[Cc]h?igaŵa|[Cc]h?igaba|[Kk]uyezga|[Kk]uzama|[Mm]izere|[Mm]apointi|[Mm]utu|[Nn]khani|[Uu]nandi|ghafipa|ghatuŵa|ghatuba|pafupifupi|kujumpha|kufika pa|kufuma pa|pa|na|ka|ya|gha|mu|ni|b =|m =|k =',
+    ),
+  ],
+};
+
+/** Tibetan has a dot behind every syllable, and a line may end there, but not between a word and its number. */
+const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
+
+const DUTCH: LineRules = {
+  numbers: [
+    counted(
+      '[sſ]|min|m[sſ]|px|[sſ]econden|[sſ]econde|minuten|uur|jaar|[sſ]peler[sſ]?|zetten|zet|halve|punten|punt|[sſ]tenen|[sſ]teen|zwarte?|witte?|hoeken|regel[sſ]|lijnen|poorten|poging|pogingen|[sſ]tappen|knopen|bladeren|keer|teken[sſ]|onderwerpen|onderwerp|miljard|beurten|beurt|puntenparen|vak|druk',
+    ),
+    labeled(
+      '[Ss]peler|[Pp]oort|[Pp]oging|[Dd]elen|[Dd]eel|[Hh]oofd[sſ]tuk|[Dd]iepte|[ſs]core|[Vv]ork|[Ss]tap|ongeveer|hoogſten[sſ]|hoogstens|minſten[sſ]|minstens|binnen|ruim|alle|onderwerpen|waarde',
+    ),
+  ],
+};
+
 export const LINE_RULES: Partial<Record<string, LineRules>> = {
   ace: {
     numbers: [
       counted(
         'detik|minèt|jeum|thôn|droe|peumeu’èn|langkah|tapak|titék|simpang|batèe|petak|baréh|garéh|sagoe|haraih|ôn|node|cabeueng|preksa|giliran|go|milyar|juta|asoe',
+      ),
+    ],
+  },
+  ar: {
+    numbers: [
+      counted(
+        'ث|ثانية|ثوانٍ|دقائق|ساعة|سنة|لاعبين|متفرج|متفرجين|متفرجًا|نقلة|نقلات|نقطة|نقاط|خطوة|خطوات|قطعة|قطع|سوداء|بيضاء|زوايا|سطرًا|خطًا|بوابات|محاولات|محاولة|عقدة|أوراق|مرة|مللي|بكسل|موضوع|موضوعًا|مواضيع|مليار|أحرف|أزواج|إلى',
+      ),
+      labeled(
+        '[وال]*(?:لاعب|بوابة|قسم|قسمين|أقسام|محاولة|نقلة|مرحلة|فصل|عمق|ورقة|مواضيع)|إلى|من|نحو|في|أفضل|كل|على|مع|أكثر من',
+      ),
+    ],
+  },
+  bo: TIBETAN,
+  'bo-x-ume': TIBETAN,
+  dz: TIBETAN,
+  'dz-x-joyig': TIBETAN,
+  cnh: {
+    // a number stands behind what it counts: "lung 5"
+    numbers: [
+      counted('minute|sec|ms|px|hrawng|nak|vialte|tiang|lawng|chung|leng'),
+      labeled(
+        '[Ll]ung|[Cc]elhtu|[Kk]utka|[Dd]al|[Vv]oi|[Hh]mun|[Hh]nah|[Nn]ode|[Kk]um|[Ss]econd|[Kk]il|[Kk]ar|[Tt]lar|[Rr]in|[Cc]hiahnak|[Tt]huhnak|[Hh]mat|[Kk]uang|[Kk]ong|[Ss]uimilam|[Cc]afang|[Tt]ang|let|nak|rang|k =|b =|m =|dal',
       ),
     ],
   },
@@ -144,6 +191,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
     ],
   },
+  nl: DUTCH,
+  'nl-Latf': DUTCH,
   pl: {
     // words of one letter ("w", "i", "z") never end a line in print
     words: [[/(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu, (_, before, words) => before + words.replaceAll(' ', NBSP)]],
@@ -202,6 +251,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  tum: TUMBUKA,
+  'tum-x-old': TUMBUKA,
   udm: {
     // endings joined to digits or Latin letters, "1-тӥ", "MAX-лы"; and any word behind a number, "5 вамыш"
     words: [

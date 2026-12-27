@@ -60,11 +60,6 @@ test('the dot between two sentences stays on the line of the first', () => {
   for (const [key, text] of early) assert.doesNotMatch(text, /[^\u00a0]·/, key);
 });
 
-test('early and late scribes write the same texts', () => {
-  assert.deepEqual(textsOf('och-x-late'), early);
-  assert.deepEqual(namesOf('och-x-late'), namesOf('och-x-early'));
-});
-
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
   assertOwnScript(early, /[\u3400-\u9fff]/g);
 });

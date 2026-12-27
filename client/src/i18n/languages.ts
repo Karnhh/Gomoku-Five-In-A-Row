@@ -79,8 +79,8 @@ export function direction(code: string): 'ltr' | 'rtl' {
  */
 export const numberLocales = (code: string): string[] => {
   const like = byCode.get(code)?.numbersLike ?? 'en';
-  // Browsers take th-x-laisue for Thai and would write 0–9, so its own choice of digits goes first.
-  return like.startsWith(code.split('-x-')[0] + '-') ? [like, 'en'] : [code, like, 'en'];
+  // Browsers take th-x-laisue for Thai and would write 0–9, so a choice of digits goes first.
+  return like.includes('-u-nu-') ? [like, 'en'] : [code, like, 'en'];
 };
 /** The same for plural rules. */
 export const pluralLocales = (code: string): string[] => [code, byCode.get(code)?.pluralsLike ?? 'en', 'en'];

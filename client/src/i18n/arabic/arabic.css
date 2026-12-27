@@ -1,0 +1,140 @@
+/* Arabic in the scripts it was written in besides its own. Safaitic was drawn for this site (safaitic-font/), the other
+   fonts come from open-fonts/. Digits, signs and Latin letters keep the fonts of the other pages (rtl.css). */
+@font-face {
+  font-family: 'Kufic';
+  src: url('../open-fonts/kufic-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block; /* it is all this page is about */
+  size-adjust: 112%;
+}
+@font-face {
+  font-family: 'Kufic';
+  src: url('../open-fonts/kufic-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 112%;
+}
+@font-face {
+  font-family: 'Judeo-Arabic';
+  src: url('../open-fonts/hebrew-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block; /* empty for a moment rather than dots beside their letters */
+  size-adjust: 112%;
+  unicode-range: U+5C4, U+5D0-5EA;
+}
+@font-face {
+  font-family: 'Judeo-Arabic';
+  src: url('../open-fonts/hebrew-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+5C4, U+5D0-5EA;
+}
+@font-face {
+  font-family: 'Garshuni';
+  src: url('../open-fonts/garshuni-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block;
+  size-adjust: 120%; /* its letters are small beside digits and Latin ones */
+  unicode-range: U+307-308, U+710-74F;
+}
+@font-face {
+  font-family: 'Garshuni';
+  src: url('../open-fonts/garshuni-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 120%;
+  unicode-range: U+307-308, U+710-74F;
+}
+@font-face {
+  font-family: 'Samaritan';
+  src: url('../open-fonts/samaritan-400.woff2') format('woff2');
+  font-display: block;
+  size-adjust: 74%; /* its letters are broad */
+  unicode-range: U+800-83F;
+}
+@font-face {
+  font-family: 'Nabataean';
+  src: url('../open-fonts/nabataean-400.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+10880-108AF;
+}
+@font-face {
+  font-family: 'South Arabian';
+  src: url('../open-fonts/south-arabian-400.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+10A60-10A7F;
+}
+@font-face {
+  font-family: 'Safaitic';
+  src: url('./safaitic-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block;
+  unicode-range: U+10A80-10A9F;
+}
+@font-face {
+  font-family: 'Safaitic';
+  src: url('./safaitic-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  unicode-range: U+10A80-10A9F;
+}
+@font-face {
+  font-family: 'Psalm Greek';
+  src: url('../open-fonts/greek-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block;
+  size-adjust: 84%;
+  unicode-range: U+391-3CE, U+1F01, U+1F31, U+1F51, U+1FE6;
+}
+@font-face {
+  font-family: 'Psalm Greek';
+  src: url('../open-fonts/greek-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 84%;
+  unicode-range: U+391-3CE, U+1F01, U+1F31, U+1F51, U+1FE6;
+}
+
+[lang='ar-x-kufic'] {
+  --script: 'Kufic';
+}
+[lang='ar-Hebr'] {
+  --script: 'Judeo-Arabic';
+}
+[lang='ar-Syrc'] {
+  --script: 'Garshuni';
+}
+[lang='ar-Samr'] {
+  --script: 'Samaritan';
+}
+[lang='ar-Nbat'] {
+  --script: 'Nabataean';
+}
+[lang='ar-Sarb'] {
+  --script: 'South Arabian';
+}
+[lang='ar-Narb'] {
+  --script: 'Safaitic';
+}
+[lang='ar-Grek'] {
+  --script: 'Psalm Greek'; /* with the breathings that IBM Plex Sans lacks */
+}
+:is(
+  [lang='ar-x-kufic'],
+  [lang='ar-Hebr'],
+  [lang='ar-Syrc'],
+  [lang='ar-Samr'],
+  [lang='ar-Nbat'],
+  [lang='ar-Sarb'],
+  [lang='ar-Narb'],
+  [lang='ar-Grek']
+) {
+  --font: var(--script), 'IBM Plex Sans Thai', system-ui, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Marks above and below the letters. */
+:is([lang='ar-Syrc'], [lang='ar-Hebr'], [lang='ar-x-kufic']) :is(p, li, .callout) {
+  line-height: 1.8;
+}

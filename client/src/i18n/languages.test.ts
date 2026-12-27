@@ -39,6 +39,14 @@ test('a browser gets its own kind of English', () => {
   assert.equal(suited('yua'), 'yua');
   for (const tag of ['zgh', 'zgh-MA']) assert.equal(suited(tag), 'zgh-Tfng', tag);
   assert.equal(suited('zgh-Latn-MA'), 'zgh-Latn');
+  for (const [tag, code] of [
+    ['ar-EG', 'ar'],
+    ['ar-Latn-EG', 'ar-Latn'],
+    ['bo-CN', 'bo'],
+    ['dz-BT', 'dz'],
+    ['nl-BE', 'nl'],
+  ])
+    assert.equal(suited(tag), code, tag);
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish
   assert.equal(suited('not a tag'), undefined);
 });

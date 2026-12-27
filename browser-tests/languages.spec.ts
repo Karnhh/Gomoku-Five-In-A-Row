@@ -51,7 +51,7 @@ test('a page reads from right to left in every language that the browser says do
   );
   expect(rightToLeft).toContain('fa');
   // not every browser knows these
-  for (const lang of new Set([...rightToLeft, 'ur', 'dv', 'zgh-Arab'])) {
+  for (const lang of new Set([...rightToLeft, 'ur', 'dv', 'zgh-Arab', 'ar-Samr', 'ar-Narb'])) {
     const visitor = await visit({ lang });
     await visitor.page.goto('/play');
     await expect(visitor.page.locator('html'), lang).toHaveAttribute('dir', 'rtl');

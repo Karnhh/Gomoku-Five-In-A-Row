@@ -19,11 +19,13 @@ export interface Language {
   numbersLike?: string;
   /** A language with the same plural forms, if browsers have no plural rules for this one. */
   pluralsLike?: string;
+  /** The language whose folder it shows, if only the hand differs: the same letters in another font. */
+  texts?: string;
   /** Still being translated: shown on local and dev sites only. */
   draft?: boolean;
 }
 
-/** Every language with a folder in locales/. */
+/** Every language in the menu. Each has a folder in locales/, or names the one it shows. */
 export const allLanguages = [
   { code: 'th', name: 'ไทย', letters: 'กa' },
   {
@@ -38,6 +40,14 @@ export const allLanguages = [
   { code: 'en-US', name: 'English (US)' },
   { code: 'en-GB', name: 'English (UK)' },
   { code: 'de', name: 'Deutsch' },
+  { code: 'nl', name: 'Nederlands' },
+  {
+    code: 'nl-Latf', // the letters of Dutch books until the 18th century
+    name: 'Nederlands',
+    short: 'NL',
+    english: 'Dutch (blackletter)',
+    font: { family: 'Blackletter', letter: 'ſ' },
+  },
   { code: 'sv', name: 'Svenska' },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski' },
@@ -65,6 +75,73 @@ export const allLanguages = [
     letters: 'aиӟ',
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
+  },
+  {
+    code: 'ar', // with the digits 0–9, as in the texts
+    name: 'العربية',
+    numbersLike: 'ar-u-nu-latn',
+  },
+  {
+    code: 'ar-Latn', // Arabizi, what people type in chats
+    name: '3arabi',
+    english: 'Arabic (chat letters)',
+    numbersLike: 'ar-Latn-u-nu-latn',
+  },
+  {
+    code: 'ar-x-kufic', // the oldest Arabic letters, without dots
+    name: 'العرٮٮه',
+    english: 'Arabic (Kufic)',
+    font: { family: 'Kufic', letter: 'ٮ' },
+    numbersLike: 'ar-u-nu-latn',
+  },
+  {
+    code: 'ar-Hebr',
+    name: 'אלערביה',
+    english: 'Judeo-Arabic',
+    font: { family: 'Judeo-Arabic', letter: 'א' },
+    numbersLike: 'ar-Hebr-u-nu-latn',
+  },
+  {
+    code: 'ar-Syrc',
+    name: 'ܐܠܥܪܒܝܗ̈',
+    english: 'Arabic (Garshuni)',
+    font: { family: 'Garshuni', letter: 'ܐ' },
+    numbersLike: 'ar-Syrc-u-nu-latn',
+  },
+  {
+    code: 'ar-Samr',
+    name: 'ࠀࠋࠏࠓࠁࠉࠄ',
+    english: 'Arabic (Samaritan)',
+    font: { family: 'Samaritan', letter: 'ࠀ' },
+    numbersLike: 'ar-Samr-u-nu-latn',
+  },
+  {
+    code: 'ar-Grek', // as in a psalm from the 8th century
+    name: 'ελγαραβηἱεὑ',
+    english: 'Arabic (Greek letters)',
+    font: { family: 'Psalm Greek', letter: 'ὑ' },
+    numbersLike: 'ar-Grek-u-nu-latn',
+  },
+  {
+    code: 'ar-Nbat',
+    name: '𐢁𐢑𐢗𐢛𐢃𐢍𐢞',
+    english: 'Arabic (Nabataean)',
+    font: { family: 'Nabataean', letter: '𐢁' },
+    numbersLike: 'ar-Nbat-u-nu-latn',
+  },
+  {
+    code: 'ar-Narb',
+    name: '𐪑𐪁𐪒𐪇𐪈𐪚𐪉',
+    english: 'Arabic (Safaitic)',
+    font: { family: 'Safaitic', letter: '𐪁' },
+    numbersLike: 'ar-Narb-u-nu-latn',
+  },
+  {
+    code: 'ar-Sarb',
+    name: '𐩱𐩡𐩲𐩧𐩨𐩺𐩩',
+    english: 'Arabic (South Arabian)',
+    font: { family: 'South Arabian', letter: '𐩱' },
+    numbersLike: 'ar-Sarb-u-nu-latn',
   },
   { code: 'fa', name: 'فارسی' },
   { code: 'ur', name: 'اردو' },
@@ -105,6 +182,23 @@ export const allLanguages = [
     english: 'Swati',
     numbersLike: 'af', // 1 234,5
   },
+  { code: 'tum', name: 'Citumbuka', english: 'Tumbuka', letters: 'aŵ', numbersLike: 'en-GB', pluralsLike: 'sw' },
+  {
+    code: 'tum-x-old', // the spelling of newspapers and of the Wikipedia
+    name: 'Chitumbuka',
+    english: 'Tumbuka (older spelling)',
+    numbersLike: 'en-GB',
+    pluralsLike: 'sw',
+  },
+  {
+    code: 'tum-Mwgo', // the code its proposal asks for
+    name: '𖸂𖸡𖸓𖸣𖸥𖸁𖸣𖸊',
+    short: 'TUM',
+    english: 'Tumbuka (Mwangwego)',
+    font: { family: 'Mwangwego', letter: '\u{16e00}' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'sw',
+  },
   {
     code: 'tn',
     name: 'Setswana',
@@ -141,6 +235,89 @@ export const allLanguages = [
     pluralsLike: 'id',
   },
   { code: 'vi', name: 'Tiếng Việt', letters: 'aữ' },
+  {
+    code: 'bo',
+    name: 'བོད་ཡིག',
+    english: 'Tibetan',
+    font: { family: 'Tibetan', letter: 'ཀ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-x-ume', // the hand Tibetans write in
+    name: 'བོད་ཡིག',
+    english: 'Tibetan (Umê)',
+    texts: 'bo',
+    font: { family: 'Ume', letter: 'ཀ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Latn', // letter for letter, after Wylie
+    name: 'bod yig',
+    english: 'Tibetan (Wylie)',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Phag', // the script of the Mongol empire, still on seals
+    name: 'ꡎꡡꡊ ꡗꡞꡂ',
+    short: 'BO',
+    english: 'Tibetan (ʼPhags-pa)',
+    font: { family: 'Phags-pa', letter: 'ꡀ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Soyo',
+    name: '𑩲𑩕𑩭𑪚𑩻𑩑𑩞',
+    short: 'BO',
+    english: 'Tibetan (Soyombo)',
+    font: { family: 'Soyombo', letter: '𑩜' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'bo-Zanb',
+    name: '𑨠𑨆𑨛𑩁𑨪𑨁𑨍',
+    short: 'BO',
+    english: 'Tibetan (Zanabazar)',
+    font: { family: 'Zanabazar', letter: '𑨋' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dz',
+    name: 'རྫོང་ཁ',
+    english: 'Dzongkha',
+    font: { family: 'Bhutanese', letter: 'ཀ' },
+    numbersLike: 'hi-u-nu-tibt', // ༡༢,༣༤,༥༦༧.༨༩
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dz-x-joyig', // the quick hand of Bhutan, still on signs and invitations
+    name: 'རྫོང་ཁ',
+    english: 'Dzongkha (Joyig)',
+    texts: 'dz',
+    font: { family: 'Joyig', letter: 'ཀ' },
+    numbersLike: 'hi-u-nu-tibt',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'dz-Latn', // as it is spoken, after the official romanization of 1991
+    name: 'Dzongkha',
+    english: 'Dzongkha (Latin)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
+    code: 'cnh',
+    name: 'Laiholh',
+    english: 'Hakha Chin',
+    letters: 'aṭ',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
   {
     code: 'ace',
     name: 'Bahsa Acèh',
@@ -263,6 +440,7 @@ export const allLanguages = [
     short: 'Xin',
     english: 'Old Chinese (oracle bones, late)',
     font: { family: 'Oracle Bone Late', letter: '貞' },
+    texts: 'och-x-early',
     pluralsLike: 'id', // one form
   },
   {
@@ -274,6 +452,9 @@ export const allLanguages = [
     pluralsLike: 'id',
   },
 ] as const satisfies readonly Language[];
+
+/** The folder in locales/ that has the texts of a language. */
+export const folderOf = ({ code, texts }: Language): string => texts ?? code;
 
 export type Lang = (typeof allLanguages)[number]['code'];
 
