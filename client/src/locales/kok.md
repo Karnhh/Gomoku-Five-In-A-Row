@@ -22,7 +22,7 @@ Notes on the texts in [`kok/`](kok) and its six other scripts. Change a text in 
 
 Devanagari has an `a` in every letter and does not show where it is silent. [`syllables.ts`](../i18n/konkani/syllables.ts) finds that out, after the rules in the article on [Konkani alphabets](https://en.wikipedia.org/wiki/Konkani_alphabets); the scripts that write Konkani as it is spoken use it.
 
-- `kok-Latn`, Romi, is the oldest printed one (1556 on) and has about half a million readers. The spelling is that of the Thomas Stephens Konknni Kendr, checked against the Romi texts of FineWeb-2: `अ` is `o`, letters of the roof of the mouth are double, `ल्ल` is `l’l`. [`shared.json`](../i18n/konkani/shared.json) lists the words that keep their English spelling.
+- `kok-Latn`, Romi, is the oldest printed one (Thomas Stephens’s catechism of 1622) and has about half a million readers. The spelling is that of the Thomas Stephens Konknni Kendr, checked against the Romi texts of FineWeb-2: `अ` is `o`, letters of the roof of the mouth are double, `ल्ल` is `l’l`. [`shared.json`](../i18n/konkani/shared.json) lists the words that keep their English spelling.
 - `kok-Knda` (Karnataka) and `kok-Mlym` (Kerala) use the letters of the state, with the short `e` and `o` of those scripts.
 - `kok-Arab` is the script of the Nawayaths around Bhatkal. The published table has no letters for `ण` and `ळ`; they are written `ن` and `ل`.
 - `kok-Modi` is the running hand of offices until the 20th century, letter for letter. Its font is Noto Sans Modi.

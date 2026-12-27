@@ -58,7 +58,7 @@
   "isBestValueMinCan": "<b>β</b> mhonnlear MIN ak khatrin mellpi soglleant borem mol; tench karonn urfattem laun tem MAX chea panvddeancher chhatt’tta.",
   "wheneverAlphaIsGreaterThan": "Khoinchei gantthicher α hem β poros vhodd va tache itlem zalem zalear tachim uril’lim bhurgim soddun divom yeta.",
   "twoThingsToRememberPruning": "Don gozali motint dovrat. Chhattnnek lagun zap ken’nach bodolna: mol sodanch minimax itlench asta. Ani kitlem chhatt’tta tem pollovpachea kromacher adarun asta: udahornnant A poilim C polloil’lem zalear survatik kainch chhattunk mellchem naxil’lem. Krom ho bhag 7 cho vixoi.",
-  "ifEveryLineWereSearched": "Dorek vatt khell sompta meren sodli zalear minimax chi zap ekdom borobor astoli. Lhan khellank tem zomta: 3×3 voilea Tic-Tac-Toe khellant b ≤ 9 ani choddant chodd 9 chali, dekhun tachea purai zhaddant fokot 549,946 gantthi, jeo songnnok sekondachea eka lhan’xa vantteant polloita. Eke vollint panch ho khell khub vegllo.",
+  "ifEveryLineWereSearched": "Dorek vatt khell sompta meren sodli zalear minimax chi zap ekdom borobor astoli. Lhan khellank tem zomta: 3×3 voilea Tic-Tac-Toe khellant b ≤ 9 ani choddant chodd 9 chali, dekhun tachea purai zhaddant fokot 5,49,946 gantthi, jeo songnnok sekondachea eka lhan’xa vantteant polloita. Eke vollint panch ho khell khub vegllo.",
   "ticTacToe": "Tic-Tac-Toe",
   "fiveInRow15x15": "Eke vollint panch 15×15",
   "points": "Bindu",
