@@ -71,8 +71,10 @@ const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
 /** For a text that another script spells by rules: a number stays with the words on both sides. */
 const BOTH_SIDES: LineRules = { numbers: [tie(`(${DIGIT}) (?=\\p{L})`), tie(/([\p{L}\p{M}]) (?=\p{Nd})/u)] };
 
-/** Konkani puts endings upon endings: long words may be divided between syllables, three signs from either end. */
+/** Languages that put endings upon endings: long words may be divided between syllables, three signs from either end. */
 const divided = (pattern: RegExp): LineRules => ({ ...BOTH_SIDES, words: [[pattern, SOFT_HYPHEN]] });
+/** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
+const BASQUE_SYLLABLE = /(?<=\p{L}{2}[aeiou](?:[nsz]|l(?!l)|r(?!r))?)(?=(?:t[sxz]|rr|[^aeiou\P{L}])[aeiou]\p{L})/giu;
 /** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
 const KONKANI_AKSHARA = /(?<=[\p{L}\p{M}]{3})(?<![\u0ccd\u0d4d\u{1163f}])(?![\u0d7a-\u0d7f])(?=\p{L}[\p{L}\p{M}]{2})/gu;
 /** Behind a vowel, or behind one of two consonants. A doubled letter or one with an h is one consonant. */
@@ -220,6 +222,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
       labeled('gutxienez|gehienez|k =|b =|m =|baino|edo|eta|–'),
     ],
+    words: [[BASQUE_SYLLABLE, SOFT_HYPHEN]],
   },
   'eu-x-irulegi': BOTH_SIDES,
   fr: {

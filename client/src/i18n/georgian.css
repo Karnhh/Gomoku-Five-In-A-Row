@@ -1,18 +1,18 @@
-/* Georgian, and Konkani as it is spoken. The letters come from the visitor's device; keepTogether() in
+/* Georgian, Basque, and Konkani as it is spoken. The letters come from the visitor's device; keepTogether() in
    shared/text.ts marks where a long word may be divided. Only narrow places use the marks (these choices, and tables
    on phones: page-layout.css); running text keeps its words whole. */
-:root:is(:lang(ka), :lang(kok)) {
+:root:is(:lang(eu), :lang(ka), :lang(kok)) {
   hyphens: none;
   -webkit-hyphens: none;
 }
-:root:is(:lang(ka), :lang(kok)) .setup-card .seg {
+:root:is(:lang(eu), :lang(ka), :lang(kok)) .setup-card .seg {
   hyphens: manual;
   -webkit-hyphens: manual;
 }
 /* Safari does not measure a table again when only "hyphens" changes, and in a window made narrow the
    table would stick out. A change of word-break, which means nothing in these languages, makes it do so. */
 @media (min-width: 561px) {
-  :root:is(:lang(ka), :lang(kok)) .data-table {
+  :root:is(:lang(eu), :lang(ka), :lang(kok)) .data-table {
     word-break: keep-all;
   }
 }
