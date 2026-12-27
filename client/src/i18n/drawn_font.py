@@ -5,7 +5,7 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 
-from strokes import curves, flatten, outlines
+from strokes import ROUND, curves, flatten, outlines
 
 HEIGHT = 698  # as the capitals of IBM Plex Sans, in a thousandth of the font size
 
@@ -25,22 +25,23 @@ def edges(strokes):
 class DrawnFont:
     """One weight of a font. `larger` is how much the page enlarges it, so that its lines keep their height."""
 
-    def __init__(self, family, weight, style, larger=1):
-        self.family, self.weight, self.style, self.larger = family, weight, style, larger
-        self.glyphs, self.widths, self.characters, self.joins = {}, {}, {}, []
+    def __init__(self, family, weight, style, larger=1, nib=ROUND):
+        self.family, self.weight, self.style, self.larger, self.nib = family, weight, style, larger, nib
+        self.glyphs, self.widths, self.characters, self.joins, self.features = {}, {}, {}, [], ''
         self.blank('.notdef', 500)
         self.blank('space', 330, 0x20, 0xA0)
 
     def blank(self, name, width, *codes):
         self._add(name, TTGlyphPen(None).glyph(), width, codes)
 
-    def draw(self, name, strokes, half, side, *codes):
-        """Adds a letter from strokes `half` a pen wide on each side, with `side` as room on either side of it."""
+    def draw(self, name, strokes, half, side, *codes, reach=None):
+        """Adds a letter from strokes `half` a pen wide on each side, with `side` as room on either side of it.
+        `reach` is its left and right edge, if parts of it may stand above or below its neighbors."""
         scale = (HEIGHT - 2 * half) / 10
-        left, right = edges(strokes)
+        left, right = reach or edges(strokes)
         pen = TTGlyphPen(None)
         to_quadratic = Cu2QuPen(pen, 0.8)
-        for line in outlines(strokes, half, scale):
+        for line in outlines(strokes, half, scale, self.nib):
             pieces = curves(line + [side + half - left * scale, half])
             to_quadratic.moveTo(tuple(pieces[0][0]))
             for _, a, b, end in pieces:
@@ -82,6 +83,8 @@ class DrawnFont:
         if not any(table.format == 12 for table in fb.font['cmap'].tables):
             fb.font['cmap'].tables.append(full)
         if self.joins:
-            addOpenTypeFeaturesFromString(fb.font, f"feature ccmp {{ {' '.join(self.joins)} }} ccmp;")
+            self.features += f"feature ccmp {{ {' '.join(self.joins)} }} ccmp;"
+        if self.features:
+            addOpenTypeFeaturesFromString(fb.font, self.features)
         fb.font.flavor = 'woff2'
         fb.font.save(folder / f"{self.family.replace(' ', '-').lower()}-{self.weight}.woff2")

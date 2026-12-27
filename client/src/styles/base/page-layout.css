@@ -286,6 +286,7 @@
 @media (max-width: 440px) {
   :root:is(
       :lang(de),
+      :lang(fr),
       :lang(hrx),
       :lang(ka),
       :lang(pl),
@@ -300,6 +301,7 @@
   }
   :root:is(
       :lang(de),
+      :lang(fr),
       :lang(hrx),
       :lang(ka),
       :lang(pl),

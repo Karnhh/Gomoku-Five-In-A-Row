@@ -56,11 +56,21 @@ def polylines(strokes, least_ring):
             yield flatten(stroke)
 
 
-def outlines(strokes, half, scale):
+def broad(angle, thin):
+    """The edge of a broad pen, held at `angle`: a circle pressed to `thin` of its size across the edge."""
+    a = math.radians(angle)
+    turn = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
+    return turn.T @ np.diag([1, thin]) @ turn
+
+
+ROUND = np.eye(2)
+
+
+def outlines(strokes, half, scale, nib=ROUND):
     """The edge of all strokes together: every point at `half` a stroke's width from the nearest one."""
     pieces = []
     for line in polylines(strokes, (half + 17) / scale):
-        line = line * scale
+        line = line * scale @ np.linalg.inv(nib)  # where the pen is round
         line = line[np.r_[True, np.hypot(*np.diff(line, axis=0).T) > 1e-6]]
         pieces.append(np.c_[line[:-1], line[1:]])
     pieces = np.vstack(pieces)
@@ -74,7 +84,7 @@ def outlines(strokes, half, scale):
         t = np.clip(((gx - x0) * dx + (gy - y0) * dy) / (dx * dx + dy * dy), 0, 1)
         distance = np.minimum(distance, np.hypot(gx - x0 - t * dx, gy - y0 - t * dy))
     lines = contourpy.contour_generator(xs, ys, distance, line_type='Separate').lines(half)
-    return [line for line in lines if len(line) > 8]
+    return [line @ nib for line in lines if len(line) > 8]
 
 
 # ---- from fine polylines to a few curves (Schneider's method) ----

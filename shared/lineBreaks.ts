@@ -17,7 +17,7 @@ export interface LineRules {
   words?: readonly Rule[];
   /** For a text with a number in it, after those rules. */
   numbers?: readonly Rule[];
-  /** Its sentences end in a mark of their own, "।" or "᱾", after which a line may end even before a no-break space. */
+  /** Its sentences end in a mark of their own, "।", "᱾" or "⸼", after which a line may end even before a no-break space. */
   ownFullStop?: true;
 }
 
@@ -190,6 +190,21 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
       labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
     ],
+  },
+  fr: {
+    numbers: [
+      counted(
+        's|min|ms|px|secondes?|minutes|heures|ans|joueurs?|personnes?|coups?|demi-coups?|points?|pierres?|noires|blanches|coins|lignes?|contrôles|essais?|pas|nœuds|feuilles|fois|caractères|sujets?|milliards?|tours?|paires|case|mêmes|premiers|à|sur',
+      ),
+      labeled(
+        '[Jj]oueur|[Cc]ontrôle|[Ee]ssai|l’essai|[Pp]arties?|[Cc]oup|[Éé]tape|[Cc]hapitre|[Pp]rofondeur|[Ss]core|sujets|[Ff]ourchette|environ|les|vaut|de|à|d’ici|b =|m =|k =',
+      ),
+    ],
+  },
+  'fr-Dupl': {
+    // the words are signs for sounds: a number stays with the words on both sides
+    ownFullStop: true,
+    numbers: [tie(`(${DIGIT}) (?=\\p{Script=Duployan})`), tie(/(\p{Script=Duployan}) (?=\p{Nd})/u)],
   },
   nl: DUTCH,
   'nl-Latf': DUTCH,

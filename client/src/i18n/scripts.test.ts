@@ -1,4 +1,4 @@
-// Languages that this site writes in several scripts: Arabic, Tumbuka, Tibetan and Dzongkha.
+// Languages that this site writes in several scripts: Arabic, French, Tumbuka, Tibetan and Dzongkha.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -8,6 +8,8 @@ import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
 import { allLanguages, folderOf, type Language } from './catalog.ts';
 import { inRoman } from './dzongkha/roman.ts';
+import { inShorthand } from './french/shorthand.ts';
+import { soundsOf } from './french/sounds.ts';
 import { direction, numberLocales } from './languages.ts';
 import { assertOwnScript, textsOf } from './testTexts.ts';
 import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
@@ -105,6 +107,48 @@ test('spells Dzongkha as it is spoken, after the official guide', () => {
   assert.equal(inRoman('<b>གནགཔོ་</b>གིས་ “ལོག་འབད”', '<b>Black</b> can “Redo”'), '<b>’Nap</b>g°i “Lok be”');
 });
 
+test('spells French as it sounds, for the shorthand', () => {
+  for (const [word, sounds] of [
+    ['oies', 'W'], // the examples on the card of 1912: oies, phoque, dort, était
+    ['phoque', 'fok'],
+    ['dort', 'dor'],
+    ['était', 'ete'],
+    ['demande', 'dmAd'], // an e that is not heard
+    ['joueurs', 'ju2r'],
+    ['essayez', 'eseie'],
+    ['gagnants', 'gaNA'],
+    ['meilleur', 'mei2r'],
+    ['commencent', 'komAs'], // they start
+    ['moment', 'momA'],
+    ['question', 'kestiO'],
+    ['position', 'pozisiO'],
+    ['exemple', 'egzApl'],
+    ['technique', 'teknik'],
+  ])
+    assert.equal(soundsOf(word), sounds, word);
+});
+
+test('writes in one stroke what hangs together in French, and keeps names, units and formulas', () => {
+  const signs = (sounds: string) => inShorthand(sounds).normalize();
+  assert.equal(inShorthand('l’adversaire'), inShorthand('ladversaire'));
+  assert.equal(inShorthand('est-elle'), signs('étèl'));
+  assert.equal(inShorthand('c’est'), signs('sé'));
+  assert.equal(inShorthand('Gomoku'), 'Gomoku');
+  assert.equal(inShorthand('5 min, O(bᵐ), H8, {point}'), '5 min, O(bᵐ), H8, {point}');
+  assert.equal(inShorthand('l’IA.'), `${signs('le')}’IA\u2e3c`);
+  assert.match(inShorthand('soleil'), /\u{1bc47}\u{1bc48}$/u); // Unicode has another i for behind an e
+});
+
+test('every word of the French shorthand is joined in its font (if not: open-fonts/fetch.py Duployan)', () => {
+  const file = new URL('./open-fonts/fr-Dupl.words.txt', import.meta.url);
+  const joined = new Set(readFileSync(file, 'utf8').split('\n'));
+  const shown = [...textsOf('fr-Dupl').values()].flatMap((text) => text.match(/\p{Script=Duployan}+/gu) ?? []);
+  assert.deepEqual(
+    shown.filter((word) => !joined.has(word)),
+    [],
+  );
+});
+
 /** Terms that stand in brackets behind their translation, and the names of games and models. */
 const TERMS = 'negamax quiescence search paranoid schema chess checkers Go ushabti Lai Sue Thai'.split(' ');
 
@@ -124,10 +168,11 @@ const SCRIPTS = {
   'bo-Soyo': /[\p{Script=Soyombo}\p{M}]+/gu,
   'bo-Zanb': /[\p{Script=Zanabazar_Square}\p{M}]+/gu,
   dz: /[\p{Script=Tibetan}\p{M}]+/gu,
+  'fr-Dupl': /\p{Script=Duployan}+/gu,
 };
 for (const [lang, sign] of Object.entries(SCRIPTS))
   test(`${lang}: no text is left in other letters, except the names and formulas Persian keeps too`, () => {
-    assertOwnScript(textsOf(lang), sign, 'AI', 's', 'ms', 'px', 'Eval', 'k', 'n', 'α', 'β', ...TERMS);
+    assertOwnScript(textsOf(lang), sign, 'AI', 'IA', 's', 'ms', 'min', 'e', 'px', 'Eval', 'k', 'n', 'α', 'β', ...TERMS);
   });
 
 const byCode = new Map<string, Language>(allLanguages.map((language) => [language.code, language]));
@@ -139,6 +184,7 @@ const openFonts: readonly { family: string; files: Record<string, string> }[] = 
 const FILES = new Map([
   ...openFonts.map(({ family, files }) => [family, Object.keys(files).map((file) => `open-fonts/${file}`)] as const),
   ['Safaitic', ['arabic/safaitic-400.woff2', 'arabic/safaitic-700.woff2']] as const,
+  ['Civilite', ['french/civilite-400.woff2', 'french/civilite-700.woff2']] as const,
 ]);
 
 test('a font of this site has every sign its language shows', () => {

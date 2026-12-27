@@ -2,7 +2,7 @@
 // other signs, and for the tests that look at its words.
 
 /** Marks of a message, which stay in any script: values, choices and bold words. */
-export const MARKS = /\{\w+, (?:plural|select),|(?:=\d+|other|one|yes|no) \{|\{\w+\}|<\/?b>|[{}#]/;
+export const MARKS = /\{\w+, (?:plural|select),|(?:=\d+|zero|one|two|few|many|other|yes|no) \{|\{\w+\}|<\/?b>|[{}#]/;
 
 /** Formulas, coordinates, names of files, and characters to type (0 and 1 in a room code, ⌘⇧4), which stay too. */
 export const FORMULAS =

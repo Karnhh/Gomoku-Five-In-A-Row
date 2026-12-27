@@ -48,6 +48,22 @@ export const allLanguages = [
     english: 'Dutch (blackletter)',
     font: { family: 'Blackletter', letter: 'ſ' },
   },
+  { code: 'fr', name: 'Français' },
+  {
+    code: 'fr-Dupl', // the shorthand of Émile Duployé, which writes sounds; taught from 1860 on
+    name: '𛰄𛰋𛱤𛰜𛱇',
+    short: 'Dupl',
+    english: 'French (Duployan shorthand)',
+    font: { family: 'Duployan', letter: '𛰂' },
+  },
+  {
+    code: 'fr-x-civilite', // the handwriting of the 16th century as the type of children's books, used until the 19th
+    name: 'Français',
+    short: 'Civ',
+    english: 'French (Civilité)',
+    font: { family: 'Civilite', letter: 'ſ' },
+    texts: 'fr',
+  },
   { code: 'sv', name: 'Svenska' },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski' },

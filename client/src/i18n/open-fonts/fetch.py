@@ -1,6 +1,6 @@
 """Gets the fonts of fonts.json from their authors and keeps the letters this site shows.
 
-    pip install fonttools brotli
+    pip install fonttools brotli uharfbuzz
     python3 client/src/i18n/open-fonts/fetch.py [family ...]
 
 They are under the SIL Open Font License, which lets anyone change and share a font under the same license, but not
@@ -17,6 +17,7 @@ from pathlib import Path
 from fontTools.subset import Options, Subsetter, parse_unicodes
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
+from joined import joined
 
 HERE = Path(__file__).parent
 
@@ -74,5 +75,7 @@ for entry in json.loads((HERE / 'fonts.json').read_text()):
     (HERE / f"{entry['name'].replace(' ', '-')}.LICENSE.txt").write_bytes(license_text.strip() + b'\n')
     for target, file in entry['files'].items():
         font = lowered(opened(entry['source'], file), entry.get('lower', 0))
+        if 'joined' in entry:
+            font = joined(font, fetch(f"{entry['source']}/{file}"), **entry['joined'])
         smaller(font, entry['keep'], entry['family']).save(HERE / target)
         print(target, (HERE / target).stat().st_size, 'bytes')
