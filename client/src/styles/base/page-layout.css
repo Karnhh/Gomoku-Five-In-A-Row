@@ -293,9 +293,14 @@
       :lang(ar-Latn),
       :lang(ar-Grek),
       :lang(dz-Latn),
+      :lang(tet),
+      [lang='bho-Latn'],
+      [lang|='ban'],
+      [lang|='eo'],
       [lang|='eu'],
       [lang|='fr'],
       [lang|='kok'],
+      [lang|='sr'],
       [lang|='tum']
     )
     .data-table {
@@ -310,9 +315,14 @@
       :lang(ar-Latn),
       :lang(ar-Grek),
       :lang(dz-Latn),
+      :lang(tet),
+      [lang='bho-Latn'],
+      [lang|='ban'],
+      [lang|='eo'],
       [lang|='eu'],
       [lang|='fr'],
       [lang|='kok'],
+      [lang|='sr'],
       [lang|='tum']
     )
     .data-table
@@ -322,10 +332,12 @@
   }
 }
 @media (max-width: 340px) {
-  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], :lang(ne)) .data-table {
+  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], [lang|='sr'], [lang|='ban'], :lang(ne), :lang(tet)) .data-table {
     font-size: 12px;
   }
-  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], :lang(ne)) .data-table :is(th, td) {
+  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], [lang|='sr'], [lang|='ban'], :lang(ne), :lang(tet))
+    .data-table
+    :is(th, td) {
     padding-inline: 2px;
   }
   :root:lang(kok-Mlym) .data-table th {

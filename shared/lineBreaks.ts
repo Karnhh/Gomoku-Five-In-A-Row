@@ -68,13 +68,25 @@ const TUMBUKA: LineRules = {
 /** Tibetan has a dot behind every syllable, and a line may end there, but not between a word and its number. */
 const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
 
-/** For a text that another script spells by rules: a number stays with the words on both sides. */
-const BOTH_SIDES: LineRules = { numbers: [tie(`(${DIGIT}) (?=\\p{L})`), tie(/([\p{L}\p{M}]) (?=\p{Nd})/u)] };
+/**
+ * For a text whose words are not listed here: a number stays with the words on both sides. Behind `labels` it only
+ * stays with the label, so that a button can divide "Ludanto 1 | unue".
+ */
+const bothSides = (labels = '(?!)'): LineRules => ({
+  numbers: [tie(`(?<!(?:${labels})[ ${NBSP}])(${DIGIT}) (?=\\p{L})`), tie(/([\p{L}\p{M}]) (?=\p{Nd})/u)],
+});
+const BOTH_SIDES = bothSides();
 /** The same for a script with a full stop of its own. */
 const SENTENCES: LineRules = { ...BOTH_SIDES, ownFullStop: true };
 
 /** Languages that put endings upon endings: long words may be divided between syllables, three signs from either end. */
-const divided = (pattern: RegExp): LineRules => ({ ...BOTH_SIDES, words: [[pattern, SOFT_HYPHEN]] });
+const divided = (pattern: RegExp, labels?: string): LineRules => ({
+  ...bothSides(labels),
+  words: [[pattern, SOFT_HYPHEN]],
+});
+/** Behind a vowel or a vowel and a consonant, in front of one consonant with its vowel. */
+const syllables = (vowels: string, consonant = `[^${vowels}\\P{L}]`): RegExp =>
+  new RegExp(`(?<=[\\p{L}’]{2}[${vowels}](?:${consonant})?)(?=${consonant}[${vowels}][\\p{L}’])`, 'giu');
 /** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
 const BASQUE_SYLLABLE = /(?<=\p{L}{2}[aeiou](?:[nsz]|l(?!l)|r(?!r))?)(?=(?:t[sxz]|rr|[^aeiou\P{L}])[aeiou]\p{L})/giu;
 /** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
@@ -123,11 +135,16 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
-  ban: BOTH_SIDES,
-  'ban-Bali': SENTENCES,
+  ban: divided(syllables('aeioué', '(?:ng|ny|[^aeiouéh\\P{L}])'), '[Pp]emain'),
+  'ban-Bali': {
+    ...bothSides('ᬧᭂᬫᬳᬶᬦ᭄'),
+    // a consonant that closes a syllable goes with it: browsers would let a line start with "ᬦ᭄"
+    words: [join(/([\u1b00-\u1b44])(?=\p{L}\u1b44(?!\p{L}))/gu)],
+    ownFullStop: true,
+  },
   bho: SENTENCES,
   'bho-Kthi': SENTENCES,
-  'bho-Latn': BOTH_SIDES,
+  'bho-Latn': divided(syllables('aeiou', '(?:chh|[^aeiou\\P{L}]h?)')),
   bo: TIBETAN,
   'bo-x-ume': TIBETAN,
   dz: TIBETAN,
@@ -222,8 +239,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
     ],
   },
-  eo: BOTH_SIDES,
-  'eo-Shaw': BOTH_SIDES,
+  eo: divided(syllables('aeiou'), '[Ll]udanto'),
+  'eo-Shaw': bothSides('𐑤𐑪𐑛𐑨𐑵𐑑𐑩'),
   eu: {
     numbers: [
       counted(
@@ -274,8 +291,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   sm: SAMOAN,
   'sm-x-nomarks': SAMOAN,
-  sr: BOTH_SIDES,
-  'sr-Latn': BOTH_SIDES,
+  sr: divided(syllables('аеиоу')),
+  'sr-Latn': divided(syllables('aeiou', '(?:lj|nj|dž|[^aeiou\\P{L}])')),
   tcy: {
     numbers: [
       countedByStem(
@@ -284,7 +301,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('ಗೊಬ್ಬುನಾರ್|ಬಾಕಿಲ್|ಪ್ರಯತ್ನ|ನಡೆ|ಆಳ|ಹಂತ|ಅಧ್ಯಾಯ|ಭಾಗ|ವಿಷಯ|ಸ್ಕೋರ್|ಸುಮಾರ್|ಒಟ್ಟು|ಸುರುತ|ಕನಿಷ್ಠ|ಜಾಸ್ತಿ ಪಂಡ|ಮಾತ'),
     ],
   },
-  tet: BOTH_SIDES,
+  tet: divided(syllables('aeiouáéíóú'), '[Jj]ogadór'),
   te: {
     numbers: [
       countedByStem(
