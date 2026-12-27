@@ -1,4 +1,4 @@
-// Languages that this site writes in several scripts: Arabic, French, Tumbuka, Tibetan and Dzongkha.
+// Languages that this site writes in several scripts: Arabic, Basque, French, Konkani, Tumbuka, Tibetan and Dzongkha.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -6,11 +6,16 @@ import { inNabataean, inSafaitic, inSouthArabian } from './arabic/consonants.ts'
 import { inGreek } from './arabic/greek.ts';
 import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
+import { inIrulegi } from './basque/irulegi.ts';
 import { allLanguages, folderOf, type Language } from './catalog.ts';
 import { inRoman } from './dzongkha/roman.ts';
 import { inShorthand } from './french/shorthand.ts';
 import { soundsOf } from './french/sounds.ts';
+import { inKannada, inMalayalam, inModi } from './konkani/brahmic.ts';
+import { inNawayathi } from './konkani/nawayathi.ts';
+import { inRomi } from './konkani/romi.ts';
 import { direction, numberLocales } from './languages.ts';
+import { ABBREVIATIONS, NAMES } from './properNames.ts';
 import { assertOwnScript, textsOf } from './testTexts.ts';
 import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
 import { parse } from './tibetan/syllables.ts';
@@ -149,8 +154,81 @@ test('every word of the French shorthand is joined in its font (if not: open-fon
   );
 });
 
+spells(
+  'spells Konkani in five other scripts',
+  'खेळगडो {n}, ब्रावझरांत कॅमेरो उगडात.',
+  [
+    [inRomi, 'Khellgoddo {n}, browserant kemero ugddat.'],
+    [inKannada, 'ಖೆಳ್ಗಡೊ {n}, ಬ್ರಾವ್ಝರಾಂತ್ ಕ್ಯಾಮೇರೊ ಉಗ್ಡಾತ್.'],
+    [inMalayalam, 'ഖെൾഗഡൊ {n}, ബ്രാവ്ഝരാന്ത് ക്യാമേരൊ ഉഗ്ഡാത്.'],
+    [inModi, '𑘏𑘹𑘯𑘐𑘚𑘻 {n}, 𑘤𑘿𑘨𑘰𑘪𑘖𑘨𑘰𑘽𑘝 𑘎𑙀𑘦𑘹𑘨𑘻 𑘄𑘐𑘚𑘰𑘝.'],
+    [inNawayathi, 'کھیلگڈو {n}، براوجھرانت کیمیرو اُگڈات.'],
+  ],
+  'Player {n}, open the camera in the browser.',
+);
+
+test('spells Basque in the signs of Irulegi, syllable by syllable', () => {
+  for (const [basque, sounds] of [
+    ['zorioneko', 'sorioneko'], // the hand begins with "sorioneku"
+    ['Beltzak', 'belsaka'], // a consonant without a vowel borrows one
+    ['blokeatu', 'bolokeatu'],
+    ['harria', 'aRia'],
+    ['partida', 'baRtida'],
+    ['txanda', 'Sanda'],
+    ['{color}k', '{color}ka'],
+    ['Googlek 3 AA, α–β', 'Googlek 3 AA, α–β'],
+  ]) {
+    const written = inIrulegi(basque);
+    assert.equal(written.normalize('NFKC'), sounds);
+    assert.doesNotMatch(written, /[ｂｄｇｋｔ](?![ａｅｉｏｕ])/u, basque);
+  }
+});
+
+test('Konkani in Roman letters leaves out the a that is not heard', () => {
+  for (const [devanagari, roman] of [
+    ['करता', 'korta'], // does; also the examples of the article on Konkani alphabets
+    ['करप', 'korop'],
+    ['करपाची', 'korpachi'],
+    ['करतना', 'kortona'],
+    ['देव', 'dev'],
+    ['मिरसांग', 'mirsang'],
+    ['मेळ्ळो', 'mell’lo'],
+    ['केल्लो', 'kel’lo'],
+    ['सगळ्यो', 'soglleo'],
+    ['दाखयात', 'dakhoiat'],
+    ['जावन', 'zaun'],
+    ['घेवंक', 'gheunk'],
+    ['हातांनी', 'hatamni'],
+    ['न्हय', 'nhoi'],
+    ['पयलो', 'poilo'],
+    ['खंयचो', 'khoincho'],
+    ['मनशाक', 'mon’xak'],
+    ['कोडान', 'codan'],
+  ])
+    assert.equal(inRomi(devanagari, 'a word'), roman);
+  assert.throws(() => inRomi('कz्'), /No Konkani syllable/);
+});
+
+test('the font of Kandevi has a glyph for every syllable (if not: konkani/kandevi-font/build.py)', () => {
+  const drawn = new Set(
+    readFileSync(new URL('./konkani/kandevi-font/syllables.txt', import.meta.url), 'utf8').split('\n'),
+  );
+  const syllable = /[क-हऱळ](?:्[क-हऱळ])*[ा-ौॅॉृ्]?[ंँ]?|(?:अॅ|[अ-औऍऑऋ])[ंँ]?/gu;
+  const shown = [...textsOf('kok').values()].flatMap((text) => text.match(syllable) ?? []);
+  assert.ok(shown.length > 1000);
+  assert.deepEqual(
+    shown.filter((part) => !drawn.has(part)),
+    [],
+  );
+});
+
 /** Terms that stand in brackets behind their translation, and the names of games and models. */
-const TERMS = 'negamax quiescence search paranoid schema chess checkers Go ushabti Lai Sue Thai'.split(' ');
+const TERMS = 'negamax quiescence search paranoid schema chess checkers Go ushabti Lai Sue Thai Ram Khamhaeng'.split(
+  ' ',
+);
+
+/** Abbreviations, units and variables. */
+const KEPT_WORDS = 'AI IA AA s ms min e px Eval k n α β'.split(' ');
 
 /** The signs of each script. Digits and marks are not letters, so they need no place here. */
 const SCRIPTS = {
@@ -168,11 +246,24 @@ const SCRIPTS = {
   'bo-Soyo': /[\p{Script=Soyombo}\p{M}]+/gu,
   'bo-Zanb': /[\p{Script=Zanabazar_Square}\p{M}]+/gu,
   dz: /[\p{Script=Tibetan}\p{M}]+/gu,
+  'eu-x-irulegi': /[\uff21-\uff5a]+/gu,
   'fr-Dupl': /\p{Script=Duployan}+/gu,
+  kok: /[\p{Script=Devanagari}\p{M}]+/gu,
+  'kok-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
+  'kok-Knda': /[\p{Script=Kannada}\p{M}]+/gu,
+  'kok-Mlym': /[\p{Script=Malayalam}\p{M}]+/gu,
+  'kok-Modi': /[\p{Script=Modi}\p{M}]+/gu,
 };
+/** Names keep their letters, and in Basque their endings: "Googlek", "B-ren". */
+const NAMED = new RegExp(`(?:${NAMES}|AA|${ABBREVIATIONS}|[ABC])-?\\p{Ll}*`, 'gu');
+const NAMES_WITH_ENDINGS = [...textsOf('eu').values()]
+  .flatMap((text) => text.match(NAMED) ?? [])
+  .flatMap((name) => name.split(/[^\p{L}]+/u));
+
 for (const [lang, sign] of Object.entries(SCRIPTS))
   test(`${lang}: no text is left in other letters, except the names and formulas Persian keeps too`, () => {
-    assertOwnScript(textsOf(lang), sign, 'AI', 'IA', 's', 'ms', 'min', 'e', 'px', 'Eval', 'k', 'n', 'α', 'β', ...TERMS);
+    const names = lang === 'eu-x-irulegi' ? NAMES_WITH_ENDINGS : [];
+    assertOwnScript(textsOf(lang), sign, ...KEPT_WORDS, ...TERMS, ...names);
   });
 
 const byCode = new Map<string, Language>(allLanguages.map((language) => [language.code, language]));
@@ -184,6 +275,8 @@ const openFonts: readonly { family: string; files: Record<string, string> }[] = 
 const FILES = new Map([
   ...openFonts.map(({ family, files }) => [family, Object.keys(files).map((file) => `open-fonts/${file}`)] as const),
   ['Safaitic', ['arabic/safaitic-400.woff2', 'arabic/safaitic-700.woff2']] as const,
+  ['Irulegi', ['basque/irulegi-400.woff2', 'basque/irulegi-700.woff2']] as const,
+  ['Kandevi', ['konkani/kandevi-400.woff2', 'konkani/kandevi-700.woff2']] as const,
   ['Civilite', ['french/civilite-400.woff2', 'french/civilite-700.woff2']] as const,
 ]);
 

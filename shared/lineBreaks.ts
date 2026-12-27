@@ -68,6 +68,28 @@ const TUMBUKA: LineRules = {
 /** Tibetan has a dot behind every syllable, and a line may end there, but not between a word and its number. */
 const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
 
+/** For a text that another script spells by rules: a number stays with the words on both sides. */
+const BOTH_SIDES: LineRules = { numbers: [tie(`(${DIGIT}) (?=\\p{L})`), tie(/([\p{L}\p{M}]) (?=\p{Nd})/u)] };
+
+/** Konkani puts endings upon endings: long words may be divided between syllables, three signs from either end. */
+const divided = (pattern: RegExp): LineRules => ({ ...BOTH_SIDES, words: [[pattern, SOFT_HYPHEN]] });
+/** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
+const KONKANI_AKSHARA = /(?<=[\p{L}\p{M}]{3})(?<![\u0ccd\u0d4d\u{1163f}])(?![\u0d7a-\u0d7f])(?=\p{L}[\p{L}\p{M}]{2})/gu;
+/** Behind a vowel, or behind one of two consonants. A doubled letter or one with an h is one consonant. */
+const KONKANI_SYLLABLE =
+  /(?<=[\p{L}’]{2}[aeiou])(?=(?:ll|nn|tth?|ddh?|[^aeiou’\P{L}]h?)[aeiou][\p{L}’]+)|(?<=[\p{L}’]{2}[aeiou](?:ll|nn|[lnrsmkpxvb]))(?=(?:ll|nn|tth?|ddh?|[^aeiouhy’\P{L}]h?)[aeiou][\p{L}’]+)/giu;
+
+const KONKANI: LineRules = {
+  // a case ending behind Latin letters: "AI क", "MAX चे"
+  words: [tie(`([\\p{Script=Latin}\\p{Script=Greek}]) (?=(?:क|न|चो|ची|चें|चे|च्यो|चीं|च्या|चेर|हाका|हातूंत)${END})`)],
+  numbers: [
+    countedByStem(
+      'सेकंद|मिनट|वरां|वर्सा|खेळगड|जाण|चाल|अर्दचाल|बिंदू|फातर|काळ|धव|कोन|तपास|यत्न|पान|गांठ|रेग|वळ|चवकोन|पटीन|पांवड|विशय|अब्ज|पाळ|अक्षर|क्रम|सगळ्यांत',
+    ),
+    labeled('खेळगडो|तपासणी|यत्न|भाग|चाल|पांवडो|प्रकरण|खोलाय|खोलाये|गूण|सुमार|विशय|पयल्यो|पयली|आनी|उणे|परस|मदलीं|सगळ्या|फकत'),
+  ],
+};
+
 const DUTCH: LineRules = {
   numbers: [
     counted(
@@ -191,6 +213,15 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
     ],
   },
+  eu: {
+    numbers: [
+      counted(
+        's|min|ms|px|segundo|segundoko|segundora|segundorako|segundotan|segundoz|segundotik|minutu|ordu|orduz|ordura|urte|urteko|jokalari|jokalariko|jokalarirekin|jokalariek|jokalariren|pertsona|jokaldi|jokaldi-erdi|jokaldi-erdiko|jokaldi-erditan|puntu|puntutan|harri|harriko|beltz|zuri|izkina|izkinak|izkinekin|izkinek|lerro|lerroko|egiaztapen|egiaztapenak|saiakera|saiakerak|saiakeratan|urrats|urratsera|adabegi|adabegiko|hosto|hostoak|hostoetatik|aldiz|karaktere|karaktereko|gai|milioi|txanda|lauki|laukira|balio|ziur|jokaldiko|atalak|ataletako',
+      ),
+      labeled('gutxienez|gehienez|k =|b =|m =|baino|edo|eta|–'),
+    ],
+  },
+  'eu-x-irulegi': BOTH_SIDES,
   fr: {
     numbers: [
       counted(
@@ -201,11 +232,14 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
-  'fr-Dupl': {
-    // the words are signs for sounds: a number stays with the words on both sides
-    ownFullStop: true,
-    numbers: [tie(`(${DIGIT}) (?=\\p{Script=Duployan})`), tie(/(\p{Script=Duployan}) (?=\p{Nd})/u)],
-  },
+  'fr-Dupl': { ...BOTH_SIDES, ownFullStop: true },
+  kok: KONKANI,
+  'kok-x-kandevi': KONKANI,
+  'kok-Arab': BOTH_SIDES,
+  'kok-Knda': divided(KONKANI_AKSHARA),
+  'kok-Latn': divided(KONKANI_SYLLABLE),
+  'kok-Mlym': divided(KONKANI_AKSHARA),
+  'kok-Modi': divided(KONKANI_AKSHARA),
   nl: DUTCH,
   'nl-Latf': DUTCH,
   pl: {

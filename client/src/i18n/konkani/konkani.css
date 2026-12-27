@@ -1,0 +1,44 @@
+/* Konkani in two scripts of the past: Modi, whose font comes from open-fonts/, and Kandevi, which has no place in
+   Unicode. Its font was drawn for this site (kandevi-font/) and shows the letters of Devanagari as those of Kandevi. */
+@font-face {
+  font-family: 'Modi';
+  src: url('../open-fonts/modi-400.woff2') format('woff2');
+  font-display: block; /* empty for a moment rather than boxes */
+  size-adjust: 118%;
+  unicode-range: U+11600-1165F;
+}
+@font-face {
+  font-family: 'Kandevi';
+  src: url('./kandevi-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block; /* it is all this language is about */
+  size-adjust: 112%;
+  unicode-range: U+0900-097F;
+}
+@font-face {
+  font-family: 'Kandevi';
+  src: url('./kandevi-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+0900-097F;
+}
+[lang='kok-Modi'] {
+  --script: 'Modi';
+}
+[lang='kok-x-kandevi'] {
+  --script: 'Kandevi';
+}
+:is([lang='kok-Modi'], [lang='kok-x-kandevi']) {
+  --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Signs stand above, below and around the letters. */
+:is([lang='kok-Modi'], [lang='kok-x-kandevi']) :is(p, li, .callout, dd, td) {
+  line-height: 1.95;
+}
+:is([lang='kok-Modi'], [lang='kok-x-kandevi'])
+  :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}

@@ -179,6 +179,18 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 - A site is `gwefan`; `safle`, which can also mean that, is only a position on the board. The game keeps its name, Gomoku; the goal is `pump mewn rhes`. A stone is `carreg`, an intersection `croestoriad`, a move `symudiad`, a ply `hanner symudiad` (half a move), a gate `gwiriad` (a check), pruning `tocio`, a time-out `egwyl`. The game tree is a `coeden` with `gwraidd`, `cangen` and `deilen`. Shapes: `agored` open, `caeedig` closed, `hollt` split, `fforch` a fork.
 - Every word was looked up in the Welsh Hunspell dictionary of Bangor University and in the Welsh Wikipedia; the new ones were checked by hand. No sentence was copied.
 
+## French
+
+`fr`, `fr-Dupl` (shorthand) and `fr-x-civilite` (the type of the 16th century). [`fr.md`](fr.md) has the words chosen, how the shorthand finds the sound of a word, and where both fonts come from.
+
+## Basque
+
+`eu` and `eu-x-irulegi`, today's Basque in the signs of a bronze hand of the 1st century BC. [`eu.md`](eu.md) has the words chosen and the spelling rules.
+
+## Konkani
+
+`kok` (Devanagari) and six other scripts: `kok-Latn`, `kok-Knda`, `kok-Mlym`, `kok-Arab`, `kok-Modi`, `kok-x-kandevi`. [`kok.md`](kok.md) has the words chosen and how each script is spelled.
+
 ## Dutch
 
 - The reader is `je`. The friend in a room is `je vriend`; where a sentence would need he or she it says `je vriend` again.
@@ -273,6 +285,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`ace.md`](ace.md), [`ar.md`](ar.md), [`bci.md`](bci.md), [`bo.md`](bo.md), [`cnh.md`](cnh.md), [`dv.md`](dv.md), [`dz.md`](dz.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`tum.md`](tum.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in twenty-three of them.
+All languages are complete and have the same standing. [`ace.md`](ace.md), [`ar.md`](ar.md), [`bci.md`](bci.md), [`bo.md`](bo.md), [`cnh.md`](cnh.md), [`dv.md`](dv.md), [`dz.md`](dz.md), [`eu.md`](eu.md), [`fr.md`](fr.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`kok.md`](kok.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`tum.md`](tum.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in twenty-six of them.
 
-The site ships Latin, Greek, Thai and Tibetan letters, blackletter, Lai Sue Thai, Ol Chiki, Thaana, Mwangwego, Kufic, Hebrew, Syriac, Samaritan, Nabataean, Safaitic, Musnad, ʼPhags-pa, Soyombo, Zanabazar’s script, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).
+The site ships Latin, Greek, Thai and Tibetan letters, blackletter, Civilité, Duployé’s shorthand, Lai Sue Thai, Modi, Kandevi, the signs of Irulegi, Ol Chiki, Thaana, Mwangwego, Kufic, Hebrew, Syriac, Samaritan, Nabataean, Safaitic, Musnad, ʼPhags-pa, Soyombo, Zanabazar’s script, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).

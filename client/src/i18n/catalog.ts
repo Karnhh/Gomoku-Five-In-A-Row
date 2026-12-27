@@ -64,6 +64,14 @@ export const allLanguages = [
     font: { family: 'Civilite', letter: 'ſ' },
     texts: 'fr',
   },
+  { code: 'eu', name: 'Euskara' },
+  {
+    code: 'eu-x-irulegi', // the signs of the Hand of Irulegi, 1st century BC; the script has no place in Unicode
+    name: 'ｅｕＳｋａｒａ',
+    short: 'IRU',
+    english: 'Basque (signs of Irulegi)',
+    font: { family: 'Irulegi', letter: 'ａ' },
+  },
   { code: 'sv', name: 'Svenska' },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski' },
@@ -224,6 +232,32 @@ export const allLanguages = [
   },
   { code: 'ti', name: 'ትግርኛ' },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
+  { code: 'kok', name: 'कोंकणी', english: 'Konkani', pluralsLike: 'mr' }, // browsers take "gom", Goan Konkani, for this
+  { code: 'kok-Latn', name: 'Konknni', english: 'Konkani (Roman letters)', pluralsLike: 'mr' }, // Romi, printed in Goa since 1556
+  { code: 'kok-Knda', name: 'ಕೊಂಕಣಿ', english: 'Konkani (Kannada script)', pluralsLike: 'mr' }, // in Karnataka
+  {
+    code: 'kok-Mlym', // in Kerala
+    name: 'കൊങ്കണി',
+    english: 'Konkani (Malayalam script)',
+    pluralsLike: 'mr',
+  },
+  { code: 'kok-Arab', name: 'کونکنی', english: 'Konkani (Nawayathi, Arabic letters)', pluralsLike: 'mr' }, // around Bhatkal
+  {
+    code: 'kok-Modi', // the running hand of the old offices
+    name: '𑘎𑘻𑘽𑘎𑘜𑘲',
+    english: 'Konkani (Modi script)',
+    pluralsLike: 'mr',
+    font: { family: 'Modi', letter: '𑘎' },
+  },
+  {
+    code: 'kok-x-kandevi', // the village books of Goa until the 18th century: the same texts in another font
+    name: 'कोंकणी',
+    short: 'KAN',
+    english: 'Konkani (Kandevi script)',
+    pluralsLike: 'mr',
+    font: { family: 'Kandevi', letter: 'क' },
+    texts: 'kok',
+  },
   { code: 'te', name: 'తెలుగు' },
   // its own letters, Tigalari, are used no more: people write Tulu with those of Kannada
   { code: 'tcy', name: 'ತುಳು', english: 'Tulu', numbersLike: 'kn', pluralsLike: 'kn' },

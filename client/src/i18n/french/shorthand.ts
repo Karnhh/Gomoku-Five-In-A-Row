@@ -2,6 +2,7 @@
 // pas les lettres": every sign is a sound, and the font joins the signs of a word into one stroke. The signs are those
 // of the method's own advertising card of 1912. Numbers, formulas and names stay as they are.
 import { FORMULAS, MARKS } from '../markup.ts';
+import { ABBREVIATIONS, NAMES } from '../properNames.ts';
 import { soundsOf } from './sounds.ts';
 
 /** The place of each sign in Unicode, behind U+1BC00. */
@@ -15,9 +16,7 @@ const SECOND_I = 0x48;
 /** A small cross ends a sentence: a dot could be part of a sign. */
 const FULL_STOP = '\u2e3c';
 
-const NAMES =
-  'Gomoku|Google|Gemini|Safari|iPhone|iPad|Apple Pencil|Apple|Mac|Desk View|Wi-Fi|Bluetooth|Ctrl|Cmd|Vercel|Fontsource|TypeScript|Web Worker|Allis|Eval|Logic-LM|Tic Tac Toe|Connect Four|Lai Sue Thai|Ram Khamhaeng|flash-lite|quiescence search|paranoid';
-const SHORT = 'IA|MIN|MAX|JSON|LLM|API|JPEG|IP|POST|TRUE|FALSE|UNKNOWN';
+const SHORT = `IA|${ABBREVIATIONS}`;
 /** Units, and single letters for a place or a number. */
 const LETTERS = 'min|ms|px|\\d+e|[A-Zb-xz]';
 /** What stays as it is. */

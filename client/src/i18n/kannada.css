@@ -1,4 +1,4 @@
-/* The letters of Kannada, in which Tulu is written. Every current system has a font for them, so nobody
+/* The letters of Kannada, in which Tulu is written, and Konkani in Karnataka. Every current system has a font for them, so nobody
    downloads one. Only where there is none (some Linux) the browser fetches Noto Sans Kannada from this
    site. Latin letters, digits and signs keep the site's font. */
 @font-face {
@@ -26,19 +26,19 @@
     url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-600-normal.woff2') format('woff2');
   unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC;
 }
-[lang|='tcy'] {
+:is([lang|='tcy'], [lang='kok-Knda']) {
   --font: 'Kannada', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Kannada', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
 }
 /* The tight spacing of Latin headings makes these round letters touch. */
-:lang(tcy) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+:is(:lang(tcy), [lang='kok-Knda']) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
   letter-spacing: normal !important;
 }
 /* Signs stand above the letters and whole letters below them. */
-:lang(tcy) :is(p, li, .callout) {
+:is(:lang(tcy), [lang='kok-Knda']) :is(p, li, .callout) {
   line-height: 1.75;
 }
-:lang(tcy) :is(h2, h3, summary, .btn, .seg button) {
+:is(:lang(tcy), [lang='kok-Knda']) :is(h2, h3, summary, .btn, .seg button) {
   line-height: 1.45;
 }

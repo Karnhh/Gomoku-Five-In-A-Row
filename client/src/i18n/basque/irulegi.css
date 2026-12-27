@@ -1,0 +1,29 @@
+/* Basque in the signs of the Hand of Irulegi. The font was drawn for this site (irulegi-font/) and shows full-width
+   letters as those signs; Latin letters, digits and marks keep the site's font. */
+@font-face {
+  font-family: 'Irulegi';
+  src: url('./irulegi-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block; /* it is all this language is about */
+  unicode-range: U+FF21-FF5A;
+}
+@font-face {
+  font-family: 'Irulegi';
+  src: url('./irulegi-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  unicode-range: U+FF21-FF5A;
+}
+[lang='eu-x-irulegi'] {
+  --font: 'IBM Plex Sans Thai', 'Irulegi', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Irulegi', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* No line ends inside a word. Browsers would divide full-width letters anywhere. */
+[lang='eu-x-irulegi'] {
+  word-break: keep-all;
+}
+/* Any space between the letters of a syllable would keep them from joining. */
+[lang='eu-x-irulegi'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}

@@ -4,9 +4,13 @@ import { inNabataean, inSafaitic, inSouthArabian } from './arabic/consonants.ts'
 import { inGreek } from './arabic/greek.ts';
 import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
+import { inIrulegi } from './basque/irulegi.ts';
 import { withLongS } from './dutch/blackletter.ts';
 import { inRoman } from './dzongkha/roman.ts';
 import { inShorthand } from './french/shorthand.ts';
+import { inKannada, inMalayalam, inModi } from './konkani/brahmic.ts';
+import { inNawayathi } from './konkani/nawayathi.ts';
+import { inRomi } from './konkani/romi.ts';
 import { withoutMarks } from './samoan/marks.ts';
 import { toArabic, toLatin } from './tamazight/spelling.ts';
 import { toLatin as dhivehiInLatin } from './thaana/spelling.ts';
@@ -33,7 +37,13 @@ export const SPELLED: Record<string, readonly [source: string, spell: (text: str
   'bo-Zanb': ['bo', inZanabazar],
   'dv-Latn': ['dv', dhivehiInLatin],
   'dz-Latn': ['dz', inRoman],
+  'eu-x-irulegi': ['eu', inIrulegi],
   'fr-Dupl': ['fr', inShorthand],
+  'kok-Arab': ['kok', inNawayathi],
+  'kok-Knda': ['kok', inKannada],
+  'kok-Latn': ['kok', inRomi],
+  'kok-Mlym': ['kok', inMalayalam],
+  'kok-Modi': ['kok', inModi],
   'nl-Latf': ['nl', withLongS],
   'sm-x-nomarks': ['sm', withoutMarks],
   'tum-x-old': ['tum', inOldSpelling],

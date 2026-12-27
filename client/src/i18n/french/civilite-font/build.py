@@ -7,35 +7,13 @@ import sys
 import unicodedata
 from pathlib import Path
 
-import numpy as np
 from letters import ACCENTED, ACCENTS, CAPITALS, DIGITS, LAST, SIGNS, SMALL
 
 sys.path.append(str(Path(__file__).parents[2]))
 from drawn_font import DrawnFont, edges  # noqa: E402
-from strokes import broad  # noqa: E402
+from strokes import broad, moved, smooth  # noqa: E402
 
 PEN = broad(38, 0.3)
-
-
-def smooth(points):
-    """A curve through the points (Catmull-Rom), drawn anew behind each None."""
-    line, part = [], []
-    for point in [*points, None]:
-        if point:
-            part.append(point)
-            continue
-        p = np.array([part[0], *part, part[-1]], float)
-        for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
-            for t in np.linspace(0, 1, 12, endpoint=False):
-                at = 2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t**2 + (3 * b - a - 3 * c + d) * t**3
-                line.append(tuple(at / 2))
-        line.append(part[-1])
-        part = part[-1:]
-    return line
-
-
-def moved(strokes, x, y):
-    return [[point and (point[0] + x, point[1] + y) for point in stroke] for stroke in strokes]
 
 
 def middle(strokes):

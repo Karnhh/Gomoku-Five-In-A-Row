@@ -44,6 +44,32 @@ def flatten(points):
     return np.array(out)
 
 
+def smooth(points):
+    """A curve through the points (Catmull-Rom); None ends it at a corner, from which a new one starts."""
+    line, part = [], []
+    for point in [*points, None]:
+        if point:
+            part.append(point)
+            continue
+        p = np.array([part[0], *part, part[-1]], float)
+        for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+            for t in np.linspace(0, 1, 12, endpoint=False):
+                at = 2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t**2 + (3 * b - a - 3 * c + d) * t**3
+                line.append(tuple(at / 2))
+        line.append(part[-1])
+        part = part[-1:]
+    return line
+
+
+def moved(strokes, x, y, size=1):
+    """The strokes in another place, and larger or smaller."""
+    return [
+        ('o', stroke[1] * size + x, stroke[2] * size + y, stroke[3] * size) if isinstance(stroke, tuple)
+        else [point and (point[0] * size + x, point[1] * size + y) for point in stroke]
+        for stroke in strokes
+    ]
+
+
 def polylines(strokes, least_ring):
     for stroke in strokes:
         if isinstance(stroke, tuple):
