@@ -46,14 +46,19 @@ export class Visitor {
     return text(this.lang, key);
   }
 
+  /** The text as the page has it, with the unseen characters that its line breaks need. */
+  shown(key: string): RegExp {
+    return pattern(this.text(key));
+  }
+
   /** A button, a link or a summary by the key of its text. */
   button(key: string, within: Page | Locator = this.page): Locator {
-    return within.locator('button, a.btn, summary').filter({ hasText: pattern(this.text(key)) });
+    return within.locator('button, a.btn, summary').filter({ hasText: this.shown(key) });
   }
 
   /** Whatever shows exactly this text. */
   shows(key: string): Locator {
-    return this.page.getByText(pattern(this.text(key)));
+    return this.page.getByText(this.shown(key));
   }
 
   get board(): Locator {

@@ -164,7 +164,7 @@ test('a tab of an older version reloads itself to open a page', async ({ host, v
   await visitor.page.waitForLoadState('networkidle');
   host.deploy();
   await visitor.page.locator('nav a[href="/analyze"]').click();
-  await expect(visitor.page.locator('main h1')).toHaveText(visitor.text('analyze.analyzeBoard'));
+  await expect(visitor.page.locator('main h1')).toHaveText(visitor.shown('analyze.analyzeBoard'));
   expect(host.opened).toBe(2);
 });
 

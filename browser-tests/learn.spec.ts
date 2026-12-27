@@ -1,5 +1,6 @@
 // The demos of the theory page and the puzzles, used until there is nothing left to press.
 import { expectGoodLayout, settled } from './support/look.ts';
+import { pattern } from './support/texts.ts';
 import { expect, test } from './support/visitor.ts';
 
 test('every demo of the theory page runs to its end', async ({ visit }) => {
@@ -19,7 +20,7 @@ test('every demo of the theory page runs to its end', async ({ visit }) => {
   }
   // the board reader ends with the board of the picture, read right
   await expect(
-    visitor.shows('common.boardAsRead').or(page.getByLabel(visitor.text('common.boardAsRead'))),
+    visitor.shows('common.boardAsRead').or(page.getByLabel(visitor.shown('common.boardAsRead'))),
   ).toBeVisible();
 
   const experiments = ['learn.runExperiment', 'learn.thinkFor1Second'];
@@ -50,7 +51,7 @@ test('counts on the theory page are in the digits of the language', async ({ vis
   await expect(table).toBeVisible();
   await expect(think).toBeEnabled({ timeout: 30_000 });
 
-  const depths = page.getByRole('group', { name: visitor.text('learn.depth') }).locator('button');
+  const depths = page.getByRole('group', { name: visitor.shown('learn.depth') }).locator('button');
   const counts = [
     ...(await depths.allTextContents()),
     ...(await page.locator('.big-compare .num').allTextContents()),
@@ -87,10 +88,10 @@ test('every puzzle can be solved, shown and taken to the analysis board', async 
     const card = page.locator(`#${id}`);
     const board = card.locator('.goban');
     await visitor.tap(I9, board);
-    await expect(card.getByRole('status')).toHaveText(visitor.text('patterns.tryAnotherPoint'));
+    await expect(card.getByRole('status')).toHaveText(visitor.shown('patterns.tryAnotherPoint'));
     await expect(card.locator('.mark')).toHaveCount(0);
     await visitor.tap(answer, board);
-    await expect(card.getByRole('status')).toContainText(visitor.text('patterns.correct').trim());
+    await expect(card.getByRole('status')).toHaveText(pattern(`${visitor.text('patterns.correct')}{points}`));
     await expect(card.locator('.mark').first()).toBeVisible();
     await expect(visitor.button('patterns.retry', card)).toBeVisible();
   }
