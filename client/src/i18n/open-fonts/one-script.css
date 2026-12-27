@@ -70,15 +70,19 @@
 [lang='ban-Bali'] :is(.btn, .seg button, .seg a) {
   line-height: 1.6;
 }
-/* The wide letters of Balinese leave little room in the header: on the narrowest phones, and where it first stands in
-   one row. */
-@media (max-width: 340px) {
+/* The wide letters of Balinese leave little room in the header: on phones, and in windows that are not wide. */
+@media (max-width: 400px) {
   [lang='ban-Bali'] .nav a.link {
     padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  [lang='ban-Bali'] .nav a.link {
     font-size: 11.5px;
   }
 }
-@media (min-width: 901px) and (max-width: 1040px) {
+@media (min-width: 781px) and (max-width: 1040px) {
   [lang='ban-Bali'] .nav a.link {
     padding-inline: 5px;
     font-size: 13px;
