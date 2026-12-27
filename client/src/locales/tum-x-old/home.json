@@ -4,8 +4,8 @@
   "fiveInRow": "Malibwe 5 pa mzere umoza",
   "playNow": "Seberani sono",
   "exampleGame": "Masebero gha chiyelezgero",
-  "pauseGameReplay": "Yimiskani dankha masebero",
-  "resumeGameReplay": "Lutiriskani masebero",
-  "gameReplay": "Masebero ghakuwoneskeka",
+  "pauseGameReplay": "Yimiskani dankha",
+  "resumeGameReplay": "Lutiriskani",
+  "gameReplay": "Kuwoneskaso",
   "move": "Sitepe {move}"
 }

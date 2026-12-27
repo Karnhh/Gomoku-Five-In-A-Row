@@ -89,6 +89,10 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
 ];
 
+/** Names from left to right on every page. An element around them would let Safari end the line before the dot. */
+const MODELS =
+  'Google Gemini API (\u2066gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite\u2069)';
+
 /** One source. It keeps the direction of its own title, so its full stop stays at its end. */
 function Source({ children }: { children: ReactNode }) {
   return (
@@ -290,8 +294,7 @@ export default function References() {
             </li>
           )}
           <li>
-            Google Gemini API (<bdi>gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite</bdi>)
-            &nbsp;· {t('references.modelsThatReadBoardPictures')}
+            {MODELS}&nbsp;· {t('references.modelsThatReadBoardPictures')}
           </li>
         </ul>
       </section>

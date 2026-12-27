@@ -191,6 +191,11 @@
     padding-inline: 9px;
   }
 }
+@media (min-width: 901px) and (max-width: 940px) {
+  .nav a.link {
+    padding-inline: 6px;
+  }
+}
 @media (max-width: 900px) {
   .nav {
     column-gap: 0;

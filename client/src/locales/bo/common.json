@@ -55,7 +55,7 @@
   "showNextMoveAdviceCan": "གོམ་པ་རྗེས་མའི་བསམ་འཆར་སྟོན་ (རྩེ་སྐབས་སུ་བརྗེ་ཆོག)",
   "tapTwiceToConfirmMove": "གོམ་པ་གཏན་འཁེལ་བྱེད་པར་ཐེངས་ 2 གནོན",
   "startGame": "རྩེད་མོ་འགོ་འཛུགས",
-  "you": "ཁྱེད་རང",
+  "you": "ཁྱེད",
   "tapAgainToConfirm": "གཏན་འཁེལ་བྱེད་པར་ {point} ཡང་བསྐྱར་གནོན་རོགས།",
   "yourMove": "ཁྱེད་ཀྱི་རེས་ ({color})",
   "playerToMove": "{player} ཡི་རེས་ ({color})",

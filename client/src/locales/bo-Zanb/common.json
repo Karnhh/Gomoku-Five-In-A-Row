@@ -55,7 +55,7 @@
   "showNextMoveAdviceCan": "𑨍𑨆𑨢𑩁𑨞𑩁𑨺𑨒𑨄𑨰𑩁𑨢𑨩𑨁𑩁𑨠𑨰𑨢𑩁𑨩𑨑𑨫𑩁𑨰𑩇𑨙𑨆𑨝 (𑨺𑨣𑨄𑩁𑨰𑩇𑨋𑨠𑨰𑩁𑨰𑨃𑩁𑨠𑨺𑨒𑨄𑩁𑨑𑨆𑨍)",
   "tapTwiceToConfirmMove": "𑨍𑨆𑨢𑩁𑨞𑩁𑨍𑨙𑨝𑩁𑨩𑨌𑨄𑨬𑩁𑨠𑨻𑨄𑨛𑩁𑨞𑨫𑩁𑨚𑨄𑨏𑨰 2 𑨍𑨝𑨆𑨝",
   "startGame": "𑨺𑨣𑨄𑨛𑩁𑨢𑨆𑩁𑨩𑨍𑨆𑩁𑨩𑨥𑨃𑨍𑨰",
-  "you": "𑨌𑨻𑨄𑨛𑩁𑨫𑨏",
+  "you": "𑨌𑨻𑨄𑨛",
   "tapAgainToConfirm": "𑨍𑨙𑨝𑩁𑨩𑨌𑨄𑨬𑩁𑨠𑨻𑨄𑨛𑩁𑨞𑨫 {point} 𑨪𑨏𑩁𑨠𑨰𑩇𑨋𑨻𑨫𑩁𑨍𑨝𑨆𑨝𑩁𑨫𑨆𑨍𑨰𑩂",
   "yourMove": "𑨌𑨻𑨄𑨛𑩁𑨋𑨻𑨁𑩁𑨫𑨄𑨰 ({color})",
   "playerToMove": "{player} 𑨪𑨁𑩁𑨫𑨄𑨰 ({color})",

@@ -4,8 +4,8 @@
   "fiveInRow": "𖸌𖸋𖸡𖸨𖸁𖸠 5 𖸏 𖸤𖸙𖸠𖸐𖸠 𖸀𖸣𖸌𖸢𖸙",
   "playNow": "𖸑𖸠𖸁𖸠𖸭𖸐𖸍𖸡 𖸑𖸢𖸍𖸢",
   "exampleGame": "𖸌𖸑𖸠𖸁𖸠𖸭𖸐𖸢 𖸆 𖸂𖸡𖸘𖸠𖸋𖸠𖸪𖸅𖸠𖸐𖸢",
-  "pauseGameReplay": "𖸘𖸡𖸌𖸡𖸪𖸊𖸍𖸡 𖸃𖸵𖸊 𖸌𖸑𖸠𖸁𖸠𖸭𖸐𖸢",
-  "resumeGameReplay": "𖸋𖸣𖸓𖸡𖸐𖸡𖸪𖸊𖸍𖸡 𖸌𖸑𖸠𖸁𖸠𖸭𖸐𖸢",
-  "gameReplay": "𖸌𖸑𖸠𖸁𖸠𖸭𖸐𖸢 𖸆𖸊𖸣𖸗𖸢𖸍𖸠𖸪𖸊𖸠𖸊",
+  "pauseGameReplay": "𖸘𖸡𖸌𖸡𖸪𖸊𖸍𖸡 𖸃𖸵𖸊",
+  "resumeGameReplay": "𖸋𖸣𖸓𖸡𖸐𖸡𖸪𖸊𖸍𖸡",
+  "gameReplay": "𖸊𖸣𖸗𖸢𖸍𖸠𖸪𖸊𖸑𖸢",
   "move": "𖸑𖸡𖸓𖸠𖸏𖸠 {move}"
 }
