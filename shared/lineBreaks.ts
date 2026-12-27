@@ -17,7 +17,7 @@ export interface LineRules {
   words?: readonly Rule[];
   /** For a text with a number in it, after those rules. */
   numbers?: readonly Rule[];
-  /** Its sentences end in a mark of their own, "।" or "᱾", after which a line may end even before a no-break space. */
+  /** Its sentences end in a mark of their own, "।", "᱾" or "⸼", after which a line may end even before a no-break space. */
   ownFullStop?: true;
 }
 
@@ -67,6 +67,30 @@ const TUMBUKA: LineRules = {
 
 /** Tibetan has a dot behind every syllable, and a line may end there, but not between a word and its number. */
 const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
+
+/** For a text that another script spells by rules: a number stays with the words on both sides. */
+const BOTH_SIDES: LineRules = { numbers: [tie(`(${DIGIT}) (?=\\p{L})`), tie(/([\p{L}\p{M}]) (?=\p{Nd})/u)] };
+
+/** Languages that put endings upon endings: long words may be divided between syllables, three signs from either end. */
+const divided = (pattern: RegExp): LineRules => ({ ...BOTH_SIDES, words: [[pattern, SOFT_HYPHEN]] });
+/** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
+const BASQUE_SYLLABLE = /(?<=\p{L}{2}[aeiou](?:[nsz]|l(?!l)|r(?!r))?)(?=(?:t[sxz]|rr|[^aeiou\P{L}])[aeiou]\p{L})/giu;
+/** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
+const KONKANI_AKSHARA = /(?<=[\p{L}\p{M}]{3})(?<![\u0ccd\u0d4d\u{1163f}])(?![\u0d7a-\u0d7f])(?=\p{L}[\p{L}\p{M}]{2})/gu;
+/** Behind a vowel, or behind one of two consonants. A doubled letter or one with an h is one consonant. */
+const KONKANI_SYLLABLE =
+  /(?<=[\p{L}’]{2}[aeiou])(?=(?:ll|nn|tth?|ddh?|[^aeiou’\P{L}]h?)[aeiou][\p{L}’]+)|(?<=[\p{L}’]{2}[aeiou](?:ll|nn|[lnrsmkpxvb]))(?=(?:ll|nn|tth?|ddh?|[^aeiouhy’\P{L}]h?)[aeiou][\p{L}’]+)/giu;
+
+const KONKANI: LineRules = {
+  // a case ending behind Latin letters: "AI क", "MAX चे"
+  words: [tie(`([\\p{Script=Latin}\\p{Script=Greek}]) (?=(?:क|न|चो|ची|चें|चे|च्यो|चीं|च्या|चेर|हाका|हातूंत)${END})`)],
+  numbers: [
+    countedByStem(
+      'सेकंद|मिनट|वरां|वर्सा|खेळगड|जाण|चाल|अर्दचाल|बिंदू|फातर|काळ|धव|कोन|तपास|यत्न|पान|गांठ|रेग|वळ|चवकोन|पटीन|पांवड|विशय|अब्ज|पाळ|अक्षर|क्रम|सगळ्यांत',
+    ),
+    labeled('खेळगडो|तपासणी|यत्न|भाग|चाल|पांवडो|प्रकरण|खोलाय|खोलाये|गूण|सुमार|विशय|पयल्यो|पयली|आनी|उणे|परस|मदलीं|सगळ्या|फकत'),
+  ],
+};
 
 const DUTCH: LineRules = {
   numbers: [
@@ -191,6 +215,34 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('खेलाडी|जाँच|खण्ड|प्रयास|गहिराइ|अध्याय|चरण|चाल|करिब'),
     ],
   },
+  eu: {
+    numbers: [
+      counted(
+        's|min|ms|px|segundo|segundoko|segundora|segundorako|segundotan|segundoz|segundotik|minutu|ordu|orduz|ordura|urte|urteko|jokalari|jokalariko|jokalarirekin|jokalariek|jokalariren|pertsona|jokaldi|jokaldi-erdi|jokaldi-erdiko|jokaldi-erditan|puntu|puntutan|harri|harriko|beltz|zuri|izkina|izkinak|izkinekin|izkinek|lerro|lerroko|egiaztapen|egiaztapenak|saiakera|saiakerak|saiakeratan|urrats|urratsera|adabegi|adabegiko|hosto|hostoak|hostoetatik|aldiz|karaktere|karaktereko|gai|milioi|txanda|lauki|laukira|balio|ziur|jokaldiko|atalak|ataletako',
+      ),
+      labeled('gutxienez|gehienez|k =|b =|m =|baino|edo|eta|–'),
+    ],
+    words: [[BASQUE_SYLLABLE, SOFT_HYPHEN]],
+  },
+  'eu-x-irulegi': BOTH_SIDES,
+  fr: {
+    numbers: [
+      counted(
+        's|min|ms|px|secondes?|minutes|heures|ans|joueurs?|personnes?|coups?|demi-coups?|points?|pierres?|noires|blanches|coins|lignes?|contrôles|essais?|pas|nœuds|feuilles|fois|caractères|sujets?|milliards?|tours?|paires|case|mêmes|premiers|à|sur',
+      ),
+      labeled(
+        '[Jj]oueur|[Cc]ontrôle|[Ee]ssai|l’essai|[Pp]arties?|[Cc]oup|[Éé]tape|[Cc]hapitre|[Pp]rofondeur|[Ss]core|sujets|[Ff]ourchette|environ|les|vaut|de|à|d’ici|b =|m =|k =',
+      ),
+    ],
+  },
+  'fr-Dupl': { ...BOTH_SIDES, ownFullStop: true },
+  kok: KONKANI,
+  'kok-x-kandevi': KONKANI,
+  'kok-Arab': BOTH_SIDES,
+  'kok-Knda': divided(KONKANI_AKSHARA),
+  'kok-Latn': divided(KONKANI_SYLLABLE),
+  'kok-Mlym': divided(KONKANI_AKSHARA),
+  'kok-Modi': divided(KONKANI_AKSHARA),
   nl: DUTCH,
   'nl-Latf': DUTCH,
   pl: {

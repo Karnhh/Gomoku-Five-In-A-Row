@@ -1,0 +1,24 @@
+/* French in the shorthand of Émile Duployé. The fonts come from open-fonts/, where every word is one stroke. */
+@font-face {
+  font-family: 'Duployan';
+  src: url('../open-fonts/duployan-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block; /* empty for a moment rather than boxes */
+  unicode-range: U+1BC00-1BC9F, U+2E3C;
+}
+@font-face {
+  font-family: 'Duployan';
+  src: url('../open-fonts/duployan-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  unicode-range: U+1BC00-1BC9F, U+2E3C;
+}
+[lang='fr-Dupl'] {
+  --font: 'IBM Plex Sans Thai', 'Duployan', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Duployan', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* The strokes of a word climb and fall. */
+[lang='fr-Dupl'] :is(p, li, .callout, dd, td) {
+  line-height: 1.95;
+}

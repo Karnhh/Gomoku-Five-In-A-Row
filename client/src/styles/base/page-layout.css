@@ -293,6 +293,9 @@
       :lang(ar-Latn),
       :lang(ar-Grek),
       :lang(dz-Latn),
+      [lang|='eu'],
+      [lang|='fr'],
+      [lang|='kok'],
       [lang|='tum']
     )
     .data-table {
@@ -307,6 +310,9 @@
       :lang(ar-Latn),
       :lang(ar-Grek),
       :lang(dz-Latn),
+      [lang|='eu'],
+      [lang|='fr'],
+      [lang|='kok'],
       [lang|='tum']
     )
     .data-table
@@ -316,11 +322,14 @@
   }
 }
 @media (max-width: 340px) {
-  :root[lang|='tum'] .data-table {
+  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], :lang(ne)) .data-table {
     font-size: 12px;
   }
-  :root[lang|='tum'] .data-table :is(th, td) {
+  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], :lang(ne)) .data-table :is(th, td) {
     padding-inline: 2px;
+  }
+  :root:lang(kok-Mlym) .data-table th {
+    font-size: 10.5px; /* the widest letters of all, in the fonts of Android and Windows */
   }
 }
 /* The pickers above the analysis board follow the width of the board's own column, which is

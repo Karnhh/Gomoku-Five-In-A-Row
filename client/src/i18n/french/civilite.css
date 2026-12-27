@@ -1,0 +1,27 @@
+/* French in Civilité, the handwriting of the 16th century cut as type. Drawn for this site, see civilite-font/. */
+@font-face {
+  font-family: 'Civilite';
+  src: url('./civilite-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block; /* it is all this language is about */
+  size-adjust: 124%; /* its small letters are low */
+}
+@font-face {
+  font-family: 'Civilite';
+  src: url('./civilite-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 124%;
+}
+[lang='fr-x-civilite'] {
+  --font: 'Civilite', 'IBM Plex Sans Thai', system-ui, serif;
+  font-family: var(--font);
+}
+/* Coordinates, scores and the name of the site keep the letters they have everywhere. */
+[lang='fr-x-civilite'] :is(.brand, svg text, .anode-n, .anode-mark, .lg.key, .lg.block) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+/* The tight spacing of modern headings makes these letters touch. */
+[lang='fr-x-civilite'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}

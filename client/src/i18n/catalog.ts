@@ -48,6 +48,31 @@ export const allLanguages = [
     english: 'Dutch (blackletter)',
     font: { family: 'Blackletter', letter: 'ſ' },
   },
+  { code: 'fr', name: 'Français' },
+  {
+    code: 'fr-Dupl', // the shorthand of Émile Duployé, which writes sounds; taught from 1860 on
+    name: '𛰄𛰋𛱤𛰜𛱇',
+    short: 'Dupl',
+    english: 'French (Duployan shorthand)',
+    font: { family: 'Duployan', letter: '𛰂' },
+  },
+  {
+    code: 'fr-x-civilite', // the handwriting of the 16th century as the type of children's books, used until the 19th
+    name: 'Français',
+    short: 'Civ',
+    english: 'French (Civilité)',
+    font: { family: 'Civilite', letter: 'ſ' },
+    texts: 'fr',
+  },
+  { code: 'eu', name: 'Euskara', numbersLike: 'de' }, // 1.234,5; Chrome does not know it
+  {
+    code: 'eu-x-irulegi', // the signs of the Hand of Irulegi, 1st century BC; the script has no place in Unicode
+    name: 'ｅｕＳｋａｒａ',
+    short: 'IRU',
+    english: 'Basque (signs of Irulegi)',
+    numbersLike: 'de',
+    font: { family: 'Irulegi', letter: 'ａ' },
+  },
   { code: 'sv', name: 'Svenska' },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski' },
@@ -204,13 +229,61 @@ export const allLanguages = [
     name: 'Setswana',
     english: 'Tswana',
     letters: 'aš',
-    numbersLike: 'en-GB', // 1,234.5
+    numbersLike: 'en-GB-u-nu-latn', // 1,234.5
   },
   { code: 'ti', name: 'ትግርኛ' },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
+  // Konkani counts in lakhs, 12,34,567.8; not every browser knows
+  { code: 'kok', name: 'कोंकणी', english: 'Konkani', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'mr' }, // browsers take "gom", Goan Konkani, for this
+  {
+    code: 'kok-Latn',
+    name: 'Konknni',
+    english: 'Konkani (Roman letters)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'mr',
+  }, // Romi, printed in Goa since 1622
+  {
+    code: 'kok-Knda',
+    name: 'ಕೊಂಕಣಿ',
+    english: 'Konkani (Kannada script)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'mr',
+  }, // in Karnataka
+  {
+    code: 'kok-Mlym', // in Kerala
+    name: 'കൊങ്കണി',
+    english: 'Konkani (Malayalam script)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'mr',
+  },
+  {
+    code: 'kok-Arab',
+    name: 'کونکنی',
+    english: 'Konkani (Nawayathi, Arabic letters)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'mr',
+  }, // around Bhatkal
+  {
+    code: 'kok-Modi', // the running hand of the old offices
+    name: '𑘎𑘻𑘽𑘎𑘜𑘲',
+    english: 'Konkani (Modi script)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'mr',
+    font: { family: 'Modi', letter: '𑘎' },
+  },
+  {
+    code: 'kok-x-kandevi', // the village books of Goa until the 18th century: the same texts in another font
+    name: 'कोंकणी',
+    short: 'KAN',
+    english: 'Konkani (Kandevi script)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'mr',
+    font: { family: 'Kandevi', letter: 'क' },
+    texts: 'kok',
+  },
   { code: 'te', name: 'తెలుగు' },
   // its own letters, Tigalari, are used no more: people write Tulu with those of Kannada
-  { code: 'tcy', name: 'ತುಳು', english: 'Tulu', numbersLike: 'kn', pluralsLike: 'kn' },
+  { code: 'tcy', name: 'ತುಳು', english: 'Tulu', numbersLike: 'en-GB-u-nu-latn', pluralsLike: 'kn' },
   {
     code: 'sat',
     name: 'ᱥᱟᱱᱛᱟᱲᱤ',

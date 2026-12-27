@@ -1,4 +1,5 @@
 // The language menu: finding a language by what the visitor calls it, and changing to it.
+import { allLanguages, numberLocales } from '../client/src/i18n/languages.ts';
 import { expect, test } from './support/visitor.ts';
 
 test('a language is found by its name in the page’s language, the browser’s and English', async ({ visit }) => {
@@ -56,4 +57,21 @@ test('a page reads from right to left in every language that the browser says do
     await visitor.page.goto('/play');
     await expect(visitor.page.locator('html'), lang).toHaveAttribute('dir', 'rtl');
   }
+});
+
+// Chrome knows fewer languages than Node or Safari and would write their numbers the English way.
+test('Chrome writes numbers as the language does', async ({ visit, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Safari has the numbers of the system it runs on');
+  const { page } = await visit({ lang: 'en-US' });
+  await page.goto('/');
+  const locales = Object.fromEntries(allLanguages.map(({ code }) => [code, numberLocales(code)]));
+  // which kind of space stands between the digits depends on the version
+  const written = (known: typeof locales) =>
+    Object.fromEntries(
+      Object.entries(known).map(([code, like]) => [
+        code,
+        new Intl.NumberFormat(like).format(1234567.5).replace(/\s/g, ' '),
+      ]),
+    );
+  expect(await page.evaluate(written, locales)).toEqual(written(locales));
 });

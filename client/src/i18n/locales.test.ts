@@ -91,6 +91,12 @@ for (const language of allLanguages) {
       assert.ok(!english.get(key)?.endsWith(' ') || text.endsWith(' '), `${lang} ${key} needs a space at its end`);
   });
 
+  test(`${lang}: no ending stands behind a player whose color follows in brackets`, () => {
+    // "1. jokalaria (Beltza)ren zain" is wrong in Latin letters; Japanese and Nepali do write it so
+    for (const key of ['toMove', 'waitingFor', 'winnerAndReason'])
+      assert.doesNotMatch(own.get(`multiplayer.${key}`)?.normalize('NFKC') ?? '', /\{player\}\p{Script=Latin}/u, key);
+  });
+
   test(`${lang}: the manual calls the player-number option what the game calls it`, () => {
     const option = own.get('multiplayer.playerNumbersOnStones');
     const description = own.get('manual.showsEachStonesPlayerNumber');

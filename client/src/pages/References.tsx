@@ -67,6 +67,28 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
   ['sm', 'Gagana Sāmoa', FINEWEB, wikipedia('sm')],
   ['ur', 'Urdu', wikipedia('ur')],
   ['nl', 'Nederlands', wikipedia('nl')],
+  [
+    'fr',
+    'Français',
+    wikipedia('fr'),
+    { name: 'WikiPron (Wiktionary, CC BY-SA 4.0)', url: 'https://github.com/CUNY-CL/wikipron' },
+    {
+      name: 'Sténographie Duployé (1912)',
+      url: 'https://commons.wikimedia.org/wiki/File:Stenographie_Duploye-1912-carte.jpg',
+    },
+  ],
+  ['eu', 'Euskara', wikipedia('eu')],
+  [
+    'kok',
+    'Konknni',
+    GATITOS,
+    FINEWEB,
+    wikipedia('gom'),
+    {
+      name: 'Introducing the Goyakanadi Alphabet (S. S. Basty, L2/20-264)',
+      url: 'https://www.unicode.org/L2/L2020/20264-goyakanadi.pdf',
+    },
+  ],
   ['tn', 'Setswana', SMOL, FINEWEB, wikipedia('tn')],
   ['dv', 'Dhivehi', SMOL, FINEWEB, wikipedia('dv')],
   ['ar', 'Arabic', SMOL, wikipedia('ar')],

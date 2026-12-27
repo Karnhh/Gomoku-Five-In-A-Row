@@ -177,5 +177,32 @@
       "ume-700.woff2": "Non-Variable/TTF ཁ་བའི་སྤྲོས་མེད་དཔེ་ཚུགས། དཀྱུས་ཡིག.zip!KhaWaBetsugsSans-Text-Bold.ttf"
     },
     "keep": "U+F0B-F14, U+F20-F33, U+F40-FBC"
+  },
+  {
+    "name": "Noto Sans Duployan",
+    "by": "David Corbett, Google",
+    "family": "Duployan",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansduployan",
+    "files": {
+      "duployan-400.woff2": "NotoSansDuployan-Regular.ttf",
+      "duployan-700.woff2": "NotoSansDuployan-Bold.ttf"
+    },
+    "keep": "U+20, U+A0, U+2E3C, U+1BC02-1BC0B, U+1BC19-1BC1C, U+1BC22-1BC23, U+1BC25, U+1BC41, U+1BC44, U+1BC46-1BC48, U+1BC51-1BC52, U+1BC5B-1BC5C, U+1BC61-1BC64",
+    "joined": {
+      "lang": "fr-Dupl",
+      "letters": "𛰀-𛱿",
+      "size": 0.92,
+      "room": [-520, 1230]
+    }
+  },
+  {
+    "name": "Noto Sans Modi",
+    "by": "The Noto Project Authors",
+    "family": "Modi",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmodi",
+    "files": {
+      "modi-400.woff2": "NotoSansModi-Regular.ttf"
+    },
+    "keep": "U+11600-11644, U+200C-200D, U+25CC"
   }
 ]

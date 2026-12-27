@@ -1,0 +1,11 @@
+{
+  "tagline": "Posez vos pierres à tour de rôle sur un plateau de 15 × 15.\nAlignez-en cinq, dans n’importe quel sens, et vous gagnez.",
+  "taglineNarrow": "Posez vos pierres à tour de rôle\nsur un plateau de 15 × 15.\nAlignez-en cinq, dans n’importe\nquel sens, et vous gagnez.",
+  "fiveInRow": "Cinq à la suite",
+  "playNow": "Jouer",
+  "exampleGame": "Partie d’exemple",
+  "pauseGameReplay": "Suspendre la partie",
+  "resumeGameReplay": "Reprendre la partie",
+  "gameReplay": "Partie d’exemple",
+  "move": "Coup {move}"
+}

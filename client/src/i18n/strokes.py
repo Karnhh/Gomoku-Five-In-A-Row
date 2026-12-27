@@ -44,6 +44,32 @@ def flatten(points):
     return np.array(out)
 
 
+def smooth(points):
+    """A curve through the points (Catmull-Rom); None ends it at a corner, from which a new one starts."""
+    line, part = [], []
+    for point in [*points, None]:
+        if point:
+            part.append(point)
+            continue
+        p = np.array([part[0], *part, part[-1]], float)
+        for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+            for t in np.linspace(0, 1, 12, endpoint=False):
+                at = 2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t**2 + (3 * b - a - 3 * c + d) * t**3
+                line.append(tuple(at / 2))
+        line.append(part[-1])
+        part = part[-1:]
+    return line
+
+
+def moved(strokes, x, y, size=1):
+    """The strokes in another place, and larger or smaller."""
+    return [
+        ('o', stroke[1] * size + x, stroke[2] * size + y, stroke[3] * size) if isinstance(stroke, tuple)
+        else [point and (point[0] * size + x, point[1] * size + y) for point in stroke]
+        for stroke in strokes
+    ]
+
+
 def polylines(strokes, least_ring):
     for stroke in strokes:
         if isinstance(stroke, tuple):
@@ -56,11 +82,21 @@ def polylines(strokes, least_ring):
             yield flatten(stroke)
 
 
-def outlines(strokes, half, scale):
+def broad(angle, thin):
+    """The edge of a broad pen, held at `angle`: a circle pressed to `thin` of its size across the edge."""
+    a = math.radians(angle)
+    turn = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
+    return turn.T @ np.diag([1, thin]) @ turn
+
+
+ROUND = np.eye(2)
+
+
+def outlines(strokes, half, scale, nib=ROUND):
     """The edge of all strokes together: every point at `half` a stroke's width from the nearest one."""
     pieces = []
     for line in polylines(strokes, (half + 17) / scale):
-        line = line * scale
+        line = line * scale @ np.linalg.inv(nib)  # where the pen is round
         line = line[np.r_[True, np.hypot(*np.diff(line, axis=0).T) > 1e-6]]
         pieces.append(np.c_[line[:-1], line[1:]])
     pieces = np.vstack(pieces)
@@ -74,7 +110,7 @@ def outlines(strokes, half, scale):
         t = np.clip(((gx - x0) * dx + (gy - y0) * dy) / (dx * dx + dy * dy), 0, 1)
         distance = np.minimum(distance, np.hypot(gx - x0 - t * dx, gy - y0 - t * dy))
     lines = contourpy.contour_generator(xs, ys, distance, line_type='Separate').lines(half)
-    return [line for line in lines if len(line) > 8]
+    return [line @ nib for line in lines if len(line) > 8]
 
 
 # ---- from fine polylines to a few curves (Schneider's method) ----
