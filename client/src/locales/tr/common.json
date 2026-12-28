@@ -51,7 +51,7 @@
   "noClock": "Süresiz",
   "min": "{minutes} dk",
   "sec": "{seconds} sn",
-  "secChoice": "{seconds} sn",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Sıradaki hamle için öneri göster (oyun sırasında açılıp kapatılabilir)",
   "tapTwiceToConfirmMove": "Hamleyi onaylamak için iki kez dokun",
   "startGame": "Oyunu başlat",

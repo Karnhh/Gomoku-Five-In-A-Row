@@ -25,7 +25,7 @@
   "undoOrClearBoardTo": "Analize devam etmek için geri alın veya tahtayı temizleyin.",
   "openBoardToolsAndClear": "Yeniden başlamak için “Tahta araçları” bölümünü açıp tahtayı temizleyin.",
   "itIsSTurnNot": "Sıra sizde değil: {color}",
-  "placeSActualMoveOn": "{color} taşının gerçek hamlesini tahtaya koyun ya da motorun önerdiği hamleyi oynamasına izin verin.",
+  "placeSActualMoveOn": "{color} tarafın gerçek hamlesini tahtaya koyun ya da motorun önerdiği hamleyi oynamasına izin verin.",
   "playSSuggestedMove": "Önerilen hamleyi oyna: {color} ({point})",
   "switchTo": "Şuna geç: {color}",
   "adviseBothSides": "İki tarafa da öner",

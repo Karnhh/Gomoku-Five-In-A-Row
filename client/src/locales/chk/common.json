@@ -51,7 +51,7 @@
   "noClock": "Ese wor kunok",
   "min": "minich {minutes}",
   "sec": "sekon {seconds}",
-  "secChoice": "sekon {seconds}",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Pwarata eureur fan iten ewe fau mwirin (ka tongeni siwini nupwen omw urumwot)",
   "tapTwiceToConfirmMove": "Atapa fan ruu ne apungu ewe fau",
   "startGame": "Poputa ewe urumwot",

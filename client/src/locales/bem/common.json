@@ -51,7 +51,7 @@
   "noClock": "Takuli inkoloko",
   "min": "Mineti {minutes}",
   "sec": "Sekondi {seconds}",
-  "secChoice": "Sekondi {seconds}",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Langeni amano ya ntampulo ikonkelepo (kuti mwayalula ilyo muleteya)",
   "tapTwiceToConfirmMove": "Kumyeni imiku ibili pa kushininkisha intampulo",
   "startGame": "Tendekeni ubwangalo",

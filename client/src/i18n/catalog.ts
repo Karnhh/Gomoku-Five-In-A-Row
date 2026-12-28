@@ -22,6 +22,8 @@ type Trait =
   | 'paired-modes-small'
   /** or beside the settings on a phone on its side. */
   | 'paired-modes-beside'
+  /** Small tabs beside the board on a phone on its side. */
+  | 'small-tabs'
   /** Small links in the header on phones, */
   | 'small-menu'
   /** or in windows that are not wide. */
@@ -113,14 +115,14 @@ export const allLanguages = [
     font: { family: 'Irulegi', letter: 'ａ' },
     traits: [...LONG_WORDS, 'natural-spacing'],
   },
-  { code: 'gl', name: 'Galego', numbersLike: 'de' }, // 1.234,5; Chrome does not know it
+  { code: 'gl', name: 'Galego', numbersLike: 'de', traits: ['small-tables', 'paired-modes'] }, // 1.234,5; Chrome does not know it
   { code: 'sv', name: 'Svenska' },
-  { code: 'fi', name: 'Suomi', traits: LONG_WORDS },
+  { code: 'fi', name: 'Suomi', traits: [...LONG_WORDS, 'paired-modes'] },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski', traits: ['small-tables'] },
   { code: 'sr', name: 'Српски', traits: LONG_WORDS },
   { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)', traits: LONG_WORDS },
-  { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de' }, // 1.234,5; Chrome does not know it
+  { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de', traits: LONG_WORDS }, // 1.234,5; Chrome does not know it
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'it', name: 'Italiano' },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
@@ -170,7 +172,7 @@ export const allLanguages = [
     name: 'Türkçe',
     letters: 'aş',
     pluralsLike: 'id', // one form: a noun after a number stays as it is
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
     code: 'az',
@@ -391,7 +393,7 @@ export const allLanguages = [
     english: 'Bemba',
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: a noun is in the plural before any number
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, 'paired-modes'],
   },
   {
     code: 'tn',
@@ -477,7 +479,7 @@ export const allLanguages = [
     english: 'Konkani (Malayalam script)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'mr',
-    traits: [...LONG_WORDS, 'paired-modes', 'natural-spacing'],
+    traits: [...LONG_WORDS, 'paired-modes', 'small-tabs', 'natural-spacing'],
   },
   {
     code: 'kok-Arab',
@@ -689,7 +691,7 @@ export const allLanguages = [
     letters: 'aиү',
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, 'paired-modes'],
   },
   { code: 'yue', name: '廣東話', traits: ['natural-spacing'] },
   { code: 'ja', name: '日本語', traits: ['natural-spacing'] },
@@ -722,15 +724,17 @@ export const allLanguages = [
     letters: 'aā',
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: a word before the noun shows the number
+    traits: ['small-tables'],
   },
   {
     code: 'mh',
     name: 'Kajin M̧ajeļ',
     english: 'Marshallese',
     letters: 'aļ',
-    font: { family: 'Marshallese Marks', letter: 'm' },
+    font: { family: 'Marked Letters', letter: 'm' },
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: a word before the noun shows the number
+    traits: ['paired-modes'],
   },
   {
     code: 'chk',
@@ -738,6 +742,7 @@ export const allLanguages = [
     english: 'Chuukese',
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: a noun after a number stays as it is
+    traits: ['paired-modes'],
   },
   {
     code: 'iu-Latn', // the Latin letters of Nunavut, without marks
@@ -745,7 +750,7 @@ export const allLanguages = [
     english: 'Inuktitut (Latin letters)',
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: the texts name what is counted first, as a label
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu', 'small-tabs'],
   },
   {
     code: 'jam', // the spelling of Cassidy and the Jamaican Language Unit
@@ -760,7 +765,7 @@ export const allLanguages = [
     english: 'Nahuatl (Eastern Huasteca)',
     numbersLike: 'es-MX', // 1,234.5
     pluralsLike: 'id', // one form in the texts: a word for things is the same after any number
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu', 'small-tabs'],
   },
   {
     code: 'yua',

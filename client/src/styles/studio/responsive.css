@@ -563,9 +563,9 @@ html {
     line-height: 1.25;
   }
 }
-/* Malayalam letters are wide in the fonts of Android and Windows */
+/* Wide letters, or a long word: catalog.ts says which languages */
 @media (orientation: landscape) and (min-width: 500px) and (max-width: 700px) {
-  :lang(kok-Mlym) .analyze-side .tabs button {
+  [data-traits~='small-tabs'] .analyze-side .tabs button {
     padding-inline: 3px;
     font-size: 13px;
   }

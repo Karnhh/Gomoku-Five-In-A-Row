@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [57 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [70 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -143,16 +143,20 @@ The globe button in the header changes the language. A first visit starts in the
 | Dutch            | Nederlands                                                          | also in blackletter with the long s, as it was printed until about 1800                                          |
 | French           | Français, 𛰄𛰋𛱤𛰜𛱇                                                     | also in the shorthand of Duployé, which writes sounds, and in the type of 1557 called Civilité                   |
 | Basque           | Euskara                                                             | from both sides of the Pyrenees, without relatives; also in the signs of the bronze hand of Irulegi              |
+| Galician         | Galego                                                              | from the northwest of Spain                                                                                      |
 | Swedish          | Svenska, ᛌᚢᛂᚿᛌᚴᛆ                                                    | also in the runes of Dalarna                                                                                     |
+| Finnish          | Suomi                                                               |                                                                                                                  |
 | Welsh            | Cymraeg                                                             |                                                                                                                  |
 | Polish           | Polski                                                              |                                                                                                                  |
 | Serbian          | Српски, Srpski                                                      | in Cyrillic or Latin letters                                                                                     |
+| Macedonian       | Македонски                                                          |                                                                                                                  |
 | Greek            | Ελληνικά                                                            |                                                                                                                  |
 | Italian          | Italiano                                                            |                                                                                                                  |
 | Friulian         | Furlan                                                              | from the northeast of Italy                                                                                      |
 | Hunsrik          | Hunsrik, Hunsrickisch                                               | from southern Brazil, spelled by sound or closer to German                                                       |
 | Esperanto        | Esperanto, 𐑧𐑕𐑐𐑧𐑮𐑨𐑵𐑑𐑩                                                | also in Shavian, the alphabet named after Bernard Shaw                                                           |
 | Udmurt           | Удмурт                                                              | from Udmurtia, in the east of European Russia                                                                    |
+| Turkish          | Türkçe                                                              |                                                                                                                  |
 | Arabic           | العربية                                                             | in ten scripts: Arabic, Kufic, chat letters, Hebrew, Syriac, Samaritan, Greek, Nabataean, Safaitic and Musnad    |
 | Persian          | فارسی                                                               | the whole page runs from right to left                                                                           |
 | Urdu             | اردو, Roman Urdu                                                    | in Urdu letters from right to left, or in Latin ones                                                             |
@@ -162,10 +166,12 @@ The globe button in the header changes the language. A first visit starts in the
 | Baoulé           | Wawle                                                               | from Côte d’Ivoire                                                                                               |
 | Swati            | siSwati                                                             |                                                                                                                  |
 | Tumbuka          | Chitumbuka                                                          | from Malawi and Zambia, in the new or the older spelling, or in the Mwangwego script                             |
+| Bemba            | Ichibemba                                                           | from Zambia                                                                                                      |
 | Tswana           | Setswana                                                            | from Botswana and South Africa                                                                                   |
 | Tigrinya         | ትግርኛ                                                                | from Eritrea and the north of Ethiopia, in the Ge’ez script                                                      |
 | Nepali           | नेपाली                                                               | with Nepali numbers                                                                                              |
 | Bhojpuri         | भोजपुरी, 𑂦𑂷𑂔𑂣𑂳𑂩𑂲, Bhojpuri                                            | from Bihar and Uttar Pradesh in India and the south of Nepal; also in Kaithi, the hand of the scribes            |
+| Maithili         | मैथिली                                                               | from Bihar in India and the southeast of Nepal, in Devanagari                                                    |
 | Konkani          | कोंकणी, Konknni, ಕೊಂಕಣಿ, കൊങ്കണി, کونکنی                               | from Goa, in Devanagari, Roman, Kannada, Malayalam or Arabic letters, and in the old hands Modi and Kandevi      |
 | Telugu           | తెలుగు                                                               |                                                                                                                  |
 | Tulu             | ತುಳು                                                                | from the coast of Karnataka and Kerala in India, in Kannada letters                                              |
@@ -181,11 +187,18 @@ The globe button in the header changes the language. A first visit starts in the
 | Azerbaijani      | Azərbaycanca, Азәрбајҹанҹа, آذربایجانجا, Ազարբայջանջա, აზერბაჲჯანჯა | in Latin and Cyrillic letters, in the Arabic letters of Iran, and in the Armenian and Georgian ones of old poets |
 | Bikol            | Bikol, ᜊᜒᜃᜓᜎ᜔                                                          | from the south of Luzon, in Latin letters and in Basahan                                                         |
 | Nuer             | Thok Nath, ثٔك نَث                                                    | from South Sudan and Ethiopia, in Latin letters and in those of the schoolbooks of the 1950s                     |
+| Buryat           | Буряад                                                              | from around Lake Baikal, in Cyrillic letters                                                                     |
 | Cantonese        | 廣東話                                                              | as spoken in Hong Kong, in traditional characters                                                                |
 | Japanese         | 日本語                                                              |                                                                                                                  |
 | Korean           | 한국어                                                              |                                                                                                                  |
 | Samoan           | Gagana Sāmoa, Gagana Samoa                                          | with or without the marks of the glottal stop and the long vowels                                                |
 | Tahitian         | Reo Tahiti                                                          |                                                                                                                  |
+| Māori            | Te Reo Māori                                                        |                                                                                                                  |
+| Marshallese      | Kajin M̧ajeļ                                                         | from the Marshall Islands, with letters drawn for this site                                                      |
+| Chuukese         | Fóósun Chuuk                                                        | from the islands of Chuuk in Micronesia                                                                          |
+| Inuktitut        | Inuktut                                                             | from the Arctic of Canada, in Latin letters                                                                      |
+| Jamaican Patois  | Patwa                                                               | in the spelling of Cassidy, which writes sounds                                                                  |
+| Nahuatl          | Nahuatl                                                             | as spoken today in the eastern Huasteca of Mexico                                                                |
 | Yucatec Maya     | Maayat’aan, and in glyphs                                           | also in the signs of the ancient cities, with Maya numbers                                                       |
 | Ancient Egyptian | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                                                             | in hieroglyphs, with Egyptian numbers                                                                            |
 | Sumerian         | 𒅴𒂠                                                                  | in cuneiform, with numbers that count in sixties                                                                 |
@@ -719,7 +732,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [57 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [70 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -856,16 +869,20 @@ flowchart TB
 | ดัตช์         | Nederlands                                                          | มีแบบอักษรกอทิกที่ใช้ตัว ſ อย่างหนังสือก่อนราว ค.ศ. 1800 ด้วย                              |
 | ฝรั่งเศส      | Français, 𛰄𛰋𛱤𛰜𛱇                                                     | มีชวเลขของดูปลัวเยที่เขียนตามเสียง และตัวพิมพ์ซีวีลีเต ลายมือของปี 1557                       |
 | บาสก์        | Euskara                                                             | จากสองฝั่งเทือกเขาพิเรนีส ไม่มีภาษาญาติ มีแบบใช้อักษรจากมือสำริดแห่งอิรูเลกีด้วย                 |
+| กาลิเซีย      | Galego                                                              | จากตะวันตกเฉียงเหนือของสเปน                                                       |
 | สวีเดน       | Svenska, ᛌᚢᛂᚿᛌᚴᛆ                                                    | มีแบบอักษรรูนของแคว้นดาลาร์นาด้วย                                                    |
+| ฟินแลนด์      | Suomi                                                               |                                                                                |
 | เวลส์        | Cymraeg                                                             |                                                                                |
 | โปแลนด์      | Polski                                                              |                                                                                |
 | เซอร์เบีย     | Српски, Srpski                                                      | เขียนด้วยอักษรซีริลลิกหรืออักษรละติน                                                    |
+| มาซิโดเนีย    | Македонски                                                          |                                                                                |
 | กรีก         | Ελληνικά                                                            |                                                                                |
 | อิตาลี        | Italiano                                                            |                                                                                |
 | ฟรูลี         | Furlan                                                              | จากตะวันออกเฉียงเหนือของอิตาลี                                                      |
 | ฮุนสริก       | Hunsrik, Hunsrickisch                                               | จากทางใต้ของบราซิล สะกดตามเสียงหรือสะกดใกล้เยอรมัน                                   |
 | เอสเปรันโต   | Esperanto, 𐑧𐑕𐑐𐑧𐑮𐑨𐑵𐑑𐑩                                                | มีฉบับอักษรชาเวียน ซึ่งตั้งชื่อตามเบอร์นาร์ด ชอว์ ด้วย                                       |
 | อุดมูร์ต       | Удмурт                                                              | จากอุดมูร์เตีย ทางตะวันออกของรัสเซียฝั่งยุโรป                                            |
+| ตุรกี         | Türkçe                                                              |                                                                                |
 | อาหรับ       | العربية                                                             | เขียนได้สิบแบบ: อาหรับ กูฟี ตัวแชต ฮีบรู ซีเรียก สะมาริตัน กรีก แนบาเทียน ซาฟาอิติก และมุสนัด     |
 | เปอร์เซีย     | فارسی                                                               | ทั้งหน้าเรียงจากขวาไปซ้าย                                                           |
 | อูรดู         | اردو, Roman Urdu                                                    | เขียนด้วยอักษรอูรดูจากขวาไปซ้าย หรืออักษรละติน                                          |
@@ -875,10 +892,12 @@ flowchart TB
 | เบาเล       | Wawle                                                               | จากโกตดิวัวร์                                                                     |
 | สวาติ        | siSwati                                                             |                                                                                |
 | ทุมบูกา       | Chitumbuka                                                          | จากมาลาวีและแซมเบีย มีตัวสะกดใหม่ ตัวสะกดเก่า และอักษรมวังเวโก                          |
+| เบมบา       | Ichibemba                                                           | จากแซมเบีย                                                                      |
 | ซวานา       | Setswana                                                            | จากบอตสวานาและแอฟริกาใต้                                                         |
 | ติกรินยา      | ትግርኛ                                                                | จากเอริเทรียและตอนเหนือของเอธิโอเปีย ใช้อักษรเกอเอซ                                   |
 | เนปาล       | नेपाली                                                               | ใช้ตัวเลขเนปาล                                                                   |
 | โภชปุรี       | भोजपुरी, 𑂦𑂷𑂔𑂣𑂳𑂩𑂲, Bhojpuri                                            | จากรัฐพิหารและอุตตรประเทศของอินเดีย และทางใต้ของเนปาล มีฉบับอักษรไกถี ลายมือของอาลักษณ์ ด้วย |
+| ไมถิลี        | मैथिली                                                               | จากรัฐพิหารของอินเดียและตะวันออกเฉียงใต้ของเนปาล ใช้อักษรเทวนาครี                        |
 | กอนกานี      | कोंकणी, Konknni, ಕೊಂಕಣಿ, കൊങ്കണി, کونکنی                               | จากรัฐกัว มีอักษรเทวนาครี โรมัน กันนาดา มลยาฬัม และอาหรับ กับอักษรโบราณโมดีและกันเดวี        |
 | เตลูกู        | తెలుగు                                                               |                                                                                |
 | ตูลู          | ತುಳು                                                                | จากชายฝั่งรัฐกรณาฏกะและเกรละของอินเดีย ใช้อักษรกันนาดา                                 |
@@ -894,11 +913,18 @@ flowchart TB
 | อาเซอร์ไบจาน | Azərbaycanca, Азәрбајҹанҹа, آذربایجانجا, Ազարբայջանջա, აზერბაჲჯანჯა | อักษรละตินและซีริลลิก อักษรอาหรับแบบอิหร่าน และอักษรอาร์เมเนียกับจอร์เจียของกวีสมัยก่อน          |
 | บิโคล        | Bikol, ᜊᜒᜃᜓᜎ᜔                                                          | จากทางใต้ของเกาะลูซอน ทั้งอักษรละตินและอักษรบาซาฮัน                                    |
 | นูเออร์       | Thok Nath, ثٔك نَث                                                    | จากซูดานใต้และเอธิโอเปีย ทั้งอักษรละตินและอักษรอาหรับของแบบเรียนยุค 1950                   |
+| บูเรียต       | Буряад                                                              | จากรอบทะเลสาบไบคาล ใช้อักษรซีริลลิก                                                 |
 | กวางตุ้ง      | 廣東話                                                              | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม                                               |
 | ญี่ปุ่น         | 日本語                                                              |                                                                                |
 | เกาหลี       | 한국어                                                              |                                                                                |
 | ซามัว        | Gagana Sāmoa, Gagana Samoa                                          | แบบใส่และแบบไม่ใส่เครื่องหมายเสียงกักกับสระยาว                                         |
 | ตาฮิตี        | Reo Tahiti                                                          |                                                                                |
+| เมารี        | Te Reo Māori                                                        |                                                                                |
+| มาร์แชลล์     | Kajin M̧ajeļ                                                         | จากหมู่เกาะมาร์แชลล์ มีตัวอักษรที่ทำขึ้นสำหรับเว็บนี้                                         |
+| ชุก          | Fóósun Chuuk                                                        | จากหมู่เกาะชุกในไมโครนีเซีย                                                         |
+| อินุกติตุต      | Inuktut                                                             | จากเขตอาร์กติกของแคนาดา ใช้อักษรละติน                                               |
+| พาทัวจาเมกา  | Patwa                                                               | สะกดแบบแคสสิดี ซึ่งเขียนตามเสียง                                                     |
+| นาวัตล์       | Nahuatl                                                             | แบบที่พูดกันในปัจจุบันทางตะวันออกของวัสเตกา เม็กซิโก                                      |
 | มายายูกาตัน   | Maayat’aan และอักษรภาพ                                               | มีแบบอักษรภาพของเมืองโบราณด้วย ใช้ตัวเลขมายา                                         |
 | อียิปต์โบราณ   | 𓂋𓏤𓈖𓆎𓅓𓏏𓊖                                                             | เป็นอักษรภาพ และใช้ตัวเลขอียิปต์                                                      |
 | สุเมเรียน     | 𒅴𒂠                                                                  | เป็นอักษรลิ่ม และใช้ตัวเลขฐานหกสิบ                                                    |

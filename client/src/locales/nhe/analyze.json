@@ -1,8 +1,8 @@
 {
-  "canForceWinInPly": "{color}: huelis tlatlanis ica {plies} tetini (hasta campa motemojqui)",
-  "cannotHoldWithinPlyPlies": "{color}: ax huelis quiijiyohuis más que {plies} tetini (hasta campa hueli moita)",
+  "canForceWinInPly": "{color}: huelis tlatlanis ica {plies, plural, =1 {1 tetl} other {# tetini}} (hasta campa motemojqui)",
+  "cannotHoldWithinPlyPlies": "{color}: ax huelis quiijiyohuis más que {plies, plural, =1 {1 tetl} other {# tetini}} (hasta campa hueli moita)",
   "analyzeBoard": "Xiquita cuali se huapali",
-  "thisBoardCameFromPicture": "Ni huapali hualajqui ipan se tlaixcopincayotl. Monequi moitas cuali {points} lugares (nopa anillos naranja): xijhuica ica nopa tlaixcopincayotl huan xijmatoca para xijxitlahua, huan xijtlapejpeni icolor nopa tetl ipan “Xijsencahua”. Nopa anillo ayoc nesis quema tijmatocas nopa lugar.",
+  "thisBoardCameFromPicture": "Ni huapali hualajqui ipan se tlaixcopincayotl. Monequi moitas cuali {points, plural, =1 {1 lugar} other {# lugares}} (nopa anillos naranja): xijhuica ica nopa tlaixcopincayotl huan xijmatoca para xijxitlahua, huan xijtlapejpeni icolor nopa tetl ipan “Xijsencahua”. Nopa anillo ayoc nesis quema tijmatocas nopa lugar.",
   "allChecked": "Ya moitac nochi",
   "bothSides": "Nochi ome",
   "alternate": "Ma mopatlaca",

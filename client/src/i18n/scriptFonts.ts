@@ -24,13 +24,14 @@ const single = (path: string) => [`${path}-400.woff2`];
 const packaged = (name: string, part: string, weights = [400, 600]) =>
   weights.map((weight) => `@fontsource/${name}/files/${name}-${part}-${weight}-normal.woff2`);
 
+const SITE_FONT = 'IBM Plex Sans Thai';
 const PLEX_WEIGHTS = [400, 500, 600, 700];
 /**
  * Letters of IBM Plex Sans, which has the same design and the same widths as the Thai one. They join the site's font
  * under its own name, so every list of fonts that names it gets them, also for the names in the language menu.
  */
 const plex = (part: string, letters: string): ScriptFont => ({
-  family: 'IBM Plex Sans Thai',
+  family: SITE_FONT,
   files: packaged('ibm-plex-sans', part, PLEX_WEIGHTS),
   letters,
 });
@@ -41,6 +42,8 @@ const HAN = '20 3000-30FF 3400-4DBF 4E00-9FFF FF00-FFEF';
 const TIBETAN = 'F00-FFF';
 const RUNES = '20 A0 16A0-16F8 FF10-FF19';
 
+const MARKED_LETTERS = PLEX_WEIGHTS.map((weight) => `marked-letters/marked-letters-${weight}.woff2`);
+
 const SCRIPT_FONTS: readonly ScriptFont[] = [
   plex(
     'vietnamese',
@@ -50,6 +53,7 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   plex('cyrillic-ext', '0460-048F 0492-04AF 04B2-052F'),
   // all but those that the file above has
   plex('latin-ext', '0100-0101 0104-010F 0112-0127 012A-0167 016A-017F 018F 0259 1E80-1E9E'),
+  { family: SITE_FONT, files: MARKED_LETTERS, letters: '1E6C-1E6D', hasStandIn: true }, // the ṭ of Hakha Chin
   // with a name of its own, so that the α and β on the pages of other languages stay as they are
   { family: 'IBM Plex Sans Greek', files: packaged('ibm-plex-sans', 'greek', PLEX_WEIGHTS) },
 
@@ -217,11 +221,8 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   { family: 'Runes Staveless', files: both('runes/runes-staveless'), letters: RUNES, size: 118 },
   { family: 'Runes Dalarna', files: both('runes/runes-dalarna'), letters: '20 A0 308 30A 16A0-16F8' },
   { family: 'Samoan Glottal Stop', files: both('samoan/glottal-stop'), letters: '2BB', hasStandIn: true },
-  {
-    family: 'Marshallese Marks',
-    files: PLEX_WEIGHTS.map((weight) => `marshallese/marshallese-marks-${weight}.woff2`),
-    letters: '4D-4F 6D-6F 304 327', // M N O m n o and the marks
-  },
+  // Marshallese: M N O m n o and the marks
+  { family: 'Marked Letters', files: MARKED_LETTERS, letters: '4D-4F 6D-6F 304 327' },
   { family: 'Tibetan', files: both('open-fonts/tibetan'), letters: TIBETAN, size: 112 },
   { family: 'Ume', files: both('open-fonts/ume'), letters: TIBETAN, size: 112 },
   { family: 'Phags-pa', files: single('open-fonts/phags-pa'), letters: 'A840-A87F' },

@@ -25,7 +25,7 @@ function packageNotice(root: string): string {
 const SUBSETS = [
   ['Noto Sans Cuneiform', 'cuneiform/LICENSE.txt'],
   ['Noto Sans Egyptian Hieroglyphs', 'egyptian/LICENSE.txt'],
-  ['Marshallese Marks, from IBM Plex Sans Thai', 'marshallese/LICENSE.txt'],
+  ['Marked Letters, from IBM Plex Sans Thai and IBM Plex Sans', 'marked-letters/LICENSE.txt'],
   ...openFonts.map(({ name }) => [name, `open-fonts/${name.replaceAll(' ', '-')}.LICENSE.txt`]),
 ];
 

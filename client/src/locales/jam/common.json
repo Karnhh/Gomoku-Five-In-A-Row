@@ -51,7 +51,7 @@
   "noClock": "No klak",
   "min": "{minutes} minit",
   "sec": "{seconds} sek",
-  "secChoice": "{seconds} sek",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Shuo advais fi di neks muuv (yu kyan ton it aan ar aaf wail yu a plie)",
   "tapTwiceToConfirmMove": "Tap tuu taim fi kanfoerm a muuv",
   "startGame": "Staat di giem",

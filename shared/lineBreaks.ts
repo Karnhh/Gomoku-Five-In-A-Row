@@ -78,20 +78,21 @@ const placeOf = (found: readonly (string | number)[]) => {
   return { at: Number(at), whole: String(whole) };
 };
 
+/** A number stays with the word in front of it. */
+const WITH_LAST = tie(/([\p{L}\p{M}]) (?=\p{Nd})/u);
 /**
  * For a text whose words are not listed here: a number stays with the words on both sides. Behind `labels` it only
  * stays with the label, so that a button can divide "Ludanto 1 | unue".
  */
 function bothSides(labels?: string): LineRules {
   const withNext = tie(`(${DIGIT}) (?=\\p{L})`);
-  const withLast = tie(/([\p{L}\p{M}]) (?=\p{Nd})/u);
-  if (!labels) return { numbers: [withNext, withLast] };
+  if (!labels) return { numbers: [withNext, WITH_LAST] };
   const labelBefore = new RegExp(`(?:${labels})[ ${NBSP}]$`, 'u');
   const unlessLabeled: Replace = (match, digit, ...rest) => {
     const { at, whole } = placeOf(rest);
     return labelBefore.test(whole.slice(0, at)) ? match : digit + NBSP;
   };
-  return { numbers: [[withNext[0], unlessLabeled], withLast] };
+  return { numbers: [[withNext[0], unlessLabeled], WITH_LAST] };
 }
 const BOTH_SIDES = bothSides();
 /** The same for a script with a full stop of its own. */
@@ -314,7 +315,11 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     words: [BASQUE_SYLLABLE],
   },
   'eu-x-irulegi': BOTH_SIDES,
-  fi: divided(syllables('aeiouyäö'), '[Pp]elaaja'),
+  fi: {
+    ...divided(syllables('aeiouyäö'), '[Pp]elaaja'),
+    // "15 × 15 -laudalle": the hyphen joins a word to a number of several parts
+    numbers: [...(bothSides('[Pp]elaaja').numbers ?? []), [/(\p{Nd}) -(?=\p{L})/gu, `$1${NBSP}-${JOINER}`]],
+  },
   fr: {
     numbers: [
       counted(
@@ -327,7 +332,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   'fr-Dupl': SENTENCES,
   gl: bothSides('[Xx]ogador'),
-  'iu-Latn': divided(syllables('aiu', '(?:ng|[^aiu\\P{L}])', 'ng'), '[Pp]innguaqti'),
+  // what is counted comes first, "minitsit 5"; with the long word behind it too, a line would not fit a small phone
+  'iu-Latn': { ...divided(syllables('aiu', '(?:ng|[^aiu\\P{L}])', 'ng')), numbers: [WITH_LAST] },
   jam: bothSides('[Pp]lieya'),
   kok: KONKANI,
   'kok-x-kandevi': KONKANI,
@@ -339,7 +345,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   mai: SENTENCES,
   mh: bothSides('[Rr]i-ikkure'),
   mi: bothSides('[Kk]aitākaro'),
-  mk: bothSides('[Ии]грач'),
+  mk: divided(syllables('аеиоу'), '[Ии]грач'),
   nhe: divided(NAHUATL_SYLLABLE, '[Mm]ahuiltijquetl'),
   nl: DUTCH,
   'nl-Latf': DUTCH,

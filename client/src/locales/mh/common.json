@@ -51,7 +51,7 @@
   "noClock": "Ejjeļo̧k awa",
   "min": "minit {minutes}",
   "sec": "jekōn {seconds}",
-  "secChoice": "jekōn {seconds}",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Kwaļo̧k kapilōk n̄an dekā eo tok ālik (kwōmaron̄ ukōte ilo am̧ ikkure)",
   "tapTwiceToConfirmMove": "Un̄ūre ruo alen n̄an kamool dekā eo",
   "startGame": "Jino ikkure",

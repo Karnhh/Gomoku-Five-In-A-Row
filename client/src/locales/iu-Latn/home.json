@@ -4,8 +4,8 @@
   "fiveInRow": "Tallimat tukiliriiktut",
   "playNow": "Maanna pinnguarit",
   "exampleGame": "Pinnguarniq uuktuutiujuq",
-  "pauseGameReplay": "Pinnguarniq uuktuutiujuq nuqqarlugu",
-  "resumeGameReplay": "Pinnguarniq uuktuutiujuq kajusilugu",
-  "gameReplay": "Pinnguarniq uuktuutiujuq",
+  "pauseGameReplay": "Uuktuuti nuqqarlugu",
+  "resumeGameReplay": "Uuktuuti kajusilugu",
+  "gameReplay": "Uuktuuti",
   "move": "Ujarak {move}"
 }

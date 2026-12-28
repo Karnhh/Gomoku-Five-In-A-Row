@@ -24,6 +24,13 @@ test('a range stays whole', () => {
   assert.equal(plainSpaces(keepTogether('10–14 moves')), '10–14 moves');
 });
 
+test('keeps a short ending with the number, the abbreviation or the name in front of it', () => {
+  assert.equal(keepTogether('AI-up, Google-a, 3-dən, B-ren'), 'AI-\u2060up, Google-\u2060a, 3-\u2060dən, B-\u2060ren');
+  assert.equal(keepTogether('iPhone-ой Worker-ын'), 'iPhone-\u2060ой Worker-\u2060ын');
+  assert.equal(keepTogether('Neuro-symbolic JSON-ngujariaqaqtuq all-in'), 'Neuro-symbolic JSON-ngujariaqaqtuq all-in');
+  assert.equal(keepTogether('15 × 15 -laudalle', 'fi'), `15${N}×${N}15${N}-\u2060lau\u00addalle`);
+});
+
 test('a number keeps the word it counts', () => {
   assert.equal(keepTogether('ได้ 5 ตัวก่อนชนะ'), `ได้${N}5${N}ตัวก่อนชนะ`);
   assert.equal(keepTogether('Done in 1.0 s'), `Done in 1.0${N}s`);

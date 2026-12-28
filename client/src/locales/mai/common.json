@@ -51,7 +51,7 @@
   "noClock": "घड़ी नहि",
   "min": "{minutes} मिनट",
   "sec": "{seconds} से॰",
-  "secChoice": "{seconds} से॰",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "अगिला चालिक सलाह देखाउ (खेलक बीचमे सेहो बदलि सकैत छी)",
   "tapTwiceToConfirmMove": "चालि पक्का करबाक लेल दू बेर छुबू",
   "startGame": "खेल शुरू करू",

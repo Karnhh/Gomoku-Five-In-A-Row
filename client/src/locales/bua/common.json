@@ -51,7 +51,7 @@
   "noClock": "Саггүй",
   "min": "{minutes} мин.",
   "sec": "{seconds} сек.",
-  "secChoice": "{seconds} сек.",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Удаадахи нүүдэлэй зүбшэл харуулха (нааданай үедэ һэлгэжэ болоно)",
   "tapTwiceToConfirmMove": "Нүүдэл баталхын тула хоёр дахин дараха",
   "startGame": "Наада эхилхэ",

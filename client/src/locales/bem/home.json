@@ -4,8 +4,8 @@
   "fiveInRow": "Yasano mu mulongo",
   "playNow": "Teyeni nomba",
   "exampleGame": "Ubwangalo bwa cilangililo",
-  "pauseGameReplay": "Iminikeni icilangililo ca bwangalo",
-  "resumeGameReplay": "Konkanyeni icilangililo ca bwangalo",
-  "gameReplay": "Icilangililo ca bwangalo",
+  "pauseGameReplay": "Iminikeni icilangililo",
+  "resumeGameReplay": "Konkanyeni icilangililo",
+  "gameReplay": "Icilangililo",
   "move": "Intampulo {move}"
 }

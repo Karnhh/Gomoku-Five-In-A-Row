@@ -51,7 +51,7 @@
   "noClock": "Kāore he karaka",
   "min": "{minutes} meneti",
   "sec": "{seconds} hēk",
-  "secChoice": "{seconds} hēk",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Whakaaturia he tohutohu mō te nekehanga e whai ake (ka taea te huri i te wā o te tākaro)",
   "tapTwiceToConfirmMove": "Pāngia kia rua hei whakaū i te nekehanga",
   "startGame": "Tīmataria te tākaro",

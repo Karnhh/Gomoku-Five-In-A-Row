@@ -10,7 +10,7 @@
   "gameAsAiSeesIt": "1. Pinnguaruti AI-up takunninga",
   "minimax": "2. Minimax",
   "alphaBetaPruning": "3. α–β nakatiriniq",
-  "whyFullTreeIsOut": "4. Summat napaaqtuq iluunnaagut tikijaujunnanngimmangaat",
+  "whyFullTreeIsOut": "4. Napaaqtuq angiluaqtuq",
   "limitingCandidateMoves": "5. Iniit qaujisagaksat mikilligiarlugit",
   "cutoffEval": "6. Nuqqarniq + Eval",
   "moveOrdering": "7. Iniit tugliriiktittininga",

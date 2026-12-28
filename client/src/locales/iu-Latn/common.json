@@ -51,7 +51,7 @@
   "noClock": "Siqinngujaqanngittuq",
   "min": "Minitsit {minutes}",
   "sec": "Sikansit {seconds}",
-  "secChoice": "Sikansit {seconds}",
+  "secChoice": "{seconds}",
   "showNextMoveAdviceCan": "Uqaujjuijjutit takutillugit ini tuglianut (pinnguaqtillutit asijjirunnaqtat)",
   "tapTwiceToConfirmMove": "Marruirlutit akturlugu nalunaiqsilugu",
   "startGame": "Pinnguarniq pigiarlugu",
