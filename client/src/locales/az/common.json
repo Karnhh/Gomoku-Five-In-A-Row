@@ -89,7 +89,7 @@
   "roomCode": "Otaq kodu",
   "join": "Qoşul",
   "roomNotFound": "Otaq tapılmadı",
-  "thereIsNoRoomCode": "{code} adlı otaq yoxdur. Kod səhv yazılmış ola bilər, ya da 24 saat oynanılmadığı üçün otaq silinib.",
+  "thereIsNoRoomCode": "{code} kodlu otaq yoxdur. Kod səhv yazılmış ola bilər, ya da 24 saat oynanılmadığı üçün otaq silinib.",
   "backToCreateRoom": "Otaq yaratmağa qayıt",
   "couldNotReachServerRetrying": "Serverlə əlaqə alınmadı. Yenidən cəhd edilir…",
   "enteringRoom": "Otağa daxil olunur…",

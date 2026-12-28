@@ -65,7 +65,7 @@ function wordOf(latin: string): string {
 
 /** An ending behind a name, a number or a sign, which keep their letters: "Google-a", but not "gemini-3.5-flash". */
 const ON_A_NAME = new RegExp(
-  `(?<=${NAMES}|${ABBREVIATIONS}|[A-Zbkm\\dα-ω⁰¹²³⁴-⁹₀-₉ᵐ)])-(?!flash|lite|preview)(\\p{Script=Latin}+)`,
+  `(?<=${NAMES}|${ABBREVIATIONS}|(?<!\\p{L})[A-Zbkm]|[\\dα-ω⁰¹²³⁴-⁹₀-₉ᵐ)])-(?!flash|lite|preview)(\\p{Script=Latin}+)`,
   'gu',
 );
 const ending = (_: string, letters: string): string => `-${byRules(`a${small(letters)}`, 1)}`;
