@@ -47,4 +47,5 @@ await writeFile(
 );
 
 const bytes = Object.values(result.metafile.outputs)[0].bytes;
-console.log(`bundled dist/app.cjs (${Math.round(bytes / 1024)} KB)`);
+const KB = 1024;
+console.log(`bundled dist/app.cjs (${Math.round(bytes / KB)} KB)`);

@@ -21,6 +21,7 @@ export type ArchId =
 type ArchTone = 'neural' | 'sym' | 'person' | 'loop' | 'plain';
 /** A gate's verdict during the play-through. */
 export type ArchMark = 'pass' | 'fail' | 'warn';
+export const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '!' };
 /** Where a box's work runs. */
 type ArchWhere = 'browser' | 'server' | 'google';
 export type IconName =
@@ -74,7 +75,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     title: 'boardReader.shrink',
     sub: 'boardReader.jpeg1280Px',
     detail: 'boardReader.pictureBecomesJpegAtMost',
-    code: 'client/src/vision/api.ts',
+    code: 'client/src/vision/pictures.ts',
   },
   post: {
     tone: 'plain',
@@ -171,7 +172,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     title: 'boardReader.readAgain',
     sub: 'boardReader.optionalCroppedToBoard',
     detail: 'boardReader.cropToBoardAndRead',
-    code: 'client/src/vision/api.ts · cropToBoard',
+    code: 'client/src/vision/pictures.ts · cropToBoard',
   },
   engine: {
     tone: 'plain',

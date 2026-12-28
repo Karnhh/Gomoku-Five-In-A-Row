@@ -1,18 +1,4 @@
 /* Dutch in blackletter, the letters of its books until the 18th century. The fonts come from open-fonts/. */
-@font-face {
-  font-family: 'Blackletter';
-  src: url('../open-fonts/blackletter-400.woff2') format('woff2');
-  font-weight: 100 500;
-  font-display: block; /* it is all this language is about */
-  size-adjust: 112%; /* its small letters are low */
-}
-@font-face {
-  font-family: 'Blackletter';
-  src: url('../open-fonts/blackletter-700.woff2') format('woff2');
-  font-weight: 600 900;
-  font-display: block;
-  size-adjust: 112%;
-}
 [lang='nl-Latf'] {
   --font: 'Blackletter', 'IBM Plex Sans Thai', system-ui, serif;
   font-family: var(--font);

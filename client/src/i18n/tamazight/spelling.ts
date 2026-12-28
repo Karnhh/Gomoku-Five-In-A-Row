@@ -2,27 +2,23 @@
 // for each sound, so every word can be spelled in Latin and in Arabic letters by a table.
 // locales/zgh-Tfng.md tells where the tables come from.
 import { firstLetters, upper } from '../capitals.ts';
+import { inRows } from '../letterTable.ts';
 import { turned } from '../rightToLeft.ts';
 
-/** From Tifinagh to another script: the letters of the one stand above those of the other. */
-const table = (tifinagh: string, letters: string) => {
-  const to = letters.split(' ');
-  return new Map(tifinagh.split(' ').map((letter, i) => [letter, to[i]]));
-};
-const LATIN = table(
+const LATIN = inRows(
   'ⴰ ⴱ ⴳ ⴷ ⴹ ⴻ ⴼ ⴽ ⵀ ⵃ ⵄ ⵅ ⵇ ⵉ ⵊ ⵍ ⵎ ⵏ ⵓ ⵔ ⵕ ⵖ ⵙ ⵚ ⵛ ⵜ ⵟ ⵡ ⵢ ⵣ ⵥ ⵯ ⵒ ⵠ',
   'a b g d ḍ e f k h ḥ ɛ x q i j l m n u r ṛ ɣ s ṣ c t ṭ w y z ẓ ʷ p v',
 );
 /** Arabic has no letter for the short ⴻ, and does not show the rounded lips of ⵯ. */
 const ARABIC = new Map([
-  ...table(
+  ...inRows(
     'ⴰ ⴱ ⴳ ⴷ ⴹ ⴼ ⴽ ⵀ ⵃ ⵄ ⵅ ⵇ ⵉ ⵊ ⵍ ⵎ ⵏ ⵓ ⵔ ⵕ ⵖ ⵙ ⵚ ⵛ ⵜ ⵟ ⵡ ⵢ ⵣ ⵥ ⵒ ⵠ',
     'ا ب ݣ د ض ف ك ه ح ع خ ق ي ج ل م ن و ر ر غ س ص ش ت ط و ي ز ڞ پ ڤ',
   ),
   ...['ⴻ', 'ⵯ'].map((letter) => [letter, ''] as const),
 ]);
 /** A vowel at the start of a word stands on an alif with a hamza. */
-const FIRST_VOWELS = table('ⴰ ⵉ ⵓ', 'أ إ أو');
+const FIRST_VOWELS = inRows('ⴰ ⵉ ⵓ', 'أ إ أو');
 /** What marks a doubled consonant. */
 const SHADDA = '\u0651';
 

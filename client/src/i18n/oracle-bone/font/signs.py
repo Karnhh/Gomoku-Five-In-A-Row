@@ -5,39 +5,32 @@ that consist of others are put together from them, as the scribes did.
 """
 
 
-def at(strokes, x, y, wide=1.0, high=None):
-    """The strokes moved to (x, y) and made smaller."""
-    high = wide if high is None else high
+def changed(strokes, place, size=1):
+    """The strokes with every point moved by `place`; what is round becomes `size` times as large."""
     out = []
     for stroke in strokes:
         if isinstance(stroke, tuple):
-            out.append(('o', x + stroke[1] * wide, y + stroke[2] * high, stroke[3] * min(wide, high)))
-            continue
-        points = [p if p == 'z' else (x + p[0] * wide, y + p[1] * high, *(r * min(wide, high) for r in p[2:])) for p in stroke]
-        out.append(points)
+            _, x, y, r = stroke
+            out.append(('o', *place(x, y), r * size))
+        else:
+            out.append([p if p == 'z' else (*place(*p[:2]), *(r * size for r in p[2:])) for p in stroke])
     return out
+
+
+def at(strokes, x, y, wide=1.0, high=None):
+    """The strokes moved to (x, y) and made smaller."""
+    high = wide if high is None else high
+    return changed(strokes, lambda px, py: (x + px * wide, y + py * high), min(wide, high))
 
 
 def flip(strokes, width):
     """Seen in a mirror."""
-    out = []
-    for stroke in strokes:
-        if isinstance(stroke, tuple):
-            out.append(('o', width - stroke[1], *stroke[2:]))
-        else:
-            out.append([p if p == 'z' else (width - p[0], *p[1:]) for p in stroke])
-    return out
+    return changed(strokes, lambda x, y: (width - x, y))
 
 
 def turn(strokes, height=10):
     """Upside down."""
-    out = []
-    for stroke in strokes:
-        if isinstance(stroke, tuple):
-            out.append(('o', stroke[1], height - stroke[2], stroke[3]))
-        else:
-            out.append([p if p == 'z' else (p[0], height - p[1], *p[2:]) for p in stroke])
-    return out
+    return changed(strokes, lambda x, y: (x, height - y))
 
 
 def line(*points):

@@ -3,6 +3,7 @@
 // board belongs to player p (0 = empty), so the board itself, the win check and
 // "board full" are the same as for two players: see ./rules.ts.
 
+import { isWholeBetween } from './check.ts';
 import { emptyBoard, isFull, winningLine } from './rules.ts';
 import type { Board } from './rules.ts';
 
@@ -20,8 +21,8 @@ export function nextActiveSeat(from: number, players: number, out: readonly numb
   return from;
 }
 
-/** True if `n` is a whole number from MIN_PLAYERS to MAX_PLAYERS. */
-export const validPlayerCount = (n: number): boolean => Number.isInteger(n) && n >= MIN_PLAYERS && n <= MAX_PLAYERS;
+/** True for a number of players that is allowed. */
+export const isPlayerCount = (n: unknown): n is number => isWholeBetween(n, MIN_PLAYERS, MAX_PLAYERS);
 
 /** Board of a 3–8 player game with skipped turns, where `by[i]` is the seat that placed move i. */
 export function boardFromSeats(moves: readonly number[], by: readonly number[]): number[] {

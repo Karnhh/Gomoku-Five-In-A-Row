@@ -1,14 +1,15 @@
 // Every page, running games and a room in every language on seven screens, and the colors of both themes.
 import type { Page } from '@playwright/test';
 import { languages } from '../client/src/i18n/languages.ts';
+import { CONTRAST } from './support/contrast.ts';
+import { faultsIn } from './support/inPage.ts';
+import { LAYOUT } from './support/layout.ts';
+import { LINES } from './support/lines.ts';
 import {
-  contrastFaults,
   expectGoodLayout,
   expectGoodLines,
   expectReadableColors,
   expectWholeLetters,
-  layoutFaults,
-  lineFaults,
   settled,
   unfold,
 } from './support/look.ts';
@@ -235,16 +236,16 @@ test.describe('the checks find a planted fault', () => {
       await page.goto('/play');
       await settled(page);
       await page.addStyleTag({ content: css.replaceAll(/;| }/g, ' !important$&') });
-      await expect.poll(() => page.evaluate(layoutFaults)).toContainEqual(expect.stringContaining(fault));
+      await expect.poll(() => faultsIn(page, LAYOUT)).toContainEqual(expect.stringContaining(fault));
     });
 
   test('a heading with high marks at the edge of its section', async ({ visit }) => {
     const { page } = await visit({ lang: 'ne', bypassCSP: true });
     await page.goto('/manual');
     await settled(page);
-    expect(await page.evaluate(layoutFaults)).toEqual([]);
+    expect(await faultsIn(page, LAYOUT)).toEqual([]);
     await page.addStyleTag({ content: '.t-section { padding-top: 0 !important }' });
-    await expect.poll(() => page.evaluate(layoutFaults)).toContainEqual(expect.stringContaining('cut at the top'));
+    await expect.poll(() => faultsIn(page, LAYOUT)).toContainEqual(expect.stringContaining('cut at the top'));
   });
 
   test('a line that ends within a Maya word', async ({ visit }) => {
@@ -252,7 +253,7 @@ test.describe('the checks find a planted fault', () => {
     await page.goto('/manual');
     await settled(page);
     await page.addStyleTag({ content: 'html:not(#x) main :is(p, li) { word-break: break-all !important }' });
-    await expect.poll(() => page.evaluate(lineFaults)).toContainEqual(expect.stringContaining('ends within'));
+    await expect.poll(() => faultsIn(page, LINES)).toContainEqual(expect.stringContaining('ends within'));
   });
 
   test('pale text', async ({ visit }) => {
@@ -260,6 +261,6 @@ test.describe('the checks find a planted fault', () => {
     await page.goto('/play');
     await settled(page);
     await page.addStyleTag({ content: '.muted { color: #b9b4a8 !important }' });
-    await expect.poll(() => page.evaluate(contrastFaults)).toContainEqual(expect.stringContaining('contrast'));
+    await expect.poll(() => faultsIn(page, CONTRAST)).toContainEqual(expect.stringContaining('contrast'));
   });
 });

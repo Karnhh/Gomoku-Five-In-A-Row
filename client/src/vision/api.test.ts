@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pictureSize, readBoardFromPicture, visionStatus } from './api.ts';
+import { readBoardFromPicture, visionStatus } from './api.ts';
+import { pictureSize } from './pictures.ts';
 
 test('night shots and uploads use one pixel budget without enlarging small pictures', () => {
   assert.deepEqual(pictureSize(3840, 2160), { width: 1280, height: 720 });
@@ -31,7 +32,9 @@ test('invalid readings cannot reach the board or details view', async (t) => {
     Response.json(init.method === 'POST' ? malformed.shift() : { vision: 'mock' }),
   );
   for (let i = malformed.length; i > 0; i--)
-    await assert.rejects(readBoardFromPicture('fixture', null, 'mock'), { status: 502 });
+    await assert.rejects(readBoardFromPicture({ image: 'fixture', previous: null, expectedMode: 'mock' }), {
+      status: 502,
+    });
 });
 
 test('unavailable status is retried and never mistaken for off', async (t) => {
@@ -58,7 +61,8 @@ test('a different mode or failed health check prevents sending the picture', asy
     if (init.method === 'POST') writes++;
     return replies.shift();
   });
-  for (const status of [409, 409, 0]) await assert.rejects(readBoardFromPicture('fixture', null, 'mock'), { status });
+  for (const status of [409, 409, 0])
+    await assert.rejects(readBoardFromPicture({ image: 'fixture', previous: null, expectedMode: 'mock' }), { status });
   assert.equal(writes, 0);
 });
 
@@ -72,7 +76,7 @@ test('a read sends the mode that the player saw and cannot follow a redirect', a
     redirect = init.redirect;
     return Response.json(sample);
   });
-  await readBoardFromPicture('fixture', previous, 'mock');
+  await readBoardFromPicture({ image: 'fixture', previous, expectedMode: 'mock' });
   assert.deepEqual(body, { image: 'fixture', previous, expectedMode: 'mock' });
   assert.equal(redirect, 'error');
 });

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLang } from './index.tsx';
 import { LanguageNames } from './languageNames.ts';
 import { LanguageSearch } from './languageSearch.ts';
+import type { SiteLanguage } from './catalog.ts';
 import { languages, suited } from './languages.ts';
 import { messages } from './messages.ts';
 import type { Messages } from './messageStore.ts';
@@ -13,31 +14,27 @@ export function useLanguageNames(): LanguageNames {
   return useMemo(() => new LanguageNames(lang, messages.get(lang, 'main')), [lang]);
 }
 
-/**
- * Finds a language by its name in the page's language, in the browser's or in English. Null while the
- * menu is closed, so that nobody pays for an index they do not use.
- */
-export function useLanguageSearch(open: boolean) {
+/** Finds a language by its name in the page's language, in the browser's or in English. */
+export function useLanguageSearch(): LanguageSearch<SiteLanguage> {
   const names = useLanguageNames();
   const [browserTexts, setBrowserTexts] = useState<Messages>();
 
   // On a page in another language, the visitor's own is probably the one they are looking for.
   useEffect(() => {
-    const own = open && suited(navigator.language);
+    const own = suited(navigator.language);
     if (!own) return;
-    let live = true;
+    let isCurrent = true;
     messages.load(own, 'main').then(
-      (texts) => live && setBrowserTexts(texts),
+      (texts) => isCurrent && setBrowserTexts(texts),
       () => undefined, // offline: the menu works without these names
     );
     return () => {
-      live = false;
+      isCurrent = false;
     };
-  }, [open]);
+  }, []);
 
   return useMemo(() => {
-    if (!open) return null;
     const readers = [names, new LanguageNames(navigator.language, browserTexts), new LanguageNames('en')];
     return new LanguageSearch(languages, readers);
-  }, [open, names, browserTexts]);
+  }, [names, browserTexts]);
 }

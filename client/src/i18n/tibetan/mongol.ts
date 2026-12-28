@@ -1,11 +1,11 @@
 // Tibetan in the scripts that Tibetan monks made for the Mongol empire and for Mongolia: 'Phags-pa (1269), still
 // seen on seals, and Zanabazar's square script and Soyombo (1686). All three were made to write Tibetan too.
-import { eachSyllable, type Syllable } from './syllables.ts';
+import { signFor } from '../letterTable.ts';
+import { ALPHABET, eachSyllable, type Syllable } from './syllables.ts';
 
-/** Wylie's letters in the order of the alphabet, which the scripts share. */
-const ORDER = "k kh g ng c ch j ny t th d n p ph b m ts tsh dz w zh z ' y r l sh s h a".split(' ');
-const letters = (signs: string) => new Map([...signs].map((sign, i) => [ORDER[i], sign]));
-const signs = (from: string, to: string) => new Map([...to].map((sign, i) => [from.split(' ')[i], sign]));
+/** The letters of a script in the order of the Tibetan alphabet, which all three share. */
+const alphabet = (signs: string) => new Map([...signs].map((sign, i) => [ALPHABET[i], sign]));
+const signsFor = (from: string, to: string) => new Map([...to].map((sign, i) => [from.split(' ')[i], sign]));
 
 /** The endings of a syllable as letters again: "'i" is an ' with an i. */
 function* endings(after: string[]): Generator<{ letter: string; vowel: string }> {
@@ -16,26 +16,33 @@ function* endings(after: string[]): Generator<{ letter: string; vowel: string }>
   }
 }
 
-const PHAGS_PA = letters('ꡀꡁꡂꡃꡄꡅꡆꡇꡈꡉꡊꡋꡌꡍꡎꡏꡐꡑꡒꡓꡔꡕꡖꡗꡘꡙꡚꡛꡜꡝ');
-const PHAGS_PA_VOWELS = signs('i u e o', 'ꡞꡟꡠꡡ');
-const PHAGS_PA_BELOW = signs('w y r', '\u{a867}\u{a868}\u{a871}');
+const PHAGS_PA = alphabet('ꡀꡁꡂꡃꡄꡅꡆꡇꡈꡉꡊꡋꡌꡍꡎꡏꡐꡑꡒꡓꡔꡕꡖꡗꡘꡙꡚꡛꡜꡝꡩꡪꡫꡬ');
+const PHAGS_PA_VOWELS = signsFor('i u e o', 'ꡞꡟꡠꡡ');
+const PHAGS_PA_BELOW = signsFor('w y r', '\u{a867}\u{a868}\u{a871}');
 const PHAGS_PA_R = '\u{a872}';
+
+/** The first letter of a stack stands above the others, unless it is a letter with an l or a w below. */
+const hasTop = (stack: readonly string[]): boolean => stack.length > 1 && !/^[lw]$/.test(stack[1]);
+
+function phagsPaStack(stack: readonly string[]): string {
+  const [first, ...others] = stack;
+  const top = first === 'r' && hasTop(stack) ? PHAGS_PA_R : signFor(first, PHAGS_PA);
+  return top + others.map((letter) => PHAGS_PA_BELOW.get(letter) ?? signFor(letter, PHAGS_PA)).join('');
+}
+
+/** Letters behind the stack, each with the sign of its vowel. */
+const spelledEndings = (after: string[], letters: ReadonlyMap<string, string>, vowels: ReadonlyMap<string, string>) =>
+  [...endings(after)].map(({ letter, vowel }) => signFor(letter, letters) + (vowels.get(vowel) ?? '')).join('');
 
 /** The letters of a syllable hang together in a row, and a space parts the syllables. */
 export const inPhagsPa = (text: string): string =>
   eachSyllable(
     text,
-    ({ before, stack, vowel, after }: Syllable) => {
-      const root = stack.map((letter, i) => {
-        if (i === 0)
-          return letter === 'r' && stack.length > 1 && !/^[lw]$/.test(stack[1]) ? PHAGS_PA_R : PHAGS_PA.get(letter)!;
-        return PHAGS_PA_BELOW.get(letter) ?? PHAGS_PA.get(letter)!;
-      });
-      const end = [...endings(after)].map(
-        ({ letter, vowel: v }) => PHAGS_PA.get(letter)! + (PHAGS_PA_VOWELS.get(v) ?? ''),
-      );
-      return (PHAGS_PA.get(before) ?? '') + root.join('') + (PHAGS_PA_VOWELS.get(vowel) ?? '') + end.join('');
-    },
+    ({ before, stack, vowel, after }: Syllable) =>
+      (PHAGS_PA.get(before) ?? '') +
+      phagsPaStack(stack) +
+      (PHAGS_PA_VOWELS.get(vowel) ?? '') +
+      spelledEndings(after, PHAGS_PA, PHAGS_PA_VOWELS),
     { between: ' ', last: '', stop: '\u00a0꡶' },
   );
 
@@ -60,35 +67,33 @@ class StackedScript {
   }
 
   private stack(stack: string[]): string {
-    const above = stack.length > 1 && !/^[lw]$/.test(stack[1]) ? this.signs.above.get(stack[0]) : undefined;
-    const rest = above ? stack.slice(1) : stack;
-    const row = rest.map((letter, i) =>
-      i === 0
-        ? this.signs.letters.get(letter)!
-        : (this.signs.below.get(letter) ?? this.signs.joiner + this.signs.letters.get(letter)!),
-    );
-    return (above ?? '') + row.join('');
+    const above = hasTop(stack) ? this.signs.above.get(stack[0]) : undefined;
+    const [first, ...others] = above ? stack.slice(1) : stack;
+    return (above ?? '') + signFor(first, this.signs.letters) + others.map((letter) => this.below(letter)).join('');
+  }
+
+  private below(letter: string): string {
+    return this.signs.below.get(letter) ?? this.signs.joiner + signFor(letter, this.signs.letters);
   }
 
   write(text: string): string {
-    const single = (letter: string, vowel: string) =>
-      this.signs.letters.get(letter)! + (this.signs.vowels.get(vowel) ?? '');
+    const { letters, vowels } = this.signs;
     return eachSyllable(
       text,
       ({ before, stack, vowel, after }) =>
-        (this.signs.letters.get(before) ?? '') +
+        (letters.get(before) ?? '') +
         this.stack(stack) +
-        (this.signs.vowels.get(vowel) ?? '') +
-        [...endings(after)].map(({ letter, vowel: v }) => single(letter, v)).join(''),
+        (vowels.get(vowel) ?? '') +
+        spelledEndings(after, letters, vowels),
       { between: this.signs.dot, last: '', stop: this.signs.stop },
     );
   }
 }
 
 const SOYOMBO = new StackedScript({
-  letters: letters('𑩜𑩝𑩞𑩠𑩡𑩢𑩣𑩥𑩫𑩬𑩭𑩯𑩰𑩱𑩲𑩴𑩵𑩶𑩷𑩾𑩸𑩹𑩺𑩻𑩼𑩽𑩿𑪁𑪂𑩐'),
-  vowels: signs('i u e o', '\u{11a51}\u{11a53}\u{11a54}\u{11a55}'),
-  above: signs('r l s', '\u{11a86}\u{11a87}\u{11a89}'),
+  letters: alphabet('𑩜𑩝𑩞𑩠𑩡𑩢𑩣𑩥𑩫𑩬𑩭𑩯𑩰𑩱𑩲𑩴𑩵𑩶𑩷𑩾𑩸𑩹𑩺𑩻𑩼𑩽𑩿𑪁𑪂𑩐𑩦𑩧𑩨𑩪𑪀'),
+  vowels: signsFor('i u e o', '\u{11a51}\u{11a53}\u{11a54}\u{11a55}'),
+  above: signsFor('r l s', '\u{11a86}\u{11a87}\u{11a89}'),
   below: new Map(),
   joiner: '\u{11a99}',
   dot: '\u{11a9a}',
@@ -97,10 +102,10 @@ const SOYOMBO = new StackedScript({
 export const inSoyombo = (text: string): string => SOYOMBO.write(text);
 
 const ZANABAZAR = new StackedScript({
-  letters: letters('𑨋𑨌𑨍𑨏𑨐𑨑𑨒𑨓𑨙𑨚𑨛𑨝𑨞𑨟𑨠𑨢𑨣𑨤𑨥𑨭𑨧𑨨𑨩𑨪𑨫𑨬𑨮𑨰𑨱𑨀'),
-  vowels: signs('i u e o', '\u{11a01}\u{11a03}\u{11a04}\u{11a06}'),
-  above: signs('r', '\u{11a3a}'),
-  below: signs('y r l w', '\u{11a3b}\u{11a3c}\u{11a3d}\u{11a3e}'),
+  letters: alphabet('𑨋𑨌𑨍𑨏𑨐𑨑𑨒𑨓𑨙𑨚𑨛𑨝𑨞𑨟𑨠𑨢𑨣𑨤𑨥𑨭𑨧𑨨𑨩𑨪𑨫𑨬𑨮𑨰𑨱𑨀𑨔𑨕𑨖𑨘𑨯'),
+  vowels: signsFor('i u e o', '\u{11a01}\u{11a03}\u{11a04}\u{11a06}'),
+  above: signsFor('r', '\u{11a3a}'),
+  below: signsFor('y r l w', '\u{11a3b}\u{11a3c}\u{11a3d}\u{11a3e}'),
   joiner: '\u{11a47}',
   dot: '\u{11a41}',
   stop: '\u{11a42}',

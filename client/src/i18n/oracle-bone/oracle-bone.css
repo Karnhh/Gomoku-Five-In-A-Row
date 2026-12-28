@@ -1,38 +1,6 @@
 /* The oracle bone script of the Shang, in the hands of early and of late scribes. The fonts were drawn for
    this site: font/ has their sources. Everything but the font applies to a page in this script, and to its
    two names in the language menu. */
-@font-face {
-  font-family: 'Oracle Bone Early';
-  src: url('./oracle-bone-early-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: block;
-  size-adjust: 128%; /* pictures need more room than letters */
-  unicode-range: U+20, U+A0, U+4E00-9FFF;
-}
-@font-face {
-  font-family: 'Oracle Bone Early';
-  src: url('./oracle-bone-early-700.woff2') format('woff2');
-  font-weight: 600 700;
-  font-display: block;
-  size-adjust: 128%;
-  unicode-range: U+20, U+A0, U+4E00-9FFF;
-}
-@font-face {
-  font-family: 'Oracle Bone Late';
-  src: url('./oracle-bone-late-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: block;
-  size-adjust: 122%;
-  unicode-range: U+20, U+A0, U+4E00-9FFF;
-}
-@font-face {
-  font-family: 'Oracle Bone Late';
-  src: url('./oracle-bone-late-700.woff2') format('woff2');
-  font-weight: 600 700;
-  font-display: block;
-  size-adjust: 122%;
-  unicode-range: U+20, U+A0, U+4E00-9FFF;
-}
 
 /* Numbered lists count like the sentences. */
 @counter-style oracle-bone {

@@ -29,7 +29,7 @@ const shortened = (letter: string): string => (letter === 'c' ? 's' : letter);
 
 /** A last letter that is only heard in front of a vowel: "doit-il", "essayez-en". */
 const linked = (before: string, word: string): string =>
-  /^[aeiouyê]/.test(word) && /[tz]$/.test(before) && before.length > 1 ? before.at(-1)! : '';
+  /^[aeiouyê]/.test(word) && /[tz]$/.test(before) && before.length > 1 ? before.slice(-1) : '';
 
 /** The sounds of "l’adversaire" or "peut-être": what hangs together is written in one stroke. */
 function strokeOf(written: string, end: string): string {

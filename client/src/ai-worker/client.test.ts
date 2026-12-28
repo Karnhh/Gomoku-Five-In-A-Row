@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CENTER, emptyBoard } from '@gomoku/shared/rules';
+import { BLACK, CENTER, WHITE, emptyBoard } from '@gomoku/shared/rules';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import { EngineClient } from './client.ts';
 import type { EngineRequest } from './protocol.ts';
@@ -38,15 +38,15 @@ test('cancelling settles all searches and late messages cannot affect the next w
   const workers = [oldWorker, nextWorker];
   const client = new EngineClient(() => workers.shift()!);
   const board = emptyBoard();
-  const first = client.run(board, 1, {});
-  const second = client.run(board, 2, {});
+  const first = client.run({ board, turn: BLACK }, {});
+  const second = client.run({ board, turn: WHITE }, {});
   const oldMessageHandler = oldWorker.onmessage;
   client.cancel();
   assert.equal(oldWorker.terminated, true);
   assert.deepEqual(await Promise.all([first, second]), [{ status: 'cancelled' }, { status: 'cancelled' }]);
 
   let samples = 0;
-  const next = client.run(board, 1, {}, () => {
+  const next = client.run({ board, turn: BLACK }, {}, () => {
     samples++;
   });
   const id = nextWorker.sent[0].id;
@@ -67,7 +67,7 @@ test('worker failures settle pending searches including failure during worker cr
   const board = emptyBoard();
   const worker = new WorkerDouble();
   const client = new EngineClient(() => worker);
-  const pending = client.run(board, 1, {});
+  const pending = client.run({ board, turn: BLACK }, {});
   Reflect.apply(worker.onerror!, worker, [new Event('error')]);
   assert.deepEqual(await pending, { status: 'failed' });
   assert.equal(worker.terminated, true);
@@ -75,5 +75,5 @@ test('worker failures settle pending searches including failure during worker cr
   const blocked = new EngineClient(() => {
     throw new Error('worker unavailable');
   });
-  assert.deepEqual(await blocked.run(board, 1, {}), { status: 'failed' });
+  assert.deepEqual(await blocked.run({ board, turn: BLACK }, {}), { status: 'failed' });
 });

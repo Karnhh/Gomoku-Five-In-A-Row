@@ -2,13 +2,6 @@
    its name in the language menu. */
 
 /* Only the signs this site uses: locales/README.md says how to add one. */
-@font-face {
-  font-family: 'Noto Sans Egyptian Hieroglyphs';
-  src: url('./noto-sans-egyptian-hieroglyphs.woff2') format('woff2');
-  font-display: block; /* empty for a moment rather than boxes */
-  size-adjust: 125%; /* birds and people need more room than letters */
-  unicode-range: U+20, U+A0, U+13000-1342F;
-}
 
 /* Numbered lists count like the sentences. */
 @counter-style hieroglyphs {

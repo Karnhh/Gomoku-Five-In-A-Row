@@ -14,3 +14,9 @@ export function firstLetters(english: string, letter: string): RegExp {
 }
 
 export const upper = (letter: string): string => letter.toUpperCase();
+
+/** The places in a text where Latin letters have a capital, and a function that gives a word the one it has there. */
+export function capitalsOf(text: string, english: string, letter: string): (latin: string, at: number) => string {
+  const places = new Set([...text.matchAll(firstLetters(english, letter))].map(({ index }) => index));
+  return (latin, at) => (places.has(at) ? latin.replace(/^\p{L}/u, upper) : latin);
+}

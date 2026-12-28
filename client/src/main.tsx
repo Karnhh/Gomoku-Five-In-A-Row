@@ -26,6 +26,7 @@ import { animateDisclosures } from './disclosureMotion.ts';
 import { watchSmallWindow } from './smallWindow.ts';
 import { ignoreStrayTaps } from './strayTap.ts';
 import { keepFocusInView } from './focusInView.ts';
+
 applyTheme(initialTheme());
 ignoreStrayTaps();
 keepFocusInView();
@@ -59,6 +60,8 @@ function stylesheet(): Promise<unknown> {
 
 /** Give up waiting after this long: a slow network still gets a page, with a font swap at worst. */
 const MAX_WAIT_MS = 600;
+/** The Thai and Latin letters, which any page can show, are fetched this long after the first drawing. */
+const OTHER_LETTERS_AFTER_MS = 1500;
 
 function start(initial: Lang) {
   document.documentElement.dir = direction(initial); // before the first drawing, not after it
@@ -73,7 +76,7 @@ function start(initial: Lang) {
   );
   // Warm up local assets only. Check the photo service when the player needs it.
   preloadAllPages(initial);
-  setTimeout(() => void loadFonts('กa'), 1500);
+  setTimeout(() => void loadFonts('กa'), OTHER_LETTERS_AFTER_MS);
 }
 
 /** Loads the texts in the visitor's language, or in English if that download fails. */

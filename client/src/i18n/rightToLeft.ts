@@ -7,12 +7,10 @@ const BRACKETS = '\\((?:[^()]|\\([^()]*\\))*\\)';
 const TERM = `(?:\\{\\w+\\}|…|${LETTERS}(?:[.,\u00a0](?=\\d)${LETTERS})*(?:${BRACKETS})?)`;
 /** Terms with signs between them, which would turn around among words that run from right to left. */
 const CALCULATION = new RegExp(`${TERM}(?: [=×≤+] ${TERM})+|O${BRACKETS}`, 'gu');
-const POINTED = { ',': '،', ';': '؛', '?': '؟', '→': '←', '←': '→' } as const;
+const POINTED: Record<string, string> = { ',': '،', ';': '؛', '?': '؟', '→': '←', '←': '→' };
 /** A comma of a sentence, not of a message's mark or of a number. */
 const PUNCTUATION = new RegExp(`(${MARKS.source}|\\[y, x\\]|0, O, 1)|,(?=\\s|$)|[;?→←]`, 'gu');
 
 /** Keeps calculations in their order and turns the marks that point somewhere. */
 export const turned = (text: string): string =>
-  text
-    .replace(CALCULATION, '\u2066$&\u2069')
-    .replace(PUNCTUATION, (sign, kept?: string) => kept ?? POINTED[sign as keyof typeof POINTED]);
+  text.replace(CALCULATION, '\u2066$&\u2069').replace(PUNCTUATION, (sign, kept?: string) => kept ?? POINTED[sign]);

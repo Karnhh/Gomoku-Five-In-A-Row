@@ -239,7 +239,7 @@ npm run bundle -w server
 
 `format:check` only reports; `npm run format` lets Prettier fix the files. Tests sit next to the code they test, as `*.test.ts`.
 
-`npm outdated` lists some packages that are held back on purpose. TypeScript 7 does not have the programming interface that `typescript-eslint` and `locales.test.ts` use. Vite 8, with version 6 of its React plugin, makes the first screen wait for a second file. `@types/node` follows the Node.js version in `.nvmrc`.
+`npm outdated` lists some packages that are held back on purpose. TypeScript 7 does not have the programming interface that `typescript-eslint` and `textsInCode.test.ts` use. Vite 8, with version 6 of its React plugin, makes the first screen wait for a second file. `@types/node` follows the Node.js version in `.nvmrc`.
 
 **Browser tests**
 
@@ -248,7 +248,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about five minutes. The tests are in `browser-tests/`:
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. One computer needs about an hour, most of it for the look of every language; `npm run test:browser -- look --grep 'th:'` checks a single one. The tests are in `browser-tests/`:
 
 - every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page, no button over another, and no line that starts with a comma
 - readable colors in the light and the dark theme, and every page with the keyboard alone: each control has a name, shows the focus and is never hidden behind the menu
@@ -258,12 +258,13 @@ The first command downloads the two browsers and is needed once, and again after
 - how often a room asks the server: less from a hidden or forgotten page, without anybody appearing offline or seeing a rematch late
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
 - what goes wrong: double taps, a turned screen, no network, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
+- older browsers: every page without the functions that Safari 14 lacks
 
 `npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: a real camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
 
 [GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…`, `refactor/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
 
-The browser tests are shared out among ten machines there, so all checks together take about three minutes. The machines use Playwright's own image with the browsers inside: when you upgrade `@playwright/test`, change the version of the image in the same commit.
+The browser tests are shared out among 18 machines there, so all checks together take about seven minutes. The machines use Playwright's own image with the browsers inside: when you upgrade `@playwright/test`, change the version of the image in the same commit.
 
 When a browser test fails there, the pictures of it are under **Artifacts** on the page of the run for 7 days. Vercel does not wait for the checks: a push to `dev` updates the dev site even if they fail.
 
@@ -286,9 +287,11 @@ Rooms stay in memory, so restarting the API clears them. Use synthetic boards fo
 
 ```
 ai/       ALL THE AI LOGIC (no UI, no network code) — see ai/README.md
-  game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering
+  game-playing/engine.ts      the search for two players
   game-playing/multi.ts       3–8 players: paranoid α–β (everyone else plays as one team)
+  game-playing/alphaBeta.ts   minimax, α–β and the cutoff, for both searches
   game-playing/deepening.ts   iterative deepening and the time limit, for both searches
+  game-playing/position.ts    Eval and move ordering
   neuro-symbolic/             reading a board from a picture: prompt, gates, feedback loop
 shared/   rules.ts            the rules: winningLine, isValidMove (used by client and server)
           multi.ts            turns and results of a 3–8 player game
@@ -296,18 +299,23 @@ shared/   rules.ts            the rules: winningLine, isValidMove (used by clien
           multiroom.ts        types of the 3–8 player room API
           text.ts             line breaks: keeps a number together with what it counts
           lineBreaks.ts       what single languages add to that
+          check.ts, time.ts   whole numbers within bounds; seconds and minutes in milliseconds
 client/   Vite + React + TypeScript (the website)
   src/App.tsx                 the menu, the footer and the address of every page
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
+  src/analysis/               the analysis page: the position, its tools, the advice and the game tree
   src/vision/                 runs the camera, shrinks pictures and calls the server to read them
-  src/components/             shared board, clock, advice panel and picture input
+  src/components/             shared board, clock, advice panel, menus and picture input
   src/locales/                the site's texts, one folder per language — see its README.md to add one
   src/i18n/                   loads a language and its font, fills in values and plurals, keeps the folders in step
   src/local/                  local game state, turn clocks and move validation
+  src/manual/                 the search and the sections of the manual
   src/pages/                  page layout and interaction
+  src/references/             where the words of the languages come from
   src/scenery/                home page seasons and festivals, their dates, and the /admin previews
   src/data/                   sample positions and stone colors
   src/online/                 room API, lobby, seats, snapshots and shared room controls
+    roomLink.ts               joins a room and keeps asking for its state
     useRoomMoves.ts           move confirmation and on-device advice in both online modes
     moveAdvice.ts             advice statistics for each move confirmed by the server
     roomTransport.ts          sends room requests, with their time limits and errors
@@ -319,18 +327,28 @@ server/   Express + TypeScript
   src/local.ts                runs the API on your machine
   src/game.ts                 two-player room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
-  src/store.ts                room storage and deployment-specific database selection
-  src/roomActions.ts          shared polls, joins, readiness checks and retries on conflicting updates
-  src/roomResult.ts           what an action on a room returns: the new room or an error
-  src/rooms.ts                two-player room routes (/api/rooms)
-  src/multirooms.ts           3–8 player room routes (/api/multi)
+  src/roomRoutes.ts           the routes of both kinds of room: polls, joins, actions, and retries on conflicting updates
+  src/rooms.ts                what is special to two-player rooms (/api/rooms)
+  src/multirooms.ts           what is special to 3–8 player rooms (/api/multi)
+  src/roomResult.ts           what an action on a room takes and returns: the new room or an error
+  src/store.ts                what a storage for rooms and logs can do
+  src/mongoStore.ts           storage in MongoDB
+  src/memoryStore.ts          storage in memory, for tests and local development
+  src/defaultStore.ts         which storage and which database this deployment uses
+  src/deployment.ts           where the server runs: the real site, a preview or your machine
   src/log.ts                  the fields of an event and of a finished game (see Logging)
   src/multiLog.ts             multiplayer event and finished-game records
-  src/http.ts                 helpers both room routers share (tokens, errors)
+  src/http.ts, status.ts      helpers of the routes, and the HTTP status codes
   src/roomCodes.ts            new room codes: the last character tells the two kinds of room apart
   src/presence.ts             who is still there: the polls of players and spectators
-  src/security.ts             security headers, rate limits, hashed seat tokens
-  src/vision.ts               board-reading route: calls the vision model (Gemini)
+  src/security.ts             security headers, and the country where the site is open
+  src/rateLimits.ts           rate limits, and how a client is told apart
+  src/tokens.ts               seat tokens and their hashes
+  src/vision.ts               board-reading route
+  src/visionModel.ts          which model reads pictures: Gemini, the stand-in, or none
+  src/gemini.ts               calls Gemini, and the next model when one is busy
+  src/pictures.ts             checks that an upload is a picture
+  src/regions.ts              where the Gemini terms require paid use
   scripts/bundle.mjs          bundles the server into one file for Vercel
   scripts/serve-bundle.mjs    runs that bundle on your machine
   scripts/vision-eval.ts      the board-reading experiment
@@ -471,7 +489,7 @@ The site has no accounts and no passwords; what it protects is who holds which s
 
 - **Seats:** a seat is opened by a 128-bit random token (made with Node's `crypto` or the browser's `crypto.getRandomValues`). The database stores only its SHA-256 hash, and tokens are compared in constant time, so a copy of the database hands out no seats.
 - **Access:** seat keys travel in an `Authorization` header. CORS limits browser origins. Protect the API separately. Scripts on this origin can read persisted keys. See [OWASP guidance on local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage).
-- **Rate limits** (`server/src/security.ts`), per client:
+- **Rate limits** (`server/src/rateLimits.ts`), per client:
 
   | What                                       | Limit                                                              |
   | ------------------------------------------ | ------------------------------------------------------------------ |
@@ -497,7 +515,7 @@ The API logs online play for analysis. Local games and move searches run in the 
 
 Events and summaries contain room identifiers, moves, timing and advice metadata. Raw seat keys are excluded from game logs. Live rooms hold hashes. Check infrastructure and provider logs separately. Document access, a retention period, deletion procedures and a privacy contact before launch.
 
-MongoDB collections used by `server/src/store.ts`:
+MongoDB collections used by `server/src/mongoStore.ts`:
 
 | Collection            | One document per                                           | Deleted automatically                |
 | --------------------- | ---------------------------------------------------------- | ------------------------------------ |
@@ -934,7 +952,7 @@ npm run bundle -w server
 
 `format:check` ตรวจอย่างเดียว ถ้าจะให้ Prettier จัดรูปแบบไฟล์ให้ ใช้ `npm run format` ไฟล์เทสต์อยู่ข้างโค้ดที่ทดสอบ ชื่อลงท้ายด้วย `.test.ts`
 
-`npm outdated` จะแสดงบางแพ็กเกจที่ตั้งใจยังไม่อัปเกรด TypeScript 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `locales.test.ts` ต้องใช้ ส่วน Vite 8 คู่กับปลั๊กอิน React รุ่น 6 ทำให้หน้าแรกต้องรอไฟล์ที่สอง และ `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc`
+`npm outdated` จะแสดงบางแพ็กเกจที่ตั้งใจยังไม่อัปเกรด TypeScript 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `textsInCode.test.ts` ต้องใช้ ส่วน Vite 8 คู่กับปลั๊กอิน React รุ่น 6 ทำให้หน้าแรกต้องรอไฟล์ที่สอง และ `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc`
 
 **เทสต์ในเบราว์เซอร์**
 
@@ -943,7 +961,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวห้านาที เทสต์อยู่ใน `browser-tests/`
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ถ้ารันบนคอมพิวเตอร์เครื่องเดียวใช้เวลาราวหนึ่งชั่วโมง ส่วนใหญ่เป็นการตรวจหน้าตาของทุกภาษา ถ้าจะตรวจภาษาเดียวใช้ `npm run test:browser -- look --grep 'th:'` เทสต์อยู่ใน `browser-tests/`
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ ปุ่มไม่ทับกัน และไม่มีบรรทัดที่ขึ้นต้นด้วยเครื่องหมายอย่างจุลภาคหรือ ๆ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว: ทุกปุ่มมีชื่อ เห็นว่าเลือกอยู่ที่ปุ่มไหน และไม่ถูกเมนูด้านบนบัง
@@ -953,12 +971,13 @@ npm run test:browser
 - ห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน: หน้าที่ซ่อนหรือเปิดทิ้งไว้ถามน้อยลง โดยไม่ขึ้นว่าออฟไลน์และไม่รู้ช้าตอนเริ่มเล่นใหม่
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
+- เบราว์เซอร์รุ่นเก่า: เปิดทุกหน้าโดยไม่มีคำสั่งที่ Safari 14 ยังไม่มี
 
 ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้องจริง การอ่านรูปจริง จอ 120 Hz และจอพับ
 
 [GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…`, `refactor/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
 
-บน GitHub เทสต์ในเบราว์เซอร์แบ่งไปรันบนสิบเครื่องพร้อมกัน การตรวจทั้งหมดจึงใช้เวลาราวสามนาที แต่ละเครื่องใช้ image ของ Playwright ที่มีเบราว์เซอร์อยู่แล้ว เมื่ออัปเกรด `@playwright/test` ให้เปลี่ยนเวอร์ชันของ image ในคอมมิตเดียวกันด้วย
+บน GitHub เทสต์ในเบราว์เซอร์แบ่งไปรันบน 18 เครื่องพร้อมกัน การตรวจทั้งหมดจึงใช้เวลาราวเจ็ดนาที แต่ละเครื่องใช้ image ของ Playwright ที่มีเบราว์เซอร์อยู่แล้ว เมื่ออัปเกรด `@playwright/test` ให้เปลี่ยนเวอร์ชันของ image ในคอมมิตเดียวกันด้วย
 
 ถ้าเทสต์ในเบราว์เซอร์ไม่ผ่านบน GitHub ดูภาพตอนที่พลาดได้ที่ **Artifacts** ในหน้าของการรันนั้น เก็บไว้ 7 วัน Vercel ไม่รอผลตรวจ เมื่อพุชเข้า `dev` เว็บ dev จะอัปเดตแม้เทสต์ไม่ผ่าน
 
@@ -981,9 +1000,11 @@ npm run test:browser
 
 ```
 ai/       โค้ด AI ทั้งหมด (ไม่มีหน้าจอ ไม่มีโค้ดเครือข่าย) ดู ai/README.md
-  game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering
+  game-playing/engine.ts      การค้นสำหรับสองคน
   game-playing/multi.ts       3–8 คน: paranoid α–β (มองผู้เล่นคนอื่นทั้งหมดเป็นทีมเดียว)
+  game-playing/alphaBeta.ts   minimax, α–β และ cutoff ใช้กับการค้นทั้งสองแบบ
   game-playing/deepening.ts   iterative deepening และการจำกัดเวลา ใช้กับการค้นทั้งสองแบบ
+  game-playing/position.ts    Eval และ move ordering
   neuro-symbolic/             อ่านกระดานจากรูป: คำสั่งให้โมเดล ด่านตรวจ และการส่งเหตุผลกลับ
 shared/   rules.ts            กติกา: winningLine, isValidMove (ใช้ทั้ง client และ server)
           multi.ts            ลำดับตาและผลแพ้ชนะของเกม 3–8 คน
@@ -991,18 +1012,23 @@ shared/   rules.ts            กติกา: winningLine, isValidMove (ใช�
           multiroom.ts        type ของ API ห้อง 3–8 คน
           text.ts             การตัดบรรทัด: ให้ตัวเลขอยู่ติดกับสิ่งที่นับ
           lineBreaks.ts       กฎเพิ่มของแต่ละภาษา
+          check.ts, time.ts   ตรวจว่าเป็นจำนวนเต็มในช่วงที่กำหนด และวินาทีกับนาทีเป็นมิลลิวินาที
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/App.tsx                 เมนู ส่วนท้าย และที่อยู่ของทุกหน้า
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
+  src/analysis/               หน้าวิเคราะห์: ตำแหน่งหมาก เครื่องมือ คำแนะนำ และต้นไม้ของเกม
   src/vision/                 คุมกล้อง ย่อรูป แล้วส่งให้เซิร์ฟเวอร์อ่าน
-  src/components/             กระดาน นาฬิกา แผงคำแนะนำ และตัวรับรูปที่ใช้ร่วมกัน
+  src/components/             กระดาน นาฬิกา แผงคำแนะนำ เมนู และตัวรับรูปที่ใช้ร่วมกัน
   src/locales/                ข้อความบนเว็บ ภาษาละโฟลเดอร์ วิธีเพิ่มภาษาอยู่ใน README.md ข้างใน
   src/i18n/                   โหลดภาษาและฟอนต์ของภาษานั้น ใส่ค่าและพหูพจน์ และตรวจให้ทุกโฟลเดอร์ตรงกัน
   src/local/                  สถานะเกมในเครื่อง นาฬิกา และการตรวจตาเดิน
+  src/manual/                 ช่องค้นหาและหัวข้อของคู่มือ
   src/pages/                  หน้าจอและการโต้ตอบกับผู้ใช้
+  src/references/             ที่มาของคำในแต่ละภาษา
   src/scenery/                ฉากฤดูกาลและเทศกาลของหน้าแรก วันที่ที่ใช้ และหน้า /admin สำหรับทดลองฉาก
   src/data/                   ตำแหน่งตัวอย่างและสีหมาก
   src/online/                 เรียก API จัดการที่นั่งและสถานะห้อง รวมถึงปุ่มที่ห้องทั้งสองแบบใช้ร่วมกัน
+    roomLink.ts               เข้าห้องแล้วคอยถามสถานะล่าสุดของห้อง
     useRoomMoves.ts           ยืนยันการวางหมากและแสดงคำแนะนำในเครื่องผู้เล่นทั้งสองโหมดออนไลน์
     moveAdvice.ts             เก็บสถิติการใช้คำแนะนำในแต่ละตาที่เซิร์ฟเวอร์ยืนยัน
     roomTransport.ts          ส่งคำขอของห้อง กำหนดเวลารอและข้อผิดพลาด
@@ -1014,18 +1040,28 @@ server/   Express + TypeScript
   src/local.ts                รัน API ในเครื่อง
   src/game.ts                 ตรรกะของห้อง 2 คน เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
-  src/store.ts                เก็บห้องและเลือกฐานข้อมูลตามสภาพแวดล้อม
-  src/roomActions.ts          ตอบสถานะห้อง จัดการการเข้าห้อง ยืนยันความพร้อม และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
-  src/roomResult.ts           ผลของแต่ละรายการในห้อง: สถานะห้องใหม่หรือข้อผิดพลาด
-  src/rooms.ts                route ของห้อง 2 คน (/api/rooms)
-  src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
+  src/roomRoutes.ts           route ของห้องทั้งสองแบบ: ตอบสถานะ เข้าห้อง สั่งการ และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
+  src/rooms.ts                ส่วนที่มีเฉพาะห้อง 2 คน (/api/rooms)
+  src/multirooms.ts           ส่วนที่มีเฉพาะห้อง 3–8 คน (/api/multi)
+  src/roomResult.ts           สิ่งที่แต่ละคำสั่งในห้องรับและคืน: สถานะห้องใหม่หรือข้อผิดพลาด
+  src/store.ts                ที่เก็บห้องและ log ต้องทำอะไรได้บ้าง
+  src/mongoStore.ts           เก็บใน MongoDB
+  src/memoryStore.ts          เก็บในหน่วยความจำ สำหรับเทสต์และรันในเครื่อง
+  src/defaultStore.ts         เลือกที่เก็บและฐานข้อมูลตามสภาพแวดล้อม
+  src/deployment.ts           เซิร์ฟเวอร์รันอยู่ที่ไหน: เว็บจริง พรีวิว หรือในเครื่อง
   src/log.ts                  ฟิลด์ของเหตุการณ์และของเกมที่จบแล้ว (ดูหัวข้อการเก็บ log)
   src/multiLog.ts             สร้างบันทึกเหตุการณ์และสรุปผลเกม 3–8 คน
-  src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (token การจัดการข้อผิดพลาด)
+  src/http.ts, status.ts      ตัวช่วยของ route และรหัสสถานะ HTTP
   src/roomCodes.ts            สร้างรหัสห้องใหม่ ตัวสุดท้ายแยกห้องสองแบบออกจากกัน
   src/presence.ts             ใครยังอยู่ในห้อง: การถามเซิร์ฟเวอร์ของผู้เล่นและผู้ชม
-  src/security.ts             security header การจำกัดจำนวนคำขอ และการเก็บ token แบบ hash
-  src/vision.ts               route อ่านกระดานจากรูป: เรียกโมเดล (Gemini)
+  src/security.ts             security header และประเทศที่เปิดเว็บ
+  src/rateLimits.ts           การจำกัดจำนวนคำขอ และการแยกผู้ใช้แต่ละราย
+  src/tokens.ts               token ของที่นั่งและค่าแฮช
+  src/vision.ts               route อ่านกระดานจากรูป
+  src/visionModel.ts          เลือกโมเดลที่อ่านรูป: Gemini ตัวจำลอง หรือไม่มี
+  src/gemini.ts               เรียก Gemini และใช้โมเดลถัดไปเมื่อตัวหลักไม่ว่าง
+  src/pictures.ts             ตรวจว่าไฟล์ที่ส่งมาเป็นรูปจริง
+  src/regions.ts              ประเทศที่เงื่อนไขของ Gemini ให้ใช้แบบเสียเงินเท่านั้น
   scripts/bundle.mjs          รวมเซิร์ฟเวอร์เป็นไฟล์เดียวสำหรับ Vercel
   scripts/serve-bundle.mjs    รันไฟล์ที่รวมแล้วบนเครื่อง
   scripts/vision-eval.ts      การทดลองอ่านกระดาน
@@ -1166,7 +1202,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 - **ที่นั่ง:** เปิดด้วย token สุ่มขนาด 128 บิต (สร้างด้วย `crypto` ของ Node หรือ `crypto.getRandomValues` ของเบราว์เซอร์) ฐานข้อมูลเก็บเฉพาะค่า SHA-256 ของ token และเทียบค่าด้วยเวลาคงที่ ถ้าข้อมูลในฐานข้อมูลรั่ว ก็เอาไปนั่งแทนใครไม่ได้
 - **การเข้าถึง:** ส่งกุญแจที่นั่งในส่วนหัว `Authorization` ส่วน CORS จำกัดต้นทางในเบราว์เซอร์ ต้องควบคุมการเข้าถึง API แยกด้วย สคริปต์จากต้นทางเดียวกับเว็บอ่านกุญแจที่เก็บไว้ได้ ดู [คำแนะนำ OWASP เรื่อง local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage)
-- **จำกัดจำนวนคำขอ** (`server/src/security.ts`) ต่อหนึ่งผู้ใช้:
+- **จำกัดจำนวนคำขอ** (`server/src/rateLimits.ts`) ต่อหนึ่งผู้ใช้:
 
   | อะไร            | จำกัด                                                   |
   | --------------- | ------------------------------------------------------ |
@@ -1192,7 +1228,7 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 
 บันทึกเหตุการณ์และสรุปเกมมีตัวระบุห้อง ตาเดิน เวลา และข้อมูลการใช้คำแนะนำ บันทึกเกมไม่เก็บกุญแจที่นั่งดิบ สถานะห้องเก็บค่าแฮช ตรวจบันทึกของโฮสต์และผู้ให้บริการแยกกัน ก่อนเปิดใช้งานให้ระบุผู้มีสิทธิ์เข้าถึง ระยะเวลาเก็บ วิธีลบ และช่องทางติดต่อเรื่องข้อมูล
 
-คอลเลกชัน MongoDB ที่ `server/src/store.ts` ใช้งาน
+คอลเลกชัน MongoDB ที่ `server/src/mongoStore.ts` ใช้งาน
 
 | Collection            | หนึ่งเอกสารต่อ                               | ถูกลบอัตโนมัติ               |
 | --------------------- | ----------------------------------------- | ------------------------ |

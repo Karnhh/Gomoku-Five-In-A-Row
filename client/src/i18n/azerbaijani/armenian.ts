@@ -1,6 +1,7 @@
 // Azerbaijani in Armenian letters, as the poets of the Caucasus and of New Julfa wrote their songs in the 18th and 19th
 // centuries. The letters are those of the songbook of Arti Oghlu, as Soner Atalan lists them (Motif Akademi 17/48, 2024).
 import { LetterTable } from '../letterTable.ts';
+import { replaceTokens } from '../markup.ts';
 import { pointedWith } from '../pointed.ts';
 import { isVowel, small, spelledFromLatin, withCapital } from './letters.ts';
 
@@ -26,12 +27,14 @@ const spelled = spelledFromLatin((latin) => {
 });
 
 /** A question and a call have their sign on the last vowel. */
-const CALL = /(ու|իւ|եա|եօ|[աէըիօ])([^աէըիօեւ\P{Script=Armenian}]*)([?!])(?=( [\p{Lu}{])?)/gu;
+const CALL =
+  /(?<vowel>ու|իւ|եա|եօ|[աէըիօ])(?<rest>[^աէըիօեւ\P{Script=Armenian}]*)(?<sign>[?!])(?=(?<more> [\p{Lu}{])?)/gu;
 const called = (text: string): string =>
-  text.replace(CALL, (_, vowel: string, rest: string, sign: string, more?: string) => {
-    const end = more ? '։' : '';
-    return `${vowel}${sign === '?' ? '՞' : '՜'}${rest}${end}`;
-  });
+  replaceTokens(
+    text,
+    CALL,
+    ({ vowel, rest, sign, more }) => `${vowel}${sign === '?' ? '՞' : '՜'}${rest}${more ? '։' : ''}`,
+  );
 /** "։" ends a sentence, "՝" stands behind a label. */
 const pointed = pointedWith({ '.': '։', ':': '՝', ';': '․' });
 

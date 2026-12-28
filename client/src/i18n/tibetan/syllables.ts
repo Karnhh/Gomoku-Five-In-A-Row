@@ -3,15 +3,18 @@
 // The scripts made after Tibetan need to know which is which.
 
 /** The letters in Wylie's transliteration, in the order of the alphabet, and five for the sounds of other languages. */
+export const ALPHABET = "k kh g ng c ch j ny t th d n p ph b m ts tsh dz w zh z ' y r l sh s h a T Th D N Sh".split(
+  ' ',
+);
 const LETTERS = Object.fromEntries(
-  [...'ཀཁགངཅཆཇཉཏཐདནཔཕབམཙཚཛཝཞཟའཡརལཤསཧཨཊཋཌཎཥ'].map((letter, i) => [
-    letter,
-    "k kh g ng c ch j ny t th d n p ph b m ts tsh dz w zh z ' y r l sh s h a T Th D N Sh".split(' ')[i],
-  ]),
+  [...'ཀཁགངཅཆཇཉཏཐདནཔཕབམཙཚཛཝཞཟའཡརལཤསཧཨཊཋཌཎཥ'].map((letter, i) => [letter, ALPHABET[i]]),
 );
 const VOWELS: Record<string, string> = { 'ི': 'i', 'ུ': 'u', 'ེ': 'e', 'ོ': 'o' };
-/** A letter below another one has its own place in Unicode, 0x50 further on. */
+/** A letter below another one has its own place in Unicode, 0x50 further on, and a w has a small form there. */
 const BELOW = 0x50;
+const SMALL_W = '\u0fad';
+const letterOf = (below: string): string =>
+  below === SMALL_W ? 'ཝ' : String.fromCharCode(below.charCodeAt(0) - BELOW);
 
 export interface Syllable {
   /** A letter in front: g, d, b, m or '. */
@@ -32,11 +35,10 @@ interface Unit {
 function unitsOf(syllable: string): Unit[] {
   const units: Unit[] = [];
   for (const sign of syllable) {
-    const code = sign.codePointAt(0)!;
+    const unit = units.at(-1);
     if (LETTERS[sign]) units.push({ stack: [LETTERS[sign]], vowel: '' });
-    else if (VOWELS[sign]) units.at(-1)!.vowel = VOWELS[sign];
-    else if (code >= 0x0f90 && code <= 0x0fbc)
-      units.at(-1)!.stack.push(LETTERS[String.fromCodePoint(code === 0x0fad ? 0x0f5d : code - BELOW)]);
+    else if (unit && VOWELS[sign]) unit.vowel = VOWELS[sign];
+    else if (unit && /[\u0f90-\u0fbc]/.test(sign)) unit.stack.push(LETTERS[letterOf(sign)]);
     else throw new Error(`No Tibetan letter: ${sign} in ${syllable}`);
   }
   return units;
@@ -104,10 +106,9 @@ export function eachSyllable(text: string, write: (syllable: Syllable) => string
   const syllable = new RegExp(`(${LETTER}+)(${TSHEG}?)(?=(${LETTER}?))`, 'gu');
   return text
     .replace(LEFT_OUT, SHAD)
-    .replace(
-      syllable,
-      (_, letters: string, dot: string, next: string) =>
-        write(parse(letters)) + (dot ? (next ? marks.between : marks.last) : ''),
-    )
+    .replace(syllable, (_, letters: string, dot: string, next: string) => {
+      const mark = next ? marks.between : marks.last;
+      return write(parse(letters)) + (dot && mark);
+    })
     .replaceAll(SHAD, marks.stop);
 }

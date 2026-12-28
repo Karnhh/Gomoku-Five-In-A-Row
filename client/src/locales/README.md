@@ -17,7 +17,7 @@ A visitor downloads only the language they read, and that of their browser once 
 3. Run `npm run test:i18n` from the project root. It counts translated keys for each draft and checks placeholders, plural forms and script rules.
 4. Run `npm run dev` and select the draft from the language menu. Check numbers, text direction, fonts and the fallback for unfinished pages. Only the local development server and the Vercel preview of the `dev` branch include draft bundles.
 5. If browsers lack its name in other languages, add it to their `names.json`. Its own `names.json` names the languages they lack in it. The languages in runes need a name for every other one, in [`runes/texts/`](../i18n/runes/texts)`*/names.json`; then run `node --experimental-strip-types client/src/i18n/runes/write.ts`.
-6. Give it an entry in [`shared/lineBreaks.ts`](../../../shared/lineBreaks.ts) with the words that count or number something, so that no line ends between `5` and `stones`. If its letters need a font, add a stylesheet to [`i18n/scripts.css`](../i18n/scripts.css); a font that must load before the text also goes into `font` in the catalog. Long words, long button labels, or letters that touch are `traits` in the catalog; the stylesheets go by the traits and name no languages.
+6. Give it an entry in [`shared/lineBreaks.ts`](../../../shared/lineBreaks.ts) with the words that count or number something, so that no line ends between `5` and `stones`. If its letters need a font, give the font a row in [`i18n/scriptFonts.ts`](../i18n/scriptFonts.ts), run `node --experimental-strip-types client/src/i18n/writeFontFaces.ts`, and add a stylesheet to [`i18n/scripts.css`](../i18n/scripts.css) that names it; a font that must load before the text also goes into `font` in the catalog. Long words, long button labels, or letters that touch are `traits` in the catalog; the stylesheets go by the traits and name no languages.
 7. Remove `draft: true` and rerun `npm run test:i18n`. Every English key must now have a translation.
 8. Run `npm run test:browser -- --project=chromium look.spec.ts --grep 'th:'`, replacing `th` with the new tag. This checks the menu, pages, games and rooms at different screen sizes. Run `npm test` before merging.
 
@@ -114,11 +114,11 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 
 ## Udmurt
 
-[`udm.md`](udm.md) has the words and the rules. `keepTogether()` ties an ending to its number (`1-тӥ`) and a number to what it counts. The letters `ӝ ӟ ӥ ӧ ӵ` come from IBM Plex Sans, see [`i18n/more-letters.css`](../i18n/more-letters.css).
+[`udm.md`](udm.md) has the words and the rules. `keepTogether()` ties an ending to its number (`1-тӥ`) and a number to what it counts. The letters `ӝ ӟ ӥ ӧ ӵ` come from IBM Plex Sans, see [`i18n/scriptFonts.ts`](../i18n/scriptFonts.ts).
 
 ## Vietnamese
 
-- The site's own font lacks its letters (`ư`, `ạ`, `ế`); [`i18n/more-letters.css`](../i18n/more-letters.css) adds them from IBM Plex Sans, the same design. Type every letter as one character (NFC), not a letter and its marks; a test checks it.
+- The site's own font lacks its letters (`ư`, `ạ`, `ế`); [`i18n/scriptFonts.ts`](../i18n/scriptFonts.ts) adds them from IBM Plex Sans, the same design. Type every letter as one character (NFC), not a letter and its marks; a test checks it.
 - The game is `cờ caro`, a stone is `quân`, a move and a ply are `nước`, an intersection is `giao điểm`. The reader is `bạn`; the friend in an online room is `bạn chơi`, so that the two do not mix.
 - Shapes have the names players use: bốn thoáng, bốn bị chặn, ba thoáng, ba nhảy, nước đôi.
 - Decimals have a comma (`0,45`) and thousands a dot (`10.000`).

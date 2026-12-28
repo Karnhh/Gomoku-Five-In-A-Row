@@ -34,8 +34,11 @@ export function suited(tag: string): Lang | undefined {
   try {
     const locale = new Intl.Locale(tag);
     const { language, region = 'US', script } = locale.maximize();
-    const fallback = language === 'en' ? (AMERICAN.includes(region) ? 'en-US' : 'en-GB') : language;
-    const candidates = [locale.toString(), locale.baseName, `${language}-${script}`, `${language}-${region}`, fallback];
+    const english = AMERICAN.includes(region) ? 'en-US' : 'en-GB';
+    const candidates = [
+      ...[locale.toString(), locale.baseName, `${language}-${script}`, `${language}-${region}`],
+      language === 'en' ? english : language,
+    ];
     for (const code of candidates) {
       const match = byCode.get(code);
       if (match && !match.draft) return match.code;
@@ -57,7 +60,7 @@ export function initialLang(): Lang {
   } catch {
     /* storage unavailable */
   }
-  return suited(typeof navigator !== 'undefined' ? navigator.language : 'th') ?? 'en-US';
+  return suited(typeof navigator === 'undefined' ? 'th' : navigator.language) ?? 'en-US';
 }
 
 /** American, British or any other English. */

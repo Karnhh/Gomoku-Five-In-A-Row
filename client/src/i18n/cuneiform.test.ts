@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { akkadianNumber, sumerianNumber } from './cuneiform/numbers.ts';
 import { format, writeNumber } from './format.ts';
 import { withoutMarkup } from './markup.ts';
-import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
+import { assertInFont, assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
@@ -87,10 +87,7 @@ test('the font has every sign the site shows', () => {
     '',
   );
   const shown = [...sumerian.values(), ...akkadian.values(), ...numbers, names, ...Object.values(words)].join('');
-  const font = charactersOf(read('./cuneiform/noto-sans-cuneiform.woff2'));
-  assert.ok(font.has(0x20), 'the space sets the height of a line');
-  const missing = [...new Set(shown)].filter((char) => isSign(char) && !font.has(char.codePointAt(0)!));
-  assert.deepEqual(missing, [], 'add them as locales/README.md says');
+  assertInFont(charactersOf(read('./cuneiform/noto-sans-cuneiform.woff2')), shown, isSign);
 });
 
 /** The groups of signs in a text. */

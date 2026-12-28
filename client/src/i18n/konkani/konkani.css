@@ -1,28 +1,5 @@
 /* Konkani in two scripts of the past: Modi, whose font comes from open-fonts/, and Kandevi, which has no place in
    Unicode. Its font was drawn for this site (kandevi-font/) and shows the letters of Devanagari as those of Kandevi. */
-@font-face {
-  font-family: 'Modi';
-  src: url('../open-fonts/modi-400.woff2') format('woff2');
-  font-display: block; /* empty for a moment rather than boxes */
-  size-adjust: 118%;
-  unicode-range: U+11600-1165F;
-}
-@font-face {
-  font-family: 'Kandevi';
-  src: url('./kandevi-400.woff2') format('woff2');
-  font-weight: 100 500;
-  font-display: block; /* it is all this language is about */
-  size-adjust: 112%;
-  unicode-range: U+0900-097F;
-}
-@font-face {
-  font-family: 'Kandevi';
-  src: url('./kandevi-700.woff2') format('woff2');
-  font-weight: 600 900;
-  font-display: block;
-  size-adjust: 112%;
-  unicode-range: U+0900-097F;
-}
 [lang='kok-Modi'] {
   --script: 'Modi';
 }

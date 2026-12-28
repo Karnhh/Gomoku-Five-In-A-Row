@@ -1,21 +1,6 @@
 /* Korean. Its letters come from the device; Latin letters and digits keep the site's font. As in han.css,
    the font of the language goes first, limited to its letters and the space, because the first font of a
    list also sets where the text sits in its line. */
-@font-face {
-  font-family: 'Korean';
-  font-weight: 100 500;
-  src:
-    local('AppleSDGothicNeo-Regular'), local('NotoSansCJKkr-Regular'), local('NotoSansKR-Regular'),
-    local('Malgun Gothic');
-  unicode-range: U+20, U+1100-11FF, U+3130-318F, U+AC00-D7A3;
-}
-@font-face {
-  font-family: 'Korean';
-  font-weight: 600 900;
-  src:
-    local('AppleSDGothicNeo-Bold'), local('NotoSansCJKkr-Bold'), local('NotoSansKR-Bold'), local('Malgun Gothic Bold');
-  unicode-range: U+20, U+1100-11FF, U+3130-318F, U+AC00-D7A3;
-}
 [lang|='ko'] {
   /* Helvetica Neue, Segoe UI and Roboto are here for Greek: the Korean fonts draw a wide α and β. */
   --latin-first:

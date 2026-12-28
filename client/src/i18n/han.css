@@ -4,38 +4,6 @@
    The first font of a list also sets where the text sits in its line. IBM Plex Sans Thai leaves room for
    tone marks above the letters, which would lift kanji off the middle of a button, so the font of the
    language goes first, limited to its letters and the space (Chrome looks for the font that has the space). */
-@font-face {
-  font-family: 'Japanese';
-  font-weight: 100 500;
-  src:
-    local('HiraginoSans-W4'), local('HiraginoSans-W3'), local('NotoSansCJKjp-Regular'), local('NotoSansJP-Regular'),
-    local('BIZ UDPGothic'), local('Meiryo');
-  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
-}
-@font-face {
-  font-family: 'Japanese';
-  font-weight: 600 900;
-  src:
-    local('HiraginoSans-W6'), local('NotoSansCJKjp-Bold'), local('NotoSansJP-Bold'), local('BIZ UDPGothic Bold'),
-    local('Meiryo Bold');
-  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
-}
-@font-face {
-  font-family: 'Cantonese';
-  font-weight: 100 500;
-  src:
-    local('PingFangHK-Regular'), local('PingFang HK'), local('NotoSansCJKhk-Regular'), local('NotoSansHK-Regular'),
-    local('Microsoft JhengHei');
-  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
-}
-@font-face {
-  font-family: 'Cantonese';
-  font-weight: 600 900;
-  src:
-    local('PingFangHK-Semibold'), local('PingFang HK Semibold'), local('NotoSansCJKhk-Bold'), local('NotoSansHK-Bold'),
-    local('Microsoft JhengHei Bold');
-  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
-}
 [lang|='ja'] {
   /* Helvetica Neue, Segoe UI and Roboto are here for Greek: the fonts of these languages draw a wide α and β. */
   --latin-first:

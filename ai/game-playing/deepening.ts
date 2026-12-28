@@ -1,10 +1,12 @@
-// What the searches for two and for more players share: their options and results, the clock that
-// stops them, and iterative deepening: depth 1, 2, 3, … until the result is forced or time is up.
+// The options and results of a search, the clock that stops it, and iterative deepening: depth 1, 2, 3, … until the
+// result is forced or time is up. What is searched at each depth is in alphaBeta.ts.
 
 /** Score of a won position. A win found n plies ahead scores WIN − n, so a quicker win scores higher. */
 export const WIN = 1_000_000;
+/** No search looks this far ahead. */
+const MORE_THAN_ANY_DEPTH = 1000;
 /** Scores at or beyond this mean a forced win was found inside the search depth. */
-export const WIN_THRESHOLD = WIN - 1000;
+export const WIN_THRESHOLD = WIN - MORE_THAN_ANY_DEPTH;
 /** Larger than any score: the starting bound of α–β. */
 export const INF = WIN * 10;
 
@@ -55,28 +57,41 @@ export interface RootMove {
   pv: number[];
 }
 
-/** Outcome of a search: the best move, every root move's score, and counters for the explanation pages. */
-export interface SearchResult {
-  /** deepest fully finished iteration (0 = nothing finished) */
+/** The totals up to the end of one finished iteration, and what it found. */
+interface Iteration {
   depth: number;
-  /** best cell, or -1 if there was no move to search */
+  /** positions visited */
+  nodes: number;
+  /** α–β cut-offs */
+  cutoffs: number;
+  timeMs: number;
+  /** best cell */
   best: number;
   /** score of the best move for the side to move */
   score: number;
+}
+
+/**
+ * Outcome of a search: the totals of its last finished iteration (depth 0 and best −1 if there was none; the time
+ * includes an unfinished one), every root move's score, and all iterations for the explanation pages.
+ */
+export interface SearchResult extends Iteration {
   /** root moves, best first */
   moves: RootMove[];
-  /** positions visited, up to the last finished iteration */
-  nodes: number;
-  /** α–β cut-offs, up to the last finished iteration */
-  cutoffs: number;
-  /** total time spent, including an unfinished last iteration */
-  timeMs: number;
-  /** per-iteration totals, for the iterative-deepening table */
-  iterations: { depth: number; nodes: number; cutoffs: number; timeMs: number; best: number; score: number }[];
+  /** for the iterative-deepening table */
+  iterations: Iteration[];
 }
+
+const NOTHING_FOUND: Readonly<SearchResult> = {
+  ...{ depth: 0, nodes: 0, cutoffs: 0, timeMs: 0, best: -1, score: 0 },
+  moves: [],
+  iterations: [],
+};
 
 /** Thrown inside the search when the time is up, to unwind it at once. */
 const ABORT = Symbol('abort');
+/** Looking at the clock at every position would cost more than the position. */
+const VISITS_PER_LOOK = 1024;
 
 /** Counts the work of one search and watches its clock. */
 export class Effort {
@@ -91,7 +106,8 @@ export class Effort {
 
   /** Call at every position: it looks at the clock now and then and leaves the search when time is up. */
   visit(): void {
-    if ((++this.nodes & 1023) === 0 && this.isOver()) throw ABORT;
+    this.nodes++;
+    if (this.nodes % VISITS_PER_LOOK === 0 && this.isOver()) throw ABORT;
   }
 
   isOver(): boolean {
@@ -103,49 +119,49 @@ export class Effort {
   }
 }
 
-/**
- * Iterative deepening over the root moves. `scoreOf` searches one of them to the
- * given depth; α is the best score so far, or −INF while every move needs an exact
- * score. `onDepth` is called after every finished iteration, so a caller can show
- * results while the search goes on.
- */
-export function deepen(
-  options: SearchOptions,
-  effort: Effort,
-  rootMoves: number[],
-  scoreOf: (cell: number, depth: number, alpha: number) => RootMove,
-  onDepth?: (r: SearchResult) => void,
-): SearchResult {
-  const result: SearchResult = {
-    depth: 0,
-    best: -1,
-    score: 0,
-    moves: [],
-    nodes: 0,
-    cutoffs: 0,
-    timeMs: 0,
-    iterations: [],
-  };
-  if (rootMoves.length === 0) return result;
+/** A search from its first moves on. */
+export interface RootSearch {
+  options: SearchOptions;
+  effort: Effort;
+  /** the moves to compare, the most promising first */
+  rootMoves: readonly number[];
+  /**
+   * Searches one of them to the given depth. α is the best score so far, or −INF while every move needs an exact score.
+   */
+  scoreOf: (cell: number, depth: number, alpha: number) => RootMove;
+}
+
+/** One iteration: every root move at the same depth, best first. */
+function rootMovesAt(depth: number, order: readonly number[], { options, scoreOf }: RootSearch): RootMove[] {
   const pruneRoot = options.alphaBeta && !options.exactRoot;
+  let alpha = -INF;
+  const moves = order.map((cell) => {
+    const move = scoreOf(cell, depth, pruneRoot ? alpha : -INF);
+    alpha = Math.max(alpha, move.score);
+    return move;
+  });
+  return moves.sort((x, y) => y.score - x.score); // stable: ties keep the previous order
+}
+
+/**
+ * Iterative deepening. `onDepth` is called after every finished iteration, so a caller can show results while the
+ * search goes on.
+ */
+export function deepen(search: RootSearch, onDepth?: (r: SearchResult) => void): SearchResult {
+  const { options, effort } = search;
+  let order = search.rootMoves;
+  let result: SearchResult = NOTHING_FOUND;
+  if (order.length === 0) return result;
 
   try {
     for (let depth = Math.max(1, options.minDepth); depth <= options.maxDepth; depth++) {
-      const moves: RootMove[] = [];
-      let alpha = -INF;
-      for (const cell of rootMoves) {
-        const move = scoreOf(cell, depth, pruneRoot ? alpha : -INF);
-        moves.push(move);
-        if (move.score > alpha) alpha = move.score;
-      }
-      moves.sort((x, y) => y.score - x.score); // stable: ties keep the previous order
-      if (options.order === 'best') rootMoves = moves.map((x) => x.cell);
+      const moves = rootMovesAt(depth, order, search);
+      if (options.order === 'best') order = moves.map(({ cell }) => cell);
       const [{ cell: best, score }] = moves;
       const { nodes, cutoffs } = effort;
-      const timeMs = effort.timeMs();
-      Object.assign(result, { depth, moves, best, score, nodes, cutoffs, timeMs });
-      result.iterations.push({ depth, nodes, cutoffs, timeMs, best, score });
-      onDepth?.({ ...result, iterations: [...result.iterations] });
+      const done: Iteration = { depth, nodes, cutoffs, timeMs: effort.timeMs(), best, score };
+      result = { ...done, moves, iterations: [...result.iterations, done] };
+      onDepth?.(result);
       // a forced result needs no deeper look, and past the deadline a new iteration could not finish
       if (Math.abs(score) >= WIN_THRESHOLD || effort.isOver()) break;
     }
@@ -153,6 +169,5 @@ export function deepen(
     if (e !== ABORT) throw e;
     // the unfinished iteration is discarded: the last complete one stands
   }
-  result.timeMs = effort.timeMs();
-  return result;
+  return { ...result, timeMs: effort.timeMs() };
 }

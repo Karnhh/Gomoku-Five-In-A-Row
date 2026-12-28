@@ -21,46 +21,80 @@ function stressed(sound: string): number {
   return vowels[0];
 }
 
-function greekWord(sound: string): string {
-  const stress = stressed(sound);
-  let greek = '';
-  for (let i = 0; i < sound.length; i++) {
-    const [last = '', letter, next = '', after = ''] = [sound[i - 1], sound[i], sound[i + 1], sound[i + 2]];
-    if (letter === 'a' || letter === 'A') {
-      const dark = /[SDTZqxg]/.test(last + next) || /[EH]/.test(last) || (i === 0 && !/[sz$]/.test(next));
-      if (letter === 'A') greek += dark ? 'ά' : 'έ';
-      else if (next === 'w' && !VOWEL.test(after)) greek += dark ? 'αυ' : 'ευ';
-      else greek += dark ? 'α' : 'ε';
-    } else if (letter === 'i') {
-      if (i === 0) greek += 'ἱ';
-      else if (last !== 'y') greek += VOWEL.test(after) && next ? 'η' : 'ι';
-    } else if (letter === 'I') greek += 'ί';
-    else if (letter === 'U') greek += 'οῦ';
-    else if (letter === 'u') {
-      if (last !== 'h') greek += i === stress ? 'ου' : 'υ';
-    } else if (letter === 'w' && last === 'a' && !VOWEL.test(next)) continue;
-    else if (letter === last && (/[wy]/.test(letter) || i === sound.length - 1)) continue;
-    else greek += CONSONANTS[letter];
-  }
-  return greek.replace(/^ὑέ/, 'ἁ').replace(/σ$/, 'ς');
+/** A sound in its word, with the ones beside it ('' at the ends). */
+interface Place {
+  sound: string;
+  before: string;
+  next: string;
+  /** the one after the next */
+  after: string;
+  isFirst: boolean;
+  isLast: boolean;
+  isStressed: boolean;
 }
 
-function greekOf({ before, sound, feminine, joined, an }: Reading): string {
-  const end = feminine && !sound.endsWith('t') ? (joined ? 't' : 'h') : an ? (sound.endsWith('I') ? 'yA' : 'A') : '';
-  const word = greekWord(sound + end);
-  const start = before
-    .join('-')
-    .replace(/([ai])-al$/, '$1l')
-    .replace(/^al$/, 'al');
-  if (!start) return word;
-  const small = start
-    .split('-')
-    .map(
-      (part) =>
-        ({ wa: 'οα', wal: 'οελ', fa: 'φα', fal: 'φελ', bi: 'βη', bil: 'βιλ', ka: 'κε', kal: 'κελ' })[part] ??
-        { li: 'λη', lil: 'λιλ', la: 'λε', sa: 'σε', al: 'ελ' }[part]!,
-    );
-  return small.join('') + word;
+/** An a beside a deep sound. */
+const isDark = ({ before, next, isFirst }: Place): boolean =>
+  /[SDTZqxg]/.test(before + next) || /[EH]/.test(before) || (isFirst && !/[sz$]/.test(next));
+
+/** The w is written with the a before it. */
+const joinsW = (next: string, after: string): boolean => next === 'w' && !VOWEL.test(after);
+
+const VOWELS: Record<string, (place: Place) => string> = {
+  a(place) {
+    if (joinsW(place.next, place.after)) return isDark(place) ? 'αυ' : 'ευ';
+    return isDark(place) ? 'α' : 'ε';
+  },
+  A: (place) => (isDark(place) ? 'ά' : 'έ'),
+  i({ isFirst, before, after }) {
+    if (isFirst) return 'ἱ';
+    if (before === 'y') return '';
+    return VOWEL.test(after) ? 'η' : 'ι';
+  },
+  I: () => 'ί',
+  u({ before, isStressed }) {
+    if (before === 'h') return '';
+    return isStressed ? 'ου' : 'υ';
+  },
+  U: () => 'οῦ',
+};
+
+function consonantOf({ sound, before, next, isLast }: Place): string {
+  if (before === 'a' && joinsW(sound, next)) return '';
+  // doubled, which is not written at the end of a word
+  if (sound === before && (/[wy]/.test(sound) || isLast)) return '';
+  return CONSONANTS[sound];
+}
+
+function greekWord(word: string): string {
+  const stress = stressed(word);
+  const written = [...word].map((sound, i) => {
+    const place: Place = {
+      ...{ sound, before: word[i - 1] ?? '', next: word[i + 1] ?? '', after: word[i + 2] ?? '' },
+      ...{ isFirst: i === 0, isLast: i === word.length - 1, isStressed: i === stress },
+    };
+    return sound in VOWELS ? VOWELS[sound](place) : consonantOf(place);
+  });
+  return written.join('').replace(/^ὑέ/, 'ἁ').replace(/σ$/, 'ς');
+}
+
+/** What is heard behind the word itself. */
+function endingOf({ sound, feminine, joined, an }: Reading): string {
+  if (feminine && !sound.endsWith('t')) return joined ? 't' : 'h';
+  if (!an) return '';
+  return sound.endsWith('I') ? 'yA' : 'A';
+}
+
+/** The short words in front, also with "al" behind them. */
+const SMALL: Record<string, string> = {
+  ...{ wa: 'οα', wal: 'οελ', fa: 'φα', fal: 'φελ', bi: 'βη', bil: 'βιλ', ka: 'κε', kal: 'κελ' },
+  ...{ li: 'λη', lil: 'λιλ', la: 'λε', sa: 'σε', al: 'ελ' },
+};
+
+function greekOf(reading: Reading): string {
+  const small = reading.before.join('-').replace(/([ai])-al$/, '$1l');
+  const start = small ? small.split('-').map((word) => SMALL[word]) : [];
+  return start.join('') + greekWord(reading.sound + endingOf(reading));
 }
 
 /** In Greek letters, which had no capitals of their own yet. */

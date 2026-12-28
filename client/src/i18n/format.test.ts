@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { format, formatParts, parse, valueNames, writeList, writeNumber } from './format.ts';
+import { format, formatParts, writeList, writeNumber } from './format.ts';
+import { parse, valueNames } from './messageParser.ts';
 
 test('fills in values and leaves other text alone', () => {
   assert.equal(format("Don't move", {}, 'en'), "Don't move");

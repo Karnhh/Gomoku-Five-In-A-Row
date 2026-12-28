@@ -2,6 +2,7 @@
 // around it change the vowel or close the syllable, and a consonant without a vowel takes the next one below it, also
 // from the next word: the script has no spaces. The rules are those of "Pasang Aksara Bali".
 import { pointedWith } from '../pointed.ts';
+import { applied, type Rules } from '../rules.ts';
 import { spelledWords } from '../spelledWords.ts';
 
 const LETTERS: Record<string, string> = {
@@ -44,7 +45,7 @@ const SAID: Record<string, string> = {
   },
 };
 /** Two letters for one sound, and letters the script does not have. */
-const SOUNDS: readonly (readonly [RegExp, string])[] = [
+const SOUNDS: Rules = [
   [/ê/g, 'e'],
   [/ng/g, 'ŋ'],
   [/ny|n(?=[cj])/g, 'ñ'],
@@ -56,8 +57,7 @@ const SOUNDS: readonly (readonly [RegExp, string])[] = [
   [/(?<=(?:^|[aiueéo])[^aiueéo]?)(?<=[^aiueéo])i(?=[aueéo])/g, 'y'],
   [/(?<=(?:^|[aiueéo])[^aiueéo]?)(?<=[^aiueéo])u(?=[aieéo])/g, 'w'],
 ];
-const soundsOf = (word: string): string =>
-  SOUNDS.reduce((sounds, [letters, sound]) => sounds.replace(letters, sound), SAID[word] ?? word);
+const soundsOf = (word: string): string => applied(SOUNDS, SAID[word] ?? word);
 
 const isVowel = (sound: string | undefined): boolean => sound !== undefined && sound in VOWELS;
 
@@ -93,13 +93,20 @@ class Phrase {
   }
 
   #consonant(sound: string, hasVowel: boolean): void {
+    if (!(sound in LETTERS)) throw new Error(`No Balinese letter for ${sound}`);
+    this.#makeRoomFor(sound);
+    this.#written += LETTERS[sound] + (hasVowel ? '' : SILENT);
+  }
+
+  /** Counts the letters below each other. A third one starts a new stack, but r, y and w fit below any. */
+  #makeRoomFor(sound: string): void {
     const isBelow = this.#written.endsWith(SILENT);
-    if (isBelow && this.#stack > 1 && !/[ryw]/.test(sound)) {
+    if (!isBelow) this.#stack = 1;
+    else if (/[ryw]/.test(sound)) return;
+    else if (this.#stack > 1) {
       this.#written = this.#unstacked();
       this.#stack = 2;
-    } else this.#stack = isBelow ? this.#stack + (/[ryw]/.test(sound) ? 0 : 1) : 1;
-    if (!(sound in LETTERS)) throw new Error(`No Balinese letter for ${sound}`);
-    this.#written += LETTERS[sound] + (hasVowel ? '' : SILENT);
+    } else this.#stack++;
   }
 
   /** The first two of three letters come apart. */

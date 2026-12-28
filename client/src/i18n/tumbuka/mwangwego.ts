@@ -1,7 +1,8 @@
 // Tumbuka in the script that Nolence Mwangwego made for the languages of Malawi and published in 1997. A letter is a
 // syllable with an a; other vowels change its foot, and small signs before, above or below it add consonants. The
 // rules are those of the proposal to encode it (Unicode L2/26-029).
-import { FORMULAS, MARKS } from '../markup.ts';
+import { signFor } from '../letterTable.ts';
+import { FORMULAS, MARKS, changedAround } from '../markup.ts';
 
 const START = 0x16e00;
 const VOWELS = ['a', 'e', 'i', 'o', 'u'];
@@ -35,7 +36,7 @@ function syllable(parts: RegExpExecArray): string {
   const names = [sisa && 'sisa', m && (lips ? 'mi' : 'myu'), n && 'ni', breath && 'hi', w && 'waya'];
   const sign = names.filter(Boolean).join(' ');
   if (sign && !SIGNS.has(sign)) throw new Error(`No sign for ${sign}`);
-  const base = letter.get(consonant === 'ŵ' ? 'b' : consonant)!;
+  const base = signFor(consonant === 'ŵ' ? 'b' : consonant, letter);
   return (SIGNS.get(sign) ?? '') + base + (siri.get(vowel) ?? '') + (consonant === 'ŵ' ? PEWA : '') + (y ? BELOW : '');
 }
 
@@ -70,13 +71,4 @@ function wordOf(word: string): string {
 }
 
 /** In Mwangwego. Words that cannot be read in Tumbuka stay as they are. */
-export function inMwangwego(text: string): string {
-  let out = '';
-  let at = 0;
-  const spell = (part: string) => part.replace(WORD, wordOf);
-  for (const kept of text.matchAll(KEPT)) {
-    out += spell(text.slice(at, kept.index)) + kept[0];
-    at = kept.index + kept[0].length;
-  }
-  return out + spell(text.slice(at));
-}
+export const inMwangwego = (text: string): string => changedAround(KEPT, text, (part) => part.replace(WORD, wordOf));

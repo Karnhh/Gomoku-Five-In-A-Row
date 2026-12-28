@@ -5,19 +5,18 @@ import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, isRoomCode } from '@gomoku/shared
 
 export type RoomKind = 'two' | 'multi';
 
-const half = ROOM_CODE_ALPHABET.length / 2;
-const endings = {
-  two: ROOM_CODE_ALPHABET.slice(0, half),
-  multi: ROOM_CODE_ALPHABET.slice(half),
+const HALF = ROOM_CODE_ALPHABET.length / 2;
+const ENDINGS: Readonly<Record<RoomKind, string>> = {
+  two: ROOM_CODE_ALPHABET.slice(0, HALF),
+  multi: ROOM_CODE_ALPHABET.slice(HALF),
 };
 
 const pick = (alphabet: string) => alphabet[randomInt(alphabet.length)];
 
 export function newCode(kind: RoomKind): string {
-  return Array.from({ length: ROOM_CODE_LENGTH - 1 }, () => pick(ROOM_CODE_ALPHABET)).join('') + pick(endings[kind]);
+  return Array.from({ length: ROOM_CODE_LENGTH - 1 }, () => pick(ROOM_CODE_ALPHABET)).join('') + pick(ENDINGS[kind]);
 }
 
 /** Only apply this to inserts. A code created before the split may be in either collection. */
-export function canAllocate(code: string, kind: RoomKind): boolean {
-  return isRoomCode(code) && endings[kind].includes(code.at(-1)!);
-}
+export const canAllocate = (code: string, kind: RoomKind): boolean =>
+  isRoomCode(code) && ENDINGS[kind].includes(code.slice(-1));

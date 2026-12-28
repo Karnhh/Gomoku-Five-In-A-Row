@@ -1,6 +1,6 @@
 // Fixed positions used by the pages: the home page board, the theory demos and
 // the pattern library, written as board labels so they are easy to read and edit.
-import { boardFromLabels, cellLabel, parseLabel } from '@gomoku/shared/rules';
+import { ALL_CELLS, BLACK, WHITE, boardFromLabels, cellLabel, parseLabel } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 import type { MessageKey } from '../i18n/index.tsx';
 
@@ -14,15 +14,21 @@ export interface Setup {
 /** The board of a Setup. */
 export const setupBoard = (s: Setup): number[] => boardFromLabels(s.blacks, s.whites);
 
+export const countStones = (board: Board): { black: number; white: number } => {
+  const stones = Array.from(board);
+  return {
+    black: stones.filter((stone) => stone === BLACK).length,
+    white: stones.filter((stone) => stone === WHITE).length,
+  };
+};
+
 /** Link to the analysis board with a position loaded, e.g. /analyze?b=H8.I9&w=G8&t=1 */
 export function analyzeLink(board: Board, turn: Player): string {
-  const b: string[] = [];
-  const w: string[] = [];
-  for (let i = 0; i < board.length; i++) {
-    if (board[i] === 1) b.push(cellLabel(i));
-    else if (board[i] === 2) w.push(cellLabel(i));
-  }
-  return `/analyze?b=${b.join('.')}&w=${w.join('.')}&t=${turn}`;
+  const labelsOf = (color: Player) =>
+    ALL_CELLS.filter((cell) => board[cell] === color)
+      .map(cellLabel)
+      .join('.');
+  return `/analyze?b=${labelsOf(BLACK)}&w=${labelsOf(WHITE)}&t=${turn}`;
 }
 
 /** Cell numbers of space-separated labels; anything that is not a label is skipped. */
@@ -48,12 +54,14 @@ export interface Pattern {
   keys?: string;
   /** ✕ points: where the defender must answer */
   blocks?: string;
-  /** part of the board to show: [first row, first column, last row, last column] */
-  view: [number, number, number, number];
+  /** the part to show */
+  view: View;
 }
 
-const ROW: [number, number, number, number] = [5, 2, 9, 12];
-const FORK: [number, number, number, number] = [2, 2, 9, 12];
+/** Part of the board: first row, first column, last row, last column. */
+export type View = readonly [top: number, left: number, bottom: number, right: number];
+const ROW: View = [5, 2, 9, 12];
+const FORK: View = [2, 2, 9, 12];
 
 /** The pattern library, in the order shown on the Patterns page. */
 export const PATTERNS: Pattern[] = [

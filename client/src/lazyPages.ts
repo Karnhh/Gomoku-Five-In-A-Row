@@ -15,7 +15,7 @@ const learning = {
   references: () => import('./pages/References.tsx'),
 };
 
-const load = {
+const playing = {
   play: () => import('./pages/Play.tsx'),
   room: () => import('./pages/Room.tsx'),
   analyze: () => import('./pages/Analyze.tsx'),
@@ -30,46 +30,48 @@ export const Theory = lazy(learning.theory);
 export const Manual = lazy(learning.manual);
 export const Patterns = lazy(learning.patterns);
 export const References = lazy(learning.references);
-export const Play = lazy(load.play);
-export const Room = lazy(load.room);
-export const Analyze = lazy(load.analyze);
-export const MultiPlay = lazy(load.multi);
-export const MultiRoom = lazy(load.multiRoom);
+export const Play = lazy(playing.play);
+export const Room = lazy(playing.room);
+export const Analyze = lazy(playing.analyze);
+export const MultiPlay = lazy(playing.multi);
+export const MultiRoom = lazy(playing.multiRoom);
 
-/** Load a learning page and its translation in parallel. */
-function loaderFor(path: string, lang: Lang): (() => Promise<unknown>) | null {
-  for (const [name, page] of Object.entries(learning)) {
-    if (path.startsWith('/' + name)) return () => Promise.all([page(), messages.load(lang, 'pages')]);
-  }
-  if (path === '/play') return load.play;
-  if (path.startsWith('/room/')) return load.room;
-  if (path.startsWith('/analyze')) return load.analyze;
-  if (path.startsWith('/multi/')) return load.multiRoom;
-  if (path.startsWith('/multi')) return load.multi;
-  return null;
+/** The start of the addresses of the other pages; the first that fits counts. */
+const ADDRESSES: readonly (readonly [start: string, load: () => Promise<unknown>])[] = [
+  ['/play', playing.play],
+  ['/room/', playing.room],
+  ['/analyze', playing.analyze],
+  ['/multi/', playing.multiRoom],
+  ['/multi', playing.multi],
+];
+
+/** What loads the page at an address, a learning page with its translation in parallel. */
+function loaderFor(path: string, lang: Lang): (() => Promise<unknown>) | undefined {
+  const lesson = Object.entries(learning).find(([name]) => path.startsWith(`/${name}`))?.[1];
+  if (lesson) return () => Promise.all([lesson(), messages.load(lang, 'pages')]);
+  return ADDRESSES.find(([start]) => path.startsWith(start))?.[1];
 }
 
 /**
  * Start loading the page at this path. Resolves once it is ready (at once for the
  * home page, which is in the main file) and never rejects: a failed load is retried when the page is opened.
  */
-export function preloadPage(path: string, lang: Lang): Promise<void> {
-  const loader = loaderFor(path, lang);
-  return loader
-    ? loader().then(
-        () => undefined,
-        () => undefined,
-      )
-    : Promise.resolve();
+export async function preloadPage(path: string, lang: Lang): Promise<void> {
+  await loaderFor(path, lang)?.().catch(() => undefined);
 }
+
+/** A browser that is still busy after this long loads them all the same. */
+const LATEST_MS = 3000;
+/** For browsers that do not say when they are idle. */
+const QUIET_AFTER_MS = 1200;
 
 /** Load every page in the background once the browser has nothing else to do. */
 export function preloadAllPages(lang: Lang): void {
   const pageTexts = () => messages.load(lang, 'pages');
-  const all = () =>
-    [...Object.values(learning), ...Object.values(load), pageTexts, engine].forEach(
-      (l) => void l().catch(() => undefined),
-    );
-  if ('requestIdleCallback' in window) window.requestIdleCallback(all, { timeout: 3000 });
-  else setTimeout(all, 1200);
+  const loadAll = () => {
+    for (const load of [...Object.values(learning), ...Object.values(playing), pageTexts, engine])
+      void load().catch(() => undefined);
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(loadAll, { timeout: LATEST_MS });
+  else setTimeout(loadAll, QUIET_AFTER_MS);
 }

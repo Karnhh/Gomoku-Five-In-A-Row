@@ -1,7 +1,7 @@
 // Unit tests for the picture-reading pipeline: geometry, the three gates, and the retry loop (with a scripted model).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CELLS, boardFromLabels, idx, parseLabel } from '@gomoku/shared/rules';
+import { CELLS, boardFromLabels, idx } from '@gomoku/shared/rules';
 import {
   MAX_OFFSET,
   MOCK_BOARD,
@@ -22,8 +22,8 @@ import {
   rowsToBoard,
 } from './index.ts';
 import type { ChatMessage, Corners, ModelCall, Point, ResponseFormat } from './index.ts';
+import { point } from '@gomoku/shared/testPoint';
 
-const L = (s: string) => parseLabel(s)!;
 const SQUARE: Corners = { topLeft: [100, 100], topRight: [100, 800], bottomRight: [800, 800], bottomLeft: [800, 100] };
 const snake = (c: Corners) => ({
   top_left: c.topLeft,
@@ -111,7 +111,7 @@ test('boards turn into the 15-line text and back', () => {
 test('the homography maps the four corners exactly, and back again', () => {
   const toGrid = pictureToGrid(MOCK_CORNERS);
   const toPicture = gridToPicture(MOCK_CORNERS);
-  const close = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+  const close = (a: readonly number[], b: readonly number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
   assert.ok(close(toGrid(MOCK_CORNERS.topLeft), [0, 0]));
   assert.ok(close(toGrid(MOCK_CORNERS.bottomRight), [14, 14]));
   assert.ok(close(toGrid(toPicture(3, 11)), [3, 11]));
@@ -148,7 +148,7 @@ test('gate 2 marks a stone a little off its intersection, and rejects one betwee
   const reading = (black: Point[]) => ({ corners: SQUARE, black, white: [] });
   const slightly = placeStones(reading([at(7.4, 7)]));
   assert.ok(slightly.ok);
-  assert.deepEqual(slightly.suspects, [L('H8')]);
+  assert.deepEqual(slightly.suspects, [point('H8')]);
   const between = placeStones(reading([at(7 + (MAX_OFFSET + 0.5) / 2, 7)]));
   assert.equal(between.ok, false);
   assert.match((between as { errors: string[] }).errors[0], /between intersections \(the nearest is H8/);
@@ -200,11 +200,11 @@ test('gate 3 proves impossible readings wrong', () => {
 test('two readings are compared point by point', () => {
   assert.deepEqual(compareReadings(MOCK_BOARD, MOCK_BOARD), []);
   const other = [...MOCK_BOARD];
-  other[L('H8')] = 0;
-  other[L('A1')] = 2;
+  other[point('H8')] = 0;
+  other[point('A1')] = 2;
   assert.deepEqual(
     compareReadings(MOCK_BOARD, other),
-    [L('A1'), L('H8')].sort((a, b) => a - b),
+    [point('A1'), point('H8')].sort((a, b) => a - b),
   );
 });
 
@@ -215,7 +215,7 @@ test('the loop sends each problem back and stops at the first good answer', asyn
   const at = gridToPicture(SQUARE);
   const between = { ...good, black: [...good.black.slice(1), at(7.5, 7)] };
   const model = scripted(['no idea', json(between), json(pointsFor(boardFromLabels('H8 H9 H10', ''))), json(good)]);
-  const out = await readWithFeedback('data:image/png;base64,AAAA', model, 4);
+  const out = await readWithFeedback('data:image/png;base64,AAAA', model, { maxTries: 4 });
   assert.deepEqual(out.board, MOCK_BOARD);
   assert.deepEqual(
     out.attempts.map((a) => a.failedGate),
@@ -269,10 +269,10 @@ test('the whole pipeline with the mock model exercises the geometry and rules ga
 
 test('a second reading is compared with the previous one, and a failed reading returns no board', async () => {
   const previous = [...MOCK_BOARD];
-  previous[L('A1')] = 1;
+  previous[point('A1')] = 1;
   const again = await boardFromPicture('data:,A', scripted([json(pointsFor(MOCK_BOARD))]), { previous });
   assert.equal(again.disagreements, 1);
-  assert.deepEqual(again.suspects, [L('A1')]);
+  assert.deepEqual(again.suspects, [point('A1')]);
   const failed = await boardFromPicture('data:,A', scripted(['?']));
   assert.equal(failed.board, null);
   assert.deepEqual(failed.suspects, []);

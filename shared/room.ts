@@ -22,7 +22,9 @@ export const isClockMinutes = (minutes: unknown): minutes is number =>
   CLOCK_MINUTES.some((option) => option === minutes);
 
 /** Who moves first, chosen by the player who creates the room. */
-export type First = 'me' | 'opponent' | 'random';
+const FIRST_MOVERS = ['me', 'opponent', 'random'] as const;
+export type First = (typeof FIRST_MOVERS)[number];
+export const isFirst = (choice: unknown): choice is First => FIRST_MOVERS.some((option) => option === choice);
 /** Where a room is: waiting for players, in a game, or between games. */
 export type Status = 'waiting' | 'playing' | 'finished';
 /** How a game ended: five in a row, a clock ran out, a resignation, or a full board. */

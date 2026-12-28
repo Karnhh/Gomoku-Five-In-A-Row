@@ -7,7 +7,8 @@
 //   try 3: right, with one stone a little off its intersection   → accepted, that point marked
 // Each new picture (for example a zoomed-in second reading) starts over.
 
-import { CELLS, SIZE, boardFromLabels, parseLabel } from '@gomoku/shared/rules';
+import { ALL_CELLS, BLACK, EMPTY, WHITE, boardFromLabels, cellLabel, colOf, rowOf } from '@gomoku/shared/rules';
+import type { Board, Player } from '@gomoku/shared/rules';
 import { gridToPicture } from './geometry.ts';
 import type { ModelCall, ModelReply } from './pipeline.ts';
 import type { Corners, Point } from './reader.ts';
@@ -23,38 +24,32 @@ export const MOCK_CORNERS: Corners = {
 };
 
 const toPicture = gridToPicture(MOCK_CORNERS);
-const round = ([y, x]: Point): Point => [Math.round(y * 10) / 10, Math.round(x * 10) / 10];
+const TENTHS = 10;
+const round = ([y, x]: Point): Point => [Math.round(y * TENTHS) / TENTHS, Math.round(x * TENTHS) / TENTHS];
 
-/** The answer for a board; `nudge` moves single stones by a fraction of a square (column, row). */
-function answer(board: number[], nudge: Record<number, [number, number]> = {}): ModelReply {
-  const black: Point[] = [];
-  const white: Point[] = [];
-  for (let cell = 0; cell < CELLS; cell++) {
-    if (!board[cell]) continue;
-    const [dc, dr] = nudge[cell] ?? [0, 0];
-    const p = round(toPicture((cell % SIZE) + dc, Math.floor(cell / SIZE) + dr));
-    (board[cell] === 1 ? black : white).push(p);
-  }
-  const c = MOCK_CORNERS;
-  const corners = {
-    top_left: c.topLeft,
-    top_right: c.topRight,
-    bottom_right: c.bottomRight,
-    bottom_left: c.bottomLeft,
-  };
-  return { text: JSON.stringify({ corners, black, white }), model: 'mock' };
+/** The answer for a board. A stone of `nudged`, by its label, is pointed at a fraction of a square too far right. */
+function answer(board: Board, nudged: Readonly<Record<string, number>> = {}): ModelReply {
+  const pointsOf = (color: Player) =>
+    ALL_CELLS.filter((cell) => board[cell] === color).map((cell) =>
+      round(toPicture(colOf(cell) + (nudged[cellLabel(cell)] ?? 0), rowOf(cell))),
+    );
+  const { topLeft, topRight, bottomRight, bottomLeft } = MOCK_CORNERS;
+  const corners = { top_left: topLeft, top_right: topRight, bottom_right: bottomRight, bottom_left: bottomLeft };
+  const reading = { corners, black: pointsOf(BLACK), white: pointsOf(WHITE) };
+  return { text: JSON.stringify(reading), model: 'mock' };
 }
+
+/** What the mock answers at each try; the last answer is right and stays. */
+const ANSWERS: readonly ModelReply[] = [
+  answer(MOCK_BOARD, { I8: 0.5 }),
+  answer(MOCK_BOARD.map((stone, cell) => (cellLabel(cell) === 'F8' ? EMPTY : stone))),
+  answer(MOCK_BOARD, { G8: 0.4 }),
+];
 
 /** A fresh mock model. It counts its own earlier answers in the conversation to know which try it is on. */
 export function mockModel(): ModelCall {
   return async (messages) => {
-    const tries = messages.filter((m) => m.role === 'assistant').length;
-    if (tries === 0) return answer(MOCK_BOARD, { [parseLabel('I8') as number]: [0.5, 0] });
-    if (tries === 1) {
-      const missed = [...MOCK_BOARD];
-      missed[parseLabel('F8') as number] = 0;
-      return answer(missed);
-    }
-    return answer(MOCK_BOARD, { [parseLabel('G8') as number]: [0.4, 0] });
+    const tries = messages.filter(({ role }) => role === 'assistant').length;
+    return ANSWERS[Math.min(tries, ANSWERS.length - 1)];
   };
 }

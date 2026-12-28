@@ -34,59 +34,81 @@ const FOREIGN: Record<string, string> = { T: 't', Th: 'th', D: 'd', N: 'n', Sh: 
 const LONG: Record<string, string> = { a: 'â', e: 'ê', i: 'î', o: 'ô', u: 'û' };
 /** Behind a, o and u an n, l, d or s that is hardly heard any more brings the tongue to the front. */
 const FRONT: Record<string, string> = { a: 'ä', e: 'ê', i: 'i', o: 'ö', u: 'ü' };
+/** The e stays open there. */
+const FRONT_OPEN: Record<string, string> = { ...FRONT, e: 'e' };
 
-function onsetOf({ before, stack }: Syllable, bright: boolean): string {
-  let letters = stack.map((letter) => FOREIGN[letter] ?? letter).filter((letter, i) => !(i && letter === 'w'));
-  if (letters.join() === 'l,h') return 'lh';
-  let covered = before !== '';
-  if (letters.length > 1 && ON_TOP.test(letters[0]) && !(letters.length === 2 && letters[1] === 'r')) {
-    letters = letters.slice(1);
-    covered = true;
-  }
-  let [sound] = letters;
-  const below = letters[1];
-  if (sound === 'a') return HIGH;
-  if (sound === "'") return '';
-  if (sound === 'b' && before === 'd') sound = BEHIND_D[below] ?? 'w';
-  else if (below === 'y') sound = WITH_Y[sound]?.[bright ? 1 : 0] ?? sound;
-  else if (below === 'r') sound = WITH_R[sound] ?? sound;
-  else if (below === 'l') [sound, covered] = sound === 'z' ? ['d', true] : ['l', true]; // "ཟླ" is da, "བླ" ’la
-  if (sound === 'w' && before) return `${HIGH}w`;
-  if (VOICED.test(sound)) return covered ? sound : `${sound}${VOICELESS}`;
-  return covered && SONOROUS.test(sound) ? `${HIGH}${sound}` : sound;
+/** The letter the syllable is named after, the one below it, and whether another letter stands before or above. */
+interface Onset {
+  sound: string;
+  below: string | undefined;
+  isCovered: boolean;
 }
+
+function onsetLetters({ before, stack }: Syllable): Onset {
+  const letters = stack.map((letter) => FOREIGN[letter] ?? letter).filter((letter, i) => !i || letter !== 'w');
+  const hasTop = letters.length > 1 && ON_TOP.test(letters[0]) && !(letters.length === 2 && letters[1] === 'r');
+  const [sound, below] = hasTop ? letters.slice(1) : letters;
+  return { sound, below, isCovered: hasTop || before !== '' };
+}
+
+/** What a letter below another one makes of it. */
+function mixed({ sound, below, isCovered }: Onset, isBright: boolean): Onset {
+  if (below === 'y') return { sound: WITH_Y[sound]?.[isBright ? 1 : 0] ?? sound, below, isCovered };
+  if (below === 'r') return { sound: WITH_R[sound] ?? sound, below, isCovered };
+  // "ཟླ" is da, "བླ" ’la
+  if (below === 'l') return { sound: sound === 'z' ? 'd' : 'l', below, isCovered: true };
+  return { sound, below, isCovered };
+}
+
+function onsetOf(syllable: Syllable, isBright: boolean): string {
+  if (syllable.stack.join() === 'l,h') return 'lh';
+  const { before } = syllable;
+  const letters = onsetLetters(syllable);
+  if (letters.sound === 'a') return HIGH;
+  if (letters.sound === "'") return '';
+  const isSoftB = letters.sound === 'b' && before === 'd';
+  const { sound, isCovered } = isSoftB
+    ? { ...letters, sound: BEHIND_D[letters.below ?? ''] ?? 'w' }
+    : mixed(letters, isBright);
+  if (sound === 'w' && before) return `${HIGH}w`;
+  if (VOICED.test(sound)) return isCovered ? sound : `${sound}${VOICELESS}`;
+  return isCovered && SONOROUS.test(sound) ? `${HIGH}${sound}` : sound;
+}
+
+/** The ending of "of" and others, which are written with an ' and a vowel. */
+export const WITH_ENDING: Record<string, string> = { ...LONG, a: 'ä', o: 'ö', u: 'ü' };
+
+/** "གཏངམ", "ཡོདཔ", "འགྱོཝ" are short for "གཏང་མ", "ཡོད་པ", "འགྱོ་བ", and "དཀརཔོ" ends like them. */
+function shortEnding([last, second = '']: readonly string[]): string {
+  if (/^[mpw]o?$/.test(second)) return second[0];
+  return !second && last === 'w' ? 'w' : '';
+}
+
+const fullEnding = (short: string): string => (short === 'w' ? 'wa' : short);
+
+/** What is heard of the letter behind the vowel, and of a short ending behind that. */
+const CLOSINGS: Record<string, (vowel: string, short: string) => string> = {
+  n: (vowel, short) => (vowel === 'a' ? 'e' : FRONT_OPEN[vowel]) + (short === 'm' ? 'm' : 'n'),
+  ng: (vowel, short) => vowel + (short === 'm' ? 'm' : 'ng'),
+  g(vowel, short) {
+    if (short) return vowel + short;
+    return vowel === 'a' ? 'â' : vowel;
+  },
+  b: (vowel) => `${vowel}p`,
+  ...Object.fromEntries(['m', 'k', 'p', 'sh'].map((last) => [last, (vowel: string) => vowel + last])),
+  d: (vowel, short) => FRONT[vowel] + fullEnding(short),
+  s: (vowel, short) => FRONT[vowel] + fullEnding(short),
+  l: (vowel, short) => FRONT_OPEN[vowel] + fullEnding(short),
+  r: (vowel, short) => LONG[vowel] + fullEnding(short),
+};
 
 /** The vowel with what is still heard of the letters behind it. */
 function rhymeOf(vowel: string, after: readonly string[]): string {
-  const [last = '', second = ''] = after;
-  // "གཏངམ", "ཡོདཔ", "འགྱོཝ" are short for "གཏང་མ", "ཡོད་པ", "འགྱོ་བ", and "དཀརཔོ" ends like them
-  const short = /^[mpw]o?$/.exec(second)?.[0][0] ?? (after.length === 1 && last === 'w' ? 'w' : '');
-  if (last.startsWith("'") && last.length > 1) return { a: 'ä', o: 'ö', u: 'ü', e: 'ê', i: 'î' }[vowel]!;
+  const [last = ''] = after;
+  if (last.startsWith("'") && last.length > 1) return WITH_ENDING[vowel];
+  const short = shortEnding(after);
   if (short === 'w' && last === 'w') return vowel === 'u' ? 'û' : `${vowel}u`;
-  const front = vowel === 'a' || vowel === 'e' ? 'e' : FRONT[vowel];
-  switch (last) {
-    case 'n':
-      return short === 'm' ? `${front}m` : `${front}n`;
-    case 'ng':
-      return short === 'm' ? `${vowel}m` : `${vowel}ng`;
-    case 'g':
-      return short ? `${vowel}${short}` : vowel === 'a' ? 'â' : vowel;
-    case 'b':
-      return `${vowel}p`;
-    case 'm':
-    case 'k':
-    case 'p':
-    case 'sh':
-      return `${vowel}${last}`;
-    case 'd':
-    case 's':
-    case 'l':
-      return (vowel === 'e' && last === 'l' ? 'e' : FRONT[vowel]) + (short === 'w' ? 'wa' : short);
-    case 'r':
-      return LONG[vowel] + (short === 'w' ? 'wa' : short);
-    default:
-      return vowel;
-  }
+  return CLOSINGS[last]?.(vowel, short) ?? vowel;
 }
 
 /** A syllable by the rules. What people say in another way is in words.json. */

@@ -26,6 +26,25 @@ const focusFaults = (page: Page) =>
     return faults.map((fault) => `${e.tagName} "${(e.innerText || e.ariaLabel || '').slice(0, 30)}" ${fault}`);
   });
 
+/** Goes from control to control with this key, up to 60 times, and returns how many there were. */
+async function stopsWithoutFaults(page: Page, key: string): Promise<number> {
+  let stops = 0;
+  for (let i = 0; i < 60; i += 1) {
+    await page.keyboard.press(key);
+    // Nobody presses the next key before the screen shows what this one did, and a browser asked to
+    // scroll to a section it has not laid out yet stops in the wrong place.
+    await drawn(page);
+    const found = await focusFaults(page);
+    if (!found && stops) break; // past the last control
+    if (!found) continue;
+    stops += 1;
+    // the page may still be scrolling to it
+    if (found.length)
+      await expect.poll(() => focusFaults(page), { message: `${key} ${stops}`, timeout: 2000 }).toEqual([]);
+  }
+  return stops;
+}
+
 for (const path of [
   '/',
   '/play',
@@ -42,23 +61,8 @@ for (const path of [
     await page.goto(path);
     await settled(page);
     const next = nextControl(browserName);
-    for (const key of [next, next.replace('Tab', 'Shift+Tab')]) {
-      let stops = 0;
-      for (let i = 0; i < 60; i += 1) {
-        await page.keyboard.press(key);
-        // Nobody presses the next key before the screen shows what this one did, and a browser asked to
-        // scroll to a section it has not laid out yet stops in the wrong place.
-        await drawn(page);
-        const found = await focusFaults(page);
-        if (!found && stops) break; // past the last control
-        if (!found) continue;
-        stops += 1;
-        // the page may still be scrolling to it
-        if (found.length)
-          await expect.poll(() => focusFaults(page), { message: `${key} ${stops}`, timeout: 2000 }).toEqual([]);
-      }
-      expect(stops).toBeGreaterThan(5);
-    }
+    for (const key of [next, next.replace('Tab', 'Shift+Tab')])
+      expect(await stopsWithoutFaults(page, key)).toBeGreaterThan(5);
   });
 
 test('a game, its dialog and the language menu', async ({ visit, browserName }) => {

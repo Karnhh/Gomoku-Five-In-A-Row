@@ -1,49 +1,5 @@
 /* The languages in runes. The fonts were drawn for this site: font/ has their sources. Everything but the
    font applies to a page in runes, and to the names of these languages in the menu. */
-@font-face {
-  font-family: 'Runes';
-  src: url('./runes-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: block; /* empty for a moment rather than boxes */
-  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
-}
-@font-face {
-  font-family: 'Runes';
-  src: url('./runes-700.woff2') format('woff2');
-  font-weight: 600 700;
-  font-display: block;
-  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
-}
-@font-face {
-  font-family: 'Runes Staveless';
-  size-adjust: 118%; /* what is left without the staves is small */
-  src: url('./runes-staveless-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: block;
-  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
-}
-@font-face {
-  font-family: 'Runes Staveless';
-  size-adjust: 118%;
-  src: url('./runes-staveless-700.woff2') format('woff2');
-  font-weight: 600 700;
-  font-display: block;
-  unicode-range: U+20, U+A0, U+16A0-16F8, U+FF10-FF19;
-}
-@font-face {
-  font-family: 'Runes Dalarna';
-  src: url('./runes-dalarna-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: block;
-  unicode-range: U+20, U+A0, U+308, U+30A, U+16A0-16F8;
-}
-@font-face {
-  font-family: 'Runes Dalarna';
-  src: url('./runes-dalarna-700.woff2') format('woff2');
-  font-weight: 600 700;
-  font-display: block;
-  unicode-range: U+20, U+A0, U+308, U+30A, U+16A0-16F8;
-}
 
 /* Numbered lists count like the sentences. */
 @counter-style runes {

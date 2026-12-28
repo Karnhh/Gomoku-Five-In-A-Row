@@ -2,7 +2,7 @@
 // consonant and a vowel. A consonant at the end of a syllable takes the vowel before it, which stays
 // silent: tuunich is tu-ni-chi. Long vowels and tones are not written, nor was there a sign for p’, whose
 // words use those of p. Letters that Maya lacks take the nearest one: internet is i-ni-te-le-ne-te.
-import { FORMULAS, MARKS } from '../markup.ts';
+import { FORMULAS, MARKS, replaceTokens, tokens } from '../markup.ts';
 import { mayaNumber } from './numbers.ts';
 
 const CONSONANTS = [
@@ -100,29 +100,34 @@ export function spell(word: string): string {
 
 const WORDS = /Tic-Tac-Toe|x-no’oj|[\p{L}’]+/u;
 const NUMBERS = /\d+(?:,\d{3})*(?:\.\d+)?/;
-const TOKENS = new RegExp([MARKS, FORMULAS, WORDS, NUMBERS].map((r) => `(${r.source})`).join('|'), 'gu');
+const TOKENS = tokens({ mark: MARKS, formula: FORMULAS, word: WORDS, number: NUMBERS });
+
+/** A word in glyphs, unless it is one of those that stay in Latin letters. */
+function wordInGlyphs(word: string, kept: ReadonlySet<string>): string {
+  if (word.split('-').every((part) => kept.has(part))) return word;
+  // "JSONi’": a name with a Maya ending
+  const name = [...kept].find((k) => /[A-Z]/.test(k) && k.length > 1 && word.startsWith(k));
+  if (name) return name + spell('’' + word.slice(name.length));
+  return (SPOKEN[word] ?? word).split(' ').map(spell).join(' ');
+}
+
+/** The end of a sentence, unless it stands behind a sign of a formula. */
+const STOPS = /(?<!\+ )[.!?…]+(?=[ “”)]|$|\n|<|\})|;/g;
 
 /**
  * A text of the site in glyphs. `kept` are the words that stay in Latin letters: names and code, the
  * same ones as in the Persian text.
  */
 export function toGlyphs(text: string, kept: ReadonlySet<string>): string {
-  return text
+  const lines = text
     .replaceAll('\u00ad', '') // where a word may divide in letters, a block of signs may not
-    .replace(/^(\d+)\. /, '$1: ') // the number of a section
-    .replace(TOKENS, (all, mark, formula, word, number) => {
-      if (mark || formula) return all;
-      if (number) return mayaNumber(Number(number.replaceAll(',', '')));
-      if (word.split('-').every((part: string) => kept.has(part))) return word;
-      // "JSONi’": a name with a Maya ending
-      const name = [...kept].find((k) => /[A-Z]/.test(k) && k.length > 1 && word.startsWith(k));
-      if (name) return name + spell('’' + word.slice(name.length));
-      return (SPOKEN[word] ?? word).split(' ').map(spell).join(' ');
-    })
+    .replace(/^(\d+)\. /, '$1: '); // the number of a section
+  return replaceTokens(lines, TOKENS, ({ word, number }, whole) => {
+    if (word) return wordInGlyphs(word, kept);
+    return number ? mayaNumber(Number(number.replaceAll(',', ''))) : whole;
+  })
     .replace(/[¿¡]|, …(?= )/g, '')
     .replace(/ {2,}/g, ' ')
-    .replace(/(?<!\+ )[.!?…]+(?=[ “”)]|$|\n|<|\})|;/g, (_, at, whole: string) =>
-      /^[ ]/.test(whole.slice(at + 1)) ? ' ·' : '',
-    )
+    .replace(STOPS, (_, at: number, whole: string) => (whole[at + 1] === ' ' ? ' ·' : ''))
     .replace(/ · ·/g, ' ·');
 }

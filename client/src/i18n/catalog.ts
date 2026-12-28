@@ -5,7 +5,7 @@
  * What the letters or words of a language ask of the page. The page carries them in <html data-traits>, and the
  * stylesheets go by them, so that no rule has a list of languages.
  */
-export type Trait =
+type Trait =
   /** Shared by letters that touch, join or have a line in common: headings keep the spacing of the font. */
   | 'natural-spacing'
   /** Signs that look like no letters: what stays in letters keeps the font of the site. */

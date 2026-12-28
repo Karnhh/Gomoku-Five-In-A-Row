@@ -58,18 +58,33 @@ export const withoutAccents = (text: string) =>
 const apply = (text: string, rules: readonly Rule[] = []): string =>
   rules.reduce((done, [pattern, replacement]) => done.replace(pattern, replacement as string), text);
 
-/** Glue numbers to their neighbours (and the goal's name together) so a line never breaks inside them. */
+/** Every language: what belongs together in a text without numbers too. */
+const gluedMarks = (text: string, ownFullStop = false): string => {
+  const glued = text
+    .replace(IN_A_ROW, (goal) => goal.replaceAll(' ', NBSP))
+    .replace(TIGHT_RANGE, `$1${JOINER}`)
+    .replace(LOOSE_MARK, `${NBSP}$1`)
+    .replace(TH_REPEAT, NBSP);
+  return ownFullStop ? glued.replace(TIED_MARK, `${JOINER}$&`) : glued;
+};
+
+/** Every number and what it counts or names. */
+const gluedNumbers = (text: string, own?: readonly Rule[]): string => {
+  const known = text
+    .replace(RANGE, `$1${NBSP}$2${NBSP}`)
+    .replace(UNIT_AFTER, `$1${NBSP}`)
+    .replace(LABEL_NUMBER, `$1${NBSP}`);
+  const joined = `$1${JOINER}`;
+  return apply(known, own).replace(JA_AFTER, joined).replace(JA_BEFORE, joined).replace(JA_COUNTER, joined);
+};
+
+const HAS_NUMBER = /\p{Nd}/u;
+
+/** Glue numbers to their neighbors (and the goal's name together) so a line never breaks inside them. */
 export function keepTogether(text: string, lang = ''): string {
-  const own = LINE_RULES[lang];
-  if (/in a row/i.test(text)) text = text.replace(IN_A_ROW, (m) => m.replace(/ /g, NBSP));
-  text = text.replace(TIGHT_RANGE, `$1${JOINER}`).replace(LOOSE_MARK, `${NBSP}$1`).replace(TH_REPEAT, NBSP);
-  if (own?.ownFullStop) text = text.replace(TIED_MARK, `${JOINER}$&`);
-  // last, since the marks inside a word would hide it from the other rules
-  const divided = (whole: string) => apply(whole, own?.words);
-  if (!/\p{Nd}/u.test(text)) return divided(text);
-  text = text.replace(RANGE, `$1${NBSP}$2${NBSP}`).replace(UNIT_AFTER, `$1${NBSP}`).replace(LABEL_NUMBER, `$1${NBSP}`);
-  const join = `$1${JOINER}`;
-  return divided(apply(text, own?.numbers).replace(JA_AFTER, join).replace(JA_BEFORE, join).replace(JA_COUNTER, join));
+  const { words, numbers, ownFullStop } = LINE_RULES[lang] ?? {};
+  const glued = gluedMarks(text, ownFullStop);
+  return apply(HAS_NUMBER.test(glued) ? gluedNumbers(glued, numbers) : glued, words);
 }
 
 /** The same text with ordinary spaces again, for searching and comparing. */

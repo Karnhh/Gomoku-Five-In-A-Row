@@ -1,21 +1,24 @@
-// Tests for the defences in security.ts and how the routes use them: hashed seat
+// Tests for the defenses of the server and how the routes use them: hashed seat
 // tokens, rate limits, room-code checks, security headers and the spectator cap.
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isRoomCode } from '@gomoku/shared/room';
 import { createApp } from './app.ts';
 import { MAX_WATCHERS, spectatorPoll } from './presence.ts';
 import { newCode } from './roomCodes.ts';
-import { RATE_RULES, RateLimiter, clientNetwork, hashToken, sameSecret, shutOut, tokenMatches } from './security.ts';
-import { MemoryStore } from './store.ts';
+import { RATE_RULES, RateLimiter, clientNetwork } from './rateLimits.ts';
+import { shutOut } from './security.ts';
+import { hashToken, sameSecret, tokenMatches } from './tokens.ts';
+import { MemoryStore } from './memoryStore.ts';
 import { testApi } from './testApi.ts';
 
 const store = new MemoryStore();
 let now = 7_000_000;
 const hex = (i: number) => i.toString(16).padStart(32, '0');
 
-const { url, call } = testApi(() => createApp(store, () => now));
+const { url, call, send } = testApi(() => createApp(store, () => now));
 
 // ---------- tokens ----------
 
@@ -115,11 +118,7 @@ test('reading pictures is limited per client, before the body is read', async ()
   now += RATE_RULES.vision.windowMs;
   const statuses: number[] = [];
   for (let i = 0; i < RATE_RULES.vision.max + 1; i++) {
-    const r = await fetch(url('/vision/read'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{}',
-    });
+    const r = await send('/vision/read', '{}');
     statuses.push(r.status);
   }
   assert.equal(statuses.at(-1), 429);
@@ -160,8 +159,7 @@ test('a client is its IPv4 address, or its IPv6 network', () => {
 // ---------- malformed requests ----------
 
 test('a malformed request is the client’s mistake, not a server error', async () => {
-  const post = (headers: Record<string, string>, body: string) =>
-    fetch(url('/rooms'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body });
+  const post = (headers: Record<string, string>, body: string) => send('/rooms', body, headers);
   assert.equal((await call('GET', '/rooms/%E0%A4%A')).status, 400);
   assert.equal((await post({}, '{')).status, 400);
   assert.equal((await post({ 'Content-Type': 'application/json; charset=nonsense' }, '{}')).status, 415);
@@ -241,6 +239,16 @@ test('the database never holds a seat key, and the log holds neither keys nor th
 
 // ---------- where the site is open ----------
 
+/** The server believes that it runs on Vercel until the test ends. */
+function onVercel(t: TestContext): void {
+  const { VERCEL: before } = process.env;
+  t.after(() => {
+    delete process.env.VERCEL;
+    if (before !== undefined) process.env.VERCEL = before;
+  });
+  process.env.VERCEL = '1';
+}
+
 test('the site and its API are open in the same country', async (t) => {
   const from = (country?: string) =>
     ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
@@ -262,15 +270,9 @@ test('the site and its API are open in the same country', async (t) => {
   assert.deepEqual(open, [header.value]);
   assert.equal(rule.permanent, false); // a browser may not remember it: the visitor travels, or the site opens
 
-  const before = process.env.VERCEL;
-  t.after(() => (before === undefined ? delete process.env.VERCEL : (process.env.VERCEL = before)));
-  process.env.VERCEL = '1';
+  onVercel(t);
   const ask = (country: string) =>
-    fetch(url('/rooms'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-vercel-ip-country': country },
-      body: JSON.stringify({ first: 'me', minutes: 5 }),
-    });
+    send('/rooms', JSON.stringify({ first: 'me', minutes: 5 }), { 'x-vercel-ip-country': country });
   assert.equal((await ask('VN')).status, 451);
   assert.equal((await ask('TH')).status, 201);
 });

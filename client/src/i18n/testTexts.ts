@@ -37,6 +37,13 @@ export function textsOf(lang: string): Map<string, string> {
   return out;
 }
 
+/** Fails at a sign of the script that the font lacks. The space sets the height of a line, so it needs one as well. */
+export function assertInFont(font: ReadonlySet<number>, shown: string, isSign: (char: string) => boolean): void {
+  assert.ok(font.has(0x20), 'the font has no space');
+  const missing = [...new Set(shown)].filter((char) => isSign(char) && !font.has(char.codePointAt(0) ?? 0));
+  assert.deepEqual(missing, [], 'add them as locales/README.md says');
+}
+
 /**
  * For a language in a script of its own, whose signs `sign` matches: fails at a word left in other letters,
  * unless Persian keeps it too. Those are names, code and formulas. `names` are kept besides.
@@ -49,7 +56,7 @@ export function assertOwnScript(texts: ReadonlyMap<string, string>, sign: RegExp
       .match(/\p{L}+/gu) ?? [];
   for (const [key, text] of texts) {
     if (key === 'photo.cameraSideWords') continue; // from the names a device gives its cameras
-    const kept = new Set(['Gomoku', ...names, ...lettersOf(persian.get(key)!)]);
+    const kept = new Set(['Gomoku', ...names, ...lettersOf(persian.get(key) ?? '')]);
     for (const word of lettersOf(text)) assert.ok(kept.has(word), `${key}: ${word}`);
   }
 }

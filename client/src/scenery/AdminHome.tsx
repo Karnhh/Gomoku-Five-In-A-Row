@@ -12,12 +12,8 @@ export default function AdminHome() {
   const { names, festivalNames } = useSceneLabels();
   const [params, setParams] = useSearchParams();
   const preview = readPreview(params);
-  const current = preview && ('season' in preview ? preview.season : preview.festival);
   const dialog = useRef<HTMLDialogElement>(null);
-  function choose(next: Record<string, string>) {
-    setParams(next, { replace: true });
-    dialog.current?.close();
-  }
+  const close = () => dialog.current?.close();
   return (
     <Home preview={preview}>
       <button
@@ -30,53 +26,80 @@ export default function AdminHome() {
         {preview && <span> · {'season' in preview ? names[preview.season] : festivalNames[preview.festival]}</span>}
       </button>
       <dialog className="exit-dialog scene-dialog" ref={dialog} aria-labelledby="tools-title">
-        <div className="theme-head">
-          <h2 id="tools-title">{t('appearance.adminTools')}</h2>
-          <button
-            type="button"
-            className="btn sm"
-            aria-label={t('appearance.close')}
-            onClick={() => dialog.current?.close()}
-          >
-            ×
-          </button>
-        </div>
-        <p>{t('appearance.previewSceneOnThisPage')}</p>
-        <fieldset>
-          <legend>{t('appearance.season')}</legend>
-          {seasons.map((season) => (
-            <button
-              className="btn sm"
-              key={season}
-              aria-pressed={current === season}
-              onClick={() => choose({ season })}
-            >
-              {names[season]}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>{t('appearance.festival')}</legend>
-          {festivals.map((festival) => (
-            <button
-              className="btn sm"
-              key={festival}
-              aria-pressed={current === festival}
-              onClick={() => choose({ festival })}
-            >
-              {festivalNames[festival]}
-            </button>
-          ))}
-        </fieldset>
-        <div className="confirm-actions">
-          <button className="btn sm" disabled={!current} onClick={() => choose({})}>
-            {t('appearance.resetPreview')}
-          </button>
-          <Link className="btn primary sm" to="/">
-            {t('appearance.exitPreview')}
-          </Link>
-        </div>
+        <SceneTools
+          current={preview && ('season' in preview ? preview.season : preview.festival)}
+          onChoose={(next) => {
+            setParams(next, { replace: true });
+            close();
+          }}
+          onClose={close}
+        />
       </dialog>
     </Home>
+  );
+}
+
+interface ToolsProps {
+  current: string | undefined;
+  onChoose: (next: Record<string, string>) => void;
+  onClose: () => void;
+}
+
+function SceneTools({ current, onChoose, onClose }: ToolsProps) {
+  const { t } = useLang();
+  const { names, festivalNames } = useSceneLabels();
+  return (
+    <>
+      <div className="theme-head">
+        <h2 id="tools-title">{t('appearance.adminTools')}</h2>
+        <button type="button" className="btn sm" aria-label={t('appearance.close')} onClick={onClose}>
+          ×
+        </button>
+      </div>
+      <p>{t('appearance.previewSceneOnThisPage')}</p>
+      <Scenes
+        title={t('appearance.season')}
+        scenes={seasons}
+        names={names}
+        current={current}
+        onChoose={(season) => onChoose({ season })}
+      />
+      <Scenes
+        title={t('appearance.festival')}
+        scenes={festivals}
+        names={festivalNames}
+        current={current}
+        onChoose={(festival) => onChoose({ festival })}
+      />
+      <div className="confirm-actions">
+        <button className="btn sm" disabled={!current} onClick={() => onChoose({})}>
+          {t('appearance.resetPreview')}
+        </button>
+        <Link className="btn primary sm" to="/">
+          {t('appearance.exitPreview')}
+        </Link>
+      </div>
+    </>
+  );
+}
+
+interface ScenesProps<Scene extends string> {
+  title: string;
+  scenes: readonly Scene[];
+  names: Readonly<Record<Scene, string>>;
+  current: string | undefined;
+  onChoose: (scene: Scene) => void;
+}
+
+function Scenes<Scene extends string>({ title, scenes, names, current, onChoose }: ScenesProps<Scene>) {
+  return (
+    <fieldset>
+      <legend>{title}</legend>
+      {scenes.map((scene) => (
+        <button className="btn sm" key={scene} aria-pressed={current === scene} onClick={() => onChoose(scene)}>
+          {names[scene]}
+        </button>
+      ))}
+    </fieldset>
   );
 }

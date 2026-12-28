@@ -15,14 +15,8 @@ interface Props<T> {
 }
 
 /** One setting of a game: its name and a row of choices, one of them taken. */
-export function ChoiceField<T extends string | number>({
-  label,
-  options,
-  value,
-  onChange,
-  className,
-  children,
-}: Props<T>) {
+export function ChoiceField<T extends string | number>(field: Props<T>) {
+  const { label, options, value, onChange, className, children } = field;
   const id = useId();
   return (
     <div className="field">
@@ -41,16 +35,14 @@ export function ChoiceField<T extends string | number>({
   );
 }
 
-/** How long each player may think in the whole game; 0 = no clock. */
-export function MinutesField({
-  minutes,
-  onChange,
-  children,
-}: {
+interface MinutesProps {
   minutes: number;
   onChange: (minutes: number) => void;
   children?: ReactNode;
-}) {
+}
+
+/** How long each player may think in the whole game; 0 = no clock. */
+export function MinutesField({ minutes, onChange, children }: MinutesProps) {
   const { t } = useLang();
   return (
     <ChoiceField

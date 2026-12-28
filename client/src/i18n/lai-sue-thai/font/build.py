@@ -10,16 +10,11 @@ in a dictionary: its vowel goes in front of both consonants.
 import sys
 from pathlib import Path
 
-from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from fontTools.fontBuilder import FontBuilder
-from fontTools.pens.cu2quPen import Cu2QuPen
-from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
-
 from letters import G as LETTERS
 
 sys.path.append(str(Path(__file__).parents[2]))
-from strokes import curves, outlines  # noqa: E402
+from drawn_font import HEIGHT as CAPITALS, Font, glyph  # noqa: E402
+from strokes import outlines  # noqa: E402
 
 HEIGHT = 570  # of a letter, in a thousandth of the font size
 SIDE = 48  # room on either side of a letter
@@ -29,20 +24,14 @@ FRONT_VOWELS = 'ิีืุู'  # ึ looks like ื
 CONSONANTS = [c for c in LETTERS if 'ก' <= c <= 'อ']
 
 
-def glyph(letter, half):
+def draw(letter, half):
     strokes, width = LETTERS[letter]
     scale = (HEIGHT - 2 * half) / 10
     left, right = NARROW_SIDE.get(letter, (SIDE, SIDE))
     tone = letter in TONES
-    pen = TTGlyphPen(None)
-    to_quadratic = Cu2QuPen(pen, 0.8)
-    for line in outlines(strokes, half, scale):
-        pieces = curves(line + [0 if tone else left + half, half])
-        to_quadratic.moveTo(tuple(pieces[0][0]))
-        for _, a, b, end in pieces:
-            to_quadratic.curveTo(tuple(a), tuple(b), tuple(end))
-        to_quadratic.closePath()
-    return pen.glyph(), 0 if tone else round(width * scale + 2 * half + left + right)
+    place = [0 if tone else left + half, half]
+    drawn = glyph(line + place for line in outlines(strokes, half, scale))
+    return drawn, 0 if tone else round(width * scale + 2 * half + left + right)
 
 
 # ---- the font ----
@@ -100,55 +89,24 @@ def features(widths):
     return '\n'.join(out)
 
 
-def build(weight, style, half):
-    glyphs, widths, characters = {}, {}, {}
-
-    def add(glyph_name, drawn, width, *codes):
-        glyphs[glyph_name], widths[glyph_name] = drawn, width
-        characters.update({code: glyph_name for code in codes})
-
-    def empty(glyph_name, *codes):
-        add(glyph_name, TTGlyphPen(None).glyph(), 0, *codes)
-
-    add('.notdef', TTGlyphPen(None).glyph(), 500)
+def build(weight, half):
+    font = Font('Lai Sue Thai', weight, 'after the letters of the Sukhothai age', sxHeight=HEIGHT, sCapHeight=CAPITALS)
     for letter in LETTERS:
         if letter in FRONT_VOWELS:
-            add(shape(letter), *glyph(letter, half))
-            empty(name(letter), ord(letter))
+            font.add(shape(letter), *draw(letter, half))
+            font.blank(name(letter), 0, ord(letter))
         else:
-            add(name(letter), *glyph(letter, half), ord(letter))
-    characters[ord('ึ')] = name('ื')
+            font.add(name(letter), *draw(letter, half), ord(letter))
+    font.characters[ord('ึ')] = name('ื')
     for tone in TONES:  # stands further left, beside the ring of ำ
-        add(name(tone) + '.left', glyphs[name(tone)], 0)
-    empty('unseen', 0x200B, 0x200C, 0x200D, 0x2060)
-    empty('cluster', 0x0E3A)
-    empty('nikhahit', 0x0E4D)
-
-    fb = FontBuilder(1000, isTTF=True)
-    fb.setupGlyphOrder(list(glyphs))
-    fb.setupCharacterMap(characters)
-    fb.setupGlyf(glyphs)
-    table = fb.font['glyf']
-    fb.setupHorizontalMetrics({g: (widths[g], getattr(table[g], 'xMin', 0) or 0) for g in glyphs})
-    fb.setupHorizontalHeader(ascent=1116, descent=-534)  # as IBM Plex Sans Thai, whose lines it shares
-    fb.setupNameTable({
-        'copyright': 'Drawn for the Gomoku site after the letters of the Sukhothai age',
-        'familyName': 'Lai Sue Thai', 'styleName': style, 'fullName': f'Lai Sue Thai {style}',
-        'uniqueFontIdentifier': f'Lai Sue Thai {style} 1.0', 'psName': f'LaiSueThai-{style}', 'version': 'Version 1.0',
-    })
-    bold = weight == 700
-    fb.setupOS2(sTypoAscender=1116, sTypoDescender=-534, sTypoLineGap=0, usWinAscent=1116, usWinDescent=534,
-                usWeightClass=weight, sxHeight=HEIGHT, sCapHeight=698, fsSelection=0x20 if bold else 0x40)
-    fb.setupPost()
-    fb.font['head'].macStyle = int(bold)
-    full = CmapSubtable.newSubtable(12)  # for lai-sue-thai.test.ts; a copy, or it is merged with format 4
-    full.platformID, full.platEncID, full.language, full.cmap = 3, 10, 0, dict(characters)
-    fb.font['cmap'].tables.append(full)
-    addOpenTypeFeaturesFromString(fb.font, features(widths))
-    fb.font.flavor = 'woff2'
-    fb.font.save(Path(__file__).parent.parent / f'lai-sue-thai-{weight}.woff2')
+        font.add(name(tone) + '.left', font.glyphs[name(tone)], 0)
+    font.blank('unseen', 0, 0x200B, 0x200C, 0x200D, 0x2060)
+    font.blank('cluster', 0, 0x0E3A)
+    font.blank('nikhahit', 0, 0x0E4D)
+    font.features = features(font.widths)
+    font.save(Path(__file__).parent.parent)
 
 
 if __name__ == '__main__':
-    build(400, 'Regular', 35)
-    build(700, 'Bold', 48)
+    build(400, 35)
+    build(700, 48)

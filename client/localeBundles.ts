@@ -5,6 +5,8 @@ import { availableLanguages, folderOf } from './src/i18n/catalog.ts';
 import { PAGE_FILES, PARTS, bundleId } from './src/i18n/files.ts';
 
 const INDEX = 'virtual:locale-loaders';
+/** What Rollup wants in front of the name of a module that is no file. */
+const RESOLVED = '\0';
 
 export function localeBundles(showDrafts: boolean): Plugin {
   const modules = new Map<string, string>();
@@ -15,7 +17,7 @@ export function localeBundles(showDrafts: boolean): Plugin {
     const pages = `${folder}/{${PAGE_FILES.join(',')}}.json`;
     for (const part of PARTS) {
       const id = `${INDEX}/locale-${name}${part === 'pages' ? '.pages' : ''}.js`;
-      const globs = part === 'pages' ? [pages] : [`${folder}/*.json`, '!' + pages];
+      const globs = part === 'pages' ? [pages] : [`${folder}/*.json`, `!${pages}`];
       modules.set(id, `export default import.meta.glob(${JSON.stringify(globs)}, { eager: true, import: 'default' });`);
       entries.push(`${JSON.stringify(bundleId(language.code, part))}: () => import(${JSON.stringify(id)})`);
     }
@@ -23,11 +25,7 @@ export function localeBundles(showDrafts: boolean): Plugin {
   modules.set(INDEX, `export default { ${entries.join(',\n')} };`);
   return {
     name: 'locale-bundles',
-    resolveId(id) {
-      if (modules.has(id)) return '\0' + id;
-    },
-    load(id) {
-      if (id.startsWith('\0')) return modules.get(id.slice(1));
-    },
+    resolveId: (id) => (modules.has(id) ? RESOLVED + id : undefined),
+    load: (id) => (id.startsWith(RESOLVED) ? modules.get(id.slice(RESOLVED.length)) : undefined),
   };
 }

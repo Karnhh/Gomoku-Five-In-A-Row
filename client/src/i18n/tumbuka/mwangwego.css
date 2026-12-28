@@ -1,11 +1,4 @@
 /* Tumbuka in the Mwangwego script. No device has a font for it yet; this one comes from open-fonts/. */
-@font-face {
-  font-family: 'Mwangwego';
-  src: url('../open-fonts/mwangwego-400.woff2') format('woff2');
-  font-display: block; /* empty for a moment rather than boxes */
-  size-adjust: 116%;
-  unicode-range: U+16E00-16E3F;
-}
 [lang='tum-Mwgo'] {
   --font: 'IBM Plex Sans Thai', 'Mwangwego', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Mwangwego', ui-monospace, Menlo, Consolas, monospace;

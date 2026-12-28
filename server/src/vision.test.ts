@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import { MOCK_BOARD, READ_FORMAT, boardToRows, mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { BoardFromPicture, ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { createApp } from './app.ts';
-import { MemoryStore } from './store.ts';
+import { GEMINI, geminiModel } from './gemini.ts';
+import { MemoryStore } from './memoryStore.ts';
+import { paidOnlyRegion } from './regions.ts';
 import { startTestApi, testApi } from './testApi.ts';
-import { GEMINI, geminiModel, modelFromEnv, paidOnlyRegion } from './vision.ts';
+import { modelFromEnv } from './visionModel.ts';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 let model: () => ModelCall | null = () => null;
@@ -17,7 +19,7 @@ let now = 0;
 beforeEach(() => {
   now += 11 * 60_000;
 });
-const { url, call } = testApi(
+const { call, send } = testApi(
   () =>
     createApp(
       new MemoryStore(),
@@ -83,14 +85,14 @@ test('an absent or stale mode cannot send a mock upload to a live provider', asy
 test('the shared abort signal stops retries across models and feedback rounds', async () => {
   const controller = new AbortController();
   let sent = 0;
-  const call = geminiModel('fixture', {
+  const ask = geminiModel('fixture', {
     fetchImpl: async () => {
       sent++;
       controller.abort();
       return new Response('unavailable', { status: 503 });
     },
   });
-  await assert.rejects(call([], READ_FORMAT, controller.signal), { name: 'AbortError' });
+  await assert.rejects(ask([], READ_FORMAT, controller.signal), { name: 'AbortError' });
   assert.equal(sent, 1);
   const next = new AbortController();
   const { boardFromPicture } = await import('@gomoku/ai/neuro-symbolic');
@@ -133,17 +135,9 @@ test('a broken or oversized request body is answered plainly, and never printed 
     printed.push(args.map(String).join(' '));
   };
   try {
-    const broken = await fetch(url('/read'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{"image": "data:image/png;base64,SECRETPICTURE',
-    });
+    const broken = await send('/read', '{"image": "data:image/png;base64,SECRETPICTURE');
     assert.equal(broken.status, 400);
-    const huge = await fetch(url('/read'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: 'data:image/png;base64,' + 'A'.repeat(9_000_000) }),
-    });
+    const huge = await send('/read', JSON.stringify({ image: 'data:image/png;base64,' + 'A'.repeat(9_000_000) }));
     assert.equal(huge.status, 413);
   } finally {
     console.error = original;
@@ -213,11 +207,11 @@ const ROWS = JSON.stringify({ rows: boardToRows(MOCK_BOARD) });
 const [FIRST, SECOND] = GEMINI.models;
 
 /** A fake fetch that answers with the given status per model, and records what was sent. */
-function fakeGemini(statusFor: (model: string, call: number) => number) {
+function fakeGemini(statusFor: (model: string, count: number) => number) {
   const sent: { url: string; headers: Record<string, string>; body: Record<string, unknown> }[] = [];
-  const fetchImpl = (async (url: string, init: RequestInit) => {
+  const fetchImpl = (async (address: string, init: RequestInit) => {
     const body = JSON.parse(init.body as string);
-    sent.push({ url, headers: init.headers as Record<string, string>, body });
+    sent.push({ url: address, headers: init.headers as Record<string, string>, body });
     const status = statusFor(body.model, sent.length);
     return status === 200
       ? new Response(JSON.stringify({ choices: [{ message: { content: ROWS } }] }), { status })
@@ -235,15 +229,15 @@ test('the answer shape is sent as structured output, and a model that refuses it
       return new Response('response_format is not supported', { status: 400 });
     return new Response(JSON.stringify({ choices: [{ message: { content: ROWS } }] }), { status: 200 });
   }) as unknown as typeof fetch;
-  const call = geminiModel('k', { fetchImpl, pauseMs: 0 });
-  const first = await call(MESSAGES, READ_FORMAT);
+  const ask = geminiModel('k', { fetchImpl, pauseMs: 0 });
+  const first = await ask(MESSAGES, READ_FORMAT);
   assert.deepEqual(first, { text: ROWS, model: FIRST });
   assert.deepEqual(sent, [
     { model: FIRST, schema: true },
     { model: FIRST, schema: false },
   ]);
   // remembered: the next call does not try the schema with that model again
-  await call(MESSAGES, READ_FORMAT);
+  await ask(MESSAGES, READ_FORMAT);
   assert.deepEqual(sent.slice(2), [{ model: FIRST, schema: false }]);
   // a model that accepts it gets it
   const ok = fakeGemini(() => 200);
@@ -294,7 +288,7 @@ test('a model that does not answer in time counts as busy, and the next one is t
 
 test('when every model is busy it waits and goes round once more', async () => {
   const n = GEMINI.models.length;
-  const { sent, fetchImpl } = fakeGemini((_m, call) => (call <= n ? 503 : 200));
+  const { sent, fetchImpl } = fakeGemini((_model, count) => (count <= n ? 503 : 200));
   const answer = await geminiModel('k', { fetchImpl, pauseMs: 0 })(MESSAGES);
   assert.deepEqual(answer, { text: ROWS, model: FIRST });
   assert.equal(sent.length, n + 1);
@@ -336,18 +330,17 @@ test('the model list is chosen from the environment', () => {
 });
 
 test('on its free quota, picture reading is refused where the Gemini terms require paid use', () => {
-  const req = (country?: string) =>
-    ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
   const gemini = { VERCEL: '1', GEMINI_API_KEY: 'k' };
-  assert.equal(paidOnlyRegion(req('DE'), gemini), true);
-  assert.equal(paidOnlyRegion(req('gb'), gemini), true);
-  assert.equal(paidOnlyRegion(req('CH'), gemini), true);
-  assert.equal(paidOnlyRegion(req('TH'), gemini), false);
-  for (const country of [undefined, '', 'ZZ', 'EU', 'XX', 'not-a-country'])
-    assert.equal(paidOnlyRegion(req(country), gemini), true);
+  const refusedFrom = (country: string | undefined, env: NodeJS.ProcessEnv = gemini) => {
+    const req = { header: (name: string) => (name === 'x-vercel-ip-country' ? country : undefined) } as never;
+    return paidOnlyRegion(req, modelFromEnv(env).kind, env);
+  };
+  for (const country of ['DE', 'gb', 'CH']) assert.equal(refusedFrom(country), true, country);
+  assert.equal(refusedFrom('TH'), false);
+  for (const country of [undefined, '', 'ZZ', 'EU', 'XX', 'not-a-country']) assert.equal(refusedFrom(country), true);
   // a paid account, the stand-in model, no model, or not on Vercel: nothing is refused
-  assert.equal(paidOnlyRegion(req('DE'), { ...gemini, GEMINI_PAID: 'true' }), false);
-  assert.equal(paidOnlyRegion(req('DE'), { ...gemini, VISION_MOCK: 'true' }), false);
-  assert.equal(paidOnlyRegion(req('DE'), { VERCEL: '1' }), false);
-  assert.equal(paidOnlyRegion(req('DE'), { GEMINI_API_KEY: 'k' }), false);
+  assert.equal(refusedFrom('DE', { ...gemini, GEMINI_PAID: 'true' }), false);
+  assert.equal(refusedFrom('DE', { ...gemini, VISION_MOCK: 'true' }), false);
+  assert.equal(refusedFrom('DE', { VERCEL: '1' }), false);
+  assert.equal(refusedFrom('DE', { GEMINI_API_KEY: 'k' }), false);
 });

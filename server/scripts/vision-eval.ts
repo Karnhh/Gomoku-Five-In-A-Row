@@ -15,73 +15,32 @@
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
-import { CELLS, cellLabel } from '@gomoku/shared/rules';
-import { boardFromPicture, mockModel, parseReading, placeStones, rowsToBoard } from '@gomoku/ai/neuro-symbolic';
-import type { ModelCall } from '@gomoku/ai/neuro-symbolic';
-import { modelFromEnv } from '../src/vision.ts';
+import { cellLabel } from '@gomoku/shared/rules';
+import type { Board } from '@gomoku/shared/rules';
+import {
+  boardFromPicture,
+  compareReadings,
+  mockModel,
+  parseReading,
+  placeStones,
+  rowsToBoard,
+} from '@gomoku/ai/neuro-symbolic';
+import type { Attempt, BoardFromPicture, ModelCall } from '@gomoku/ai/neuro-symbolic';
+import { modelFromEnv } from '../src/visionModel.ts';
 
 const DIR = resolve(import.meta.dirname, '../../experiments/vision');
-const MIME: Record<string, string> = {
+const MIME: Readonly<Record<string, string>> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
 };
+const MAX_CALLS = '--max-calls=';
 
 const useMock = process.argv.includes('--mock');
-const maxCalls = Number(process.argv.find((a) => a.startsWith('--max-calls='))?.split('=')[1] ?? Infinity);
-let calls = 0;
-class OutOfCalls extends Error {}
+const maxCalls = Number(process.argv.find((arg) => arg.startsWith(MAX_CALLS))?.slice(MAX_CALLS.length) ?? Infinity);
 
-const makeModel = (): ModelCall => {
-  let model: ModelCall;
-  if (useMock) model = mockModel();
-  else {
-    const fromEnv = modelFromEnv().model;
-    if (!fromEnv) {
-      console.error('No model: put GEMINI_API_KEY in server/.env, or run with --mock.');
-      process.exit(1);
-    }
-    model = fromEnv;
-  }
-  return (messages, format) => {
-    if (calls >= maxCalls) throw new OutOfCalls(`stopped: --max-calls=${maxCalls} reached`);
-    calls++;
-    return model(messages, format);
-  };
-};
-
-const dataUrl = (file: string) =>
-  `data:${MIME[extname(file).toLowerCase()]};base64,${readFileSync(file).toString('base64')}`;
-
-function parseTruth(file: string): number[] {
-  const board = rowsToBoard(readFileSync(file, 'utf8').split(/\r?\n/));
-  if (!board) throw new Error(`${basename(file)}: must be 15 lines of 15 characters (".", "X", "O")`);
-  return board;
-}
-
-const wrongCells = (a: ArrayLike<number> | null, truth: number[]) => {
-  if (!a) return null;
-  const out: number[] = [];
-  for (let i = 0; i < CELLS; i++) if (a[i] !== truth[i]) out.push(i);
-  return out;
-};
-
-if (!existsSync(DIR)) {
-  console.error(`No folder ${DIR}`);
-  process.exit(1);
-}
-const pictures = readdirSync(DIR)
-  .filter((f) => MIME[extname(f).toLowerCase()])
-  // the sample pair only makes sense with the mock model, which always "sees" that position
-  .filter((f) => useMock === f.startsWith('sample-mock'))
-  .filter((f) => existsSync(join(DIR, f.slice(0, -extname(f).length) + '.txt')))
-  .sort();
-if (!pictures.length) {
-  console.error(`No picture + .txt pairs in ${DIR}`);
-  process.exit(1);
-}
-
+/** What one picture gave: the first answer alone, then the reading after checks and feedback. */
 interface Row {
   picture: string;
   firstTryValid: boolean;
@@ -98,97 +57,146 @@ interface Row {
   missedPoints: string;
 }
 
-const rows: Row[] = [];
-const answeredBy: string[] = [];
-for (const pic of pictures) {
-  const file = join(DIR, pic);
-  const truth = parseTruth(file.slice(0, -extname(file).length) + '.txt');
-  process.stdout.write(`reading ${pic}… `);
-  let out;
-  try {
-    out = await boardFromPicture(dataUrl(file), makeModel());
-  } catch (e) {
-    if (e instanceof OutOfCalls) {
-      console.log(e.message);
-      break;
-    }
-    throw e;
-  }
-  const attempts = out.reading.attempts;
-  for (const a of attempts) if (a.model) answeredBy.push(a.model);
-  // what the first answer alone would have given, before any check or feedback
-  const g1 = parseReading(attempts[0]?.raw ?? '');
-  const g2 = g1.ok ? placeStones(g1.reading) : null;
-  const firstWrong = wrongCells(g2?.ok ? g2.board : null, truth);
-  const finalWrong = wrongCells(out.board, truth);
-  const flagged = finalWrong ? finalWrong.filter((c) => out.suspects.includes(c)) : null;
-  const missed = finalWrong ? finalWrong.filter((c) => !out.suspects.includes(c)) : null;
-  rows.push({
-    picture: pic,
-    firstTryValid: !!g2?.ok,
-    firstTryWrong: firstWrong ? firstWrong.length : null,
-    tries: attempts.length,
-    failedGate1: attempts.filter((a) => a.failedGate === 1).length,
-    failedGate2: attempts.filter((a) => a.failedGate === 2).length,
-    failedGate3: attempts.filter((a) => a.failedGate === 3).length,
-    finalValid: !!out.board,
-    finalWrong: finalWrong ? finalWrong.length : null,
-    suspects: out.suspects.length,
-    wrongFlagged: flagged ? flagged.length : null,
-    wrongMissed: missed ? missed.length : null,
-    missedPoints: missed ? missed.map(cellLabel).join(' ') : '',
-  });
-  console.log('done');
-}
-if (!rows.length) {
-  console.error('No picture was read.');
+function stop(reason: string): never {
+  console.error(reason);
   process.exit(1);
 }
 
-console.table(
-  rows.map((r) => ({
-    picture: r.picture,
-    'try 1 usable': r.firstTryValid,
-    'try 1 wrong points': r.firstTryWrong ?? '-',
-    tries: r.tries,
-    'gate 1 fails': r.failedGate1,
-    'gate 2 fails': r.failedGate2,
-    'gate 3 fails': r.failedGate3,
-    'final ok': r.finalValid,
-    'final wrong points': r.finalWrong ?? '-',
-    suspects: r.suspects,
-    'wrong & flagged': r.wrongFlagged ?? '-',
-    'wrong & missed': r.wrongMissed ?? '-',
-  })),
-);
+class OutOfCalls extends Error {}
 
-const n = rows.length;
-const sum = (f: (r: Row) => number | null) => rows.reduce((s, r) => s + (f(r) ?? 0), 0);
-const exact = (f: (r: Row) => number | null, ok: (r: Row) => boolean) => rows.filter((r) => ok(r) && f(r) === 0).length;
-const summary = {
-  pictures: n,
-  model: useMock ? 'mock' : `${modelFromEnv().kind}: ${modelFromEnv().models.join(' → ')}`,
-  modelsThatAnswered: [...new Set(answeredBy)].join(', '),
-  firstTryExactBoards: exact(
-    (r) => r.firstTryWrong,
-    (r) => r.firstTryValid,
-  ),
-  finalExactBoards: exact(
-    (r) => r.finalWrong,
-    (r) => r.finalValid,
-  ),
-  readingsRejectedByGates: sum((r) => r.failedGate1 + r.failedGate2 + r.failedGate3),
-  modelCalls: calls,
-  wrongPointsAfterChecks: sum((r) => r.finalWrong),
-  wrongPointsFlaggedForAPerson: sum((r) => r.wrongFlagged),
-  wrongPointsThatSlipThrough: sum((r) => r.wrongMissed),
-};
+/** The model under test, asked at most `maxCalls` times in all. */
+class CountedModel {
+  calls = 0;
+
+  /** A fresh one for every picture: the stand-in model counts its tries. */
+  forPicture(): ModelCall {
+    const model = useMock ? mockModel() : modelFromEnv().model;
+    if (!model) stop('No model: put GEMINI_API_KEY in server/.env, or run with --mock.');
+    return (messages, format) => {
+      if (this.calls >= maxCalls) throw new OutOfCalls(`stopped: ${MAX_CALLS}${maxCalls} reached`);
+      this.calls++;
+      return model(messages, format);
+    };
+  }
+}
+
+const withoutExtension = (file: string) => file.slice(0, -extname(file).length);
+const typeOf = (file: string): string | undefined => MIME[extname(file).toLowerCase()];
+const dataUrl = (file: string) => `data:${typeOf(file)};base64,${readFileSync(file).toString('base64')}`;
+
+function readTruth(file: string): number[] {
+  const board = rowsToBoard(readFileSync(file, 'utf8').split(/\r?\n/));
+  return board ?? stop(`${basename(file)}: must be 15 lines of 15 characters (".", "X", "O")`);
+}
+
+/** The pictures that come with a right answer. */
+function picturePairs(): string[] {
+  if (!existsSync(DIR)) stop(`No folder ${DIR}`);
+  const pictures = readdirSync(DIR)
+    .filter((file) => typeOf(file))
+    // the sample pair only makes sense with the mock model, which always "sees" that position
+    .filter((file) => useMock === file.startsWith('sample-mock'))
+    .filter((file) => existsSync(join(DIR, `${withoutExtension(file)}.txt`)))
+    .sort();
+  return pictures.length ? pictures : stop(`No picture + .txt pairs in ${DIR}`);
+}
+
+/** What the first answer alone would have given, before any check or feedback. */
+function firstBoard(attempts: readonly Attempt[]): Board | null {
+  const shape = parseReading(attempts[0]?.raw ?? '');
+  const placed = shape.ok ? placeStones(shape.reading) : null;
+  return placed?.ok ? placed.board : null;
+}
+
+function rowFor(picture: string, truth: Board, { board, suspects, reading }: BoardFromPicture): Row {
+  const { attempts } = reading;
+  const first = firstBoard(attempts);
+  const wrong = board && compareReadings(board, truth);
+  const missed = wrong && wrong.filter((cell) => !suspects.includes(cell));
+  const failures = (gate: number) => attempts.filter((attempt) => attempt.failedGate === gate).length;
+  return {
+    picture,
+    firstTryValid: first !== null,
+    firstTryWrong: first && compareReadings(first, truth).length,
+    tries: attempts.length,
+    failedGate1: failures(1),
+    failedGate2: failures(2),
+    failedGate3: failures(3),
+    finalValid: board !== null,
+    finalWrong: wrong && wrong.length,
+    suspects: suspects.length,
+    wrongFlagged: wrong && missed && wrong.length - missed.length,
+    wrongMissed: missed && missed.length,
+    missedPoints: (missed ?? []).map(cellLabel).join(' '),
+  };
+}
+
+/** Reads the pictures one after the other, until there are no more or the calls are used up. */
+async function readPictures(model: CountedModel): Promise<{ rows: Row[]; answeredBy: Set<string> }> {
+  const rows: Row[] = [];
+  const answeredBy = new Set<string>();
+  try {
+    for (const picture of picturePairs()) {
+      const file = join(DIR, picture);
+      const truth = readTruth(`${withoutExtension(file)}.txt`);
+      process.stdout.write(`reading ${picture}… `);
+      const result = await boardFromPicture(dataUrl(file), model.forPicture());
+      result.reading.attempts.forEach(({ model: name }) => name && answeredBy.add(name));
+      rows.push(rowFor(picture, truth, result));
+      console.log('done');
+    }
+  } catch (error) {
+    if (!(error instanceof OutOfCalls)) throw error;
+    console.log(error.message);
+  }
+  return { rows, answeredBy };
+}
+
+const NONE = '-';
+
+const tableRow = (row: Row) => ({
+  picture: row.picture,
+  'try 1 usable': row.firstTryValid,
+  'try 1 wrong points': row.firstTryWrong ?? NONE,
+  tries: row.tries,
+  'gate 1 fails': row.failedGate1,
+  'gate 2 fails': row.failedGate2,
+  'gate 3 fails': row.failedGate3,
+  'final ok': row.finalValid,
+  'final wrong points': row.finalWrong ?? NONE,
+  suspects: row.suspects,
+  'wrong & flagged': row.wrongFlagged ?? NONE,
+  'wrong & missed': row.wrongMissed ?? NONE,
+});
+
+function summaryOf(rows: readonly Row[], answeredBy: ReadonlySet<string>, modelCalls: number) {
+  const sum = (count: (row: Row) => number | null) => rows.reduce((total, row) => total + (count(row) ?? 0), 0);
+  const { kind, models } = modelFromEnv();
+  return {
+    pictures: rows.length,
+    model: useMock ? 'mock' : `${kind}: ${models.join(' → ')}`,
+    modelsThatAnswered: [...answeredBy].join(', '),
+    firstTryExactBoards: rows.filter((row) => row.firstTryWrong === 0).length,
+    finalExactBoards: rows.filter((row) => row.finalWrong === 0).length,
+    readingsRejectedByGates: sum((row) => row.failedGate1 + row.failedGate2 + row.failedGate3),
+    modelCalls,
+    wrongPointsAfterChecks: sum((row) => row.finalWrong),
+    wrongPointsFlaggedForAPerson: sum((row) => row.wrongFlagged),
+    wrongPointsThatSlipThrough: sum((row) => row.wrongMissed),
+  };
+}
+
+const csv = (rows: readonly Row[]): string =>
+  [Object.keys(rows[0]), ...rows.map((row) => Object.values(row).map((value) => JSON.stringify(value ?? '')))]
+    .map((line) => line.join(',') + '\n')
+    .join('');
+
+const model = new CountedModel();
+const { rows, answeredBy } = await readPictures(model);
+if (!rows.length) stop('No picture was read.');
+console.table(rows.map(tableRow));
+const summary = summaryOf(rows, answeredBy, model.calls);
 console.log(summary);
-
 writeFileSync(join(DIR, 'results.json'), JSON.stringify({ summary, rows }, null, 2) + '\n');
-const header = Object.keys(rows[0]) as (keyof Row)[];
-writeFileSync(
-  join(DIR, 'results.csv'),
-  [header.join(','), ...rows.map((r) => header.map((h) => JSON.stringify(r[h] ?? '')).join(','))].join('\n') + '\n',
-);
+writeFileSync(join(DIR, 'results.csv'), csv(rows));
 console.log(`saved ${join(DIR, 'results.json')} and results.csv`);

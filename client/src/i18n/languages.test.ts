@@ -97,10 +97,10 @@ test('the languages of the sources page have a name in scripts whose names Chrom
 });
 
 test('names.json holds names of listed languages, and leaves the English ones to catalog.ts', () => {
-  const codes = new Set<string>(allLanguages.map((l) => l.code));
+  const listed = new Set<string>(allLanguages.map((l) => l.code));
   for (const { code } of allLanguages)
     for (const [named, name] of namesOf(code)) {
-      assert.ok(codes.has(named), `${code}/names.json names ${named}, which is not in catalog.ts`);
+      assert.ok(listed.has(named), `${code}/names.json names ${named}, which is not in catalog.ts`);
       assert.ok(name.trim(), `${code}/names.json has no name for ${named}`);
       if (code.startsWith('en-')) assert.fail('English names belong in catalog.ts');
     }

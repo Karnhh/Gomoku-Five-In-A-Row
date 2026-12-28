@@ -1,20 +1,18 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 
-/** Use the browser's focus trap and restore focus on close. A time-out ends only on the game clock. */
-export default function Modal({
-  label,
-  description,
-  className,
-  onCancel,
-  children,
-}: {
+interface Props {
   label: string;
+  /** the id of the element that explains it */
   description: string;
   className: string;
+  /** Escape; without it the dialog cannot be left that way */
   onCancel?: () => void;
   children: ReactNode;
-}) {
+}
+
+/** Use the browser's focus trap and restore focus on close. A time-out ends only on the game clock. */
+export default function Modal({ label, description, className, onCancel, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const element = dialog.current!;

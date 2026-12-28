@@ -93,8 +93,11 @@ for (const [lang, [, row]] of Object.entries(WRITTEN)) {
 
   test(`${lang}: has only the runes of its row, and both weights of its font have them`, () => {
     const known = new Set([...runesOf(row).join(''), '᛫', '᛬']);
-    for (const [key, text] of shown)
-      for (const rune of text) if (RUNE.test(rune)) assert.ok(known.has(rune), `${key}: ${rune}`);
+    const used = shown.flatMap(([, text]) => [...text]).filter((sign) => RUNE.test(sign));
+    assert.deepEqual(
+      [...new Set(used)].filter((rune) => !known.has(rune)),
+      [],
+    );
     const digits = row === 'dalarna' ? '' : '０１２３４５６７８９';
     for (const weight of [400, 700]) {
       const file = new URL(`./runes/${FONTS[lang] ?? 'runes'}-${weight}.woff2`, import.meta.url);

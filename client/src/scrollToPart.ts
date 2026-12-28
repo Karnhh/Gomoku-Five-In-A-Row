@@ -1,8 +1,9 @@
 /** What a visitor does to go somewhere else. */
 const MOVES = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-/** Frames in a row without a change until the part rests; and how long to wait for that, in ms. */
-const REST = 6;
-const LIMIT = 3000;
+/** Frames in a row without a change until the part rests. */
+const REST_FRAMES = 6;
+/** How long to wait for that. */
+const LIMIT_MS = 3000;
 
 /**
  * Bring a part of the page to the top and keep it there until the page has settled. The sections of a
@@ -11,7 +12,7 @@ const LIMIT = 3000;
  * Returns a function that gives up, as any move of the visitor does.
  */
 export function scrollToPart(id: string): () => void {
-  const until = performance.now() + LIMIT;
+  const until = performance.now() + LIMIT_MS;
   let still = 0;
   let frame = 0;
   const stop = () => {
@@ -25,7 +26,7 @@ export function scrollToPart(id: string): () => void {
       part.scrollIntoView({ behavior: 'instant' });
       still = Math.abs(window.scrollY - from) < 1 ? still + 1 : 0;
     }
-    if (still >= REST || performance.now() > until) stop();
+    if (still >= REST_FRAMES || performance.now() > until) stop();
     else frame = requestAnimationFrame(look);
   };
   for (const move of MOVES) window.addEventListener(move, stop, { passive: true });

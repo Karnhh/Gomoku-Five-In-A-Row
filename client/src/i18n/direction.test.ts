@@ -6,20 +6,27 @@ import { test } from 'node:test';
 import { siteStylesheets } from '../styles/testStylesheets.ts';
 
 const src = new URL('../', import.meta.url);
-const PHYSICAL = /^(margin|padding)-(left|right)$/;
+/** The rules of a stylesheet with a side of the screen in them. */
+function physicalRules(css: string): string[] {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+  return [...plain.matchAll(/\{([^{}]*)\}/g)].flatMap(({ 1: body, index }) => {
+    const line = plain.slice(0, index).split('\n').length;
+    const wrong = body
+      .split(';')
+      .map((rule) => rule.trim())
+      .filter(isPhysical);
+    return wrong.map((rule) => `near line ${line}: ${rule}`);
+  });
+}
+
+function isPhysical(rule: string): boolean {
+  if (/^text-align\s*:\s*(?:left|right)$/.test(rule)) return true;
+  // the notch is on the same side of the phone in every language
+  return /^(?:margin|padding)-(?:left|right)\s*:/.test(rule) && !rule.includes('safe-area-inset');
+}
 
 for (const file of [...siteStylesheets, 'scenery/scenery.css', 'scenery/admin.css'])
   test(`${file}: spacing and alignment follow the reading direction`, () => {
-    const css = readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
-    const wrong: string[] = [];
-    for (const { 1: body, index } of css.matchAll(/\{([^{}]*)\}/g)) {
-      for (const rule of body.split(';')) {
-        const [name, value = ''] = rule.split(':').map((part) => part.trim());
-        // the notch is on the same side of the phone in every language
-        const physical = PHYSICAL.test(name) && !value.includes('safe-area-inset');
-        if (physical || (name === 'text-align' && /^(left|right)$/.test(value)))
-          wrong.push(`near line ${css.slice(0, index).split('\n').length}: ${name}: ${value}`);
-      }
-    }
+    const wrong = physicalRules(readFileSync(new URL(file, src), 'utf8'));
     assert.deepEqual(wrong, [], 'use margin-inline-start, padding-inline-end, text-align: start …');
   });

@@ -2,6 +2,7 @@
 // century. A letter is a syllable with an a; a dot above makes it i or e, a dot below u or o, and a cross takes the vowel
 // away. Unlike its Tagalog sister it has a letter for r. Unicode has one place for all of them.
 import { pointedWith } from '../pointed.ts';
+import { applied, type Rules } from '../rules.ts';
 import { spelledWords } from '../spelledWords.ts';
 
 const LETTERS: Record<string, string> = {
@@ -63,7 +64,7 @@ const SAID: Record<string, string> = {
   },
 };
 /** Letters that Bikol has from Spanish and English, and two letters for one sound. */
-const SOUNDS: readonly (readonly [RegExp, string])[] = [
+const SOUNDS: Rules = [
   [/[áàâ]/g, 'a'],
   [/[éèê]/g, 'e'],
   [/[íìî]/g, 'i'],
@@ -81,7 +82,7 @@ const SOUNDS: readonly (readonly [RegExp, string])[] = [
 ];
 
 function syllablesOf(word: string): string {
-  const sounds = [...SOUNDS.reduce((said, [letters, sound]) => said.replace(letters, sound), SAID[word] ?? word)];
+  const sounds = [...applied(SOUNDS, SAID[word] ?? word)];
   return sounds
     .map((sound, i) => {
       const before = sounds[i - 1];

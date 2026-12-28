@@ -1,0 +1,259 @@
+// The fonts for letters that the site's own font lacks. writeFontFaces.ts makes the rules of fontFaces.css from them.
+// A browser fetches a file only when a page shows one of its letters.
+
+/** A font for a script. */
+interface ScriptFont {
+  family: string;
+  /** Paths from this folder or in a package: one for every weight, or one each for text and for headings. */
+  files?: readonly string[];
+  /** What devices call fonts of their own that do as well, for text and for headings. They come before the files. */
+  installed?: readonly [text: readonly string[], headings: readonly string[]];
+  /** The characters it is for, as in unicode-range but without "U+"; all of them if missing. */
+  letters?: string;
+  /** In percent, for letters that would look too small or too large beside digits and Latin ones. */
+  size?: number;
+  /** Until it is here, the text shows in another font. A font from this folder keeps its text empty for a moment. */
+  hasStandIn?: true;
+}
+
+/** A font from this folder, or from open-fonts/, in the weights 400 and 700. */
+const both = (path: string) => [`${path}-400.woff2`, `${path}-700.woff2`];
+const single = (path: string) => [`${path}-400.woff2`];
+
+/** Some weights of one part of a font from the package of its name. */
+const packaged = (name: string, part: string, weights = [400, 600]) =>
+  weights.map((weight) => `@fontsource/${name}/files/${name}-${part}-${weight}-normal.woff2`);
+
+const PLEX_WEIGHTS = [400, 500, 600, 700];
+/**
+ * Letters of IBM Plex Sans, which has the same design and the same widths as the Thai one. They join the site's font
+ * under its own name, so every list of fonts that names it gets them, also for the names in the language menu.
+ */
+const plex = (part: string, letters: string): ScriptFont => ({
+  family: 'IBM Plex Sans Thai',
+  files: packaged('ibm-plex-sans', part, PLEX_WEIGHTS),
+  letters,
+});
+
+/** Joiners and the dotted circle, which stand among the letters of India. */
+const JOINERS = '200C-200D 25CC';
+const HAN = '20 3000-30FF 3400-4DBF 4E00-9FFF FF00-FFEF';
+const TIBETAN = 'F00-FFF';
+const RUNES = '20 A0 16A0-16F8 FF10-FF19';
+
+const SCRIPT_FONTS: readonly ScriptFont[] = [
+  plex(
+    'vietnamese',
+    '0102-0103 0110-0111 0128-0129 0168-0169 01A0-01A1 01AF-01B0 0300-0301 0303-0304 0308-0309 0323 0329 1EA0-1EF9 20AB',
+  ),
+  plex('cyrillic', '0301 0400-045F 0490-0491 04B0-04B1 2116'),
+  plex('cyrillic-ext', '0460-048F 0492-04AF 04B2-052F'),
+  plex('latin-ext', '011E-011F 0130 015E-015F 018F 0259'),
+  // with a name of its own, so that the α and β on the pages of other languages stay as they are
+  { family: 'IBM Plex Sans Greek', files: packaged('ibm-plex-sans', 'greek', PLEX_WEIGHTS) },
+
+  // Every current system has a font for these. Only where there is none (some Linux) the browser fetches ours, if
+  // there is one.
+  {
+    family: 'Japanese',
+    installed: [
+      ['HiraginoSans-W4', 'HiraginoSans-W3', 'NotoSansCJKjp-Regular', 'NotoSansJP-Regular', 'BIZ UDPGothic', 'Meiryo'],
+      ['HiraginoSans-W6', 'NotoSansCJKjp-Bold', 'NotoSansJP-Bold', 'BIZ UDPGothic Bold', 'Meiryo Bold'],
+    ],
+    letters: HAN,
+  },
+  {
+    family: 'Cantonese',
+    installed: [
+      ['PingFangHK-Regular', 'PingFang HK', 'NotoSansCJKhk-Regular', 'NotoSansHK-Regular', 'Microsoft JhengHei'],
+      [
+        ...['PingFangHK-Semibold', 'PingFang HK Semibold', 'NotoSansCJKhk-Bold', 'NotoSansHK-Bold'],
+        'Microsoft JhengHei Bold',
+      ],
+    ],
+    letters: HAN,
+  },
+  {
+    family: 'Korean',
+    installed: [
+      ['AppleSDGothicNeo-Regular', 'NotoSansCJKkr-Regular', 'NotoSansKR-Regular', 'Malgun Gothic'],
+      ['AppleSDGothicNeo-Bold', 'NotoSansCJKkr-Bold', 'NotoSansKR-Bold', 'Malgun Gothic Bold'],
+    ],
+    letters: '20 1100-11FF 3130-318F AC00-D7A3',
+  },
+  {
+    family: 'Ethiopic',
+    files: packaged('noto-sans-ethiopic', 'ethiopic', [400, 700]),
+    installed: [
+      ['KefaIII-Regular', 'Kefa-Regular', 'NotoSansEthiopic-Regular', 'Noto Sans Ethiopic', 'Ebrima', 'Nyala'],
+      ['KefaIII-Bold', 'Kefa-Bold', 'NotoSansEthiopic-Bold', 'Noto Sans Ethiopic Bold', 'Ebrima Bold'],
+    ],
+    letters: '1200-139F 2D80-2DDF AB00-AB2F',
+  },
+  {
+    family: 'Devanagari',
+    files: packaged('ibm-plex-sans-devanagari', 'devanagari'),
+    installed: [
+      [
+        ...['KohinoorDevanagari-Regular', 'NotoSansDevanagari-Regular', 'Noto Sans Devanagari', 'Nirmala UI'],
+        'DevanagariSangamMN',
+      ],
+      [
+        ...['KohinoorDevanagari-Semibold', 'NotoSansDevanagari-SemiBold', 'NotoSansDevanagari-Bold'],
+        ...['Noto Sans Devanagari Bold', 'Nirmala UI Bold', 'DevanagariSangamMN-Bold'],
+      ],
+    ],
+    letters: `0900-097F 1CD0-1CF9 A8E0-A8FF ${JOINERS}`,
+  },
+  {
+    family: 'Gurmukhi',
+    files: packaged('noto-sans-gurmukhi', 'gurmukhi'),
+    installed: [
+      ['NotoSansGurmukhi-Regular', 'Noto Sans Gurmukhi', 'Nirmala UI', 'GurmukhiMN'],
+      [
+        ...['NotoSansGurmukhi-SemiBold', 'NotoSansGurmukhi-Bold', 'Noto Sans Gurmukhi Bold', 'Nirmala UI Bold'],
+        'GurmukhiMN-Bold',
+      ],
+    ],
+    letters: `0A00-0A7F 0964-0965 ${JOINERS}`,
+  },
+  {
+    family: 'Telugu',
+    files: packaged('noto-sans-telugu', 'telugu'),
+    installed: [
+      ['KohinoorTelugu-Regular', 'NotoSansTelugu-Regular', 'Noto Sans Telugu', 'Nirmala UI', 'TeluguSangamMN'],
+      [
+        ...['KohinoorTelugu-Semibold', 'KohinoorTelugu-Bold', 'NotoSansTelugu-SemiBold', 'NotoSansTelugu-Bold'],
+        ...['Noto Sans Telugu Bold', 'Nirmala UI Bold', 'TeluguSangamMN-Bold'],
+      ],
+    ],
+    letters: `0C00-0C7F ${JOINERS}`,
+  },
+  {
+    family: 'Kannada',
+    files: packaged('noto-sans-kannada', 'kannada'),
+    installed: [
+      ['NotoSansKannada-Regular', 'Noto Sans Kannada', 'Nirmala UI', 'KannadaSangamMN'],
+      [
+        ...['NotoSansKannada-SemiBold', 'NotoSansKannada-Bold', 'Noto Sans Kannada Bold', 'Nirmala UI Bold'],
+        'KannadaSangamMN-Bold',
+      ],
+    ],
+    letters: `0C80-0CFF ${JOINERS}`,
+  },
+  {
+    family: 'Malayalam',
+    files: packaged('noto-sans-malayalam', 'malayalam'),
+    installed: [
+      ['NotoSansMalayalam-Regular', 'Noto Sans Malayalam', 'Nirmala UI', 'MalayalamSangamMN'],
+      [
+        ...['NotoSansMalayalam-SemiBold', 'NotoSansMalayalam-Bold', 'Noto Sans Malayalam Bold', 'Nirmala UI Bold'],
+        'MalayalamSangamMN-Bold',
+      ],
+    ],
+    letters: `0D00-0D7F ${JOINERS}`,
+  },
+  {
+    family: 'Armenian',
+    files: packaged('noto-sans-armenian', 'armenian'),
+    installed: [
+      ['NotoSansArmenian-Regular', 'Noto Sans Armenian', 'Segoe UI', 'Mshtakan'],
+      [
+        ...['NotoSansArmenian-SemiBold', 'NotoSansArmenian-Bold', 'Noto Sans Armenian Bold', 'Segoe UI Bold'],
+        'Mshtakan Bold',
+      ],
+    ],
+    letters: '0530-058F',
+  },
+
+  // Many devices have no font for these, or only one without bold.
+  { family: 'Noto Sans Ol Chiki', files: packaged('noto-sans-ol-chiki', 'ol-chiki'), letters: '1C50-1C7F' },
+  { family: 'Noto Sans Thaana', files: packaged('noto-sans-thaana', 'thaana'), letters: '0780-07BF', size: 118 },
+  { family: 'Noto Sans Tifinagh', files: packaged('noto-sans-tifinagh', 'tifinagh', [400]), letters: '2D30-2D7F' },
+
+  // No device has these: open-fonts/ says where they come from, and the others were drawn for this site.
+  { family: 'Kufic', files: both('open-fonts/kufic'), size: 112 },
+  { family: 'Judeo-Arabic', files: both('open-fonts/hebrew'), letters: '5C4 5D0-5EA', size: 112 },
+  { family: 'Garshuni', files: both('open-fonts/garshuni'), letters: '307-308 710-74F', size: 120 },
+  { family: 'Samaritan', files: single('open-fonts/samaritan'), letters: '800-83F', size: 74 },
+  { family: 'Nabataean', files: single('open-fonts/nabataean'), letters: '10880-108AF' },
+  { family: 'South Arabian', files: single('open-fonts/south-arabian'), letters: '10A60-10A7F' },
+  { family: 'Safaitic', files: both('arabic/safaitic'), letters: '10A80-10A9F' },
+  { family: 'Psalm Greek', files: both('open-fonts/greek'), letters: '391-3CE 1F01 1F31 1F51 1FE6', size: 84 },
+  { family: 'Irulegi', files: both('basque/irulegi'), letters: 'FF21-FF5A' },
+  { family: 'Blackletter', files: both('open-fonts/blackletter'), size: 112 },
+  { family: 'Civilite', files: both('french/civilite'), size: 124 },
+  { family: 'Duployan', files: both('open-fonts/duployan'), letters: '1BC00-1BC9F 2E3C' },
+  {
+    family: 'Noto Sans Cuneiform',
+    files: ['cuneiform/noto-sans-cuneiform.woff2'],
+    letters: '20 A0 12000-1247F',
+  },
+  {
+    family: 'Noto Sans Egyptian Hieroglyphs',
+    files: ['egyptian/noto-sans-egyptian-hieroglyphs.woff2'],
+    letters: '20 A0 13000-1342F',
+    size: 125, // birds and people need more room than letters
+  },
+  { family: 'Modi', files: single('open-fonts/modi'), letters: '11600-1165F', size: 118 },
+  { family: 'Kandevi', files: both('konkani/kandevi'), letters: '0900-097F', size: 112 },
+  { family: 'Lai Sue Thai', files: both('lai-sue-thai/lai-sue-thai'), letters: 'E01-E5B 200B-200D 2060' },
+  {
+    family: 'Maya Blocks',
+    files: both('maya/maya-blocks'),
+    letters: '20 A0 2BC FF41-FF5A 1D2E0-1D2F3',
+    size: 118, // a block holds two signs
+  },
+  { family: 'Oracle Bone Early', files: both('oracle-bone/oracle-bone-early'), letters: '20 A0 4E00-9FFF', size: 128 },
+  { family: 'Oracle Bone Late', files: both('oracle-bone/oracle-bone-late'), letters: '20 A0 4E00-9FFF', size: 122 },
+  { family: 'Mahajani', files: single('open-fonts/mahajani'), letters: '11150-1117F', size: 112 },
+  { family: 'Kaithi', files: single('open-fonts/kaithi'), letters: '11080-110CF', size: 112 },
+  { family: 'Shavian', files: single('open-fonts/shavian'), letters: '10450-1047F', size: 108 },
+  { family: 'Balinese', files: both('open-fonts/balinese'), letters: '1B00-1B7F 200C' },
+  { family: 'Basahan', files: single('open-fonts/basahan'), letters: '1700-171F 1735-1736', size: 112 },
+  { family: 'Sudanic', files: both('open-fonts/sudanic'), letters: '0600-06FF 0750-077F 200C-200D' },
+  { family: 'Runes', files: both('runes/runes'), letters: RUNES },
+  { family: 'Runes Staveless', files: both('runes/runes-staveless'), letters: RUNES, size: 118 },
+  { family: 'Runes Dalarna', files: both('runes/runes-dalarna'), letters: '20 A0 308 30A 16A0-16F8' },
+  { family: 'Samoan Glottal Stop', files: both('samoan/glottal-stop'), letters: '2BB', hasStandIn: true },
+  { family: 'Tibetan', files: both('open-fonts/tibetan'), letters: TIBETAN, size: 112 },
+  { family: 'Ume', files: both('open-fonts/ume'), letters: TIBETAN, size: 112 },
+  { family: 'Phags-pa', files: single('open-fonts/phags-pa'), letters: 'A840-A87F' },
+  { family: 'Soyombo', files: single('open-fonts/soyombo'), letters: '11A50-11AAF' },
+  { family: 'Zanabazar', files: single('open-fonts/zanabazar'), letters: '11A00-11A4F' },
+  { family: 'Bhutanese', files: single('open-fonts/bhutanese'), letters: TIBETAN, size: 112 },
+  { family: 'Joyig', files: single('open-fonts/joyig'), letters: TIBETAN, size: 146 },
+  { family: 'Mwangwego', files: single('open-fonts/mwangwego'), letters: '16E00-16E3F', size: 116 },
+];
+
+/** Which weights of a text each file of a font is for, by how many files there are. One is for all of them. */
+const WEIGHTS: Readonly<Record<number, readonly (string | undefined)[]>> = {
+  1: [undefined],
+  2: ['100 500', '600 900'],
+  4: PLEX_WEIGHTS.map(String),
+};
+
+const sourceOf = (file: string): string => `url('${file.startsWith('@') ? file : `./${file}`}') format('woff2')`;
+
+/** The rules of a font, one for each of its weights. */
+function rulesOf({ family, files = [], installed = [[], []], letters, size, hasStandIn }: ScriptFont): string[] {
+  // Fonts of other sites' packages are for scripts that most devices can draw meanwhile.
+  const waits = !hasStandIn && files.some((file) => !file.startsWith('@'));
+  const weights = WEIGHTS[files.length || installed.length];
+  return weights.map((weight, i) => {
+    const sources = [...(installed[i] ?? []).map((name) => `local('${name}')`), ...files.slice(i, i + 1).map(sourceOf)];
+    const declarations = {
+      'font-family': `'${family}'`,
+      'font-weight': weight,
+      'font-display': files.length ? (waits && 'block') || 'swap' : undefined,
+      'size-adjust': size && `${size}%`,
+      src: sources.join(', '),
+      'unicode-range': letters?.replace(/\S+/g, 'U+$&').replaceAll(' ', ', '),
+    };
+    const lines = Object.entries(declarations).filter(([, value]) => value);
+    return `@font-face { ${lines.map(([name, value]) => `${name}: ${value};`).join(' ')} }`;
+  });
+}
+
+/** fontFaces.css, before it is laid out. */
+export const fontFaces = (): string => SCRIPT_FONTS.flatMap(rulesOf).join('\n');

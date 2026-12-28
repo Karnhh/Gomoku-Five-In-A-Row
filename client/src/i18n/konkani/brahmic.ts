@@ -3,6 +3,7 @@
 import type { Syllable } from '../devanagari/syllables.ts';
 import { spoken } from './speech.ts';
 import { inOrder, LetterTable } from '../letterTable.ts';
+import { applied, type Rules } from '../rules.ts';
 import { WORD } from './romi.ts';
 
 const SILENT = '्';
@@ -18,46 +19,67 @@ const LETTER_OF_SIGN: Record<string, string> = {
 const SHORT: Record<string, string> = { 'े': 'ॆ', 'ो': 'ॊ' };
 const SHORT_AT_END: Record<string, string> = { ...SHORT, 'ी': 'ि', 'ू': 'ु' };
 
-function vowelOf({ vowel, nasal }: Syllable, next?: Syllable, after?: Syllable): string {
-  if (!next) return SHORT_AT_END[vowel!] ?? vowel!;
-  const isClosed = nasal || (next.vowel === null && after) || next.consonants.includes(SILENT);
-  return (isClosed && SHORT[vowel!]) || vowel!;
+const isClosed = ({ nasal }: Syllable, next: Syllable, after?: Syllable): boolean =>
+  nasal || (next.vowel === null && !!after) || next.consonants.includes(SILENT);
+
+/** What becomes of the long vowels of a syllable. */
+function shortened(syllable: Syllable, next?: Syllable, after?: Syllable): Record<string, string> {
+  if (!next) return SHORT_AT_END;
+  return isClosed(syllable, next, after) ? SHORT : {};
 }
 
 /** The English vowels of "camera" and "bot", which these scripts write in their own way. */
-type Foreign = Readonly<Record<'ॅ' | 'ॉ', readonly [sign: string, letter: string]>>;
+type Foreign = ReadonlyMap<string, readonly [sign: string, letter: string]>;
 
-/** A word as it is spoken, in Devanagari with the marks of the other script, then moved to its block. */
-function inBlock(word: string, by: number, foreign: Foreign, finish: (written: string) => string): string {
-  const syllables = spoken(word);
-  const written = syllables
-    .map((syllable, i) => {
-      const consonants = syllable.consonants.replaceAll('ऱ', 'र');
-      if (syllable.vowel === null) return consonants + SILENT;
-      const own = foreign[syllable.vowel as keyof Foreign];
-      const vowel = vowelOf(syllable, syllables[i + 1], syllables[i + 2]);
-      const letters = own ? own[consonants ? 0 : 1] : consonants ? vowel : LETTER_OF_SIGN[vowel];
-      return consonants + letters + (syllable.nasal ? DOT : '');
-    })
-    .join('');
-  return moved(finish(written), by);
+/** A script whose letters stand in the order of Devanagari, so far behind them. */
+class SisterScript {
+  readonly #distance: number;
+  readonly #foreign: Foreign;
+  readonly #finish: (written: string) => string;
+
+  constructor(distance: number, foreign: Foreign, finish = (written: string) => written) {
+    this.#distance = distance;
+    this.#foreign = foreign;
+    this.#finish = finish;
+  }
+
+  /** Every word as it is spoken, in Devanagari with the marks of the other script, then moved to its block. */
+  write(text: string): string {
+    return text.replace(WORD, (word) => {
+      const written = spoken(word).map((syllable, i, all) => this.#syllable(syllable, all[i + 1], all[i + 2]));
+      return moved(this.#finish(written.join('')), this.#distance);
+    });
+  }
+
+  #syllable(syllable: Syllable, next?: Syllable, after?: Syllable): string {
+    const consonants = syllable.consonants.replaceAll('ऱ', 'र');
+    const heard = syllable.vowel;
+    if (heard === null) return consonants + SILENT;
+    const vowel = shortened(syllable, next, after)[heard] ?? heard;
+    const [sign, letter] = this.#foreign.get(heard) ?? [vowel, LETTER_OF_SIGN[vowel]];
+    return consonants + (consonants ? sign : letter) + (syllable.nasal ? DOT : '');
+  }
 }
 
-const KANNADA: Foreign = { 'ॅ': ['्या', 'आ्य'], 'ॉ': ['ा', 'आ'] };
-const MALAYALAM: Foreign = { 'ॅ': ['्या', 'आ'], 'ॉ': ['ो', 'ओ'] };
+const KANNADA: Foreign = new Map([
+  ['ॅ', ['्या', 'आ्य']],
+  ['ॉ', ['ा', 'आ']],
+]);
+const MALAYALAM: Foreign = new Map([
+  ['ॅ', ['्या', 'आ']],
+  ['ॉ', ['ो', 'ओ']],
+]);
 
 /** Before a stop, the dot of Malayalam is the nasal of the same place in the mouth: കൊങ്കണി. */
-const NASALS: readonly (readonly [stops: string, nasal: string])[] = [
-  ...([
-    ['कखगघ', 'ङ'],
-    ['चछजझ', 'ञ'],
-    ['टठडढ', 'ण'],
-    ['तथदध', 'न'],
-    ['पफबभ', 'म'],
-  ] as const),
+const NASALS: Rules = [
+  [/ं(?=[कखगघ])/g, `ङ${SILENT}`],
+  [/ं(?=[चछजझ])/g, `ञ${SILENT}`],
+  [/ं(?=[टठडढ])/g, `ण${SILENT}`],
+  [/ं(?=[तथदध])/g, `न${SILENT}`],
+  [/ं(?=[पफबभ])/g, `म${SILENT}`],
 ];
 /** Consonants without a vowel have a shape of their own, unless they join the next one. */
-const CHILLU: readonly (readonly [RegExp, string])[] = [
+const CHILLU: Rules = [
   [/म्(?!\p{L})/gu, DOT],
   [/ण्(?![टठडढणयमव])/g, 'ൺ'],
   [/न्(?![तथदधनमयवह])/g, 'ൻ'],
@@ -66,17 +88,13 @@ const CHILLU: readonly (readonly [RegExp, string])[] = [
   [/ळ्(?![ळयव])/g, 'ൾ'],
 ];
 
-const joinedNasals = (written: string): string =>
-  CHILLU.reduce(
-    (text, [silent, sign]) => text.replace(silent, sign),
-    NASALS.reduce((text, [stops, nasal]) => text.replace(new RegExp(`ं(?=[${stops}])`, 'g'), nasal + SILENT), written),
-  );
+const joinedNasals = (written: string): string => applied(CHILLU, applied(NASALS, written));
 
-export const inKannada = (text: string): string =>
-  text.replace(WORD, (word) => inBlock(word, 0x380, KANNADA, (written) => written));
+const KANNADA_SCRIPT = new SisterScript(0x380, KANNADA);
+export const inKannada = (text: string): string => KANNADA_SCRIPT.write(text);
 
-export const inMalayalam = (text: string): string =>
-  text.replace(WORD, (word) => inBlock(word, 0x400, MALAYALAM, joinedNasals));
+const MALAYALAM_SCRIPT = new SisterScript(0x400, MALAYALAM, joinedNasals);
+export const inMalayalam = (text: string): string => MALAYALAM_SCRIPT.write(text);
 
 /** Modi has its letters in the order of Devanagari, and one sign each for both kinds of i and of u. */
 const MODI = new LetterTable(

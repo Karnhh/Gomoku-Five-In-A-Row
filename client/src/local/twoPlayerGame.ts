@@ -1,5 +1,15 @@
-import { boardFromMoves, isFull, isValidMove, other, winningLine } from '@gomoku/shared/rules';
-import type { Player } from '@gomoku/shared/rules';
+import {
+  BLACK,
+  WHITE,
+  boardFromMoves,
+  isFull,
+  isValidMove,
+  other,
+  playerAfter,
+  winningLine,
+} from '@gomoku/shared/rules';
+import type { Board, Player } from '@gomoku/shared/rules';
+import { MINUTE_MS, timeLeft } from '@gomoku/shared/time';
 
 interface Result {
   winner: Player | 0;
@@ -18,23 +28,31 @@ export interface TwoPlayerGame {
   readonly result: Result | null;
 }
 
-export function startTwoPlayerGame(bot: boolean, blackIs: 0 | 1, minutes: number, now: number): TwoPlayerGame {
-  const ms = minutes * 60_000;
+/** What is chosen before a game; `minutes` is each player's thinking time, 0 = no clock. */
+type TwoPlayerSetup = Pick<TwoPlayerGame, 'bot' | 'blackIs'> & { minutes: number };
+
+export function startTwoPlayerGame({ bot, blackIs, minutes }: TwoPlayerSetup, now: number): TwoPlayerGame {
+  const ms = minutes * MINUTE_MS;
   return { bot, blackIs, moves: [], clock: ms > 0 ? [ms, ms] : null, turnStartedAt: now, result: null };
 }
 
-export const twoPlayerTurn = (game: TwoPlayerGame): Player => (game.moves.length % 2 === 0 ? 1 : 2);
+export const twoPlayerTurn = (game: TwoPlayerGame): Player => playerAfter(game.moves.length);
 
-const botColor = (game: TwoPlayerGame): Player => (game.blackIs === 1 ? 1 : 2);
+/** Which player (0 or 1) holds a color. */
+export function holderOf({ blackIs }: TwoPlayerGame, color: Player): 0 | 1 {
+  if (color === BLACK) return blackIs;
+  return blackIs === 0 ? 1 : 0;
+}
+
+const botColor = (game: TwoPlayerGame): Player => (game.blackIs === 1 ? BLACK : WHITE);
 
 export const isBotTurn = (game: TwoPlayerGame): boolean => game.bot && twoPlayerTurn(game) === botColor(game);
 
 export function twoPlayerClock(game: TwoPlayerGame, now: number): TwoPlayerGame['clock'] {
   if (!game.clock || game.result) return game.clock;
-  const clock: [number, number] = [...game.clock];
-  const index = twoPlayerTurn(game) - 1;
-  clock[index] = Math.max(0, clock[index] - Math.max(0, now - game.turnStartedAt));
-  return clock;
+  const [black, white] = game.clock;
+  const left = (ms: number) => timeLeft(ms, game.turnStartedAt, now);
+  return twoPlayerTurn(game) === BLACK ? [left(black), white] : [black, left(white)];
 }
 
 export function expireTwoPlayerTurn(game: TwoPlayerGame, now: number): TwoPlayerGame {
@@ -45,10 +63,22 @@ export function expireTwoPlayerTurn(game: TwoPlayerGame, now: number): TwoPlayer
     : game;
 }
 
+/** What the stone just placed on `cell` did: made five, filled the board, or neither. */
+function resultOf(board: Board, cell: number, mover: Player): Result | null {
+  const line = winningLine(board, cell);
+  if (line) return { winner: mover, reason: 'five', line };
+  return isFull(board) ? { winner: 0, reason: 'draw' } : null;
+}
+
+/** A stone on a point, meant for the position the player or the bot was looking at. */
+interface Placement {
+  cell: number;
+  expectedMoves: TwoPlayerGame['moves'];
+}
+
 export function placeTwoPlayerMove(
   game: TwoPlayerGame,
-  cell: number,
-  expectedMoves: TwoPlayerGame['moves'],
+  { cell, expectedMoves }: Placement,
   now: number,
 ): TwoPlayerGame {
   if (game.result || game.moves !== expectedMoves) return game;
@@ -58,43 +88,37 @@ export function placeTwoPlayerMove(
   if (!isValidMove(board, cell)) return game;
   const mover = twoPlayerTurn(game);
   board[cell] = mover;
-  const line = winningLine(board, cell);
-  const result: Result | null = line
-    ? { winner: mover, reason: 'five', line }
-    : isFull(board)
-      ? { winner: 0, reason: 'draw' }
-      : null;
   return {
     ...game,
     moves: [...game.moves, cell],
     clock: twoPlayerClock(game, now),
     turnStartedAt: now,
-    result,
+    result: resultOf(board, cell, mover),
   };
 }
 
-function undoIndex(game: TwoPlayerGame): number {
+/** How many moves stay after a take-back, or -1 if there is none. Against the bot its answer goes as well. */
+function movesAfterUndo(game: TwoPlayerGame): number {
   const last = game.moves.length - 1;
   if (last < 0 || game.result?.reason === 'time' || game.result?.reason === 'resign') return -1;
-  if (game.bot && last % 2 !== game.blackIs) return last - 1;
-  return last;
+  const botMovedLast = game.bot && playerAfter(last) === botColor(game);
+  return botMovedLast ? last - 1 : last;
 }
 
-export const canUndoTwoPlayerMove = (game: TwoPlayerGame): boolean => undoIndex(game) >= 0;
+export const canUndoTwoPlayerMove = (game: TwoPlayerGame): boolean => movesAfterUndo(game) >= 0;
 
 export function undoTwoPlayerMove(game: TwoPlayerGame, now: number): TwoPlayerGame {
   const settled = expireTwoPlayerTurn(game, now);
   if (settled !== game) return settled;
-  const index = undoIndex(game);
-  return index < 0
-    ? game
-    : {
-        ...game,
-        moves: game.moves.slice(0, index),
-        clock: twoPlayerClock(game, now),
-        turnStartedAt: now,
-        result: null,
-      };
+  const kept = movesAfterUndo(game);
+  if (kept < 0) return game;
+  return {
+    ...game,
+    moves: game.moves.slice(0, kept),
+    clock: twoPlayerClock(game, now),
+    turnStartedAt: now,
+    result: null,
+  };
 }
 
 export function resignTwoPlayerGame(game: TwoPlayerGame, now: number): TwoPlayerGame {
