@@ -105,8 +105,8 @@ export class Host {
     const isOpening = !!request.headers.accept?.includes('text/html');
     if (isOpening) this.#open();
     const isLost = path.startsWith('/assets/') && !!this.#lost?.test(path);
+    if (isLost && this.#because === 'silence') return;
     if (isLost && this.#because === 'network') request.socket.destroy();
-    else if (isLost && this.#because === 'silence') return;
     else if (isLost || !sendFile(path, response)) this.#sendPage(response, isOpening);
   }
 
