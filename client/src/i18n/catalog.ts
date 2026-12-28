@@ -115,14 +115,14 @@ export const allLanguages = [
     font: { family: 'Irulegi', letter: 'ａ' },
     traits: [...LONG_WORDS, 'natural-spacing'],
   },
-  { code: 'gl', name: 'Galego', numbersLike: 'de', traits: ['small-tables', 'paired-modes'] }, // 1.234,5; Chrome does not know it
+  { code: 'gl', name: 'Galego', numbersLike: 'de', traits: ['small-tables', 'smaller-tables', 'paired-modes'] }, // 1.234,5; Chrome does not know it
   { code: 'sv', name: 'Svenska' },
   { code: 'fi', name: 'Suomi', traits: [...LONG_WORDS, 'paired-modes'] },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
-  { code: 'pl', name: 'Polski', traits: ['small-tables'] },
+  { code: 'pl', name: 'Polski', traits: ['small-tables', 'smaller-tables'] },
   { code: 'sr', name: 'Српски', traits: LONG_WORDS },
   { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)', traits: LONG_WORDS },
-  { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de', traits: LONG_WORDS }, // 1.234,5; Chrome does not know it
+  { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de', traits: [...LONG_WORDS, 'paired-modes-small'] }, // 1.234,5; Chrome does not know it
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'it', name: 'Italiano' },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
@@ -742,7 +742,7 @@ export const allLanguages = [
     english: 'Chuukese',
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: a noun after a number stays as it is
-    traits: ['paired-modes'],
+    traits: ['small-tables', 'smaller-tables', 'paired-modes'],
   },
   {
     code: 'iu-Latn', // the Latin letters of Nunavut, without marks

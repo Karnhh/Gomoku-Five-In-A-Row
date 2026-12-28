@@ -4,8 +4,8 @@
   "fiveInRow": "Пет во низа",
   "playNow": "Играј сега",
   "exampleGame": "Пример за игра",
-  "pauseGameReplay": "Запри го повторувањето на играта",
-  "resumeGameReplay": "Продолжи го повторувањето на играта",
-  "gameReplay": "Повторување на играта",
+  "pauseGameReplay": "Запри го повторувањето",
+  "resumeGameReplay": "Продолжи го повторувањето",
+  "gameReplay": "Повторување",
   "move": "Потег {move}"
 }
