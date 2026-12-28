@@ -1,11 +1,13 @@
 // The sections of the theory page about the search: from the game as a tree to what the search cannot do.
 import { Link } from 'react-router-dom';
-import { DataTable, mono, num } from '../components/DataTable.tsx';
+import { DataTable } from '../components/DataTable.tsx';
 import { sup } from '../components/Sup.tsx';
+import { mono, num } from '../components/tableCells.ts';
 import { useLang } from '../i18n/index.tsx';
 import { numberLocales } from '../i18n/languages.ts';
-import { CandidateDemo, DeepeningDemo, EvalDemo, OrderingBench } from './EngineDemos.tsx';
+import { CandidateDemo, EvalDemo } from './EngineDemos.tsx';
 import MinimaxDemo from './MinimaxDemo.tsx';
+import { DeepeningDemo, OrderingBench } from './SearchDemos.tsx';
 
 export function GameTree() {
   const { t } = useLang();
