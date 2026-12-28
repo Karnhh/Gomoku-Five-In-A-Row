@@ -51,7 +51,7 @@
   "noClock": "საათსიზ",
   "min": "{minutes} დეყ",
   "sec": "{seconds} სან",
-  "secChoice": "{seconds} სან",
+  "secChoice": "{seconds} s",
   "showNextMoveAdviceCan": "ნოვბეთი გედიშ უჩუნ მესლეჰეთი გოსთერ (ოჲუნ ვახთი დეჲიშმექ ოლარ)",
   "tapTwiceToConfirmMove": "გედიში თესდიყლემექ უჩუნ იქი დეფე თოხუნ",
   "startGame": "ოჲუნა ბაშლა",

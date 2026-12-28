@@ -155,3 +155,11 @@ test('a Georgian ending stays with its word, and long words get soft hyphens', (
   assert.equal(keepTogether('მოჭრა', 'ka'), 'მოჭრა');
   assert.equal(plainSpaces(keepTogether('საანალიზო დაფა', 'ka')), 'საანალიზო დაფა');
 });
+
+test('a consonant of two letters is never divided, and a divided word still keeps its number', () => {
+  const divided = (text: string, lang: string) => keepTogether(text, lang).replaceAll('\u00ad', '·').replaceAll(N, '_');
+  assert.equal(divided('Hilingon', 'bik'), 'Hili·ngon');
+  assert.equal(divided('Pošaljite', 'sr-Latn'), 'Poša·ljite');
+  assert.equal(divided('khatarnaak', 'bho-Latn'), 'kha·tar·naak');
+  assert.equal(divided('Parakawat 1 enot', 'bik'), 'Para·ka·wat_1 enot');
+});

@@ -295,7 +295,9 @@
       :lang(dz-Latn),
       :lang(tet),
       [lang='bho-Latn'],
+      [lang|='az'],
       [lang|='ban'],
+      [lang|='bik'],
       [lang|='eo'],
       [lang|='eu'],
       [lang|='fr'],
@@ -317,7 +319,9 @@
       :lang(dz-Latn),
       :lang(tet),
       [lang='bho-Latn'],
+      [lang|='az'],
       [lang|='ban'],
+      [lang|='bik'],
       [lang|='eo'],
       [lang|='eu'],
       [lang|='fr'],
@@ -332,10 +336,31 @@
   }
 }
 @media (max-width: 340px) {
-  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], [lang|='sr'], [lang|='ban'], :lang(ne), :lang(tet)) .data-table {
+  :root:is(
+      [lang|='tum'],
+      [lang|='kok'],
+      [lang|='eu'],
+      [lang|='sr'],
+      [lang|='az'],
+      [lang|='ban'],
+      [lang|='bik'],
+      :lang(ne),
+      :lang(tet)
+    )
+    .data-table {
     font-size: 12px;
   }
-  :root:is([lang|='tum'], [lang|='kok'], [lang|='eu'], [lang|='sr'], [lang|='ban'], :lang(ne), :lang(tet))
+  :root:is(
+      [lang|='tum'],
+      [lang|='kok'],
+      [lang|='eu'],
+      [lang|='sr'],
+      [lang|='az'],
+      [lang|='ban'],
+      [lang|='bik'],
+      :lang(ne),
+      :lang(tet)
+    )
     .data-table
     :is(th, td) {
     padding-inline: 2px;

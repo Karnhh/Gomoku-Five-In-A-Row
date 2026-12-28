@@ -31,3 +31,11 @@
   --mono: 'IBM Plex Mono', 'Armenian', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
 }
+/* On the narrowest phones the news beside "Advice" may divide its words: georgian.css. */
+@media (max-width: 340px) {
+  [lang='az-Armn'] .play-side .hint-peek {
+    hyphens: manual;
+    -webkit-hyphens: manual;
+    overflow-wrap: anywhere; /* Safari does not measure again when only "hyphens" changes */
+  }
+}

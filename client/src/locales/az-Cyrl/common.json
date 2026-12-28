@@ -51,7 +51,7 @@
   "noClock": "Саатсыз",
   "min": "{minutes} дәг",
   "sec": "{seconds} сан",
-  "secChoice": "{seconds} сан",
+  "secChoice": "{seconds} s",
   "showNextMoveAdviceCan": "Нөвбәти ҝедиш үчүн мәсләһәти ҝөстәр (ојун вахты дәјишмәк олар)",
   "tapTwiceToConfirmMove": "Ҝедиши тәсдигләмәк үчүн ики дәфә тохун",
   "startGame": "Ојуна башла",

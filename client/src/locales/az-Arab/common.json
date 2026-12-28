@@ -51,7 +51,7 @@
   "noClock": "ساعتسیز",
   "min": "{minutes} دقیقه",
   "sec": "{seconds} ثانیه",
-  "secChoice": "{seconds} ثانیه",
+  "secChoice": "{seconds} s",
   "showNextMoveAdviceCan": "نوبتی گئدیش اۆچون مصلحتی گؤستر (اویون واختی دییشمک اولار)",
   "tapTwiceToConfirmMove": "گئدیشی تصدیقلمک اۆچون ایکی دفعه توخون",
   "startGame": "اویونا باشلا",

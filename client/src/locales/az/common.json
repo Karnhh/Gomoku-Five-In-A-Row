@@ -51,7 +51,7 @@
   "noClock": "Saatsız",
   "min": "{minutes} dəq",
   "sec": "{seconds} san",
-  "secChoice": "{seconds} san",
+  "secChoice": "{seconds} s",
   "showNextMoveAdviceCan": "Növbəti gediş üçün məsləhəti göstər (oyun vaxtı dəyişmək olar)",
   "tapTwiceToConfirmMove": "Gedişi təsdiqləmək üçün iki dəfə toxun",
   "startGame": "Oyuna başla",

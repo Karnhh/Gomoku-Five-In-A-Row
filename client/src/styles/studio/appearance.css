@@ -36,7 +36,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 180px;
+  max-width: 200px;
   min-height: var(--control-height);
   padding: 0 12px;
   border: 0;
@@ -202,6 +202,17 @@
   }
   .nav a.link {
     padding-inline: 8px;
+  }
+}
+/* Wide letters, or a long name of the language, in windows that are not wide. */
+@media (min-width: 781px) and (max-width: 1080px) {
+  :is([lang='ban-Bali'], [lang='az-Armn'], [lang='az-Geor']) .nav a.link {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  :is([lang='az-Armn'], [lang='az-Geor']) .lang-trigger {
+    padding-inline: 6px;
+    font-size: 14px;
   }
 }
 /* Phones: the code stands in for the name, so a long name never pushes the menu around. */
