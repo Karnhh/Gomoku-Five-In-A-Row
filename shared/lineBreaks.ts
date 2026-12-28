@@ -78,20 +78,21 @@ const placeOf = (found: readonly (string | number)[]) => {
   return { at: Number(at), whole: String(whole) };
 };
 
+/** A number stays with the word in front of it. */
+const WITH_LAST = tie(/([\p{L}\p{M}]) (?=\p{Nd})/u);
 /**
  * For a text whose words are not listed here: a number stays with the words on both sides. Behind `labels` it only
  * stays with the label, so that a button can divide "Ludanto 1 | unue".
  */
 function bothSides(labels?: string): LineRules {
   const withNext = tie(`(${DIGIT}) (?=\\p{L})`);
-  const withLast = tie(/([\p{L}\p{M}]) (?=\p{Nd})/u);
-  if (!labels) return { numbers: [withNext, withLast] };
+  if (!labels) return { numbers: [withNext, WITH_LAST] };
   const labelBefore = new RegExp(`(?:${labels})[ ${NBSP}]$`, 'u');
   const unlessLabeled: Replace = (match, digit, ...rest) => {
     const { at, whole } = placeOf(rest);
     return labelBefore.test(whole.slice(0, at)) ? match : digit + NBSP;
   };
-  return { numbers: [[withNext[0], unlessLabeled], withLast] };
+  return { numbers: [[withNext[0], unlessLabeled], WITH_LAST] };
 }
 const BOTH_SIDES = bothSides();
 /** The same for a script with a full stop of its own. */
@@ -138,6 +139,14 @@ const KONKANI_SYLLABLE = between([
   ['[\\p{L}’]{2}[aeiou]', '(?:ll|nn|tth?|ddh?|[^aeiou’\\P{L}]h?)[aeiou][\\p{L}’]+'],
   ['[\\p{L}’]{2}[aeiou](?:ll|nn|[lnrsmkpxvb])', '(?:ll|nn|tth?|ddh?|[^aeiouhy’\\P{L}]h?)[aeiou][\\p{L}’]+'],
 ]);
+
+/** Behind a vowel. What starts a Bemba syllable may be a nasal, a consonant and a glide: "i-nta-mpu-lo", "ama-lwe". */
+const BEMBA_SYLLABLE = between([['\\p{L}{2}[aeiou]', '[nm]?(?:sh|[^aeiou\\P{L}])[wy]?[aeiou]\\p{L}']]);
+/** Behind a vowel, or behind the consonant that closes the syllable. "tl", "tz", "ch", "hu" and "qu" are one sound. */
+const NAHUATL_SYLLABLE = between(
+  [['\\p{L}{2}[aeiouí](?:t[lz]|ch|[^aeiouíhq\\P{L}])?', '(?:t[lz]|ch|[hq]u|[^aeiouíhq\\P{L}])[aeiouí]\\p{L}']],
+  't[lz]|ch|[hq]u',
+);
 
 const KONKANI: LineRules = {
   // a case ending behind Latin letters: "AI क", "MAX चे"
@@ -192,6 +201,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     words: [join(/([\u1b00-\u1b44])(?=\p{L}\u1b44(?!\p{L}))/gu)],
     ownFullStop: true,
   },
+  bem: divided(BEMBA_SYLLABLE, '[Kk]ateya'),
   bho: SENTENCES,
   'bho-Kthi': SENTENCES,
   'bho-Latn': divided(syllables('aeiou', '(?:chh|[^aeiou\\P{L}]h?)', '[^aeiou\\P{L}]h')),
@@ -201,6 +211,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'bo-x-ume': TIBETAN,
   dz: TIBETAN,
   'dz-x-joyig': TIBETAN,
+  bua: divided(syllables('аэиоуүөыеёюя'), '[Нн]аадагша'),
+  chk: bothSides('[Cc]hon urumwot'),
   cnh: {
     // a number stands behind what it counts: "lung 5"
     numbers: [
@@ -303,6 +315,11 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     words: [BASQUE_SYLLABLE],
   },
   'eu-x-irulegi': BOTH_SIDES,
+  fi: {
+    ...divided(syllables('aeiouyäö'), '[Pp]elaaja'),
+    // "15 × 15 -laudalle": the hyphen joins a word to a number of several parts
+    numbers: [...(bothSides('[Pp]elaaja').numbers ?? []), [/(\p{Nd}) -(?=\p{L})/gu, `$1${NBSP}-${JOINER}`]],
+  },
   fr: {
     numbers: [
       counted(
@@ -314,6 +331,10 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     ],
   },
   'fr-Dupl': SENTENCES,
+  gl: bothSides('[Xx]ogador'),
+  // what is counted comes first, "minitsit 5"; with the long word behind it too, a line would not fit a small phone
+  'iu-Latn': { ...divided(syllables('aiu', '(?:ng|[^aiu\\P{L}])', 'ng')), numbers: [WITH_LAST] },
+  jam: bothSides('[Pp]lieya'),
   kok: KONKANI,
   'kok-x-kandevi': KONKANI,
   'kok-Arab': BOTH_SIDES,
@@ -321,6 +342,11 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'kok-Latn': divided(KONKANI_SYLLABLE),
   'kok-Mlym': divided(KONKANI_AKSHARA),
   'kok-Modi': divided(KONKANI_AKSHARA),
+  mai: SENTENCES,
+  mh: bothSides('[Rr]i-ikkure'),
+  mi: bothSides('[Kk]aitākaro'),
+  mk: divided(syllables('аеиоу'), '[Ии]грач'),
+  nhe: divided(NAHUATL_SYLLABLE, '[Mm]ahuiltijquetl'),
   nl: DUTCH,
   'nl-Latf': DUTCH,
   nus: NUER,
@@ -396,6 +422,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  tr: divided(syllables('aâeıioöuü'), '[Oo]yuncu'),
   tum: TUMBUKA,
   'tum-x-old': TUMBUKA,
   udm: {

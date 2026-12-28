@@ -1,0 +1,6 @@
+/* Marshallese: the letters m̧, n̄ and o̧ are a letter and a mark, which many fonts put beside it. This small font has them
+   as one sign each: font/ has its source. */
+[lang|='mh'] {
+  --font: 'Marked Letters', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  font-family: var(--font);
+}

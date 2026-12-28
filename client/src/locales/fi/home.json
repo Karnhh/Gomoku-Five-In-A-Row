@@ -1,0 +1,11 @@
+{
+  "tagline": "Asettakaa vuorotellen kiviä 15 × 15 -laudalle.\nViisi kiveä suoraan mihin tahansa suuntaan voittaa.",
+  "taglineNarrow": "Asettakaa vuorotellen kiviä\n15 × 15 -laudalle.\nViisi kiveä suoraan mihin\ntahansa suuntaan voittaa.",
+  "fiveInRow": "Viiden suora",
+  "playNow": "Pelaa heti",
+  "exampleGame": "Esimerkkipeli",
+  "pauseGameReplay": "Keskeytä pelin toisto",
+  "resumeGameReplay": "Jatka pelin toistoa",
+  "gameReplay": "Pelin toisto",
+  "move": "Siirto {move}"
+}

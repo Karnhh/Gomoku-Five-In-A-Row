@@ -227,6 +227,10 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 
 `nus` and `nus-Arab`. [`nus.md`](nus.md) has the words chosen, the forms of the verb that the texts use, and where the Arabic signs come from.
 
+## Languages in one way of writing
+
+These have one entry each. Their pages name the words chosen, the reader’s “you” and what a new text must mind: [Turkish](tr.md), [Finnish](fi.md), [Galician](gl.md), [Macedonian](mk.md), [Māori](mi.md), [Bemba](bem.md), [Jamaican Patois](jam.md), [Maithili](mai.md), [Inuktitut](iu-Latn.md), [Buryat](bua.md), [Marshallese](mh.md), [Chuukese](chk.md), [Nahuatl of the Eastern Huasteca](nhe.md).
+
 ## Dutch
 
 - The reader is `je`. The friend in a room is `je vriend`; where a sentence would need he or she it says `je vriend` again.
@@ -321,6 +325,6 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 
 ## Languages and fonts
 
-All languages are complete and have the same standing. [`ace.md`](ace.md), [`ar.md`](ar.md), [`bci.md`](bci.md), [`bo.md`](bo.md), [`cnh.md`](cnh.md), [`dv.md`](dv.md), [`dz.md`](dz.md), [`eu.md`](eu.md), [`fr.md`](fr.md), [`fur.md`](fur.md), [`hrx.md`](hrx.md), [`kok.md`](kok.md), [`sat.md`](sat.md), [`ss.md`](ss.md), [`tcy.md`](tcy.md), [`tum.md`](tum.md), [`udm.md`](udm.md), [`zgh-Tfng.md`](zgh-Tfng.md), [`yua.md`](yua.md), [`yua-Maya.md`](yua-Maya.md), [`th-x-laisue.md`](th-x-laisue.md), [`ty.md`](ty.md), [`egy-Egyp.md`](egy-Egyp.md), [`sux-Xsux.md`](sux-Xsux.md), [`akk-Xsux.md`](akk-Xsux.md), [`runes.md`](runes.md) and [`och-x-oracle.md`](och-x-oracle.md) explain the words chosen in twenty-six of them.
+All languages are complete and have the same standing. The pages in this folder explain the words chosen in most of them.
 
 The site ships Latin, Greek, Thai and Tibetan letters, blackletter, Civilité, Duployé’s shorthand, Lai Sue Thai, Modi, Kandevi, the signs of Irulegi, Ol Chiki, Thaana, Mwangwego, Kufic, Hebrew, Syriac, Samaritan, Nabataean, Safaitic, Musnad, ʼPhags-pa, Soyombo, Zanabazar’s script, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).

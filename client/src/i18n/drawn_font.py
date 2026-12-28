@@ -10,7 +10,7 @@ from strokes import ROUND, curves, flatten, outlines
 # All sizes are in a thousandth of the font size.
 HEIGHT = 698  # as the capitals of IBM Plex Sans
 LINES = 1116, -534  # the top and the foot of a line: as IBM Plex Sans Thai, whose lines the pages share
-STYLES = {400: 'Regular', 700: 'Bold'}
+STYLES = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'}
 
 
 def enlarged(larger):

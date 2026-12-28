@@ -1,0 +1,11 @@
+{
+  "tagline": "15 × 15 tahtaya sırayla taş koyun.\nBeş taşı herhangi bir yönde dizen kazanır.",
+  "taglineNarrow": "15 × 15 tahtaya\nsırayla taş koyun.\nBeş taşı herhangi bir\nyönde dizen kazanır.",
+  "fiveInRow": "Yan yana beş taş",
+  "playNow": "Hemen oyna",
+  "exampleGame": "Örnek oyun",
+  "pauseGameReplay": "Oyun tekrarını duraklat",
+  "resumeGameReplay": "Oyun tekrarını sürdür",
+  "gameReplay": "Oyun tekrarı",
+  "move": "Hamle {move}"
+}

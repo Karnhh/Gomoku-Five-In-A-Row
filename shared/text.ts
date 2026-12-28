@@ -36,6 +36,10 @@ const JA_BEFORE = /([第各約さ家\u30a1-\u30ff])(?=\d)/g;
 /** counters of two letters, which stay whole too, in Cantonese "5分鐘" */
 const JA_COUNTER = /(\d\u2060[手回人か番分])(?=[目所用鐘])/g;
 
+/** a short ending behind digits, an abbreviation or a name: "2-ply", "3-dən", "AI-up", "Google-a", "Mac-у" */
+const SHORT_ENDING =
+  /((?:[\p{Nd}⁰¹²³⁴-⁹\p{Lu}]|Eval|Google)-|\p{Script=Latin}-(?=\p{Script=Cyrillic}))(?=\p{Ll}{1,4}(?!\p{L}))/gu;
+
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
 
@@ -63,6 +67,7 @@ const gluedMarks = (text: string, ownFullStop = false): string => {
   const glued = text
     .replace(IN_A_ROW, (goal) => goal.replaceAll(' ', NBSP))
     .replace(TIGHT_RANGE, `$1${JOINER}`)
+    .replace(SHORT_ENDING, `$1${JOINER}`)
     .replace(LOOSE_MARK, `${NBSP}$1`)
     .replace(TH_REPEAT, NBSP);
   return ownFullStop ? glued.replace(TIED_MARK, `${JOINER}$&`) : glued;
