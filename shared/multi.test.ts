@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLabel } from './rules.ts';
-import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, validPlayerCount } from './multi.ts';
+import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, isPlayerCount } from './multi.ts';
 
 const L = (s: string) => parseLabel(s)!;
 
@@ -24,8 +24,8 @@ test('players take turns 1…n and wrap round, past those who left', () => {
 test('3 to 8 players are allowed', () => {
   assert.equal(MIN_PLAYERS, 3);
   assert.equal(MAX_PLAYERS, 8);
-  assert.ok(validPlayerCount(3) && validPlayerCount(8));
-  assert.ok(!validPlayerCount(2) && !validPlayerCount(9) && !validPlayerCount(4.5));
+  assert.ok(isPlayerCount(3) && isPlayerCount(8));
+  assert.ok(!isPlayerCount(2) && !isPlayerCount(9) && !isPlayerCount(4.5));
 });
 
 test('the board stores each stone as its player number', () => {

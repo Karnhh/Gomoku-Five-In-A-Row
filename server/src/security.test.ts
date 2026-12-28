@@ -1,4 +1,4 @@
-// Tests for the defences in security.ts and how the routes use them: hashed seat
+// Tests for the defenses of the server and how the routes use them: hashed seat
 // tokens, rate limits, room-code checks, security headers and the spectator cap.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,8 +7,10 @@ import { isRoomCode } from '@gomoku/shared/room';
 import { createApp } from './app.ts';
 import { MAX_WATCHERS, spectatorPoll } from './presence.ts';
 import { newCode } from './roomCodes.ts';
-import { RATE_RULES, RateLimiter, clientNetwork, hashToken, sameSecret, shutOut, tokenMatches } from './security.ts';
-import { MemoryStore } from './store.ts';
+import { RATE_RULES, RateLimiter, clientNetwork } from './rateLimits.ts';
+import { shutOut } from './security.ts';
+import { hashToken, sameSecret, tokenMatches } from './tokens.ts';
+import { MemoryStore } from './memoryStore.ts';
 import { testApi } from './testApi.ts';
 
 const store = new MemoryStore();

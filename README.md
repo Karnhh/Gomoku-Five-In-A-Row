@@ -298,6 +298,7 @@ shared/   rules.ts            the rules: winningLine, isValidMove (used by clien
           multiroom.ts        types of the 3–8 player room API
           text.ts             line breaks: keeps a number together with what it counts
           lineBreaks.ts       what single languages add to that
+          check.ts, time.ts   whole numbers within bounds; seconds and minutes in milliseconds
 client/   Vite + React + TypeScript (the website)
   src/App.tsx                 the menu, the footer and the address of every page
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
@@ -321,18 +322,28 @@ server/   Express + TypeScript
   src/local.ts                runs the API on your machine
   src/game.ts                 two-player room logic as pure functions
   src/multigame.ts            3–8 player room logic as pure functions
-  src/store.ts                room storage and deployment-specific database selection
-  src/roomActions.ts          shared polls, joins, readiness checks and retries on conflicting updates
-  src/roomResult.ts           what an action on a room returns: the new room or an error
-  src/rooms.ts                two-player room routes (/api/rooms)
-  src/multirooms.ts           3–8 player room routes (/api/multi)
+  src/roomRoutes.ts           the routes of both kinds of room: polls, joins, actions, and retries on conflicting updates
+  src/rooms.ts                what is special to two-player rooms (/api/rooms)
+  src/multirooms.ts           what is special to 3–8 player rooms (/api/multi)
+  src/roomResult.ts           what an action on a room takes and returns: the new room or an error
+  src/store.ts                what a storage for rooms and logs can do
+  src/mongoStore.ts           storage in MongoDB
+  src/memoryStore.ts          storage in memory, for tests and local development
+  src/defaultStore.ts         which storage and which database this deployment uses
+  src/deployment.ts           where the server runs: the real site, a preview or your machine
   src/log.ts                  the fields of an event and of a finished game (see Logging)
   src/multiLog.ts             multiplayer event and finished-game records
-  src/http.ts                 helpers both room routers share (tokens, errors)
+  src/http.ts, status.ts      helpers of the routes, and the HTTP status codes
   src/roomCodes.ts            new room codes: the last character tells the two kinds of room apart
   src/presence.ts             who is still there: the polls of players and spectators
-  src/security.ts             security headers, rate limits, hashed seat tokens
-  src/vision.ts               board-reading route: calls the vision model (Gemini)
+  src/security.ts             security headers, and the country where the site is open
+  src/rateLimits.ts           rate limits, and how a client is told apart
+  src/tokens.ts               seat tokens and their hashes
+  src/vision.ts               board-reading route
+  src/visionModel.ts          which model reads pictures: Gemini, the stand-in, or none
+  src/gemini.ts               calls Gemini, and the next model when one is busy
+  src/pictures.ts             checks that an upload is a picture
+  src/regions.ts              where the Gemini terms require paid use
   scripts/bundle.mjs          bundles the server into one file for Vercel
   scripts/serve-bundle.mjs    runs that bundle on your machine
   scripts/vision-eval.ts      the board-reading experiment
@@ -473,7 +484,7 @@ The site has no accounts and no passwords; what it protects is who holds which s
 
 - **Seats:** a seat is opened by a 128-bit random token (made with Node's `crypto` or the browser's `crypto.getRandomValues`). The database stores only its SHA-256 hash, and tokens are compared in constant time, so a copy of the database hands out no seats.
 - **Access:** seat keys travel in an `Authorization` header. CORS limits browser origins. Protect the API separately. Scripts on this origin can read persisted keys. See [OWASP guidance on local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage).
-- **Rate limits** (`server/src/security.ts`), per client:
+- **Rate limits** (`server/src/rateLimits.ts`), per client:
 
   | What                                       | Limit                                                              |
   | ------------------------------------------ | ------------------------------------------------------------------ |
@@ -499,7 +510,7 @@ The API logs online play for analysis. Local games and move searches run in the 
 
 Events and summaries contain room identifiers, moves, timing and advice metadata. Raw seat keys are excluded from game logs. Live rooms hold hashes. Check infrastructure and provider logs separately. Document access, a retention period, deletion procedures and a privacy contact before launch.
 
-MongoDB collections used by `server/src/store.ts`:
+MongoDB collections used by `server/src/mongoStore.ts`:
 
 | Collection            | One document per                                           | Deleted automatically                |
 | --------------------- | ---------------------------------------------------------- | ------------------------------------ |
@@ -995,6 +1006,7 @@ shared/   rules.ts            กติกา: winningLine, isValidMove (ใช�
           multiroom.ts        type ของ API ห้อง 3–8 คน
           text.ts             การตัดบรรทัด: ให้ตัวเลขอยู่ติดกับสิ่งที่นับ
           lineBreaks.ts       กฎเพิ่มของแต่ละภาษา
+          check.ts, time.ts   ตรวจว่าเป็นจำนวนเต็มในช่วงที่กำหนด และวินาทีกับนาทีเป็นมิลลิวินาที
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/App.tsx                 เมนู ส่วนท้าย และที่อยู่ของทุกหน้า
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
@@ -1018,18 +1030,28 @@ server/   Express + TypeScript
   src/local.ts                รัน API ในเครื่อง
   src/game.ts                 ตรรกะของห้อง 2 คน เขียนเป็น pure function
   src/multigame.ts            ตรรกะของห้อง 3–8 คน เขียนเป็น pure function
-  src/store.ts                เก็บห้องและเลือกฐานข้อมูลตามสภาพแวดล้อม
-  src/roomActions.ts          ตอบสถานะห้อง จัดการการเข้าห้อง ยืนยันความพร้อม และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
-  src/roomResult.ts           ผลของแต่ละรายการในห้อง: สถานะห้องใหม่หรือข้อผิดพลาด
-  src/rooms.ts                route ของห้อง 2 คน (/api/rooms)
-  src/multirooms.ts           route ของห้อง 3–8 คน (/api/multi)
+  src/roomRoutes.ts           route ของห้องทั้งสองแบบ: ตอบสถานะ เข้าห้อง สั่งการ และลองบันทึกใหม่เมื่อมีการแก้ไขพร้อมกัน
+  src/rooms.ts                ส่วนที่มีเฉพาะห้อง 2 คน (/api/rooms)
+  src/multirooms.ts           ส่วนที่มีเฉพาะห้อง 3–8 คน (/api/multi)
+  src/roomResult.ts           สิ่งที่แต่ละคำสั่งในห้องรับและคืน: สถานะห้องใหม่หรือข้อผิดพลาด
+  src/store.ts                ที่เก็บห้องและ log ต้องทำอะไรได้บ้าง
+  src/mongoStore.ts           เก็บใน MongoDB
+  src/memoryStore.ts          เก็บในหน่วยความจำ สำหรับเทสต์และรันในเครื่อง
+  src/defaultStore.ts         เลือกที่เก็บและฐานข้อมูลตามสภาพแวดล้อม
+  src/deployment.ts           เซิร์ฟเวอร์รันอยู่ที่ไหน: เว็บจริง พรีวิว หรือในเครื่อง
   src/log.ts                  ฟิลด์ของเหตุการณ์และของเกมที่จบแล้ว (ดูหัวข้อการเก็บ log)
   src/multiLog.ts             สร้างบันทึกเหตุการณ์และสรุปผลเกม 3–8 คน
-  src/http.ts                 ตัวช่วยที่ route ห้องทั้งสองแบบใช้ร่วมกัน (token การจัดการข้อผิดพลาด)
+  src/http.ts, status.ts      ตัวช่วยของ route และรหัสสถานะ HTTP
   src/roomCodes.ts            สร้างรหัสห้องใหม่ ตัวสุดท้ายแยกห้องสองแบบออกจากกัน
   src/presence.ts             ใครยังอยู่ในห้อง: การถามเซิร์ฟเวอร์ของผู้เล่นและผู้ชม
-  src/security.ts             security header การจำกัดจำนวนคำขอ และการเก็บ token แบบ hash
-  src/vision.ts               route อ่านกระดานจากรูป: เรียกโมเดล (Gemini)
+  src/security.ts             security header และประเทศที่เปิดเว็บ
+  src/rateLimits.ts           การจำกัดจำนวนคำขอ และการแยกผู้ใช้แต่ละราย
+  src/tokens.ts               token ของที่นั่งและค่าแฮช
+  src/vision.ts               route อ่านกระดานจากรูป
+  src/visionModel.ts          เลือกโมเดลที่อ่านรูป: Gemini ตัวจำลอง หรือไม่มี
+  src/gemini.ts               เรียก Gemini และใช้โมเดลถัดไปเมื่อตัวหลักไม่ว่าง
+  src/pictures.ts             ตรวจว่าไฟล์ที่ส่งมาเป็นรูปจริง
+  src/regions.ts              ประเทศที่เงื่อนไขของ Gemini ให้ใช้แบบเสียเงินเท่านั้น
   scripts/bundle.mjs          รวมเซิร์ฟเวอร์เป็นไฟล์เดียวสำหรับ Vercel
   scripts/serve-bundle.mjs    รันไฟล์ที่รวมแล้วบนเครื่อง
   scripts/vision-eval.ts      การทดลองอ่านกระดาน
@@ -1170,7 +1192,7 @@ Vercel จะเตือนว่าค่าที่ขึ้นต้นด�
 
 - **ที่นั่ง:** เปิดด้วย token สุ่มขนาด 128 บิต (สร้างด้วย `crypto` ของ Node หรือ `crypto.getRandomValues` ของเบราว์เซอร์) ฐานข้อมูลเก็บเฉพาะค่า SHA-256 ของ token และเทียบค่าด้วยเวลาคงที่ ถ้าข้อมูลในฐานข้อมูลรั่ว ก็เอาไปนั่งแทนใครไม่ได้
 - **การเข้าถึง:** ส่งกุญแจที่นั่งในส่วนหัว `Authorization` ส่วน CORS จำกัดต้นทางในเบราว์เซอร์ ต้องควบคุมการเข้าถึง API แยกด้วย สคริปต์จากต้นทางเดียวกับเว็บอ่านกุญแจที่เก็บไว้ได้ ดู [คำแนะนำ OWASP เรื่อง local storage](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage)
-- **จำกัดจำนวนคำขอ** (`server/src/security.ts`) ต่อหนึ่งผู้ใช้:
+- **จำกัดจำนวนคำขอ** (`server/src/rateLimits.ts`) ต่อหนึ่งผู้ใช้:
 
   | อะไร            | จำกัด                                                   |
   | --------------- | ------------------------------------------------------ |
@@ -1196,7 +1218,7 @@ API บันทึกการเล่นออนไลน์เพื่อ�
 
 บันทึกเหตุการณ์และสรุปเกมมีตัวระบุห้อง ตาเดิน เวลา และข้อมูลการใช้คำแนะนำ บันทึกเกมไม่เก็บกุญแจที่นั่งดิบ สถานะห้องเก็บค่าแฮช ตรวจบันทึกของโฮสต์และผู้ให้บริการแยกกัน ก่อนเปิดใช้งานให้ระบุผู้มีสิทธิ์เข้าถึง ระยะเวลาเก็บ วิธีลบ และช่องทางติดต่อเรื่องข้อมูล
 
-คอลเลกชัน MongoDB ที่ `server/src/store.ts` ใช้งาน
+คอลเลกชัน MongoDB ที่ `server/src/mongoStore.ts` ใช้งาน
 
 | Collection            | หนึ่งเอกสารต่อ                               | ถูกลบอัตโนมัติ               |
 | --------------------- | ----------------------------------------- | ------------------------ |

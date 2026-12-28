@@ -2,6 +2,8 @@
 // Shared by the client and the server, so the server re-checks every online move
 // with exactly the same code as the browser.
 
+import { isWholeBetween } from './check.ts';
+
 /** Lines in each direction: the board has SIZE × SIZE intersections. */
 export const SIZE = 15;
 /** Number of intersections. Cells are numbered 0 to CELLS − 1, row by row from the top left. */
@@ -17,6 +19,8 @@ export const EMPTY = 0;
 export const BLACK = 1;
 export const WHITE = 2;
 export type Player = typeof BLACK | typeof WHITE;
+/** Both players, in the order they move. */
+export const PLAYERS: readonly Player[] = [BLACK, WHITE];
 /** One number per cell: EMPTY, or the number of the player whose stone it is. */
 export type Board = ArrayLike<number>;
 /** One of the four ways a line can run, as steps of row and column. */
@@ -38,6 +42,8 @@ export const rowOf = (cell: number): number => Math.floor(cell / SIZE);
 export const colOf = (cell: number): number => cell % SIZE;
 /** True if row `r`, column `c` is on the board. */
 export const inBounds = (r: number, c: number): boolean => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+/** True for the number of a cell. */
+export const isCell = (value: unknown): value is number => isWholeBetween(value, 0, CELLS - 1);
 /** True for a stone of a two-player game. */
 export const isPlayer = (stone: number): stone is Player => stone === BLACK || stone === WHITE;
 /** The opponent in a two-player game. */
@@ -54,9 +60,7 @@ export function emptyBoard(): number[] {
 }
 
 /** True if `cell` is a whole number on the board and that point is empty. */
-export function isValidMove(board: Board, cell: number): boolean {
-  return Number.isInteger(cell) && cell >= 0 && cell < CELLS && board[cell] === EMPTY;
-}
+export const isValidMove = (board: Board, cell: unknown): cell is number => isCell(cell) && board[cell] === EMPTY;
 
 /** The points next to `cell` in one direction, nearest first, that hold a stone of the same player. */
 function sameColorFrom(board: Board, cell: number, [dRow, dCol]: Direction): number[] {

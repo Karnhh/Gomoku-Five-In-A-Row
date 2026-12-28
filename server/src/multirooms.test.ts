@@ -5,7 +5,7 @@ import { parseLabel } from '@gomoku/shared/rules';
 import { MAX_PLAYERS } from '@gomoku/shared/multi';
 import { createApp } from './app.ts';
 import { OFFLINE_SKIP_MS, TURN_GRACE_MS } from './multigame.ts';
-import { MemoryStore } from './store.ts';
+import { MemoryStore } from './memoryStore.ts';
 import { testApi } from './testApi.ts';
 
 const store = new MemoryStore();
@@ -261,7 +261,7 @@ test('a player returning while a skip is being saved keeps the turn', async (t) 
     async (next: Parameters<typeof replace>[0]) => {
       const latest = await store.getMulti(code);
       assert.ok(latest);
-      assert.ok(await store.touch(latest, 1, now));
+      assert.ok(await store.touch(latest, { seat: 1, now }));
       return replace(next);
     },
     { times: 1 },

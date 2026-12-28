@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, validPlayerCount } from '@gomoku/shared/multi';
+import { MAX_PLAYERS, isPlayerCount } from '@gomoku/shared/multi';
 import { isRoomCode } from '@gomoku/shared/room';
 import { CELLS } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -85,7 +85,7 @@ export const isRoomView = passes<RoomView>({
 
 const isMultiViewShape = passes<MultiRoomView>({
   ...gameFields,
-  players: (value): value is number => typeof value === 'number' && validPlayerCount(value),
+  players: isPlayerCount,
   you: nullable(isSeat),
   host: isSeat,
   by: listOf(isSeat),

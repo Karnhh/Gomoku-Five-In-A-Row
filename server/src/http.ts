@@ -1,24 +1,21 @@
-// Small HTTP helpers shared by the two room routers (rooms.ts and multirooms.ts).
-
-import { randomBytes } from 'node:crypto';
+// Small HTTP helpers shared by the routes.
 import type { NextFunction, Request, Response } from 'express';
 import { ROOM_ERRORS, isRoomCode } from '@gomoku/shared/room';
-import { RATE_RULES, clientId, tooMany } from './security.ts';
-import type { RateLimiter } from './security.ts';
+import { RATE_RULES, clientId, tooMany } from './rateLimits.ts';
+import type { RateLimiter } from './rateLimits.ts';
 
-/** A random seat token made by the server: 32 hex characters (128 random bits). */
-export const newToken = (): string => randomBytes(16).toString('hex');
+const BEARER = 'Bearer ';
 
 /** The seat token sent as `Authorization: Bearer <token>`, if any. */
 export const tokenOf = (req: Request): string | undefined => {
-  const h = req.header('authorization');
-  return h?.startsWith('Bearer ') ? h.slice(7) : undefined;
+  const header = req.header('authorization');
+  return header?.startsWith(BEARER) ? header.slice(BEARER.length) : undefined;
 };
 
 /** The room code in the URL, in capitals (codes are typed in either case). */
 export const codeOf = (req: Request): string => String(req.params.code ?? '').toUpperCase();
 
-/** Answer 404 for a room that does not exist, counting it against the client's limit on misses. */
+/** Answer that a room does not exist, counting it against the client's limit on misses. */
 export function roomNotFound(limiter: RateLimiter, req: Request, res: Response): Response {
   limiter.take(RATE_RULES.miss, clientId(req));
   return res.status(ROOM_ERRORS.notfound.status).json(ROOM_ERRORS.notfound.body);
@@ -31,10 +28,10 @@ export function roomNotFound(limiter: RateLimiter, req: Request, res: Response):
  */
 export const checkCode =
   (limiter: RateLimiter) =>
-  (req: Request, res: Response, next: NextFunction, raw: string): unknown => {
-    const wait = limiter.over(RATE_RULES.miss, clientId(req));
+  (req: Request, res: Response, next: NextFunction): unknown => {
+    const wait = limiter.waitFor(RATE_RULES.miss, clientId(req));
     if (wait) return tooMany(res, wait);
-    if (!isRoomCode(String(raw).toUpperCase())) return roomNotFound(limiter, req, res);
+    if (!isRoomCode(codeOf(req))) return roomNotFound(limiter, req, res);
     return next();
   };
 

@@ -2,18 +2,73 @@
 // (/api/health, /api/rooms, /api/multi, /api/vision) and the error handler.
 // local.ts serves it in development; on Vercel the bundled copy runs as one
 // serverless function (api/index.js).
-import express from 'express';
-import type { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
+import express from 'express';
+import type { Express, NextFunction, Request, Response } from 'express';
 import { ROOM_ERRORS } from '@gomoku/shared/room';
-import { roomsRouter } from './rooms.ts';
-import { modelFromEnv, paidOnlyRegion, visionRouter } from './vision.ts';
-import { deployEnv } from './log.ts';
-import { multiRoomsRouter } from './multirooms.ts';
-import type { VisionConfig } from './vision.ts';
-import { defaultStore, MongoStore } from './store.ts';
+import { defaultStore, storeName } from './defaultStore.ts';
+import { deployEnv } from './deployment.ts';
+import { MULTI_ROOMS } from './multirooms.ts';
+import { RATE_RULES, RateLimiter, limit } from './rateLimits.ts';
+import { paidOnlyRegion } from './regions.ts';
+import { RoomRoutes } from './roomRoutes.ts';
+import { TWO_PLAYER_ROOMS } from './rooms.ts';
+import { securityHeaders, shutOut } from './security.ts';
+import { HTTP } from './status.ts';
 import type { RoomStore } from './store.ts';
-import { RATE_RULES, RateLimiter, limit, securityHeaders, shutOut } from './security.ts';
+import { visionRouter } from './vision.ts';
+import { modelFromEnv } from './visionModel.ts';
+import type { VisionConfig } from './visionModel.ts';
+
+const DEVELOPMENT_ORIGINS = ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:4173'];
+/** Browsers ask before a room's every request otherwise, and rooms ask once a second. */
+const CORS_CACHE_S = 600;
+/** Pictures are large; everything else fits into a hundredth of that. */
+const PICTURE_LIMIT = '8mb';
+const BODY_LIMIT = '10kb';
+
+/**
+ * Browsers may call the API only from the site itself. The local development
+ * origins are allowed everywhere except on the real site.
+ */
+function allowedOrigins(): string[] {
+  const own = process.env.CLIENT_ORIGIN?.split(',').map((origin) => origin.trim()) ?? [];
+  return deployEnv() === 'production' ? own : [...DEVELOPMENT_ORIGINS, ...own];
+}
+
+function refuseShutOut(req: Request, res: Response, next: NextFunction): void {
+  if (shutOut(req)) res.status(HTTP.unavailableHere).json({ error: 'this site is only open in Thailand for now' });
+  else next();
+}
+
+/** Reports configuration only. An actual room operation verifies DB access. */
+const health = (store: RoomStore | null, getVision: () => VisionConfig) => (req: Request, res: Response) => {
+  const { kind, models } = getVision();
+  res.json({
+    ok: true,
+    store: storeName(store),
+    env: deployEnv(),
+    vision: kind,
+    visionModels: models,
+    ...(paidOnlyRegion(req, kind) && { visionRestricted: true }),
+    ...(!store && { warning: 'Online rooms are disabled or missing their database configuration' }),
+  });
+};
+
+/**
+ * Errors from the JSON body reader carry the raw request body, which can be a
+ * whole picture: answer them plainly and never print them.
+ */
+function plainError(err: unknown, req: Request, res: Response, _next: NextFunction): unknown {
+  const { type, status = HTTP.serverError } = (err ?? {}) as { type?: string; status?: number };
+  if (type === 'entity.too.large') return res.status(HTTP.tooLarge).json({ error: 'request is too large' });
+  if (type === 'entity.parse.failed')
+    return res.status(HTTP.badRequest).json({ error: 'request body is not valid JSON' });
+  // a broken address, or a body in an encoding nobody knows: the client's mistake too
+  if (status >= HTTP.badRequest && status < HTTP.serverError) return res.status(status).json({ error: 'bad request' });
+  console.error('API request failed', req.method, HTTP.serverError);
+  return res.status(HTTP.serverError).json({ error: 'server error' });
+}
 
 /**
  * Builds the app. The defaults are the real ones; tests pass an in-memory
@@ -26,61 +81,35 @@ export function createApp(
   clock: () => number = Date.now,
   /** the vision model; by default chosen from the environment (Gemini, the mock, or none) */
   getVision: () => VisionConfig = modelFromEnv,
-) {
+): Express {
   const app = express();
+  const limiter = new RateLimiter(clock);
   // do not advertise the framework
   app.disable('x-powered-by');
   app.use(securityHeaders);
-  const limiter = new RateLimiter(clock);
   app.use('/api', limit(limiter, RATE_RULES.all));
-  // Browsers may call the API only from the site itself. The local development
-  // origins are allowed everywhere except on the real site.
-  const origins =
-    deployEnv() === 'production' ? [] : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:4173'];
-  if (process.env.CLIENT_ORIGIN) origins.push(...process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim()));
-  // maxAge: browsers ask before a room's every request otherwise, and rooms ask once a second.
-  app.use(cors({ origin: origins, maxAge: 600 }));
-  app.use((req, res, next) => {
-    if (shutOut(req)) res.status(451).json({ error: 'this site is only open in Thailand for now' });
-    else next();
-  });
-  // Pictures are large, so the vision route gets its own body limit, ahead of the small
-  // default. Its rate limit comes first, so a refused request is never read in full.
-  app.use('/api/vision', limit(limiter, RATE_RULES.vision), express.json({ limit: '8mb' }), visionRouter(getVision));
-  app.use(express.json({ limit: '10kb' }));
-  app.get('/api/health', (_req, res) => {
-    const vision = getVision();
-    // Reports configuration only. An actual room operation verifies DB access.
-    res.json({
-      ok: true,
-      store: !store ? 'disabled' : store instanceof MongoStore ? 'mongodb' : 'memory',
-      env: deployEnv(),
-      vision: vision.kind,
-      visionModels: vision.models,
-      ...(paidOnlyRegion(_req, process.env, vision.kind) ? { visionRestricted: true } : {}),
-      ...(!store ? { warning: 'Online rooms are disabled or missing their database configuration' } : {}),
-    });
-  });
+  app.use(cors({ origin: allowedOrigins(), maxAge: CORS_CACHE_S }));
+  app.use(refuseShutOut);
+  // The vision route gets its own body limit, ahead of the small default. Its rate limit
+  // comes first, so a refused request is never read in full.
+  app.use(
+    '/api/vision',
+    limit(limiter, RATE_RULES.vision),
+    express.json({ limit: PICTURE_LIMIT }),
+    visionRouter(getVision),
+  );
+  app.use(express.json({ limit: BODY_LIMIT }));
+  app.get('/api/health', health(store, getVision));
   if (store) {
-    app.use('/api/rooms', roomsRouter(store, clock, limiter));
-    app.use('/api/multi', multiRoomsRouter(store, clock, limiter));
+    const services = { store, clock, limiter };
+    app.use('/api/rooms', new RoomRoutes(TWO_PLAYER_ROOMS, services).router());
+    app.use('/api/multi', new RoomRoutes(MULTI_ROOMS, services).router());
   } else {
-    app.use(['/api/rooms', '/api/multi'], (_req, res) =>
-      res.status(ROOM_ERRORS.disabled.status).json(ROOM_ERRORS.disabled.body),
-    );
+    const { status, body } = ROOM_ERRORS.disabled;
+    app.use(['/api/rooms', '/api/multi'], (_req, res) => res.status(status).json(body));
   }
-  app.use((_req, res) => res.status(404).json({ error: 'not found' }));
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    // Errors from the JSON body reader carry the raw request body, which can be a
-    // whole picture: answer them plainly and never print them.
-    const { type, status = 500 } = (err ?? {}) as { type?: string; status?: number };
-    if (type === 'entity.too.large') return res.status(413).json({ error: 'request is too large' });
-    if (type === 'entity.parse.failed') return res.status(400).json({ error: 'request body is not valid JSON' });
-    // a broken address, or a body in an encoding nobody knows: the client's mistake too
-    if (status >= 400 && status < 500) return res.status(status).json({ error: 'bad request' });
-    console.error('API request failed', _req.method, 500);
-    res.status(500).json({ error: 'server error' });
-  });
+  app.use((_req, res) => res.status(HTTP.notFound).json({ error: 'not found' }));
+  app.use(plainError);
   return app;
 }
 

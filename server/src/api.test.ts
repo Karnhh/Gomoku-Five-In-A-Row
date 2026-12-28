@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLabel } from '@gomoku/shared/rules';
 import { createApp } from './app.ts';
-import { MemoryStore } from './store.ts';
+import { MemoryStore } from './memoryStore.ts';
 import { testApi } from './testApi.ts';
 
 const store = new MemoryStore();

@@ -1,4 +1,4 @@
-// A 3–8 player online room, as pure functions: (room, seat, what, now) -> new room
+// A 3–8 player online room, as pure functions: (room, who and when, what) -> new room
 // or an error, like game.ts for two players. Timed-out seats stop taking turns.
 //
 //   - Seats 1..n move in turn. Seat 1 created the room.
@@ -12,14 +12,15 @@
 //     who just stepped away (to send the code, say) gets a moment to come back.
 //   - Every seat confirms again for the next game; the first mover moves round one seat.
 
-import { CELLS, isValidMove } from '@gomoku/shared/rules';
-import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, validPlayerCount } from '@gomoku/shared/multi';
+import { isValidMove } from '@gomoku/shared/rules';
+import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter } from '@gomoku/shared/multi';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
 import type { Status } from '@gomoku/shared/room';
+import { MINUTE_MS, SECOND_MS } from '@gomoku/shared/time';
 import { ONLINE_WINDOW_MS, spectatorCount } from './game.ts';
-import { done, fail } from './roomResult.ts';
-import type { RoomResult } from './roomResult.ts';
-import { hashToken, tokenMatches } from './security.ts';
+import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
+import type { Act, Readiness, RoomResult } from './roomResult.ts';
+import { hashToken, tokenMatches } from './tokens.ts';
 
 /** A 3–8 player room as stored in the database (one document in the `multirooms` collection). */
 export interface MultiRoom {
@@ -75,50 +76,75 @@ export interface MultiRoom {
 }
 
 /** a player to move who has not polled for this long loses the turn… */
-export const OFFLINE_SKIP_MS = 30_000;
+export const OFFLINE_SKIP_MS = 30 * SECOND_MS;
 /** …once the turn itself has waited this long */
-export const TURN_GRACE_MS = 15_000;
+export const TURN_GRACE_MS = 15 * SECOND_MS;
 
 export type MultiResult = RoomResult<MultiRoom>;
 
+/** The seat of the player who created the room. */
+export const HOST = 1;
+/** Whose turn it is while no game goes on. */
+const NOBODY = 0;
+
+const NOT_PLAYING = conflict('game is not in progress');
+
+const isTaken = (room: MultiRoom, seat: number): boolean => seat >= HOST && room.tokens[seat] !== '';
+/** Every seat of the room, from 1 on. */
+const seatsOf = ({ players }: MultiRoom): number[] => Array.from({ length: players }, (_, i) => i + HOST);
+const isTimed = ({ minutes = 0 }: MultiRoom): boolean => minutes > 0;
+
 /** The seat `token` holds, or null for a spectator. */
-export function seatOf(room: MultiRoom, token: string | undefined): number | null {
-  if (!token) return null;
-  for (let s = 1; s < room.tokens.length; s++) if (tokenMatches(room.tokens[s], token)) return s;
-  return null;
-}
+export const seatOf = (room: MultiRoom, token: string | undefined): number | null =>
+  seatsOf(room).find((seat) => tokenMatches(room.tokens[seat], token)) ?? null;
 
 /** How many seats are taken. */
-export const joinedCount = (room: MultiRoom): number => room.tokens.filter((t, s) => s >= 1 && t !== '').length;
+const joinedCount = (room: MultiRoom): number => seatsOf(room).filter((seat) => isTaken(room, seat)).length;
 
 /** The board with each stone stored as its seat number. */
 export const boardOf = (room: MultiRoom): number[] => boardFromSeats(room.moves, room.by);
 
 const nextActive = (room: MultiRoom, from: number): number => nextActiveSeat(from, room.players, room.out);
 
-/** A new room for `players` seats, holding only its creator in seat 1. */
-export function createMultiRoom(code: string, hostToken: string, players: number, now: number, minutes = 0): MultiRoom {
-  const tokens = new Array<string>(players + 1).fill('');
-  tokens[1] = hashToken(hostToken);
-  const seen = new Array<number>(players + 1).fill(0);
-  seen[1] = now;
+/** The state every game of a room starts from. */
+const FRESH_GAME = {
+  moves: [],
+  by: [],
+  out: [],
+  winner: null,
+  reason: null,
+  winLine: null,
+  skipped: 0,
+} satisfies Partial<MultiRoom>;
+
+/** What the creator of a room decides, and the seat token the server gave them. */
+export interface NewMultiRoom {
+  code: string;
+  hostToken: string;
+  players: number;
+  minutes?: number;
+}
+
+/** A list indexed by seat (index 0 unused) with a value for the host only. */
+const hostOnly = <T>(players: number, host: T, others: T): T[] => {
+  const list = new Array<T>(players + 1).fill(others);
+  list[HOST] = host;
+  return list;
+};
+
+/** A new room holding only its creator. */
+export function createMultiRoom({ code, hostToken, players, minutes = 0 }: NewMultiRoom, now: number): MultiRoom {
   return {
+    ...FRESH_GAME,
     code,
     players,
-    tokens,
+    tokens: hostOnly(players, hashToken(hostToken), ''),
     status: 'waiting',
     minutes,
     ready: [],
-    moves: [],
-    by: [],
-    turn: 0,
-    out: [],
-    winner: null,
-    reason: null,
-    winLine: null,
-    first: 1,
-    seen,
-    skipped: 0,
+    turn: NOBODY,
+    first: HOST,
+    seen: hostOnly(players, now, 0),
     startedAt: null,
     turnStartedAt: null,
     game: 1,
@@ -127,17 +153,18 @@ export function createMultiRoom(code: string, hostToken: string, players: number
   };
 }
 
-const freshClock = (room: MultiRoom) =>
-  (room.minutes ?? 0) > 0
-    ? Array.from({ length: room.players + 1 }, (_, seat) => (seat === 0 ? 0 : (room.minutes ?? 0) * 60_000))
-    : undefined;
+/** The full thinking time of every seat (index 0 unused), or undefined without a clock. */
+function freshClock(room: MultiRoom): number[] | undefined {
+  if (!isTimed(room)) return undefined;
+  const ms = (room.minutes ?? 0) * MINUTE_MS;
+  return [0, ...seatsOf(room).map(() => ms)];
+}
 
 function remainingClock(room: MultiRoom, now: number): number[] | undefined {
   const clock = room.clock ?? freshClock(room);
   if (!clock || room.status !== 'playing' || room.turnStartedAt === null) return clock;
-  const remaining = [...clock];
-  remaining[room.turn] = Math.max(0, remaining[room.turn] - Math.max(0, now - room.turnStartedAt));
-  return remaining;
+  const used = Math.max(0, now - room.turnStartedAt);
+  return clock.map((ms, seat) => (seat === room.turn ? Math.max(0, ms - used) : ms));
 }
 
 const begin = (room: MultiRoom, now: number): MultiRoom => ({
@@ -150,188 +177,152 @@ const begin = (room: MultiRoom, now: number): MultiRoom => ({
   turnStartedAt: now,
 });
 
+/** What a game leaves behind when it ends. */
+interface Ending {
+  /** 0 = draw */
+  winner: number;
+  reason: MultiReason;
+  winLine?: number[];
+}
+
+const finished = (room: MultiRoom, { winner, reason, winLine }: Ending): MultiRoom => ({
+  ...room,
+  status: 'finished',
+  winner,
+  reason,
+  winLine: winLine ?? null,
+  turn: NOBODY,
+  turnStartedAt: null,
+});
+
 /** Take the lowest empty seat. Joining never confirms readiness. */
 export function joinMulti(room: MultiRoom, token: string, now: number): MultiResult {
-  if (room.status !== 'waiting') return fail(409, 'the game has started');
-  const seat = room.tokens.findIndex((t, s) => s >= 1 && t === '');
-  if (seat < 1) return fail(409, 'room is full');
+  if (room.status !== 'waiting') return conflict('the game has started');
+  const free = seatsOf(room).find((seat) => !isTaken(room, seat));
+  if (!free) return conflict('room is full');
   const tokens = [...room.tokens];
-  tokens[seat] = hashToken(token);
+  tokens[free] = hashToken(token);
   const seen = [...room.seen];
-  seen[seat] = now;
+  seen[free] = now;
   return done({ ...room, tokens, seen });
 }
 
 /** Confirm or cancel for a specific round, keeping the previous result until everyone agrees. */
-export function setMultiReady(room: MultiRoom, seat: number, ready: boolean, game: number, now: number): MultiResult {
-  if (!room.tokens[seat]) return fail(403, 'you are not a player in this room');
-  if (room.status === 'playing') return fail(409, 'the game has already started');
+export function setMultiReady(room: MultiRoom, { seat, now }: Act, { ready, game }: Readiness): MultiResult {
+  if (!room.tokens[seat]) return forbidden('you are not a player in this room');
+  if (room.status === 'playing') return conflict('the game has already started');
   const rematch = room.status === 'finished';
-  if (game !== (rematch ? room.game + 1 : room.game)) return fail(409, 'wrong game number');
+  if (game !== (rematch ? room.game + 1 : room.game)) return conflict('wrong game number');
   const confirmed = room.ready ?? [];
   if (confirmed.includes(seat) === ready) return done(room);
-  const next = { ...room, ready: ready ? [...confirmed, seat] : confirmed.filter((s) => s !== seat) };
+  const next = { ...room, ready: confirmedWith(confirmed, seat, ready) };
   if (next.ready.length < room.players) return done(next);
   if (!rematch) return done(begin(next, now));
-  return done(
-    begin(
-      {
-        ...next,
-        moves: [],
-        by: [],
-        out: [],
-        winner: null,
-        reason: null,
-        winLine: null,
-        first: (room.first % room.players) + 1,
-        skipped: 0,
-        game,
-      },
-      now,
-    ),
-  );
+  // the first mover moves round one seat
+  const first = (room.first % room.players) + 1;
+  return done(begin({ ...next, ...FRESH_GAME, first, game }, now));
 }
 
-/** Seat 1 has not polled for OFFLINE_SKIP_MS (they may have closed the page). */
-export const hostAway = (room: MultiRoom, now: number): boolean => now - room.seen[1] >= OFFLINE_SKIP_MS;
+/** The host has not polled for OFFLINE_SKIP_MS (they may have closed the page). */
+const hostAway = (room: MultiRoom, now: number): boolean => now - room.seen[HOST] >= OFFLINE_SKIP_MS;
 
 /**
  * Start before every seat is taken; the room shrinks to the players present.
- * Seat 1 may do it, or anyone seated once seat 1 has been away for a while.
+ * The host may do it, or anyone seated once the host has been away for a while.
  */
-export function startMulti(room: MultiRoom, seat: number, now: number): MultiResult {
-  if (room.status !== 'waiting') return fail(409, 'the game has already started');
-  if (seat !== 1 && !hostAway(room, now)) return fail(403, 'only the player who created the room can start it');
-  const n = joinedCount(room);
-  if (n < MIN_PLAYERS) return fail(409, `at least ${MIN_PLAYERS} players are needed`);
-  if (room.ready?.length !== n) return fail(409, 'all players must be ready');
-  // seats fill from the lowest number and nobody leaves while waiting, so 1..n are the ones taken
-  return done(
-    begin({ ...room, players: n, tokens: room.tokens.slice(0, n + 1), seen: room.seen.slice(0, n + 1) }, now),
-  );
+export function startMulti(room: MultiRoom, { seat, now }: Act): MultiResult {
+  if (room.status !== 'waiting') return conflict('the game has already started');
+  if (seat !== HOST && !hostAway(room, now)) return forbidden('only the player who created the room can start it');
+  const players = joinedCount(room);
+  if (players < MIN_PLAYERS) return conflict(`at least ${MIN_PLAYERS} players are needed`);
+  if (room.ready?.length !== players) return conflict('all players must be ready');
+  // seats fill from the lowest number and nobody leaves while waiting, so 1..players are the ones taken
+  const present = <T>(bySeat: T[]): T[] => bySeat.slice(0, players + 1);
+  return done(begin({ ...room, players, tokens: present(room.tokens), seen: present(room.seen) }, now));
 }
 
 /** Place a stone: checks the turn and the point, ends the game on five or a full board, else passes the turn on. */
-export function moveMulti(room: MultiRoom, seat: number, cell: number, now: number): MultiResult {
-  if (room.status !== 'playing') return fail(409, 'game is not in progress');
-  if (room.turn !== seat) return fail(409, 'not your turn');
+export function moveMulti(room: MultiRoom, { seat, now }: Act, cell: unknown): MultiResult {
+  if (room.status !== 'playing') return NOT_PLAYING;
+  if (room.turn !== seat) return conflict('not your turn');
   const board = boardOf(room);
-  if (!isValidMove(board, cell)) return fail(400, 'invalid move');
+  if (!isValidMove(board, cell)) return invalid('invalid move');
   board[cell] = seat;
   const clock = remainingClock(room, now);
-  if (clock?.[seat] === 0) return fail(409, 'your time has run out');
-  const base: MultiRoom = { ...room, clock, moves: [...room.moves, cell], by: [...room.by, seat], turnStartedAt: now };
+  if (clock?.[seat] === 0) return conflict('your time has run out');
+  const moved = { ...room, clock, moves: [...room.moves, cell], by: [...room.by, seat] };
   const outcome = outcomeAfter(board, cell);
-  if (outcome?.kind === 'five')
-    return done({
-      ...base,
-      status: 'finished',
-      winner: seat,
-      reason: 'five',
-      winLine: outcome.line,
-      turn: 0,
-      turnStartedAt: null,
-    });
-  if (outcome?.kind === 'draw')
-    return done({ ...base, status: 'finished', winner: 0, reason: 'draw', turn: 0, turnStartedAt: null });
-  return done({ ...base, turn: nextActive(room, seat) });
+  if (outcome?.kind === 'five') return done(finished(moved, { winner: seat, reason: 'five', winLine: outcome.line }));
+  if (outcome?.kind === 'draw') return done(finished(moved, { winner: NOBODY, reason: 'draw' }));
+  return done({ ...moved, turn: nextActive(room, seat), turnStartedAt: now });
 }
 
 /** Leave this game: stones stay, turns are skipped; the last one left wins. */
-export function leaveMulti(room: MultiRoom, seat: number, now: number): MultiResult {
-  if (room.status !== 'playing') return fail(409, 'game is not in progress');
-  if (room.out.includes(seat)) return fail(409, 'you have already left this game');
-  return done(removeSeat(room, seat, now, 'last'));
+export function leaveMulti(room: MultiRoom, act: Act): MultiResult {
+  if (room.status !== 'playing') return NOT_PLAYING;
+  if (room.out.includes(act.seat)) return conflict('you have already left this game');
+  return done(removeSeat(room, act, 'last'));
 }
 
-function removeSeat(room: MultiRoom, seat: number, now: number, reason: 'last' | 'time'): MultiRoom {
+/** `reason` is why the game ends if only one player stays. */
+function removeSeat(room: MultiRoom, { seat, now }: Act, reason: 'last' | 'time'): MultiRoom {
+  const next = { ...room, out: [...room.out, seat] };
   const clock = remainingClock(room, now);
-  const out = [...room.out, seat];
-  const left = Array.from({ length: room.players }, (_, i) => i + 1).filter((s) => !out.includes(s));
-  if (left.length === 1)
-    return {
-      ...room,
-      clock,
-      out,
-      status: 'finished',
-      winner: left[0],
-      reason,
-      winLine: null,
-      turn: 0,
-      turnStartedAt: null,
-    };
-  const next = { ...room, out };
+  const left = seatsOf(room).filter((s) => !next.out.includes(s));
+  if (left.length === 1) return finished({ ...next, clock }, { winner: left[0], reason });
   return room.turn === seat ? { ...next, clock, turn: nextActive(next, seat), turnStartedAt: now } : next;
 }
 
-export function expireMultiClock(room: MultiRoom, now: number): MultiRoom | null {
-  return room.status === 'playing' && remainingClock(room, now)?.[room.turn] === 0
-    ? removeSeat(room, room.turn, now, 'time')
+/** The room without the player to move, if their time has run out; otherwise null. */
+export const expireMultiClock = (room: MultiRoom, now: number): MultiRoom | null =>
+  room.status === 'playing' && remainingClock(room, now)?.[room.turn] === 0
+    ? removeSeat(room, { seat: room.turn, now }, 'time')
     : null;
-}
 
-/** Seat s is taken and polled within ONLINE_WINDOW_MS. */
-const isOnline = (room: MultiRoom, s: number, now: number) =>
-  room.tokens[s] !== '' && now - room.seen[s] < ONLINE_WINDOW_MS;
+/** The seat is taken and polled within ONLINE_WINDOW_MS. */
+const isOnline = (room: MultiRoom, seat: number, now: number): boolean =>
+  isTaken(room, seat) && now - room.seen[seat] < ONLINE_WINDOW_MS;
 
 /**
  * Pass the turn of a player to move who has been offline for OFFLINE_SKIP_MS,
  * once their turn has waited TURN_GRACE_MS, as long as somebody else in the game
  * is online. One turn at a time: the next player gets the same grace. Returns
- * the new room and the seat skipped, or null if nothing changed.
+ * null if the turn stays.
  */
-export function skipOffline(room: MultiRoom, now: number): { room: MultiRoom; skipped: number[] } | null {
-  if (room.status !== 'playing' || (room.minutes ?? 0) > 0) return null;
-  const turn = room.turn;
-  if (now - room.seen[turn] < OFFLINE_SKIP_MS) return null;
-  if (now - (room.turnStartedAt ?? 0) < TURN_GRACE_MS) return null;
-  const others = Array.from({ length: room.players }, (_, i) => i + 1).filter(
-    (s) => s !== turn && !room.out.includes(s),
-  );
-  if (!others.some((s) => isOnline(room, s, now))) return null;
-  return {
-    room: { ...room, turn: nextActive(room, turn), turnStartedAt: now, skipped: room.skipped + 1 },
-    skipped: [turn],
-  };
+export function skipOffline(room: MultiRoom, now: number): MultiRoom | null {
+  const { turn, status, turnStartedAt, skipped } = room;
+  if (status !== 'playing' || isTimed(room)) return null;
+  if (now - room.seen[turn] < OFFLINE_SKIP_MS || now - (turnStartedAt ?? 0) < TURN_GRACE_MS) return null;
+  const others = seatsOf(room).filter((seat) => seat !== turn && !room.out.includes(seat));
+  if (!others.some((seat) => isOnline(room, seat, now))) return null;
+  return { ...room, turn: nextActive(room, turn), turnStartedAt: now, skipped: skipped + 1 };
 }
 
+/** The room with a sign of life from one seat. */
+export const seenNow = (room: MultiRoom, { seat, now }: Act): MultiRoom => ({
+  ...room,
+  seen: room.seen.map((at, s) => (s === seat ? Math.max(now, at) : at)),
+});
+
 /** Older clients can opt into the next game, just like confirming through /ready. */
-export function newGameMulti(room: MultiRoom, seat: number, now: number): MultiResult {
-  if (room.status !== 'finished') return fail(409, 'game is still in progress');
-  return setMultiReady(room, seat, true, room.game + 1, now);
+export function newGameMulti(room: MultiRoom, act: Act): MultiResult {
+  if (room.status !== 'finished') return conflict('game is still in progress');
+  return setMultiReady(room, act, { ready: true, game: room.game + 1 });
 }
 
 /** What a client may see: everything except the tokens. */
 export function multiView(room: MultiRoom, you: number | null, now: number): MultiRoomView {
-  const seats = Array.from({ length: room.players + 1 }, (_, s) => s);
+  const { code, status, players, moves, by, turn, out, winner, reason, winLine, first, skipped, game, version } = room;
+  const bySeat = [NOBODY, ...seatsOf(room)];
   return {
-    code: room.code,
-    status: room.status,
+    ...{ code, status, players, moves, by, turn, out, winner, reason, winLine, first, skipped, game, version },
     ready: room.ready ?? [],
-    players: room.players,
     you,
-    host: 1,
-    moves: room.moves,
-    by: room.by,
-    turn: room.turn,
-    out: room.out,
-    winner: room.winner,
-    reason: room.reason,
-    winLine: room.winLine,
-    first: room.first,
-    joined: seats.map((s) => s >= 1 && room.tokens[s] !== ''),
-    hostAway: room.status === 'waiting' && hostAway(room, now),
-    online: seats.map((s) => s >= 1 && isOnline(room, s, now)),
-    skipped: room.skipped,
+    host: HOST,
+    joined: bySeat.map((seat) => isTaken(room, seat)),
+    hostAway: status === 'waiting' && hostAway(room, now),
+    online: bySeat.map((seat) => isOnline(room, seat, now)),
     spectators: spectatorCount(room, now),
-    game: room.game,
-    version: room.version,
     clock: remainingClock(room, now) ?? null,
   };
 }
-
-/** True if a request's `cell` is a whole number on the board. */
-export const validCell = (cell: unknown): cell is number =>
-  typeof cell === 'number' && Number.isInteger(cell) && cell >= 0 && cell < CELLS;
-/** True if a request's `players` is a whole number from 3 to 8. */
-export const validPlayers = (n: unknown): n is number => typeof n === 'number' && validPlayerCount(n);

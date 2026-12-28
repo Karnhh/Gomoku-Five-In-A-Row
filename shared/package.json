@@ -4,10 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
+    "./check": "./check.ts",
     "./rules": "./rules.ts",
     "./room": "./room.ts",
     "./multi": "./multi.ts",
     "./multiroom": "./multiroom.ts",
-    "./text": "./text.ts"
+    "./text": "./text.ts",
+    "./time": "./time.ts"
   }
 }

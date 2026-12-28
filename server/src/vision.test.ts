@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import { MOCK_BOARD, READ_FORMAT, boardToRows, mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { BoardFromPicture, ChatMessage, ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { createApp } from './app.ts';
-import { MemoryStore } from './store.ts';
+import { GEMINI, geminiModel } from './gemini.ts';
+import { MemoryStore } from './memoryStore.ts';
+import { paidOnlyRegion } from './regions.ts';
 import { startTestApi, testApi } from './testApi.ts';
-import { GEMINI, geminiModel, modelFromEnv, paidOnlyRegion } from './vision.ts';
+import { modelFromEnv } from './visionModel.ts';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 let model: () => ModelCall | null = () => null;
@@ -336,18 +338,17 @@ test('the model list is chosen from the environment', () => {
 });
 
 test('on its free quota, picture reading is refused where the Gemini terms require paid use', () => {
-  const req = (country?: string) =>
-    ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
   const gemini = { VERCEL: '1', GEMINI_API_KEY: 'k' };
-  assert.equal(paidOnlyRegion(req('DE'), gemini), true);
-  assert.equal(paidOnlyRegion(req('gb'), gemini), true);
-  assert.equal(paidOnlyRegion(req('CH'), gemini), true);
-  assert.equal(paidOnlyRegion(req('TH'), gemini), false);
-  for (const country of [undefined, '', 'ZZ', 'EU', 'XX', 'not-a-country'])
-    assert.equal(paidOnlyRegion(req(country), gemini), true);
+  const refusedFrom = (country: string | undefined, env: NodeJS.ProcessEnv = gemini) => {
+    const req = { header: (name: string) => (name === 'x-vercel-ip-country' ? country : undefined) } as never;
+    return paidOnlyRegion(req, modelFromEnv(env).kind, env);
+  };
+  for (const country of ['DE', 'gb', 'CH']) assert.equal(refusedFrom(country), true, country);
+  assert.equal(refusedFrom('TH'), false);
+  for (const country of [undefined, '', 'ZZ', 'EU', 'XX', 'not-a-country']) assert.equal(refusedFrom(country), true);
   // a paid account, the stand-in model, no model, or not on Vercel: nothing is refused
-  assert.equal(paidOnlyRegion(req('DE'), { ...gemini, GEMINI_PAID: 'true' }), false);
-  assert.equal(paidOnlyRegion(req('DE'), { ...gemini, VISION_MOCK: 'true' }), false);
-  assert.equal(paidOnlyRegion(req('DE'), { VERCEL: '1' }), false);
-  assert.equal(paidOnlyRegion(req('DE'), { GEMINI_API_KEY: 'k' }), false);
+  assert.equal(refusedFrom('DE', { ...gemini, GEMINI_PAID: 'true' }), false);
+  assert.equal(refusedFrom('DE', { ...gemini, VISION_MOCK: 'true' }), false);
+  assert.equal(refusedFrom('DE', { VERCEL: '1' }), false);
+  assert.equal(refusedFrom('DE', { GEMINI_API_KEY: 'k' }), false);
 });

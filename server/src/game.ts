@@ -1,16 +1,26 @@
 // Room state and every rule of a two-player online game, as pure functions:
-// (room, who, what, now) -> new room or an error. No database, no HTTP,
+// (room, who and when, what) -> new room or an error. No database, no HTTP,
 // so all of it is unit-tested directly. The server is the only judge:
 // whose turn it is, whether a point is free, who won and whose clock ran out.
 
-import { boardFromMoves, isFull, isValidMove, other, winningLine } from '@gomoku/shared/rules';
+import { isWholeBetween } from '@gomoku/shared/check';
+import {
+  BLACK,
+  PLAYERS,
+  WHITE,
+  boardFromMoves,
+  isFull,
+  isValidMove,
+  other,
+  playerAfter,
+  winningLine,
+} from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import type { First, PauseView, Reason, RoomView, Status } from '@gomoku/shared/room';
-import { done, fail } from './roomResult.ts';
-import type { RoomResult } from './roomResult.ts';
-import { hashToken, tokenMatches } from './security.ts';
-
-export type { First, Reason, RoomView, Status };
+import { MINUTE_MS, SECOND_MS } from '@gomoku/shared/time';
+import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
+import type { Act, Failure, Readiness, RoomResult } from './roomResult.ts';
+import { hashToken, tokenMatches } from './tokens.ts';
 
 /** A two-player room as stored in the database (one document in the `rooms` collection). */
 export interface Room {
@@ -72,11 +82,11 @@ export interface Pause {
 }
 
 /** how long the opponent has to answer a time-out request */
-export const PAUSE_ANSWER_MS = 5000;
+const PAUSE_ANSWER_MS = 5 * SECOND_MS;
 /** Shortest time-out that can be asked for, in seconds. */
-export const PAUSE_MIN_S = 5;
+const PAUSE_MIN_S = 5;
 /** Longest time-out that can be asked for, in seconds. */
-export const PAUSE_MAX_S = 60;
+const PAUSE_MAX_S = 60;
 
 /** 'asked' = waiting for an answer, 'on' = the game is paused, 'none' = neither (or it has lapsed) */
 export function pauseState(room: Room, now: number): 'none' | 'asked' | 'on' {
@@ -87,50 +97,62 @@ export function pauseState(room: Room, now: number): 'none' | 'asked' | 'on' {
 }
 
 export type Result = RoomResult<Room>;
+type ColorAct = Act<Player>;
 
-/** Color to move: black after an even number of moves. */
-export const turnOf = (room: Room): Player => (room.moves.length % 2 === 0 ? 1 : 2);
+const NOT_PLAYING = conflict('game is not in progress');
+const PAUSED = conflict('the game is paused');
+
+/** Color to move. */
+export const turnOf = (room: Room): Player => playerAfter(room.moves.length);
 
 /** The color whose seat `token` holds, or null for a spectator. */
-export function colorOf(room: Room, token: string | undefined): Player | null {
-  if (!token) return null;
-  if (tokenMatches(room.tokens[1], token)) return 1;
-  if (tokenMatches(room.tokens[2], token)) return 2;
-  return null;
-}
+export const colorOf = (room: Room, token: string | undefined): Player | null =>
+  PLAYERS.find((color) => tokenMatches(room.tokens[color], token)) ?? null;
 
-/**
- * A new room holding only its creator. `first` decides the creator's color
- * ('random' uses `rnd`, so tests can fix it).
- */
-export function createRoom(
-  code: string,
-  hostToken: string,
-  first: First,
-  minutes: number,
-  now: number,
-  rnd = Math.random(),
-): Room {
-  const hostColor: Player = first === 'me' ? 1 : first === 'opponent' ? 2 : rnd < 0.5 ? 1 : 2;
-  const tokens = { 1: '', 2: '' };
-  tokens[hostColor] = hashToken(hostToken);
-  const ms = minutes * 60_000;
+const isTaken = (room: Room, color: Player): boolean => room.tokens[color] !== '';
+
+/** The state every game of a room starts from. */
+function freshGame(minutes: number) {
+  const ms = minutes * MINUTE_MS;
   return {
-    code,
-    tokens,
-    ready: [],
-    minutes,
     moves: [],
-    status: 'waiting',
     winner: null,
     reason: null,
     winLine: null,
     clock: [ms, ms],
-    startedAt: null,
-    turnStartedAt: null,
     undoBy: null,
     rematchBy: null,
-    seen: { 1: 0, 2: 0, [hostColor]: now } as Room['seen'],
+    pause: null,
+  } satisfies Partial<Room>;
+}
+
+/** What the creator of a room decides, and the seat token the server gave them. */
+export interface NewRoom {
+  code: string;
+  hostToken: string;
+  /** decides the creator's color */
+  first: First;
+  minutes: number;
+}
+
+function hostColor(first: First, rnd: number): Player {
+  if (first === 'random') return rnd < 0.5 ? BLACK : WHITE;
+  return first === 'me' ? BLACK : WHITE;
+}
+
+/** A new room holding only its creator. `rnd` decides a random color, so tests can fix it. */
+export function createRoom({ code, hostToken, first, minutes }: NewRoom, now: number, rnd = Math.random()): Room {
+  const host = hostColor(first, rnd);
+  return {
+    ...freshGame(minutes),
+    code,
+    tokens: { [BLACK]: '', [WHITE]: '', [host]: hashToken(hostToken) },
+    ready: [],
+    minutes,
+    status: 'waiting',
+    startedAt: null,
+    turnStartedAt: null,
+    seen: { [BLACK]: 0, [WHITE]: 0, [host]: now },
     game: 1,
     version: 0,
     updatedAt: new Date(now),
@@ -139,131 +161,121 @@ export function createRoom(
 
 /** Reserve the empty seat. A full room can still be waiting for confirmations. */
 export function join(room: Room, token: string, now: number): Result {
-  if (room.status !== 'waiting' || (room.tokens[1] && room.tokens[2])) return fail(409, 'room is full');
-  const seat: Player = room.tokens[1] === '' ? 1 : 2;
-  const tokens = { ...room.tokens, [seat]: hashToken(token) };
+  const seat = PLAYERS.find((color) => !isTaken(room, color));
+  if (room.status !== 'waiting' || !seat) return conflict('room is full');
   return done({
     ...room,
-    tokens,
+    tokens: { ...room.tokens, [seat]: hashToken(token) },
     seen: { ...room.seen, [seat]: now },
   });
 }
 
+/** Leaving can withdraw only your own request. Accepting still requires the rematch endpoint. */
+const withdrawRematch = (room: Room, color: Player): Result =>
+  done(room.rematchBy === color ? { ...room, rematchBy: null } : room);
+
 /** Only the second distinct confirmation starts the game and the first turn's clock. */
-export function setReady(room: Room, color: Player, ready: boolean, game: number, now: number): Result {
-  const cancelRematch = room.status === 'finished' && !ready && game === room.game + 1;
-  if (!cancelRematch && (room.status !== 'waiting' || room.game !== game))
-    return fail(409, 'not waiting for this game');
-  if (!room.tokens[color]) return fail(403, 'seat is empty');
-  // Leaving can withdraw only your own request. Accepting still requires the rematch endpoint.
-  if (cancelRematch) return done(room.rematchBy === color ? { ...room, rematchBy: null } : room);
+export function setReady(room: Room, { seat, now }: ColorAct, { ready, game }: Readiness): Result {
+  if (room.status === 'finished' && !ready && game === room.game + 1) return withdrawRematch(room, seat);
+  if (room.status !== 'waiting' || room.game !== game) return conflict('not waiting for this game');
+  if (!isTaken(room, seat)) return forbidden('seat is empty');
   const confirmed = room.ready ?? [];
-  if (confirmed.includes(color) === ready) return done(room);
-  const seen = { ...room.seen, [color]: Math.max(room.seen[color], now) };
-  if (ready && room.tokens[other(color)] && confirmed.includes(other(color))) {
+  if (confirmed.includes(seat) === ready) return done(room);
+  const seen = { ...room.seen, [seat]: Math.max(room.seen[seat], now) };
+  if (ready && isTaken(room, other(seat)) && confirmed.includes(other(seat)))
     return done({ ...room, seen, ready: [], status: 'playing', startedAt: now, turnStartedAt: now });
-  }
-  return done({ ...room, seen, ready: ready ? [...confirmed, color] : confirmed.filter((c) => c !== color) });
+  return done({ ...room, seen, ready: confirmedWith(confirmed, seat, ready) });
 }
 
 /** Time left right now for [black, white]. */
 export function remaining(room: Room, now: number): [number, number] {
-  const clock: [number, number] = [room.clock[0], room.clock[1]];
-  if (room.status === 'playing' && room.minutes > 0 && room.turnStartedAt !== null) {
-    const side = turnOf(room) - 1;
-    // during a time-out turnStartedAt lies in the future, so nothing is deducted
-    clock[side] = Math.max(0, clock[side] - Math.max(0, now - room.turnStartedAt));
-  }
-  return clock;
+  const [black, white] = room.clock;
+  if (room.status !== 'playing' || room.minutes === 0 || room.turnStartedAt === null) return [black, white];
+  // during a time-out turnStartedAt lies in the future, so nothing is deducted
+  const used = Math.max(0, now - room.turnStartedAt);
+  const left = (ms: number) => Math.max(0, ms - used);
+  return turnOf(room) === BLACK ? [left(black), white] : [black, left(white)];
 }
+
+/** The room with its game over, and nothing left to answer or to wait for. */
+const finished = (room: Room, winner: Player | 0, reason: Reason): Room => ({
+  ...room,
+  status: 'finished',
+  winner,
+  reason,
+  turnStartedAt: null,
+  undoBy: null,
+  pause: null,
+});
 
 /** If the side to move has run out of time, return the finished room; otherwise null. */
 export function timeout(room: Room, now: number): Room | null {
   if (room.status !== 'playing' || room.minutes === 0) return null;
   const clock = remaining(room, now);
   const side = turnOf(room);
-  if (clock[side - 1] > 0) return null;
-  return {
-    ...room,
-    clock,
-    status: 'finished',
-    winner: other(side),
-    reason: 'time',
-    turnStartedAt: null,
-    undoBy: null,
-    pause: null,
-  };
+  const left = clock[side === BLACK ? 0 : 1];
+  return left > 0 ? null : finished({ ...room, clock }, other(side), 'time');
 }
 
 /** Place a stone: checks the turn and the point, stops the mover's clock, and ends the game on five or a full board. */
-export function move(room: Room, color: Player, cell: number, now: number): Result {
-  if (room.status !== 'playing') return fail(409, 'game is not in progress');
-  if (pauseState(room, now) === 'on') return fail(409, 'the game is paused');
-  if (turnOf(room) !== color) return fail(409, 'not your turn');
+export function move(room: Room, { seat, now }: ColorAct, cell: unknown): Result {
+  if (room.status !== 'playing') return NOT_PLAYING;
+  const pausing = pauseState(room, now);
+  if (pausing === 'on') return PAUSED;
+  if (turnOf(room) !== seat) return conflict('not your turn');
   const board = boardFromMoves(room.moves);
-  if (!isValidMove(board, cell)) return fail(400, 'invalid move');
-  board[cell] = color;
-  const moves = [...room.moves, cell];
-  const clock = remaining(room, now);
+  if (!isValidMove(board, cell)) return invalid('invalid move');
+  board[cell] = seat;
+  const moved = { ...room, moves: [...room.moves, cell], clock: remaining(room, now) };
   const line = winningLine(board, cell);
-  // moving on declines a pending undo; a time-out request that is still waiting stays
-  const pause = pauseState(room, now) === 'asked' ? room.pause : null;
-  const base: Room = { ...room, moves, clock, turnStartedAt: now, undoBy: null, pause };
-  if (line)
-    return done({ ...base, status: 'finished', winner: color, reason: 'five', winLine: line, turnStartedAt: null });
-  if (isFull(board)) return done({ ...base, status: 'finished', winner: 0, reason: 'draw', turnStartedAt: null });
-  return done(base);
+  // a time-out request that is still waiting stays, whatever the move did
+  const pause = pausing === 'asked' ? room.pause : null;
+  if (line) return done({ ...finished(moved, seat, 'five'), winLine: line, pause });
+  if (isFull(board)) return done({ ...finished(moved, 0, 'draw'), pause });
+  // moving on declines a pending undo
+  return done({ ...moved, turnStartedAt: now, undoBy: null, pause });
 }
 
 /** Give up the game. Either player may resign at any moment, on their turn or not. */
-export function resign(room: Room, color: Player, now: number): Result {
-  if (room.status !== 'playing') return fail(409, 'game is not in progress');
-  return done({
-    ...room,
-    clock: remaining(room, now),
-    status: 'finished',
-    winner: other(color),
-    reason: 'resign',
-    turnStartedAt: null,
-    undoBy: null,
-    pause: null,
-  });
+export function resign(room: Room, { seat, now }: ColorAct): Result {
+  if (room.status !== 'playing') return NOT_PLAYING;
+  return done(finished({ ...room, clock: remaining(room, now) }, other(seat), 'resign'));
 }
 
 const REQUEST_ACTIONS = ['request', 'accept', 'decline', 'cancel'] as const;
-type RequestAction = (typeof REQUEST_ACTIONS)[number];
+export type RequestAction = (typeof REQUEST_ACTIONS)[number];
 
 /** Undo and pause share the same request and response actions. */
 export const isRequestAction = (value: unknown): value is RequestAction =>
   REQUEST_ACTIONS.some((action) => action === value);
 
+/** Only who asked may cancel a request, and only the opponent may answer it. */
+function notTheirs(askedBy: Player, seat: Player, action: RequestAction): Failure | null {
+  if (action === 'cancel') return askedBy === seat ? null : conflict('not your request');
+  return askedBy === seat ? conflict('your opponent has to answer') : null;
+}
+
+function requestUndo(room: Room, seat: Player): Result {
+  if (room.moves.length === 0 || turnOf(room) === seat)
+    return conflict('you can only take back the move you just played');
+  if (room.undoBy !== null) return conflict('an undo request is already pending');
+  return done({ ...room, undoBy: seat });
+}
+
 /**
  * Take-back: the player who just moved may ask; the opponent accepts or
  * declines. Accepting rewinds one move. No time is given back.
  */
-export function undo(room: Room, color: Player, action: RequestAction, now: number): Result {
-  if (room.status !== 'playing') return fail(409, 'game is not in progress');
-  if (pauseState(room, now) === 'on') return fail(409, 'the game is paused');
-  if (action === 'request') {
-    if (room.moves.length === 0 || turnOf(room) === color)
-      return fail(409, 'you can only take back the move you just played');
-    if (room.undoBy !== null) return fail(409, 'an undo request is already pending');
-    return done({ ...room, undoBy: color });
-  }
-  if (room.undoBy === null) return fail(409, 'no undo request is pending');
-  if (action === 'cancel') {
-    if (room.undoBy !== color) return fail(409, 'not your request');
-    return done({ ...room, undoBy: null });
-  }
-  if (room.undoBy === color) return fail(409, 'your opponent has to answer');
-  if (action === 'decline') return done({ ...room, undoBy: null });
-  return done({
-    ...room,
-    moves: room.moves.slice(0, -1),
-    clock: remaining(room, now),
-    turnStartedAt: now,
-    undoBy: null,
-  });
+export function undo(room: Room, { seat, now }: ColorAct, action: RequestAction): Result {
+  if (room.status !== 'playing') return NOT_PLAYING;
+  if (pauseState(room, now) === 'on') return PAUSED;
+  if (action === 'request') return requestUndo(room, seat);
+  if (room.undoBy === null) return conflict('no undo request is pending');
+  const refused = notTheirs(room.undoBy, seat, action);
+  if (refused) return refused;
+  const answered = { ...room, undoBy: null };
+  if (action !== 'accept') return done(answered);
+  return done({ ...answered, moves: room.moves.slice(0, -1), clock: remaining(room, now), turnStartedAt: now });
 }
 
 /**
@@ -271,94 +283,72 @@ export function undo(room: Room, color: Player, action: RequestAction, now: numb
  * to answer and play simply goes on meanwhile. If they agree, both clocks stop
  * for that long. No answer in time, or a refusal, changes nothing.
  */
-export function pause(room: Room, color: Player, action: RequestAction, seconds: number, now: number): Result {
-  if (room.status !== 'playing') return fail(409, 'game is not in progress');
+export function pause(
+  room: Room,
+  { seat, now }: ColorAct,
+  { action, seconds }: { action: RequestAction; seconds?: unknown },
+): Result {
+  if (room.status !== 'playing') return NOT_PLAYING;
   const state = pauseState(room, now);
   if (action === 'request') {
-    if (state !== 'none') return fail(409, 'a time-out is already asked for or running');
-    if (!Number.isInteger(seconds) || seconds < PAUSE_MIN_S || seconds > PAUSE_MAX_S)
-      return fail(400, 'bad time-out length');
-    return done({ ...room, pause: { by: color, seconds, askedAt: now, until: null } });
+    if (state !== 'none') return conflict('a time-out is already asked for or running');
+    if (!isWholeBetween(seconds, PAUSE_MIN_S, PAUSE_MAX_S)) return invalid('bad time-out length');
+    return done({ ...room, pause: { by: seat, seconds, askedAt: now, until: null } });
   }
-  if (state !== 'asked' || !room.pause) return fail(409, 'no time-out request is waiting');
-  if (action === 'cancel') {
-    if (room.pause.by !== color) return fail(409, 'not your request');
-    return done({ ...room, pause: null });
-  }
-  if (room.pause.by === color) return fail(409, 'your opponent has to answer');
-  if (action === 'decline') return done({ ...room, pause: null });
-  // Accept: bank the time used so far, then start the turn again when the time-out ends.
-  const until = now + room.pause.seconds * 1000;
+  if (state !== 'asked' || !room.pause) return conflict('no time-out request is waiting');
+  const refused = notTheirs(room.pause.by, seat, action);
+  if (refused) return refused;
+  if (action !== 'accept') return done({ ...room, pause: null });
+  // Bank the time used so far, then start the turn again when the time-out ends.
+  const until = now + room.pause.seconds * SECOND_MS;
   return done({ ...room, clock: remaining(room, now), turnStartedAt: until, pause: { ...room.pause, until } });
 }
 
 /** Both players have to ask. The second request starts a new game with the colors swapped. */
-export function rematch(room: Room, color: Player, now: number): Result {
-  if (room.status !== 'finished') return fail(409, 'game is still in progress');
-  if (room.rematchBy === null || room.rematchBy === color) return done({ ...room, rematchBy: color });
-  const ms = room.minutes * 60_000;
+export function rematch(room: Room, { seat, now }: ColorAct): Result {
+  if (room.status !== 'finished') return conflict('game is still in progress');
+  if (room.rematchBy === null || room.rematchBy === seat) return done({ ...room, rematchBy: seat });
+  const { tokens, seen } = room;
   return done({
     ...room,
-    tokens: { 1: room.tokens[2], 2: room.tokens[1] },
-    seen: { 1: room.seen[2], 2: room.seen[1] },
-    moves: [],
+    ...freshGame(room.minutes),
+    tokens: { [BLACK]: tokens[WHITE], [WHITE]: tokens[BLACK] },
+    seen: { [BLACK]: seen[WHITE], [WHITE]: seen[BLACK] },
     status: 'playing',
-    winner: null,
-    reason: null,
-    winLine: null,
-    clock: [ms, ms],
     startedAt: now,
     turnStartedAt: now,
-    undoBy: null,
-    rematchBy: null,
-    pause: null,
     game: room.game + 1,
   });
 }
 
 /** A player or spectator who polled within this many ms counts as online. Hidden pages poll every 3 s (client/src/online/pollPace.ts). */
-export const ONLINE_WINDOW_MS = 6000;
+export const ONLINE_WINDOW_MS = 6 * SECOND_MS;
 
 /** The time-out as a client sees it, or null if there is none right now. */
 function pauseView(room: Room, now: number): PauseView | null {
   const state = pauseState(room, now);
-  const p = room.pause;
-  if (state === 'none' || !p) return null;
-  const msLeft = state === 'asked' ? p.askedAt + PAUSE_ANSWER_MS - now : (p.until as number) - now;
-  return { by: p.by, seconds: p.seconds, state, msLeft };
+  if (state === 'none' || !room.pause) return null;
+  const { by, seconds, askedAt, until } = room.pause;
+  return { by, seconds, state, msLeft: (until ?? askedAt + PAUSE_ANSWER_MS) - now };
 }
 
 /** Spectators of either kind of room who polled recently. */
-export function spectatorCount(room: Pick<Room, 'watchers'>, now: number): number {
-  let n = 0;
-  for (const at of Object.values(room.watchers ?? {})) if (now - at < ONLINE_WINDOW_MS) n++;
-  return n;
-}
+export const spectatorCount = ({ watchers = {} }: Pick<Room, 'watchers'>, now: number): number =>
+  Object.values(watchers).filter((at) => now - at < ONLINE_WINDOW_MS).length;
 
 /** What a client may see: everything except the tokens. */
 export function view(room: Room, you: Player | null, now: number): RoomView {
+  const { code, status, moves, winner, reason, winLine, minutes, undoBy, rematchBy, game, version } = room;
+  const isOnline = (color: Player) => isTaken(room, color) && now - room.seen[color] < ONLINE_WINDOW_MS;
   return {
-    code: room.code,
-    status: room.status,
-    joined: [room.tokens[1] !== '', room.tokens[2] !== ''],
-    ready: room.ready ?? [],
+    ...{ code, status, moves, winner, reason, winLine, minutes, undoBy, rematchBy, game, version },
     you,
-    moves: room.moves,
     turn: turnOf(room),
-    winner: room.winner,
-    reason: room.reason,
-    winLine: room.winLine,
-    minutes: room.minutes,
+    joined: [isTaken(room, BLACK), isTaken(room, WHITE)],
+    ready: room.ready ?? [],
     clock: remaining(room, now),
-    undoBy: room.undoBy,
-    rematchBy: room.rematchBy,
-    online: [
-      room.tokens[1] !== '' && now - room.seen[1] < ONLINE_WINDOW_MS,
-      room.tokens[2] !== '' && now - room.seen[2] < ONLINE_WINDOW_MS,
-    ],
+    online: [isOnline(BLACK), isOnline(WHITE)],
     pause: pauseView(room, now),
     spectators: spectatorCount(room, now),
-    game: room.game,
-    version: room.version,
   };
 }
