@@ -1,8 +1,8 @@
-/* Nepali, Konkani, Bhojpuri, and Punjabi for readers of Hindi. Every current system has a font for its letters, so
+/* Nepali, Konkani, Bhojpuri, Maithili, and Punjabi for readers of Hindi. Every current system has a font for its letters, so
    nobody downloads one: many readers have a slow connection. Only where there is none (some Linux) the browser fetches
    IBM Plex Sans Devanagari, the same design as the site's font, from this site. Latin letters and signs keep the site's
    font. */
-:is([lang|='ne'], [lang='kok'], [lang='bho'], [lang='pa-Deva']) {
+:is([lang|='ne'], [lang='kok'], [lang='bho'], [lang='mai'], [lang='pa-Deva']) {
   --font: 'Devanagari', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Devanagari', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);

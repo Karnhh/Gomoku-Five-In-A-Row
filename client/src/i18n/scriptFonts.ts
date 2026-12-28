@@ -48,7 +48,8 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   ),
   plex('cyrillic', '0301 0400-045F 0490-0491 04B0-04B1 2116'),
   plex('cyrillic-ext', '0460-048F 0492-04AF 04B2-052F'),
-  plex('latin-ext', '011E-011F 0130 015E-015F 018F 0259'),
+  // all but those that the file above has
+  plex('latin-ext', '0100-0101 0104-010F 0112-0127 012A-0167 016A-017F 018F 0259 1E80-1E9E'),
   // with a name of its own, so that the α and β on the pages of other languages stay as they are
   { family: 'IBM Plex Sans Greek', files: packaged('ibm-plex-sans', 'greek', PLEX_WEIGHTS) },
 
@@ -216,6 +217,11 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   { family: 'Runes Staveless', files: both('runes/runes-staveless'), letters: RUNES, size: 118 },
   { family: 'Runes Dalarna', files: both('runes/runes-dalarna'), letters: '20 A0 308 30A 16A0-16F8' },
   { family: 'Samoan Glottal Stop', files: both('samoan/glottal-stop'), letters: '2BB', hasStandIn: true },
+  {
+    family: 'Marshallese Marks',
+    files: PLEX_WEIGHTS.map((weight) => `marshallese/marshallese-marks-${weight}.woff2`),
+    letters: '4D-4F 6D-6F 304 327', // M N O m n o and the marks
+  },
   { family: 'Tibetan', files: both('open-fonts/tibetan'), letters: TIBETAN, size: 112 },
   { family: 'Ume', files: both('open-fonts/ume'), letters: TIBETAN, size: 112 },
   { family: 'Phags-pa', files: single('open-fonts/phags-pa'), letters: 'A840-A87F' },

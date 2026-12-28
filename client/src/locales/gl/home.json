@@ -1,0 +1,11 @@
+{
+  "tagline": "Colocade pedras por quendas nun taboleiro de 15 × 15.\nGaña quen poña cinco en liña en calquera dirección.",
+  "taglineNarrow": "Colocade pedras por quendas\nnun taboleiro de 15 × 15.\nGaña quen poña cinco en liña\nen calquera dirección.",
+  "fiveInRow": "Cinco en liña",
+  "playNow": "Xogar agora",
+  "exampleGame": "Partida de exemplo",
+  "pauseGameReplay": "Deter a repetición da partida",
+  "resumeGameReplay": "Seguir coa repetición da partida",
+  "gameReplay": "Repetición da partida",
+  "move": "Xogada {move}"
+}

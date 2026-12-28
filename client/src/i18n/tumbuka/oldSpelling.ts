@@ -7,7 +7,7 @@ const LETTERS: Record<string, string> = { ŵ: 'b', Ŵ: 'B', c: 'ch', C: 'Ch' };
 /** What stays as it is, the marks of a message and formulas, or a word. */
 const PART = new RegExp(`(${MARKS.source}|${FORMULAS.source})|[\\p{L}'’]+`, 'gu');
 /** Names of scripts, in the names of the languages. */
-const NAMES = ['Kufic'];
+const NAMES = ['Kufic', 'Civilité'];
 
 /** A word that the English text has too is a name or a term, such as "Mac" or "symbolic", and stays. */
 export function inOldSpelling(text: string, english = ''): string {

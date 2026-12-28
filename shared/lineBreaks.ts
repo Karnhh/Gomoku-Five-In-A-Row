@@ -139,6 +139,14 @@ const KONKANI_SYLLABLE = between([
   ['[\\p{L}’]{2}[aeiou](?:ll|nn|[lnrsmkpxvb])', '(?:ll|nn|tth?|ddh?|[^aeiouhy’\\P{L}]h?)[aeiou][\\p{L}’]+'],
 ]);
 
+/** Behind a vowel. What starts a Bemba syllable may be a nasal, a consonant and a glide: "i-nta-mpu-lo", "ama-lwe". */
+const BEMBA_SYLLABLE = between([['\\p{L}{2}[aeiou]', '[nm]?(?:sh|[^aeiou\\P{L}])[wy]?[aeiou]\\p{L}']]);
+/** Behind a vowel, or behind the consonant that closes the syllable. "tl", "tz", "ch", "hu" and "qu" are one sound. */
+const NAHUATL_SYLLABLE = between(
+  [['\\p{L}{2}[aeiouí](?:t[lz]|ch|[^aeiouíhq\\P{L}])?', '(?:t[lz]|ch|[hq]u|[^aeiouíhq\\P{L}])[aeiouí]\\p{L}']],
+  't[lz]|ch|[hq]u',
+);
+
 const KONKANI: LineRules = {
   // a case ending behind Latin letters: "AI क", "MAX चे"
   words: [tie(`([\\p{Script=Latin}\\p{Script=Greek}]) (?=(?:क|न|चो|ची|चें|चे|च्यो|चीं|च्या|चेर|हाका|हातूंत)${END})`)],
@@ -192,6 +200,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     words: [join(/([\u1b00-\u1b44])(?=\p{L}\u1b44(?!\p{L}))/gu)],
     ownFullStop: true,
   },
+  bem: divided(BEMBA_SYLLABLE, '[Kk]ateya'),
   bho: SENTENCES,
   'bho-Kthi': SENTENCES,
   'bho-Latn': divided(syllables('aeiou', '(?:chh|[^aeiou\\P{L}]h?)', '[^aeiou\\P{L}]h')),
@@ -201,6 +210,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'bo-x-ume': TIBETAN,
   dz: TIBETAN,
   'dz-x-joyig': TIBETAN,
+  bua: divided(syllables('аэиоуүөыеёюя'), '[Нн]аадагша'),
+  chk: bothSides('[Cc]hon urumwot'),
   cnh: {
     // a number stands behind what it counts: "lung 5"
     numbers: [
@@ -303,6 +314,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     words: [BASQUE_SYLLABLE],
   },
   'eu-x-irulegi': BOTH_SIDES,
+  fi: divided(syllables('aeiouyäö'), '[Pp]elaaja'),
   fr: {
     numbers: [
       counted(
@@ -314,6 +326,9 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     ],
   },
   'fr-Dupl': SENTENCES,
+  gl: bothSides('[Xx]ogador'),
+  'iu-Latn': divided(syllables('aiu', '(?:ng|[^aiu\\P{L}])', 'ng'), '[Pp]innguaqti'),
+  jam: bothSides('[Pp]lieya'),
   kok: KONKANI,
   'kok-x-kandevi': KONKANI,
   'kok-Arab': BOTH_SIDES,
@@ -321,6 +336,11 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'kok-Latn': divided(KONKANI_SYLLABLE),
   'kok-Mlym': divided(KONKANI_AKSHARA),
   'kok-Modi': divided(KONKANI_AKSHARA),
+  mai: SENTENCES,
+  mh: bothSides('[Rr]i-ikkure'),
+  mi: bothSides('[Kk]aitākaro'),
+  mk: bothSides('[Ии]грач'),
+  nhe: divided(NAHUATL_SYLLABLE, '[Mm]ahuiltijquetl'),
   nl: DUTCH,
   'nl-Latf': DUTCH,
   nus: NUER,
@@ -396,6 +416,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  tr: divided(syllables('aâeıioöuü'), '[Oo]yuncu'),
   tum: TUMBUKA,
   'tum-x-old': TUMBUKA,
   udm: {

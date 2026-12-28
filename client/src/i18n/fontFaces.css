@@ -96,28 +96,28 @@
   font-weight: 400;
   font-display: swap;
   src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+018F, U+0259;
+  unicode-range: U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0167, U+016A-017F, U+018F, U+0259, U+1E80-1E9E;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 500;
   font-display: swap;
   src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-500-normal.woff2') format('woff2');
-  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+018F, U+0259;
+  unicode-range: U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0167, U+016A-017F, U+018F, U+0259, U+1E80-1E9E;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 600;
   font-display: swap;
   src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-600-normal.woff2') format('woff2');
-  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+018F, U+0259;
+  unicode-range: U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0167, U+016A-017F, U+018F, U+0259, U+1E80-1E9E;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 700;
   font-display: swap;
   src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-700-normal.woff2') format('woff2');
-  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+018F, U+0259;
+  unicode-range: U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0167, U+016A-017F, U+018F, U+0259, U+1E80-1E9E;
 }
 @font-face {
   font-family: 'IBM Plex Sans Greek';
@@ -772,6 +772,34 @@
   font-display: swap;
   src: url('./samoan/glottal-stop-700.woff2') format('woff2');
   unicode-range: U+2BB;
+}
+@font-face {
+  font-family: 'Marshallese Marks';
+  font-weight: 400;
+  font-display: block;
+  src: url('./marshallese/marshallese-marks-400.woff2') format('woff2');
+  unicode-range: U+4D-4F, U+6D-6F, U+304, U+327;
+}
+@font-face {
+  font-family: 'Marshallese Marks';
+  font-weight: 500;
+  font-display: block;
+  src: url('./marshallese/marshallese-marks-500.woff2') format('woff2');
+  unicode-range: U+4D-4F, U+6D-6F, U+304, U+327;
+}
+@font-face {
+  font-family: 'Marshallese Marks';
+  font-weight: 600;
+  font-display: block;
+  src: url('./marshallese/marshallese-marks-600.woff2') format('woff2');
+  unicode-range: U+4D-4F, U+6D-6F, U+304, U+327;
+}
+@font-face {
+  font-family: 'Marshallese Marks';
+  font-weight: 700;
+  font-display: block;
+  src: url('./marshallese/marshallese-marks-700.woff2') format('woff2');
+  unicode-range: U+4D-4F, U+6D-6F, U+304, U+327;
 }
 @font-face {
   font-family: 'Tibetan';
