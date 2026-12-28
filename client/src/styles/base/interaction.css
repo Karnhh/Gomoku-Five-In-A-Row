@@ -233,6 +233,19 @@ sup {
   }
 }
 
+/* A text in one line that is shortened at its end when it is too long. It is not cut above or below: some
+   letters reach far out of their line, as in ผู้, 𓃀, བོད་སྐད and French shorthand. */
+.lang-name,
+.lang-list b,
+.thinking > span,
+.move-list .pv,
+.players.multi .player-info > * {
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip visible;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* text for screen readers only */
 .sr-only {
   position: absolute;

@@ -47,10 +47,10 @@ export async function expectReadableColors(page: Page, where: string): Promise<v
   await expectNone(page, CONTRAST, where);
 }
 
-/** Expect every box that shortens a long text to leave the feet of its letters alone. */
+/** Expect every box that shortens a long text to leave the tops and feet of its letters alone. */
 export async function expectWholeLetters(page: Page, where: string): Promise<void> {
   const boxes = await page.evaluateHandle(() =>
-    [...document.querySelectorAll<HTMLElement>('main *')].filter(
+    [...document.querySelectorAll<HTMLElement>('body *')].filter(
       (e) => getComputedStyle(e).textOverflow === 'ellipsis' && e.checkVisibility() && e.innerText.trim(),
     ),
   );
