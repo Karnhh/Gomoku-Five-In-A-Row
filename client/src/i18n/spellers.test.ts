@@ -29,7 +29,7 @@ import { inLatin as punjabiInLatin } from './punjabi/latin.ts';
 import { inMahajani } from './punjabi/mahajani.ts';
 import { inShahmukhi } from './punjabi/shahmukhi.ts';
 import { toLatin as serbianInLatin } from './serbian/latin.ts';
-import { textsOf } from './testTexts.ts';
+import { namesOf, textsOf } from './testTexts.ts';
 import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
 import { parse } from './tibetan/syllables.ts';
 import { inWylie } from './tibetan/wylie.ts';
@@ -43,6 +43,9 @@ const spells = (title: string, text: string, cases: readonly (readonly [Speller,
   test(title, () => {
     for (const [spell, wanted] of cases) assert.equal(spell(text, english), wanted);
   });
+
+/** The texts of a language and what it calls the others, as the menu shows them. */
+const shownIn = (lang: string) => [...textsOf(lang).values(), ...namesOf(lang).values()];
 
 /** Words in one spelling. */
 const spellsWords = (title: string, spell: Speller, words: readonly (readonly [string, string])[]) =>
@@ -171,7 +174,7 @@ test('writes in one stroke what hangs together in French, and keeps names, units
 test('every word of the French shorthand is joined in its font (if not: open-fonts/fetch.py Duployan)', () => {
   const file = new URL('./open-fonts/fr-Dupl.words.txt', import.meta.url);
   const joined = new Set(readFileSync(file, 'utf8').split('\n'));
-  const shown = [...textsOf('fr-Dupl').values()].flatMap((text) => text.match(/\p{Script=Duployan}+/gu) ?? []);
+  const shown = [...shownIn('fr-Dupl')].flatMap((text) => text.match(/\p{Script=Duployan}+/gu) ?? []);
   assert.deepEqual(
     shown.filter((word) => !joined.has(word)),
     [],
@@ -340,7 +343,7 @@ test('the font of Kandevi has a glyph for every syllable (if not: konkani/kandev
     readFileSync(new URL('./konkani/kandevi-font/syllables.txt', import.meta.url), 'utf8').split('\n'),
   );
   const syllable = /[क-हऱळ](?:्[क-हऱळ])*[ा-ौॅॉृ्]?[ंँ]?|(?:अॅ|[अ-औऍऑऋ])[ंँ]?/gu;
-  const shown = [...textsOf('kok').values()].flatMap((text) => text.match(syllable) ?? []);
+  const shown = [...shownIn('kok')].flatMap((text) => text.match(syllable) ?? []);
   assert.ok(shown.length > 1000);
   assert.deepEqual(
     shown.filter((part) => !drawn.has(part)),
