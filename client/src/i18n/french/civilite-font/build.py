@@ -43,8 +43,8 @@ LETTERS = {
     **{letter: accented(letter) for letter in ACCENTED},
 }
 
-for weight, style, half in ((400, 'Regular', 46), (700, 'Bold', 64)):
-    font = DrawnFont('Civilite', weight, style, larger=1.24, nib=PEN)
+for weight, half in ((400, 46), (700, 64)):
+    font = DrawnFont('Civilite', weight, larger=1.24, nib=PEN)
     font.blank('space', 270, 0x20, 0xA0)
 
     def add(name, strokes, *codes):

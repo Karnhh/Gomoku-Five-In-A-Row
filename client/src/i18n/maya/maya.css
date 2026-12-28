@@ -1,21 +1,5 @@
 /* Yucatec Maya in syllable signs. The font was drawn for this site: font/ has its sources. Everything but
    the font applies to a page in these signs, and to their name in the language menu. */
-@font-face {
-  font-family: 'Maya Blocks';
-  src: url('./maya-blocks-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: block; /* empty for a moment rather than boxes */
-  size-adjust: 118%; /* a block holds two signs */
-  unicode-range: U+20, U+A0, U+2BC, U+FF41-FF5A, U+1D2E0-1D2F3;
-}
-@font-face {
-  font-family: 'Maya Blocks';
-  src: url('./maya-blocks-700.woff2') format('woff2');
-  font-weight: 600 700;
-  font-display: block;
-  size-adjust: 118%;
-  unicode-range: U+20, U+A0, U+2BC, U+FF41-FF5A, U+1D2E0-1D2F3;
-}
 
 /* Numbered lists count in twenties too. */
 @counter-style maya {

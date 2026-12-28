@@ -125,14 +125,14 @@ def curves(line, tolerance=1.1):
     into, out_of = p - np.roll(p, 2, 0), np.roll(p, -2, 0) - p
     turn = np.abs(np.arctan2(into[:, 0] * out_of[:, 1] - into[:, 1] * out_of[:, 0], (into * out_of).sum(1)))
     corners = [i for i in range(count) if turn[i] > 0.75 and turn[i] == max(turn[(i + j) % count] for j in range(-3, 4))]
-    smooth = not corners
-    if smooth:  # start on a straight part
+    is_smooth = not corners
+    if is_smooth:  # start on a straight part
         corners = [int(np.argmin(turn + np.roll(turn, 3) + np.roll(turn, -3)))]
     found = []
     for a, b in zip(corners, corners[1:] + [corners[0] + count]):
         part = p[[i % count for i in range(a, b + 1)]]
         start, end = part[1] - part[0], part[-2] - part[-1]
-        if smooth:
+        if is_smooth:
             start = part[1] - part[-2]
             end = -start
         found += fit(part, start / np.hypot(*start), end / np.hypot(*end), tolerance)
@@ -140,35 +140,57 @@ def curves(line, tolerance=1.1):
 
 
 def fit(p, start, end, tolerance):
+    """The curves through the points `p` that leave them in the directions `start` and `end`."""
     if len(p) == 2:
         third = np.hypot(*(p[1] - p[0])) / 3
         return [(p[0], p[0] + start * third, p[1] + end * third, p[1])]
     u = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
     u /= u[-1]
     for _ in range(6):
-        t = u[:, None]
-        b0, b1, b2, b3 = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3
-        a1, a2 = start * b1, end * b2
-        rest = p - (p[0] * (b0 + b1) + p[-1] * (b2 + b3))
-        c = np.array([[(a1 * a1).sum(), (a1 * a2).sum()], [(a1 * a2).sum(), (a2 * a2).sum()]])
-        length = np.hypot(*(p[-1] - p[0]))
-        handles = np.array([length / 3, length / 3])
-        if abs(np.linalg.det(c)) > 1e-9:
-            solved = np.linalg.solve(c, np.array([(a1 * rest).sum(), (a2 * rest).sum()]))
-            if solved.min() > length * 1e-3 and solved.max() < length * 3:
-                handles = solved
-        b = np.array([p[0], p[0] + start * handles[0], p[-1] + end * handles[1], p[-1]])
-        q = b[0] * b0 + b[1] * b1 + b[2] * b2 + b[3] * b3
-        error = np.hypot(*(q - p).T)
+        b = nearest_curve(p, u, start, end)
+        away = curve_at(b, u) - p
+        error = np.hypot(*away.T)
         worst = int(error.argmax())
         if error[worst] < tolerance:
             return [tuple(b)]
-        d1 = 3 * (1 - t) ** 2 * (b[1] - b[0]) + 6 * t * (1 - t) * (b[2] - b[1]) + 3 * t * t * (b[3] - b[2])
-        d2 = 6 * (1 - t) * (b[2] - 2 * b[1] + b[0]) + 6 * t * (b[3] - 2 * b[2] + b[1])
-        slope = (d1 * d1).sum(1) + ((q - p) * d2).sum(1)
-        slope = np.where(np.abs(slope) > 1e-9, slope, 1)
-        u = np.maximum.accumulate(np.clip(u - ((q - p) * d1).sum(1) / slope, 0, 1))
+        u = nearer(b, u, away)
     worst = min(max(worst, 1), len(p) - 2)
     middle = p[worst - 1] - p[worst + 1]
     middle = middle / np.hypot(*middle)
     return fit(p[: worst + 1], start, middle, tolerance) + fit(p[worst:], -middle, end, tolerance)
+
+
+def weights(u):
+    """How much each of the four points of a curve counts at `u`."""
+    t = u[:, None]
+    return (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3
+
+
+def curve_at(b, u):
+    b0, b1, b2, b3 = weights(u)
+    return b[0] * b0 + b[1] * b1 + b[2] * b2 + b[3] * b3
+
+
+def nearest_curve(p, u, start, end):
+    """The curve from the first to the last point with the least squares of distances, by the lengths of its handles."""
+    b0, b1, b2, b3 = weights(u)
+    a1, a2 = start * b1, end * b2
+    rest = p - (p[0] * (b0 + b1) + p[-1] * (b2 + b3))
+    c = np.array([[(a1 * a1).sum(), (a1 * a2).sum()], [(a1 * a2).sum(), (a2 * a2).sum()]])
+    length = np.hypot(*(p[-1] - p[0]))
+    handles = np.array([length / 3, length / 3])
+    if abs(np.linalg.det(c)) > 1e-9:
+        solved = np.linalg.solve(c, np.array([(a1 * rest).sum(), (a2 * rest).sum()]))
+        if solved.min() > length * 1e-3 and solved.max() < length * 3:
+            handles = solved
+    return np.array([p[0], p[0] + start * handles[0], p[-1] + end * handles[1], p[-1]])
+
+
+def nearer(b, u, away):
+    """Moves every place `u` on the curve `b` towards the point it stands for (a step of Newton's method)."""
+    t = u[:, None]
+    d1 = 3 * (1 - t) ** 2 * (b[1] - b[0]) + 6 * t * (1 - t) * (b[2] - b[1]) + 3 * t * t * (b[3] - b[2])
+    d2 = 6 * (1 - t) * (b[2] - 2 * b[1] + b[0]) + 6 * t * (b[3] - 2 * b[2] + b[1])
+    slope = (d1 * d1).sum(1) + (away * d2).sum(1)
+    slope = np.where(np.abs(slope) > 1e-9, slope, 1)
+    return np.maximum.accumulate(np.clip(u - (away * d1).sum(1) / slope, 0, 1))

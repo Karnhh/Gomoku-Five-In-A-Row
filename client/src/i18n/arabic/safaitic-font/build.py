@@ -11,8 +11,8 @@ from letters import LETTERS
 sys.path.append(str(Path(__file__).parents[2]))
 from drawn_font import DrawnFont  # noqa: E402
 
-for weight, style, half in ((400, 'Regular', 34), (700, 'Bold', 52)):
-    font = DrawnFont('Safaitic', weight, style)
+for weight, half in ((400, 34), (700, 52)):
+    font = DrawnFont('Safaitic', weight)
     for letter, strokes in LETTERS.items():
         font.draw(f'u{ord(letter):05X}', strokes, half, 66, ord(letter))
     font.save(Path(__file__).parent.parent)

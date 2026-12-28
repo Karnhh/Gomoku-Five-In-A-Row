@@ -1,7 +1,7 @@
-/* The scripts of the world, one file each: fonts, line heights and line breaks. A browser downloads a font
-   only when a page shows its letters. */
+/* The scripts of the world, one file each: which font a language has, line heights and line
+   breaks. The files of the fonts are in scriptFonts.ts, from which fontFaces.css is made. */
 @import './traits.css';
-@import './more-letters.css';
+@import './fontFaces.css';
 @import './greek.css';
 @import './rtl.css';
 @import './arabic/arabic.css';

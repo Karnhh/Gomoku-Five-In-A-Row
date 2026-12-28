@@ -15,15 +15,13 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from fontTools.fontBuilder import FontBuilder
-from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from signs import G as SIGNS
 
 sys.path.append(str(Path(__file__).parents[2]))
-from strokes import curves, flatten, outlines  # noqa: E402
+from drawn_font import Font, glyph  # noqa: E402
+from strokes import flatten, outlines  # noqa: E402
 
 CONSONANTS = ['', 'b', 'ch', "ch'", 'j', 'k', "k'", 'l', 'm', 'n', 'p', 's', 't', "t'", 'ts', "ts'", 'w', 'x', 'y']
 SYLLABLES = [c + v for c in CONSONANTS for v in 'aeiou']
@@ -37,20 +35,12 @@ SIDE = 55
 GAP = 60  # between the two signs of a block
 MIDDLE = 390  # of a block, above the line
 DIGIT = 840  # the width of a number
+LINES = 1000, -230  # the top and the foot of a line
 
 
 def draw(parts, x, y, scale):
     """Several groups of strokes, each with half the width of its pen, in one glyph."""
-    pen = TTGlyphPen(None)
-    to_quadratic = Cu2QuPen(pen, 0.8)
-    for strokes, half in parts:
-        for line in outlines(strokes, half, scale):
-            pieces = curves(line + [x, y])
-            to_quadratic.moveTo(tuple(pieces[0][0]))
-            for _, a, b, end in pieces:
-                to_quadratic.curveTo(tuple(a), tuple(b), tuple(end))
-            to_quadratic.closePath()
-    return pen.glyph()
+    return glyph(line + [x, y] for strokes, half in parts for line in outlines(strokes, half, scale))
 
 
 def number(n, half):
@@ -133,54 +123,29 @@ def picture():
     Path(__file__).with_name('signs.svg').write_text(svg, 'utf8')
 
 
-def build(weight, style, half):
-    glyphs, widths, characters = {}, {}, {}
-
-    def add(glyph_name, drawn, width, *codes):
-        glyphs[glyph_name], widths[glyph_name] = drawn, width
-        characters.update({code: glyph_name for code in codes})
-
-    add('.notdef', TTGlyphPen(None).glyph(), 500)
-    add('space', TTGlyphPen(None).glyph(), 330, 0x20, 0xA0)
-    width = 10 * UNIT + 2 * half + 2 * SIDE
+def build(weight, half):
+    font = Font('Maya Blocks', weight, 'after the shapes of the ancient signs', LINES)
+    font.blank('space', 330, 0x20, 0xA0)
     for char in "bchjklmnpstwxy'":
-        add(letter(char), TTGlyphPen(None).glyph(), 0, APOSTROPHE if char == "'" else WIDE + ord(char))
+        font.blank(letter(char), 0, APOSTROPHE if char == "'" else WIDE + ord(char))
+    room = 2 * half + 2 * SIDE
     for syllable in SYLLABLES:
         sign, strokes = name(syllable), [(SIGNS[syllable], half)]
         large = UNIT * ALONE
         code = [WIDE + ord(syllable)] if len(syllable) == 1 else []
-        add(sign, draw(strokes, SIDE + half, MIDDLE - 3 * large, large), round(10 * large + 2 * half + 2 * SIDE), *code)
-        add(sign + '.upper', draw(strokes, SIDE + half, MIDDLE + GAP / 2 + half, UNIT), 0)
-        pen = TTGlyphPen(glyphs)  # the same outline, further down
+        font.add(sign, draw(strokes, SIDE + half, MIDDLE - 3 * large, large), round(10 * large + room), *code)
+        font.add(sign + '.upper', draw(strokes, SIDE + half, MIDDLE + GAP / 2 + half, UNIT), 0)
+        pen = TTGlyphPen(font.glyphs)  # the same outline, further down
         pen.addComponent(sign + '.upper', (1, 0, 0, 1, 0, -(6 * UNIT + GAP + 2 * half)))
-        add(sign + '.lower', pen.glyph(), round(width))
+        font.add(sign + '.lower', pen.glyph(), round(10 * UNIT + room))
     for n in range(20):
-        add(f'u{ZERO + n:X}', number(n, half), DIGIT + 2 * half + 2 * SIDE, ZERO + n)
-
-    fb = FontBuilder(1000, isTTF=True)
-    fb.setupGlyphOrder(list(glyphs))
-    fb.setupCharacterMap(characters)
-    fb.setupGlyf(glyphs)
-    table = fb.font['glyf']
-    fb.setupHorizontalMetrics({g: (widths[g], getattr(table[g], 'xMin', 0) or 0) for g in glyphs})
-    top, foot = 1000, -230
-    fb.setupHorizontalHeader(ascent=top, descent=foot)
-    fb.setupNameTable({
-        'copyright': 'Drawn for the Gomoku site after the shapes of the ancient signs',
-        'familyName': 'Maya Blocks', 'styleName': style, 'fullName': f'Maya Blocks {style}',
-        'uniqueFontIdentifier': f'Maya Blocks {style} 1.0', 'psName': f'MayaBlocks-{style}', 'version': 'Version 1.0',
-    })
-    bold = weight == 700
-    fb.setupOS2(sTypoAscender=top, sTypoDescender=foot, sTypoLineGap=0, usWinAscent=top, usWinDescent=-foot,
-                usWeightClass=weight, fsSelection=0x20 if bold else 0x40)
-    fb.setupPost()
-    fb.font['head'].macStyle = int(bold)
-    addOpenTypeFeaturesFromString(fb.font, features())
-    fb.font.flavor = 'woff2'
-    fb.font.save(Path(__file__).parent.parent / f'maya-blocks-{weight}.woff2')
+        font.add(f'u{ZERO + n:X}', number(n, half), DIGIT + room, ZERO + n)
+    font.features = features()
+    font.save(Path(__file__).parent.parent)
 
 
 if __name__ == '__main__':
     picture()
     with ProcessPoolExecutor() as pool:
-        list(pool.map(build, (400, 700), ('Regular', 'Bold'), (25, 36)))
+        for job in [pool.submit(build, 400, 25), pool.submit(build, 700, 36)]:
+            job.result()

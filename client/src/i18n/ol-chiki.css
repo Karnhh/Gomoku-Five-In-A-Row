@@ -1,20 +1,6 @@
 /* Santali in Ol Chiki. Many devices have no font for its letters, or only one without bold, so every
    reader gets Noto Sans Ol Chiki from this site: 5 KB for each of two weights. Latin letters, digits and
    signs keep the site's font. */
-@font-face {
-  font-family: 'Noto Sans Ol Chiki';
-  font-weight: 100 500;
-  font-display: swap;
-  src: url('@fontsource/noto-sans-ol-chiki/files/noto-sans-ol-chiki-ol-chiki-400-normal.woff2') format('woff2');
-  unicode-range: U+1C50-1C7F;
-}
-@font-face {
-  font-family: 'Noto Sans Ol Chiki';
-  font-weight: 600 900;
-  font-display: swap;
-  src: url('@fontsource/noto-sans-ol-chiki/files/noto-sans-ol-chiki-ol-chiki-600-normal.woff2') format('woff2');
-  unicode-range: U+1C50-1C7F;
-}
 /* Numbered lists count in the same digits as the sentences. */
 @counter-style ol-chiki {
   system: numeric;

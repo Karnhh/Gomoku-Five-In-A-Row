@@ -1,19 +1,5 @@
 /* Lai Sue Thai, the Thai script of the Sukhothai age. The font was drawn for this site: font/ has
    its sources. Everything but the font applies to a page in this script, and to its name in the menu. */
-@font-face {
-  font-family: 'Lai Sue Thai';
-  src: url('./lai-sue-thai-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: block; /* empty for a moment: the spelling reads oddly in today's letters */
-  unicode-range: U+E01-E5B, U+200B-200D, U+2060;
-}
-@font-face {
-  font-family: 'Lai Sue Thai';
-  src: url('./lai-sue-thai-700.woff2') format('woff2');
-  font-weight: 600 700;
-  font-display: block;
-  unicode-range: U+E01-E5B, U+200B-200D, U+2060;
-}
 
 [lang='th-x-laisue'] {
   --font: 'Lai Sue Thai', 'IBM Plex Sans Thai', system-ui, sans-serif;

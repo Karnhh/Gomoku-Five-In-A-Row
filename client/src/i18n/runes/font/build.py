@@ -34,8 +34,8 @@ def name(rune):
     return '_'.join(f'uni{ord(c):04X}' for c in rune)
 
 
-def build(family, weight, style, half, digit_half):
-    font = DrawnFont(family, weight, style, LARGER.get(family, 1))
+def build(family, weight, half, digit_half):
+    font = DrawnFont(family, weight, LARGER.get(family, 1))
     for rune, strokes in FONTS[family].items():
         font.draw(name(rune), strokes, half, SIDE, *([ord(rune)] if len(rune) == 1 else []))
         if len(rune) == 2:
@@ -54,7 +54,7 @@ if __name__ == '__main__':
         jobs = [
             pool.submit(build, family, *weight)
             for family in FONTS
-            for weight in ((400, 'Regular', 34, 27), (700, 'Bold', 52, 40))
+            for weight in ((400, 34, 27), (700, 52, 40))
         ]
         for job in jobs:
             job.result()

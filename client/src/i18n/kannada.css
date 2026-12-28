@@ -1,31 +1,6 @@
 /* The letters of Kannada, in which Tulu is written, and Konkani in Karnataka. Every current system has a font for them, so nobody
    downloads one. Only where there is none (some Linux) the browser fetches Noto Sans Kannada from this
    site. Latin letters, digits and signs keep the site's font. */
-@font-face {
-  font-family: 'Kannada';
-  font-weight: 100 500;
-  font-display: swap;
-  src:
-    local('NotoSansKannada-Regular'),
-    local('Noto Sans Kannada'),
-    local('Nirmala UI'),
-    local('KannadaSangamMN'),
-    url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-400-normal.woff2') format('woff2');
-  unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC;
-}
-@font-face {
-  font-family: 'Kannada';
-  font-weight: 600 900;
-  font-display: swap;
-  src:
-    local('NotoSansKannada-SemiBold'),
-    local('NotoSansKannada-Bold'),
-    local('Noto Sans Kannada Bold'),
-    local('Nirmala UI Bold'),
-    local('KannadaSangamMN-Bold'),
-    url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-600-normal.woff2') format('woff2');
-  unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC;
-}
 :is([lang|='tcy'], [lang='kok-Knda']) {
   --font: 'Kannada', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Kannada', ui-monospace, Menlo, Consolas, monospace;

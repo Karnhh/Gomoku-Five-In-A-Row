@@ -45,7 +45,7 @@ def draw(syllable):
     strokes = list(LETTERS[first])
     if first in HEAD and sign not in ('ि', 'ी'):
         strokes += moved([TICK], HEAD[first], 0)
-    left, right = edges([stroke for stroke in LETTERS[first]])
+    left, right = edges(LETTERS[first])
     for other in others:
         if other == 'य':
             strokes += ya(right)
@@ -64,8 +64,8 @@ def curved(strokes):
     return [stroke if isinstance(stroke, tuple) else smooth(stroke) for stroke in strokes]
 
 
-def build(weight, style, half):
-    font = DrawnFont('Kandevi', weight, style)
+def build(weight, half):
+    font = DrawnFont('Kandevi', weight)
     parts = [*LETTERS, *signs(0, 0), 'ं', 'ँ']
     names = {part: f'u{ord(part):04X}' for part in parts}
     for part in parts:  # alone, for a syllable that is not in the font yet
@@ -81,5 +81,5 @@ SYLLABLES = shown()
 if __name__ == '__main__':
     (HERE / 'syllables.txt').write_text('\n'.join(SYLLABLES) + '\n')  # for the tests
     with ProcessPoolExecutor() as pool:
-        for job in [pool.submit(build, 400, 'Regular', 30), pool.submit(build, 700, 'Bold', 48)]:
+        for job in [pool.submit(build, 400, 30), pool.submit(build, 700, 48)]:
             job.result()

@@ -2,12 +2,6 @@
    its name in the language menu. */
 
 /* Only the signs this site uses: locales/README.md says how to add one. */
-@font-face {
-  font-family: 'Noto Sans Cuneiform';
-  src: url('./noto-sans-cuneiform.woff2') format('woff2');
-  font-display: block; /* empty for a moment rather than boxes */
-  unicode-range: U+20, U+A0, U+12000-1247F;
-}
 
 /* Numbered lists count like the sentences. */
 @counter-style cuneiform {
