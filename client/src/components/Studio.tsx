@@ -1,11 +1,13 @@
 // Shared navigation for the main menu, play modes and learning pages.
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { cx } from '../cx.ts';
 import { useLang } from '../i18n/index.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { SlidingChoices } from './SlidingChoices.tsx';
 
-const paths = {
+/** In a box of 24 × 24. */
+const ICONS = {
   play: 'M4 4h16v16H4z M4 12h16M12 4v16 M8 8h.01 M16 16h.01',
   analyze: 'M10 3a7 7 0 1 0 .01 14A7 7 0 0 0 10 3 M15 15l6 6 M7 10h6M10 7v6',
   learn: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -18,7 +20,7 @@ const paths = {
 };
 
 /** Decorative icon. The enclosing link or button supplies its accessible name. */
-export function Icon({ name }: { name: keyof typeof paths }) {
+export function Icon({ name }: { name: keyof typeof ICONS }) {
   return (
     <svg
       aria-hidden="true"
@@ -31,7 +33,7 @@ export function Icon({ name }: { name: keyof typeof paths }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={paths[name]} />
+      <path d={ICONS[name]} />
     </svg>
   );
 }
@@ -49,58 +51,67 @@ export function LearnNav() {
   );
 }
 
+type Mode = 'local' | 'online' | 'bot' | 'multi';
+
 /** Switches modes in place on the two-player page and links back to it from multiplayer. */
-export function Modes({ mode }: { mode: 'local' | 'online' | 'bot' | 'multi' }) {
+export function Modes({ mode }: { mode: Mode }) {
   const { t } = useLang();
+  const modes: [Mode, string, string][] = [
+    ['local', '/play', t('common.twoPlayers')],
+    ['online', '/play?online=1', t('common.online')],
+    ['bot', '/play?bot=1', t('common.vsBot')],
+    ['multi', '/multi', t('common.threeToEightPlayers')],
+  ];
   return (
     <SlidingChoices className="modes" role="group" aria-label={t('common.gameMode')}>
-      <Link aria-current={mode === 'local' ? 'page' : undefined} to="/play">
-        {t('common.twoPlayers')}
-      </Link>
-      {ONLINE_ENABLED && (
-        <Link aria-current={mode === 'online' ? 'page' : undefined} to="/play?online=1">
-          {t('common.online')}
-        </Link>
-      )}
-      <Link aria-current={mode === 'bot' ? 'page' : undefined} to="/play?bot=1">
-        {t('common.vsBot')}
-      </Link>
-      <Link aria-current={mode === 'multi' ? 'page' : undefined} to="/multi">
-        {t('common.threeToEightPlayers')}
-      </Link>
+      {modes
+        .filter(([name]) => name !== 'online' || ONLINE_ENABLED)
+        .map(([name, address, title]) => (
+          <Link key={name} aria-current={mode === name ? 'page' : undefined} to={address}>
+            {title}
+          </Link>
+        ))}
     </SlidingChoices>
   );
 }
 
-/** Tracks the visible section and highlights its link in the table of contents. */
+/** The section that is read is the last one that begins above this part of the screen. */
+const READING_LINE = 0.35;
+
+/** The id of the section being read. */
+function useSectionInView(): string {
+  const [section, setSection] = useState('');
+  useEffect(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>('.t-section')];
+    const look = () => {
+      const line = window.innerHeight * READING_LINE;
+      const begun = sections.filter((element) => element.getBoundingClientRect().top < line);
+      setSection((begun.at(-1) ?? sections[0])?.id ?? '');
+    };
+    look();
+    window.addEventListener('scroll', look, { passive: true });
+    return () => window.removeEventListener('scroll', look);
+  }, []);
+  return section;
+}
+
+/** The table of contents, with the section being read highlighted. */
 export function Contents({ items }: { items: [string, string][] }) {
   const { t } = useLang();
-  const [active, setActive] = useState('');
-  const [expanded, setExpanded] = useState(false);
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('.t-section'));
-    const update = () =>
-      setActive(
-        sections.filter((el) => el.getBoundingClientRect().top < window.innerHeight * 0.35).pop()?.id ??
-          sections[0]?.id ??
-          '',
-      );
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
+  const section = useSectionInView();
+  const [isExpanded, setIsExpanded] = useState(false);
   return (
-    <nav className={'index-nav ' + (expanded ? 'expanded' : '')}>
-      <button className="btn" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? t('common.close') : t('common.contents')}
+    <nav className={cx('index-nav', isExpanded && 'expanded')}>
+      <button className="btn" aria-expanded={isExpanded} onClick={() => setIsExpanded(!isExpanded)}>
+        {isExpanded ? t('common.close') : t('common.contents')}
       </button>
       <div>
         {items.map(([id, label]) => (
           <a
             key={id}
             href={'#' + id}
-            aria-current={active === id ? 'location' : undefined}
-            onClick={() => setExpanded(false)}
+            aria-current={section === id ? 'location' : undefined}
+            onClick={() => setIsExpanded(false)}
           >
             {label}
           </a>

@@ -139,7 +139,7 @@
    room for it as well as for the players above: the whole board and the buttons fit on one
    screen without scrolling, even on short screens (a folded iPhone Duo, an iPhone SE). On
    short screens the turn line sits under the board too, so it gets its room there. The game
-   pages measure both (--board-top, --board-below: useBoardFit.ts); the guesses after them
+   pages measure both (--board-top, --board-below: fitBoard.ts); the guesses after them
    only hold until then. */
 @media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   .play-board {

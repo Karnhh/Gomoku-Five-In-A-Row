@@ -1,24 +1,88 @@
 // Home page with a replay of a short game and links to the main sections.
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { boardFromMoves } from '@gomoku/shared/rules';
-import { Scenery } from '../scenery/Scenery.tsx';
-import { useScenery, useLocalDay, useReducedMotion } from '../scenery/preferences.ts';
-import { resolveScene, type ScenePreview } from '../scenery/calendar.ts';
-import { useCornerRoom } from '../scenery/room.ts';
 import Board from '../components/Board.tsx';
-import { Icon } from '../components/Studio.tsx';
 import { Lines } from '../components/Lines.tsx';
+import { Icon } from '../components/Studio.tsx';
+import { cx } from '../cx.ts';
 import { cells } from '../data/positions.ts';
+import type { View } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
+import { reducedMotion } from '../reducedMotion.ts';
+import { resolveScene, type ScenePreview } from '../scenery/calendar.ts';
+import { useLocalDay, useReducedMotion, useScenery } from '../scenery/preferences.ts';
+import { useCornerRoom } from '../scenery/room.ts';
+import { Scenery } from '../scenery/Scenery.tsx';
 
-// A short replay, ending with Black's diagonal five.
-const moves = cells('H8 H9 G9 I7 I9 J9 J10 K11 G8 F8 H7 H6 I8 J8 H10 G10 F6 F9 G6 E6 G7');
-const winningFive = cells('F6 G7 H8 I9 J10');
-const frames = moves.map((_, i) => boardFromMoves(moves.slice(0, i + 1)));
+/** A short replay, ending with Black's diagonal five. */
+const MOVES = cells('H8 H9 G9 I7 I9 J9 J10 K11 G8 F8 H7 H6 I8 J8 H10 G10 F6 F9 G6 E6 G7');
+const WINNING_FIVE = cells('F6 G7 H8 I9 J10');
+const FRAMES = MOVES.map((_, i) => boardFromMoves(MOVES.slice(0, i + 1)));
+const LAST = MOVES.length - 1;
+/** The visitor comes in the middle of the game; after its end it goes on from an early position. */
+const FIRST_SHOWN = 14;
+const AFTER_THE_END = 9;
+const MOVE_MS = 1550;
+const END_MS = 3600;
+const PART: View = [2, 2, 12, 12];
+
+function subscribeToVisibility(listener: () => void) {
+  document.addEventListener('visibilitychange', listener);
+  return () => document.removeEventListener('visibilitychange', listener);
+}
+
+/** The step of the replay. It stands still while the page is hidden. */
+function useReplay() {
+  const isHidden = useSyncExternalStore(subscribeToVisibility, () => document.hidden);
+  const [step, setStep] = useState(FIRST_SHOWN);
+  const [isRunning, setIsRunning] = useState(() => !reducedMotion.matches);
+  useEffect(() => {
+    const pause = () => {
+      if (reducedMotion.matches) setIsRunning(false);
+    };
+    reducedMotion.addEventListener('change', pause);
+    return () => reducedMotion.removeEventListener('change', pause);
+  }, []);
+  useEffect(() => {
+    if (!isRunning || isHidden) return;
+    const isEnd = step === LAST;
+    const timer = setTimeout(() => setStep(isEnd ? AFTER_THE_END : step + 1), isEnd ? END_MS : MOVE_MS);
+    return () => clearTimeout(timer);
+  }, [isRunning, step, isHidden]);
+  return { step, isRunning, isMoving: isRunning && !isHidden, toggle: () => setIsRunning(!isRunning) };
+}
 
 /** Pauses the replay and scenery together when the user requests reduced motion. */
 export default function Home({ preview, children }: { preview?: ScenePreview; children?: ReactNode }) {
+  const prefs = useScenery();
+  const isReduced = useReducedMotion();
+  const { season, festival } = resolveScene(useLocalDay(), prefs, preview);
+  const landing = useRef<HTMLElement>(null);
+  const welcome = useRef<HTMLDivElement>(null);
+  useCornerRoom(landing, welcome);
+  const replay = useReplay();
+  return (
+    <main
+      ref={landing}
+      className={cx('landing', !replay.isMoving && 'paused')}
+      data-season={season}
+      data-festival={festival}
+      data-still={isReduced || !prefs.motion || undefined}
+    >
+      <Scenery key={festival ?? season} season={season} festival={festival} />
+      <div className="start-grid">
+        <div className="welcome" ref={welcome}>
+          <Welcome />
+          {children}
+        </div>
+        <Showcase replay={replay} />
+      </div>
+    </main>
+  );
+}
+
+function Welcome() {
   const { t } = useLang();
   // The translator sets these line breaks by hand. The same arrays are kept across replay frames, so
   // only a change of language measures them again.
@@ -26,94 +90,58 @@ export default function Home({ preview, children }: { preview?: ScenePreview; ch
     () => ({ wide: t('home.tagline').split('\n'), narrow: t('home.taglineNarrow').split('\n') }),
     [t],
   );
-  const prefs = useScenery();
-  const reduced = useReducedMotion();
-  const { season, festival } = resolveScene(useLocalDay(), prefs, preview);
-  const landing = useRef<HTMLElement>(null);
-  const welcome = useRef<HTMLDivElement>(null);
-  useCornerRoom(landing, welcome);
-  const [hidden, setHidden] = useState(document.hidden);
-  useEffect(() => {
-    const sync = () => setHidden(document.hidden);
-    document.addEventListener('visibilitychange', sync);
-    return () => document.removeEventListener('visibilitychange', sync);
-  }, []);
-  const [step, setStep] = useState(14);
-  const [running, setRunning] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const pause = () => {
-      if (preference.matches) setRunning(false);
-    };
-    preference.addEventListener('change', pause);
-    return () => preference.removeEventListener('change', pause);
-  }, []);
-  useEffect(() => {
-    if (!running || hidden) return;
-    const timer = setTimeout(
-      () => setStep((i) => (i === moves.length - 1 ? 9 : i + 1)),
-      step === moves.length - 1 ? 3600 : 1550,
-    );
-    return () => clearTimeout(timer);
-  }, [running, step, hidden]);
   return (
-    <main
-      ref={landing}
-      className={running && !hidden ? 'landing' : 'landing paused'}
-      data-season={season}
-      data-festival={festival}
-      data-still={reduced || !prefs.motion || undefined}
-    >
-      <Scenery key={festival ?? season} season={season} festival={festival} />
-      <div className="start-grid">
-        <div className="welcome" ref={welcome}>
-          <div className="eyebrow">{t('home.fiveInRow')}</div>
-          <h1>
-            Gomoku<span>.</span>
-          </h1>
-          <Lines className="tagline" {...tagline} min={15} />
-          <div className="launch">
-            <Link className="btn primary big" to="/play">
-              <Icon name="play" />
-              {t('home.playNow')}
-              <Icon name="arrow" />
-            </Link>
-            <Link className="btn big" to="/analyze">
-              <Icon name="analyze" />
-              {t('common.analyze')}
-            </Link>
-            <Link className="btn big" to="/theory">
-              <Icon name="learn" />
-              {t('common.learn')}
-            </Link>
-          </div>
-          {children}
-        </div>
-        <div className="showcase">
-          <div className="wood">
-            <Board
-              board={frames[step]}
-              lastMove={moves[step]}
-              winLine={step === moves.length - 1 ? winningFive : undefined}
-              view={[2, 2, 12, 12]}
-              coords={false}
-              label={t('home.exampleGame')}
-            />
-          </div>
-          <div className="replay">
-            <button
-              className="btn sm"
-              onClick={() => setRunning(!running)}
-              aria-label={running ? t('home.pauseGameReplay') : t('home.resumeGameReplay')}
-            >
-              <Icon name={running ? 'pause' : 'resume'} />
-              {t('home.gameReplay')}
-              <span>·</span>
-              {t('home.move', { move: step + 1 })}
-            </button>
-          </div>
-        </div>
+    <>
+      <div className="eyebrow">{t('home.fiveInRow')}</div>
+      <h1>
+        Gomoku<span>.</span>
+      </h1>
+      <Lines className="tagline" {...tagline} min={15} />
+      <div className="launch">
+        <Link className="btn primary big" to="/play">
+          <Icon name="play" />
+          {t('home.playNow')}
+          <Icon name="arrow" />
+        </Link>
+        <Link className="btn big" to="/analyze">
+          <Icon name="analyze" />
+          {t('common.analyze')}
+        </Link>
+        <Link className="btn big" to="/theory">
+          <Icon name="learn" />
+          {t('common.learn')}
+        </Link>
       </div>
-    </main>
+    </>
+  );
+}
+
+function Showcase({ replay: { step, isRunning, toggle } }: { replay: ReturnType<typeof useReplay> }) {
+  const { t } = useLang();
+  return (
+    <div className="showcase">
+      <div className="wood">
+        <Board
+          board={FRAMES[step]}
+          lastMove={MOVES[step]}
+          winLine={step === LAST ? WINNING_FIVE : undefined}
+          view={PART}
+          coords={false}
+          label={t('home.exampleGame')}
+        />
+      </div>
+      <div className="replay">
+        <button
+          className="btn sm"
+          onClick={toggle}
+          aria-label={isRunning ? t('home.pauseGameReplay') : t('home.resumeGameReplay')}
+        >
+          <Icon name={isRunning ? 'pause' : 'resume'} />
+          {t('home.gameReplay')}
+          <span>·</span>
+          {t('home.move', { move: step + 1 })}
+        </button>
+      </div>
+    </div>
   );
 }

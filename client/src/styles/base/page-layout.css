@@ -347,7 +347,7 @@
 /* A window narrower than 500px is never split in two, even when it is wider than tall, as the
    smallest Safari window on an iPad is: half of it would hold a board of 11px squares. No phone
    held sideways is that narrow. So the sideways layouts here and in studio.css start at 500px,
-   and the upright ones also apply below that (useBoardFit.ts repeats this query). */
+   and the upright ones also apply below that (fitBoard.ts repeats this query). */
 /* Landscape screens that are short or not very wide: phones turned sideways,
    both screens of a foldable (also with a side menu taking part of the width,
    as on iPhone Duo), small windows. The board sits on the left, as large as

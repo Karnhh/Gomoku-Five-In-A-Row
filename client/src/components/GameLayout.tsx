@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../cx.ts';
 import { Clock } from './Clock.tsx';
 import { StoneChip } from './StoneChip.tsx';
-import { useBoardFit } from './useBoardFit.ts';
+import { fitBoard } from './fitBoard.ts';
 
 interface LayoutProps {
   /** the board, and what lies over it */
@@ -14,7 +14,6 @@ interface LayoutProps {
 }
 
 export function GameLayout({ board, children, over }: LayoutProps) {
-  const fitBoard = useBoardFit();
   return (
     <main className="page play-page" ref={fitBoard}>
       <div className="play-layout">

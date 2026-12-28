@@ -1,6 +1,7 @@
 // Keep hand-picked line breaks while CSS scales the type to the available width.
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, ElementType } from 'react';
+import type { CSSProperties, ElementType, RefObject } from 'react';
+import { cx } from '../cx.ts';
 import { fontOf, whenFontsArrive } from './textFonts.ts';
 
 /**
@@ -17,60 +18,60 @@ function widestEm(el: HTMLElement, lines: readonly string[]): number {
   return Math.max(...lines.map((l) => ctx.measureText(l).width + spacing * l.length)) / size;
 }
 
-/** Switch to the shorter lines when the wide set no longer fits at the minimum font size. */
-export function Lines({
-  wide,
-  narrow = wide,
-  as: Tag = 'p',
-  className = '',
-  min = 14,
-}: {
+type Lines = readonly string[];
+
+interface Props {
   /** the lines when there is room */
-  wide: readonly string[];
+  wide: Lines;
   /** shorter lines for narrow spaces (defaults to the wide ones) */
-  narrow?: readonly string[];
+  narrow?: Lines;
   as?: ElementType;
   className?: string;
   /** smallest font size in px; the largest is the element's own font size */
   min?: number;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const [em, setEm] = useState<{ wide: number; narrow: number } | null>(null);
-  const [useNarrow, setUseNarrow] = useState(false);
+}
 
+/** The widths of both sets of lines, in em. Null until they are measured. */
+function useWidths(text: RefObject<HTMLElement | null>, wide: Lines, narrow: Lines) {
+  const [widths, setWidths] = useState<{ wide: number; narrow: number } | null>(null);
   // Measure at once, with a spare font if need be, and again when the right one has arrived.
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    const element = text.current;
+    if (!element) return;
     const measure = () => {
-      const wideEm = widestEm(el, wide);
-      const narrowEm = narrow === wide ? wideEm : widestEm(el, narrow);
-      setEm((old) => (old?.wide === wideEm && old.narrow === narrowEm ? old : { wide: wideEm, narrow: narrowEm }));
+      const now = { wide: widestEm(element, wide), narrow: widestEm(element, narrow) };
+      setWidths((old) => (old?.wide === now.wide && old.narrow === now.narrow ? old : now));
     };
     measure();
-    return whenFontsArrive([el], measure);
-  }, [wide, narrow]);
+    return whenFontsArrive([element], measure);
+  }, [text, wide, narrow]);
+  return widths;
+}
 
-  // the wide set is used while it fits at `min` px or more
+/** Switch to the shorter lines when the wide set no longer fits at the minimum font size. */
+export function Lines({ wide, narrow = wide, as: Tag = 'p', className, min = 14 }: Props) {
+  const text = useRef<HTMLElement>(null);
+  const widths = useWidths(text, wide, narrow);
+  const [isNarrow, setIsNarrow] = useState(false);
+
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || !em) return;
+    const element = text.current;
+    if (!element || !widths) return;
     const check = () => {
-      el.style.setProperty('--lines-room', `${el.clientWidth}px`);
-      setUseNarrow(el.clientWidth < em.wide * min);
+      element.style.setProperty('--lines-room', `${element.clientWidth}px`);
+      setIsNarrow(element.clientWidth < widths.wide * min);
     };
     check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [em, min]);
+    const resize = new ResizeObserver(check);
+    resize.observe(element);
+    return () => resize.disconnect();
+  }, [widths, min]);
 
-  const lines = useNarrow ? narrow : wide;
-  const widthEm = useNarrow ? em?.narrow : em?.wide;
-  const style = (widthEm ? { '--lines-k': widthEm, '--lines-min': `${min}px` } : {}) as CSSProperties;
+  const width = widths?.[isNarrow ? 'narrow' : 'wide'];
+  const style = (width ? { '--lines-k': width, '--lines-min': `${min}px` } : {}) as CSSProperties;
   return (
-    <Tag ref={ref} className={`lines ${widthEm ? 'fitted' : ''} ${className}`} style={style}>
-      {lines.map((line, i) => (
+    <Tag ref={text} className={cx('lines', !!width && 'fitted', className)} style={style}>
+      {(isNarrow ? narrow : wide).map((line, i) => (
         <span key={i}>{line}</span>
       ))}
     </Tag>

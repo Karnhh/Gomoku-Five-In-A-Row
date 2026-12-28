@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cx } from '../cx.ts';
 
 interface Props {
   checked: boolean;
@@ -9,9 +10,9 @@ interface Props {
 }
 
 /** A checkbox with its text. */
-export function Check({ checked, onChange, disabled, className = '', children }: Props) {
+export function Check({ checked, onChange, disabled, className, children }: Props) {
   return (
-    <label className={`check ${className}`}>
+    <label className={cx('check', className)}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span>{children}</span>
     </label>
