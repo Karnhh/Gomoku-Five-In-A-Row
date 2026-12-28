@@ -73,9 +73,12 @@
 [dir='rtl'] .data-table .mono {
   text-align: right;
 }
-/* Numbered lists count in Persian figures, like the sentences. */
+/* Numbered lists count in the figures of the sentences. */
 :lang(fa) :is(.steps, ol.t-list, .refs-list) {
   list-style-type: persian;
+}
+:lang(ckb) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: arabic-indic;
 }
 /* Bars fill from the side the text starts. */
 [dir='rtl'] :is(.progress i, .bar i) {

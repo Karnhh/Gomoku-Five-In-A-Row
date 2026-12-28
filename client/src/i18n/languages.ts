@@ -12,7 +12,11 @@ const showDrafts = typeof __DRAFT_LANGUAGES__ !== 'undefined' && __DRAFT_LANGUAG
 /** What the menu offers, in this order. */
 export const languages = availableLanguages(showDrafts);
 // Tests validate the locale rules of drafts even when the menu hides them.
-const byCode = new Map<string, SiteLanguage>(allLanguages.map((language) => [language.code, language]));
+const byCode = new Map<string, SiteLanguage>(
+  allLanguages.flatMap((language: SiteLanguage) =>
+    [language.code, ...(language.otherTags ?? [])].map((tag) => [tag, language] as const),
+  ),
+);
 
 export function languageFor(code: Lang): SiteLanguage {
   const language = byCode.get(code);

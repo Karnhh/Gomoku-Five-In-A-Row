@@ -1,0 +1,11 @@
+{
+  "tagline": "Izmenično postavljajte kamne na ploščo 15 × 15.\nZmaga, kdor jih v poljubni smeri postavi pet v vrsto.",
+  "taglineNarrow": "Izmenično postavljajte kamne\nna ploščo 15 × 15.\nZmaga, kdor jih v poljubni\nsmeri postavi pet v vrsto.",
+  "fiveInRow": "Pet v vrsto",
+  "playNow": "Igraj zdaj",
+  "exampleGame": "Primer igre",
+  "pauseGameReplay": "Ustavi ponovitev igre",
+  "resumeGameReplay": "Nadaljuj ponovitev igre",
+  "gameReplay": "Ponovitev igre",
+  "move": "Poteza {move}"
+}

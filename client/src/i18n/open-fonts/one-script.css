@@ -1,5 +1,5 @@
 /* Scripts that no device has a font for, each used by one entry of the language menu: Mahajani, Kaithi, Shavian,
-   Balinese, Basahan and the Arabic letters of the Sudan. Latin letters, digits and signs keep the site's font. fonts.json says where the files come from. */
+   Balinese, Basahan, N'Ko and the Arabic letters of the Sudan. Latin letters, digits and signs keep the site's font. fonts.json says where the files come from. */
 [lang='pa-Mahj'] {
   --script: 'Mahajani';
   --line: 1.7;
@@ -25,7 +25,19 @@
   --script: 'Sudanic';
   --line: 2.1; /* every vowel has its sign above or below */
 }
-:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali'], [lang='bik-Tglg'], [lang='nus-Arab']) {
+[lang='bm-Nkoo'] {
+  --script: 'NKo';
+  --line: 1.9; /* the tones stand above the letters */
+}
+:is(
+  [lang='pa-Mahj'],
+  [lang='bho-Kthi'],
+  [lang='eo-Shaw'],
+  [lang='ban-Bali'],
+  [lang='bik-Tglg'],
+  [lang='nus-Arab'],
+  [lang='bm-Nkoo']
+) {
   --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
   --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
@@ -37,9 +49,18 @@
 [lang='ban-Bali'] :is(h1, h2, h3, summary):not(.welcome h1) {
   line-height: 1.8;
 }
-:is([lang='bik-Tglg'], [lang='nus-Arab']) :is(h1, h2, h3, summary):not(.welcome h1) {
+:is([lang='bik-Tglg'], [lang='nus-Arab'], [lang='bm-Nkoo']) :is(h1, h2, h3, summary):not(.welcome h1) {
   line-height: 1.6;
 }
 [lang='ban-Bali'] :is(.btn, .seg button, .seg a) {
   line-height: 1.6;
+}
+/* Numbered lists count in the digits of the sentences. */
+@counter-style nko {
+  system: numeric;
+  symbols: '߀' '߁' '߂' '߃' '߄' '߅' '߆' '߇' '߈' '߉';
+  suffix: '. ';
+}
+:lang(bm-Nkoo) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: nko;
 }

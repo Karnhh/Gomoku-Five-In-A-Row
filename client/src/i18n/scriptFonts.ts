@@ -216,6 +216,7 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   { family: 'Shavian', files: single('open-fonts/shavian'), letters: '10450-1047F', size: 108 },
   { family: 'Balinese', files: both('open-fonts/balinese'), letters: '1B00-1B7F 200C' },
   { family: 'Basahan', files: single('open-fonts/basahan'), letters: '1700-171F 1735-1736', size: 112 },
+  { family: 'NKo', files: single('open-fonts/nko'), letters: '07C0-07FF' },
   { family: 'Sudanic', files: both('open-fonts/sudanic'), letters: '0600-06FF 0750-077F 200C-200D' },
   { family: 'Runes', files: both('runes/runes'), letters: RUNES },
   { family: 'Runes Staveless', files: both('runes/runes-staveless'), letters: RUNES, size: 118 },

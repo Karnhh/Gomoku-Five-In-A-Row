@@ -41,9 +41,9 @@ function needsGrammar(options: readonly string[]): boolean {
 /** A text as it looks on a button: no marks for bold words or line breaks, no arrows or spaces around it. */
 const label = (text: string) => text.replace(/<[^>]+>|[\u00ad\u200b]/g, '').replace(/^[\s←→×☰…]+|[\s←→×☰…]+$/g, '');
 
-/** What a text has between quotation marks, whichever a language uses. Swedish has the same ones on both sides. */
+/** What a text has between quotation marks, whichever a language uses. Swedish has the same ones on both sides, Slovenian »these«. */
 const quoted = (text: string) =>
-  [...text.matchAll(/[“”„«「]([^“”„«»「」]+)[“”»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
+  [...text.matchAll(/[“”„«»「]([^“”„«»「」]+)[“”«»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
 
 const labelKeys = new Map<string, string[]>();
 for (const [key, text] of english) {

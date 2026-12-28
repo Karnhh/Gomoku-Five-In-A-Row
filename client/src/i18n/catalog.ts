@@ -35,6 +35,8 @@ type Trait =
 export interface Language {
   /** BCP 47 tag; a language written in two scripts gets one entry per script (pa, pa-Arab). */
   code: string;
+  /** Tags that browsers use for the same language. */
+  otherTags?: readonly string[];
   /** Its name in the language itself, so its readers can find it whatever the page is in. */
   name: string;
   /** What small screens show instead of the start of the code. */
@@ -118,8 +120,19 @@ export const allLanguages = [
   { code: 'gl', name: 'Galego', numbersLike: 'de', traits: ['small-tables', 'smaller-tables', 'paired-modes'] }, // 1.234,5; Chrome does not know it
   { code: 'sv', name: 'Svenska' },
   { code: 'fi', name: 'Suomi', traits: [...LONG_WORDS, 'paired-modes'] },
+  { code: 'is', name: 'Íslenska', numbersLike: 'de', pluralsLike: 'is', traits: LONG_WORDS }, // 1.234,5
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski', traits: ['small-tables', 'smaller-tables'] },
+  {
+    code: 'ltg',
+    name: 'Latgalīšu',
+    english: 'Latgalian',
+    letters: 'aļ',
+    numbersLike: 'lv', // 10 000 and 0,45
+    pluralsLike: 'id', // one form: the texts name what is counted first, as a label
+    traits: LONG_WORDS,
+  },
+  { code: 'sl', name: 'Slovenščina', letters: 'aš', numbersLike: 'de', traits: LONG_WORDS }, // 1.234,5; one, two, a few and more
   { code: 'sr', name: 'Српски', traits: LONG_WORDS },
   { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)', traits: LONG_WORDS },
   { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de', traits: [...LONG_WORDS, 'paired-modes-small'] }, // 1.234,5; Chrome does not know it
@@ -216,6 +229,14 @@ export const allLanguages = [
     traits: [...LONG_WORDS, 'paired-modes-small', 'small-menu-window', 'long-name'],
   },
   {
+    code: 'ky',
+    name: 'Кыргызча',
+    letters: 'aиү',
+    numbersLike: 'ru', // 10 000 and 0,45
+    pluralsLike: 'id', // one form: a noun after a number stays as it is
+    traits: LONG_WORDS,
+  },
+  {
     code: 'ar', // with the digits 0–9, as in the texts
     name: 'العربية',
     numbersLike: 'ar-u-nu-latn',
@@ -286,6 +307,20 @@ export const allLanguages = [
     numbersLike: 'ar-Sarb-u-nu-latn',
   },
   { code: 'fa', name: 'فارسی' },
+  {
+    code: 'ckb', // Sorani, with a letter for every vowel
+    name: 'کوردی',
+    english: 'Kurdish (Sorani)',
+    numbersLike: 'ar-EG-u-nu-arab', // ١٬٢٣٤٫٥
+    pluralsLike: 'id', // one form: a noun after a number stays as it is
+  },
+  {
+    code: 'bal',
+    name: 'بلوچی',
+    english: 'Balochi',
+    numbersLike: 'en-GB-u-nu-latn', // 1,234.5
+    pluralsLike: 'id', // one form: a noun after a number stays as it is
+  },
   { code: 'ur', name: 'اردو' },
   { code: 'ur-Latn', name: 'Roman Urdu', english: 'Urdu (Latin letters)' },
   // Punjabi counts in lakhs, 12,34,567.8, in India; not every browser knows
@@ -352,6 +387,16 @@ export const allLanguages = [
     english: 'Baoulé',
     numbersLike: 'fr',
     pluralsLike: 'id', // one form: a word after the noun shows the number
+  },
+  {
+    code: 'bm-Nkoo', // the literary language of N'Ko, which Maninka, Bambara and Dyula readers share
+    otherTags: ['nqo'],
+    name: 'ߒߞߏ',
+    english: 'N’Ko',
+    font: { family: 'NKo', letter: 'ߞ' },
+    numbersLike: 'en-GB-u-nu-nkoo', // ߁,߂߃߄.߅
+    pluralsLike: 'id', // one form: a noun after a number stays as it is
+    traits: ['natural-spacing'],
   },
   {
     code: 'ss',
@@ -660,6 +705,20 @@ export const allLanguages = [
     ],
   },
   {
+    code: 'su',
+    name: 'Basa Sunda',
+    numbersLike: 'id', // 10.000 and 0,45
+    pluralsLike: 'id',
+    traits: LONG_WORDS,
+  },
+  {
+    code: 'iba',
+    name: 'Jaku Iban',
+    english: 'Iban',
+    numbersLike: 'en-GB', // 1,234.5
+    pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  {
     code: 'tet',
     name: 'Tetun',
     english: 'Tetum',
@@ -773,6 +832,14 @@ export const allLanguages = [
     english: 'Yucatec Maya',
     numbersLike: 'es-MX', // 1,234.5
     pluralsLike: 'id', // one form: a word after the number shows what is counted
+    traits: ['small-tables'],
+  },
+  {
+    code: 'kek',
+    name: 'Q’eqchi’',
+    english: 'Qʼeqchiʼ',
+    numbersLike: 'es-MX', // 1,234.5
+    pluralsLike: 'id', // one form: a noun after a number stays as it is
     traits: ['small-tables'],
   },
   {
