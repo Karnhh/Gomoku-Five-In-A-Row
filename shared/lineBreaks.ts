@@ -148,6 +148,11 @@ const NAHUATL_SYLLABLE = between(
   't[lz]|ch|[hq]u',
 );
 
+/** In front of the vowel of an ending, as Icelandic does it: "ferðar-innar". Two consonants may be the seam of a compound. */
+const ICELANDIC_SYLLABLE = between([
+  ['\\p{L}{2}[aáeéiíoóuúyýæö](?:([^aáeéiíoóuúyýæö\\P{L}])\\1|[^aáeéiíoóuúyýæö\\P{L}])', '[aiu]\\p{L}{2}'],
+]);
+
 const KONKANI: LineRules = {
   // a case ending behind Latin letters: "AI क", "MAX चे"
   words: [tie(`([\\p{Script=Latin}\\p{Script=Greek}]) (?=(?:क|न|चो|ची|चें|चे|च्यो|चीं|च्या|चेर|हाका|हातूंत)${END})`)],
@@ -195,6 +200,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'az-Cyrl': divided(syllables('аеәыиоөуү'), '[Оо]јунчу'),
   'az-Geor': divided(syllables('აეიოუ'), 'ოჲუნჩუ'),
   ban: divided(syllables('aeioué', '(?:ng|ny|[^aeiouéh\\P{L}])', 'n[gy]'), '[Pp]emain'),
+  bal: bothSides('لیبوک'),
   'ban-Bali': {
     ...bothSides('ᬧᭂᬫᬳᬶᬦ᭄'),
     // a consonant that closes a syllable goes with it: browsers would let a line start with "ᬦ᭄"
@@ -207,12 +213,14 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'bho-Latn': divided(syllables('aeiou', '(?:chh|[^aeiou\\P{L}]h?)', '[^aeiou\\P{L}]h')),
   bik: divided(syllables('aeiou', '(?:ng|[^aeiou\\P{L}])', 'ng'), '[Pp]arakawat|pahingalong'),
   'bik-Tglg': { ...divided(BASAHAN_SYLLABLE, 'ᜉᜍᜃᜏᜆ᜔|ᜉᜑᜒᜅᜎᜓᜅ᜔'), ownFullStop: true },
+  'bm-Nkoo': bothSides('ߕߏߟߏ߲ߠߊ'),
   bo: TIBETAN,
   'bo-x-ume': TIBETAN,
   dz: TIBETAN,
   'dz-x-joyig': TIBETAN,
   bua: divided(syllables('аэиоуүөыеёюя'), '[Нн]аадагша'),
   chk: bothSides('[Cc]hon urumwot'),
+  ckb: bothSides('یاریزانی'),
   cnh: {
     // a number stands behind what it counts: "lung 5"
     numbers: [
@@ -332,9 +340,12 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   'fr-Dupl': SENTENCES,
   gl: bothSides('[Xx]ogador'),
+  iba: bothSides('[Pp]emain'),
+  is: divided(ICELANDIC_SYLLABLE, '[Ll]eikmaður'),
   // what is counted comes first, "minitsit 5"; with the long word behind it too, a line would not fit a small phone
   'iu-Latn': { ...divided(syllables('aiu', '(?:ng|[^aiu\\P{L}])', 'ng')), numbers: [WITH_LAST] },
   jam: bothSides('[Pp]lieya'),
+  kek: bothSides('[Aa]j b’atz’unel'),
   kok: KONKANI,
   'kok-x-kandevi': KONKANI,
   'kok-Arab': BOTH_SIDES,
@@ -342,6 +353,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'kok-Latn': divided(KONKANI_SYLLABLE),
   'kok-Mlym': divided(KONKANI_AKSHARA),
   'kok-Modi': divided(KONKANI_AKSHARA),
+  ky: divided(syllables('аоуыэеиөүёюя'), '[Оо]юнчу'),
+  ltg: divided(syllables('aāeēiīoōuūy'), '[Ss]pēlātuojs'),
   mai: SENTENCES,
   mh: bothSides('[Rr]i-ikkure'),
   mi: bothSides('[Kk]aitākaro'),
@@ -374,10 +387,12 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       labeled('ᱠᱷᱮᱞᱚᱸᱰᱤᱭᱟᱹ|ᱡᱟᱸᱪ|ᱫᱷᱟᱯ|ᱫᱷᱟᱣ|ᱦᱟᱹᱴᱤᱧ|ᱪᱟᱞ|ᱜᱟᱦᱤᱨ|ᱥᱠᱳᱨ|ᱱᱚᱢᱵᱚᱨ|ᱡᱚᱛᱚ'),
     ],
   },
+  sl: divided(syllables('aeiou', '(?:lj|nj|[^aeiou\\P{L}])', '[ln]j'), '[Ii]gralec'),
   sm: SAMOAN,
   'sm-x-nomarks': SAMOAN,
   sr: divided(syllables('аеиоу')),
   'sr-Latn': divided(syllables('aeiou', '(?:lj|nj|dž|[^aeiou\\P{L}])', '[ln]j|dž')),
+  su: divided(syllables('aeioué', '(?:ng|ny|[^aeiouéh\\P{L}])', 'n[gy]'), '[Pp]amaén'),
   tcy: {
     numbers: [
       countedByStem(

@@ -32,14 +32,17 @@ const SCRIPTS = {
   'az-Armn': /[\p{Script=Armenian}\p{M}]+/gu,
   'az-Cyrl': /\p{Script=Cyrillic}+/gu,
   'az-Geor': /\p{Script=Georgian}+/gu,
+  bal: /[\p{Script=Arabic}\p{M}]+/gu,
   'ban-Bali': /[\p{Script=Balinese}\p{M}]+/gu,
   bho: /[\p{Script=Devanagari}\p{M}]+/gu,
   'bho-Kthi': /[\p{Script=Kaithi}\p{M}]+/gu,
   'bik-Tglg': /[\p{Script=Tagalog}\p{M}]+/gu,
+  'bm-Nkoo': /[\p{Script=Nko}\p{M}]+/gu,
   bo: /[\p{Script=Tibetan}\p{M}]+/gu,
   'bo-Phag': /\p{Script=Phags_Pa}+/gu,
   'bo-Soyo': /[\p{Script=Soyombo}\p{M}]+/gu,
   'bo-Zanb': /[\p{Script=Zanabazar_Square}\p{M}]+/gu,
+  ckb: /[\p{Script=Arabic}\p{M}]+/gu,
   dz: /[\p{Script=Tibetan}\p{M}]+/gu,
   'eo-Shaw': /\p{Script=Shavian}+/gu,
   'eu-x-irulegi': /[\uff21-\uff5a]+/gu,
@@ -109,6 +112,8 @@ test('the script decides which way a page of Arabic reads and which digits a pag
   assert.equal(digits('dz-x-joyig'), '༡,༢༣,༤༥༦');
   assert.equal(digits('dz-Latn'), '1,23,456');
   assert.equal(digits('ar-Samr'), '123,456');
+  assert.equal(digits('ckb'), '١٢٣٬٤٥٦');
+  assert.equal(digits('bm-Nkoo'), '߁߂߃,߄߅߆');
 });
 
 test('fontFaces.css has the rules for the table of fonts (if not: writeFontFaces.ts)', async () => {

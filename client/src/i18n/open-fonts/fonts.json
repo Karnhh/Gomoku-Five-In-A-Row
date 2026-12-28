@@ -266,5 +266,15 @@
       "sudanic-700.woff2": "NotoSansArabic[wdth,wght].ttf, wdth 100, wght 700"
     },
     "keep": "U+60C, U+61B, U+61F, U+621-63A, U+640-657, U+67E, U+686, U+6A0, U+6A4, U+6AF, U+767, U+200C-200D"
+  },
+  {
+    "name": "Noto Sans NKo",
+    "by": "The Noto Project Authors",
+    "family": "NKo",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansnko",
+    "files": {
+      "nko-400.woff2": "NotoSansNKo-Regular.ttf"
+    },
+    "keep": "U+7C0-7FF, U+60C, U+61B, U+61F, U+200B-200D, U+2066-2069, U+25CC, U+AB, U+BB"
   }
 ]

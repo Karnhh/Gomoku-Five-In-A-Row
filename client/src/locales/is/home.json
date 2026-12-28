@@ -1,0 +1,11 @@
+{
+  "tagline": "Leggið steina til skiptis á 15 × 15 borð.\nSá vinnur sem fyrstur fær fimm í röð í hvaða átt sem er.",
+  "taglineNarrow": "Leggið steina til skiptis\ná 15 × 15 borð.\nSá vinnur sem fyrstur fær\nfimm í röð í hvaða átt sem er.",
+  "fiveInRow": "Fimm í röð",
+  "playNow": "Spila núna",
+  "exampleGame": "Sýnishorn af spili",
+  "pauseGameReplay": "Gera hlé á endursýningu",
+  "resumeGameReplay": "Halda endursýningu áfram",
+  "gameReplay": "Endursýning",
+  "move": "Leikur {move}"
+}

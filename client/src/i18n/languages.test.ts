@@ -39,6 +39,8 @@ test('a browser gets its own kind of English', () => {
   assert.equal(suited('yua'), 'yua');
   for (const tag of ['zgh', 'zgh-MA']) assert.equal(suited(tag), 'zgh-Tfng', tag);
   assert.equal(suited('zgh-Latn-MA'), 'zgh-Latn');
+  for (const tag of ['bm-Nkoo', 'nqo', 'nqo-GN']) assert.equal(suited(tag), 'bm-Nkoo', tag);
+  assert.equal(suited('bm'), undefined); // Bambara in Latin letters
   for (const [tag, code] of [
     ['ar-EG', 'ar'],
     ['ar-Latn-EG', 'ar-Latn'],
