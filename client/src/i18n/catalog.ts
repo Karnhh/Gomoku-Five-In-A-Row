@@ -112,34 +112,40 @@ export const allLanguages = [
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
-  { code: 'az', name: 'Azərbaycanca', letters: 'aə', numbersLike: 'de', pluralsLike: 'id' }, // 1.234,5
+  {
+    code: 'az',
+    name: 'Azərbaycanca',
+    letters: 'aə',
+    numbersLike: 'de-u-nu-latn', // 1.234,5; Chrome says it knows the language, but writes 1,234.5
+    pluralsLike: 'id',
+  },
   {
     code: 'az-Cyrl', // until 1991, and in Dagestan
     name: 'Азәрбајҹанҹа',
     english: 'Azerbaijani (Cyrillic)',
     letters: 'aиә',
-    numbersLike: 'de',
+    numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
   },
   {
     code: 'az-Arab', // in Iran, where most of its speakers live
     name: 'آذربایجانجا',
     english: 'Azerbaijani (Arabic letters)',
-    numbersLike: 'de',
+    numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
   },
   {
     code: 'az-Armn', // the songbooks of poets, 18th and 19th centuries
     name: 'Ազարբայջանջա',
     english: 'Azerbaijani (Armenian letters)',
-    numbersLike: 'de',
+    numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
   },
   {
     code: 'az-Geor', // poems of Sayat-Nova, 18th century
     name: 'აზერბაჲჯანჯა',
     english: 'Azerbaijani (Georgian letters)',
-    numbersLike: 'de',
+    numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
   },
   {
