@@ -14,7 +14,7 @@ import type { RoomAction, RoomProblem } from './roomTransport.ts';
 import { seatKey } from './seat.ts';
 
 /** Sends something the player does. False if it did not reach the room or the room refused it. */
-export type Send<View> = (action: (seat: Seat) => Promise<RoomAction<View>>) => Promise<boolean>;
+type Send<View> = (action: (seat: Seat) => Promise<RoomAction<View>>) => Promise<boolean>;
 
 /** The way of a page to its room, whatever kind it is. */
 export interface RoomConnection<View> {

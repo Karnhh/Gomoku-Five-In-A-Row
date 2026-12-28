@@ -83,7 +83,7 @@ export const TURN_GRACE_MS = 15 * SECOND_MS;
 export type MultiResult = RoomResult<MultiRoom>;
 
 /** The seat of the player who created the room. */
-export const HOST = 1;
+const HOST = 1;
 /** Whose turn it is while no game goes on. */
 const NOBODY = 0;
 

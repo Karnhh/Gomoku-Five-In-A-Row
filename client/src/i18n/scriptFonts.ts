@@ -41,7 +41,7 @@ const HAN = '20 3000-30FF 3400-4DBF 4E00-9FFF FF00-FFEF';
 const TIBETAN = 'F00-FFF';
 const RUNES = '20 A0 16A0-16F8 FF10-FF19';
 
-export const SCRIPT_FONTS: readonly ScriptFont[] = [
+const SCRIPT_FONTS: readonly ScriptFont[] = [
   plex(
     'vietnamese',
     '0102-0103 0110-0111 0128-0129 0168-0169 01A0-01A1 01AF-01B0 0300-0301 0303-0304 0308-0309 0323 0329 1EA0-1EF9 20AB',

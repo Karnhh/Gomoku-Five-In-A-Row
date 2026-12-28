@@ -21,7 +21,7 @@ import type { LiveRoom, RoomStore } from './store.ts';
 import { isClientKey, newToken } from './tokens.ts';
 
 /** What a browser sent, not checked yet. */
-export type Body = Readonly<Record<string, unknown>>;
+type Body = Readonly<Record<string, unknown>>;
 
 /** Something a player can do: what it does to the room, and what of it goes to the log. */
 export interface Action<R, Seat> {
@@ -33,7 +33,7 @@ export interface Action<R, Seat> {
 export type ReadAction<R, Seat> = (body: Body) => Action<R, Seat> | Failure;
 
 /** A room to create, as the first player wants it. */
-export interface Plan<R, Seat> {
+interface Plan<R, Seat> {
   room: (code: string, hostToken: string, now: number) => R;
   event: (room: R, act: Act<Seat>) => LogEvent;
 }

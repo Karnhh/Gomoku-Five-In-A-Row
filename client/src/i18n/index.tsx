@@ -27,7 +27,7 @@ export type { Lang, MessageKey, Values };
 export type Translate = (key: MessageKey, values?: Values) => string;
 
 /** The same for a text with bold words, or with a button or a link in the middle of a sentence. */
-export type TranslateRich = (key: MessageKey, values?: Record<string, ReactNode>) => ReactNode;
+type TranslateRich = (key: MessageKey, values?: Record<string, ReactNode>) => ReactNode;
 
 /** The parts a page waited for in vain, and why. Without this it would ask for them again, over and over. */
 const failures = new Map<string, unknown>();

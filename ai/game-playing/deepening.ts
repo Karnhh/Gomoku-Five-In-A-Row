@@ -58,7 +58,7 @@ export interface RootMove {
 }
 
 /** The totals up to the end of one finished iteration, and what it found. */
-export interface Iteration {
+interface Iteration {
   depth: number;
   /** positions visited */
   nodes: number;

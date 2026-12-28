@@ -62,6 +62,24 @@ export default defineConfig(
       'no-var': 'error',
       'one-var': ['error', 'never'],
       'prefer-const': 'error',
+      // against the common smells: code that is hard to follow, and names that hide other names
+      complexity: ['error', 20],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'no-else-return': 'error',
+      'no-multi-assign': 'error',
+      'no-nested-ternary': 'error',
+      '@typescript-eslint/no-shadow': 'error',
+    },
+  },
+
+  // long functions and files, except where the length is only a list: the languages, the fonts, the tests
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/*.test.ts', 'browser-tests/', 'client/src/i18n/{catalog,scriptFonts}.ts', 'shared/lineBreaks.ts'],
+    rules: {
+      'max-lines': ['error', { max: 350, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
     },
   },
 

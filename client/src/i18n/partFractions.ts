@@ -11,7 +11,7 @@ function twoParts(top: number, bottom: number, from: number): number[] | undefin
 }
 
 /** As few parts as possible, up to three. */
-export function parts(top: number, bottom: number): number[] | undefined {
+function parts(top: number, bottom: number): number[] | undefined {
   if (bottom % top === 0) return [bottom / top];
   let best = twoParts(top, bottom, 2);
   if (best) return best;

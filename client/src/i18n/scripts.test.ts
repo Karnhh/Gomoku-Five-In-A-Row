@@ -102,7 +102,7 @@ test('a font of this site has every sign its language shows', () => {
 });
 
 test('the script decides which way a page of Arabic reads and which digits a page of Dzongkha has', () => {
-  for (const { code } of allLanguages.filter(({ code }) => code.split('-')[0] === 'ar'))
+  for (const { code } of allLanguages.filter((language) => language.code.split('-')[0] === 'ar'))
     assert.equal(direction(code), /-(?:Latn|Grek)$/.test(code) ? 'ltr' : 'rtl', code);
   const digits = (lang: string) => new Intl.NumberFormat(numberLocales(lang)).format(123456);
   assert.equal(digits('dz'), '༡,༢༣,༤༥༦');

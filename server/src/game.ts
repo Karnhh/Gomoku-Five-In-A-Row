@@ -70,7 +70,7 @@ export interface Room {
 }
 
 /** A time-out as stored in the room. */
-export interface Pause {
+interface Pause {
   /** color that asked */
   by: Player;
   /** length asked for, PAUSE_MIN_S to PAUSE_MAX_S */

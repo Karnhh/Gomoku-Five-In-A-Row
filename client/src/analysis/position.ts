@@ -31,7 +31,7 @@ export function positionInLink(params: URLSearchParams): Position {
   return { ...emptyPosition(), board: boardFromLabels(black ?? '', white ?? ''), turn };
 }
 
-export const isOver = ({ board }: Position): boolean => !!findWinner(board) || isFull(board);
+const isOver = ({ board }: Position): boolean => !!findWinner(board) || isFull(board);
 
 /** The board with one point changed, which has then been looked at. */
 function withPoint({ board, suspects }: Position, cell: number, stone: number): Pick<Position, 'board' | 'suspects'> {

@@ -239,7 +239,7 @@ npm run bundle -w server
 
 `format:check` only reports; `npm run format` lets Prettier fix the files. Tests sit next to the code they test, as `*.test.ts`.
 
-`npm outdated` lists some packages that are held back on purpose. TypeScript 7 does not have the programming interface that `typescript-eslint` and `locales.test.ts` use. Vite 8, with version 6 of its React plugin, makes the first screen wait for a second file. `@types/node` follows the Node.js version in `.nvmrc`.
+`npm outdated` lists some packages that are held back on purpose. TypeScript 7 does not have the programming interface that `typescript-eslint` and `textsInCode.test.ts` use. Vite 8, with version 6 of its React plugin, makes the first screen wait for a second file. `@types/node` follows the Node.js version in `.nvmrc`.
 
 **Browser tests**
 
@@ -248,7 +248,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. It takes about five minutes. The tests are in `browser-tests/`:
+The first command downloads the two browsers and is needed once, and again after a Playwright update. The second builds the site, starts it with its own API (rooms in memory, a stand-in for the vision model) and uses it like a visitor in Chromium and in WebKit, the engine of Safari. One computer needs about an hour, most of it for the look of every language; `npm run test:browser -- look --grep 'th:'` checks a single one. The tests are in `browser-tests/`:
 
 - every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page, no button over another, and no line that starts with a comma
 - readable colors in the light and the dark theme, and every page with the keyboard alone: each control has a name, shows the focus and is never hidden behind the menu
@@ -258,12 +258,13 @@ The first command downloads the two browsers and is needed once, and again after
 - how often a room asks the server: less from a hidden or forgotten page, without anybody appearing offline or seeing a rematch late
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
 - what goes wrong: double taps, a turned screen, no network, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
+- older browsers: every page without the functions that Safari 14 lacks
 
 `npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: a real camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
 
 [GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…`, `refactor/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
 
-The browser tests are shared out among ten machines there, so all checks together take about three minutes. The machines use Playwright's own image with the browsers inside: when you upgrade `@playwright/test`, change the version of the image in the same commit.
+The browser tests are shared out among 18 machines there, so all checks together take about seven minutes. The machines use Playwright's own image with the browsers inside: when you upgrade `@playwright/test`, change the version of the image in the same commit.
 
 When a browser test fails there, the pictures of it are under **Artifacts** on the page of the run for 7 days. Vercel does not wait for the checks: a push to `dev` updates the dev site even if they fail.
 
@@ -302,15 +303,19 @@ shared/   rules.ts            the rules: winningLine, isValidMove (used by clien
 client/   Vite + React + TypeScript (the website)
   src/App.tsx                 the menu, the footer and the address of every page
   src/ai-worker/              runs the engine in a Web Worker so the page does not freeze
+  src/analysis/               the analysis page: the position, its tools, the advice and the game tree
   src/vision/                 runs the camera, shrinks pictures and calls the server to read them
-  src/components/             shared board, clock, advice panel and picture input
+  src/components/             shared board, clock, advice panel, menus and picture input
   src/locales/                the site's texts, one folder per language — see its README.md to add one
   src/i18n/                   loads a language and its font, fills in values and plurals, keeps the folders in step
   src/local/                  local game state, turn clocks and move validation
+  src/manual/                 the search and the sections of the manual
   src/pages/                  page layout and interaction
+  src/references/             where the words of the languages come from
   src/scenery/                home page seasons and festivals, their dates, and the /admin previews
   src/data/                   sample positions and stone colors
   src/online/                 room API, lobby, seats, snapshots and shared room controls
+    roomLink.ts               joins a room and keeps asking for its state
     useRoomMoves.ts           move confirmation and on-device advice in both online modes
     moveAdvice.ts             advice statistics for each move confirmed by the server
     roomTransport.ts          sends room requests, with their time limits and errors
@@ -947,7 +952,7 @@ npm run bundle -w server
 
 `format:check` ตรวจอย่างเดียว ถ้าจะให้ Prettier จัดรูปแบบไฟล์ให้ ใช้ `npm run format` ไฟล์เทสต์อยู่ข้างโค้ดที่ทดสอบ ชื่อลงท้ายด้วย `.test.ts`
 
-`npm outdated` จะแสดงบางแพ็กเกจที่ตั้งใจยังไม่อัปเกรด TypeScript 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `locales.test.ts` ต้องใช้ ส่วน Vite 8 คู่กับปลั๊กอิน React รุ่น 6 ทำให้หน้าแรกต้องรอไฟล์ที่สอง และ `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc`
+`npm outdated` จะแสดงบางแพ็กเกจที่ตั้งใจยังไม่อัปเกรด TypeScript 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `textsInCode.test.ts` ต้องใช้ ส่วน Vite 8 คู่กับปลั๊กอิน React รุ่น 6 ทำให้หน้าแรกต้องรอไฟล์ที่สอง และ `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc`
 
 **เทสต์ในเบราว์เซอร์**
 
@@ -956,7 +961,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ใช้เวลาราวห้านาที เทสต์อยู่ใน `browser-tests/`
+คำสั่งแรกดาวน์โหลดเบราว์เซอร์สองตัว ทำครั้งเดียว และทำอีกครั้งเมื่ออัปเดต Playwright คำสั่งที่สอง build เว็บ เปิดเว็บพร้อม API ของตัวเอง (ห้องอยู่ในหน่วยความจำ และใช้โมเดลจำลองอ่านรูป) แล้วใช้งานเหมือนผู้ใช้จริงใน Chromium และ WebKit ซึ่งเป็นเอนจินของ Safari ถ้ารันบนคอมพิวเตอร์เครื่องเดียวใช้เวลาราวหนึ่งชั่วโมง ส่วนใหญ่เป็นการตรวจหน้าตาของทุกภาษา ถ้าจะตรวจภาษาเดียวใช้ `npm run test:browser -- look --grep 'th:'` เทสต์อยู่ใน `browser-tests/`
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ ปุ่มไม่ทับกัน และไม่มีบรรทัดที่ขึ้นต้นด้วยเครื่องหมายอย่างจุลภาคหรือ ๆ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว: ทุกปุ่มมีชื่อ เห็นว่าเลือกอยู่ที่ปุ่มไหน และไม่ถูกเมนูด้านบนบัง
@@ -966,12 +971,13 @@ npm run test:browser
 - ห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน: หน้าที่ซ่อนหรือเปิดทิ้งไว้ถามน้อยลง โดยไม่ขึ้นว่าออฟไลน์และไม่รู้ช้าตอนเริ่มเล่นใหม่
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
+- เบราว์เซอร์รุ่นเก่า: เปิดทุกหน้าโดยไม่มีคำสั่งที่ Safari 14 ยังไม่มี
 
 ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้องจริง การอ่านรูปจริง จอ 120 Hz และจอพับ
 
 [GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…`, `refactor/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
 
-บน GitHub เทสต์ในเบราว์เซอร์แบ่งไปรันบนสิบเครื่องพร้อมกัน การตรวจทั้งหมดจึงใช้เวลาราวสามนาที แต่ละเครื่องใช้ image ของ Playwright ที่มีเบราว์เซอร์อยู่แล้ว เมื่ออัปเกรด `@playwright/test` ให้เปลี่ยนเวอร์ชันของ image ในคอมมิตเดียวกันด้วย
+บน GitHub เทสต์ในเบราว์เซอร์แบ่งไปรันบน 18 เครื่องพร้อมกัน การตรวจทั้งหมดจึงใช้เวลาราวเจ็ดนาที แต่ละเครื่องใช้ image ของ Playwright ที่มีเบราว์เซอร์อยู่แล้ว เมื่ออัปเกรด `@playwright/test` ให้เปลี่ยนเวอร์ชันของ image ในคอมมิตเดียวกันด้วย
 
 ถ้าเทสต์ในเบราว์เซอร์ไม่ผ่านบน GitHub ดูภาพตอนที่พลาดได้ที่ **Artifacts** ในหน้าของการรันนั้น เก็บไว้ 7 วัน Vercel ไม่รอผลตรวจ เมื่อพุชเข้า `dev` เว็บ dev จะอัปเดตแม้เทสต์ไม่ผ่าน
 
@@ -1010,15 +1016,19 @@ shared/   rules.ts            กติกา: winningLine, isValidMove (ใช�
 client/   Vite + React + TypeScript (ตัวเว็บ)
   src/App.tsx                 เมนู ส่วนท้าย และที่อยู่ของทุกหน้า
   src/ai-worker/              รันตัวคำนวณใน Web Worker หน้าเว็บจะได้ไม่ค้าง
+  src/analysis/               หน้าวิเคราะห์: ตำแหน่งหมาก เครื่องมือ คำแนะนำ และต้นไม้ของเกม
   src/vision/                 คุมกล้อง ย่อรูป แล้วส่งให้เซิร์ฟเวอร์อ่าน
-  src/components/             กระดาน นาฬิกา แผงคำแนะนำ และตัวรับรูปที่ใช้ร่วมกัน
+  src/components/             กระดาน นาฬิกา แผงคำแนะนำ เมนู และตัวรับรูปที่ใช้ร่วมกัน
   src/locales/                ข้อความบนเว็บ ภาษาละโฟลเดอร์ วิธีเพิ่มภาษาอยู่ใน README.md ข้างใน
   src/i18n/                   โหลดภาษาและฟอนต์ของภาษานั้น ใส่ค่าและพหูพจน์ และตรวจให้ทุกโฟลเดอร์ตรงกัน
   src/local/                  สถานะเกมในเครื่อง นาฬิกา และการตรวจตาเดิน
+  src/manual/                 ช่องค้นหาและหัวข้อของคู่มือ
   src/pages/                  หน้าจอและการโต้ตอบกับผู้ใช้
+  src/references/             ที่มาของคำในแต่ละภาษา
   src/scenery/                ฉากฤดูกาลและเทศกาลของหน้าแรก วันที่ที่ใช้ และหน้า /admin สำหรับทดลองฉาก
   src/data/                   ตำแหน่งตัวอย่างและสีหมาก
   src/online/                 เรียก API จัดการที่นั่งและสถานะห้อง รวมถึงปุ่มที่ห้องทั้งสองแบบใช้ร่วมกัน
+    roomLink.ts               เข้าห้องแล้วคอยถามสถานะล่าสุดของห้อง
     useRoomMoves.ts           ยืนยันการวางหมากและแสดงคำแนะนำในเครื่องผู้เล่นทั้งสองโหมดออนไลน์
     moveAdvice.ts             เก็บสถิติการใช้คำแนะนำในแต่ละตาที่เซิร์ฟเวอร์ยืนยัน
     roomTransport.ts          ส่งคำขอของห้อง กำหนดเวลารอและข้อผิดพลาด

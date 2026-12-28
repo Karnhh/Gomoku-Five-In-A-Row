@@ -126,7 +126,7 @@ function wordOf(word: string): string {
 }
 
 /** Words, also two with a hyphen: ਕਦਮ-ਕਦਮ. */
-export const WORD = /\p{Script=Gurmukhi}+(?:-\p{Script=Gurmukhi}+)*/gu;
+const WORD = /\p{Script=Gurmukhi}+(?:-\p{Script=Gurmukhi}+)*/gu;
 
 export function inShahmukhi(text: string): string {
   let written = turned(text.normalize('NFD')).replace(YOU_ARE, 'او').replace(WE_ARE, 'آں');

@@ -7,7 +7,7 @@ export const NBSP = '\u00a0';
 /** An invisible mark between two characters that no line may divide. */
 export const JOINER = '\u2060';
 /** An invisible mark where a word may be divided. */
-export const SOFT_HYPHEN = '\u00ad';
+const SOFT_HYPHEN = '\u00ad';
 
 type Replace = (match: string, ...groups: (string | number)[]) => string;
 /** What to look for and what to put there, as for String.replace(). */
