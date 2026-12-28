@@ -2,7 +2,7 @@
 import { search } from '@gomoku/ai/game-playing';
 import { searchMulti } from '@gomoku/ai/multiplayer';
 import type { SearchResult } from '@gomoku/ai/game-playing';
-import type { Player } from '@gomoku/shared/rules';
+import { isPlayer } from '@gomoku/shared/rules';
 
 import type { EngineReply, EngineRequest } from './protocol.ts';
 
@@ -11,12 +11,12 @@ const ctx = self as unknown as {
   onmessage: ((e: MessageEvent<EngineRequest>) => void) | null;
 };
 
-ctx.onmessage = (e) => {
-  const { id, board, turn, players, out, options } = e.data;
-  const progress = (r: SearchResult) => ctx.postMessage({ id, done: false, result: r });
+ctx.onmessage = ({ data: { id, question, options } }) => {
+  const { board, turn, players = 2, out } = question;
+  const progress = (result: SearchResult) => ctx.postMessage({ id, done: false, result });
   const result =
-    players > 2
-      ? searchMulti(board, players, turn, options, progress, out)
-      : search(board, turn as Player, options, progress);
+    players === 2 && isPlayer(turn)
+      ? search(board, turn, options, progress)
+      : searchMulti(board, { players, turn, out }, options, progress);
   ctx.postMessage({ id, done: true, result });
 };

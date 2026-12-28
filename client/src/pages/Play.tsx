@@ -89,7 +89,7 @@ export default function Play() {
   const botTurn = !!game && isBotTurn(game);
   // optional advice is for the human on their turn in bot games
   const { hint, hintMs, difficulty } = settings;
-  const advice = useAdvice(board, turn, running && hint && !botTurn, hintMs);
+  const advice = useAdvice({ board, turn }, { active: running && hint && !botTurn, timeMs: hintMs });
   const difficultyNames: Record<BotDifficulty, string> = {
     veryEasy: t('play.veryEasy'),
     easy: t('play.easy'),
@@ -111,7 +111,7 @@ export default function Play() {
     setGame((g) => (g ? placeTwoPlayerMove(g, cell, expectedMoves, now) : g));
   }, []);
 
-  const botMove = useBotMove(board, turn, moves, running && botTurn, difficulty, place);
+  const botMove = useBotMove({ board, turn, moves }, { active: running && botTurn, difficulty, place });
 
   const { onPlay, pending, unmark } = usePlacing({
     moves,

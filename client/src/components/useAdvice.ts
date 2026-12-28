@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { SearchResult } from '@gomoku/ai/game-playing';
-import type { Board } from '@gomoku/shared/rules';
+import type { RootMove, SearchResult } from '@gomoku/ai/game-playing';
 import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
 import type { EngineOutcome } from '../ai-worker/client.ts';
+import type { Question } from '../ai-worker/protocol.ts';
 import type { HeatCell } from './Board.tsx';
 
 /** Current-position result and controls shared by gameplay and Analyze. */
@@ -17,15 +17,13 @@ export interface Advice {
   retry: () => void;
 }
 
-const NOBODY: readonly number[] = [];
-
-interface SearchPosition {
-  board: Board;
-  turn: number;
+/** When to search and for how long. */
+interface Thinking {
   active: boolean;
   timeMs: number;
-  players: number;
-  out: readonly number[];
+}
+
+interface SearchPosition extends Question, Thinking {
   revision: number;
 }
 
@@ -36,27 +34,28 @@ interface Session {
   runId: number;
 }
 
+/** The best moves as colors on the board: 1 for the best score found, 0 for the worst. */
+function heatOf(moves: readonly RootMove[]): HeatCell[] {
+  const scores = moves.map((m) => m.score);
+  const hi = Math.max(...scores);
+  const lo = Math.min(...scores);
+  return moves.map((m, i) => ({ cell: m.cell, rank: i + 1, t: hi === lo ? 1 : (m.score - lo) / (hi - lo) }));
+}
+
 /** A result belongs to one position and a single set of search options. */
-export function useAdvice(
-  board: Board,
-  turn: number,
-  active: boolean,
-  timeMs: number,
-  players = 2,
-  out: readonly number[] = NOBODY,
-): Advice {
+export function useAdvice({ board, turn, players, out }: Question, { active, timeMs }: Thinking): Advice {
   const engine = useRef<EngineClient | null>(null);
   const nextRun = useRef(0);
   const [revision, setRevision] = useState(0);
   const [latest, setLatest] = useState<Session | null>(null);
-  const position = useMemo(
-    () => ({ board, turn, active, timeMs, players, out, revision }),
-    [board, turn, active, timeMs, players, out, revision],
+  const position: SearchPosition = useMemo(
+    () => ({ board, turn, players, out, active, timeMs, revision }),
+    [board, turn, players, out, active, timeMs, revision],
   );
 
   useEffect(() => {
     if (!position.active) return;
-    const { board, turn, timeMs, players, out } = position;
+    const { board, turn, players, out, timeMs } = position;
     const client = new EngineClient();
     engine.current = client;
     const runId = ++nextRun.current;
@@ -71,7 +70,7 @@ export function useAdvice(
     }
 
     void client
-      .run(board, turn, { timeMs, maxDepth: MAX_DEPTH }, (r) => update('thinking', r), players, out)
+      .run({ board, turn, players, out }, { timeMs, maxDepth: MAX_DEPTH }, (r) => update('thinking', r))
       .then((outcome) =>
         update(outcome.status, outcome.status === 'finished' && outcome.result.depth > 0 ? outcome.result : undefined),
       );
@@ -86,13 +85,7 @@ export function useAdvice(
   // A pending render with new inputs must not expose or apply a move calculated for the old board.
   const session = latest?.position === position ? latest : null;
   const result = session?.result ?? null;
-  const heat = useMemo(() => {
-    if (!result || result.moves.length === 0) return undefined;
-    const scores = result.moves.map((m) => m.score);
-    const hi = Math.max(...scores);
-    const lo = Math.min(...scores);
-    return result.moves.map((m, i) => ({ cell: m.cell, rank: i + 1, t: hi === lo ? 1 : (m.score - lo) / (hi - lo) }));
-  }, [result]);
+  const heat = useMemo(() => (result?.moves.length ? heatOf(result.moves) : undefined), [result]);
 
   const stop = useCallback(() => engine.current?.cancel(), []);
   const retry = useCallback(() => setRevision((n) => n + 1), []);

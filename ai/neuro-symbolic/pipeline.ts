@@ -19,7 +19,7 @@
 // The model is passed in as a function, so this file has no network code and
 // can be tested with a fake model.
 
-import type { Player } from '@gomoku/shared/rules';
+import type { Board, Player } from '@gomoku/shared/rules';
 import { checkPosition, compareReadings } from './checks.ts';
 import type { PositionFacts } from './checks.ts';
 import { placeStones } from './geometry.ts';
@@ -76,60 +76,58 @@ function feedbackText(errors: string[]): string {
   );
 }
 
+type Accepted = Omit<ReadOutcome, 'attempts'>;
+/** What the gates make of one answer. */
+type Verdict = { accepted: Accepted } | { failedGate: 1 | 2 | 3; errors: string[]; noBoard?: boolean };
+
+/** Sends an answer through the three gates. */
+function throughGates(raw: string): Verdict {
+  const shape = parseReading(raw);
+  if (!shape.ok) return { failedGate: 1, errors: shape.errors };
+  const { reading } = shape;
+  if (reading.black.length + reading.white.length === 0)
+    return { failedGate: 1, errors: ['The answer has no stones.'], noBoard: true };
+  const geometry = placeStones(reading);
+  if (!geometry.ok) return { failedGate: 2, errors: geometry.errors };
+  const rules = checkPosition(geometry.board);
+  if (!rules.ok) return { failedGate: 3, errors: rules.errors };
+  const { board, stones, suspects } = geometry;
+  return { accepted: { board, corners: reading.corners, stones, suspects, facts: rules.facts } };
+}
+
+/** How long to go on. */
+export interface ReadLimits {
+  maxTries?: number;
+  signal?: AbortSignal;
+}
+
 /** Read one picture, checking every answer and sending the problems back, up to `maxTries` times. */
 export async function readWithFeedback(
   imageDataUrl: string,
   model: ModelCall,
-  maxTries = MAX_TRIES,
-  signal?: AbortSignal,
+  { maxTries = MAX_TRIES, signal }: ReadLimits = {},
 ): Promise<ReadOutcome> {
   const messages: ChatMessage[] = [firstMessage(imageDataUrl)];
   const attempts: Attempt[] = [];
-  const reject = (raw: string, by: string | null, gate: 1 | 2 | 3, errors: string[]) => {
-    const feedback = feedbackText(errors);
-    attempts.push({ raw, model: by, failedGate: gate, errors, feedback });
-    messages.push({ role: 'assistant', content: raw }, { role: 'user', content: feedback });
-  };
-  for (let t = 0; t < maxTries; t++) {
+  while (attempts.length < maxTries) {
     signal?.throwIfAborted();
     const reply = await model(messages, READ_FORMAT, signal);
     signal?.throwIfAborted();
-    const raw = textOf(reply);
-    const by = modelOf(reply);
-    const g1 = parseReading(raw);
-    if (!g1.ok) {
-      reject(raw, by, 1, g1.errors);
-      continue;
+    const answer = { raw: textOf(reply), model: modelOf(reply) };
+    const verdict = throughGates(answer.raw);
+    if ('accepted' in verdict) {
+      attempts.push({ ...answer, failedGate: null, errors: [], feedback: null });
+      return { ...verdict.accepted, attempts };
     }
-    if (g1.reading.black.length + g1.reading.white.length === 0) {
-      // Most likely a picture without a board. An empty board is no use to anyone, and asking again
-      // would only tempt the model to make stones up.
-      reject(raw, by, 1, ['The answer has no stones.']);
-      break;
-    }
-    const g2 = placeStones(g1.reading);
-    if (!g2.ok) {
-      reject(raw, by, 2, g2.errors);
-      continue;
-    }
-    const g3 = checkPosition(g2.board);
-    if (!g3.ok) {
-      reject(raw, by, 3, g3.errors);
-      continue;
-    }
-    attempts.push({ raw, model: by, failedGate: null, errors: [], feedback: null });
-    return {
-      board: g2.board,
-      corners: g1.reading.corners,
-      stones: g2.stones,
-      suspects: g2.suspects,
-      facts: g3.facts,
-      attempts,
-    };
+    const { failedGate, errors } = verdict;
+    // Most likely a picture without a board. An empty board is no use to anyone, and asking again
+    // would only tempt the model to make stones up.
+    const isLast = verdict.noBoard || attempts.length + 1 === maxTries;
+    const feedback = isLast ? null : feedbackText(errors);
+    attempts.push({ ...answer, failedGate, errors, feedback });
+    if (feedback === null) break;
+    messages.push({ role: 'assistant', content: answer.raw }, { role: 'user', content: feedback });
   }
-  // the last feedback was never sent
-  const last = attempts[attempts.length - 1];
-  if (last) last.feedback = null;
   return { board: null, corners: null, stones: [], suspects: [], facts: null, attempts };
 }
 
@@ -157,19 +155,20 @@ export interface BoardFromPicture {
 export async function boardFromPicture(
   image: string,
   model: ModelCall,
-  options: { previous?: ArrayLike<number> | null; maxTries?: number; signal?: AbortSignal } = {},
+  { previous, ...limits }: ReadLimits & { previous?: Board | null } = {},
 ): Promise<BoardFromPicture> {
-  const reading = await readWithFeedback(image, model, options.maxTries ?? MAX_TRIES, options.signal);
-  if (!reading.board || !reading.facts) {
+  const reading = await readWithFeedback(image, model, limits);
+  const { board, facts } = reading;
+  if (!board || !facts) {
     return { board: null, toMove: null, winner: null, suspects: [], disagreements: null, reading };
   }
-  const differ = options.previous ? compareReadings(reading.board, options.previous) : null;
+  const differ = previous ? compareReadings(board, previous) : null;
   return {
-    board: reading.board,
-    toMove: reading.facts.winner ? null : reading.facts.toMove,
-    winner: reading.facts.winner,
+    board,
+    toMove: facts.winner ? null : facts.toMove,
+    winner: facts.winner,
     suspects: [...new Set([...reading.suspects, ...(differ ?? [])])].sort((a, b) => a - b),
-    disagreements: differ ? differ.length : null,
+    disagreements: differ?.length ?? null,
     reading,
   };
 }

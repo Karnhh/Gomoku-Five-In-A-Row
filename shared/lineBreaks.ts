@@ -13,9 +13,9 @@ export const SOFT_HYPHEN = '\u00ad';
 export type Rule = readonly [pattern: RegExp, replacement: string | ((match: string, ...groups: string[]) => string)];
 
 export interface LineRules {
-  /** For every text, before the rules for all languages. */
+  /** For every text, after all other rules: the marks inside a word would hide it from them. */
   words?: readonly Rule[];
-  /** For a text with a number in it, after those rules. */
+  /** For a text with a number in it, after the rules for all languages. */
   numbers?: readonly Rule[];
   /** Its sentences end in a mark of their own, "।", "᱾" or "⸼", after which a line may end even before a no-break space. */
   ownFullStop?: true;
@@ -124,6 +124,7 @@ const DUTCH: LineRules = {
   ],
 };
 
+/** By the code of the language; one that is not here needs only the rules for all languages. */
 export const LINE_RULES: Partial<Record<string, LineRules>> = {
   ace: {
     numbers: [

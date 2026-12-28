@@ -286,9 +286,11 @@ Rooms stay in memory, so restarting the API clears them. Use synthetic boards fo
 
 ```
 ai/       ALL THE AI LOGIC (no UI, no network code) — see ai/README.md
-  game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering
+  game-playing/engine.ts      the search for two players
   game-playing/multi.ts       3–8 players: paranoid α–β (everyone else plays as one team)
+  game-playing/alphaBeta.ts   minimax, α–β and the cutoff, for both searches
   game-playing/deepening.ts   iterative deepening and the time limit, for both searches
+  game-playing/position.ts    Eval and move ordering
   neuro-symbolic/             reading a board from a picture: prompt, gates, feedback loop
 shared/   rules.ts            the rules: winningLine, isValidMove (used by client and server)
           multi.ts            turns and results of a 3–8 player game
@@ -981,9 +983,11 @@ npm run test:browser
 
 ```
 ai/       โค้ด AI ทั้งหมด (ไม่มีหน้าจอ ไม่มีโค้ดเครือข่าย) ดู ai/README.md
-  game-playing/engine.ts      minimax, α–β, cutoff + Eval, move ordering
+  game-playing/engine.ts      การค้นสำหรับสองคน
   game-playing/multi.ts       3–8 คน: paranoid α–β (มองผู้เล่นคนอื่นทั้งหมดเป็นทีมเดียว)
+  game-playing/alphaBeta.ts   minimax, α–β และ cutoff ใช้กับการค้นทั้งสองแบบ
   game-playing/deepening.ts   iterative deepening และการจำกัดเวลา ใช้กับการค้นทั้งสองแบบ
+  game-playing/position.ts    Eval และ move ordering
   neuro-symbolic/             อ่านกระดานจากรูป: คำสั่งให้โมเดล ด่านตรวจ และการส่งเหตุผลกลับ
 shared/   rules.ts            กติกา: winningLine, isValidMove (ใช้ทั้ง client และ server)
           multi.ts            ลำดับตาและผลแพ้ชนะของเกม 3–8 คน

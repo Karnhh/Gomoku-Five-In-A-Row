@@ -111,7 +111,7 @@ test('boards turn into the 15-line text and back', () => {
 test('the homography maps the four corners exactly, and back again', () => {
   const toGrid = pictureToGrid(MOCK_CORNERS);
   const toPicture = gridToPicture(MOCK_CORNERS);
-  const close = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+  const close = (a: readonly number[], b: readonly number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
   assert.ok(close(toGrid(MOCK_CORNERS.topLeft), [0, 0]));
   assert.ok(close(toGrid(MOCK_CORNERS.bottomRight), [14, 14]));
   assert.ok(close(toGrid(toPicture(3, 11)), [3, 11]));
@@ -215,7 +215,7 @@ test('the loop sends each problem back and stops at the first good answer', asyn
   const at = gridToPicture(SQUARE);
   const between = { ...good, black: [...good.black.slice(1), at(7.5, 7)] };
   const model = scripted(['no idea', json(between), json(pointsFor(boardFromLabels('H8 H9 H10', ''))), json(good)]);
-  const out = await readWithFeedback('data:image/png;base64,AAAA', model, 4);
+  const out = await readWithFeedback('data:image/png;base64,AAAA', model, { maxTries: 4 });
   assert.deepEqual(out.board, MOCK_BOARD);
   assert.deepEqual(
     out.attempts.map((a) => a.failedGate),

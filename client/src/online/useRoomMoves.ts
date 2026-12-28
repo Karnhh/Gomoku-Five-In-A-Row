@@ -25,7 +25,7 @@ export function useRoomMoves({ room, board, canAdvise, busy, play }: Options) {
   const multi = room && 'players' in room ? room : null;
   const turn = room?.turn || 1;
   const active = on && canAdvise;
-  const advice = useAdvice(board, turn, active, timeMs, multi?.players, multi?.out);
+  const advice = useAdvice({ board, turn, players: multi?.players, out: multi?.out }, { active, timeMs });
 
   const moves = room?.moves;
   useLayoutEffect(() => {

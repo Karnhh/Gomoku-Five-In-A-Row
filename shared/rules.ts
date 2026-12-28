@@ -6,16 +6,24 @@
 export const SIZE = 15;
 /** Number of intersections. Cells are numbered 0 to CELLS − 1, row by row from the top left. */
 export const CELLS = SIZE * SIZE;
+/** Every cell, from 0 on. */
+export const ALL_CELLS: readonly number[] = Array.from({ length: CELLS }, (_, cell) => cell);
 /** Stones in a row needed to win. */
 export const WIN_LENGTH = 5;
 
-/** 1 = black (moves first), 2 = white. 0 on the board means empty. */
-export type Player = 1 | 2;
-/** One number per cell: 0 = empty, otherwise the number of the player whose stone it is. */
+/** A point of the board without a stone. */
+export const EMPTY = 0;
+/** The player who moves first. */
+export const BLACK = 1;
+export const WHITE = 2;
+export type Player = typeof BLACK | typeof WHITE;
+/** One number per cell: EMPTY, or the number of the player whose stone it is. */
 export type Board = ArrayLike<number>;
+/** One of the four ways a line can run, as steps of row and column. */
+export type Direction = readonly [dRow: number, dCol: number];
 
-/** The four line directions as [dRow, dCol]: → ↓ ↘ ↙ */
-export const DIRS: ReadonlyArray<readonly [number, number]> = [
+/** The four line directions: → ↓ ↘ ↙ */
+export const DIRS: readonly Direction[] = [
   [0, 1],
   [1, 0],
   [1, 1],
@@ -30,19 +38,34 @@ export const rowOf = (cell: number): number => Math.floor(cell / SIZE);
 export const colOf = (cell: number): number => cell % SIZE;
 /** True if row `r`, column `c` is on the board. */
 export const inBounds = (r: number, c: number): boolean => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+/** True for a stone of a two-player game. */
+export const isPlayer = (stone: number): stone is Player => stone === BLACK || stone === WHITE;
 /** The opponent in a two-player game. */
-export const other = (p: Player): Player => (p === 1 ? 2 : 1);
+export const other = (p: Player): Player => (p === BLACK ? WHITE : BLACK);
+/** Who plays next after so many moves of a two-player game. */
+export const playerAfter = (moves: number): Player => (moves % 2 === 0 ? BLACK : WHITE);
+const MIDDLE = Math.floor(SIZE / 2);
 /** The center point, H8. */
-export const CENTER = idx(7, 7);
+export const CENTER = idx(MIDDLE, MIDDLE);
 
 /** A new board with every cell empty. */
 export function emptyBoard(): number[] {
-  return new Array<number>(CELLS).fill(0);
+  return new Array<number>(CELLS).fill(EMPTY);
 }
 
 /** True if `cell` is a whole number on the board and that point is empty. */
 export function isValidMove(board: Board, cell: number): boolean {
-  return Number.isInteger(cell) && cell >= 0 && cell < CELLS && board[cell] === 0;
+  return Number.isInteger(cell) && cell >= 0 && cell < CELLS && board[cell] === EMPTY;
+}
+
+/** The points next to `cell` in one direction, nearest first, that hold a stone of the same player. */
+function sameColorFrom(board: Board, cell: number, [dRow, dCol]: Direction): number[] {
+  const line: number[] = [];
+  for (let row = rowOf(cell) + dRow, col = colOf(cell) + dCol; inBounds(row, col); row += dRow, col += dCol) {
+    if (board[idx(row, col)] !== board[cell]) break;
+    line.push(idx(row, col));
+  }
+  return line;
 }
 
 /**
@@ -51,18 +74,10 @@ export function isValidMove(board: Board, cell: number): boolean {
  * line reaches five.
  */
 export function winningLine(board: Board, cell: number): number[] | null {
-  const p = board[cell];
-  if (!p) return null;
-  const r = rowOf(cell);
-  const c = colOf(cell);
-  for (const [dr, dc] of DIRS) {
-    const line = [cell];
-    for (let k = 1; inBounds(r + dr * k, c + dc * k) && board[idx(r + dr * k, c + dc * k)] === p; k++) {
-      line.push(idx(r + dr * k, c + dc * k));
-    }
-    for (let k = 1; inBounds(r - dr * k, c - dc * k) && board[idx(r - dr * k, c - dc * k)] === p; k++) {
-      line.unshift(idx(r - dr * k, c - dc * k));
-    }
+  if (board[cell] === EMPTY) return null;
+  for (const [dRow, dCol] of DIRS) {
+    const before = sameColorFrom(board, cell, [-dRow, -dCol]).reverse();
+    const line = [...before, cell, ...sameColorFrom(board, cell, [dRow, dCol])];
     if (line.length >= WIN_LENGTH) return line;
   }
   return null;
@@ -70,25 +85,22 @@ export function winningLine(board: Board, cell: number): number[] | null {
 
 /** Scan the whole board (used for positions that were set up rather than played). */
 export function findWinner(board: Board): { winner: Player; line: number[] } | null {
-  for (let cell = 0; cell < CELLS; cell++) {
-    if (!board[cell]) continue;
-    const line = winningLine(board, cell);
-    if (line) return { winner: board[cell] as Player, line };
+  for (const cell of ALL_CELLS) {
+    const winner = board[cell];
+    const line = isPlayer(winner) && winningLine(board, cell);
+    if (line) return { winner, line };
   }
   return null;
 }
 
 /** True if no empty point is left. */
-export function isFull(board: Board): boolean {
-  for (let i = 0; i < CELLS; i++) if (board[i] === 0) return false;
-  return true;
-}
+export const isFull = (board: Board): boolean => ALL_CELLS.every((cell) => board[cell] !== EMPTY);
 
 /** Replay a move list; black always plays first and the colors alternate. */
 export function boardFromMoves(moves: readonly number[]): number[] {
   const board = emptyBoard();
   moves.forEach((cell, i) => {
-    board[cell] = i % 2 === 0 ? 1 : 2;
+    board[cell] = playerAfter(i);
   });
   return board;
 }
@@ -102,25 +114,24 @@ export function cellLabel(cell: number): string {
 
 /** Cell number of an "H8" style label (either case), or null if the text is not a label on the board. */
 export function parseLabel(label: string): number | null {
-  const m = /^([A-Oa-o])(\d{1,2})$/.exec(label.trim());
-  if (!m) return null;
-  const c = COLS.indexOf(m[1].toUpperCase());
-  const n = Number(m[2]);
-  if (n < 1 || n > SIZE) return null;
-  return idx(SIZE - n, c);
+  const parts = /^([A-Oa-o])(\d{1,2})$/.exec(label.trim());
+  if (!parts) return null;
+  const col = COLS.indexOf(parts[1].toUpperCase());
+  const row = SIZE - Number(parts[2]);
+  return inBounds(row, col) ? idx(row, col) : null;
 }
+
+/** The cells of labels with spaces, commas or full stops between them; what is no label is left out. */
+const cellsOf = (labels: string): number[] =>
+  labels
+    .split(/[\s.,]+/)
+    .map(parseLabel)
+    .filter((cell) => cell !== null);
 
 /** Build a board from space-separated labels, e.g. boardFromLabels('H8 I9', 'G8'). */
 export function boardFromLabels(blacks: string, whites: string): number[] {
   const board = emptyBoard();
-  const put = (s: string, p: Player) => {
-    for (const tok of s.split(/[\s.,]+/)) {
-      if (!tok) continue;
-      const cell = parseLabel(tok);
-      if (cell !== null) board[cell] = p;
-    }
-  };
-  put(blacks, 1);
-  put(whites, 2);
+  for (const cell of cellsOf(blacks)) board[cell] = BLACK;
+  for (const cell of cellsOf(whites)) board[cell] = WHITE;
   return board;
 }

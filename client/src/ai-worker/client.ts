@@ -1,7 +1,6 @@
 // Owns the browser Worker and settles every search, including cancellation and failure.
-import type { Board } from '@gomoku/shared/rules';
 import type { SearchOptions, SearchResult } from '@gomoku/ai/game-playing';
-import type { EngineReply, EngineRequest } from './protocol.ts';
+import type { EngineReply, EngineRequest, Question } from './protocol.ts';
 
 /** Thinking-time choices (ms) offered wherever the advisor is shown. */
 export const THINK_TIMES = [300, 1000, 3000, 10_000, 15_000, 20_000, 30_000] as const;
@@ -67,17 +66,14 @@ export class EngineClient {
     return worker;
   }
 
-  /** Searches queue in this client's worker. More than two players use the 3–8 player engine. */
+  /** Searches queue in this client's worker. */
   run(
-    board: Board,
-    turn: number,
+    question: Question,
     options: Partial<SearchOptions>,
     onDepth?: (r: SearchResult) => void,
-    players = 2,
-    out: readonly number[] = [],
   ): Promise<EngineOutcome> {
     const id = this.#nextId++;
-    const request: EngineRequest = { id, board: Array.from(board), turn, players, out: [...out], options };
+    const request: EngineRequest = { id, question, options };
     return new Promise((resolve) => {
       this.#jobs.set(id, { resolve, onDepth });
       try {

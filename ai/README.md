@@ -7,10 +7,13 @@ Everything in this folder is the "brain" of the project. It has **no user interf
 ```
 ai/
 ├── game-playing/              Game Playing (course topic 9)
-│   ├── engine.ts              minimax with α–β pruning, cutoff + evaluation function,
-│   │                          move ordering, the sub-tree builder
-│   ├── deepening.ts           iterative deepening and the time limit, for engine.ts and multi.ts
-│   ├── multi.ts               3–8 players: paranoid α–β (everyone else plays as one team)
+│   ├── engine.ts              search() for two players: what the website and the server import
+│   ├── multi.ts               searchMulti() for 3–8 players: paranoid α–β (everyone else plays as one team)
+│   ├── alphaBeta.ts           minimax with α–β pruning, for both
+│   ├── deepening.ts           iterative deepening, the time limit, the options and the result
+│   ├── position.ts            a two-player position: evaluation function, candidate moves, move ordering
+│   ├── windows.ts             the 572 lines of five on the board, and their weights
+│   ├── tree.ts                the sub-tree shown on the page
 │   └── engine.test.ts, multi.test.ts
 └── neuro-symbolic/            Neuro-Symbolic AI
     ├── reader.ts              NEURAL side: the prompt (point at the grid's corners and every stone), gate 1 (answer shape)
@@ -30,16 +33,16 @@ The rules of the game themselves (five in a row, legal moves) are in `shared/rul
 
 Finds the best move for the side to move. Used by the Analyze page, the bot and the advice in games, run in a Web Worker (`client/src/ai-worker/`) so the page does not freeze.
 
-| Idea                                                                                                                  | Where in `engine.ts`                                       |
-| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Minimax, written in negamax form (one function for both sides, the score's sign flips each ply)                       | `search()` → inner `negamax()`                             |
-| α–β pruning (`alpha >= beta` → stop looking at this node's other moves)                                               | `negamax()`; switch off with `alphaBeta: false` to compare |
-| Cutoff test: stop at a depth limit                                                                                    | `depth === 0` in `negamax()`                               |
-| Evaluation function: weighted sum of features (lines of five holding 1, 2, 3, 4 own stones; weights 1, 12, 120, 1500) | `Position.evaluate()`, `EVAL_WEIGHTS`                      |
-| Limiting the moves considered: only points within 2 steps of a stone, best 10–14                                      | `SearchPosition.candidates()`                              |
-| Move ordering: try the most promising moves first                                                                     | `Position.quick()` + `order: 'best'`                       |
-| Iterative deepening: depth 1, 2, 3 … until the time is up                                                             | `deepen()` in `deepening.ts`                               |
-| The 2-ply tree shown on the page, with pruned branches                                                                | `buildTree()`                                              |
+| Idea                                                                                                                  | Where                                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Minimax, written in negamax form (one function for both sides, the score's sign flips each ply)                       | `alphaBeta.ts`                                                         |
+| α–β pruning (`alpha >= beta` → stop looking at this node's other moves)                                               | `alphaBeta.ts`; switch off with `alphaBeta: false` to compare          |
+| Cutoff test: stop at a depth limit                                                                                    | `depth === 0` in `alphaBeta.ts`                                        |
+| Evaluation function: weighted sum of features (lines of five holding 1, 2, 3, 4 own stones; weights 1, 12, 120, 1500) | `Position.evaluate()` in `position.ts`, `EVAL_WEIGHTS` in `windows.ts` |
+| Limiting the moves considered: only points within 2 steps of a stone, best 10–14                                      | `SearchPosition.candidates()` in `position.ts`                         |
+| Move ordering: try the most promising moves first                                                                     | `Position.quick()` in `position.ts` + `order: 'best'`                  |
+| Iterative deepening: depth 1, 2, 3 … until the time is up                                                             | `deepen()` in `deepening.ts`                                           |
+| The 2-ply tree shown on the page, with pruned branches                                                                | `buildTree()` in `tree.ts`                                             |
 
 Games for 3–8 players use `multi.ts`. It takes every other player as one team against the player to move (the _paranoid_ assumption, Sturtevant & Korf, 2000), so the same α–β, move ordering, iterative deepening and time limit apply: `searchMulti()`.
 

@@ -76,7 +76,7 @@ export default function MultiPlay() {
   const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
   useUnsavedWork(!!game?.moves.length); // a finished game too: its board and replay are still on the page
   const { hint, hintMs } = settings;
-  const advice = useAdvice(board, turn, running && hint, hintMs, n, game?.out);
+  const advice = useAdvice({ board, turn, players: n, out: game?.out }, { active: running && hint, timeMs: hintMs });
   const tick = useCallback((time: number) => {
     setGame((g) => (g ? expireMultiplayerTurn(g, time) : g));
   }, []);

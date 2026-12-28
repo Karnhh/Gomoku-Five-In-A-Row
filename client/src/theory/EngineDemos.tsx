@@ -12,6 +12,7 @@ import { SAMPLE, setupBoard } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 
 const sample = setupBoard(SAMPLE);
+const SAMPLE_QUESTION = { board: sample, turn: SAMPLE.turn };
 
 /** An engine worker for one widget, made on first use and stopped when the widget goes away. */
 function useEngine() {
@@ -153,7 +154,7 @@ export function OrderingBench() {
     const out: BenchRow[] = variants.map(([key]) => ({ key, res: null }));
     setRows([...out]);
     for (let i = 0; i < variants.length; i++) {
-      const outcome = await eng.run(sample, SAMPLE.turn, { ...base, ...variants[i][2] });
+      const outcome = await eng.run(SAMPLE_QUESTION, { ...base, ...variants[i][2] });
       if (outcome.status === 'cancelled') return;
       if (outcome.status === 'failed') break;
       out[i] = { ...out[i], res: outcome.result };
@@ -229,7 +230,7 @@ export function DeepeningDemo() {
     eng.cancel();
     setRes(null);
     setBusy(true);
-    const outcome = await eng.run(sample, SAMPLE.turn, { timeMs: 1000, maxDepth: 12 }, setRes);
+    const outcome = await eng.run(SAMPLE_QUESTION, { timeMs: 1000, maxDepth: 12 }, setRes);
     if (outcome.status === 'cancelled') return;
     if (outcome.status === 'finished') setRes(outcome.result);
     setBusy(false);

@@ -80,7 +80,7 @@ export default function Analyze() {
   const myTurn = !over && (me === 0 || turn === me);
   const empty = useMemo(() => board.every((c) => c === 0), [board]);
 
-  const advice = useAdvice(board, turn, !over && tab === 'advisor', timeMs);
+  const advice = useAdvice({ board, turn }, { active: !over && tab === 'advisor', timeMs });
   const { result: res, thinking: busy, runId, stop } = advice;
   // Dim the previous answer during a new search to keep the panel's height stable.
   const [lastRes, setLastRes] = useState<SearchResult | null>(null);
