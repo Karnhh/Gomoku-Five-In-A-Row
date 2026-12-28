@@ -74,7 +74,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     title: 'boardReader.shrink',
     sub: 'boardReader.jpeg1280Px',
     detail: 'boardReader.pictureBecomesJpegAtMost',
-    code: 'client/src/vision/api.ts',
+    code: 'client/src/vision/pictures.ts',
   },
   post: {
     tone: 'plain',
@@ -171,7 +171,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     title: 'boardReader.readAgain',
     sub: 'boardReader.optionalCroppedToBoard',
     detail: 'boardReader.cropToBoardAndRead',
-    code: 'client/src/vision/api.ts · cropToBoard',
+    code: 'client/src/vision/pictures.ts · cropToBoard',
   },
   engine: {
     tone: 'plain',

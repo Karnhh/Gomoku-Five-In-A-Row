@@ -7,7 +7,7 @@ import type { Player } from '@gomoku/shared/rules';
 import { EngineClient } from '../ai-worker/client.ts';
 import Board from '../components/Board.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
-import { fmtScore } from '../components/SubTreeView.tsx';
+import { fmtScore } from '../components/fmtScore.ts';
 import { SAMPLE, setupBoard } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 

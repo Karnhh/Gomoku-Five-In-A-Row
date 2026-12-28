@@ -1,44 +1,22 @@
 // The 15×15 board as an SVG: stones, the last move, the winning line, advice
 // heat, marks and ghost stones. It can be played with a mouse, a finger, a pen
 // or the keyboard, and every point has a text label for screen readers.
-import { memo, useRef, useState } from 'react';
-import { CELLS, SIZE, cellLabel, colOf, rowOf } from '@gomoku/shared/rules';
+import { memo, useState } from 'react';
+import { ALL_CELLS, EMPTY, cellLabel, isPlayer } from '@gomoku/shared/rules';
 import type { Board as BoardData } from '@gomoku/shared/rules';
-import { isLightStone, stoneClass, stoneName } from '../data/stones.ts';
+import { cx } from '../cx.ts';
+import type { View } from '../data/positions.ts';
+import { stoneName } from '../data/stones.ts';
 import { useLang } from '../i18n/index.tsx';
+import { viewBoxOf, xOf, yOf } from './boardGeometry.ts';
+import { BoardGrid } from './BoardGrid.tsx';
+import { Heat, LastMove, MarkSign, Stone, Victory } from './BoardMarks.tsx';
+import type { HeatCell, Mark } from './BoardMarks.tsx';
+import { BoardPoints } from './BoardPoints.tsx';
+import { useBoardKeys } from './useBoardKeys.ts';
 
-/** Distance between two lines, in SVG units. */
-const STEP = 32;
-/** Margin around the grid, room for the coordinates. */
-const PAD = 30;
-/** Width and height of the whole drawing. */
-const FULL = PAD * 2 + STEP * (SIZE - 1);
-/** The five marked points (row, column). */
-const STARS = [
-  [3, 3],
-  [3, 11],
-  [7, 7],
-  [11, 3],
-  [11, 11],
-];
-const COLS = 'ABCDEFGHIJKLMNO';
+export type { HeatCell, Mark } from './BoardMarks.tsx';
 
-const x = (cell: number) => PAD + colOf(cell) * STEP;
-const y = (cell: number) => PAD + rowOf(cell) * STEP;
-
-/** A suggested move, shaded by how good it is. */
-export interface HeatCell {
-  cell: number;
-  /** 0..1, 1 = best */
-  t: number;
-  /** 1 = the top suggestion; shown as a number on the point */
-  rank: number;
-}
-/** A marker on a point: ★ where to play, ✕ where to block, or a ring around a stone to check. */
-export interface Mark {
-  cell: number;
-  kind: 'key' | 'block' | 'suspect';
-}
 /** `color` is the player number: 1 black, 2 white, 3–8 the colors of a 3–8 player game. */
 export interface Ghost {
   cell: number;
@@ -64,8 +42,8 @@ interface Props {
   ghosts?: Ghost[];
   /** highlight these empty points (candidate moves) */
   dots?: number[];
-  /** crop to [row0, col0, row1, col1] (inclusive) for small diagrams */
-  view?: [number, number, number, number];
+  /** a part of the board, for small diagrams */
+  view?: View;
   /** show the letters and numbers around the grid (default true; never with `view`) */
   coords?: boolean;
   /** also report clicks on stones (for erasing while setting up a position) */
@@ -81,246 +59,112 @@ interface Props {
   stoneNumbers?: boolean;
 }
 
-function Stone({ cell, color, cls = '', text }: { cell: number; color: number; cls?: string; text?: string }) {
-  return (
-    <g className={`stone ${stoneClass(color)} ${cls}`}>
-      <circle cx={x(cell)} cy={y(cell)} r={13.5} />
-      {text && (
-        <text x={x(cell)} y={y(cell)} className="stone-text">
-          {text}
-        </text>
-      )}
-    </g>
-  );
-}
-
-/** Safari sometimes zooms the page on two quick taps in spite of touch-action, which moves the board
-    under the next tap. A tap taken as a move has no other effect. Pinch zoom still works. */
-const noZoom = (e: TouchEvent) => e.preventDefault();
-
-function Board({
-  board,
-  onPlay,
-  lastMove,
-  winLine,
-  pending,
-  heat,
-  marks,
-  ghosts,
-  dots,
-  view,
-  coords = true,
-  clickOccupied,
-  label,
-  hoverColor,
-  stoneNumbers,
-}: Props) {
+function Board(props: Props) {
+  const { t } = useLang();
+  const { board, onPlay, lastMove, pending, view, clickOccupied, hoverColor, stoneNumbers } = props;
+  const { coords = true, label = t('common.board') } = props;
+  const isOpen = (cell: number) => board[cell] === EMPTY || !!clickOccupied;
+  const keys = useBoardKeys({
+    start: lastMove,
+    view,
+    onChoose: onPlay && ((cell) => isOpen(cell) && onPlay(cell)),
+  });
   const [hover, setHover] = useState<number | null>(null);
-  // A finger's or pen's tap is taken on pointerup, not click: Safari on iOS swallows the second
-  // of two quick taps (a move and its confirming tap) as a double-tap gesture, but always sends
-  // the pointer events. Any click right after is skipped: once a confirmed stone takes its point
-  // away, Safari moves that click to the nearest point still open, which would start a move
-  // nobody tapped. A finger that moves is scrolling the page, not playing.
-  const touch = useRef<{ id: number; cell: number; x: number; y: number } | null>(null);
-  const tookTouchAt = useRef(-Infinity);
-  // keyboard: the point in focus, moved with the arrow keys and placed with Enter or Space
-  const [focus, setFocus] = useState<number>(lastMove ?? 7 * SIZE + 7);
-  const [keyboard, setKeyboard] = useState(false);
-  const { t, lang } = useLang();
-  const pointText = (cell: number) => {
-    const point = cellLabel(cell);
-    const player = board[cell];
-    if (!player) return t('common.pointEmpty', { point });
-    const color = t(stoneName(player)).toLocaleLowerCase(lang);
-    return player > 2 || stoneNumbers
-      ? t('common.pointPlayerStone', { point, color, player })
-      : t('common.pointStone', { point, color });
-  };
-  const onKey = (e: React.KeyboardEvent<SVGSVGElement>) => {
-    // with Alt, Ctrl or Cmd the arrows belong to the browser, such as Back
-    if (!onPlay || e.altKey || e.ctrlKey || e.metaKey) return;
-    const r = Math.floor(focus / SIZE);
-    const c = focus % SIZE;
-    const move: Record<string, [number, number]> = {
-      ArrowUp: [-1, 0],
-      ArrowDown: [1, 0],
-      ArrowLeft: [0, -1],
-      ArrowRight: [0, 1],
-    };
-    if (move[e.key]) {
-      e.preventDefault();
-      const [dr, dc] = move[e.key];
-      const [top, left, bottom, right] = view ?? [0, 0, SIZE - 1, SIZE - 1];
-      setFocus(Math.min(bottom, Math.max(top, r + dr)) * SIZE + Math.min(right, Math.max(left, c + dc)));
-      setKeyboard(true);
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      setKeyboard(true);
-      if (board[focus] === 0 || clickOccupied) onPlay(focus);
-    }
-  };
-  const showHover = onPlay && hoverColor && hover !== null && board[hover] === 0 && pending?.cell !== hover;
-  let vb = `0 0 ${FULL} ${FULL}`;
-  if (view) {
-    const [r0, c0, r1, c1] = view;
-    const half = STEP / 2 + 3;
-    vb = `${PAD + c0 * STEP - half} ${PAD + r0 * STEP - half} ${(c1 - c0) * STEP + half * 2} ${(r1 - r0) * STEP + half * 2}`;
-  }
-  const lines = [];
-  for (let i = 0; i < SIZE; i++) {
-    const p = PAD + i * STEP;
-    lines.push(<line key={`h${i}`} x1={PAD} y1={p} x2={FULL - PAD} y2={p} />);
-    lines.push(<line key={`v${i}`} x1={p} y1={PAD} x2={p} y2={FULL - PAD} />);
-  }
-  const win = new Set(winLine ?? []);
-  const cells = Array.from({ length: CELLS }, (_, i) => i);
+  const hovered = hover !== null && board[hover] === EMPTY && pending?.cell !== hover ? hover : null;
+  const looks = cx('goban', onPlay && 'playable', !!hoverColor && 'ghosting', stoneNumbers && 'numbered');
 
+  // One element whether it can be played or not: another one would lose the keyboard's focus at every turn.
+  const playable = onPlay && {
+    role: 'application',
+    'aria-label': t('common.boardKeys', { label }),
+    tabIndex: 0,
+    onKeyDown: keys.onKeyDown,
+  };
   return (
     <>
       <svg
-        className={`goban ${onPlay ? 'playable' : ''} ${hoverColor ? 'ghosting' : ''} ${stoneNumbers ? 'numbered' : ''}`}
-        viewBox={vb}
-        role={onPlay ? 'application' : 'img'}
-        aria-label={
-          onPlay ? t('common.boardKeys', { label: label ?? t('common.board') }) : (label ?? t('common.board'))
-        }
-        tabIndex={onPlay ? 0 : undefined}
-        onKeyDown={onPlay ? onKey : undefined}
-        onPointerDown={() => setKeyboard(false)}
-        onBlur={() => setKeyboard(false)}
+        className={looks}
+        viewBox={viewBoxOf(view)}
+        role="img"
+        aria-label={label}
+        onPointerDown={keys.hide}
+        onBlur={keys.hide}
+        {...playable}
       >
-        <rect className="goban-bg" x={0} y={0} width={FULL} height={FULL} rx={10} />
-        <g className="goban-lines">{lines}</g>
-        {STARS.map(([r, c]) => (
-          <circle key={`${r}-${c}`} className="goban-star" cx={PAD + c * STEP} cy={PAD + r * STEP} r={3} />
-        ))}
-        {coords && !view && (
-          <g className="goban-coords">
-            {Array.from({ length: SIZE }, (_, i) => (
-              <g key={i}>
-                <text x={PAD + i * STEP} y={FULL - 8}>
-                  {COLS[i]}
-                </text>
-                <text x={10} y={PAD + i * STEP}>
-                  {SIZE - i}
-                </text>
-              </g>
-            ))}
-          </g>
+        <BoardGrid coords={coords && !view} />
+        <Stones {...props} />
+        {onPlay && hoverColor && hovered !== null && (
+          <Stone key={`hover-${hovered}`} cell={hovered} color={hoverColor} state="hover-ghost" />
         )}
-
-        {dots?.map((cell) => (
-          <circle key={cell} className="goban-dot" cx={x(cell)} cy={y(cell)} r={5} />
-        ))}
-
-        {heat?.map((h) => (
-          <g key={h.cell} className={`heat ${h.rank === 1 ? 'top' : ''}`}>
-            <circle cx={x(h.cell)} cy={y(h.cell)} r={12.5} style={{ opacity: 0.18 + 0.7 * h.t }} />
-            {h.rank <= 5 && (
-              <text x={x(h.cell)} y={y(h.cell)}>
-                {h.rank}
-              </text>
-            )}
-          </g>
-        ))}
-
-        {cells.map((cell) =>
-          board[cell] ? (
-            <Stone
-              key={cell}
-              cell={cell}
-              color={board[cell]}
-              cls={win.has(cell) ? 'win' : cell === lastMove ? 'placed' : ''}
-              text={stoneNumbers ? String(board[cell]) : undefined}
-            />
-          ) : null,
+        {onPlay && keys.focus !== null && (
+          <circle className="kbd-focus" cx={xOf(keys.focus)} cy={yOf(keys.focus)} r={15} />
         )}
-
-        {winLine && winLine.length >= 5 && (
-          <line
-            className="victory"
-            key={winLine.join('-')}
-            pathLength="1"
-            x1={x(winLine[0])}
-            y1={y(winLine[0])}
-            x2={x(winLine[winLine.length - 1])}
-            y2={y(winLine[winLine.length - 1])}
-          />
-        )}
-        {lastMove != null && board[lastMove] !== 0 && (
-          <circle
-            className={`last-mark ${isLightStone(board[lastMove]) ? 'on-white' : 'on-black'}${stoneNumbers ? ' ring' : ''}`}
-            cx={x(lastMove)}
-            cy={y(lastMove)}
-            r={stoneNumbers ? 12 : 4}
-          />
-        )}
-
-        {ghosts?.map((g) => (
-          <Stone key={g.cell} cell={g.cell} color={g.color} cls="ghost" text={g.text} />
+        {props.marks?.map((mark) => (
+          <MarkSign key={mark.cell} {...mark} />
         ))}
-        {pending && <Stone cell={pending.cell} color={pending.color} cls="pending" />}
-        {showHover && <Stone key={`hover-${hover}`} cell={hover} color={hoverColor} cls="hover-ghost" />}
-        {onPlay && keyboard && <circle className="kbd-focus" cx={x(focus)} cy={y(focus)} r={15} />}
-
-        {marks?.map((m) => (
-          <g key={m.cell} className={`mark ${m.kind}`}>
-            <circle cx={x(m.cell)} cy={y(m.cell)} r={9} />
-            {m.kind !== 'suspect' && (
-              <text x={x(m.cell)} y={y(m.cell)}>
-                {m.kind === 'key' ? '★' : '✕'}
-              </text>
-            )}
-          </g>
-        ))}
-
-        {onPlay &&
-          cells.map((cell) =>
-            board[cell] === 0 || clickOccupied ? (
-              <circle
-                key={cell}
-                className="hit"
-                cx={x(cell)}
-                cy={y(cell)}
-                r={STEP / 2}
-                onClick={() => {
-                  if (performance.now() - tookTouchAt.current < 800) return;
-                  onPlay(cell);
-                }}
-                onPointerDown={(e) => {
-                  if (e.pointerType !== 'mouse') touch.current = { id: e.pointerId, cell, x: e.clientX, y: e.clientY };
-                }}
-                onPointerUp={(e) => {
-                  const t = touch.current;
-                  touch.current = null;
-                  if (!t || e.pointerType === 'mouse' || t.id !== e.pointerId || t.cell !== cell) return;
-                  if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
-                  tookTouchAt.current = performance.now();
-                  // On the circle itself: a confirmed stone removes it before touchend reaches the board.
-                  e.currentTarget.addEventListener('touchend', noZoom, { once: true, passive: false });
-                  onPlay(cell);
-                }}
-                onPointerCancel={() => {
-                  touch.current = null;
-                }}
-                onPointerEnter={(e) => {
-                  if (e.pointerType !== 'touch') setHover(cell);
-                }}
-                onPointerLeave={() => setHover((h) => (h === cell ? null : h))}
-              >
-                <title>{cellLabel(cell)}</title>
-              </circle>
-            ) : null,
-          )}
+        {onPlay && <BoardPoints cells={ALL_CELLS.filter(isOpen)} onPlay={onPlay} onHover={setHover} />}
       </svg>
-      {onPlay && (
-        <span className="sr-only" aria-live="polite">
-          {lastMove != null && board[lastMove] ? pointText(lastMove) : ''}
-        </span>
+      {onPlay && <Announcements board={board} lastMove={lastMove} focus={keys.focus} stoneNumbers={stoneNumbers} />}
+    </>
+  );
+}
+
+/** Everything the game or the page has put on the board. */
+function Stones({ board, dots, heat, winLine, lastMove, ghosts, pending, stoneNumbers }: Props) {
+  const stateOf = (cell: number) => {
+    if (winLine?.includes(cell)) return 'win';
+    return cell === lastMove ? 'placed' : undefined;
+  };
+  return (
+    <>
+      {dots?.map((cell) => (
+        <circle key={cell} className="goban-dot" cx={xOf(cell)} cy={yOf(cell)} r={5} />
+      ))}
+      {heat?.map((suggestion) => (
+        <Heat key={suggestion.cell} {...suggestion} />
+      ))}
+      {ALL_CELLS.filter((cell) => board[cell] !== EMPTY).map((cell) => (
+        <Stone
+          key={cell}
+          cell={cell}
+          color={board[cell]}
+          state={stateOf(cell)}
+          text={stoneNumbers ? String(board[cell]) : undefined}
+        />
+      ))}
+      {winLine && <Victory key={winLine.join('-')} line={winLine} />}
+      {lastMove != null && board[lastMove] !== EMPTY && (
+        <LastMove cell={lastMove} board={board} isRing={!!stoneNumbers} />
       )}
-      {onPlay && keyboard && (
+      {ghosts?.map(({ cell, color, text }) => (
+        <Stone key={cell} cell={cell} color={color} state="ghost" text={text} />
+      ))}
+      {pending && <Stone cell={pending.cell} color={pending.color} state="pending" />}
+    </>
+  );
+}
+
+/** For those who hear the board: the last move, and the point the keyboard is on. */
+function Announcements({ board, lastMove, focus, stoneNumbers }: Props & { focus: number | null }) {
+  const { t, lang } = useLang();
+  const describe = (cell: number) => {
+    const point = cellLabel(cell);
+    const player = board[cell];
+    if (player === EMPTY) return t('common.pointEmpty', { point });
+    const color = t(stoneName(player)).toLocaleLowerCase(lang);
+    // black and white are enough of a name in a game of two
+    return isPlayer(player) && !stoneNumbers
+      ? t('common.pointStone', { point, color })
+      : t('common.pointPlayerStone', { point, color, player });
+  };
+  return (
+    <>
+      <span className="sr-only" aria-live="polite">
+        {lastMove != null && board[lastMove] !== EMPTY && describe(lastMove)}
+      </span>
+      {focus !== null && (
         <span className="sr-only" aria-live="polite">
-          {pointText(focus)}
+          {describe(focus)}
         </span>
       )}
     </>
