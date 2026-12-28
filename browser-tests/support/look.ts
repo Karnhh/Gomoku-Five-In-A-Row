@@ -1,6 +1,6 @@
 // What a careful eye would notice on a page. look.spec.ts plants faults to prove that they are found.
 import { expect } from '@playwright/test';
-import type { ElementHandle, Page } from '@playwright/test';
+import type { ElementHandle, Locator, Page } from '@playwright/test';
 import { CONTRAST } from './contrast.ts';
 import { faultsIn } from './inPage.ts';
 import type { Check } from './inPage.ts';
@@ -47,10 +47,10 @@ export async function expectReadableColors(page: Page, where: string): Promise<v
   await expectNone(page, CONTRAST, where);
 }
 
-/** Expect every box that shortens a long text to leave the feet of its letters alone. */
+/** Expect every box that shortens a long text to leave the tops and feet of its letters alone. */
 export async function expectWholeLetters(page: Page, where: string): Promise<void> {
   const boxes = await page.evaluateHandle(() =>
-    [...document.querySelectorAll<HTMLElement>('main *')].filter(
+    [...document.querySelectorAll<HTMLElement>('body *')].filter(
       (e) => getComputedStyle(e).textOverflow === 'ellipsis' && e.checkVisibility() && e.innerText.trim(),
     ),
   );
@@ -78,6 +78,16 @@ async function expectWholeFeet(page: Page, box: ElementHandle<HTMLElement>, wher
     const lost = await page.evaluate(differentPixels, [now, whole]);
     expect(lost, `${where}: pixels cut off "${await box.innerText()}"`).toBe(0);
   }).toPass({ timeout: 5000 });
+}
+
+/** Expect the text of an empty field to keep the tops and feet of its letters. */
+export async function expectWholePlaceholder(page: Page, field: Locator, where: string): Promise<void> {
+  const picture = async () => [(await field.screenshot()).toString('base64')];
+  const now = await picture();
+  const style = await page.addStyleTag({ content: '::placeholder { overflow: visible !important }' });
+  const whole = await picture();
+  await style.evaluate((e) => (e as Element).remove());
+  expect(await page.evaluate(differentPixels, [now, whole]), `${where}: pixels cut off`).toBe(0);
 }
 
 type Box = Record<'x' | 'y' | 'width' | 'height', number>;

@@ -53,11 +53,6 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
-.lang-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .lang-code {
   display: none;
 }
@@ -121,9 +116,6 @@
 .lang-list b {
   flex: none;
   max-width: 65%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 16px;
   font-weight: 500;
 }

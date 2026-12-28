@@ -48,10 +48,6 @@
 }
 .players.multi .player-info > * {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  overflow: clip visible; /* a long name is shortened, but no letter loses its foot: ผู้ 𓃀 */
-  text-overflow: ellipsis;
 }
 /* the number on a numbered chip: white on dark stones, ink on the light ones */
 .chip-stone[data-seat]::after {

@@ -327,11 +327,6 @@
 }
 .thinking > span {
   grid-area: 2 / 1 / 3 / 3;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  overflow: clip visible; /* shortened at its end only: Persian and Egyptian reach below the line */
-  text-overflow: ellipsis;
 }
 .progress {
   height: 8px;
@@ -413,11 +408,6 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--muted);
-}
-.move-list .pv {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .move-list .sc {
   font-variant-numeric: tabular-nums;

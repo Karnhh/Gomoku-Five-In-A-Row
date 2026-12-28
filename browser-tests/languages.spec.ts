@@ -1,5 +1,6 @@
 // The language menu: finding a language by what the visitor calls it, and changing to it.
 import { allLanguages, numberLocales } from '../client/src/i18n/languages.ts';
+import { expectWholeLetters, expectWholePlaceholder } from './support/look.ts';
 import { expect, test } from './support/visitor.ts';
 
 test('a language is found by its name in the page’s language, the browser’s and English', async ({ visit }) => {
@@ -35,6 +36,19 @@ test('every language in the menu says what the page calls it', async ({ visit })
       .evaluateAll((rows) => rows.map((row) => row.textContent));
     expect(unnamed.length, `${lang}: ${unnamed.join(', ')}`).toBeLessThan(4); // the page's own, and its other kinds
   }
+});
+
+// The menu has the letters of all languages at once, and its button those of the page.
+test('no letter in the menu is cut off', async ({ visit }) => {
+  // Safari's pictures add a style, which the site's own rules (CSP) would report
+  const { page } = await visit({ lang: 'fr-Dupl', deviceScaleFactor: 2, bypassCSP: true });
+  await page.goto('/');
+  await expect(page.locator('.lang-name')).toBeVisible();
+  await expectWholeLetters(page, 'the button');
+  await page.locator('.lang-trigger').click();
+  await expect(page.locator('.lang-list b')).toHaveCount(allLanguages.length);
+  await expectWholeLetters(page, 'the menu');
+  await expectWholePlaceholder(page, page.locator('.lang-menu input'), 'the empty field');
 });
 
 // Browsers do not name the script of a language alike: for Urdu Safari says "Aran", Chrome "Arab".
