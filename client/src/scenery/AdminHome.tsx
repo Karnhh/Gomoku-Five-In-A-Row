@@ -42,32 +42,20 @@ export default function AdminHome() {
           </button>
         </div>
         <p>{t('appearance.previewSceneOnThisPage')}</p>
-        <fieldset>
-          <legend>{t('appearance.season')}</legend>
-          {seasons.map((season) => (
-            <button
-              className="btn sm"
-              key={season}
-              aria-pressed={current === season}
-              onClick={() => choose({ season })}
-            >
-              {names[season]}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>{t('appearance.festival')}</legend>
-          {festivals.map((festival) => (
-            <button
-              className="btn sm"
-              key={festival}
-              aria-pressed={current === festival}
-              onClick={() => choose({ festival })}
-            >
-              {festivalNames[festival]}
-            </button>
-          ))}
-        </fieldset>
+        <Scenes
+          title={t('appearance.season')}
+          scenes={seasons}
+          names={names}
+          current={current}
+          onChoose={(season) => choose({ season })}
+        />
+        <Scenes
+          title={t('appearance.festival')}
+          scenes={festivals}
+          names={festivalNames}
+          current={current}
+          onChoose={(festival) => choose({ festival })}
+        />
         <div className="confirm-actions">
           <button className="btn sm" disabled={!current} onClick={() => choose({})}>
             {t('appearance.resetPreview')}
@@ -78,5 +66,26 @@ export default function AdminHome() {
         </div>
       </dialog>
     </Home>
+  );
+}
+
+interface ScenesProps<Scene extends string> {
+  title: string;
+  scenes: readonly Scene[];
+  names: Readonly<Record<Scene, string>>;
+  current: string | undefined;
+  onChoose: (scene: Scene) => void;
+}
+
+function Scenes<Scene extends string>({ title, scenes, names, current, onChoose }: ScenesProps<Scene>) {
+  return (
+    <fieldset>
+      <legend>{title}</legend>
+      {scenes.map((scene) => (
+        <button className="btn sm" key={scene} aria-pressed={current === scene} onClick={() => onChoose(scene)}>
+          {names[scene]}
+        </button>
+      ))}
+    </fieldset>
   );
 }

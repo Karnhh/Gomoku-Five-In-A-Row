@@ -1,0 +1,137 @@
+// A small game tree to step through: plain minimax, or the same search with α–β pruning (minimaxSteps.ts).
+import { useMemo, useState } from 'react';
+import { fitText } from '../components/fitText.ts';
+import { StepControls } from '../components/StepControls.tsx';
+import { cx } from '../cx.ts';
+import { useLang } from '../i18n/index.tsx';
+import { LEAVES, NAMES, minimaxSteps } from './minimaxSteps.ts';
+import type { Step } from './minimaxSteps.ts';
+
+/** Where the nodes are drawn: the root, the three MIN nodes, and three leaves below each of them. */
+const ROOT = { x: 280, y: 34 };
+const MIN_X = [100, 280, 460];
+const MIN_Y = 122;
+const LEAF_DX = [-56, 0, 56];
+const LEAF_Y = 212;
+const fitUnderLeaf = fitText(52);
+
+/** The step-through tree with its controls; `alphaBeta` switches pruning on. */
+export default function MinimaxDemo({ alphaBeta }: { alphaBeta: boolean }) {
+  const { t } = useLang();
+  const steps = useMemo(() => minimaxSteps(alphaBeta), [alphaBeta]);
+  const [step, setStep] = useState(0);
+  const last = steps.length - 1;
+  const shown = steps[Math.min(step, last)];
+  const { message, seen } = shown;
+  return (
+    <div className="widget">
+      <svg className="mm-tree" viewBox="0 0 560 250" role="img" aria-label={t('learn.twoPlyExampleTree')}>
+        <text className="mm-side" x={8} y={ROOT.y + 4}>
+          MAX
+        </text>
+        <text className="mm-side" x={8} y={MIN_Y + 4}>
+          MIN
+        </text>
+        <Edges step={shown} />
+        <g className={cx('mm-node max', shown.root && 'on', shown.isFinished && 'final')}>
+          <polygon points={`${ROOT.x},${ROOT.y - 22} ${ROOT.x + 28},${ROOT.y + 18} ${ROOT.x - 28},${ROOT.y + 18}`} />
+          <text x={ROOT.x} y={ROOT.y + 7}>
+            {shown.root}
+          </text>
+        </g>
+        {NAMES.map((name, i) => (
+          <MinNode key={name} index={i} step={shown} />
+        ))}
+        {LEAVES.flatMap((leaves, i) =>
+          leaves.map((value, j) => <Leaf key={`${i}-${j}`} node={i} leaf={j} value={value} step={shown} />),
+        )}
+      </svg>
+
+      <p className="step-msg" aria-live="polite">
+        {t(message.key, message.values)}
+      </p>
+
+      <StepControls step={step} last={last} onStep={setStep} skip>
+        {t('learn.stepOfOf9Leaves', { step, last, seen })}
+      </StepControls>
+    </div>
+  );
+}
+
+const isBestAtTheEnd = ({ isFinished, best }: Step, node: number) => isFinished && best === node;
+
+function Edges({ step }: { step: Step }) {
+  return (
+    <>
+      {MIN_X.map((x, i) => (
+        <line
+          key={`r${i}`}
+          className={cx('mm-edge', isBestAtTheEnd(step, i) && 'best', step.nodes[i].state === 'idle' && 'dim')}
+          x1={ROOT.x}
+          y1={ROOT.y + 18}
+          x2={x}
+          y2={MIN_Y - 18}
+        />
+      ))}
+      {MIN_X.flatMap((x, i) =>
+        LEAF_DX.map((dx, j) => {
+          const state = step.nodes[i].leaves[j];
+          return (
+            <line
+              key={`l${i}${j}`}
+              className={cx('mm-edge', state === 'pruned' && 'pruned', state === 'unseen' && 'dim')}
+              x1={x}
+              y1={MIN_Y + 20}
+              x2={x + dx}
+              y2={LEAF_Y - 14}
+            />
+          );
+        }),
+      )}
+    </>
+  );
+}
+
+function MinNode({ index, step }: { index: number; step: Step }) {
+  const { state, value } = step.nodes[index];
+  const isFocus = step.focus?.node === index && step.focus.leaf === undefined;
+  const x = MIN_X[index];
+  return (
+    <g className={cx('mm-node min', state, isFocus && 'focus', isBestAtTheEnd(step, index) && 'final')}>
+      <polygon points={`${x - 26},${MIN_Y - 18} ${x + 26},${MIN_Y - 18} ${x},${MIN_Y + 20}`} />
+      <text x={x} y={MIN_Y - 3}>
+        {value}
+      </text>
+      <text className="mm-name" x={x + 34} y={MIN_Y - 6}>
+        {NAMES[index]}
+      </text>
+    </g>
+  );
+}
+
+interface LeafProps {
+  node: number;
+  leaf: number;
+  value: number;
+  step: Step;
+}
+
+function Leaf({ node, leaf, value, step }: LeafProps) {
+  const { t } = useLang();
+  const state = step.nodes[node].leaves[leaf];
+  const isFocus = step.focus?.node === node && step.focus.leaf === leaf;
+  const x = MIN_X[node] + LEAF_DX[leaf];
+  return (
+    <g className={cx('mm-leaf', state, isFocus && 'focus')}>
+      <rect x={x - 19} y={LEAF_Y - 14} width={38} height={28} rx={6} />
+      <text x={x} y={LEAF_Y + 1}>
+        {value}
+      </text>
+      {state === 'pruned' && (
+        <text key={t('common.cut')} ref={fitUnderLeaf} className="mm-cut" x={x} y={LEAF_Y + 30}>
+          {t('common.cut')}
+        </text>
+      )}
+    </g>
+  );
+}

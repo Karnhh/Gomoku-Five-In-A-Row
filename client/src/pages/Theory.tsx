@@ -1,7 +1,7 @@
 // The theory page (/theory): how the AI chooses a move, from minimax to the board reader, with interactive figures.
 import { Link } from 'react-router-dom';
 import { Contents } from '../components/Studio.tsx';
-import MinimaxDemo from '../components/MinimaxDemo.tsx';
+import MinimaxDemo from '../theory/MinimaxDemo.tsx';
 import { CandidateDemo, DeepeningDemo, EvalDemo, OrderingBench } from '../theory/EngineDemos.tsx';
 import { NeuroArchitecture } from '../theory/NeuroArchitecture.tsx';
 import { NeuroDemo } from '../theory/NeuroDemo.tsx';
