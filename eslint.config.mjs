@@ -11,6 +11,26 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+/**
+ * The site opens in browsers from Safari 14 on, and the build translates new syntax for them but not new
+ * functions. A pattern that looks behind is worse: Safari before 16.4 cannot read the file it is in.
+ */
+const NOT_IN_OLDER_BROWSERS = [
+  {
+    selector: 'CallExpression[callee.property.name=/^(at|findLast|findLastIndex|toSorted|toReversed|throwIfAborted)$/]',
+    message: 'Safari 14 has no such function. For the last item there is lastOf() in shared/lists.ts.',
+  },
+  {
+    selector: 'MemberExpression[object.name="Object"][property.name=/^(hasOwn|groupBy)$/]',
+    message: 'Safari 14 has no such function. A Map needs none.',
+  },
+  { selector: 'CallExpression[callee.name="structuredClone"]', message: 'Safari 14 has no such function.' },
+  {
+    selector: ':matches(Literal[raw=/\\(\\?<[=!]/], TemplateElement[value.raw=/\\(\\?<[=!]/])',
+    message: 'Safari before 16.4 cannot read a pattern that looks behind.',
+  },
+];
+
 export default defineConfig(
   globalIgnores(['**/dist/', '**/node_modules/', 'server/public/']),
 
@@ -64,6 +84,17 @@ export default defineConfig(
         },
       ],
     },
+  },
+
+  // what reaches the browser: not the tests, nor the code that spells the texts before the site is built
+  {
+    files: ['client/src/**/*.{ts,tsx}', 'shared/*.ts', 'ai/game-playing/*.ts'],
+    ignores: [
+      '**/*.test.ts',
+      'client/src/i18n/*/!(numbers).ts',
+      'client/src/i18n/{capitals,markup,pointed,rightToLeft,spelledWords,testTexts,textFiles,writeSpellings,woff2}.ts',
+    ],
+    rules: { 'no-restricted-syntax': ['error', ...NOT_IN_OLDER_BROWSERS] },
   },
 
   prettier,

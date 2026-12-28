@@ -3,10 +3,10 @@ import { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { PLAYERS, boardFromMoves, cellLabel } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
+import { lastOf } from '@gomoku/shared/lists';
 import Board from '../components/Board.tsx';
 import type { Ghost } from '../components/Board.tsx';
 import { GameLayout, PlayerCard, StatusLine } from '../components/GameLayout.tsx';
-import { HintBox } from '../components/HintBox.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
 import { useCardNames } from '../components/useCardNames.ts';
 import { useColorName } from '../components/useColorName.ts';
@@ -14,6 +14,7 @@ import { usePlacing } from '../components/usePlacing.ts';
 import { analyzeLink } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 import type { BotDifficulty } from './botDifficulty.ts';
+import { ExitButtons, LocalHints } from './LocalControls.tsx';
 import {
   canUndoTwoPlayerMove,
   holderOf,
@@ -45,17 +46,16 @@ interface Props {
   onStart: () => void;
 }
 
-export function TwoPlayerScreen({ local, game, settings, change, onStart }: Props) {
-  const { t, lang } = useLang();
-  const cards = useCardNames(lang);
-  const { isRunning, clock, play, close, requestExit, exitDialog } = local;
-  const { moves, result, bot } = game;
+/** The position, whose turn it is, the moves of the bot and the advice for the player. */
+function useTwoPlayerMoves({ local: { isRunning, play }, game, settings }: Pick<Props, 'local' | 'game' | 'settings'>) {
+  const { moves } = game;
   const { hint, hintMs, confirm, difficulty } = settings;
   const board = useMemo(() => boardFromMoves(moves), [moves]);
   const turn = twoPlayerTurn(game);
   const botTurn = isRunning && isBotTurn(game);
+  const isPlayable = isRunning && !botTurn;
   // optional advice is for the human on their turn in bot games
-  const isAdvising = isRunning && hint && !botTurn;
+  const isAdvising = isPlayable && hint;
   const advice = useAdvice({ board, turn }, { active: isAdvising, timeMs: hintMs });
 
   const place = useCallback(
@@ -64,24 +64,37 @@ export function TwoPlayerScreen({ local, game, settings, change, onStart }: Prop
     [play],
   );
   const botMove = useBotMove({ board, turn, moves }, { active: botTurn, difficulty, place });
-  const { onPlay, pending, unmark } = usePlacing({
-    moves,
-    turn,
-    confirm,
-    place: isRunning && !botTurn ? (cell) => place(cell, moves) : null,
+  const placing = usePlacing({ moves, turn, confirm, place: isPlayable ? (cell) => place(cell, moves) : null });
+  return { ...placing, board, turn, botTurn, botMove, isPlayable, isAdvising, advice };
+}
+
+export function TwoPlayerScreen({ local, game, settings, change, onStart }: Props) {
+  const { t, lang } = useLang();
+  const cards = useCardNames(lang);
+  const { clock, play, exitDialog } = local;
+  const { moves, result, bot } = game;
+  const { board, turn, botTurn, botMove, isPlayable, isAdvising, advice, ...placing } = useTwoPlayerMoves({
+    local,
+    game,
+    settings,
   });
+
+  function restart() {
+    onStart();
+    placing.unmark();
+  }
 
   return (
     <GameLayout
       board={
         <Board
           board={board}
-          onPlay={onPlay}
-          lastMove={moves.at(-1) ?? null}
+          onPlay={placing.onPlay}
+          lastMove={lastOf(moves)}
           winLine={result?.line}
           heat={advice.heat}
-          pending={pending}
-          hoverColor={isRunning && !botTurn ? turn : null}
+          pending={placing.pending}
+          hoverColor={isPlayable ? turn : null}
           label={t('common.fiveInRowBoard')}
         />
       }
@@ -89,16 +102,18 @@ export function TwoPlayerScreen({ local, game, settings, change, onStart }: Prop
     >
       <div className="players" ref={cards}>
         {PLAYERS.map((color, i) => (
-          <LocalPlayer key={color} game={game} color={color} difficulty={difficulty} clock={clock && clock[i]} />
+          <LocalPlayer
+            key={color}
+            game={game}
+            color={color}
+            difficulty={settings.difficulty}
+            clock={clock && clock[i]}
+          />
         ))}
       </div>
-      <TwoPlayerStatus game={game} pending={pending} botTurn={botTurn} botFailed={botMove.failed} />
-      <HintBox
-        on={hint}
-        onToggle={(on) => change({ hint: on })}
-        timeMs={hintMs}
-        onTime={(ms) => change({ hintMs: ms })}
-        advice={advice}
+      <TwoPlayerStatus game={game} pending={placing.pending} botTurn={botTurn} botFailed={botMove.failed} />
+      <LocalHints
+        {...{ settings, change, advice }}
         active={isAdvising}
         note={bot ? t('play.numbersRankSuggestedMovesFor') : t('play.numbersOnBoardRankTop')}
       />
@@ -114,20 +129,7 @@ export function TwoPlayerScreen({ local, game, settings, change, onStart }: Prop
         <button className="btn" onClick={() => play(resignTwoPlayerGame)} disabled={!!result}>
           {t('common.resign')}
         </button>
-        <button
-          className="btn primary"
-          onClick={() =>
-            requestExit(() => {
-              onStart();
-              unmark();
-            })
-          }
-        >
-          {t('common.newGame')}
-        </button>
-        <button className="btn" onClick={() => requestExit(close)}>
-          {t('common.settings')}
-        </button>
+        <ExitButtons local={local} onStart={restart} />
       </div>
       <div className="room-footer">
         <span className="muted small">{t('common.moveMovesPlayed', { moves: moves.length })}</span>

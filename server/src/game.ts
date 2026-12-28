@@ -229,11 +229,11 @@ export function move(room: Room, { seat, now }: ColorAct, cell: unknown): Result
   const moved = { ...room, moves: [...room.moves, cell], clock: remaining(room, now) };
   const line = winningLine(board, cell);
   // a time-out request that is still waiting stays, whatever the move did
-  const pause = pausing === 'asked' ? room.pause : null;
-  if (line) return done({ ...finished(moved, seat, 'five'), winLine: line, pause });
-  if (isFull(board)) return done({ ...finished(moved, 0, 'draw'), pause });
+  const stillAsked = pausing === 'asked' ? room.pause : null;
+  if (line) return done({ ...finished(moved, seat, 'five'), winLine: line, pause: stillAsked });
+  if (isFull(board)) return done({ ...finished(moved, 0, 'draw'), pause: stillAsked });
   // moving on declines a pending undo
-  return done({ ...moved, turnStartedAt: now, undoBy: null, pause });
+  return done({ ...moved, turnStartedAt: now, undoBy: null, pause: stillAsked });
 }
 
 /** Give up the game. Either player may resign at any moment, on their turn or not. */

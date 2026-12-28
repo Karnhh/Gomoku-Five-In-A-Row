@@ -12,7 +12,7 @@ import { isMode } from '../vision/api.ts';
 import type { VisionStatus } from '../vision/api.ts';
 import { canUseLiveCamera } from '../vision/cameraDevices.ts';
 import { usePictureImport } from '../vision/usePictureImport.ts';
-import type { ImportError } from '../vision/usePictureImport.ts';
+import type { ImportError } from '../vision/pictureReading.ts';
 import CameraCapture from './CameraCapture.tsx';
 import { PictureResult } from './PictureResult.tsx';
 import type { ImportedBoard } from './PictureResult.tsx';

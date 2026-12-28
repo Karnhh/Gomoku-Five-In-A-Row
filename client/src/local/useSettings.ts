@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { USUAL_THINK_MS } from '../ai-worker/client.ts';
 
 /** What both kinds of game on this device can be set to, before a game and during it. */
 export interface MoveSettings {
@@ -10,7 +11,7 @@ export interface MoveSettings {
   hintMs: number;
 }
 
-export const MOVE_SETTINGS: MoveSettings = { confirm: true, hint: false, hintMs: 1000 };
+export const MOVE_SETTINGS: MoveSettings = { confirm: true, hint: false, hintMs: USUAL_THINK_MS };
 
 /** The settings, and a function that changes some of them. */
 export function useSettings<T extends object>(initial: T): [settings: T, change: (some: Partial<T>) => void] {

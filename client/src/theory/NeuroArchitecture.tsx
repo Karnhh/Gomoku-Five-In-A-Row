@@ -12,18 +12,18 @@
 // diagram scrolls out of view, and reduced-motion settings turn the movement
 // into jumps (see the prefers-reduced-motion rule in styles.css).
 
-import { createContext, use, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../cx.ts';
 import { useLang } from '../i18n/index.tsx';
 import type { MessageKey } from '../i18n/index.tsx';
 import { ArchIcon } from './ArchIcon.tsx';
-import { ARCH, PLAY, WHERE, playState } from './boardReaderDiagram.ts';
-import type { ArchId, ArchMark, IconName } from './boardReaderDiagram.ts';
+import { ARCH, MARK_GLYPH, PLAY, WHERE, playState } from './boardReaderDiagram.ts';
+import type { ArchId, ArchMark } from './boardReaderDiagram.ts';
+import { DiagramContext } from './diagramContext.ts';
+import type { Diagram } from './diagramContext.ts';
+import { BrowserLane, LinkBox, PersonLane, ServerLane } from './DiagramLanes.tsx';
 import { DiagramOverlay, placeAtOnce } from './placeOverDiagram.ts';
 import { usePlayThrough } from './usePlayThrough.ts';
-
-const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '!' };
 
 /** What the bubble says: about the box in focus, or about the step of the play-through. */
 interface Panel {
@@ -34,28 +34,6 @@ interface Panel {
   code?: string;
   /** another one for every text, so that it fades in */
   key: string;
-}
-
-/** What every box of the diagram has to know. */
-interface Diagram {
-  /** the box the play-through is at */
-  at: ArchId | null;
-  marks: Partial<Record<ArchId, ArchMark>>;
-  picked: ArchId | null;
-  /** hovered, or else picked */
-  highlighted: ArchId | null;
-  onPick: (id: ArchId) => void;
-  onHover: (id: ArchId | null) => void;
-  /** remembers where the icon of a box is */
-  icon: (id: ArchId) => (element: HTMLElement | null) => void;
-}
-
-const DiagramContext = createContext<Diagram | null>(null);
-
-function useDiagram(): Diagram {
-  const diagram = use(DiagramContext);
-  if (!diagram) throw new Error('Outside of the diagram');
-  return diagram;
 }
 
 /** The architecture diagram of the board reader, with its "watch it work" play-through. */
@@ -158,179 +136,6 @@ function PlayBar({ play, onUse, tries, results }: BarProps) {
         ))}
       </span>
     </div>
-  );
-}
-
-/** What a box and a box on a line have in common: it can be pointed at, tapped and reached by the ring. */
-function useBox(id: ArchId) {
-  const { at, marks, picked, highlighted, onPick, onHover, icon } = useDiagram();
-  const mark = marks[id];
-  return {
-    mark,
-    icon: icon(id),
-    states: [mark && `m-${mark}`, at === id && 'is-active', highlighted === id && 'is-picked'],
-    button: {
-      type: 'button',
-      'aria-pressed': picked === id,
-      onClick: () => onPick(id),
-      onPointerEnter: (event: { pointerType: string }) => {
-        if (event.pointerType !== 'touch') onHover(id);
-      },
-      onPointerLeave: () => onHover(null),
-    },
-  } as const;
-}
-
-function Box({ id, look }: { id: ArchId; look?: 'col' | 'option' }) {
-  const { t, num } = useLang();
-  const { mark, icon, states, button } = useBox(id);
-  const { n, tone, icon: name, title, sub } = ARCH[id];
-  return (
-    <button {...button} className={cx('anode', tone, look, ...states)}>
-      <span className="anode-icon" ref={icon}>
-        <ArchIcon name={name} />
-      </span>
-      <span className="anode-text">
-        <span className="anode-title">
-          {n !== undefined && <span className="anode-n">{num(n)}</span>}
-          {t(title)}
-        </span>
-        <span className="anode-sub">{t(sub)}</span>
-      </span>
-      <span className="anode-mark" aria-hidden="true">
-        {mark && MARK_GLYPH[mark]}
-      </span>
-    </button>
-  );
-}
-
-/** What goes from one lane to the next. */
-function LinkBox({ id }: { id: 'post' | 'result' }) {
-  const { t } = useLang();
-  const { icon, states, button } = useBox(id);
-  return (
-    <div className="arch-link">
-      <button {...button} className={cx('anode link', ...states)}>
-        <span className="anode-icon" ref={icon}>
-          <ArchIcon name="send" />
-        </span>
-        <span className="anode-text">
-          <span className={cx('anode-title', id === 'post' && 'mono')}>{t(ARCH[id].title)}</span>
-          <span className="anode-sub">{t(ARCH[id].sub)}</span>
-        </span>
-      </button>
-    </div>
-  );
-}
-
-const Arrow = () => (
-  <svg className="arch-arrow" viewBox="0 0 24 12" aria-hidden="true">
-    <path d="M1 6h21M17 1.5l5 4.5-5 4.5" />
-  </svg>
-);
-
-/** Everything that runs in one place. */
-const Lane = ({ icon, head, children }: { icon: IconName; head: ReactNode; children: ReactNode }) => (
-  <div className="arch-lane">
-    <div className="arch-lane-head">
-      <span className="lane-icon">
-        <ArchIcon name={icon} />
-      </span>
-      {head}
-    </div>
-    {children}
-  </div>
-);
-
-function BrowserLane() {
-  const { t } = useLang();
-  return (
-    <Lane
-      icon="browser"
-      head={
-        <>
-          <b>{t('boardReader.browser')}</b>
-          <code className="arch-tag">client/src/vision</code>
-        </>
-      }
-    >
-      <div className="arch-row">
-        <Box id="picture" />
-        <Arrow />
-        <Box id="shrink" />
-      </div>
-    </Lane>
-  );
-}
-
-function ServerLane() {
-  const { t } = useLang();
-  const { at } = useDiagram();
-  return (
-    <Lane
-      icon="server"
-      head={
-        <>
-          <b>{t('boardReader.server')}</b>
-          <span>Express · Vercel</span>
-          <code className="arch-tag">ai/neuro-symbolic</code>
-          <span className="arch-tag key">
-            <ArchIcon name="key" />
-            {t('boardReader.apiKeyLivesOnlyHere')}
-          </span>
-        </>
-      }
-    >
-      <div className="arch-server">
-        <div className="arch-group neural">
-          <div className="arch-group-head">
-            {t('boardReader.neural')}
-            {t('common.separator')}
-            Google Gemini
-          </div>
-          <Box id="point" />
-        </div>
-        <Arrow />
-        <div className="arch-group sym">
-          <div className="arch-group-head">
-            {t('boardReader.symbolic')}
-            {t('common.separator')}
-            TypeScript
-          </div>
-          <div className="arch-chain">
-            <Box id="gate1" look="col" />
-            <Arrow />
-            <Box id="homography" look="col" />
-            <Arrow />
-            <Box id="gate2" look="col" />
-            <Arrow />
-            <Box id="gate3" look="col" />
-          </div>
-        </div>
-      </div>
-      <div className={cx('arch-back', at === 'feedback' && 'on')} aria-hidden="true" />
-      <div className="arch-loop-row">
-        <Box id="feedback" />
-      </div>
-    </Lane>
-  );
-}
-
-function PersonLane() {
-  const { t } = useLang();
-  return (
-    <Lane icon="browser" head={<b>{t('boardReader.browser')}</b>}>
-      <div className="arch-row">
-        <Box id="confirm" />
-        <Arrow />
-        <Box id="engine" />
-        <Arrow />
-        <Box id="move" />
-      </div>
-      <div className="arch-row arch-option-row">
-        <Box id="reread" look="option" />
-      </div>
-    </Lane>
   );
 }
 

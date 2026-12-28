@@ -92,8 +92,10 @@ class Press {
 
   constructor(event: Pointer) {
     this.id = event.pointerId;
-    this.startX = this.x = event.clientX;
-    this.startY = this.y = event.clientY;
+    this.startX = event.clientX;
+    this.startY = event.clientY;
+    this.x = event.clientX;
+    this.y = event.clientY;
     this.threshold = SLIDE_AFTER_PX[event.pointerType] ?? SLIDE_AFTER_PX.touch;
   }
 

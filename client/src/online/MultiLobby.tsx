@@ -3,7 +3,7 @@ import { useLang } from '../i18n/index.tsx';
 import { CreateRoomButton, CreateRoomFailure } from './CreateRoom.tsx';
 import { JoinRoom } from './JoinRoom.tsx';
 import { createMulti } from './multiApi.ts';
-import { OnlineNotice } from './SeatControls.tsx';
+import { OnlineNotice } from './RoomEntry.tsx';
 import { useCreateRoom } from './useCreateRoom.ts';
 
 /** Create a room for n players on their own devices, or join one with its code. */

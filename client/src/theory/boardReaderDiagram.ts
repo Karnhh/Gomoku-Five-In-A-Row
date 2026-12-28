@@ -21,6 +21,7 @@ export type ArchId =
 type ArchTone = 'neural' | 'sym' | 'person' | 'loop' | 'plain';
 /** A gate's verdict during the play-through. */
 export type ArchMark = 'pass' | 'fail' | 'warn';
+export const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '!' };
 /** Where a box's work runs. */
 type ArchWhere = 'browser' | 'server' | 'google';
 export type IconName =

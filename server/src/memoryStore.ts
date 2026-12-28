@@ -55,11 +55,12 @@ export class MemoryStore implements RoomStore {
   async watch(room: LiveRoom, { key, now, drop }: Watch): Promise<boolean> {
     const stored = this.current(room);
     if (!stored) return false;
-    const watchers = (stored.watchers ??= {});
+    const watchers = stored.watchers ?? {};
     if (drop.some((k) => watchers[k] !== room.watchers?.[k])) return false;
     if (!(key in watchers) && Object.keys(watchers).length - drop.length >= MAX_WATCHERS) return false;
     watchers[key] = Math.max(watchers[key] ?? 0, now);
     for (const k of drop) delete watchers[k];
+    stored.watchers = watchers;
     return true;
   }
 

@@ -2,17 +2,18 @@
 import { useMemo } from 'react';
 import { boardFromSeats } from '@gomoku/shared/multi';
 import { cellLabel } from '@gomoku/shared/rules';
+import { lastOf } from '@gomoku/shared/lists';
 import Board from '../components/Board.tsx';
 import type { Ghost } from '../components/Board.tsx';
 import { Check } from '../components/Check.tsx';
 import { GameLayout, PlayerCard, SeatCards, StatusLine } from '../components/GameLayout.tsx';
-import { HintBox } from '../components/HintBox.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
 import { useCardNames } from '../components/useCardNames.ts';
 import { useColorName } from '../components/useColorName.ts';
 import { usePlacing } from '../components/usePlacing.ts';
 import { everyPlayer } from '../data/stones.ts';
 import { useLang } from '../i18n/index.tsx';
+import { ExitButtons, LocalHints } from './LocalControls.tsx';
 import { canUndoMultiplayerMove, placeMultiplayerMove, undoMultiplayerMove } from './multiplayerGame.ts';
 import type { MultiplayerGame } from './multiplayerGame.ts';
 import type { LocalGameState } from './useLocalGame.ts';
@@ -34,7 +35,7 @@ interface Props {
 
 export function MultiplayerScreen({ local, game, settings, change, onStart }: Props) {
   const { t, lang } = useLang();
-  const { isRunning, clock, play, close, requestExit, exitDialog } = local;
+  const { isRunning, clock, play, exitDialog } = local;
   const { players, moves, by, turn, out, result } = game;
   const { hint, hintMs, confirm, numbers } = settings;
   const cards = useCardNames(`${lang} ${players} ${out}`);
@@ -45,13 +46,18 @@ export function MultiplayerScreen({ local, game, settings, change, onStart }: Pr
     play((current, now) => placeMultiplayerMove(current, { cell, expectedTurn: turn }, now));
   const { onPlay, pending, unmark } = usePlacing({ moves, turn, confirm, place: isRunning ? place : null });
 
+  function restart() {
+    onStart();
+    unmark();
+  }
+
   return (
     <GameLayout
       board={
         <Board
           board={board}
           onPlay={onPlay}
-          lastMove={moves.at(-1) ?? null}
+          lastMove={lastOf(moves)}
           winLine={result?.line}
           heat={advice.heat}
           pending={pending}
@@ -68,15 +74,7 @@ export function MultiplayerScreen({ local, game, settings, change, onStart }: Pr
         ))}
       </SeatCards>
       <MultiplayerStatus game={game} pending={pending} />
-      <HintBox
-        on={hint}
-        onToggle={(on) => change({ hint: on })}
-        timeMs={hintMs}
-        onTime={(ms) => change({ hintMs: ms })}
-        advice={advice}
-        active={isAdvising}
-        note={t('multiplayer.numbersOnBoardRankTop')}
-      />
+      <LocalHints {...{ settings, change, advice }} active={isAdvising} note={t('multiplayer.numbersOnBoardRankTop')} />
       <Check checked={numbers} onChange={(on) => change({ numbers: on })}>
         {t('multiplayer.playerNumbersOnStones')}
       </Check>
@@ -84,20 +82,7 @@ export function MultiplayerScreen({ local, game, settings, change, onStart }: Pr
         <button className="btn" onClick={() => play(undoMultiplayerMove)} disabled={!canUndoMultiplayerMove(game)}>
           {t('common.undo')}
         </button>
-        <button
-          className="btn primary"
-          onClick={() =>
-            requestExit(() => {
-              onStart();
-              unmark();
-            })
-          }
-        >
-          {t('common.newGame')}
-        </button>
-        <button className="btn wide" onClick={() => requestExit(close)}>
-          {t('common.settings')}
-        </button>
+        <ExitButtons local={local} onStart={restart} isWide />
       </div>
       <p className="muted small">{t('multiplayer.moveMovesPlayedPlayers', { moves: moves.length, players })}</p>
     </GameLayout>

@@ -30,50 +30,14 @@ export interface RoomConnection<View> {
   notice: string;
 }
 
-/** The room behind a code: what the server last said, and the way to answer. The same rules apply to both kinds. */
-export function useRoom<View extends PacedRoom>(kind: RoomKind<View>, code: string) {
-  const navigate = useNavigate();
+/** Sends one action after the other and says in words why one failed. */
+function useRoomActions<View>(seat: Seat, accept: (room: View) => void) {
   const { t } = useLang();
-  const [room, setRoom] = useState<RoomSnapshot<View> | null>(null);
+  // The exit dialog and Ready controls share the same pending action.
   const acting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [token, setToken] = useState(() => seatKey(code));
-  const [saved, setSaved] = useState(true);
-  useUnsavedWork(!saved); // the seat is known to this page only
-  const [problem, setProblem] = useState<RoomProblem | null>(null);
-  const [revision, setRevision] = useState(0);
-  const [pace] = useState(() => new PollPace(performance.now()));
-  const accept = useCallback(
-    (latest: View) => {
-      const now = performance.now();
-      pace.saw(latest, now);
-      setRoom((previous) => acceptRoom(previous, latest, now));
-    },
-    [pace],
-  );
 
-  useEffect(() => {
-    const link = new RoomLink(code, kind, pace, {
-      onRoom: accept,
-      onProblem: setProblem,
-      onKey: setToken,
-      onSaved: setSaved,
-      onOtherKind: (path) => void navigate(path + code, { replace: true }),
-      isActing: () => acting.current,
-    });
-    link.start();
-    return () => link.stop();
-  }, [code, kind, pace, accept, navigate, revision]);
-
-  function retry() {
-    setProblem(null);
-    setRevision((n) => n + 1);
-  }
-
-  const seat = useMemo(() => ({ code, token }), [code, token]);
-
-  // The exit dialog and Ready controls share the same pending action.
   const send: Send<View> = async (action) => {
     if (acting.current) return false;
     acting.current = true;
@@ -94,8 +58,50 @@ export function useRoom<View extends PacedRoom>(kind: RoomKind<View>, code: stri
     }
   };
 
+  return { send, busy, notice, isActing: useCallback(() => acting.current, []) };
+}
+
+/** The room behind a code: what the server last said, and the way to answer. The same rules apply to both kinds. */
+export function useRoom<View extends PacedRoom>(kind: RoomKind<View>, code: string) {
+  const navigate = useNavigate();
+  const [room, setRoom] = useState<RoomSnapshot<View> | null>(null);
+  const [token, setToken] = useState(() => seatKey(code));
+  const [saved, setSaved] = useState(true);
+  useUnsavedWork(!saved); // the seat is known to this page only
+  const [problem, setProblem] = useState<RoomProblem | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [pace] = useState(() => new PollPace(performance.now()));
+  const accept = useCallback(
+    (latest: View) => {
+      const now = performance.now();
+      pace.saw(latest, now);
+      setRoom((previous) => acceptRoom(previous, latest, now));
+    },
+    [pace],
+  );
+  const seat = useMemo(() => ({ code, token }), [code, token]);
+  const { isActing, ...actions } = useRoomActions(seat, accept);
+
+  useEffect(() => {
+    const link = new RoomLink(code, kind, pace, {
+      onRoom: accept,
+      onProblem: setProblem,
+      onKey: setToken,
+      onSaved: setSaved,
+      onOtherKind: (path) => void navigate(path + code, { replace: true }),
+      isActing,
+    });
+    link.start();
+    return () => link.stop();
+  }, [code, kind, pace, accept, navigate, isActing, revision]);
+
+  function retry() {
+    setProblem(null);
+    setRevision((n) => n + 1);
+  }
+
   const tick = useGameClock(room?.status === 'playing' && kind.isTimed(room));
-  const connection: RoomConnection<View> = { seat, saved, problem, retry, send, busy, notice };
+  const connection: RoomConnection<View> = { seat, saved, problem, retry, ...actions };
   /** `now` is the time of the latest tick or answer, whichever came last. */
   return { room, now: Math.max(tick, room?.receivedAt ?? 0), connection };
 }

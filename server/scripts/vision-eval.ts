@@ -135,20 +135,19 @@ function rowFor(picture: string, truth: Board, { board, suspects, reading }: Boa
 async function readPictures(model: CountedModel): Promise<{ rows: Row[]; answeredBy: Set<string> }> {
   const rows: Row[] = [];
   const answeredBy = new Set<string>();
-  for (const picture of picturePairs()) {
-    const file = join(DIR, picture);
-    const truth = readTruth(`${withoutExtension(file)}.txt`);
-    process.stdout.write(`reading ${picture}… `);
-    try {
+  try {
+    for (const picture of picturePairs()) {
+      const file = join(DIR, picture);
+      const truth = readTruth(`${withoutExtension(file)}.txt`);
+      process.stdout.write(`reading ${picture}… `);
       const result = await boardFromPicture(dataUrl(file), model.forPicture());
-      for (const attempt of result.reading.attempts) if (attempt.model) answeredBy.add(attempt.model);
+      result.reading.attempts.forEach(({ model: name }) => name && answeredBy.add(name));
       rows.push(rowFor(picture, truth, result));
       console.log('done');
-    } catch (error) {
-      if (!(error instanceof OutOfCalls)) throw error;
-      console.log(error.message);
-      break;
     }
+  } catch (error) {
+    if (!(error instanceof OutOfCalls)) throw error;
+    console.log(error.message);
   }
   return { rows, answeredBy };
 }

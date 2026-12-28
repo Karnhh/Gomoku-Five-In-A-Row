@@ -55,7 +55,7 @@ export function useAdvice({ board, turn, players, out }: Question, { active, tim
 
   useEffect(() => {
     if (!position.active) return;
-    const { board, turn, players, out, timeMs } = position;
+    const { active: _active, revision: _revision, timeMs: limitMs, ...question } = position;
     const client = new EngineClient();
     engine.current = client;
     const runId = ++nextRun.current;
@@ -70,7 +70,7 @@ export function useAdvice({ board, turn, players, out }: Question, { active, tim
     }
 
     void client
-      .run({ board, turn, players, out }, { timeMs, maxDepth: MAX_DEPTH }, (r) => update('thinking', r))
+      .run(question, { timeMs: limitMs, maxDepth: MAX_DEPTH }, (r) => update('thinking', r))
       .then((outcome) =>
         update(outcome.status, outcome.status === 'finished' && outcome.result.depth > 0 ? outcome.result : undefined),
       );

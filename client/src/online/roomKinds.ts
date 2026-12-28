@@ -10,6 +10,8 @@ import type { Seat } from './roomApi.ts';
 export type RoomPath = '/room/' | '/multi/';
 
 export interface RoomKind<View extends PacedRoom> {
+  /** the page where such a room is made */
+  lobby: '/play' | '/multi';
   join: (seat: Seat) => Promise<{ token: string } | { spectator: true }>;
   read: (code: string, token: string | null) => Promise<View>;
   /** Codes are shared, so a code that is not found may belong to the other kind. */
@@ -19,6 +21,7 @@ export interface RoomKind<View extends PacedRoom> {
 }
 
 export const TWO_PLAYER_ROOM: RoomKind<RoomView> = {
+  lobby: '/play',
   join: (seat) => twoPlayerApi.join(seat),
   read: (code, token) => twoPlayerApi.read(code, token),
   other: { path: '/multi/', read: (code, token) => multiApi.read(code, token) },
@@ -27,6 +30,7 @@ export const TWO_PLAYER_ROOM: RoomKind<RoomView> = {
 };
 
 export const MULTI_ROOM: RoomKind<MultiRoomView> = {
+  lobby: '/multi',
   join: (seat) => multiApi.join(seat),
   read: (code, token) => multiApi.read(code, token),
   other: { path: '/room/', read: (code, token) => twoPlayerApi.read(code, token) },

@@ -1,73 +1,13 @@
-// How a visitor gets into a room and out of it.
+// The way out of a room.
 import { useState } from 'react';
-import type { ComponentType, ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { isRoomCode } from '@gomoku/shared/room';
+import type { ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Check } from '../components/Check.tsx';
 import Modal from '../components/Modal.tsx';
 import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n/index.tsx';
-import { forgetToken, loadToken } from './seat.ts';
+import { forgetToken } from './seat.ts';
 import type { RoomConnection } from './useRoom.ts';
-
-/** Both lobbies and shared links show the same notice before taking a seat. */
-export function OnlineNotice() {
-  const { t } = useLang();
-  return (
-    <p className="muted small">
-      {t('online.onlineGamesRecordMovesTiming')}{' '}
-      <Link className="inline-link" to="/manual#privacy">
-        {t('online.details')}
-      </Link>
-    </p>
-  );
-}
-
-/** The page of a room. A new visitor following a shared link sees the notice before the first join request. */
-export function RoomEntry({ room: Room }: { room: ComponentType<{ code: string }> }) {
-  const code = (useParams().code ?? '').toUpperCase();
-  return <Entrance key={code} code={code} room={Room} />;
-}
-
-function Entrance({ code, room: Room }: { code: string; room: ComponentType<{ code: string }> }) {
-  const { t } = useLang();
-  const [isIn, setIsIn] = useState(() => !!loadToken(code));
-  if (isIn) return <Room code={code} />;
-  const isPossible = isRoomCode(code);
-  return (
-    <main className="page">
-      <h1>{isPossible ? t('online.joinRoomCode', { code }) : t('online.invalidRoomCode')}</h1>
-      {isPossible && <OnlineNotice />}
-      <div className="hero-actions">
-        {isPossible && (
-          <button className="btn primary" onClick={() => setIsIn(true)}>
-            {t('online.joinRoom')}
-          </button>
-        )}
-        <Link className="btn" to="/play">
-          {t('online.backToPlay')}
-        </Link>
-      </div>
-    </main>
-  );
-}
-
-export function RoomsDisabled({ retry }: { retry: () => void }) {
-  const { t } = useLang();
-  return (
-    <main className="page">
-      <h1>{t('online.onlineRoomsAreUnavailable')}</h1>
-      <div className="hero-actions">
-        <button className="btn primary" onClick={retry}>
-          {t('common.tryAgain')}
-        </button>
-        <Link className="btn" to="/play">
-          {t('online.backToPlay')}
-        </Link>
-      </div>
-    </main>
-  );
-}
 
 interface FooterProps {
   connection: Pick<RoomConnection<unknown>, 'seat' | 'saved' | 'busy'>;

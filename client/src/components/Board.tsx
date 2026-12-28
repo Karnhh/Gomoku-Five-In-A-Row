@@ -93,18 +93,29 @@ function Board(props: Props) {
       >
         <BoardGrid coords={coords && !view} />
         <Stones {...props} />
-        {onPlay && hoverColor && hovered !== null && (
-          <Stone key={`hover-${hovered}`} cell={hovered} color={hoverColor} state="hover-ghost" />
-        )}
-        {onPlay && keys.focus !== null && (
-          <circle className="kbd-focus" cx={xOf(keys.focus)} cy={yOf(keys.focus)} r={15} />
-        )}
+        {onPlay && <Pointed hovered={hovered} hoverColor={hoverColor} focus={keys.focus} />}
         {props.marks?.map((mark) => (
           <MarkSign key={mark.cell} {...mark} />
         ))}
         {onPlay && <BoardPoints cells={ALL_CELLS.filter(isOpen)} onPlay={onPlay} onHover={setHover} />}
       </svg>
       {onPlay && <Announcements board={board} lastMove={lastMove} focus={keys.focus} stoneNumbers={stoneNumbers} />}
+    </>
+  );
+}
+
+/** The point under the mouse or the Pencil, and the one the keyboard is on. */
+function Pointed({
+  hovered,
+  hoverColor,
+  focus,
+}: Pick<Props, 'hoverColor'> & Record<'hovered' | 'focus', number | null>) {
+  return (
+    <>
+      {!!hoverColor && hovered !== null && (
+        <Stone key={`hover-${hovered}`} cell={hovered} color={hoverColor} state="hover-ghost" />
+      )}
+      {focus !== null && <circle className="kbd-focus" cx={xOf(focus)} cy={yOf(focus)} r={15} />}
     </>
   );
 }

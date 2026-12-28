@@ -4,6 +4,8 @@ import type { EngineReply, EngineRequest, Question } from './protocol.ts';
 
 /** Thinking-time choices (ms) offered wherever the advisor is shown. */
 export const THINK_TIMES = [300, 1000, 3000, 10_000, 15_000, 20_000, 30_000] as const;
+/** The one that is chosen at first. */
+export const USUAL_THINK_MS = 1000;
 /** Deepest iteration the advisor will run. */
 export const MAX_DEPTH = 20;
 

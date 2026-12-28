@@ -4,7 +4,7 @@ import { useUnsavedWork } from '../newVersion.ts';
 import { useGameClock } from './useGameClock.ts';
 
 /** What the games for two and for more have in common. */
-interface LocalGame {
+export interface LocalGame {
   readonly moves: readonly number[];
   readonly clock: readonly number[] | null;
   readonly result: unknown;

@@ -36,72 +36,87 @@ interface Props {
  * it fit on one screen. Wider screens always show everything and never see the fold button.
  */
 export function HintBox(props: Props) {
-  const { t } = useLang();
-  const { on, onToggle, timeMs, onTime, advice, active, onStop, idleText, note } = props;
   const [isOpen, setIsOpen] = useState(false);
+  const { on, advice, active } = props;
   const best = active && advice.result?.moves.length ? advice.result : null;
   return (
     <div className={cx('card hint-box', isOpen && 'open')}>
       <div className="hint-head">
-        <label className="check">
-          <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
-          <span className="label-long">{t('play.showNextMoveAdvice')}</span>
-          {/* the folded row on a phone has room for a word, not a sentence */}
-          <span className="label-short" aria-hidden="true">
-            {t('play.advice')}
-          </span>
-        </label>
+        <HintSwitch on={on} onToggle={props.onToggle} />
         {on && (
           <>
-            <Peek best={best} failed={advice.failed} idleText={active ? undefined : (idleText ?? '')} />
-            <button
-              className="btn hint-more"
-              aria-expanded={isOpen}
-              aria-label={t('play.adviceDetails')}
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </button>
+            <Peek best={best} failed={advice.failed} idleText={active ? undefined : (props.idleText ?? '')} />
+            <FoldButton isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} />
           </>
         )}
       </div>
-      {on && (
+      {on && <HintDetails {...props} best={best} />}
+    </div>
+  );
+}
+
+function HintSwitch({ on, onToggle }: Pick<Props, 'on' | 'onToggle'>) {
+  const { t } = useLang();
+  return (
+    <label className="check">
+      <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
+      <span className="label-long">{t('play.showNextMoveAdvice')}</span>
+      {/* the folded row on a phone has room for a word, not a sentence */}
+      <span className="label-short" aria-hidden="true">
+        {t('play.advice')}
+      </span>
+    </label>
+  );
+}
+
+function FoldButton({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) {
+  const { t } = useLang();
+  return (
+    <button className="btn hint-more" aria-expanded={isOpen} aria-label={t('play.adviceDetails')} onClick={onToggle}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
+/** The thinking time and the suggestion. */
+function HintDetails(props: Props & { best: SearchResult | null }) {
+  const { t } = useLang();
+  const { timeMs, onTime, advice, active, onStop, idleText, note, best } = props;
+  return (
+    <>
+      <details className="think-settings">
+        <summary>
+          {t('common.thinkingTime')}
+          {t('common.separator')}
+          {t('common.sec', { seconds: timeMs / SECOND_MS })}
+        </summary>
+        <ThinkTimes timeMs={timeMs} onTime={onTime} />
+      </details>
+      {/* One shape in every state, so the panel never changes height and the buttons under it
+          never jump: a status row (thinking, how long it took, or what it is waiting for), then
+          two lines (the move, then its score and depth), whatever the numbers. */}
+      {(active || idleText) && (
         <>
-          <details className="think-settings">
-            <summary>
-              {t('common.thinkingTime')}
-              {t('common.separator')}
-              {t('common.sec', { seconds: timeMs / SECOND_MS })}
-            </summary>
-            <ThinkTimes timeMs={timeMs} onTime={onTime} />
-          </details>
-          {/* One shape in every state, so the panel never changes height and the buttons under it
-              never jump: a status row (thinking, how long it took, or what it is waiting for), then
-              two lines (the move, then its score and depth), whatever the numbers. */}
-          {(active || idleText) && (
-            <>
-              <ThinkingRow
-                advice={advice}
-                timeMs={timeMs}
-                idleText={active ? undefined : idleText}
-                onStop={() => {
-                  advice.stop();
-                  onStop?.();
-                }}
-              />
-              <Suggestion best={best} isWaiting={active && !advice.failed} isActive={active} />
-            </>
-          )}
-          {active && advice.failed && <AdviceFailed retry={advice.retry} />}
-          <details className="hint-about">
-            <summary>{t('play.aboutSuggestions')}</summary>
-            <p className="muted small">{note}</p>
-          </details>
+          <ThinkingRow
+            advice={advice}
+            timeMs={timeMs}
+            idleText={active ? undefined : idleText}
+            onStop={() => {
+              advice.stop();
+              onStop?.();
+            }}
+          />
+          <Suggestion best={best} isWaiting={active && !advice.failed} isActive={active} />
         </>
       )}
-    </div>
+      {active && advice.failed && <AdviceFailed retry={advice.retry} />}
+      <details className="hint-about">
+        <summary>{t('play.aboutSuggestions')}</summary>
+        <p className="muted small">{note}</p>
+      </details>
+    </>
   );
 }
 

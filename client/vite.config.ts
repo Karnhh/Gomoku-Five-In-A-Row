@@ -1,118 +1,21 @@
 // Vite build settings for the client. The engine worker is built as an ES module,
 // and the built page gets a Content Security Policy naming exactly what it may load.
-import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
-import { defineConfig, loadEnv, version as viteVersion } from 'vite';
-import type { Plugin } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { assertSafeApi } from './apiAddress.ts';
+import { bundledNotices } from './bundledNotices.ts';
+import { contentSecurityPolicy } from './contentSecurityPolicy.ts';
 import { localeBundles } from './localeBundles.ts';
-import openFonts from './src/i18n/open-fonts/fonts.json' with { type: 'json' };
-
-/**
- * Adds a Content Security Policy to the built index.html. If an attacker ever
- * managed to slip markup into a page (or a library had a hole nobody knows of
- * yet), the browser would still refuse to run scripts from anywhere but this
- * site, or to send data anywhere but the API. Only for builds: the development
- * server injects inline scripts of its own. Framing is refused by a header (see
- * vercel.json), since a <meta> policy cannot do that.
- */
-function contentSecurityPolicy(apiUrl: string): Plugin {
-  const api = apiUrl ? new URL(apiUrl).origin : '';
-  const policy = [
-    "default-src 'self'",
-    "script-src 'self'",
-    // blob: is the page's own copy of the engine (keepEngine in ai-worker/client.ts)
-    "worker-src 'self' blob:",
-    "style-src 'self'",
-    "font-src 'self'",
-    // pictures chosen for import are shown from blob: URLs and drawn as data: URLs
-    "img-src 'self' data: blob:",
-    `connect-src 'self' ${api}`,
-    "media-src 'self' blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    ...(api.startsWith('https:') ? ['upgrade-insecure-requests'] : []),
-  ].join('; ');
-  return {
-    name: 'content-security-policy',
-    apply: 'build',
-    transformIndexHtml: () => [
-      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' },
-    ],
-  };
-}
-
-/** Ship the exact notices from packages Vite loaded, including the locally hosted fonts. */
-function bundledNotices(): Plugin {
-  return {
-    name: 'bundled-notices',
-    apply: 'build',
-    generateBundle(_, bundle) {
-      const roots = new Set<string>();
-      // code, and files such as the fonts that a stylesheet of the site takes from a package
-      const files = Object.values(bundle).flatMap((f) =>
-        f.type === 'asset' ? f.originalFileNames.map((name) => resolve(import.meta.dirname, name)) : [],
-      );
-      for (const id of [...this.getModuleIds(), ...files]) {
-        if (id.startsWith('\0')) continue;
-        const root = id.match(/^(.+\/node_modules\/(?:@[^/]+\/)?[^/]+)\//)?.[1];
-        if (root) roots.add(root);
-      }
-      const sections = [...roots].map((root) => {
-        const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-        const file = ['LICENSE', 'LICENSE.md', 'LICENSE.txt'].find((f) => existsSync(join(root, f)));
-        if (!file) throw new Error(`Review the license for ${pkg.name} before distributing it`);
-        return `${pkg.name} ${pkg.version}\n\n${readFileSync(join(root, file), 'utf8').trim()}`;
-      });
-      const subsets = [
-        ['Noto Sans Cuneiform', 'cuneiform/LICENSE.txt'],
-        ['Noto Sans Egyptian Hieroglyphs', 'egyptian/LICENSE.txt'],
-        ...openFonts.map(({ name }) => [name, `open-fonts/${name.replaceAll(' ', '-')}.LICENSE.txt`]),
-      ];
-      for (const [font, file] of subsets)
-        sections.push(
-          `${font} (subset)\n\n${readFileSync(new URL(`src/i18n/${file}`, import.meta.url), 'utf8').trim()}`,
-        );
-      // Vite adds a few lines of its own that load the files of a page. The rest of its license file is
-      // about packages it uses itself, which are not in the site.
-      const vite = dirname(createRequire(import.meta.url).resolve('vite/package.json'));
-      const own = readFileSync(join(vite, 'LICENSE.md'), 'utf8').match(/^MIT License\n[^]*?SOFTWARE\.\n/m)?.[0];
-      if (!own) throw new Error('Review the license for vite before distributing it');
-      sections.push(`vite ${viteVersion}\n\n${own.trim()}`);
-      this.emitFile({
-        type: 'asset',
-        fileName: 'THIRD_PARTY_NOTICES.txt',
-        source: sections.sort().join('\n\n---------\n\n') + '\n',
-      });
-    },
-  };
-}
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   // Never inherit the production API in a preview because a shared VITE_API_URL was set.
   const preview = process.env.VERCEL_ENV === 'preview';
-  const api =
-    (preview ? env.VITE_PREVIEW_API_URL : env.VITE_API_URL)?.trim() ||
-    (command === 'serve' ? 'http://localhost:3000' : '');
-  if (api) {
-    const url = new URL(api);
-    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-    if (
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash ||
-      (url.protocol !== 'https:' && !(local && url.protocol === 'http:' && !process.env.VERCEL))
-    ) {
-      throw new Error('Use an HTTPS API URL without credentials, query or fragment');
-    }
-  }
+  const configured = (preview ? env.VITE_PREVIEW_API_URL : env.VITE_API_URL)?.trim();
+  const api = configured || (command === 'serve' ? 'http://localhost:3000' : '');
+  if (api) assertSafeApi(api);
   // The local dev server and the Vercel preview built from dev; never the live site.
-  const devSite =
-    command === 'serve' || (command === 'build' && preview && process.env.VERCEL_GIT_COMMIT_REF === 'dev');
+  const devSite = command === 'serve' || (preview && process.env.VERCEL_GIT_COMMIT_REF === 'dev');
   return {
     define: {
       __SCENE_ADMIN__: JSON.stringify(devSite), // the scenery inspector at /admin

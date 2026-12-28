@@ -73,12 +73,12 @@ export function isMultiRoomView(value: unknown): value is MultiRoomView {
   if (!isMultiViewShape(value)) return false;
   const { players, moves, by, out, winner, turn, first, host, you, ready, online, joined, clock } = value;
   const seats = [turn, first, host, you ?? 0, winner ?? 0, ...by, ...ready, ...out];
+  // seat 0 stands for nobody
+  const bySeat = [online, joined, clock ?? online];
   return (
     by.length === moves.length &&
     seats.every((seat) => seat <= players) &&
-    online.length === players + 1 &&
-    joined.length === players + 1 &&
-    (!clock || clock.length === players + 1)
+    bySeat.every((list) => list.length === players + 1)
   );
 }
 

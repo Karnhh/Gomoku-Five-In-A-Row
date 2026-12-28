@@ -13,7 +13,15 @@ const MIN_X = [100, 280, 460];
 const MIN_Y = 122;
 const LEAF_DX = [-56, 0, 56];
 const LEAF_Y = 212;
+/** How far the shapes reach from their middle. MAX is a triangle that points up, MIN one that points down. */
+const MAX_SHAPE = { up: 22, down: 18, side: 28 };
+const MIN_SHAPE = { up: 18, down: 20, side: 26 };
+const LEAF_SHAPE = { up: 14, down: 14, side: 19 };
 const fitUnderLeaf = fitText(52);
+
+/** The corners of a triangle from its middle: the tip, then the two at the ends of its flat side. */
+const triangle = ({ x, y }: { x: number; y: number }, side: number, [tip, flat]: [number, number]): string =>
+  `${x},${y + tip} ${x + side},${y + flat} ${x - side},${y + flat}`;
 
 /** The step-through tree with its controls; `alphaBeta` switches pruning on. */
 export default function MinimaxDemo({ alphaBeta }: { alphaBeta: boolean }) {
@@ -34,7 +42,7 @@ export default function MinimaxDemo({ alphaBeta }: { alphaBeta: boolean }) {
         </text>
         <Edges step={shown} />
         <g className={cx('mm-node max', shown.root && 'on', shown.isFinished && 'final')}>
-          <polygon points={`${ROOT.x},${ROOT.y - 22} ${ROOT.x + 28},${ROOT.y + 18} ${ROOT.x - 28},${ROOT.y + 18}`} />
+          <polygon points={triangle(ROOT, MAX_SHAPE.side, [-MAX_SHAPE.up, MAX_SHAPE.down])} />
           <text x={ROOT.x} y={ROOT.y + 7}>
             {shown.root}
           </text>
@@ -68,9 +76,9 @@ function Edges({ step }: { step: Step }) {
           key={`r${i}`}
           className={cx('mm-edge', isBestAtTheEnd(step, i) && 'best', step.nodes[i].state === 'idle' && 'dim')}
           x1={ROOT.x}
-          y1={ROOT.y + 18}
+          y1={ROOT.y + MAX_SHAPE.down}
           x2={x}
-          y2={MIN_Y - 18}
+          y2={MIN_Y - MIN_SHAPE.up}
         />
       ))}
       {MIN_X.flatMap((x, i) =>
@@ -81,9 +89,9 @@ function Edges({ step }: { step: Step }) {
               key={`l${i}${j}`}
               className={cx('mm-edge', state === 'pruned' && 'pruned', state === 'unseen' && 'dim')}
               x1={x}
-              y1={MIN_Y + 20}
+              y1={MIN_Y + MIN_SHAPE.down}
               x2={x + dx}
-              y2={LEAF_Y - 14}
+              y2={LEAF_Y - LEAF_SHAPE.up}
             />
           );
         }),
@@ -98,7 +106,7 @@ function MinNode({ index, step }: { index: number; step: Step }) {
   const x = MIN_X[index];
   return (
     <g className={cx('mm-node min', state, isFocus && 'focus', isBestAtTheEnd(step, index) && 'final')}>
-      <polygon points={`${x - 26},${MIN_Y - 18} ${x + 26},${MIN_Y - 18} ${x},${MIN_Y + 20}`} />
+      <polygon points={triangle({ x, y: MIN_Y }, MIN_SHAPE.side, [MIN_SHAPE.down, -MIN_SHAPE.up])} />
       <text x={x} y={MIN_Y - 3}>
         {value}
       </text>
@@ -123,7 +131,13 @@ function Leaf({ node, leaf, value, step }: LeafProps) {
   const x = MIN_X[node] + LEAF_DX[leaf];
   return (
     <g className={cx('mm-leaf', state, isFocus && 'focus')}>
-      <rect x={x - 19} y={LEAF_Y - 14} width={38} height={28} rx={6} />
+      <rect
+        x={x - LEAF_SHAPE.side}
+        y={LEAF_Y - LEAF_SHAPE.up}
+        width={2 * LEAF_SHAPE.side}
+        height={LEAF_SHAPE.up + LEAF_SHAPE.down}
+        rx={6}
+      />
       <text x={x} y={LEAF_Y + 1}>
         {value}
       </text>

@@ -5,7 +5,7 @@ import type { First } from '@gomoku/shared/room';
 import { createRoom } from '../online/api.ts';
 import { CreateRoomButton, CreateRoomFailure } from '../online/CreateRoom.tsx';
 import { JoinRoom } from '../online/JoinRoom.tsx';
-import { OnlineNotice } from '../online/SeatControls.tsx';
+import { OnlineNotice } from '../online/RoomEntry.tsx';
 import { useCreateRoom } from '../online/useCreateRoom.ts';
 import { useLang } from '../i18n/index.tsx';
 import { ChoiceField, MinutesField } from './ChoiceField.tsx';

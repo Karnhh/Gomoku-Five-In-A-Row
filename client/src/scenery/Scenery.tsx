@@ -108,7 +108,7 @@ interface Props {
   festival?: Festival;
 }
 
-export const Scenery = memo(function Scenery({ season, festival }: Props) {
+function SceneryOf({ season, festival }: Props) {
   if (season === 'minimal') return null;
   const river = festival && RIVERS[festival];
   if (river) return river;
@@ -129,4 +129,7 @@ export const Scenery = memo(function Scenery({ season, festival }: Props) {
       {festival && DECORATIONS[festival]}
     </>
   );
-});
+}
+
+/** Drawn again only for another season or festival, not with every page. */
+export const Scenery = memo(SceneryOf);

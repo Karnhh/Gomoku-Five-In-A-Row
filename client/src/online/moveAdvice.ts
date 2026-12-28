@@ -24,7 +24,8 @@ export class MoveAdviceLog {
   observe({ game, moves, you, by }: Position) {
     if (game !== this.#game) {
       this.#game = game;
-      this.#changes = this.#stops = 0;
+      this.#changes = 0;
+      this.#stops = 0;
       this.#sent = null;
     }
     const sent = this.#sent;
