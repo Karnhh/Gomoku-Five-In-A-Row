@@ -43,10 +43,16 @@ test('no letter in the menu is cut off', async ({ visit }) => {
   // Safari's pictures add a style, which the site's own rules (CSP) would report
   const { page } = await visit({ lang: 'fr-Dupl', deviceScaleFactor: 2, bypassCSP: true });
   await page.goto('/');
+  await expect(page.locator('.lang-name')).toBeVisible();
   await expectWholeLetters(page, 'the button');
   await page.locator('.lang-trigger').click();
   await expect(page.locator('.lang-list b')).toHaveCount(allLanguages.length);
   await expectWholeLetters(page, 'the menu');
+
+  const field = page.locator('.lang-menu input');
+  const asItIs = await field.screenshot();
+  await page.addStyleTag({ content: '::placeholder { overflow: visible !important }' });
+  expect(await field.screenshot(), 'the empty field').toEqual(asItIs);
 });
 
 // Browsers do not name the script of a language alike: for Urdu Safari says "Aran", Chrome "Arab".

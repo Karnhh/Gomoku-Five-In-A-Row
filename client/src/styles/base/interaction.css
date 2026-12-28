@@ -246,6 +246,10 @@ sup {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Browsers cut what stands in an empty field to the height of its line. */
+::placeholder {
+  overflow: clip visible;
+}
 /* text for screen readers only */
 .sr-only {
   position: absolute;
