@@ -73,6 +73,26 @@ test('a page reads from right to left in every language that the browser says do
   }
 });
 
+// A score can be a word, "win". In a font of one width its joined letters came apart.
+test('Arabic letters keep their own widths in a score', async ({ visit }) => {
+  for (const lang of ['fa', 'ur', 'ckb']) {
+    const { page } = await visit({ lang });
+    await page.goto('/play');
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const [narrow, wide] = await page.evaluate(() =>
+      ['ا', 'س'].map((letter) => {
+        const score = document.createElement('b');
+        score.className = 'mono';
+        score.style.position = 'absolute';
+        score.textContent = letter.repeat(10);
+        document.body.append(score);
+        return score.getBoundingClientRect().width;
+      }),
+    );
+    expect(wide, lang).toBeGreaterThan(narrow * 1.3);
+  }
+});
+
 // Chrome knows fewer languages than Node or Safari and would write their numbers the English way.
 test('Chrome writes numbers as the language does', async ({ visit, browserName }) => {
   test.skip(browserName !== 'chromium', 'Safari has the numbers of the system it runs on');

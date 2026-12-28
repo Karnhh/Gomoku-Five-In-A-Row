@@ -140,6 +140,20 @@ test('a game survives Back, a change of language and a change of theme', async (
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa'); // the choice was kept
 });
 
+test('a wide game tree opens at the best move, also from right to left', async ({ visit }) => {
+  for (const lang of ['en-US', 'fa']) {
+    const visitor = await visit({ lang, viewport: { width: 390, height: 844 } });
+    await visitor.page.goto('/analyze');
+    await visitor.mark(112); // on an empty board the tree is small
+    await expect(visitor.stones).toHaveCount(1);
+    await visitor.button('analyze.gameTree').click();
+    const best = visitor.page.locator('.subtree .tnode.best').last();
+    await best.waitFor();
+    await visitor.page.locator('.subtree-scroll').scrollIntoViewIfNeeded();
+    await expect(best, lang).toBeInViewport({ ratio: 0.9 });
+  }
+});
+
 test('a board read from a picture can be analyzed', async ({ visit }) => {
   const visitor = await visit();
   const { page } = visitor;
