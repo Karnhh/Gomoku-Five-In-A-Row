@@ -2,13 +2,14 @@ import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n/index.tsx';
 import { codeInLink, readRoomCode } from './roomCode.ts';
+import type { RoomPath } from './roomKinds.ts';
 import { seatKey } from './seat.ts';
 
 /**
  * Join a friend's room with its code or its link. `path` is where to look first; a code of the other
- * kind of room still finds it (useRoomConnection.ts).
+ * kind of room still finds it (roomLink.ts).
  */
-export function JoinRoom({ path }: { path: '/room/' | '/multi/' }) {
+export function JoinRoom({ path }: { path: RoomPath }) {
   const { t } = useLang();
   const navigate = useNavigate();
   const [text, setText] = useState('');
@@ -22,7 +23,7 @@ export function JoinRoom({ path }: { path: '/room/' | '/multi/' }) {
         e.preventDefault();
         if (!code) return;
         seatKey(code);
-        navigate(path + code);
+        void navigate(path + code);
       }}
     >
       <label className="field">

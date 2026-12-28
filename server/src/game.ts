@@ -17,7 +17,7 @@ import {
 } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import type { First, PauseView, Reason, RoomView, Status } from '@gomoku/shared/room';
-import { MINUTE_MS, SECOND_MS } from '@gomoku/shared/time';
+import { MINUTE_MS, SECOND_MS, timeLeft } from '@gomoku/shared/time';
 import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
 import type { Act, Failure, Readiness, RoomResult } from './roomResult.ts';
 import { hashToken, tokenMatches } from './tokens.ts';
@@ -192,8 +192,8 @@ export function remaining(room: Room, now: number): [number, number] {
   const [black, white] = room.clock;
   if (room.status !== 'playing' || room.minutes === 0 || room.turnStartedAt === null) return [black, white];
   // during a time-out turnStartedAt lies in the future, so nothing is deducted
-  const used = Math.max(0, now - room.turnStartedAt);
-  const left = (ms: number) => Math.max(0, ms - used);
+  const { turnStartedAt } = room;
+  const left = (ms: number) => timeLeft(ms, turnStartedAt, now);
   return turnOf(room) === BLACK ? [left(black), white] : [black, left(white)];
 }
 

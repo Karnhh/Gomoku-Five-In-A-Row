@@ -1,52 +1,18 @@
+// What the server's answers about rooms must look like before the page believes them.
 import { MAX_PLAYERS, isPlayerCount } from '@gomoku/shared/multi';
-import { isRoomCode } from '@gomoku/shared/room';
-import { CELLS } from '@gomoku/shared/rules';
-import type { Player } from '@gomoku/shared/rules';
-import type { CreateRoomReply, JoinRoomReply, PauseView, RoomView, Status } from '@gomoku/shared/room';
 import type { CreateMultiReply, JoinMultiReply, MultiRoomView } from '@gomoku/shared/multiroom';
+import { isRoomCode } from '@gomoku/shared/room';
+import type { CreateRoomReply, JoinRoomReply, PauseView, RoomView, Status } from '@gomoku/shared/room';
+import { BLACK, WHITE, isCell } from '@gomoku/shared/rules';
+import type { Player } from '@gomoku/shared/rules';
+import { isFiniteNumber, isFlag, isText, listOf, nullable, oneOf, pairOf, passes, wholeBetween } from '../guards.ts';
+import type { Guard } from '../guards.ts';
 
-export type Guard<T> = (value: unknown) => value is T;
-type Fields<T> = { [K in keyof T]-?: Guard<T[K]> };
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function passes<T extends object>(fields: Fields<T>): Guard<T> {
-  return (value): value is T =>
-    isRecord(value) && Object.entries<Guard<unknown>>(fields).every(([key, check]) => check(value[key]));
-}
-
-const isCode = (value: unknown): value is string => typeof value === 'string' && isRoomCode(value);
-const isToken = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
-const isFlag = (value: unknown): value is boolean => typeof value === 'boolean';
-const isColor = (value: unknown): value is Player => value === 1 || value === 2;
-const isClockMs = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0;
-
-function wholeBetween(min: number, max: number): Guard<number> {
-  return (value): value is number =>
-    typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max;
-}
-
-function oneOf<const T extends readonly (string | number | boolean)[]>(...values: T): Guard<T[number]> {
-  return (value): value is T[number] => values.some((option) => value === option);
-}
-
-function nullable<T>(check: Guard<T>): Guard<T | null> {
-  return (value): value is T | null => value === null || check(value);
-}
-
-function listOf<T>(check: Guard<T>): Guard<T[]> {
-  return (value): value is T[] => Array.isArray(value) && value.every((item: unknown) => check(item));
-}
-
-function pairOf<T>(check: Guard<T>): Guard<[T, T]> {
-  return (value): value is [T, T] => Array.isArray(value) && value.length === 2 && check(value[0]) && check(value[1]);
-}
-
+const isCode = (value: unknown): value is string => isText(value) && isRoomCode(value);
+const isToken = (value: unknown): value is string => isText(value) && value.length > 0;
+const isColor: Guard<Player> = oneOf(BLACK, WHITE);
+const isClockMs = (value: unknown): value is number => isFiniteNumber(value) && value >= 0;
 const isSeat = wholeBetween(1, MAX_PLAYERS);
-const isCell = wholeBetween(0, CELLS - 1);
 const isCount = wholeBetween(0, Number.MAX_SAFE_INTEGER);
 const isGameNumber = wholeBetween(1, Number.MAX_SAFE_INTEGER);
 const isStatus: Guard<Status> = oneOf('waiting', 'playing', 'finished');
@@ -71,7 +37,7 @@ export const isRoomView = passes<RoomView>({
   ...gameFields,
   you: nullable(isColor),
   turn: isColor,
-  winner: nullable(oneOf(0, 1, 2)),
+  winner: nullable(oneOf(0, BLACK, WHITE)),
   reason: nullable(oneOf('five', 'time', 'resign', 'draw')),
   minutes: isCount,
   clock: pairOf(isClockMs),
@@ -99,7 +65,8 @@ const isMultiViewShape = passes<MultiRoomView>({
   ready: listOf(isSeat),
   online: listOf(isFlag),
   skipped: isCount,
-  clock: (value): value is MultiRoomView['clock'] => value === undefined || value === null || listOf(isClockMs)(value),
+  // missing from servers that knew no clock for more than two
+  clock: (value): value is MultiRoomView['clock'] => value === undefined || nullable(listOf(isClockMs))(value),
 });
 
 export function isMultiRoomView(value: unknown): value is MultiRoomView {

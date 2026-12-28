@@ -1,52 +1,53 @@
+// What the visitor chose for the scenery of the home page, shared by everything that shows it.
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { reducedMotion } from '../reducedMotion.ts';
 import { choices, type Preferences } from './calendar.ts';
-const key = 'gomoku-scenery';
+
+const STORAGE_KEY = 'gomoku-scenery';
+const DEFAULTS: Preferences = { choice: 'auto', festivals: true, motion: true };
+
 function read(): Preferences {
-  const defaults: Preferences = { choice: 'auto', festivals: true, motion: true };
   try {
-    const p = JSON.parse(localStorage.getItem(key) ?? '{}');
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
     return {
-      choice: choices.find((c) => c === p.choice) ?? 'auto',
-      festivals: p.festivals !== false,
-      motion: p.motion !== false,
+      choice: choices.find((c) => c === saved.choice) ?? DEFAULTS.choice,
+      festivals: saved.festivals !== false,
+      motion: saved.motion !== false,
     };
   } catch {
-    return defaults;
+    return DEFAULTS;
   }
 }
+
 let current = read();
 const listeners = new Set<() => void>();
-function subscribe(fn: () => void) {
-  listeners.add(fn);
-  return () => {
-    listeners.delete(fn);
-  };
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
 }
-export function useScenery() {
-  return useSyncExternalStore(subscribe, () => current);
-}
+
+export const useScenery = (): Preferences => useSyncExternalStore(subscribe, () => current);
+
 export function changeScenery(patch: Partial<Preferences>) {
   current = { ...current, ...patch };
   try {
-    localStorage.setItem(key, JSON.stringify(current));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
   } catch {
     /* Keep preferences in memory when storage is disabled. */
   }
-  listeners.forEach((fn) => fn());
+  listeners.forEach((listener) => listener());
 }
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-export function useReducedMotion() {
-  return useSyncExternalStore(
-    (fn) => {
-      reduced.addEventListener('change', fn);
-      return () => reduced.removeEventListener('change', fn);
-    },
-    () => reduced.matches,
-  );
+function subscribeToMotion(listener: () => void) {
+  reducedMotion.addEventListener('change', listener);
+  return () => reducedMotion.removeEventListener('change', listener);
 }
 
-export function useLocalDay() {
+export const useReducedMotion = (): boolean => useSyncExternalStore(subscribeToMotion, () => reducedMotion.matches);
+
+/** Today, which becomes tomorrow at midnight, or when the visitor comes back after it. */
+export function useLocalDay(): Date {
   const [today, setToday] = useState(() => new Date());
   useEffect(() => {
     let timer: number;

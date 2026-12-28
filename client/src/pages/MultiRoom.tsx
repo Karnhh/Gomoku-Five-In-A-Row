@@ -1,282 +1,230 @@
 // A 3–8 player game across devices. The server (server/src/multigame.ts) is the
 // judge; this page joins a seat, polls once a second and sends moves. Like the
 // two-player room, the next-move helper runs on this device only.
-import type { CSSProperties } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { cellLabel } from '@gomoku/shared/rules';
+import { useEffect, useMemo, useState } from 'react';
 import { MIN_PLAYERS, boardFromSeats } from '@gomoku/shared/multi';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
-import { Check } from '../components/Check.tsx';
-import { Clock } from '../components/Clock.tsx';
+import { cellLabel } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
-import { HintBox } from '../components/HintBox.tsx';
-import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
-import { useRoomConnection } from '../online/useRoomConnection.ts';
-import { useRoomMoves } from '../online/useRoomMoves.ts';
-import { MoveConfirmation, RoomFallback, RoomHeader, RoomNotices } from '../online/RoomControls.tsx';
-import { RoomEntry, RoomFooter } from '../online/SeatControls.tsx';
-import { getRoom } from '../online/api.ts';
-import {
-  getMulti,
-  joinMulti,
-  sendMultiLeave,
-  sendMultiMove,
-  sendMultiReady,
-  sendMultiStart,
-} from '../online/multiApi.ts';
-import { stoneClass, stoneName } from '../data/stones.ts';
+import type { Ghost } from '../components/Board.tsx';
+import { Check } from '../components/Check.tsx';
 import ConfirmActions from '../components/ConfirmActions.tsx';
-import { useLang } from '../i18n/index.tsx';
-import { useBoardFit } from '../components/useBoardFit.ts';
+import { GameLayout, PlayerCard, SeatCards, StatusLine } from '../components/GameLayout.tsx';
+import { HintBox } from '../components/HintBox.tsx';
 import { useCardNames } from '../components/useCardNames.ts';
-
-import { acceptMultiplayerRoom } from '../online/roomSnapshot.ts';
-import type { RoomSnapshot } from '../online/roomSnapshot.ts';
+import { useColorName } from '../components/useColorName.ts';
+import { everyPlayer } from '../data/stones.ts';
+import { useLang } from '../i18n/index.tsx';
+import { sendMultiLeave, sendMultiMove, sendMultiReady, sendMultiStart } from '../online/multiApi.ts';
+import { ReadyMark, ReadyPanel } from '../online/ReadyPanel.tsx';
+import { MoveConfirmation, PresentName, RoomFallback, RoomHeader, RoomNotices } from '../online/RoomControls.tsx';
+import { MULTI_ROOM } from '../online/roomKinds.ts';
+import { onlineSeatClock } from '../online/roomSnapshot.ts';
+import { RoomEntry, RoomFooter } from '../online/SeatControls.tsx';
+import { useRoom } from '../online/useRoom.ts';
+import { useRoomMoves } from '../online/useRoomMoves.ts';
 
 /** A 3–8 player online room, for a player or a spectator. */
 export default function MultiRoom() {
-  const code = (useParams().code ?? '').toUpperCase();
-  return (
-    <RoomEntry key={code} code={code}>
-      <JoinedRoom code={code} />
-    </RoomEntry>
-  );
+  return <RoomEntry room={JoinedRoom} />;
 }
 
 function JoinedRoom({ code }: { code: string }) {
-  const fitBoard = useBoardFit();
   const { t, lang } = useLang();
-  const [room, setRoom] = useState<RoomSnapshot<MultiRoomView> | null>(null);
+  const { room, now, connection } = useRoom(MULTI_ROOM, code);
   const [numbers, setNumbers] = useState(true);
-  const [leaveAsk, setLeaveAsk] = useState(false);
-  const [now, setNow] = useState(0);
-
-  const accept = useCallback((v: MultiRoomView) => {
-    const receivedAt = performance.now();
-    setRoom((prev) => acceptMultiplayerRoom(prev, v, receivedAt));
-    setNow(receivedAt);
-  }, []);
-
-  const { token, saved, problem, retry, act, busy, notice } = useRoomConnection(
-    code,
-    joinMulti,
-    getMulti,
-    getRoom,
-    '/room/',
-    accept,
-  );
+  const [isLeaving, setIsLeaving] = useState(false);
+  useEffect(() => setIsLeaving(false), [room?.status, room?.game]);
 
   const moves = room?.moves;
   const by = room?.by;
   const board = useMemo(() => boardFromSeats(moves ?? [], by ?? []), [moves, by]);
-  const n = room?.players ?? 3;
-  const cards = useCardNames(`${lang} ${n} ${room?.you} ${room?.joined} ${room?.status} ${room?.first} ${room?.out}`);
+  const players = room?.players ?? MIN_PLAYERS;
+  const cards = useCardNames(
+    `${lang} ${players} ${room?.you} ${room?.joined} ${room?.status} ${room?.first} ${room?.out}`,
+  );
   const you = room?.you ?? null;
   const playing = room?.status === 'playing';
-  const ticking = playing && !!room.clock;
-  useEffect(() => {
-    if (!ticking) return;
-    const interval = setInterval(() => setNow(performance.now()), 200);
-    return () => clearInterval(interval);
-  }, [ticking]);
-  const clock = room?.clock;
-  const remaining = (seat: number) => {
-    const elapsed = playing && room.turn === seat ? Math.max(0, now - room.receivedAt) : 0;
-    return Math.max(0, (clock?.[seat] ?? 0) - elapsed);
-  };
-  const iLeft = you !== null && !!room?.out.includes(you);
-  const myTurn = playing && you !== null && room?.turn === you && !iLeft && (!clock || remaining(you) > 0);
+  const isOut = you !== null && !!room?.out.includes(you);
+  const hasTurn = playing && you !== null && room.turn === you && !isOut;
+  const myTurn = hasTurn && onlineSeatClock(room, you, now) !== 0;
   const { pending, onPlay, confirmation, hints } = useRoomMoves({
     room,
     board,
-    busy,
+    busy: connection.busy,
     canAdvise: playing && (you === null || myTurn),
-    play: myTurn && token ? (cell, info) => act(() => sendMultiMove(code, token, cell, info)) : undefined,
+    play: myTurn ? (cell, advice) => connection.send((seat) => sendMultiMove(seat, cell, advice)) : undefined,
   });
-  useEffect(() => setLeaveAsk(false), [room?.status, room?.game]);
 
-  if (!room || problem === 'disabled' || problem === 'notfound') {
-    return <RoomFallback code={code} back="/multi" problem={problem} retry={retry} />;
-  }
+  const { problem, busy, saved, send } = connection;
+  if (!room || problem === 'disabled' || problem === 'notfound')
+    return <RoomFallback code={code} back="/multi" connection={connection} />;
 
-  const colorName = (p: number) => t(stoneName(p));
-  const seatName = (p: number) => (p === you ? t('common.you') : t('multiplayer.player', { player: p }));
-  const seatFull = (p: number) => t('multiplayer.playerAndColor', { player: p, color: colorName(p) });
-  const readyGame = room.status === 'finished' ? room.game + 1 : room.game;
-  const setReady = (ready: boolean) => act(() => sendMultiReady(code, token, ready, readyGame));
-  const taken = room.joined.filter(Boolean).length;
-  const allSeatedReady = taken >= MIN_PLAYERS && taken < n && room.ready.length === taken;
+  const { status, ready, turn, first } = room;
+  const setReady = (wish: boolean) =>
+    send((seat) => sendMultiReady(seat, wish, status === 'finished' ? room.game + 1 : room.game));
+  const joined = room.joined.filter(Boolean).length;
+  const allSeatedReady = joined >= MIN_PLAYERS && joined < players && ready.length === joined;
   const canStartEarly = allSeatedReady && you !== null && (you === room.host || room.hostAway);
-  const seats = Array.from({ length: n }, (_, i) => i + 1);
-
-  let status: string;
-  if (room.status === 'waiting') {
-    status = taken < n ? t('multiplayer.playersJoined', { joined: taken, players: n }) : '';
-  } else if (playing) {
-    if (pending) status = t('common.tapAgainToConfirm', { point: cellLabel(pending.cell) });
-    else if (myTurn) status = t('common.yourMove', { color: colorName(room.turn) });
-    else if (clock && room.turn === you && remaining(you) === 0) status = t('multiplayer.timeIsUpWaitingFor');
-    else if (you === null || iLeft) status = t('multiplayer.toMove', { player: seatFull(room.turn) });
-    else status = t('multiplayer.waitingFor', { player: seatFull(room.turn) });
-  } else if (room.winner === 0) {
-    status = t('common.drawBoardIsFull');
-  } else {
-    const w = room.winner as number;
-    const why =
-      room.reason === 'last'
-        ? t('multiplayer.lastPlayerRemaining')
-        : room.reason === 'time'
-          ? t('multiplayer.lastOpponentRanOutOf')
-          : t('common.fiveInRow');
-    status =
-      w === you
-        ? t('common.youWin', { reason: why })
-        : t('multiplayer.winnerAndReason', { player: seatFull(w), reason: why });
-  }
+  const readiness = { busy, ready, joined, you, players, onChange: (wish: boolean) => void setReady(wish) };
 
   return (
-    <main className="page play-page" ref={fitBoard}>
-      <div className="play-layout">
-        <div className="play-board">
+    <GameLayout
+      board={
+        <>
           <ReadyPanel
-            busy={busy}
-            open={room.status === 'waiting'}
-            joined={taken}
-            waitingForHost={allSeatedReady && !canStartEarly}
-            ready={room.ready}
-            you={you}
-            players={n}
-            onChange={setReady}
-            onStartEarly={canStartEarly ? () => act(() => sendMultiStart(code, token)) : undefined}
+            {...readiness}
+            isOpen={status === 'waiting'}
+            isWaitingForHost={allSeatedReady && !canStartEarly}
+            onStartEarly={canStartEarly ? () => void send(sendMultiStart) : undefined}
           />
           <Board
             board={board}
             onPlay={onPlay}
-            lastMove={room.moves[room.moves.length - 1] ?? null}
+            lastMove={room.moves.at(-1) ?? null}
             winLine={room.winLine}
             heat={hints.advice.heat}
             pending={pending}
-            hoverColor={myTurn ? room.turn : null}
+            hoverColor={myTurn ? turn : null}
             stoneNumbers={numbers}
-            label={t('multiplayer.fiveInRowBoardPlayers', { players: n })}
+            label={t('multiplayer.fiveInRowBoardPlayers', { players })}
+          />
+        </>
+      }
+    >
+      <RoomHeader code={code} path="/multi/" saved={saved} isWatching={you === null} spectators={room.spectators} />
+      <SeatCards players={players} isTimed={!!room.clock} isRoom measure={cards}>
+        {everyPlayer(players).map((seat) => (
+          <RoomSeat key={seat} room={room} seat={seat} clock={onlineSeatClock(room, seat, now)} />
+        ))}
+      </SeatCards>
+      <MultiRoomStatus room={room} myTurn={myTurn} isTimeUp={hasTurn && !myTurn} pending={pending} />
+      {status === 'finished' && (
+        // in the place of the button of the game, which stays on screen
+        <div className="play-actions">
+          <ReadyPanel {...readiness} isOpen nextFirst={(first % players) + 1} />
+        </div>
+      )}
+      {isLeaving && playing && you !== null && (
+        <div className="callout ask danger">
+          <span>{t('multiplayer.withdrawFromThisGameYou')}</span>
+          <ConfirmActions
+            confirmLabel={t('multiplayer.yesWithdraw')}
+            onCancel={() => setIsLeaving(false)}
+            onConfirm={() => {
+              setIsLeaving(false);
+              void send(sendMultiLeave);
+            }}
+            disabled={busy}
           />
         </div>
-        <aside className="play-side">
-          <RoomHeader code={code} path="/multi/" saved={saved} watching={you === null} spectators={room.spectators} />
-
-          <div
-            ref={cards}
-            className={`players multi room n${n}${clock ? ' timed' : ''}`}
-            style={{ '--n': n, '--half': Math.ceil(n / 2) } as CSSProperties}
-            role="list"
-          >
-            {seats.map((p) => {
-              const out = room.out.includes(p);
-              const expired = out && clock?.[p] === 0;
-              return (
-                <div
-                  key={p}
-                  role="listitem"
-                  className={`player ${p === you ? 'me' : ''} ${room.joined[p] ? '' : 'empty'} ${playing && room.turn === p ? 'active' : ''} ${room.status === 'finished' && room.winner === p ? 'winner' : ''} ${out ? 'out' : ''}`}
-                >
-                  <span className={`chip-stone ${stoneClass(p)}`} data-seat={p} />
-                  {!playing && room.joined[p] && <ReadyMark ready={room.ready.includes(p)} />}
-                  <div className="player-info">
-                    <b>
-                      <span className="seat-name">{seatName(p)}</span>{' '}
-                      {room.joined[p] && (
-                        <i
-                          className={`dot ${room.online[p] ? 'on' : ''}`}
-                          title={room.online[p] ? t('common.online') : t('common.offline')}
-                        />
-                      )}
-                    </b>
-                    <span className="muted small">
-                      {!room.joined[p]
-                        ? t('multiplayer.notHereYet')
-                        : out
-                          ? expired
-                            ? t('common.outOfTime')
-                            : t('multiplayer.withdrew')
-                          : colorName(p)}
-                      {room.first === p && playing && !out ? t('multiplayer.first') : ''}
-                    </span>
-                  </div>
-                  {clock && <Clock ms={remaining(p)} />}
-                </div>
-              );
-            })}
-          </div>
-          {status && (
-            <div className={`status ${room.status === 'finished' ? 'over' : ''}`} role="status">
-              {status}
-            </div>
-          )}
-
-          {room.status === 'finished' && (
-            // in the place of the button of the game, which stays on screen
-            <div className="play-actions">
-              <ReadyPanel
-                busy={busy}
-                open
-                ready={room.ready}
-                joined={taken}
-                you={you}
-                players={n}
-                nextFirst={(room.first % n) + 1}
-                onChange={setReady}
-              />
-            </div>
-          )}
-          {leaveAsk && playing && you !== null && token && (
-            <div className="callout ask danger">
-              <span>{t('multiplayer.withdrawFromThisGameYou')}</span>
-              <ConfirmActions
-                confirmLabel={t('multiplayer.yesWithdraw')}
-                onCancel={() => setLeaveAsk(false)}
-                onConfirm={() => {
-                  setLeaveAsk(false);
-                  void act(() => sendMultiLeave(code, token));
-                }}
-                disabled={busy}
-              />
-            </div>
-          )}
-          <RoomNotices notice={notice} problem={problem} />
-
-          {room.status !== 'finished' && !iLeft && (
-            <HintBox {...hints} note={t('multiplayer.numbersOnBoardRankTop5Moves')} />
-          )}
-
-          {you !== null && token && playing && !iLeft && (
-            <div className="play-actions">
-              <button className="btn wide" disabled={leaveAsk} onClick={() => setLeaveAsk(true)}>
-                {t('multiplayer.withdrawFromGame')}
-              </button>
-            </div>
-          )}
-          <Check className="small" checked={numbers} onChange={setNumbers}>
-            {t('multiplayer.playerNumbersOnStones')}
-          </Check>
-          <MoveConfirmation {...confirmation} />
-          <RoomFooter
-            key={room.status}
-            code={code}
-            token={you === null ? null : token}
-            saved={saved}
-            back="/multi"
-            busy={busy}
-            cancelReady={you !== null && room.ready.includes(you) ? () => setReady(false) : undefined}
-          >
-            {t('multiplayer.moveMovesPlayedPlayers', { moves: room.moves.length, players: n })}
-            {room.skipped > 0 && t('multiplayer.turnTurnsSkippedForPlayers', { turns: room.skipped })}
-          </RoomFooter>
-          <p className="muted small">
-            {t(clock ? 'multiplayer.yourClockRunsOnYour' : 'multiplayer.noClocksAndNoTake')}
-          </p>
-        </aside>
-      </div>
-    </main>
+      )}
+      <RoomNotices connection={connection} />
+      {status !== 'finished' && !isOut && <HintBox {...hints} note={t('multiplayer.numbersOnBoardRankTop5Moves')} />}
+      {you !== null && playing && !isOut && (
+        <div className="play-actions">
+          <button className="btn wide" disabled={isLeaving} onClick={() => setIsLeaving(true)}>
+            {t('multiplayer.withdrawFromGame')}
+          </button>
+        </div>
+      )}
+      <Check className="small" checked={numbers} onChange={setNumbers}>
+        {t('multiplayer.playerNumbersOnStones')}
+      </Check>
+      <MoveConfirmation {...confirmation} />
+      <RoomFooter
+        key={status}
+        connection={connection}
+        isSeated={you !== null}
+        back="/multi"
+        cancelReady={you !== null && ready.includes(you) ? () => setReady(false) : undefined}
+      >
+        {t('multiplayer.moveMovesPlayedPlayers', { moves: room.moves.length, players })}
+        {room.skipped > 0 && t('multiplayer.turnTurnsSkippedForPlayers', { turns: room.skipped })}
+      </RoomFooter>
+      <p className="muted small">
+        {t(room.clock ? 'multiplayer.yourClockRunsOnYour' : 'multiplayer.noClocksAndNoTake')}
+      </p>
+    </GameLayout>
   );
+}
+
+/** One of the seats. */
+function RoomSeat({ room, seat, clock }: { room: MultiRoomView; seat: number; clock: number | null }) {
+  const { t } = useLang();
+  const colorName = useColorName();
+  const { you, status } = room;
+  const isJoined = room.joined[seat];
+  const isOut = room.out.includes(seat);
+  const playing = status === 'playing';
+  const name = (
+    <span className="seat-name">{seat === you ? t('common.you') : t('multiplayer.player', { player: seat })}</span>
+  );
+  const note = () => {
+    if (!isJoined) return t('multiplayer.notHereYet');
+    if (isOut) return room.clock?.[seat] === 0 ? t('common.outOfTime') : t('multiplayer.withdrew');
+    return colorName(seat);
+  };
+  return (
+    <PlayerCard
+      isSeat
+      player={seat}
+      name={isJoined ? <PresentName online={room.online[seat]}>{name}</PresentName> : name}
+      note={
+        <>
+          {note()}
+          {room.first === seat && playing && !isOut && t('multiplayer.first')}
+        </>
+      }
+      isActive={playing && room.turn === seat}
+      isWinner={status === 'finished' && room.winner === seat}
+      states={[seat === you && 'me', !isJoined && 'empty', isOut && 'out']}
+      mark={!playing && isJoined && <ReadyMark ready={room.ready.includes(seat)} />}
+      clock={clock}
+    />
+  );
+}
+
+interface StatusProps {
+  room: MultiRoomView;
+  myTurn: boolean;
+  /** it was this player's turn, and the server has not said yet who is next */
+  isTimeUp: boolean;
+  pending: Ghost | null;
+}
+
+/** What the player can do now, or how the game ended. */
+function MultiRoomStatus({ room, myTurn, isTimeUp, pending }: StatusProps) {
+  const { t } = useLang();
+  const colorName = useColorName();
+  const { status, you, turn, out, winner, reason, players } = room;
+  const inFull = (seat: number) => t('multiplayer.playerAndColor', { player: seat, color: colorName(seat) });
+
+  function result(winner: number): string {
+    const why = {
+      last: t('multiplayer.lastPlayerRemaining'),
+      time: t('multiplayer.lastOpponentRanOutOf'),
+      five: t('common.fiveInRow'),
+      draw: '',
+    }[reason ?? 'five'];
+    if (winner === you) return t('common.youWin', { reason: why });
+    return t('multiplayer.winnerAndReason', { player: inFull(winner), reason: why });
+  }
+
+  function text(): string {
+    if (status === 'waiting') {
+      const joined = room.joined.filter(Boolean).length;
+      return joined < players ? t('multiplayer.playersJoined', { joined, players }) : '';
+    }
+    if (status === 'finished') return winner ? result(winner) : t('common.drawBoardIsFull');
+    if (pending) return t('common.tapAgainToConfirm', { point: cellLabel(pending.cell) });
+    if (myTurn) return t('common.yourMove', { color: colorName(turn) });
+    if (isTimeUp) return t('multiplayer.timeIsUpWaitingFor');
+    const player = inFull(turn);
+    if (you === null || out.includes(you)) return t('multiplayer.toMove', { player });
+    return t('multiplayer.waitingFor', { player });
+  }
+
+  const line = text();
+  return line && <StatusLine isOver={status === 'finished'}>{line}</StatusLine>;
 }

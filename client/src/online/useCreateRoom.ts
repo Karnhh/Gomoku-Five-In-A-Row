@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { RoomPath } from './roomKinds.ts';
 import { ApiError, roomProblem } from './roomTransport.ts';
 import { saveToken } from './seat.ts';
 
@@ -12,7 +13,7 @@ function failureOf(error: unknown): CreateFailure {
 }
 
 /** Ask the server for a room, remember the seat in it and go there. */
-export function useCreateRoom(path: '/room/' | '/multi/', request: () => Promise<{ code: string; token: string }>) {
+export function useCreateRoom(path: RoomPath, request: () => Promise<{ code: string; token: string }>) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<CreateFailure | null>(null);
@@ -23,7 +24,7 @@ export function useCreateRoom(path: '/room/' | '/multi/', request: () => Promise
     try {
       const { code, token } = await request();
       saveToken(code, token);
-      navigate(path + code);
+      void navigate(path + code);
     } catch (e) {
       setFailed(failureOf(e));
       setBusy(false);

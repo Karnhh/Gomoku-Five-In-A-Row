@@ -16,7 +16,7 @@ import { isValidMove } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter } from '@gomoku/shared/multi';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
 import type { Status } from '@gomoku/shared/room';
-import { MINUTE_MS, SECOND_MS } from '@gomoku/shared/time';
+import { MINUTE_MS, SECOND_MS, timeLeft } from '@gomoku/shared/time';
 import { ONLINE_WINDOW_MS, spectatorCount } from './game.ts';
 import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
 import type { Act, Readiness, RoomResult } from './roomResult.ts';
@@ -163,8 +163,8 @@ function freshClock(room: MultiRoom): number[] | undefined {
 function remainingClock(room: MultiRoom, now: number): number[] | undefined {
   const clock = room.clock ?? freshClock(room);
   if (!clock || room.status !== 'playing' || room.turnStartedAt === null) return clock;
-  const used = Math.max(0, now - room.turnStartedAt);
-  return clock.map((ms, seat) => (seat === room.turn ? Math.max(0, ms - used) : ms));
+  const { turn, turnStartedAt } = room;
+  return clock.map((ms, seat) => (seat === turn ? timeLeft(ms, turnStartedAt, now) : ms));
 }
 
 const begin = (room: MultiRoom, now: number): MultiRoom => ({

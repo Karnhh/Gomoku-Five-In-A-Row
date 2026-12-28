@@ -2,3 +2,7 @@
 export const SECOND_MS = 1000;
 export const MINUTE_MS = 60 * SECOND_MS;
 export const DAY_MS = 24 * 60 * MINUTE_MS;
+
+/** What is left of a player's time that has been running since `since`. If that lies in the future, nothing is spent yet. */
+export const timeLeft = (banked: number, since: number, now: number): number =>
+  Math.max(0, banked - Math.max(0, now - since));

@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RoomView } from '@gomoku/shared/room';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
-import { getRoom, sendReady } from './api.ts';
-import { getMulti } from './multiApi.ts';
+import { sendReady, twoPlayerApi } from './api.ts';
+import { multiApi } from './multiApi.ts';
 import { ApiError, roomProblem } from './roomTransport.ts';
+
+const seat = { code: 'ABCDE', token: 'token' };
+const getRoom = () => twoPlayerApi.read(seat.code, null);
+const getMulti = () => multiApi.read(seat.code, null);
 
 test('a stalled poll expires as a network error before the presence window closes', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -16,7 +20,7 @@ test('a stalled poll expires as a network error before the presence window close
         signal?.addEventListener('abort', () => reject(signal.reason));
       }),
   );
-  const poll = getRoom('ABCDE', null);
+  const poll = getRoom();
   const signal = request.mock.calls[0].arguments[1]?.signal;
   assert.ok(signal);
   t.mock.timers.tick(3_999);
@@ -39,7 +43,7 @@ test('a stalled response body times out without repeating a room action', async 
     });
     return new Response(stream, { status: 409 });
   });
-  const action = sendReady('ABCDE', 'token', true, 1);
+  const action = sendReady(seat, true, 1);
   await Promise.resolve(); // Headers arrived, but the body is still pending.
   t.mock.timers.tick(10_000);
   assert.deepEqual(await action, { ok: false, status: 0, room: undefined });
@@ -56,7 +60,7 @@ test('only an explicit missing-room response signals expiry, never a proxy 404',
   ];
   t.mock.method(globalThis, 'fetch', async () => replies.shift());
   for (const expected of ['network', 'notfound', 'disabled', 'network', 'network']) {
-    await assert.rejects(getRoom('ABCDE', null), (err: unknown) => roomProblem(err) === expected);
+    await assert.rejects(getRoom(), (err: unknown) => roomProblem(err) === expected);
   }
 });
 
@@ -69,7 +73,7 @@ test('a room error code survives a wording change, but a wrong code or status ca
   ];
   t.mock.method(globalThis, 'fetch', async () => replies.shift());
   for (const expected of ['notfound', 'disabled', 'network', 'network']) {
-    await assert.rejects(getRoom('ABCDE', null), (err: unknown) => roomProblem(err) === expected);
+    await assert.rejects(getRoom(), (err: unknown) => roomProblem(err) === expected);
   }
 });
 
@@ -98,7 +102,7 @@ const waiting: RoomView = {
 test('completed room requests clear their timeout', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const request = t.mock.method(globalThis, 'fetch', async () => Response.json(waiting));
-  assert.deepEqual(await getRoom('ABCDE', null), waiting);
+  assert.deepEqual(await getRoom(), waiting);
   t.mock.timers.runAll();
   assert.equal(request.mock.calls[0].arguments[1]?.signal?.aborted, false);
 });
@@ -110,9 +114,9 @@ test('a successful HTTP status cannot pass invalid room data into the UI', async
     Response.json(waiting),
   ];
   t.mock.method(globalThis, 'fetch', async () => replies.shift());
-  await assert.rejects(getRoom('ABCDE', null), /invalid response/);
-  await assert.rejects(getRoom('ABCDE', null), /invalid response/);
-  assert.deepEqual(await getRoom('ABCDE', null), waiting);
+  await assert.rejects(getRoom(), /invalid response/);
+  await assert.rejects(getRoom(), /invalid response/);
+  assert.deepEqual(await getRoom(), waiting);
 });
 
 test('an action conflict exposes a room only if the endpoint accepts its shape', async (t) => {
@@ -121,9 +125,9 @@ test('an action conflict exposes a room only if the endpoint accepts its shape',
     Response.json({ room: waiting }, { status: 409 }),
   ];
   t.mock.method(globalThis, 'fetch', async () => replies.shift());
-  const first = await sendReady('ABCDE', 'token', true, 1);
+  const first = await sendReady(seat, true, 1);
   assert.deepEqual(first, { ok: false, status: 409, room: undefined });
-  assert.deepEqual(await sendReady('ABCDE', 'token', true, 1), {
+  assert.deepEqual(await sendReady(seat, true, 1), {
     ok: false,
     status: 409,
     room: waiting,
@@ -160,7 +164,7 @@ test('multiplayer snapshots preserve older untimed rooms and require matching mo
     Response.json({ ...legacy, by: [] }),
   ];
   t.mock.method(globalThis, 'fetch', async () => replies.shift());
-  assert.deepEqual(await getMulti('ABCDE', null), legacy);
-  assert.deepEqual((await getMulti('ABCDE', null)).clock, [0, 180_000, 179_000, 180_000]);
-  await assert.rejects(getMulti('ABCDE', null), /invalid response/);
+  assert.deepEqual(await getMulti(), legacy);
+  assert.deepEqual((await getMulti()).clock, [0, 180_000, 179_000, 180_000]);
+  await assert.rejects(getMulti(), /invalid response/);
 });
