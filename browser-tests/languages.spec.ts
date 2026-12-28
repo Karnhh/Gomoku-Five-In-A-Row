@@ -1,6 +1,6 @@
 // The language menu: finding a language by what the visitor calls it, and changing to it.
 import { allLanguages, numberLocales } from '../client/src/i18n/languages.ts';
-import { expectWholeLetters } from './support/look.ts';
+import { expectWholeLetters, expectWholePlaceholder } from './support/look.ts';
 import { expect, test } from './support/visitor.ts';
 
 test('a language is found by its name in the page’s language, the browser’s and English', async ({ visit }) => {
@@ -48,11 +48,7 @@ test('no letter in the menu is cut off', async ({ visit }) => {
   await page.locator('.lang-trigger').click();
   await expect(page.locator('.lang-list b')).toHaveCount(allLanguages.length);
   await expectWholeLetters(page, 'the menu');
-
-  const field = page.locator('.lang-menu input');
-  const asItIs = await field.screenshot();
-  await page.addStyleTag({ content: '::placeholder { overflow: visible !important }' });
-  expect(await field.screenshot(), 'the empty field').toEqual(asItIs);
+  await expectWholePlaceholder(page, page.locator('.lang-menu input'), 'the empty field');
 });
 
 // Browsers do not name the script of a language alike: for Urdu Safari says "Aran", Chrome "Arab".
