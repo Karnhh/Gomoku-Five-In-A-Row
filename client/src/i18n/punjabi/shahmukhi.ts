@@ -51,37 +51,66 @@ const FUTURE = /(?<=[ੇੋਣ]|ਾਂ)(?=ਗ(?:ਾ|ੀ|ੇ|ੀਆਂ)$)/;
 const YOU_ARE = /(?<=\p{Script=Gurmukhi}(?:ਦੇ|ਹੇ) )ਹੋ(?!\p{Script=Gurmukhi})/gu;
 const WE_ARE = /(?<=\p{Script=Gurmukhi}ਦੇ )ਹਾਂ(?!\p{Script=Gurmukhi})/gu;
 
+/** A letter in its word, with the ones beside it. */
+interface Place {
+  letter: string;
+  before: string | undefined;
+  next: string | undefined;
+  /** only a nasal dot can still follow */
+  isLast: boolean;
+}
+
+/** The nasal dots are an n, or an m before the lips: ਲੰਬਾ لمبا. A letter they double is written once: ਮੰਨੀ منی. */
+function nasalOf(sign: string, next: string | undefined): string {
+  if (!next) return 'ں';
+  if (/[ਨਮਣ]/.test(next)) return '';
+  return sign === 'ੰ' && /[ਪਫਬ]/.test(next) ? 'م' : 'ن';
+}
+
+/** A long e at the end of a word is written broad, but not under a nasal dot. */
+function signOf(vowel: string, isLast: boolean, nasal: string | undefined): string {
+  if (!isLast || !/[ੇੈ]/.test(vowel)) return SIGNS[vowel];
+  return nasal ? 'ی' : 'ے';
+}
+
+/** Signs that change the letter beside them and are no sound of their own. */
+const SILENT = [NUKTA, '੍', 'ੱ'];
+
+function writtenAs({ letter, before, next, isLast }: Place): string {
+  if (SILENT.includes(letter)) return '';
+  if (letter === 'ਹ' && before === '੍') return H;
+  if (letter in LETTERS) return next === NUKTA ? DOTTED[letter] : LETTERS[letter];
+  if (NASAL.test(letter)) return nasalOf(letter, next);
+  if (letter in SIGNS) return signOf(letter, isLast, next);
+  if (before === undefined) return AT_START[letter] + (letter === 'ਏ' && !next ? 'ے' : '');
+  return afterVowel({ letter, before, next, isLast });
+}
+
 function byRules(word: string, start = 0): string {
   const letters = [...word];
-  let written = '';
-  letters.forEach((letter, i) => {
-    if (i < start) return;
-    const before = letters[i - 1];
-    const next = letters[i + 1];
-    const isLast = !next || (NASAL.test(next) && !letters[i + 2]);
-    if (letter === NUKTA || letter === '੍' || letter === 'ੱ') return;
-    if (letter === 'ਹ' && before === '੍') written += H;
-    else if (letter in LETTERS) written += next === NUKTA ? DOTTED[letter] : LETTERS[letter];
-    // Doubled letters are written once: ਮੰਨੀ منی, ਲੰਮੀ لمی. Before the lips it is an m: ਲੰਬਾ لمبا.
-    else if (NASAL.test(letter))
-      written += !next ? 'ں' : /[ਨਮਣ]/.test(next) ? '' : letter === 'ੰ' && /[ਪਫਬ]/.test(next) ? 'م' : 'ن';
-    else if (/[ੇੈ]/.test(letter) && isLast) written += next ? 'ی' : 'ے';
-    else if (letter in SIGNS) written += SIGNS[letter];
-    else if (i === 0) written += AT_START[letter] + (letter === 'ਏ' && !next ? 'ے' : '');
-    else written += afterVowel(letter, before, next, isLast);
-  });
-  return written;
+  const places = letters.map((letter, i) => ({
+    ...{ letter, before: letters[i - 1], next: letters[i + 1] },
+    isLast: i === letters.length - 1 || (i === letters.length - 2 && NASAL.test(letters[i + 1])),
+  }));
+  return places.slice(start).map(writtenAs).join('');
 }
 
 /** A vowel behind another one: ਆਇਆ آیا, ਕਿਉਂ کیوں, ਗਏ گئے, ਪੜ੍ਹੀਏ پڑھیے. */
-function afterVowel(letter: string, before: string, next: string | undefined, isLast: boolean): string {
+function afterVowel({ letter, before, next, isLast }: Place & { before: string }): string {
   if (!(letter in BEHIND)) throw new Error(`No Shahmukhi letter for ${letter}`);
   if (letter === 'ਇ' && next === 'ਆ') return '';
   if (letter === 'ਆ' && /[ਿਇ]/.test(before)) return 'یا';
+  if (letter === 'ਆ' && before === 'ੁ') return 'وا';
   if (before === 'ਿ' && /[ਉਊਓ]/.test(letter)) return 'یو';
-  if (before === 'ੁ' && letter === 'ਆ') return 'وا';
-  if (letter === 'ਏ' && isLast) return before === 'ੀ' ? 'ے' : next ? 'ئی' : 'ئے';
+  if (letter === 'ਏ' && isLast && before === 'ੀ') return 'ے';
+  if (letter === 'ਏ' && isLast) return next ? 'ئی' : 'ئے';
   return BEHIND[letter];
+}
+
+/** A stem with what follows it. "حصہ" keeps the h of Persian only when nothing else does: حصے, حصیاں */
+function joined(stem: string, ending: string): string {
+  if (!stem.endsWith('ہ') || !ending) return stem + ending;
+  return ending === 'ا' ? stem : stem.slice(0, -1) + ending;
 }
 
 function wordOf(word: string): string {
@@ -93,9 +122,7 @@ function wordOf(word: string): string {
   const stem = STEMS.find(([start]) => word.startsWith(start));
   if (!stem) return byRules(word);
   const [start, instead] = stem;
-  const rest = byRules(word, [...start].length);
-  // "حصہ" keeps the h of Persian only when nothing else follows: حصے, حصیاں
-  return instead.endsWith('ہ') && rest ? (rest === 'ا' ? instead : instead.slice(0, -1) + rest) : instead + rest;
+  return joined(instead, byRules(word, [...start].length));
 }
 
 /** Words, also two with a hyphen: ਕਦਮ-ਕਦਮ. */

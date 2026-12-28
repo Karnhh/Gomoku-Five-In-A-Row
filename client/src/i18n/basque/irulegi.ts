@@ -5,6 +5,7 @@
 // A sign is a vowel, a consonant such as n, or a whole syllable such as ba, for b, d, g, t and k never stand alone.
 import { FORMULAS, MARKS } from '../markup.ts';
 import { ABBREVIATIONS, NAMES } from '../properNames.ts';
+import { applied, type Rules } from '../rules.ts';
 
 /** Names with their endings ("Googlek"), abbreviations, units, and single letters for a place or a number. */
 const KEPT = [
@@ -17,7 +18,7 @@ const KEPT = [
 const TOKENS = new RegExp(`(${KEPT})|[\\p{Script=Latin}]+(?:-\\p{Script=Latin}+)*`, 'gu');
 
 /** The signs stand for older sounds than those of today: the script had no p, f, h or v, and no sound of x or tx. */
-const OLDER: readonly (readonly [RegExp, string])[] = [
+const OLDER: Rules = [
   [/-/g, ''],
   [/minimax/g, 'minimaks'],
   [/th/g, 't'],
@@ -60,19 +61,15 @@ const FULL_WIDTH = 0xfee0;
 const wide = (letters: string): string =>
   letters.replace(/[a-zA-Z]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + FULL_WIDTH));
 
-const wordOf = (word: string): string =>
-  wide(
-    inSyllables(
-      OLDER.reduce(
-        (sounds, [now, then]) => sounds.replace(now, then),
-        word
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/n\u0303/g, 'ñ')
-          .replace(/[\u0300-\u036f]/g, ''),
-      ),
-    ),
-  );
+/** Without accents, but for ñ, which is a letter. */
+const plain = (word: string): string =>
+  word
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/n\u0303/g, 'ñ')
+    .replace(/[\u0300-\u036f]/g, '');
+
+const wordOf = (word: string): string => wide(inSyllables(applied(OLDER, plain(word))));
 
 export const inIrulegi = (text: string): string =>
-  text.replace(TOKENS, (word, kept?: string) => (kept === undefined ? wordOf(word) : kept));
+  text.replace(TOKENS, (word, kept: string | undefined) => kept ?? wordOf(word));

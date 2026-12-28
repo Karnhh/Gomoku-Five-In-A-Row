@@ -1,6 +1,7 @@
 // Devanagari as people of the north of India type it with Latin letters, in messages and in the names of songs. It has
 // no marks: a long vowel is doubled inside a word and single at its end, a retroflex letter looks like a dental one.
-import { firstLetters, upper } from '../capitals.ts';
+import { capitalsOf } from '../capitals.ts';
+import { applied, type Rules } from '../rules.ts';
 import { speaker, type Speech, type Syllable } from './syllables.ts';
 
 const CONSONANTS: Record<string, string> = {
@@ -19,7 +20,7 @@ const VOWELS: Record<string, string> = {
 const SINGLE: Record<string, string> = { 'ा': 'a', 'ी': 'i', 'ू': 'u' };
 
 /** What happens where sounds meet. "~" is the nasal dot until its neighbors are known. */
-const MEETINGS: readonly (readonly [RegExp, string])[] = [
+const MEETINGS: Rules = [
   [/chch/g, 'cch'],
   [/(?<=[^aeiouy~])i(?=~?[auo])/g, 'y'], // गिआ gya, किउं kyun
   [/(?<=[ao])e(?![a-z])/g, 'ye'], // गए gaye
@@ -61,11 +62,8 @@ export class PopularLatin {
   /** Spells a text in Devanagari. The same text in English shows where it has capital letters. */
   spell(text: string, english = ''): string {
     const written = text.normalize('NFD').replaceAll('।', '.');
-    const capitals = new Set([...written.matchAll(firstLetters(english, '[ऀ-ॿ]'))].map(({ index }) => index));
-    return written.replace(WORD, (word, at: number) => {
-      const latin = this.#wordOf(word);
-      return capitals.has(at) ? latin.replace(/^./, upper) : latin;
-    });
+    const capital = capitalsOf(written, english, '[ऀ-ॿ]');
+    return written.replace(WORD, (word, at: number) => capital(this.#wordOf(word), at));
   }
 
   #wordOf(word: string): string {
@@ -82,14 +80,14 @@ export class PopularLatin {
   #byRules(word: string): string {
     const syllables = this.#spoken(word);
     const written = syllables.map((syllable, i) => {
-      const next = syllables[i + 1];
+      const next: Syllable | undefined = syllables[i + 1];
       const { consonants, vowel, nasal } = syllable;
-      const isLong = next?.consonants || (syllables.length === 1 && nasal); // हां haan
-      const sound = vowel === null ? '' : ((isLong ? undefined : SINGLE[vowel]) ?? VOWELS[vowel]);
+      const isLong = !!next?.consonants || (syllables.length === 1 && nasal); // हां haan
+      const sound = vowel === null ? '' : (!isLong && SINGLE[vowel]) || VOWELS[vowel];
       const glide = next && !next.consonants && vowel === 'ी' ? 'y' : ''; // गोटीआं gotiyan
       return this.#cluster(consonants) + sound + (nasal ? '~' : '') + glide;
     });
-    return MEETINGS.reduce((latin, [sounds, letters]) => latin.replace(sounds, letters), written.join(''));
+    return applied(MEETINGS, written.join(''));
   }
 
   #cluster(consonants: string): string {

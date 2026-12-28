@@ -4,6 +4,19 @@
 export const inOrder = (letters: string, first: number): [string, string][] =>
   [...letters].map((letter, i) => [letter, String.fromCodePoint(first + i)]);
 
+/** Two rows of signs, one under the other: each sign of the first row stands for the one below it. */
+export function inRows(signs: string, below: string): Map<string, string> {
+  const row = below.split(' ');
+  return new Map(signs.split(' ').map((sign, i) => [sign, row[i]]));
+}
+
+/** The sign for a letter that a script has for sure. */
+export function signFor(letter: string, signs: ReadonlyMap<string, string>): string {
+  const sign = signs.get(letter);
+  if (sign === undefined) throw new Error(`No sign for "${letter}"`);
+  return sign;
+}
+
 export class LetterTable {
   readonly #script: string;
   readonly #letters: ReadonlyMap<string, string>;
@@ -12,7 +25,7 @@ export class LetterTable {
   constructor(script: string, letters: Iterable<[string, string]>, same: Readonly<Record<string, string>> = {}) {
     this.#script = script;
     const table = new Map(letters);
-    for (const [letter, like] of Object.entries(same)) table.set(letter, table.get(like)!);
+    for (const [letter, like] of Object.entries(same)) table.set(letter, signFor(like, table));
     this.#letters = table;
   }
 

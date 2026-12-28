@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
-import { OWN_NUMBERS, parse, valueNames } from './format.ts';
+import { OWN_NUMBERS } from './format.ts';
+import { parse, valueNames } from './messageParser.ts';
 import { folderOf } from './catalog.ts';
 import { allLanguages, numberLocales, pluralLocales, type Language } from './languages.ts';
 import { textsOf } from './testTexts.ts';
@@ -24,6 +25,7 @@ function plurals(message: string): string[][] {
     parts.forEach((part) => {
       if (typeof part === 'string') return;
       if (part.kind === 'bold') return visit(part.parts);
+      if (part.kind === 'value') return;
       if (part.kind === 'plural') found.push(Object.keys(part.options));
       Object.values(part.options).forEach(visit);
     });

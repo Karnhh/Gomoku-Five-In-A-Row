@@ -96,6 +96,12 @@ spells('spells Tibetan in four other scripts', 'རྩེད་མོ་དང�
   [inZanabazar, '𑨺𑨣𑨄𑨛𑩁𑨢𑨆𑩁𑨛𑨏𑩁𑨍𑨪𑨍'],
 ]);
 
+spells('keeps the letters that Tibetan borrows for other languages', 'མོ་ཌིའི', [
+  [inPhagsPa, 'ꡏꡡ ꡫꡞꡖꡞ'],
+  [inSoyombo, '𑩴𑩕𑪚𑩨𑩑𑩺𑩑'],
+  [inZanabazar, '𑨢𑨆𑩁𑨖𑨁𑨩𑨁'],
+]);
+
 test('ends a Tibetan sentence with the mark of each script, also where Tibetan leaves it out', () => {
   assert.equal(inPhagsPa('ལམ།'), 'ꡙꡏ\u00a0꡶'); // no line starts with it
   assert.equal(inWylie('ཆོག ལམ་ (ཆོག) →'), 'chog/ lam (chog) →');

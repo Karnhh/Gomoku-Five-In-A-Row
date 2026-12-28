@@ -1,7 +1,8 @@
 // Dzongkha in Latin letters, as it is spoken. The script puts a dot behind every syllable and does not show where a
 // word ends; Roman Dzongkha writes whole words, so words.json lists the ones of more than one syllable.
+import { replaceTokens } from '../markup.ts';
 import { parse } from '../tibetan/syllables.ts';
-import { soundOf } from './sounds.ts';
+import { soundOf, WITH_ENDING } from './sounds.ts';
 import words from './words.json' with { type: 'json' };
 
 /** Words of more than one syllable that are spoken like their syllables. */
@@ -29,8 +30,7 @@ const join = (sounds: readonly string[]): string =>
   sounds.reduce((word, sound) => word + (/^[aeiouäöüâêîôû]/.test(sound) ? '-' : '') + sound);
 
 /** The ending of "of" changes the vowel in front of it. */
-const ofThe = (sound: string): string =>
-  sound.replace(/[aeiou]$/, (vowel) => ({ a: 'ä', e: 'ê', i: 'î', o: 'ö', u: 'ü' })[vowel]!);
+const ofThe = (sound: string): string => sound.replace(/[aeiou]$/, (vowel) => WITH_ENDING[vowel]);
 
 /** Finds the longest word that starts at `from`. */
 function wordAt(syllables: readonly string[], from: number): [length: number, sound: string] {
@@ -61,38 +61,49 @@ function phrase(syllables: readonly string[]): string {
   for (let i = 0; i < syllables.length;) {
     const [length, sound] = wordAt(syllables, i);
     const ending = length === 1 ? endingAt(syllables, i) : undefined;
-    if (ending) written.push(join([written.pop()!, ending]));
-    else written.push(sound);
+    written.push(ending ? join([...written.splice(-1), ending]) : sound);
     i += length;
   }
   return written.join(' ');
 }
 
 const LETTERS = '[\u0f40-\u0fbc\u0f0b]';
-/** A part of a sentence with its mark. */
-const PART = new RegExp(`(${LETTERS}*[\u0f40-\u0fbc])(\u0f0b?\u0f0d?)`, 'gu');
+/** A part of a sentence with its mark, and what follows. */
+const PART = new RegExp(`(?<letters>${LETTERS}*[\u0f40-\u0fbc])(?<mark>\u0f0b?\u0f0d?)(?=(?<next>[^])?)`, 'gu');
 /** Stands in front of what was spelled here, so that a formula at the start of a sentence stays as it is. */
 const SPELLED = '\u0001';
 const OPENING = '(?:<b>|[(])*';
 const capital = (text: string, start: RegExp): string =>
   text.replace(start, (_, before: string, tone: string, letter: string) => before + tone + letter.toUpperCase());
 
-/** The English text shows whether this is a sentence or a label. */
-export function inRoman(text: string, english = ''): string {
-  const end = /[.?!]$/.exec(english)?.[0];
-  const spelled = text
-    .replace(/[༠-༩]/g, (digit) => String(DIGITS.indexOf(digit)))
-    .replace(PART, (part: string, letters: string, mark: string, at: number, whole: string) => {
-      const syllables = letters.split('་').filter(Boolean);
-      const stop = mark.endsWith('།') ? (LAST_WORDS.has(syllables.at(-1)!) ? '.' : ',') : '';
-      return SPELLED + phrase(syllables) + (at + part.length < whole.length ? stop : (end ?? (stop && '.')));
-    })
-    .replaceAll('།', '.');
+/** A comma or a full stop, if the text has a mark there. */
+function stopBehind(syllables: readonly string[], mark: string): string {
+  if (!mark.endsWith('།')) return '';
+  return LAST_WORDS.has(syllables[syllables.length - 1]) ? '.' : ',';
+}
+
+/** The English text shows with what the last sentence ends. */
+function spelledParts(text: string, english: string): string {
+  const lastMark = /[.?!]$/.exec(english)?.[0];
+  return replaceTokens(text, PART, ({ letters = '', mark = '', next }) => {
+    const syllables = letters.split('་').filter(Boolean);
+    const stop = stopBehind(syllables, mark);
+    const lastStop = lastMark ?? (stop && '.');
+    return SPELLED + phrase(syllables) + (next ? stop : lastStop);
+  });
+}
+
+/** Capitals at the start of sentences, and in labels where the English text has them. */
+function withCapitals(spelled: string, english: string): string {
   const quotesLabels = /“[\p{Lu}\p{N}]/u.test(english);
   const start = `[.?!][ \\n]${OPENING}${quotesLabels ? '|“' : ''}`;
   const sentences = capital(spelled, new RegExp(`(${start})${SPELLED}(’?)(\\p{Ll})`, 'gu'));
   const isSentence = /^(?:<b>|[^\p{L}\p{N}])*[\p{Lu}\p{N}]/u.test(english);
-  return (
-    isSentence ? capital(sentences, new RegExp(`^(${OPENING})${SPELLED}(’?)(\\p{Ll})`, 'u')) : sentences
-  ).replaceAll(SPELLED, '');
+  return isSentence ? capital(sentences, new RegExp(`^(${OPENING})${SPELLED}(’?)(\\p{Ll})`, 'u')) : sentences;
+}
+
+export function inRoman(text: string, english = ''): string {
+  const digits = text.replace(/[༠-༩]/g, (digit) => String(DIGITS.indexOf(digit)));
+  const spelled = spelledParts(digits, english).replaceAll('།', '.');
+  return withCapitals(spelled, english).replaceAll(SPELLED, '');
 }

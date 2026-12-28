@@ -1,7 +1,8 @@
 // Konkani in Roman letters, as Goa has printed it since 1622, in the spelling of the Thomas Stephens
 // Konknni Kendr: a is o and ā is a, the letters of the roof of the mouth are double, x is sh, and an m at the end
 // makes the vowel before it nasal. New words keep the spelling they have in English.
-import { firstLetters, upper } from '../capitals.ts';
+import { capitalsOf } from '../capitals.ts';
+import { applied, type Rules } from '../rules.ts';
 import shared from './shared.json' with { type: 'json' };
 import type { Syllable } from '../devanagari/syllables.ts';
 import { spoken } from './speech.ts';
@@ -25,7 +26,7 @@ const WHOLE: Record<string, string> = {
   ...{ फायली: 'files', फायलीं: 'files', स्लायडी: 'slides', टॅबय: 'taboi', होमोग्राफीन: 'homographyn', क: 'ak', न: 'an' },
 };
 /** Words that are not spelled like others. */
-const OWN: readonly (readonly [RegExp, string])[] = [
+const OWN: Rules = [
   [/^druxtt/, 'dixtt'],
   [/^savun$/, 'savn'],
 ];
@@ -44,7 +45,7 @@ const latin = ({ consonants, vowel, nasal }: Syllable): string =>
   cluster(consonants) + (vowel === null ? '' : VOWELS[vowel]) + (nasal ? '~' : '');
 
 /** What happens where sounds meet. "~" is the nasal dot until its neighbors are known. */
-const MEETINGS: readonly (readonly [RegExp, string])[] = [
+const MEETINGS: Rules = [
   [/zn(?=y)/g, 'dn'], // ज्ञ
   [/z(?=~?[iey])/g, 'j'],
   [/(dd|ll|nn)tt(?!h)/g, '$1t'],
@@ -68,26 +69,19 @@ const MEETINGS: readonly (readonly [RegExp, string])[] = [
 
 function wordOf(word: string): string {
   if (Object.hasOwn(WHOLE, word)) return WHOLE[word];
-  const [stem] = STEM.exec(word) ?? [];
-  if (stem) {
-    const spelled = SHARED.get(stem)!;
+  const [stem = ''] = STEM.exec(word) ?? [];
+  const spelled = SHARED.get(stem);
+  if (spelled) {
     if (stem === word) return spelled;
     return spelled.replace(/e$/, '') + wordOf(`ह${word.slice(stem.length)}`).slice(1);
   }
-  const met = MEETINGS.reduce(
-    (written, [sounds, letters]) => written.replace(sounds, letters),
-    spoken(word).map(latin).join(''),
-  );
-  return OWN.reduce((written, [sounds, letters]) => written.replace(sounds, letters), met);
+  return applied(OWN, applied(MEETINGS, spoken(word).map(latin).join('')));
 }
 
 /** The words of a text in Devanagari. */
 export const WORD = /[ऀ-ॣॱ-ॿ]+/gu;
 
 export function inRomi(text: string, english = ''): string {
-  const capitals = new Set([...text.matchAll(firstLetters(english, '[ऀ-ॿ]'))].map(({ index }) => index));
-  return text.replace(WORD, (word, at: number) => {
-    const written = wordOf(word);
-    return capitals.has(at) ? written.replace(/^./, upper) : written;
-  });
+  const capital = capitalsOf(text, english, '[ऀ-ॿ]');
+  return text.replace(WORD, (word, at: number) => capital(wordOf(word), at));
 }

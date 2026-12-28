@@ -1,6 +1,7 @@
 // Dhivehi in Latin letters, as the government of the Maldives laid them down in 1976 ("Malé Latin") and as people
 // still write them in chats and on signs. Thaana marks every vowel, so the texts can be spelled by rules.
-import { firstLetters, upper } from '../capitals.ts';
+import { capitalsOf } from '../capitals.ts';
+import { signFor } from '../letterTable.ts';
 
 const CONSONANTS = new Map(
   Object.entries({
@@ -18,7 +19,7 @@ const SUKUN = '\u07b0';
 /** What a consonant without a vowel becomes. Some are no longer heard as written: "އެއް" is "eh", "ރަތް" is "raiy". */
 function closing(letter: string, next: string | undefined): string {
   if (letter === 'ތ') return 'iy';
-  if (letter !== 'އ' && letter !== 'ށ') return CONSONANTS.get(letter)!;
+  if (letter !== 'އ' && letter !== 'ށ') return signFor(letter, CONSONANTS);
   // it doubles the consonant behind it, except a nasal one
   const doubled = letter === 'އ' && next && !/[ނމއހ]/.test(next) ? CONSONANTS.get(next) : undefined;
   return doubled ?? 'h';
@@ -36,7 +37,7 @@ function wordToLatin(word: string): string {
       latin += latin.endsWith('i') && end === 'iy' ? 'y' : end;
       continue;
     }
-    const start = CONSONANTS.get(letter)!;
+    const start = signFor(letter, CONSONANTS);
     const last = latin.at(-1) ?? '';
     const joins = !start && (last + vowel[0]).match(/aa|ee|oo|oa|ey|ye|ya|yi|yo|yu/);
     latin += (joins ? '-' : '') + start + vowel;
@@ -69,14 +70,11 @@ const NAME_OR_WORD = new RegExp(
   'gu',
 );
 
-const SIGNS = { '،': ',', '؛': ';', '؟': '?', '→': '←', '←': '→' } as const;
+const SIGNS: Record<string, string> = { '،': ',', '؛': ';', '؟': '?', '→': '←', '←': '→' };
 
 /** In Latin letters, from left to right, with capitals where a sentence starts. */
 export function toLatin(text: string, english = ''): string {
-  const turned = text.replace(/[\u2066\u2069]/g, '').replace(/[،؛؟→←]/g, (sign) => SIGNS[sign as keyof typeof SIGNS]);
-  const starts = new Set([...turned.matchAll(firstLetters(english, LETTER))].map((match) => match.index));
-  return turned.replace(NAME_OR_WORD, (word, at: number) => {
-    const latin = NAMES[word] ?? wordToLatin(word);
-    return starts.has(at) ? latin.replace(/^\p{L}/u, upper) : latin;
-  });
+  const turned = text.replace(/[\u2066\u2069]/g, '').replace(/[،؛؟→←]/g, (sign) => SIGNS[sign]);
+  const capital = capitalsOf(turned, english, LETTER);
+  return turned.replace(NAME_OR_WORD, (word, at: number) => capital(NAMES[word] ?? wordToLatin(word), at));
 }

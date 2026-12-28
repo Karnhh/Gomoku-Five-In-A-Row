@@ -1,39 +1,51 @@
 // Numbers in cuneiform. Both languages count in sixties up to 60: 15 is a ten and five ones. Above that
 // Sumerian goes on in sixties and Akkadian in hundreds and thousands, each with signs of its own.
-import { parts } from '../egyptian/numbers.ts';
+import { numberWithParts } from '../partFractions.ts';
 
-const char = String.fromCodePoint;
-const ONES = ['', '𒁹', '𒈫', ...Array.from({ length: 7 }, (_, i) => char(0x12408 + i))];
+/** Signs that follow each other in Unicode. */
+const inOrder = (first: number, count: number) =>
+  Array.from({ length: count }, (_, i) => String.fromCodePoint(first + i));
+
+const ONES = ['', '𒁹', '𒈫', ...inOrder(0x12408, 7)];
 const TENS = ['', '𒌋', '𒎙', '𒌍', '𒐏', '𒐐'];
+const SIXTY = 60;
+/** 60, 120, … 540. */
+const SIXTIES = inOrder(0x12415, 9);
 /** Unicode has a sign for each count of a Sumerian unit. */
-const UNITS: [value: number, signs: string[]][] = [
+const UNITS: readonly (readonly [value: number, signs: readonly string[]])[] = [
   [36_000, ['𒐬', '𒐭', '𒐮', '𒐰', '𒐱']],
   [3_600, ['𒊹', '𒐣', '𒐤', '𒐦', '𒐧', '𒐨', '𒐩', '𒐪', '𒐫']],
   [600, ['𒐞', '𒐟', '𒐠', '𒐡', '𒐢']],
-  [60, Array.from({ length: 9 }, (_, i) => char(0x12415 + i))],
+  [SIXTY, SIXTIES],
 ];
 /** "The great 3,600": 60 times 3,600. */
-const GREAT_SHAR = 216_000;
-const GREAT_SHAR_SIGN = '𒐲';
+const GREAT_SHAR = { value: 216_000, sign: '𒐲' };
 /** "Not": there is nothing to count. */
 const NOTHING = '𒉡';
 const HALF = '𒈦';
 const THIRD = '𒑚';
 const SPACE = '\u00a0';
+/** li-im, "thousand", and me, "hundred". */
+const THOUSAND = '𒇷𒅎';
+const HUNDRED = '𒈨';
 
 const below60 = (n: number) => TENS[Math.floor(n / 10)] + ONES[n % 10];
 
+/** Before the sign stands how often, and a space, or the numbers would run together. */
+function greatShars(count: number, isEnd: boolean): string {
+  if (!count) return '';
+  return (count > 1 ? sumerianWhole(count) + SPACE : '') + GREAT_SHAR.sign + (isEnd ? '' : SPACE);
+}
+
 function sumerianWhole(n: number): string {
-  const great = Math.floor(n / GREAT_SHAR);
-  let rest = n % GREAT_SHAR;
-  // before the sign stands how often, and a space, or the numbers would run together
-  let out = great ? (great > 1 ? sumerianWhole(great) + SPACE : '') + GREAT_SHAR_SIGN + (rest ? SPACE : '') : '';
+  let rest = n % GREAT_SHAR.value;
+  let written = greatShars(Math.floor(n / GREAT_SHAR.value), rest === 0);
   for (const [value, signs] of UNITS) {
     const count = Math.floor(rest / value);
-    if (count) out += signs[count - 1];
+    if (count) written += signs[count - 1];
     rest %= value;
   }
-  return out + below60(rest);
+  return written + below60(rest);
 }
 
 function akkadianWhole(n: number): string {
@@ -41,33 +53,24 @@ function akkadianWhole(n: number): string {
   const hundreds = Math.floor(n / 100) % 10;
   const rest = n % 100;
   return (
-    (thousands ? `${akkadianWhole(thousands)}𒇷𒅎` : '') + // li-im, "thousand"
-    (hundreds ? `${ONES[hundreds]}𒈨` : '') + // me, "hundred"
-    (rest >= 60 ? UNITS[3][1][0] + below60(rest - 60) : below60(rest))
+    (thousands ? akkadianWhole(thousands) + THOUSAND : '') +
+    (hundreds ? ONES[hundreds] + HUNDRED : '') +
+    (rest >= SIXTY ? SIXTIES[0] + below60(rest - SIXTY) : below60(rest))
   );
 }
 
-/**
- * Fractions are a sum of parts, as in Egypt: "igi 5 ĝal" is 1/5; a half and a third have signs. They are
- * rounded to hundredths, or to tenths if no three parts make them up.
- */
-function write(n: number, decimals: number, whole: (n: number) => string): string {
-  if (!Number.isFinite(n)) return String(n);
-  if (n < 0) return `−${write(-n, decimals, whole)}`;
-  const places = Math.min(decimals, 2);
-  const hundredths = Math.round(Number(n.toFixed(places)) * 100);
-  if (!hundredths) return NOTHING;
-  const top = hundredths % 100;
-  if (!top) return whole(hundredths / 100);
-  const fraction = parts(top, 100);
-  if (!fraction) return write(n, 1, whole);
-  return (
-    (hundredths > 100 ? whole(Math.floor(hundredths / 100)) : '') +
-    fraction.map((part) => (part === 2 ? HALF : part === 3 ? THIRD : `𒅆${whole(part)}𒅅`)).join('')
-  );
-}
+/** As in Egypt, a fraction is a sum of parts: "igi 5 ĝal" is 1/5; a half and a third have signs. */
+const cuneiformNumber = (whole: (n: number) => string) =>
+  numberWithParts({
+    whole,
+    part(n) {
+      if (n === 2) return HALF;
+      return n === 3 ? THIRD : `𒅆${whole(n)}𒅅`;
+    },
+    nothing: NOTHING,
+  });
 
 /** The number as Sumerian scribes wrote it. */
-export const sumerianNumber = (n: number, decimals = 2): string => write(n, decimals, sumerianWhole);
+export const sumerianNumber = cuneiformNumber(sumerianWhole);
 /** The number as Babylonian and Assyrian scribes wrote it. */
-export const akkadianNumber = (n: number, decimals = 2): string => write(n, decimals, akkadianWhole);
+export const akkadianNumber = cuneiformNumber(akkadianWhole);

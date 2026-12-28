@@ -83,7 +83,14 @@ function read(written: string, start: string, rest: string): Reading {
   const belongs =
     /^ (?:ال|[«“\u2066{\dA-Zα]|[a-z]+-)/u.test(rest) || joined.has(`${word.replace(/^[وفبكل](?=.{4})/u, '')} ${next}`);
   const owns = belongs || joined.has(`${word} ${next}`);
-  return { written, before, sound: found.at(-1)!, feminine, joined: feminine && !before.includes('al') && owns, an };
+  return {
+    written,
+    before,
+    sound: found[found.length - 1],
+    feminine,
+    joined: feminine && !before.includes('al') && owns,
+    an,
+  };
 }
 
 /** The text with every Arabic word written by `write`. */

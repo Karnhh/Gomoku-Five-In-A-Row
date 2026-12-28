@@ -13,6 +13,7 @@ export interface Syllable {
 
 const VOWEL_LETTERS: Record<string, string> = {
   ...{ अ: '', आ: 'ा', इ: 'ि', ई: 'ी', उ: 'ु', ऊ: 'ू', ऋ: 'ृ', ऍ: 'ॅ', ए: 'े', ऐ: 'ै', ऑ: 'ॉ', ओ: 'ो', औ: 'ौ' },
+  अॅ: 'ॅ',
 };
 const SYLLABLE = /([क-हऱळ]़?(?:्[क-हऱळ]़?)*)(्|[ा-ौॅॉृ]?)([ंँ]?)|(अॅ|[अ-औऍऑऋ])([ंँ]?)/y;
 
@@ -26,6 +27,8 @@ export interface Speech {
   bare?: string;
 }
 
+const signOf = (sign: string): string | null => (sign === '्' ? null : sign);
+
 function split(word: string): Syllable[] {
   const syllables: Syllable[] = [];
   SYLLABLE.lastIndex = 0;
@@ -33,30 +36,30 @@ function split(word: string): Syllable[] {
     const at = SYLLABLE.lastIndex;
     const found = SYLLABLE.exec(word);
     if (!found) throw new Error(`No syllable at "${word.slice(at)}" in "${word}"`);
-    const [, consonants = '', sign, dot, letter, letterDot] = found;
-    const vowel = letter === undefined ? (sign === '्' ? null : sign) : letter === 'अॅ' ? 'ॅ' : VOWEL_LETTERS[letter];
+    const [, consonants = '', sign = '', dot, letter, letterDot]: (string | undefined)[] = found;
+    const vowel = letter ? VOWEL_LETTERS[letter] : signOf(sign);
     syllables.push({ consonants, vowel, nasal: Boolean(dot || letterDot) });
   }
   return syllables;
 }
 
+/** Without the a between them, more than two consonants would meet. */
+const wouldCrowd = (syllable: Syllable, next: Syllable): boolean =>
+  syllable.consonants.includes('्') || /्(?!य$)/.test(next.consonants);
+
 /** Finds the silent a's from the end of the word. */
 function silenced(syllables: Syllable[], { isHeard = () => false, bare = '' }: Speech): Syllable[] {
-  for (let i = syllables.length - 1; i > 0; i--) {
-    const [before, syllable, next, after] = syllables.slice(i - 1, i + 3);
-    if (syllable.vowel !== '' || syllable.nasal || !syllable.consonants || before.vowel === null) continue;
-    const isLast = !next;
-    // between two vowels, unless three consonants would meet
-    const isBetween =
-      next &&
-      next.vowel !== null &&
-      next.consonants &&
-      !syllable.consonants.includes('्') &&
-      !/्(?!य$)/.test(next.consonants) &&
-      !isHeard(next, after);
-    if (isLast || isBetween || syllable.consonants === bare) syllable.vowel = null;
+  const spoken = [...syllables];
+  for (let i = spoken.length - 1; i > 0; i--) {
+    const [before, syllable] = [spoken[i - 1], spoken[i]];
+    const [next, after]: (Syllable | undefined)[] = [spoken[i + 1], spoken[i + 2]];
+    const hasOnlyA = syllable.vowel === '' && !syllable.nasal && syllable.consonants !== '';
+    if (!hasOnlyA || before.vowel === null) continue;
+    const isBetweenVowels = !!next?.consonants && next.vowel !== null;
+    const isSilent = !next || (isBetweenVowels && !wouldCrowd(syllable, next) && !isHeard(next, after));
+    if (isSilent || syllable.consonants === bare) spoken[i] = { ...syllable, vowel: null };
   }
-  return syllables;
+  return spoken;
 }
 
 /** Gives the syllables of a word as it is spoken. */

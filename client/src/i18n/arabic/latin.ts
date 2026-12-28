@@ -1,6 +1,6 @@
 // Arabic in Latin letters as people type it in chats ("Arabizi"): digits stand for the sounds Latin lacks, by
 // their looks: 2 for ء, 3 for ع, 7 for ح. Long vowels are written like short ones.
-import { firstLetters, upper } from '../capitals.ts';
+import { capitalsOf } from '../capitals.ts';
 import { eachWord, type Reading } from './reading.ts';
 
 const LETTERS: Record<string, string> = {
@@ -50,9 +50,6 @@ export const leftToRight = (text: string): string =>
 /** In Latin letters, with capitals where a sentence starts. */
 export function inLatin(text: string, english = ''): string {
   const turned = leftToRight(text).replaceAll('إكس أو', 'XO');
-  const starts = new Set([...turned.matchAll(firstLetters(english, '[\u0621-\u0652]'))].map(({ index }) => index));
-  return eachWord(turned, (word, at) => {
-    const latin = latinOf(word);
-    return starts.has(at) ? latin.replace(/^\p{L}/u, upper) : latin;
-  });
+  const capital = capitalsOf(turned, english, '[\u0621-\u0652]');
+  return eachWord(turned, (word, at) => capital(latinOf(word), at));
 }

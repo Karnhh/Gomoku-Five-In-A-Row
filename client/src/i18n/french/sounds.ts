@@ -140,8 +140,7 @@ export function soundsOf(word: string): string {
     if (!rule) throw new Error(`No sound for "${word.slice(at)}" in "${word}"`);
     const [letters, signs] = rule;
     const length = letters.lastIndex - at;
-    const taken = word.slice(at, at + length);
-    sounds += signs === '$1' ? taken[0] : signs === '$&' ? taken : signs;
+    sounds += signs.replace(/^\$&$/, word.slice(at, at + length)).replace(/^\$1$/, word[at]);
     at += length;
   }
   return sounds;
