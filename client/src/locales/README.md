@@ -12,7 +12,7 @@ A visitor downloads only the language they read, and that of their browser once 
 
 ## Add a language
 
-1. Add an entry to `allLanguages` in [`i18n/catalog.ts`](../i18n/catalog.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. Use one entry per script (e.g. `pa`, `pa-Arab`) or spelling. Use a private subtag such as `hrx-x-boll` if no registered tag fits. Give `english`, `numbersLike` and `pluralsLike` where browsers lack a name or the rules: Chrome knows few small languages.
+1. Add an entry to `allLanguages` in [`i18n/catalog.ts`](../i18n/catalog.ts) with its [BCP 47 tag](https://www.w3.org/International/articles/language-tags/), its own name and `draft: true`. Use one entry per script (e.g. `pa`, `pa-Arab`) or spelling. Use a private subtag such as `hrx-x-boll` if no registered tag fits. Give `english`, `numbersLike` and `pluralsLike` where browsers lack a name or the rules: Chrome knows few small languages. Give `otherTags` where browsers call the same language something else, as with N’Ko (`nqo`).
 2. Create a folder named after the tag. Start with one translated file using the keys from `en-US/`. Omit untranslated keys and files so the site can show English there. In `photo.cameraSideWords`, separate the words for the front and back cameras with a literal `|`.
 3. Run `npm run test:i18n` from the project root. It counts translated keys for each draft and checks placeholders, plural forms and script rules.
 4. Run `npm run dev` and select the draft from the language menu. Check numbers, text direction, fonts and the fallback for unfinished pages. Only the local development server and the Vercel preview of the `dev` branch include draft bundles.
@@ -229,7 +229,7 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 
 ## Languages in one way of writing
 
-These have one entry each. Their pages name the words chosen, the reader’s “you” and what a new text must mind: [Turkish](tr.md), [Finnish](fi.md), [Galician](gl.md), [Macedonian](mk.md), [Māori](mi.md), [Bemba](bem.md), [Jamaican Patois](jam.md), [Maithili](mai.md), [Inuktitut](iu-Latn.md), [Buryat](bua.md), [Marshallese](mh.md), [Chuukese](chk.md), [Nahuatl of the Eastern Huasteca](nhe.md).
+These have one entry each. Their pages name the words chosen, the reader’s “you” and what a new text must mind: [Turkish](tr.md), [Finnish](fi.md), [Galician](gl.md), [Macedonian](mk.md), [Māori](mi.md), [Bemba](bem.md), [Jamaican Patois](jam.md), [Maithili](mai.md), [Inuktitut](iu-Latn.md), [Buryat](bua.md), [Marshallese](mh.md), [Chuukese](chk.md), [Nahuatl of the Eastern Huasteca](nhe.md), [Slovenian](sl.md), [Icelandic](is.md), [Latgalian](ltg.md), [Kyrgyz](ky.md), [Sorani Kurdish](ckb.md), [Balochi](bal.md), [N’Ko](bm-Nkoo.md), [Sundanese](su.md), [Iban](iba.md), [Qʼeqchiʼ](kek.md).
 
 ## Dutch
 

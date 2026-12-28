@@ -120,7 +120,7 @@ export const allLanguages = [
   { code: 'gl', name: 'Galego', numbersLike: 'de', traits: ['small-tables', 'smaller-tables', 'paired-modes'] }, // 1.234,5; Chrome does not know it
   { code: 'sv', name: 'Svenska' },
   { code: 'fi', name: 'Suomi', traits: [...LONG_WORDS, 'paired-modes'] },
-  { code: 'is', name: 'Íslenska', numbersLike: 'de', pluralsLike: 'is', traits: LONG_WORDS }, // 1.234,5
+  { code: 'is', name: 'Íslenska', numbersLike: 'de', pluralsLike: 'is', traits: [...LONG_WORDS, 'paired-modes'] }, // 1.234,5
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
   { code: 'pl', name: 'Polski', traits: ['small-tables', 'smaller-tables'] },
   {
@@ -130,9 +130,9 @@ export const allLanguages = [
     letters: 'aļ',
     numbersLike: 'lv', // 10 000 and 0,45
     pluralsLike: 'id', // one form: the texts name what is counted first, as a label
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, 'paired-modes'],
   },
-  { code: 'sl', name: 'Slovenščina', letters: 'aš', numbersLike: 'de', traits: LONG_WORDS }, // 1.234,5; one, two, a few and more
+  { code: 'sl', name: 'Slovenščina', letters: 'aš', numbersLike: 'de', traits: [...LONG_WORDS, 'paired-modes-small'] }, // 1.234,5; one, two, a few and more
   { code: 'sr', name: 'Српски', traits: LONG_WORDS },
   { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)', traits: LONG_WORDS },
   { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de', traits: [...LONG_WORDS, 'paired-modes-small'] }, // 1.234,5; Chrome does not know it
@@ -234,7 +234,7 @@ export const allLanguages = [
     letters: 'aиү',
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
     code: 'ar', // with the digits 0–9, as in the texts
@@ -392,6 +392,7 @@ export const allLanguages = [
     code: 'bm-Nkoo', // the literary language of N'Ko, which Maninka, Bambara and Dyula readers share
     otherTags: ['nqo'],
     name: 'ߒߞߏ',
+    short: 'NQO',
     english: 'N’Ko',
     font: { family: 'NKo', letter: 'ߞ' },
     numbersLike: 'en-GB-u-nu-nkoo', // ߁,߂߃߄.߅
@@ -709,7 +710,7 @@ export const allLanguages = [
     name: 'Basa Sunda',
     numbersLike: 'id', // 10.000 and 0,45
     pluralsLike: 'id',
-    traits: LONG_WORDS,
+    traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
     code: 'iba',
@@ -717,6 +718,7 @@ export const allLanguages = [
     english: 'Iban',
     numbersLike: 'en-GB', // 1,234.5
     pluralsLike: 'id', // one form: a noun after a number does not change
+    traits: ['small-tables', 'smaller-tables', 'paired-modes'],
   },
   {
     code: 'tet',
@@ -840,7 +842,7 @@ export const allLanguages = [
     english: 'Qʼeqchiʼ',
     numbersLike: 'es-MX', // 1,234.5
     pluralsLike: 'id', // one form: a noun after a number stays as it is
-    traits: ['small-tables'],
+    traits: ['small-tables', ...PAIRED_MODES],
   },
   {
     code: 'egy-Egyp',
