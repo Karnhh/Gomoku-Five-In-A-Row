@@ -5,6 +5,9 @@
   /* The device's own font first. Chrome on a Mac picks its Arabic letters only from the first font,
      and falls back to one that tears 0.45 apart in Persian. */
   --font: system-ui, 'IBM Plex Sans Thai', 'Segoe UI', sans-serif;
+  /* A score can be a word, "win" or "loss". Arabic letters of one width come apart, so none of these fonts has them:
+     Chrome takes Arabic from the first that is named here, Safari from the device's own. */
+  --mono: 'IBM Plex Mono', system-ui, 'Geeza Pro', 'Segoe UI', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif;
 }
 [dir='rtl'] .brand {
   font-family: 'IBM Plex Sans Thai', sans-serif;
@@ -15,6 +18,10 @@
 [dir='rtl'] :is(.goban, .wood, svg text, .mono:not(.clock, summary *), code, pre) {
   direction: ltr;
   unicode-bidi: isolate;
+}
+/* The best move of a game tree is its first branch, on the left: where the tree is too wide, it opens there. */
+[dir='rtl'] .subtree-scroll {
+  direction: ltr;
 }
 /* The name "Gomoku." keeps its full stop at the end, on the side the text starts. */
 [dir='rtl'] .welcome h1 {
