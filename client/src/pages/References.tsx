@@ -98,6 +98,28 @@ const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sources: Wo
     wikipedia('eo'),
     { name: 'La Ŝava Alfabeto (J. W. Starling)', url: 'http://esperanto.us/sxava_alfabeto/' },
   ],
+  [
+    'az',
+    'Azərbaycanca',
+    wikipedia('az'),
+    wikipedia('azb'),
+    {
+      name: 'Aşıġ Arti Oġlı Defteri (S. Atalan, 2024)',
+      url: 'https://doi.org/10.12981/mahder.1513836',
+    },
+  ],
+  ['bik', 'Bikol', GATITOS, FINEWEB, wikipedia('bcl')],
+  [
+    'nus',
+    'Thok Nath',
+    GATITOS,
+    FINEWEB,
+    { name: 'OLDI Seed (CC BY-SA 4.0)', url: 'https://huggingface.co/datasets/openlanguagedata/oldi_seed' },
+    {
+      name: 'Nuer-English Dictionary (R. Huffman, 1929)',
+      url: 'https://archive.org/details/nuerenglishdicti00huffuoft',
+    },
+  ],
   ['ban', 'Basa Bali', GATITOS, FINEWEB, wikipedia('ban')],
   ['tet', 'Tetun', GATITOS, FINEWEB, wikipedia('tet')],
   ['tn', 'Setswana', SMOL, FINEWEB, wikipedia('tn')],
@@ -299,9 +321,9 @@ export default function References() {
             License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
-            Noto Sans Ethiopic, Noto Sans Gurmukhi, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Malayalam, Noto Sans
-            Ol Chiki, Noto Sans Tifinagh, Noto Sans Thaana (The Noto Project Authors)&nbsp;· SIL Open Font License
-            1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
+            Noto Sans Armenian, Noto Sans Ethiopic, Noto Sans Gurmukhi, Noto Sans Telugu, Noto Sans Kannada, Noto Sans
+            Malayalam, Noto Sans Ol Chiki, Noto Sans Tifinagh, Noto Sans Thaana (The Noto Project Authors)&nbsp;· SIL
+            Open Font License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
           </li>
           <li>
             Noto Sans Egyptian Hieroglyphs (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}

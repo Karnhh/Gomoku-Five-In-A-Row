@@ -87,6 +87,8 @@ const divided = (pattern: RegExp, labels?: string): LineRules => ({
 /** Behind a vowel or a vowel and a consonant, in front of one consonant with its vowel. */
 const syllables = (vowels: string, consonant = `[^${vowels}\\P{L}]`): RegExp =>
   new RegExp(`(?<=[\\p{L}’]{2}[${vowels}](?:${consonant})?)(?=${consonant}[${vowels}][\\p{L}’])`, 'giu');
+/** A stroke in front of a word says "not" in Nuer. A browser would let a line end behind it. */
+const NUER: LineRules = { ...BOTH_SIDES, words: [join(/(?<=^|[\s“(])(\/)(?!api)(?=\p{L})/gu)] };
 /** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
 const BASQUE_SYLLABLE = /(?<=\p{L}{2}[aeiou](?:[nsz]|l(?!l)|r(?!r))?)(?=(?:t[sxz]|rr|[^aeiou\P{L}])[aeiou]\p{L})/giu;
 /** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
@@ -135,6 +137,11 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  az: divided(syllables('aeəıioöuü'), '[Oo]yunçu'),
+  'az-Arab': BOTH_SIDES,
+  'az-Armn': { ...divided(syllables('աեէըիոօւ')), ownFullStop: true },
+  'az-Cyrl': divided(syllables('аеәыиоөуү'), '[Оо]јунчу'),
+  'az-Geor': divided(syllables('აეიოუ'), 'ოჲუნჩუ'),
   ban: divided(syllables('aeioué', '(?:ng|ny|[^aeiouéh\\P{L}])'), '[Pp]emain'),
   'ban-Bali': {
     ...bothSides('ᬧᭂᬫᬳᬶᬦ᭄'),
@@ -145,6 +152,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   bho: SENTENCES,
   'bho-Kthi': SENTENCES,
   'bho-Latn': divided(syllables('aeiou', '(?:chh|[^aeiou\\P{L}]h?)')),
+  bik: divided(syllables('aeiou', '(?:ng|[^aeiou\\P{L}])'), '[Pp]arakawat'),
+  'bik-Tglg': SENTENCES,
   bo: TIBETAN,
   'bo-x-ume': TIBETAN,
   dz: TIBETAN,
@@ -271,6 +280,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'kok-Modi': divided(KONKANI_AKSHARA),
   nl: DUTCH,
   'nl-Latf': DUTCH,
+  nus: NUER,
+  'nus-Arab': NUER,
   pa: SENTENCES,
   'pa-Arab': BOTH_SIDES,
   'pa-Deva': SENTENCES,

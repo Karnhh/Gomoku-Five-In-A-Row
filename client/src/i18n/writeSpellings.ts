@@ -4,10 +4,15 @@ import { inNabataean, inSafaitic, inSouthArabian } from './arabic/consonants.ts'
 import { inGreek } from './arabic/greek.ts';
 import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
+import { inArabic as azerbaijaniInArabic } from './azerbaijani/arabic.ts';
+import { inArmenian } from './azerbaijani/armenian.ts';
+import { inCyrillic } from './azerbaijani/cyrillic.ts';
+import { inGeorgian } from './azerbaijani/georgian.ts';
 import { inBalineseScript } from './balinese/script.ts';
 import { inIrulegi } from './basque/irulegi.ts';
 import { inKaithi } from './bhojpuri/kaithi.ts';
 import { inLatin as bhojpuriInLatin } from './bhojpuri/latin.ts';
+import { inBasahan } from './bikol/basahan.ts';
 import { withLongS } from './dutch/blackletter.ts';
 import { inRoman } from './dzongkha/roman.ts';
 import { inShavian } from './esperanto/shavian.ts';
@@ -15,6 +20,7 @@ import { inShorthand } from './french/shorthand.ts';
 import { inKannada, inMalayalam, inModi } from './konkani/brahmic.ts';
 import { inNawayathi } from './konkani/nawayathi.ts';
 import { inRomi } from './konkani/romi.ts';
+import { inArabic as nuerInArabic } from './nuer/arabic.ts';
 import { inDevanagari } from './punjabi/devanagari.ts';
 import { inLatin as punjabiInLatin } from './punjabi/latin.ts';
 import { inMahajani } from './punjabi/mahajani.ts';
@@ -40,9 +46,14 @@ export const SPELLED: Record<string, readonly [source: string, spell: (text: str
   'ar-Nbat': ['ar', inNabataean],
   'ar-Narb': ['ar', inSafaitic],
   'ar-Sarb': ['ar', inSouthArabian],
+  'az-Arab': ['az', azerbaijaniInArabic],
+  'az-Armn': ['az', inArmenian],
+  'az-Cyrl': ['az', inCyrillic],
+  'az-Geor': ['az', inGeorgian],
   'ban-Bali': ['ban', inBalineseScript],
   'bho-Kthi': ['bho', inKaithi],
   'bho-Latn': ['bho', bhojpuriInLatin],
+  'bik-Tglg': ['bik', inBasahan],
   'bo-Latn': ['bo', inWylie],
   'bo-Phag': ['bo', inPhagsPa],
   'bo-Soyo': ['bo', inSoyombo],
@@ -58,6 +69,7 @@ export const SPELLED: Record<string, readonly [source: string, spell: (text: str
   'kok-Mlym': ['kok', inMalayalam],
   'kok-Modi': ['kok', inModi],
   'nl-Latf': ['nl', withLongS],
+  'nus-Arab': ['nus', nuerInArabic],
   'pa-Arab': ['pa', inShahmukhi],
   'pa-Deva': ['pa', inDevanagari],
   'pa-Latn': ['pa', punjabiInLatin],

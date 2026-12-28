@@ -1,5 +1,5 @@
-/* Scripts that no device has a font for, each used by one entry of the language menu: Mahajani, Kaithi, Shavian and
-   Balinese. Latin letters, digits and signs keep the site's font. fonts.json says where the files come from. */
+/* Scripts that no device has a font for, each used by one entry of the language menu: Mahajani, Kaithi, Shavian,
+   Balinese, Basahan and the Arabic letters of the Sudan. Latin letters, digits and signs keep the site's font. fonts.json says where the files come from. */
 @font-face {
   font-family: 'Mahajani';
   src: url('./mahajani-400.woff2') format('woff2');
@@ -35,6 +35,27 @@
   font-display: block;
   unicode-range: U+1B00-1B7F, U+200C;
 }
+@font-face {
+  font-family: 'Basahan';
+  src: url('./basahan-400.woff2') format('woff2');
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+1700-171F, U+1735-1736;
+}
+@font-face {
+  font-family: 'Sudanic';
+  src: url('./sudanic-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200D;
+}
+@font-face {
+  font-family: 'Sudanic';
+  src: url('./sudanic-700.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200D;
+}
 [lang='pa-Mahj'] {
   --script: 'Mahajani';
   --line: 1.7;
@@ -51,15 +72,24 @@
   --script: 'Balinese';
   --line: 2.3; /* letters hang below letters, with their vowels around them */
 }
-:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali']) {
+[lang='bik-Tglg'] {
+  --script: 'Basahan';
+  --line: 1.9;
+}
+[lang='nus-Arab'] {
+  --script: 'Sudanic';
+  --line: 2.1; /* every vowel has its sign above or below */
+}
+:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali'], [lang='bik-Tglg'], [lang='nus-Arab']) {
   --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
   --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
 }
-:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali']) :is(p, li, .callout, dd, td) {
+:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali'], [lang='bik-Tglg'], [lang='nus-Arab'])
+  :is(p, li, .callout, dd, td) {
   line-height: var(--line);
 }
-:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali'])
+:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali'], [lang='bik-Tglg'], [lang='nus-Arab'])
   :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
   letter-spacing: normal !important;
 }

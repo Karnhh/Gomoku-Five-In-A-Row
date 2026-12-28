@@ -112,6 +112,36 @@ export const allLanguages = [
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
+  { code: 'az', name: 'Azərbaycanca', letters: 'aə', numbersLike: 'de', pluralsLike: 'id' }, // 1.234,5
+  {
+    code: 'az-Cyrl', // until 1991, and in Dagestan
+    name: 'Азәрбајҹанҹа',
+    english: 'Azerbaijani (Cyrillic)',
+    letters: 'aиә',
+    numbersLike: 'de',
+    pluralsLike: 'id',
+  },
+  {
+    code: 'az-Arab', // in Iran, where most of its speakers live
+    name: 'آذربایجانجا',
+    english: 'Azerbaijani (Arabic letters)',
+    numbersLike: 'de',
+    pluralsLike: 'id',
+  },
+  {
+    code: 'az-Armn', // the songbooks of poets, 18th and 19th centuries
+    name: 'Ազարբայջանջա',
+    english: 'Azerbaijani (Armenian letters)',
+    numbersLike: 'de',
+    pluralsLike: 'id',
+  },
+  {
+    code: 'az-Geor', // poems of Sayat-Nova, 18th century
+    name: 'აზერბაჲჯანჯა',
+    english: 'Azerbaijani (Georgian letters)',
+    numbersLike: 'de',
+    pluralsLike: 'id',
+  },
   {
     code: 'ar', // with the digits 0–9, as in the texts
     name: 'العربية',
@@ -273,6 +303,15 @@ export const allLanguages = [
     english: 'Tswana',
     letters: 'aš',
     numbersLike: 'en-GB-u-nu-latn', // 1,234.5
+  },
+  { code: 'nus', name: 'Thok Nath', english: 'Nuer', numbersLike: 'en-GB', pluralsLike: 'id' }, // 1,234.5
+  {
+    code: 'nus-Arab', // schoolbooks of the Sudan in the 1950s
+    name: 'ثٔك نَث',
+    english: 'Nuer (Arabic letters)',
+    font: { family: 'Sudanic', letter: 'ݧ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id',
   },
   { code: 'ti', name: 'ትግርኛ' },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
@@ -473,6 +512,15 @@ export const allLanguages = [
     english: 'Tetum',
     numbersLike: 'pt', // 1.234,5
     pluralsLike: 'id', // one form: a noun after a number does not change
+  },
+  { code: 'bik', name: 'Bikol', english: 'Bikol', numbersLike: 'en-GB', pluralsLike: 'id' }, // 1,234.5
+  {
+    code: 'bik-Tglg', // Basahan, before the Latin letters and beside them until the 19th century
+    name: 'ᜊᜒᜃᜓᜎ᜔',
+    english: 'Bikol (Basahan)',
+    font: { family: 'Basahan', letter: 'ᜊ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'id',
   },
   { code: 'yue', name: '廣東話' },
   { code: 'ja', name: '日本語' },

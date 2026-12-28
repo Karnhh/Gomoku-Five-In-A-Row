@@ -1,7 +1,7 @@
 // Balinese in its own script, with the eighteen letters that schools teach. A letter is a syllable with an a; signs
 // around it change the vowel or close the syllable, and a consonant without a vowel takes the next one below it, also
 // from the next word: the script has no spaces. The rules are those of "Pasang Aksara Bali".
-import { FORMULAS, MARKS } from '../markup.ts';
+import { pointedWith } from '../pointed.ts';
 import { spelledWords } from '../spelledWords.ts';
 
 const LETTERS: Record<string, string> = {
@@ -119,13 +119,10 @@ class Phrase {
   }
 }
 
-const POINTED: Record<string, string> = { ',': '᭞', ';': '᭞', '.': '᭟', ':': '᭝' };
-/** A mark that ends a phrase, but not those of a message or the one behind the number of a heading. */
-const PUNCTUATION = new RegExp(`(${MARKS.source}|${FORMULAS.source})|(?<!^\\d+)[,;.:](?=[\\s<”)}]|$)`, 'gu');
+const pointed = pointedWith({ ',': '᭞', ';': '᭞', '.': '᭟', ':': '᭝' });
 
 const spelled = spelledWords('\\w+(?:[ -]\\w+)*', (words) =>
   new Phrase(words.toLowerCase().split(/[ -]/).map(soundsOf)).toString(),
 );
 
-export const inBalineseScript = (text: string): string =>
-  spelled(text).replace(PUNCTUATION, (mark, kept?: string) => kept ?? POINTED[mark]);
+export const inBalineseScript = (text: string): string => pointed(spelled(text));

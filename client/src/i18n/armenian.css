@@ -1,0 +1,33 @@
+/* Armenian letters, in which one entry of the menu writes Azerbaijani. Every current system has a font for them. Only
+   where there is none (some Linux) the browser fetches Noto Sans Armenian from this site. Latin letters, digits and
+   signs keep the site's font. */
+@font-face {
+  font-family: 'Armenian';
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local('NotoSansArmenian-Regular'),
+    local('Noto Sans Armenian'),
+    local('Segoe UI'),
+    local('Mshtakan'),
+    url('@fontsource/noto-sans-armenian/files/noto-sans-armenian-armenian-400-normal.woff2') format('woff2');
+  unicode-range: U+0530-058F;
+}
+@font-face {
+  font-family: 'Armenian';
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local('NotoSansArmenian-SemiBold'),
+    local('NotoSansArmenian-Bold'),
+    local('Noto Sans Armenian Bold'),
+    local('Segoe UI Bold'),
+    local('Mshtakan Bold'),
+    url('@fontsource/noto-sans-armenian/files/noto-sans-armenian-armenian-600-normal.woff2') format('woff2');
+  unicode-range: U+0530-058F;
+}
+[lang='az-Armn'] {
+  --font: 'Armenian', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Armenian', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
