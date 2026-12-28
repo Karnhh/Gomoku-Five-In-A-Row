@@ -31,10 +31,6 @@
   --mono: 'IBM Plex Mono', 'Gurmukhi', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
 }
-/* The line along the top joins the letters of a word: any space between them would tear it. */
-[lang='pa'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
 /* Vowels stand above and below the letters. */
 [lang='pa'] :is(p, li, .callout) {
   line-height: 1.75;

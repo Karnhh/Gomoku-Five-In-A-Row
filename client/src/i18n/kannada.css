@@ -30,15 +30,11 @@
   --font: 'Kannada', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Kannada', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
-}
-/* The tight spacing of Latin headings makes these round letters touch. */
-:is(:lang(tcy), [lang='kok-Knda']) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
-/* Signs stand above the letters and whole letters below them. */
-:is(:lang(tcy), [lang='kok-Knda']) :is(p, li, .callout) {
-  line-height: 1.75;
-}
-:is(:lang(tcy), [lang='kok-Knda']) :is(h2, h3, summary, .btn, .seg button) {
-  line-height: 1.45;
+  /* Signs stand above the letters and whole letters below them. */
+  & :is(p, li, .callout) {
+    line-height: 1.75;
+  }
+  & :is(h2, h3, summary, .btn, .seg button) {
+    line-height: 1.45;
+  }
 }

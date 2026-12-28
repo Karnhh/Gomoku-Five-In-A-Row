@@ -7,7 +7,7 @@
   --font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
   --mono: ui-monospace, Menlo, Consolas, 'Roboto Mono', 'Noto Sans Mono', monospace;
   font-family: var(--font);
-}
-:is(:lang(bci, zgh-Latn), [lang='nus'] *):is(.brand, svg text, .anode-n, .anode-mark, .lg.key, .lg.block) {
-  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  & :is(.brand, svg text, .anode-n, .anode-mark, .lg.key, .lg.block) {
+    font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  }
 }

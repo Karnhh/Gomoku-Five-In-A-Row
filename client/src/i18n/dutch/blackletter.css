@@ -21,7 +21,3 @@
 [lang='nl-Latf'] :is(.brand, svg text, .anode-n, .anode-mark, .lg.key, .lg.block) {
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }
-/* The tight spacing of modern headings makes these letters touch. */
-[lang='nl-Latf'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}

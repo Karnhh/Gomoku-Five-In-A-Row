@@ -16,7 +16,8 @@ import {
 import { keepTogether } from '@gomoku/shared/text';
 import { loadOwnFont } from './fonts.ts';
 import { format, formatParts, writeList, writeNumber, type Values } from './format.ts';
-import { LANG_STORAGE_KEY, direction, type Lang } from './languages.ts';
+import { LANG_STORAGE_KEY, type Lang } from './languages.ts';
+import { markPage } from './markPage.ts';
 import { bundleId } from './files.ts';
 import { messages, partOf, type MessageKey } from './messages.ts';
 import { canReload } from '../newVersion.ts';
@@ -61,8 +62,7 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
 
   // Before the layout effects of the page, which measure texts in the font of the language.
   useInsertionEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = direction(lang);
+    markPage(document.documentElement, lang);
     document.title = translate(lang, 'common.siteTitle');
   }, [lang]);
 

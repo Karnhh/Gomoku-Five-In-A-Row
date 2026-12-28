@@ -85,14 +85,9 @@
   --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
   --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
-}
-:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali'], [lang='bik-Tglg'], [lang='nus-Arab'])
-  :is(p, li, .callout, dd, td) {
-  line-height: var(--line);
-}
-:is([lang='pa-Mahj'], [lang='bho-Kthi'], [lang='eo-Shaw'], [lang='ban-Bali'], [lang='bik-Tglg'], [lang='nus-Arab'])
-  :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
+  & :is(p, li, .callout, dd, td) {
+    line-height: var(--line);
+  }
 }
 /* The signs above and below a heading need room of their own. */
 [lang='ban-Bali'] :is(h1, h2, h3, summary):not(.welcome h1) {
@@ -103,16 +98,4 @@
 }
 [lang='ban-Bali'] :is(.btn, .seg button, .seg a) {
   line-height: 1.6;
-}
-/* The wide letters of Balinese and Basahan leave little room in the header of phones. */
-@media (max-width: 400px) {
-  :is([lang='ban-Bali'], [lang='bik-Tglg']) .nav a.link {
-    padding-inline: 3px;
-    font-size: 12px;
-  }
-}
-@media (max-width: 340px) {
-  :is([lang='ban-Bali'], [lang='bik-Tglg']) .nav a.link {
-    font-size: 11.5px;
-  }
 }

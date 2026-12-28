@@ -13,7 +13,3 @@
   --mono: 'IBM Plex Mono', 'Noto Sans Tifinagh', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
 }
-/* The tight spacing of Latin headings makes these wide letters touch. */
-:lang(zgh-Tfng) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}

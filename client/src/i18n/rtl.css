@@ -27,11 +27,6 @@
   }
 }
 
-/* Arabic letters join. Any extra or missing space between them breaks the word apart. */
-[dir='rtl'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
-
 /* The scenery is composed around the text, so it swaps sides with it, like a mirror image. */
 [dir='rtl'] .landing > [aria-hidden] {
   scale: -1 1;

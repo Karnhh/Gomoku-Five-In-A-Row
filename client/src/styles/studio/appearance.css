@@ -204,15 +204,26 @@
     padding-inline: 8px;
   }
 }
-/* Wide letters, or a long name of the language, in windows that are not wide. */
+/* Wide letters, or a long name of the language, in windows that are not wide, and on phones. */
 @media (min-width: 781px) and (max-width: 1080px) {
-  :is([lang='ban-Bali'], [lang='az-Armn'], [lang='az-Geor']) .nav a.link {
+  [data-traits~='small-menu-window'] .nav a.link {
     padding-inline: 5px;
     font-size: 13px;
   }
-  :is([lang='az-Armn'], [lang='az-Geor']) .lang-trigger {
+  [data-traits~='long-name'] .lang-trigger {
     padding-inline: 6px;
     font-size: 14px;
+  }
+}
+@media (max-width: 400px) {
+  [data-traits~='small-menu'] .nav a.link {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  [data-traits~='small-menu'] .nav a.link {
+    font-size: 11.5px;
   }
 }
 /* Phones: the code stands in for the name, so a long name never pushes the menu around. */

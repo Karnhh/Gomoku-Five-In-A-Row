@@ -47,9 +47,6 @@
   -webkit-text-stroke: 0.012em currentColor; /* the font has one weight, a thin one */
   overflow-wrap: break-word; /* scribes broke a line wherever it was full */
 }
-:lang(egy) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
 :lang(egy) :is(p, li, td, th, .page h1, h2, h3, summary, .callout, .thinking > span) {
   line-height: 1.75;
 }
@@ -64,27 +61,6 @@
   color: var(--seal);
 }
 
-/* What stays in letters sits on the line as on every other page: the name of the site, the code of
-   the language, and the names of the others in the menu but for those with a font of their own. */
-:lang(egy)
-  :is(
-    .brand,
-    .lang-code,
-    .lang-list
-      b:not(
-        [lang|='egy'],
-        [lang$='-Xsux'],
-        [lang$='-Maya'],
-        [lang*='-Runr'],
-        [lang|='ja'],
-        [lang|='yue'],
-        [lang|='ko'],
-        [lang|='och'],
-        [lang='th-x-laisue']
-      )
-  ) {
-  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
-}
 :lang(egy) :is(.brand, .welcome h1) {
   -webkit-text-stroke: 0;
 }

@@ -1,6 +1,34 @@
 // The site's languages in menu order, without any browser API: the build reads this list too.
 // To add one, see ../locales/README.md.
 
+/**
+ * What the letters or words of a language ask of the page. The page carries them in <html data-traits>, and the
+ * stylesheets go by them, so that no rule has a list of languages.
+ */
+export type Trait =
+  /** Shared by letters that touch, join or have a line in common: headings keep the spacing of the font. */
+  | 'natural-spacing'
+  /** Signs that look like no letters: what stays in letters keeps the font of the site. */
+  | 'signs'
+  /** Long words may be divided in narrow places, where shared/lineBreaks.ts marks them. */
+  | 'divided-words'
+  /** Tables in small type on phones, */
+  | 'small-tables'
+  /** and in smaller type on the narrowest ones. */
+  | 'smaller-tables'
+  /** The names of the four ways to play stand two by two on phones, */
+  | 'paired-modes'
+  /** only on the narrowest ones, */
+  | 'paired-modes-small'
+  /** or beside the settings on a phone on its side. */
+  | 'paired-modes-beside'
+  /** Small links in the header on phones, */
+  | 'small-menu'
+  /** or in windows that are not wide. */
+  | 'small-menu-window'
+  /** A name of the language that is long for the header in such a window. */
+  | 'long-name';
+
 /** One entry in the language menu. */
 export interface Language {
   /** BCP 47 tag; a language written in two scripts gets one entry per script (pa, pa-Arab). */
@@ -19,11 +47,18 @@ export interface Language {
   numbersLike?: string;
   /** A language with the same plural forms, if browsers have no plural rules for this one. */
   pluralsLike?: string;
+  /** What its letters or words ask of the page. */
+  traits?: readonly Trait[];
   /** The language whose folder it shows, if only the hand differs: the same letters in another font. */
   texts?: string;
   /** Still being translated: shown on local and dev sites only. */
   draft?: boolean;
 }
+
+/** Long words, as in languages that put endings upon endings. */
+const LONG_WORDS = ['divided-words', 'small-tables', 'smaller-tables'] as const;
+/** Long names for the ways to play. */
+const PAIRED_MODES = ['paired-modes', 'paired-modes-beside'] as const;
 
 /** Every language in the menu. Each has a folder in locales/, or names the one it shows. */
 export const allLanguages = [
@@ -36,10 +71,11 @@ export const allLanguages = [
     font: { family: 'Lai Sue Thai', letter: 'ก' },
     numbersLike: 'th-u-nu-thai',
     pluralsLike: 'th',
+    traits: ['natural-spacing'],
   },
   { code: 'en-US', name: 'English (US)' },
   { code: 'en-GB', name: 'English (UK)' },
-  { code: 'de', name: 'Deutsch' },
+  { code: 'de', name: 'Deutsch', traits: ['small-tables'] },
   { code: 'nl', name: 'Nederlands' },
   {
     code: 'nl-Latf', // the letters of Dutch books until the 18th century
@@ -47,14 +83,16 @@ export const allLanguages = [
     short: 'NL',
     english: 'Dutch (blackletter)',
     font: { family: 'Blackletter', letter: 'ſ' },
+    traits: ['natural-spacing'],
   },
-  { code: 'fr', name: 'Français' },
+  { code: 'fr', name: 'Français', traits: ['small-tables'] },
   {
     code: 'fr-Dupl', // the shorthand of Émile Duployé, which writes sounds; taught from 1860 on
     name: '𛰄𛰋𛱤𛰜𛱇',
     short: 'Dupl',
     english: 'French (Duployan shorthand)',
     font: { family: 'Duployan', letter: '𛰂' },
+    traits: ['small-tables'],
   },
   {
     code: 'fr-x-civilite', // the handwriting of the 16th century as the type of children's books, used until the 19th
@@ -63,8 +101,9 @@ export const allLanguages = [
     english: 'French (Civilité)',
     font: { family: 'Civilite', letter: 'ſ' },
     texts: 'fr',
+    traits: ['small-tables', 'natural-spacing'],
   },
-  { code: 'eu', name: 'Euskara', numbersLike: 'de' }, // 1.234,5; Chrome does not know it
+  { code: 'eu', name: 'Euskara', numbersLike: 'de', traits: LONG_WORDS }, // 1.234,5; Chrome does not know it
   {
     code: 'eu-x-irulegi', // the signs of the Hand of Irulegi, 1st century BC; the script has no place in Unicode
     name: 'ｅｕＳｋａｒａ',
@@ -72,12 +111,13 @@ export const allLanguages = [
     english: 'Basque (signs of Irulegi)',
     numbersLike: 'de',
     font: { family: 'Irulegi', letter: 'ａ' },
+    traits: [...LONG_WORDS, 'natural-spacing'],
   },
   { code: 'sv', name: 'Svenska' },
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
-  { code: 'pl', name: 'Polski' },
-  { code: 'sr', name: 'Српски' },
-  { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)' },
+  { code: 'pl', name: 'Polski', traits: ['small-tables'] },
+  { code: 'sr', name: 'Српски', traits: LONG_WORDS },
+  { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)', traits: LONG_WORDS },
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'it', name: 'Italiano' },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
@@ -87,6 +127,7 @@ export const allLanguages = [
     english: 'Hunsrik, phonetic',
     numbersLike: 'pt',
     pluralsLike: 'de',
+    traits: ['small-tables', 'paired-modes-small', 'paired-modes-beside'],
   },
   {
     code: 'hrx-x-boll', // Boll's spelling; the registry has no variant of hrx, so the tag is a private one
@@ -94,8 +135,16 @@ export const allLanguages = [
     english: 'Hunsrik, German style',
     numbersLike: 'pt',
     pluralsLike: 'de',
+    traits: ['small-tables', 'paired-modes-small', 'paired-modes-beside'],
   },
-  { code: 'eo', name: 'Esperanto', letters: 'aŝ', numbersLike: 'fr', pluralsLike: 'de' }, // 1 234,5
+  {
+    code: 'eo',
+    name: 'Esperanto',
+    letters: 'aŝ',
+    numbersLike: 'fr',
+    pluralsLike: 'de',
+    traits: ['divided-words', 'small-tables', ...PAIRED_MODES],
+  }, // 1 234,5
   {
     code: 'eo-Shaw', // the alphabet named after Shaw, as John Wesley Starling arranged it for Esperanto
     name: '𐑧𐑕𐑐𐑧𐑮𐑨𐑵𐑑𐑩',
@@ -103,6 +152,7 @@ export const allLanguages = [
     font: { family: 'Shavian', letter: '𐑧' },
     numbersLike: 'fr',
     pluralsLike: 'de',
+    traits: ['divided-words', 'small-tables', ...PAIRED_MODES, 'natural-spacing'],
   },
   {
     code: 'udm',
@@ -118,6 +168,7 @@ export const allLanguages = [
     letters: 'aə',
     numbersLike: 'de-u-nu-latn', // 1.234,5; Chrome says it knows the language, but writes 1,234.5
     pluralsLike: 'id',
+    traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
     code: 'az-Cyrl', // until 1991, and in Dagestan
@@ -126,6 +177,7 @@ export const allLanguages = [
     letters: 'aиә',
     numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
+    traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
     code: 'az-Arab', // in Iran, where most of its speakers live
@@ -133,6 +185,7 @@ export const allLanguages = [
     english: 'Azerbaijani (Arabic letters)',
     numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
+    traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
     code: 'az-Armn', // the songbooks of poets, 18th and 19th centuries
@@ -140,6 +193,7 @@ export const allLanguages = [
     english: 'Azerbaijani (Armenian letters)',
     numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
+    traits: [...LONG_WORDS, 'paired-modes', 'small-menu-window', 'long-name'],
   },
   {
     code: 'az-Geor', // poems of Sayat-Nova, 18th century
@@ -147,6 +201,7 @@ export const allLanguages = [
     english: 'Azerbaijani (Georgian letters)',
     numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
+    traits: [...LONG_WORDS, 'paired-modes-small', 'small-menu-window', 'long-name'],
   },
   {
     code: 'ar', // with the digits 0–9, as in the texts
@@ -158,6 +213,7 @@ export const allLanguages = [
     name: '3arabi',
     english: 'Arabic (chat letters)',
     numbersLike: 'ar-Latn-u-nu-latn',
+    traits: ['small-tables'],
   },
   {
     code: 'ar-x-kufic', // the oldest Arabic letters, without dots
@@ -186,6 +242,7 @@ export const allLanguages = [
     english: 'Arabic (Samaritan)',
     font: { family: 'Samaritan', letter: 'ࠀ' },
     numbersLike: 'ar-Samr-u-nu-latn',
+    traits: ['paired-modes-small'],
   },
   {
     code: 'ar-Grek', // as in a psalm from the 8th century
@@ -193,6 +250,7 @@ export const allLanguages = [
     english: 'Arabic (Greek letters)',
     font: { family: 'Psalm Greek', letter: 'ὑ' },
     numbersLike: 'ar-Grek-u-nu-latn',
+    traits: ['small-tables'],
   },
   {
     code: 'ar-Nbat',
@@ -219,7 +277,7 @@ export const allLanguages = [
   { code: 'ur', name: 'اردو' },
   { code: 'ur-Latn', name: 'Roman Urdu', english: 'Urdu (Latin letters)' },
   // Punjabi counts in lakhs, 12,34,567.8, in India; not every browser knows
-  { code: 'pa', name: 'ਪੰਜਾਬੀ', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'hi' },
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'hi', traits: ['natural-spacing'] },
   {
     code: 'pa-Arab',
     name: 'پنجابی',
@@ -240,6 +298,7 @@ export const allLanguages = [
     english: 'Punjabi (Devanagari)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'hi',
+    traits: ['natural-spacing'],
   },
   {
     code: 'pa-Mahj', // the account books of merchants, until the 20th century
@@ -249,6 +308,7 @@ export const allLanguages = [
     font: { family: 'Mahajani', letter: '𑅨' },
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'hi',
+    traits: ['natural-spacing'],
   },
   {
     code: 'zgh-Tfng',
@@ -257,6 +317,7 @@ export const allLanguages = [
     font: { family: 'Noto Sans Tifinagh', letter: 'ⴰ' },
     numbersLike: 'fr', // 1 234,5
     pluralsLike: 'id', // one form: a number is joined to the noun by ⵏ
+    traits: ['natural-spacing'],
   },
   {
     code: 'zgh-Latn',
@@ -272,7 +333,7 @@ export const allLanguages = [
     numbersLike: 'fr',
     pluralsLike: 'id',
   },
-  { code: 'ka', name: 'ქართული', numbersLike: 'pl' }, // 85 821,5; Chrome does not know it
+  { code: 'ka', name: 'ქართული', numbersLike: 'pl', traits: ['divided-words', 'small-tables', ...PAIRED_MODES] }, // 85 821,5; Chrome does not know it
   {
     code: 'bci',
     name: 'Wawle',
@@ -285,14 +346,24 @@ export const allLanguages = [
     name: 'siSwati',
     english: 'Swati',
     numbersLike: 'af', // 1 234,5
+    traits: PAIRED_MODES,
   },
-  { code: 'tum', name: 'Citumbuka', english: 'Tumbuka', letters: 'aŵ', numbersLike: 'en-GB', pluralsLike: 'sw' },
+  {
+    code: 'tum',
+    name: 'Citumbuka',
+    english: 'Tumbuka',
+    letters: 'aŵ',
+    numbersLike: 'en-GB',
+    pluralsLike: 'sw',
+    traits: ['small-tables', 'smaller-tables'],
+  },
   {
     code: 'tum-x-old', // the spelling of newspapers and of the Wikipedia
     name: 'Chitumbuka',
     english: 'Tumbuka (older spelling)',
     numbersLike: 'en-GB',
     pluralsLike: 'sw',
+    traits: ['small-tables', 'smaller-tables'],
   },
   {
     code: 'tum-Mwgo', // the code its proposal asks for
@@ -302,6 +373,7 @@ export const allLanguages = [
     font: { family: 'Mwangwego', letter: '\u{16e00}' },
     numbersLike: 'en-GB',
     pluralsLike: 'sw',
+    traits: ['small-tables', 'smaller-tables'],
   },
   {
     code: 'tn',
@@ -310,7 +382,7 @@ export const allLanguages = [
     letters: 'aš',
     numbersLike: 'en-GB-u-nu-latn', // 1,234.5
   },
-  { code: 'nus', name: 'Thok Nath', english: 'Nuer', numbersLike: 'en-GB', pluralsLike: 'id' }, // 1,234.5
+  { code: 'nus', name: 'Thok Nath', english: 'Nuer', numbersLike: 'en-GB', pluralsLike: 'id', traits: PAIRED_MODES }, // 1,234.5
   {
     code: 'nus-Arab', // schoolbooks of the Sudan in the 1950s
     name: 'ثٔك نَث',
@@ -318,10 +390,18 @@ export const allLanguages = [
     font: { family: 'Sudanic', letter: 'ݧ' },
     numbersLike: 'en-GB',
     pluralsLike: 'id',
+    traits: [...PAIRED_MODES, 'natural-spacing'],
   },
-  { code: 'ti', name: 'ትግርኛ' },
-  { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva' },
-  { code: 'bho', name: 'भोजपुरी', english: 'Bhojpuri', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'id' }, // one form: a noun after a number stays as it is
+  { code: 'ti', name: 'ትግርኛ', traits: [...PAIRED_MODES, 'natural-spacing'] },
+  { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva', traits: ['smaller-tables', 'natural-spacing'] },
+  {
+    code: 'bho',
+    name: 'भोजपुरी',
+    english: 'Bhojpuri',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'id',
+    traits: ['divided-words', 'natural-spacing'],
+  }, // one form: a noun after a number stays as it is
   {
     code: 'bho-Kthi', // the hand of the scribes of Bihar, until the 20th century
     name: '𑂦𑂷𑂔𑂣𑂳𑂩𑂲',
@@ -330,6 +410,7 @@ export const allLanguages = [
     font: { family: 'Kaithi', letter: '𑂦' },
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'id',
+    traits: ['divided-words', 'natural-spacing'],
   },
   {
     code: 'bho-Latn',
@@ -337,15 +418,24 @@ export const allLanguages = [
     english: 'Bhojpuri (Latin letters)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'id',
+    traits: ['divided-words', 'small-tables'],
   },
   // Konkani counts in lakhs, 12,34,567.8; not every browser knows
-  { code: 'kok', name: 'कोंकणी', english: 'Konkani', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'mr' }, // browsers take "gom", Goan Konkani, for this
+  {
+    code: 'kok',
+    name: 'कोंकणी',
+    english: 'Konkani',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'mr',
+    traits: [...LONG_WORDS, 'natural-spacing'],
+  }, // browsers take "gom", Goan Konkani, for this
   {
     code: 'kok-Latn',
     name: 'Konknni',
     english: 'Konkani (Roman letters)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'mr',
+    traits: LONG_WORDS,
   }, // Romi, printed in Goa since 1622
   {
     code: 'kok-Knda',
@@ -353,6 +443,7 @@ export const allLanguages = [
     english: 'Konkani (Kannada script)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'mr',
+    traits: [...LONG_WORDS, 'natural-spacing'],
   }, // in Karnataka
   {
     code: 'kok-Mlym', // in Kerala
@@ -360,6 +451,7 @@ export const allLanguages = [
     english: 'Konkani (Malayalam script)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'mr',
+    traits: [...LONG_WORDS, 'paired-modes', 'natural-spacing'],
   },
   {
     code: 'kok-Arab',
@@ -367,6 +459,7 @@ export const allLanguages = [
     english: 'Konkani (Nawayathi, Arabic letters)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'mr',
+    traits: LONG_WORDS,
   }, // around Bhatkal
   {
     code: 'kok-Modi', // the running hand of the old offices
@@ -375,6 +468,7 @@ export const allLanguages = [
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'mr',
     font: { family: 'Modi', letter: '𑘎' },
+    traits: [...LONG_WORDS, 'natural-spacing'],
   },
   {
     code: 'kok-x-kandevi', // the village books of Goa until the 18th century: the same texts in another font
@@ -385,10 +479,18 @@ export const allLanguages = [
     pluralsLike: 'mr',
     font: { family: 'Kandevi', letter: 'क' },
     texts: 'kok',
+    traits: [...LONG_WORDS, 'natural-spacing'],
   },
-  { code: 'te', name: 'తెలుగు' },
+  { code: 'te', name: 'తెలుగు', traits: ['natural-spacing'] },
   // its own letters, Tigalari, are used no more: people write Tulu with those of Kannada
-  { code: 'tcy', name: 'ತುಳು', english: 'Tulu', numbersLike: 'en-GB-u-nu-latn', pluralsLike: 'kn' },
+  {
+    code: 'tcy',
+    name: 'ತುಳು',
+    english: 'Tulu',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'kn',
+    traits: ['natural-spacing'],
+  },
   {
     code: 'sat',
     name: 'ᱥᱟᱱᱛᱟᱲᱤ',
@@ -396,6 +498,7 @@ export const allLanguages = [
     font: { family: 'Noto Sans Ol Chiki', letter: 'ᱚ' },
     numbersLike: 'en-u-nu-olck', // ᱑,᱒᱓᱔.᱕
     pluralsLike: 'he', // one, two and more
+    traits: ['natural-spacing'],
   },
   {
     code: 'dv',
@@ -487,6 +590,7 @@ export const allLanguages = [
     english: 'Dzongkha (Latin)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'id', // one form: a noun after a number does not change
+    traits: ['small-tables'],
   },
   {
     code: 'cnh',
@@ -503,7 +607,14 @@ export const allLanguages = [
     numbersLike: 'id', // 10.000 and 0,45
     pluralsLike: 'id', // one form
   },
-  { code: 'ban', name: 'Basa Bali', english: 'Balinese', numbersLike: 'id', pluralsLike: 'id' },
+  {
+    code: 'ban',
+    name: 'Basa Bali',
+    english: 'Balinese',
+    numbersLike: 'id',
+    pluralsLike: 'id',
+    traits: [...LONG_WORDS, 'paired-modes-small', 'paired-modes-beside'],
+  },
   {
     code: 'ban-Bali',
     name: 'ᬩᬲᬩᬮᬶ',
@@ -511,6 +622,14 @@ export const allLanguages = [
     font: { family: 'Balinese', letter: 'ᬩ' },
     numbersLike: 'id',
     pluralsLike: 'id',
+    traits: [
+      ...LONG_WORDS,
+      'paired-modes',
+      'paired-modes-beside',
+      'small-menu',
+      'small-menu-window',
+      'natural-spacing',
+    ],
   },
   {
     code: 'tet',
@@ -518,8 +637,16 @@ export const allLanguages = [
     english: 'Tetum',
     numbersLike: 'pt', // 1.234,5
     pluralsLike: 'id', // one form: a noun after a number does not change
+    traits: LONG_WORDS,
   },
-  { code: 'bik', name: 'Bikol', english: 'Bikol', numbersLike: 'en-GB', pluralsLike: 'id' }, // 1,234.5
+  {
+    code: 'bik',
+    name: 'Bikol',
+    english: 'Bikol',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id',
+    traits: [...LONG_WORDS, ...PAIRED_MODES],
+  }, // 1,234.5
   {
     code: 'bik-Tglg', // Basahan, before the Latin letters and beside them until the 19th century
     name: 'ᜊᜒᜃᜓᜎ᜔',
@@ -527,10 +654,11 @@ export const allLanguages = [
     font: { family: 'Basahan', letter: 'ᜊ' },
     numbersLike: 'en-GB',
     pluralsLike: 'id',
+    traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu', 'natural-spacing'],
   },
-  { code: 'yue', name: '廣東話' },
-  { code: 'ja', name: '日本語' },
-  { code: 'ko', name: '한국어' },
+  { code: 'yue', name: '廣東話', traits: ['natural-spacing'] },
+  { code: 'ja', name: '日本語', traits: ['natural-spacing'] },
+  { code: 'ko', name: '한국어', traits: ['natural-spacing'] },
   {
     code: 'sm',
     name: 'Gagana Sāmoa',
@@ -559,24 +687,28 @@ export const allLanguages = [
     english: 'Yucatec Maya',
     numbersLike: 'es-MX', // 1,234.5
     pluralsLike: 'id', // one form: a word after the number shows what is counted
+    traits: ['small-tables'],
   },
   {
     code: 'egy-Egyp',
     name: '𓂋𓏤𓈖𓆎𓅓𓏏𓊖',
     english: 'Ancient Egyptian',
     font: { family: 'Noto Sans Egyptian Hieroglyphs', letter: '𓂋' },
+    traits: ['signs', 'natural-spacing'],
   },
   {
     code: 'sux-Xsux',
     name: '𒅴𒂠', // "tongue of the land"
     english: 'Sumerian',
     font: { family: 'Noto Sans Cuneiform', letter: '𒅴' },
+    traits: ['signs', 'natural-spacing'],
   },
   {
     code: 'akk-Xsux',
     name: '𒀝𒅗𒁺𒌑',
     english: 'Akkadian',
     font: { family: 'Noto Sans Cuneiform', letter: '𒀝' },
+    traits: ['signs', 'natural-spacing'],
   },
   {
     code: 'got-Runr', // the eldest row, as on the ring of Pietroassa
@@ -584,6 +716,7 @@ export const allLanguages = [
     short: 'Goth',
     english: 'Gothic (Elder Futhark)',
     font: { family: 'Runes', letter: 'ᚱ' },
+    traits: ['signs'],
   },
   {
     code: 'ang-Runr', // the English row
@@ -591,6 +724,7 @@ export const allLanguages = [
     short: 'Engl',
     english: 'Old English (Futhorc)',
     font: { family: 'Runes', letter: 'ᚱ' },
+    traits: ['signs'],
   },
   {
     code: 'non-Runr-x-long', // the younger row, on most rune stones
@@ -598,6 +732,7 @@ export const allLanguages = [
     short: 'Long',
     english: 'Old Norse (long-branch runes)',
     font: { family: 'Runes', letter: 'ᚱ' },
+    traits: ['signs'],
   },
   {
     code: 'non-Runr-x-short', // the younger row, quicker to carve, as on the Rök stone
@@ -605,6 +740,7 @@ export const allLanguages = [
     short: 'Twig',
     english: 'Old Norse (short-twig runes)',
     font: { family: 'Runes', letter: 'ᚱ' },
+    traits: ['signs'],
   },
   {
     code: 'non-Runr-x-stavelos', // Hälsingland: the short twigs without their staves
@@ -612,6 +748,7 @@ export const allLanguages = [
     short: 'Häls',
     english: 'Old Norse (staveless runes)',
     font: { family: 'Runes Staveless', letter: 'ᚱ' },
+    traits: ['signs'],
   },
   {
     code: 'non-Runr-x-medieval', // a rune for every letter
@@ -619,6 +756,7 @@ export const allLanguages = [
     short: 'Med',
     english: 'Old Norse (medieval runes)',
     font: { family: 'Runes', letter: 'ᚱ' },
+    traits: ['signs'],
   },
   {
     code: 'sv-Runr-x-dalrunor', // Dalarna, until the 20th century
@@ -628,6 +766,7 @@ export const allLanguages = [
     font: { family: 'Runes Dalarna', letter: 'ᚱ' },
     numbersLike: 'sv',
     pluralsLike: 'sv',
+    traits: ['signs'],
   },
   {
     code: 'och-x-early', // the scribes of King Wu Ding, about 1200 BC; the script has no code of its own
@@ -636,6 +775,7 @@ export const allLanguages = [
     english: 'Old Chinese (oracle bones, early)',
     font: { family: 'Oracle Bone Early', letter: '貞' },
     pluralsLike: 'id', // one form
+    traits: ['signs', 'natural-spacing'],
   },
   {
     code: 'och-x-late', // those of the last Shang kings, about 1050 BC: the same texts, some signs in other shapes
@@ -645,6 +785,7 @@ export const allLanguages = [
     font: { family: 'Oracle Bone Late', letter: '貞' },
     texts: 'och-x-early',
     pluralsLike: 'id', // one form
+    traits: ['signs', 'natural-spacing'],
   },
   {
     code: 'yua-Maya', // the same language in the signs of the ancient cities
@@ -653,6 +794,7 @@ export const allLanguages = [
     english: 'Maya glyphs',
     font: { family: 'Maya Blocks', letter: 'ａ' },
     pluralsLike: 'id',
+    traits: ['small-tables', 'signs', 'natural-spacing'],
   },
 ] as const satisfies readonly Language[];
 

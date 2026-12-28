@@ -42,37 +42,6 @@ html[lang$='-Maya'] :not(.brand, code, a) {
 html[lang$='-Maya'] a[href^='http'] {
   overflow-wrap: break-word;
 }
-/* Two signs make a block: space between letters would push them apart. */
-html[lang$='-Maya'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
 html[lang$='-Maya'] :is(p, li, td, th, .page h1, h2, h3, summary, .callout, .thinking > span) {
   line-height: 1.75;
-}
-
-/* What stays in letters sits on the line as on every other page: the name of the site, the code of
-   the language, and the names of the others in the menu but for those with a font of their own. */
-html[lang$='-Maya']
-  :is(
-    .brand,
-    .lang-code,
-    .lang-list
-      b:not(
-        [lang$='-Maya'],
-        [lang$='-Xsux'],
-        [lang|='egy'],
-        [lang*='-Runr'],
-        [lang|='ja'],
-        [lang|='yue'],
-        [lang|='ko'],
-        [lang|='och'],
-        [lang='th-x-laisue']
-      )
-  ) {
-  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
-}
-/* So do the numbers on the stones of the player cards, and the check mark of a player who is ready. */
-html[lang$='-Maya'] .ready-mark,
-html[lang$='-Maya'] .chip-stone::after {
-  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }

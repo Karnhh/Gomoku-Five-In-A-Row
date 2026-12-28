@@ -230,7 +230,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       // endings joined to Latin letters or digits: "AI-ის", "9-ვე"
       join(/([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ა-ჰ])/gu),
       // No browser knows where to divide a Georgian word. Soft hyphens mark the places, two letters from either
-      // end at least; client/src/i18n/georgian.css says which parts of a page may use them.
+      // end at least; client/src/i18n/traits.css says which parts of a page may use them.
       [
         /[ა-ჰ]{7,}/g,
         (word) =>

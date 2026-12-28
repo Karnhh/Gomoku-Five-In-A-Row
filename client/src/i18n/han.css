@@ -56,18 +56,14 @@
   font-family: var(--font);
   line-break: strict; /* no small kana, long-vowel mark or closing mark at the start of a line */
   overflow-wrap: anywhere;
-}
-/* Digits centered by their cap height (see styles.css) need the metrics of their own font, and the
-   logo stays where it is in every language. */
-:is(:lang(ja), :lang(yue)) :is(.brand, svg text, .anode-n, .anode-mark, .arch-verdict, .lg.key, .lg.block) {
-  font-family: var(--latin-first);
-}
-/* The tight spacing of Latin headings makes square letters touch. */
-:is(:lang(ja), :lang(yue)) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
-:is(:lang(ja), :lang(yue)) :is(p, li, .callout) {
-  line-height: 1.8;
+  /* Digits centered by their cap height (see styles.css) need the metrics of their own font, and the
+     logo stays where it is in every language. */
+  & :is(.brand, svg text, .anode-n, .anode-mark, .arch-verdict, .lg.key, .lg.block) {
+    font-family: var(--latin-first);
+  }
+  & :is(p, li, .callout) {
+    line-height: 1.8;
+  }
 }
 /* Short texts break between phrases, not inside a word, where the browser can tell them apart: Chrome
    can in Japanese. Running text breaks anywhere, as in a book. */

@@ -22,24 +22,8 @@
 }
 /* The names of the languages in the menu that have no font of their own. Here and below html[lang]
    and not :lang(): Safari does not match a tag with an x in :lang(). */
-html[lang='th-x-laisue']
-  .lang-list
-  b:not(
-    [lang='th-x-laisue'],
-    [lang|='egy'],
-    [lang$='-Xsux'],
-    [lang$='-Maya'],
-    [lang*='-Runr'],
-    [lang|='ja'],
-    [lang|='yue'],
-    [lang|='ko'],
-    [lang|='och']
-  ) {
+:where(html[lang='th-x-laisue'] .lang-list b) {
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
-}
-/* Letters stand side by side, vowels too: spacing meant for Latin capitals would tear words apart. */
-html[lang='th-x-laisue'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
 }
 /* Numbered lists count like the sentences. */
 html[lang='th-x-laisue'] :is(.steps, ol.t-list, .refs-list) {
