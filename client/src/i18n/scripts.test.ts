@@ -1,5 +1,5 @@
-// Languages that this site writes in several scripts: Arabic, Balinese, Basque, Bhojpuri, Esperanto,
-// French, Konkani, Punjabi, Serbian, Tumbuka, Tibetan and Dzongkha.
+// Languages that this site writes in several scripts: Arabic, Azerbaijani, Balinese, Basque, Bhojpuri, Bikol, Esperanto,
+// French, Konkani, Nuer, Punjabi, Serbian, Tumbuka, Tibetan and Dzongkha.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -7,10 +7,15 @@ import { inNabataean, inSafaitic, inSouthArabian } from './arabic/consonants.ts'
 import { inGreek } from './arabic/greek.ts';
 import { inLatin } from './arabic/latin.ts';
 import { inHebrew, inKufic, inSamaritan, inSyriac } from './arabic/sisters.ts';
+import { inArabic as azerbaijaniInArabic } from './azerbaijani/arabic.ts';
+import { inArmenian } from './azerbaijani/armenian.ts';
+import { inCyrillic } from './azerbaijani/cyrillic.ts';
+import { inGeorgian } from './azerbaijani/georgian.ts';
 import { inBalineseScript } from './balinese/script.ts';
 import { inIrulegi } from './basque/irulegi.ts';
 import { inKaithi } from './bhojpuri/kaithi.ts';
 import { inLatin as bhojpuriInLatin } from './bhojpuri/latin.ts';
+import { inBasahan } from './bikol/basahan.ts';
 import { allLanguages, folderOf, type Language } from './catalog.ts';
 import { inRoman } from './dzongkha/roman.ts';
 import { inShavian } from './esperanto/shavian.ts';
@@ -20,6 +25,7 @@ import { inKannada, inMalayalam, inModi } from './konkani/brahmic.ts';
 import { inNawayathi } from './konkani/nawayathi.ts';
 import { inRomi } from './konkani/romi.ts';
 import { direction, numberLocales } from './languages.ts';
+import { inArabic as nuerInArabic } from './nuer/arabic.ts';
 import { ABBREVIATIONS, NAMES } from './properNames.ts';
 import { inDevanagari } from './punjabi/devanagari.ts';
 import { inLatin as punjabiInLatin } from './punjabi/latin.ts';
@@ -223,6 +229,49 @@ test('spells Esperanto in Shavian and keeps names, values and formulas', () => {
   assert.equal(inShavian('Ĉu {n} ŝtonoj? Google, MAX: O(bᵐ) aŭ Loy.'), '𐑗𐑪 {n} 𐑖𐑑𐑩𐑵𐑩𐑢? Google, MAX: O(bᵐ) 𐑨𐑘 𐑤𐑩𐑢.');
 });
 
+spells('spells Azerbaijani in the letters of its neighbors', 'Gözəl oyun, {n} İşıq?', [
+  [inCyrillic, 'Ҝөзәл ојун, {n} Ишыг?'],
+  [azerbaijaniInArabic, 'گؤزل اویون، {n} ایشیق؟'],
+  [inArmenian, 'Կեօզեալ օյուն, {n} Իշը՞գ'],
+  [inGeorgian, 'გოზელ ოჲუნ, {n} იშიყ?'],
+]);
+spells('keeps a name and spells the ending behind it', 'Google-a nəticəni göndərin.', [
+  [inCyrillic, 'Google-а нәтиҹәни ҝөндәрин.'],
+  [azerbaijaniInArabic, 'Google-ا نتیجه\u200cنی گؤندرین.'],
+  [inArmenian, 'Google-ա նեաթիջեանի կեօնդեարին։'],
+  [inGeorgian, 'Google-ა ნეთიჯენი გონდერინ.'],
+]);
+
+test('Azerbaijani in Arabic letters keeps those of Arabic words, and has the g of the south', () => {
+  for (const [latin, arabic] of [
+    ['əlavə', 'علاوه'], // not الوه
+    ['nəzəriyyə', 'نظریه'],
+    ['funksiya', 'فونکسیا'],
+    ['bölmədə', 'بؤلمه\u200cده'], // a final ə stays apart from the ending
+    ['birliyi', 'بیرلیگی'],
+    ['düyün', 'دۆیون'], // but a y that is no k stays
+  ])
+    assert.equal(azerbaijaniInArabic(latin), arabic);
+});
+
+test('spells Bikol in Basahan as it is said', () => {
+  for (const [latin, basahan] of [
+    ['Mga parakawat, {n} tabla.', 'ᜋᜅ ᜉᜍᜃᜏᜆ᜔᜵ {n} ᜆᜊ᜔ᜎ᜶'],
+    ['pag-isip', 'ᜉᜄ᜔ᜁᜐᜒᜉ᜔'],
+    ['website', 'ᜏᜒᜊ᜔ᜐᜌ᜔ᜆ᜔'],
+  ])
+    assert.equal(inBasahan(latin), basahan);
+});
+
+test('spells Nuer in Arabic letters, with a sign for every vowel', () => {
+  for (const [latin, arabic] of [
+    ['Dhieec rɛy thäp kɛl', 'ذِيٕيچ رٖي ثٗپ كٖل'],
+    ['/Ci̱ nhiam, {n} min gɔaa.', '/چِ نهِيَم، {n} مِن گٔوَا.'], // "min" is a word, not a unit
+    ['ɛ nyɔk', 'اٖ ݧٔك'],
+  ])
+    assert.equal(nuerInArabic(latin), arabic.normalize('NFC'));
+});
+
 test('spells Balinese as schools teach it', () => {
   for (const [latin, balinese] of [
     ['anak', 'ᬳᬦᬓ᭄'], // a vowel at the start stands on an h, a last consonant loses its a
@@ -315,9 +364,14 @@ const SCRIPTS = {
   'ar-Nbat': /\p{Script=Nabataean}+/gu,
   'ar-Narb': /\p{Script=Old_North_Arabian}+/gu,
   'ar-Sarb': /\p{Script=Old_South_Arabian}+/gu,
+  'az-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
+  'az-Armn': /[\p{Script=Armenian}\p{M}]+/gu,
+  'az-Cyrl': /\p{Script=Cyrillic}+/gu,
+  'az-Geor': /\p{Script=Georgian}+/gu,
   'ban-Bali': /[\p{Script=Balinese}\p{M}]+/gu,
   bho: /[\p{Script=Devanagari}\p{M}]+/gu,
   'bho-Kthi': /[\p{Script=Kaithi}\p{M}]+/gu,
+  'bik-Tglg': /[\p{Script=Tagalog}\p{M}]+/gu,
   bo: /[\p{Script=Tibetan}\p{M}]+/gu,
   'bo-Phag': /\p{Script=Phags_Pa}+/gu,
   'bo-Soyo': /[\p{Script=Soyombo}\p{M}]+/gu,
@@ -331,6 +385,7 @@ const SCRIPTS = {
   'kok-Knda': /[\p{Script=Kannada}\p{M}]+/gu,
   'kok-Mlym': /[\p{Script=Malayalam}\p{M}]+/gu,
   'kok-Modi': /[\p{Script=Modi}\p{M}]+/gu,
+  'nus-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
   pa: /[\p{Script=Gurmukhi}\p{M}]+/gu,
   'pa-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
   'pa-Deva': /[\p{Script=Devanagari}\p{M}]+/gu,

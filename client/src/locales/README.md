@@ -215,6 +215,18 @@ One language in three scripts: `zgh-Tfng` (Tifinagh), `zgh-Latn` and `zgh-Arab`.
 
 [`tet.md`](tet.md) has the words chosen.
 
+## Azerbaijani
+
+`az` and four other scripts: `az-Cyrl`, `az-Arab` (of Iran), `az-Armn` and `az-Geor` (of the poets of the 18th century). [`az.md`](az.md) has the words chosen, and what a new word needs in Arabic letters.
+
+## Bikol
+
+`bik` and `bik-Tglg`, in Basahan. [`bik.md`](bik.md) has the words chosen and the rules of the script.
+
+## Nuer
+
+`nus` and `nus-Arab`. [`nus.md`](nus.md) has the words chosen, the forms of the verb that the texts use, and where the Arabic signs come from.
+
 ## Dutch
 
 - The reader is `je`. The friend in a room is `je vriend`; where a sentence would need he or she it says `je vriend` again.
