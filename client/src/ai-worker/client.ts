@@ -37,9 +37,9 @@ function createWorker(): WorkerPort {
 /** One worker per client, created on the first search and recreated after a stop. */
 export class EngineClient {
   #worker: WorkerPort | null = null;
-  #jobs = new Map<number, Job>();
+  readonly #jobs = new Map<number, Job>();
   #nextId = 1;
-  #createWorker: () => WorkerPort;
+  readonly #createWorker: () => WorkerPort;
 
   constructor(create: () => WorkerPort = createWorker) {
     this.#createWorker = create;
