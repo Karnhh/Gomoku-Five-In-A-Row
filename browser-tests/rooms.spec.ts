@@ -123,16 +123,16 @@ for (const [path, lang] of [
     const { page } = guest;
     await page.goto(path);
     const field = page.locator('.code-input');
-    const join = guest.button('common.join');
+    const joinButton = guest.button('common.join');
 
     for (const wrong of ['K7P20', 'k7pi']) {
       await field.fill(wrong);
       await expect(guest.shows('common.roomCodesNeverContain')).toBeVisible();
-      await expect(join).toBeDisabled();
+      await expect(joinButton).toBeDisabled();
     }
     await field.fill('https://example.invalid/');
     await expect(guest.shows('common.enter5CharacterCode')).toBeVisible();
-    await expect(join).toBeDisabled();
+    await expect(joinButton).toBeDisabled();
     await field.fill('K7');
     await expect(page.getByRole('alert')).toHaveCount(0);
 

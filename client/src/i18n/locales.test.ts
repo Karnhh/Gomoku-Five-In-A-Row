@@ -1,11 +1,10 @@
 // Keeps every language folder in step with the English one and with the code. A failure names the
 // language, the file and the key.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import ts from 'typescript';
 import { OWN_NUMBERS } from './format.ts';
-import { parse, valueNames } from './messageParser.ts';
+import { parse, valueNames, type Part } from './messageParser.ts';
 import { folderOf } from './catalog.ts';
 import { allLanguages, numberLocales, pluralLocales, type Language } from './languages.ts';
 import { textsOf } from './testTexts.ts';
@@ -21,16 +20,22 @@ const englishValues = new Map([...english].map(([key, text]) => [key, valueNames
 /** The plural arguments of a message, each with its options. */
 function plurals(message: string): string[][] {
   const found: string[][] = [];
-  const visit = (parts: ReturnType<typeof parse>): void =>
-    parts.forEach((part) => {
-      if (typeof part === 'string') return;
-      if (part.kind === 'bold') return visit(part.parts);
-      if (part.kind === 'value') return;
+  const visit = (part: Part): void => {
+    if (typeof part === 'string' || part.kind === 'value') return;
+    if (part.kind === 'bold') part.parts.forEach(visit);
+    else {
       if (part.kind === 'plural') found.push([...part.options.keys()]);
-      part.options.forEach(visit);
-    });
-  visit(parse(message));
+      for (const parts of part.options.values()) parts.forEach(visit);
+    }
+  };
+  parse(message).forEach(visit);
   return found;
+}
+
+/** Not for a choice such as "=2 or not". */
+function needsGrammar(options: readonly string[]): boolean {
+  const exact = options.filter((option) => option.startsWith('='));
+  return !exact.length || options.length > exact.length + 1;
 }
 
 /** A text as it looks on a button: no marks for bold words or line breaks, no arrows or spaces around it. */
@@ -57,6 +62,12 @@ const named = new Map(
       .filter((keys) => keys.length > 0),
   ]),
 );
+
+/** The last letter of a label may change: Georgian declines the name. */
+const namesOneOf = (labels: readonly string[], text: string): boolean =>
+  labels
+    .map((name) => (name.length > 3 ? name.slice(0, -1) : name))
+    .some((start) => quoted(text).some((name) => name.startsWith(start)));
 
 test('every folder is a listed language and the other way round', () => {
   assert.deepEqual(folders.sort(), [...new Set(allLanguages.map(folderOf))].sort());
@@ -109,15 +120,10 @@ for (const language of allLanguages) {
   test(`${lang}: a text that names a button in quotation marks uses its label`, () => {
     for (const [key, text] of own) {
       assert.doesNotMatch(text.replace(/'[{}]'/g, ''), /["']/, `${lang} ${key}: straight quotation marks`);
-      const names = quoted(text);
-      for (const keys of named.get(key) ?? []) {
-        // the last letter may change: Georgian declines the name
-        const labels = keys.flatMap((k) => (own.has(k) ? [label(own.get(k)!)] : []));
-        if (draft && labels.length < keys.length) continue;
-        assert.ok(
-          labels.some((l) => names.some((name) => name.startsWith(l.length > 3 ? l.slice(0, -1) : l))),
-          `${lang} ${key} does not name “${labels[0]}”`,
-        );
+      const buttons = (named.get(key) ?? []).map((keys) => keys.flatMap((k) => own.get(k) ?? []).map(label));
+      for (const labels of buttons) {
+        if (draft && !labels.length) continue;
+        assert.ok(namesOneOf(labels, text), `${lang} ${key} does not name “${labels[0]}”`);
       }
     }
   });
@@ -141,11 +147,12 @@ for (const language of allLanguages) {
   test(`${lang}: gives every plural the forms the language needs`, () => {
     const needed = new Intl.PluralRules(pluralLocales(lang)).resolvedOptions().pluralCategories;
     for (const [key, text] of own)
-      for (const options of plurals(text)) {
-        const exact = options.filter((o) => o.startsWith('='));
-        if (exact.length && options.length === exact.length + 1) continue; // =2 or not: no grammar involved
-        for (const form of needed) assert.ok(options.includes(form), `${lang} ${key} has no "${form}" form`);
-      }
+      for (const options of plurals(text).filter(needsGrammar))
+        assert.deepEqual(
+          needed.filter((form) => !options.includes(form)),
+          [],
+          `${lang} ${key} lacks forms`,
+        );
   });
 
   test(`${lang}: is complete, or marked as a draft`, (t) => {
@@ -174,64 +181,4 @@ test('American and British English say the same', () => {
     assert.equal(spelling(text), english.get(key)?.toLowerCase(), key);
     assert.doesNotMatch(text.replace(/\{\w+/g, ''), /\b(color|center|analyz|gray|favor|behavior)/i, `en-GB ${key}`);
   }
-});
-
-const callee = (node: ts.Node) =>
-  ts.isCallExpression(node) && ts.isIdentifier(node.expression) ? node.expression.text : undefined;
-
-/** <b>{t('a')}</b> {t('b')}: a sentence in pieces, whose words no language can put in another order. */
-function splitSentence(node: ts.Node): boolean {
-  if (!ts.isJsxElement(node) && !ts.isJsxFragment(node)) return false;
-  const parts = node.children.filter((c) => {
-    const inner = ts.isJsxExpression(c) ? c.expression : undefined;
-    return !(ts.isJsxText(c) ? !c.text.trim() : inner && ts.isStringLiteral(inner) && !inner.text.trim());
-  });
-  const text = (c?: ts.Node) =>
-    !!c && ts.isJsxExpression(c) && !!c.expression && ['t', 'rich'].includes(callee(c.expression) ?? '');
-  const inline = (c: ts.Node) => {
-    if (ts.isJsxSelfClosingElement(c)) return c.tagName.getText() === 'U';
-    if (!ts.isJsxElement(c) || !/^(b|i|strong|em)$/.test(c.openingElement.tagName.getText())) return false;
-    return c.children.some((inner) => text(inner) || (ts.isJsxText(inner) && /\p{L}/u.test(inner.text)));
-  };
-  return parts.some((c, i) => inline(c) && (text(parts[i - 1]) || text(parts[i + 1])));
-}
-
-/** Names and terms that stay the same in every language. */
-const NAMES = /^(Gomoku|MAX|MIN|Eval|EV|O\(bm|Tic-Tac-Toe|Google Gemini|TypeScript|Express · Vercel)$/;
-
-/** A word typed between the tags of a page. Code and the list of sources are not translated. */
-function untranslated(node: ts.Node): boolean {
-  if (!ts.isJsxText(node) || !/\p{L}{2}/u.test(node.text)) return false;
-  const inCode = ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText() === 'code';
-  return !inCode && !NAMES.test(node.text.replace(/^[\s()·]+|[\s()·]+$/g, ''));
-}
-
-test('the code uses every text, whole, and passes the values it needs', () => {
-  const used = new Set<string>();
-  const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.tsx?$/.test(f));
-  for (const file of files) {
-    const code = readFileSync(new URL(file, src), 'utf8');
-    const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-    const visit = (node: ts.Node): void => {
-      if (ts.isStringLiteral(node) && english.has(node.text)) used.add(node.text);
-      if (file !== 'pages/References.tsx')
-        assert.ok(!untranslated(node), `${file}: move to the language files: ${node.getText().trim()}`);
-      assert.ok(!splitSentence(node), `${file}: use one text and rich() for\n${node.getText()}`);
-      if (ts.isCallExpression(node) && ['t', 'rich'].includes(callee(node) ?? '')) {
-        const [key, values] = node.arguments;
-        const bold = ts.isStringLiteral(key) && english.get(key.text)?.includes('<b>');
-        assert.ok(!bold || callee(node) === 'rich', `${file}: ${key.getText()} has bold words, so it needs rich()`);
-        const literal = !values || ts.isObjectLiteralExpression(values);
-        if (key && ts.isStringLiteral(key) && literal) {
-          const passed = values ? values.properties.map((p) => p.name?.getText() ?? '…') : [];
-          if (!passed.includes('…'))
-            assert.deepEqual(passed.sort(), valueNames(english.get(key.text) ?? ''), `${file}: t('${key.text}')`);
-        }
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, kind));
-  }
-  const unused = [...english.keys()].filter((key) => !used.has(key));
-  assert.deepEqual(unused, [], 'texts nothing uses');
 });

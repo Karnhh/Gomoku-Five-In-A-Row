@@ -24,6 +24,8 @@ const MAC: FakeCamera[] = [
   { id: 'desk', label: 'Pat Desk View Camera' },
 ];
 
+const ON_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
+
 const view = (page: Page) => page.locator('.ns-camera');
 const on = (page: Page) => page.evaluate(() => window.fakes.log.on);
 const shutter = (visitor: Visitor) => visitor.button('photo.takePhoto', view(visitor.page));
@@ -42,6 +44,12 @@ async function openCamera(
   await visitor.button('analyze.photo').click();
   await visitor.button('photo.openCamera').click();
   return visitor;
+}
+
+async function switchNightMode(visitor: Visitor): Promise<void> {
+  await visitor.button('photo.cameraSettings').click();
+  await view(visitor.page).locator('input[type=checkbox]').last().check();
+  await visitor.pause(); // the shutter can come to lie where the box was
 }
 
 /** The color in the middle of the picture that was taken, or of what the camera shows. */
@@ -99,7 +107,7 @@ test('every lens is offered by a name that says what it is', async ({ visit }) =
 });
 
 test('a Mac offers its own camera, the iPhone and Desk View', async ({ visit }) => {
-  const visitor = await openCamera(visit, MAC, { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
+  const visitor = await openCamera(visit, MAC, { userAgent: ON_MAC });
   await expect(view(visitor.page).locator('option')).toHaveText([
     named(visitor, 'Pat Desk View Camera', 'photo.looksDownAtDeskGood'),
     named(visitor, 'Pat Camera', 'photo.iphoneCameraThroughContinuityCamera'),
@@ -123,7 +131,7 @@ for (const [lang, mac, phone, desk] of [
         { id: 'phone', label: phone },
         { id: 'desk', label: desk },
       ],
-      { lang, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+      { lang, userAgent: ON_MAC },
     );
     await expect(view(visitor.page).locator('option')).toHaveText([
       named(visitor, desk, 'photo.looksDownAtDeskGood'),
@@ -171,9 +179,7 @@ test('zoom, light and flash reach the camera', async ({ visit }) => {
 test('night mode makes a dark picture brighter', async ({ visit }) => {
   const visitor = await openCamera(visit, [{ id: 'dark', label: 'Webcam', color: '#201810' }]);
   const { page } = visitor;
-  await visitor.button('photo.cameraSettings').click();
-  await view(page).locator('input[type=checkbox]').last().check();
-  await visitor.pause(); // the shutter can come to lie where the box was
+  await switchNightMode(visitor);
   await shutter(visitor).click();
   await expect(page.locator('.ns-shot img')).toBeVisible();
   const [red, green, blue] = await colorOf(page.locator('.ns-shot img'));
@@ -185,9 +191,7 @@ test('night mode makes a dark picture brighter', async ({ visit }) => {
 test('a failed night frame leaves both retry and close available', async ({ visit }) => {
   const visitor = await openCamera(visit, [{ id: 'dark', label: 'Webcam' }]);
   const { page } = visitor;
-  await visitor.button('photo.cameraSettings').click();
-  await view(page).locator('input[type=checkbox]').last().check();
-  await visitor.pause(); // the shutter can come to lie where the box was
+  await switchNightMode(visitor);
   await page.evaluate(() => {
     const canvas = CanvasRenderingContext2D.prototype;
     const original = canvas.getImageData;

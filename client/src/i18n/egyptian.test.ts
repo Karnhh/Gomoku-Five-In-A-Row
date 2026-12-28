@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { format, writeNumber } from './format.ts';
 import { withoutMarkup } from './markup.ts';
-import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
+import { assertInFont, assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url));
@@ -38,18 +38,14 @@ test('writes a fraction as a sum of different parts', () => {
   assert.equal(egyptianNumber(0.45), '𓂋𓏽𓂋𓏾'); // 1/4 + 1/5
   assert.equal(egyptianNumber(12.7), '𓎆𓏻𓐛𓂋𓏾');
   assert.equal(egyptianNumber(2.04, 1), '𓏻');
-  const read = (text: string) => {
-    const value = (signs: string) =>
-      [...signs].reduce(
-        (sum, sign) =>
-          sum + (Array.from({ length: 999 }, (_, n) => n + 1).find((n) => egyptianNumber(n) === sign) ?? 0),
-        0,
-      );
+  const worth = new Map(Array.from({ length: 999 }, (_, i) => [egyptianNumber(i + 1), i + 1]));
+  const value = (signs: string) => [...signs].reduce((sum, sign) => sum + (worth.get(sign) ?? 0), 0);
+  const numberIn = (text: string) => {
     const [whole, ...parts] = text.replaceAll('𓐛', '𓂋𓏻').split('𓂋');
     return value(whole) + parts.reduce((sum, part) => sum + 1 / value(part), 0);
   };
   for (let hundredths = 1; hundredths < 100; hundredths++) {
-    const written = read(egyptianNumber(hundredths / 100));
+    const written = numberIn(egyptianNumber(hundredths / 100));
     assert.ok(Math.abs(written - hundredths / 100) <= 0.0501, `${hundredths / 100} reads ${written}`);
   }
 });
@@ -63,13 +59,8 @@ test('a page in Egyptian writes its numbers in hieroglyphs', () => {
 test('the font has every sign the site shows', () => {
   const numbers = [9_999_999, ...Array.from({ length: 9 }, (_, i) => (i + 1) * 11_111)].map(egyptianNumber);
   const name = read('./catalog.ts').toString();
-  const used = new Set(
-    [...texts.values(), ...namesOf('egy-Egyp').values(), ...numbers, name, words].join('').match(/\P{ASCII}/gu),
-  );
-  const font = charactersOf(read('./egyptian/noto-sans-egyptian-hieroglyphs.woff2'));
-  assert.ok(font.has(0x20), 'the space sets the height of a line');
-  const missing = [...used].filter((char) => isSign(char) && !font.has(char.codePointAt(0)!));
-  assert.deepEqual(missing, [], 'add them as locales/README.md says');
+  const shown = [...texts.values(), ...namesOf('egy-Egyp').values(), ...numbers, name, words].join('');
+  assertInFont(charactersOf(read('./egyptian/noto-sans-egyptian-hieroglyphs.woff2')), shown, isSign);
 });
 
 test('no word or sign of the font shows a naked body', () => {

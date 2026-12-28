@@ -18,6 +18,18 @@ const LINES = 15;
 const EDGE = 30;
 const STEP = 32;
 
+/** Where a point of the board is on the screen. Points count from the top left, 0 to 224. */
+const pointOnScreen = (point: number, board: Locator): Promise<[number, number]> =>
+  board.evaluate(
+    (svg: SVGSVGElement, [x, y]) => {
+      // Safari scrolls to the wrong place for an outer <svg>, so its box is asked for instead
+      svg.parentElement!.scrollIntoView({ block: 'nearest' });
+      const at = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()!);
+      return [at.x, at.y] as [number, number];
+    },
+    [EDGE + STEP * (point % LINES), EDGE + STEP * Math.floor(point / LINES)],
+  );
+
 export class Visitor {
   readonly page: Page;
   lang: string;
@@ -124,23 +136,10 @@ export class Visitor {
     await Promise.all([first, this.press(x, y)]);
   }
 
-  /** Where a point of the board is on the screen. Points count from the top left, 0 to 224. */
-  private async pointOnScreen(point: number, board: Locator): Promise<[number, number]> {
-    return board.evaluate(
-      (board: SVGSVGElement, [x, y]) => {
-        // Safari scrolls to the wrong place for an outer <svg>, so its box is asked for instead
-        board.parentElement!.scrollIntoView({ block: 'nearest' });
-        const at = new DOMPoint(x, y).matrixTransform(board.getScreenCTM()!);
-        return [at.x, at.y] as [number, number];
-      },
-      [EDGE + STEP * (point % LINES), EDGE + STEP * Math.floor(point / LINES)],
-    );
-  }
-
   /** Tap a point of any board on the page. */
   async tap(point: number, board: Locator): Promise<void> {
     await expect(board).toBeVisible();
-    await this.press(...(await this.pointOnScreen(point, board)));
+    await this.press(...(await pointOnScreen(point, board)));
   }
 
   /** Tap a point once, which only marks it while "tap twice" is on. */

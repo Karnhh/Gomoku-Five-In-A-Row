@@ -1,12 +1,12 @@
 // Unit tests for the two-player search and evaluation in engine.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boardFromLabels, emptyBoard, parseLabel, CENTER } from '@gomoku/shared/rules';
+import { boardFromLabels, emptyBoard, CENTER } from '@gomoku/shared/rules';
 import { WIN_THRESHOLD, buildTree, evalBreakdown, search } from './engine.ts';
 import { Position } from './position.ts';
 import { WINDOW_COUNT } from './windows.ts';
+import { point } from '@gomoku/shared/testPoint';
 
-const L = (s: string) => parseLabel(s)!;
 const fixed = { timeMs: Infinity };
 
 test('there are 572 windows of five on a 15×15 board', () => {
@@ -33,27 +33,27 @@ test('make/unmake restores the position', () => {
 test('takes an immediate win', () => {
   const b = boardFromLabels('E8 F8 G8 H8', 'E9 F9 G9');
   const r = search(b, 1, { ...fixed, maxDepth: 3 });
-  assert.ok([L('D8'), L('I8')].includes(r.best));
+  assert.ok([point('D8'), point('I8')].includes(r.best));
   assert.ok(r.score >= WIN_THRESHOLD);
 });
 
 test('blocks a four', () => {
   const b = boardFromLabels('E8 F8 G8 H8', 'D8 F9 G9');
   const r = search(b, 2, { ...fixed, maxDepth: 3 });
-  assert.equal(r.best, L('I8'));
+  assert.equal(r.best, point('I8'));
 });
 
 test('blocks an open three before it becomes an open four', () => {
   const b = boardFromLabels('F8 G8 H8', 'F9 H10');
   const r = search(b, 2, { ...fixed, maxDepth: 4 });
-  assert.ok([L('E8'), L('I8'), L('D8'), L('J8')].includes(r.best), `played ${r.best}`);
+  assert.ok([point('E8'), point('I8'), point('D8'), point('J8')].includes(r.best), `played ${r.best}`);
 });
 
 test('finds the 4-3 fork', () => {
   // I8 makes a four on row 8 and an open three on column I
   const b = boardFromLabels('F8 G8 H8 I9 I10', 'E8 F10 G11 J12');
   const r = search(b, 1, { ...fixed, maxDepth: 5 });
-  assert.equal(r.best, L('I8'));
+  assert.equal(r.best, point('I8'));
   assert.ok(r.score >= WIN_THRESHOLD);
 });
 

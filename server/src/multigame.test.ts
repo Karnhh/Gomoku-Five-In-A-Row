@@ -1,7 +1,7 @@
 // Unit tests for the 3–8 player room logic in multigame.ts (pure functions, fake clock).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLabel } from '@gomoku/shared/rules';
+import { point } from '@gomoku/shared/testPoint';
 import {
   OFFLINE_SKIP_MS,
   TURN_GRACE_MS,
@@ -18,19 +18,13 @@ import {
   startMulti,
 } from './multigame.ts';
 import type { MultiResult, MultiRoom } from './multigame.ts';
+import { ok, refused } from './testResults.ts';
 
-const L = (s: string) => parseLabel(s)!;
 const T0 = 1_000_000;
 /** Who acts, and when. */
 const at = (seat: number, now: number) => ({ seat, now });
-const ok = (r: MultiResult): MultiRoom => {
-  assert.ok(r.ok, r.ok ? '' : r.error);
-  return (r as { room: MultiRoom }).room;
-};
-const err = (r: MultiResult): string => {
-  assert.ok(!r.ok);
-  return (r as { error: string }).error;
-};
+/** The words of a refusal. */
+const err = (answer: MultiResult): string => refused(answer).error;
 
 /** A room of n seats, all taken (tokens t1…tn), game started at T0. */
 function full(n: number): MultiRoom {
@@ -56,7 +50,7 @@ test('joining reserves a seat; only the last confirmation starts a full room', (
   assert.deepEqual(multiView(room, null, T0).ready, [1, 2, 3]);
   assert.deepEqual([seatOf(room, 't1'), seatOf(room, 't3'), seatOf(room, 'nope')], [1, 3, null]);
   assert.match(err(joinMulti(room, 't5', T0)), /full/);
-  assert.match(err(moveMulti(room, at(1, T0), L('H8'))), /not in progress/);
+  assert.match(err(moveMulti(room, at(1, T0), point('H8'))), /not in progress/);
   assert.match(err(startMulti(room, at(1, T0))), /ready/);
   room = ok(setMultiReady(room, at(2, T0), { ready: false, game: 1 }));
   room = ok(setMultiReady(room, at(4, T0), { ready: true, game: 1 }));
@@ -86,14 +80,14 @@ test('seat 1 can start early with 3 or more; the room shrinks to them', () => {
 
 test('turns go round the seats; only the player to move may move', () => {
   let room = full(3);
-  assert.match(err(moveMulti(room, at(2, T0), L('H8'))), /not your turn/);
-  room = ok(moveMulti(room, at(1, T0), L('H8')));
-  assert.match(err(moveMulti(room, at(2, T0), L('H8'))), /invalid/);
-  room = ok(moveMulti(room, at(2, T0), L('H9')));
-  room = ok(moveMulti(room, at(3, T0), L('H10')));
+  assert.match(err(moveMulti(room, at(2, T0), point('H8'))), /not your turn/);
+  room = ok(moveMulti(room, at(1, T0), point('H8')));
+  assert.match(err(moveMulti(room, at(2, T0), point('H8'))), /invalid/);
+  room = ok(moveMulti(room, at(2, T0), point('H9')));
+  room = ok(moveMulti(room, at(3, T0), point('H10')));
   assert.equal(room.turn, 1);
   const b = boardOf(room);
-  assert.deepEqual([b[L('H8')], b[L('H9')], b[L('H10')]], [1, 2, 3]);
+  assert.deepEqual([b[point('H8')], b[point('H9')], b[point('H10')]], [1, 2, 3]);
 });
 
 test('five of one seat wins', () => {
@@ -102,22 +96,22 @@ test('five of one seat wins', () => {
   const p2 = ['J4', 'B6', 'M9', 'E13', 'L2'];
   const p3 = ['H8', 'K12', 'C14', 'N3', 'F11'];
   for (let i = 0; i < 5 && room.status === 'playing'; i++) {
-    room = ok(moveMulti(room, at(1, T0), L(p1[i])));
+    room = ok(moveMulti(room, at(1, T0), point(p1[i])));
     if (room.status !== 'playing') break;
-    room = ok(moveMulti(room, at(2, T0), L(p2[i])));
-    room = ok(moveMulti(room, at(3, T0), L(p3[i])));
+    room = ok(moveMulti(room, at(2, T0), point(p2[i])));
+    room = ok(moveMulti(room, at(3, T0), point(p3[i])));
   }
   assert.deepEqual([room.status, room.winner, room.reason, room.winLine?.length], ['finished', 1, 'five', 5]);
 });
 
 test('a player who leaves is skipped; the last one left wins', () => {
   let room = full(3);
-  room = ok(moveMulti(room, at(1, T0), L('H8')));
+  room = ok(moveMulti(room, at(1, T0), point('H8')));
   room = ok(leaveMulti(room, at(2, T0))); // it was seat 2's turn
   assert.equal(room.turn, 3);
-  room = ok(moveMulti(room, at(3, T0), L('H9')));
+  room = ok(moveMulti(room, at(3, T0), point('H9')));
   assert.equal(room.turn, 1);
-  assert.equal(boardOf(room)[L('H8')], 1);
+  assert.equal(boardOf(room)[point('H8')], 1);
   room = ok(leaveMulti(room, at(1, T0)));
   assert.deepEqual([room.status, room.winner, room.reason], ['finished', 3, 'last']);
 });
@@ -171,14 +165,14 @@ test('if seat 1 is gone, anyone seated may start only with all confirmations inc
 
 test('the result remains until all seats opt in again, then the board clears and the first mover rotates', () => {
   let room = full(3);
-  room = ok(moveMulti(room, at(1, T0), L('H8')));
+  room = ok(moveMulti(room, at(1, T0), point('H8')));
   room = ok(leaveMulti(room, at(2, T0)));
   room = ok(leaveMulti(room, at(3, T0)));
   assert.equal(room.status, 'finished');
   assert.match(err(setMultiReady(room, at(1, T0), { ready: true, game: 1 })), /wrong game/);
   room = ok(newGameMulti(room, at(2, T0 + 5)));
   room = ok(setMultiReady(room, at(1, T0 + 6), { ready: true, game: 2 }));
-  assert.deepEqual([room.status, room.game, room.moves, room.winner], ['finished', 1, [L('H8')], 1]);
+  assert.deepEqual([room.status, room.game, room.moves, room.winner], ['finished', 1, [point('H8')], 1]);
   room = ok(setMultiReady(room, at(3, T0 + 7), { ready: true, game: 2 }));
   assert.deepEqual(room.ready, []);
   assert.equal(room.startedAt, T0 + 7);

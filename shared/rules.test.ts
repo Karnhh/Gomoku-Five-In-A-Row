@@ -15,6 +15,7 @@ import {
   parseLabel,
   winningLine,
 } from './rules.ts';
+import { point } from './testPoint.ts';
 
 test('board is 15×15', () => {
   assert.equal(SIZE, 15);
@@ -40,18 +41,18 @@ test('five in a row wins in all four directions', () => {
   ];
   for (const l of lines) {
     const b = boardFromLabels(l, '');
-    const line = winningLine(b, parseLabel('H8')!);
+    const line = winningLine(b, point('H8'));
     assert.ok(line, l);
     assert.equal(line.length, 5);
     // every stone of the line reports the win
-    for (const tok of l.split(' ')) assert.ok(winningLine(b, parseLabel(tok)!));
+    for (const tok of l.split(' ')) assert.ok(winningLine(b, point(tok)));
   }
 });
 
 test('four in a row is not a win, and an empty point never wins', () => {
   const b = boardFromLabels('E8 F8 G8 H8', '');
-  assert.equal(winningLine(b, parseLabel('H8')!), null);
-  assert.equal(winningLine(b, parseLabel('I8')!), null);
+  assert.equal(winningLine(b, point('H8')), null);
+  assert.equal(winningLine(b, point('I8')), null);
   assert.equal(findWinner(b), null);
 });
 
@@ -62,7 +63,7 @@ test('a broken line does not win', () => {
 
 test('six in a row also counts (the game ends as soon as five is reached)', () => {
   const b = boardFromLabels('C8 D8 E8 G8 H8 F8', '');
-  const line = winningLine(b, parseLabel('F8')!);
+  const line = winningLine(b, point('F8'));
   assert.equal(line?.length, 6);
 });
 

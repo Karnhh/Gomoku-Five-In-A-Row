@@ -31,6 +31,9 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 };
 
+/** The connection breaks, no answer comes, or something else has the place of the file. */
+type Reason = 'network' | 'silence' | 'replaced';
+
 export class Host {
   /** How many times the site was opened or reloaded. */
   opened = 0;
@@ -41,7 +44,7 @@ export class Host {
   delayed = /./;
   url = '';
   #lost: RegExp | null = null;
-  #because: 'network' | 'silence' | 'replaced' = 'network';
+  #because: Reason = 'network';
   #newer = false;
   #opensOnReload = false;
   #server = createServer((request, response) => {
@@ -66,8 +69,8 @@ export class Host {
     this.#server.close();
   }
 
-  /** From now on these files do not arrive: the connection breaks, no answer comes, or something else has their place. */
-  lose(files: RegExp, because: 'network' | 'silence' | 'replaced'): void {
+  /** From now on these files do not arrive. */
+  lose(files: RegExp, because: Reason): void {
     this.#lost = files;
     this.#because = because;
   }
@@ -94,34 +97,46 @@ export class Host {
       return;
     }
     const path = new URL(request.url ?? '/', 'http://localhost').pathname; // without any ".."
-    for (const { source, missing, destination } of redirects) {
-      // Vercel adds the country to every request. A test that names none visits from Thailand.
-      const sent = { 'x-vercel-ip-country': 'TH', ...request.headers };
-      const here = missing.every(({ key, value }) => sent[key as keyof typeof sent] !== value);
-      if (!here || !new RegExp(`^${source.replace(':path', '')}$`).test(path)) continue;
-      response.writeHead(307, { Location: destination }).end();
+    const elsewhere = redirectOf(path, request);
+    if (elsewhere) {
+      response.writeHead(307, { Location: elsewhere }).end();
       return;
     }
-    const opening = !!request.headers.accept?.includes('text/html');
-    if (opening) {
-      this.opened += 1;
-      if (this.#newer && this.#opensOnReload) this.restore();
-    }
+    const isOpening = !!request.headers.accept?.includes('text/html');
+    if (isOpening) this.#open();
+    const isLost = path.startsWith('/assets/') && !!this.#lost?.test(path);
+    if (isLost && this.#because === 'network') request.socket.destroy();
+    else if (isLost && this.#because === 'silence') return;
+    else if (isLost || !sendFile(path, response)) this.#sendPage(response, isOpening);
+  }
 
-    const lost = path.startsWith('/assets/') && this.#lost?.test(path);
-    if (lost && this.#because !== 'replaced') {
-      if (this.#because === 'network') request.socket.destroy();
-      return;
-    }
-    const file = join(SITE, path);
-    if (!lost && path !== '/' && existsSync(file) && statSync(file).isFile()) {
-      response.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
-      createReadStream(file).pipe(response);
-      return;
-    }
-    // The page of a newer version has another main script, which is how an old tab notices.
+  #open(): void {
+    this.opened += 1;
+    if (this.#newer && this.#opensOnReload) this.restore();
+  }
+
+  /** The page of a newer version has another main script, which is how an old tab notices. */
+  #sendPage(response: ServerResponse, isOpening: boolean): void {
     const page = readFileSync(join(SITE, 'index.html'), 'utf8');
     response.writeHead(200, { ...HEADERS, 'Content-Type': TYPES['.html'] });
-    response.end(this.#newer && !opening ? page.replace(/index-[\w-]+\.js/, 'index-newer.js') : page);
+    response.end(this.#newer && !isOpening ? page.replace(/index-[\w-]+\.js/, 'index-newer.js') : page);
   }
+}
+
+/** Where Vercel sends a visitor from another country. It adds the country to every request. */
+function redirectOf(path: string, { headers: sent }: IncomingMessage): string | undefined {
+  const known: IncomingMessage['headers'] = { 'x-vercel-ip-country': 'TH', ...sent }; // a test that names none is in Thailand
+  return redirects.find(({ source, missing }) => {
+    const isMissing = missing.every(({ key, value }) => known[key] !== value);
+    return isMissing && new RegExp(`^${source.replace(':path', '')}$`).test(path);
+  })?.destination;
+}
+
+/** False if the site has no such file. */
+function sendFile(path: string, response: ServerResponse): boolean {
+  const file = join(SITE, path);
+  if (path === '/' || !existsSync(file) || !statSync(file).isFile()) return false;
+  response.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(response);
+  return true;
 }
