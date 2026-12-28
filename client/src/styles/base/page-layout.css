@@ -281,88 +281,22 @@
     white-space: normal;
   }
 }
-/* Languages of long words. No browser divides those of Hunsrik, few the Polish ones, and not every one
-   the German ones, so these tables need the narrow form on every phone. */
+/* Languages of long words: catalog.ts says which. No browser divides those of Hunsrik, few the Polish ones, and not
+   every one the German ones, so these tables need the narrow form on every phone. */
 @media (max-width: 440px) {
-  :root:is(
-      :lang(de),
-      :lang(hrx),
-      :lang(ka),
-      :lang(pl),
-      :lang(yua),
-      :lang(ar-Latn),
-      :lang(ar-Grek),
-      :lang(dz-Latn),
-      :lang(tet),
-      [lang='bho-Latn'],
-      [lang|='az'],
-      [lang|='ban'],
-      [lang|='bik'],
-      [lang|='eo'],
-      [lang|='eu'],
-      [lang|='fr'],
-      [lang|='kok'],
-      [lang|='sr'],
-      [lang|='tum']
-    )
-    .data-table {
+  :root[data-traits~='small-tables'] .data-table {
     font-size: 13px;
   }
-  :root:is(
-      :lang(de),
-      :lang(hrx),
-      :lang(ka),
-      :lang(pl),
-      :lang(yua),
-      :lang(ar-Latn),
-      :lang(ar-Grek),
-      :lang(dz-Latn),
-      :lang(tet),
-      [lang='bho-Latn'],
-      [lang|='az'],
-      [lang|='ban'],
-      [lang|='bik'],
-      [lang|='eo'],
-      [lang|='eu'],
-      [lang|='fr'],
-      [lang|='kok'],
-      [lang|='sr'],
-      [lang|='tum']
-    )
-    .data-table
-    :is(th, td) {
+  :root[data-traits~='small-tables'] .data-table :is(th, td) {
     padding: 5px 3px;
     white-space: normal;
   }
 }
 @media (max-width: 340px) {
-  :root:is(
-      [lang|='tum'],
-      [lang|='kok'],
-      [lang|='eu'],
-      [lang|='sr'],
-      [lang|='az'],
-      [lang|='ban'],
-      [lang|='bik'],
-      :lang(ne),
-      :lang(tet)
-    )
-    .data-table {
+  :root[data-traits~='smaller-tables'] .data-table {
     font-size: 12px;
   }
-  :root:is(
-      [lang|='tum'],
-      [lang|='kok'],
-      [lang|='eu'],
-      [lang|='sr'],
-      [lang|='az'],
-      [lang|='ban'],
-      [lang|='bik'],
-      :lang(ne),
-      :lang(tet)
-    )
-    .data-table
-    :is(th, td) {
+  :root[data-traits~='smaller-tables'] .data-table :is(th, td) {
     padding-inline: 2px;
   }
   :root:lang(kok-Mlym) .data-table th {

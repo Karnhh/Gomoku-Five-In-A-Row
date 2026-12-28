@@ -1,0 +1,37 @@
+/* What the letters of a language ask of every page. catalog.ts gives each language its traits, and the page carries them
+   (markPage.ts). The traits of tables, of the ways to play and of the header are in the stylesheets of those. */
+
+/* The tight spacing of Latin headings makes round and square letters touch, and any space tears apart what joins. */
+:is([data-traits~='natural-spacing'], [dir='rtl'])
+  :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
+  letter-spacing: normal !important;
+}
+
+/* A page in signs. What stays in letters sits on the line as on every other page: the name of the site, the code of the
+   language, the numbers on the stones of the player cards, and the check mark of a player who is ready. */
+[data-traits~='signs'] :is(.brand, .lang-code, .ready-mark),
+[data-traits~='signs'] .chip-stone::after {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+/* So do the names of the other languages in the menu. ":where" lets one with a font of its own keep it. */
+:where([data-traits~='signs'] .lang-list b) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+
+/* Languages with long words. keepTogether() in shared/text.ts marks where a word may be divided. Only narrow places use
+   the marks (these choices, and tables on phones: page-layout.css); running text keeps its words whole. */
+:root[data-traits~='divided-words'] {
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+:root[data-traits~='divided-words'] .setup-card .seg {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+/* Safari does not measure a table again when only "hyphens" changes, and in a window made narrow the
+   table would stick out. A change of word-break, which means nothing in these languages, makes it do so. */
+@media (min-width: 561px) {
+  :root[data-traits~='divided-words'] .data-table {
+    word-break: keep-all;
+  }
+}

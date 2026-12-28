@@ -41,39 +41,9 @@ html[lang$='-Xsux'] :is(.steps, ol.t-list, .refs-list) {
   font-synthesis: none; /* the wedges run together when a browser thickens them */
   overflow-wrap: break-word; /* scribes broke a line wherever it was full */
 }
-html[lang$='-Xsux'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
 /* Signs have one weight. Bold words are set apart by color. */
 html[lang$='-Xsux'] :is(p, li) > b {
   color: var(--seal);
-}
-
-/* What stays in letters sits on the line as on every other page: the name of the site, the code of
-   the language, and the names of the others in the menu but for those with a font of their own. */
-html[lang$='-Xsux']
-  :is(
-    .brand,
-    .lang-code,
-    .lang-list
-      b:not(
-        [lang$='-Xsux'],
-        [lang|='egy'],
-        [lang$='-Maya'],
-        [lang*='-Runr'],
-        [lang|='ja'],
-        [lang|='yue'],
-        [lang|='ko'],
-        [lang|='och'],
-        [lang='th-x-laisue']
-      )
-  ) {
-  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
-}
-/* So do the numbers on the stones of the player cards, and the check mark of a player who is ready. */
-html[lang$='-Xsux'] .ready-mark,
-html[lang$='-Xsux'] .chip-stone::after {
-  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
 }
 
 /* Labels meant for one line take two where a phone has no room for them. */

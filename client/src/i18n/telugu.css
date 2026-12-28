@@ -34,10 +34,6 @@
   --mono: 'IBM Plex Mono', 'Telugu', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
 }
-/* The tight spacing of Latin headings makes these round letters touch. */
-:lang(te) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
 /* Signs stand above the letters and whole letters below them. */
 :lang(te) :is(p, li, .callout) {
   line-height: 1.75;

@@ -33,12 +33,8 @@
   --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
   --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
-}
-/* Signs stand above, below and around the letters. */
-:is([lang='kok-Modi'], [lang='kok-x-kandevi']) :is(p, li, .callout, dd, td) {
-  line-height: 1.95;
-}
-:is([lang='kok-Modi'], [lang='kok-x-kandevi'])
-  :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
+  /* Signs stand above, below and around the letters. */
+  & :is(p, li, .callout, dd, td) {
+    line-height: 1.95;
+  }
 }

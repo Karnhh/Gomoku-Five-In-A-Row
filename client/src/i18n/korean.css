@@ -33,10 +33,6 @@
 :lang(ko) :is(.brand, svg text, .anode-n, .anode-mark, .arch-verdict, .lg.key, .lg.block) {
   font-family: var(--latin-first);
 }
-/* The tight spacing of Latin headings makes square letters touch. */
-:lang(ko) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
 :lang(ko) :is(p, li, .callout) {
   line-height: 1.75;
 }
