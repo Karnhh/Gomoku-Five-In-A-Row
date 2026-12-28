@@ -84,7 +84,7 @@
   "couldNotReachServerCheck": "Dai naabot an server. Siyasaton an saindong koneksyon asin probaran giraray.",
   "couldntCreateRoomTryAgain": "Dai nagibo an kwarto. Probaran giraray.",
   "orEnterYourFriendsRoom": "O ikaag an kodigo nin kwarto kan saindong amigo",
-  "enter5CharacterCode": "Ikaag an kodigong 5 letra na ipinadara kan saindong amigo.",
+  "enter5CharacterCode": "Ikaag an kodigong may 5 letra o numero na ipinadara kan saindong amigo.",
   "roomCodesNeverContain": "Nungka na igwang 0, O, 1 o I an kodigo nin kwarto. Siyasaton an kodigo asin probaran giraray.",
   "roomCode": "Kodigo nin kwarto",
   "join": "Maglaog",

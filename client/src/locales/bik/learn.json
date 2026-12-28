@@ -154,7 +154,7 @@
   "notJsonCornerMissingNumber": "bakong JSON, may kulang na kanto, may numerong lampas sa 1000",
   "gate1Passed": "✓ siyasat 1",
   "wrongCorners": "Sala an mga kanto",
-  "crossedOrTooSmallTo": "nagkukrus, o saditon para sa tabla",
+  "crossedOrTooSmallTo": "nagkukrus, o sobrang sadit para sa tabla",
   "gate2Passed": "✓ siyasat 2",
   "clearlyMisplacedPoint": "Malinaw na sala an lugar kan punto",
   "betweenLinesOffBoardTwo": "sa ultanan nin mga linya, luwas sa tabla, duwang gapo sa sarong punto",

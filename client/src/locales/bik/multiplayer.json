@@ -7,7 +7,7 @@
   "startPlayerGame": "Magpoon nin kawat nin {players} parakawat",
   "showPlayerNumbersOnStones": "Ipahiling an numero kan parakawat sa mga gapo (nakakatabang sa pagmidbid kan mga kolor)",
   "howMultiplayerAdviceWorks": "Kun paano an sadol sa kawat nin dakol",
-  "minimaxAndAlphaBetaOn": "An minimax asin α–β sa pahinang Teorya para sa duwang lado, na an ganansiya kan saro pagkawara kan saro. Kun 3 o sobra an parakawat, ginagamit kan parasadol an maingat na paghona (“paranoid”): na an gabos na ibang parakawat sarong grupo na gustong daogon an parakawat na may turno. Sa siring, duwa giraray an lado, kaya nagagamit an parehong α–β.",
+  "minimaxAndAlphaBetaOn": "An minimax asin α–β sa pahinang Teorya para sa duwang lado, na an ganansiya kan saro iyo an pagkawara kan saro. Kun 3 o sobra an parakawat, ginagamit kan parasadol an maingat na paghona (“paranoid”): na an gabos na ibang parakawat sarong grupo na gustong daogon an parakawat na may turno. Sa siring, duwa giraray an lado, kaya nagagamit an parehong α–β.",
   "itWatchesForThreatsFrom": "Binabantayan kaini an peligro hale sa gabos, dawa sa mga parakawat na haloy pa an turno. An kabayadan kaini iyo an sobrang takot: an totoong mga kalaban gustong manggana an lambang saro asin dai nagsasararo, asin mantang nagdadakol an parakawat, nagdidikit an kompletong ribay na naeenotan paghiling kan parasadol.",
   "backToTwoPlayers": "← Magbalik sa duwang parakawat",
   "everyoneElseRanOutOf": "naubos an oras kan gabos na iba",

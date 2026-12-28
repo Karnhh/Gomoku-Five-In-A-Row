@@ -40,6 +40,7 @@ const SAID: Record<string, string> = {
     click: 'klik',
     pinaste: 'pineyst',
     key: 'ki',
+    keyboard: 'kibord',
     software: 'saptwer',
     font: 'pont',
   },
