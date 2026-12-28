@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./check": "./check.ts",
+    "./lists": "./lists.ts",
     "./rules": "./rules.ts",
     "./room": "./room.ts",
     "./multi": "./multi.ts",

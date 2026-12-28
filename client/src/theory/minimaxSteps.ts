@@ -64,9 +64,9 @@ class Recorder {
 
   #record(focus: Step['focus'], message: Step['message'], isFinished = false): void {
     this.steps.push({
-      nodes: structuredClone(this.#nodes),
+      nodes: this.#nodes.map((node) => ({ ...node, leaves: [...node.leaves] })),
       root: this.#root,
-      best: this.#best && this.#best.node,
+      best: this.#best?.node ?? null,
       focus,
       seen: this.#seen,
       isFinished,

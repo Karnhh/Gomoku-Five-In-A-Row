@@ -9,8 +9,9 @@ export const JOINER = '\u2060';
 /** An invisible mark where a word may be divided. */
 export const SOFT_HYPHEN = '\u00ad';
 
+type Replace = (match: string, ...groups: (string | number)[]) => string;
 /** What to look for and what to put there, as for String.replace(). */
-export type Rule = readonly [pattern: RegExp, replacement: string | ((match: string, ...groups: string[]) => string)];
+export type Rule = readonly [pattern: RegExp, replacement: string | Replace];
 
 export interface LineRules {
   /** For every text, after all other rules: the marks inside a word would hide it from them. */
@@ -68,39 +69,75 @@ const TUMBUKA: LineRules = {
 /** Tibetan has a dot behind every syllable, and a line may end there, but not between a word and its number. */
 const TIBETAN: LineRules = { words: [tie(/(\u0f0b) (?=[\p{Nd}༠-༩~])/u)] };
 
+// Safari before 16.4 cannot read a pattern that looks behind, "(?<=…)", and would not open the site at all.
+// So these rules look at the text before a place themselves.
+
+/** What a replace function gets last: where the match is, and the whole text. */
+const placeOf = (found: readonly (string | number)[]) => {
+  const [at, whole] = found.slice(-2);
+  return { at: Number(at), whole: String(whole) };
+};
+
 /**
  * For a text whose words are not listed here: a number stays with the words on both sides. Behind `labels` it only
  * stays with the label, so that a button can divide "Ludanto 1 | unue".
  */
-const bothSides = (labels = '(?!)'): LineRules => ({
-  numbers: [tie(`(?<!(?:${labels})[ ${NBSP}])(${DIGIT}) (?=\\p{L})`), tie(/([\p{L}\p{M}]) (?=\p{Nd})/u)],
-});
+function bothSides(labels?: string): LineRules {
+  const withNext = tie(`(${DIGIT}) (?=\\p{L})`);
+  const withLast = tie(/([\p{L}\p{M}]) (?=\p{Nd})/u);
+  if (!labels) return { numbers: [withNext, withLast] };
+  const labelBefore = new RegExp(`(?:${labels})[ ${NBSP}]$`, 'u');
+  const unlessLabeled: Replace = (match, digit, ...rest) => {
+    const { at, whole } = placeOf(rest);
+    return labelBefore.test(whole.slice(0, at)) ? match : digit + NBSP;
+  };
+  return { numbers: [[withNext[0], unlessLabeled], withLast] };
+}
 const BOTH_SIDES = bothSides();
 /** The same for a script with a full stop of its own. */
 const SENTENCES: LineRules = { ...BOTH_SIDES, ownFullStop: true };
 
+/** More of a text than any pattern for the place between two syllables looks at, on either side. */
+const REACH = 12;
+/** What ends in front of such a place, and what starts behind it. */
+type Place = readonly [before: string, behind: string];
+
+/** Soft hyphens between two syllables. `inside` are two letters that write one sound: "pa-ngaran", not "pan-garan". */
+function between(places: readonly Place[], inside = '(?!)'): Rule {
+  const patterns = places.map(([before, behind]) => [
+    new RegExp(`(?:${before})$`, 'iu'),
+    new RegExp(`^(?:${behind})`, 'iu'),
+  ]);
+  const oneSound = new RegExp(`^(?:${inside})$`, 'iu');
+  const divide: Replace = (_, ...found) => {
+    const { at, whole } = placeOf(found);
+    if (oneSound.test(whole.slice(at - 1, at + 1))) return '';
+    const [start, end] = [whole.slice(Math.max(0, at - REACH), at), whole.slice(at, at + REACH)];
+    return patterns.some(([before, behind]) => before.test(start) && behind.test(end)) ? SOFT_HYPHEN : '';
+  };
+  return [new RegExp(`(?=${places.map(([, behind]) => behind).join('|')})`, 'giu'), divide];
+}
+
 /** Languages that put endings upon endings: long words may be divided between syllables, three signs from either end. */
-const divided = (pattern: RegExp, labels?: string): LineRules => ({
-  ...bothSides(labels),
-  words: [[pattern, SOFT_HYPHEN]],
-});
-/**
- * Behind a vowel or a vowel and a consonant, in front of one consonant with its vowel. `inside` is a letter that ends a
- * consonant of several letters: "pa-ngaran", not "pan-garan".
- */
-const syllables = (vowels: string, consonant = `[^${vowels}\\P{L}]`, inside = '(?!)'): RegExp =>
-  new RegExp(`(?<=[\\p{L}’]{2}[${vowels}](?:${consonant})?)(?!${inside})(?=${consonant}[${vowels}][\\p{L}’])`, 'giu');
+const divided = (rule: Rule, labels?: string): LineRules => ({ ...bothSides(labels), words: [rule] });
+/** Behind a vowel or a vowel and a consonant, in front of one consonant with its vowel. */
+const syllables = (vowels: string, consonant = `[^${vowels}\\P{L}]`, inside?: string): Rule =>
+  between([[`[\\p{L}’]{2}[${vowels}](?:${consonant})?`, `${consonant}[${vowels}][\\p{L}’]`]], inside);
 /** A stroke in front of a word says "not" in Nuer. A browser would let a line end behind it. */
-const NUER: LineRules = { ...BOTH_SIDES, words: [join(/(?<=^|[\s“(])(\/)(?!api)(?=\p{L})/gu)] };
+const NUER: LineRules = { ...BOTH_SIDES, words: [join(/((?:^|[\s“(])\/)(?!api)(?=\p{L})/gu)] };
 /** In front of a letter of Basahan that has its vowel, two signs or more from either end. */
-const BASAHAN_SYLLABLE = /(?<=[\u1700-\u1714]{3})(?=[\u1700-\u1711](?!\u1714)[\u1700-\u1714])/gu;
+const BASAHAN_SYLLABLE = between([['[\\u1700-\\u1714]{3}', '[\\u1700-\\u1711](?!\\u1714)[\\u1700-\\u1714]']]);
 /** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
-const BASQUE_SYLLABLE = /(?<=\p{L}{2}[aeiou](?:[nsz]|l(?!l)|r(?!r))?)(?=(?:t[sxz]|rr|[^aeiou\P{L}])[aeiou]\p{L})/giu;
+const BASQUE_SYLLABLE = between([['\\p{L}{2}[aeiou][nszlr]?', '(?:t[sxz]|rr|[^aeiou\\P{L}])[aeiou]\\p{L}']], 'll|rr');
 /** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
-const KONKANI_AKSHARA = /(?<=[\p{L}\p{M}]{3})(?<![\u0ccd\u0d4d\u{1163f}])(?![\u0d7a-\u0d7f])(?=\p{L}[\p{L}\p{M}]{2})/gu;
+const KONKANI_AKSHARA = between([
+  ['[\\p{L}\\p{M}]{2}(?![\\u0ccd\\u0d4d\\u{1163f}])[\\p{L}\\p{M}]', '(?![\\u0d7a-\\u0d7f])\\p{L}[\\p{L}\\p{M}]{2}'],
+]);
 /** Behind a vowel, or behind one of two consonants. A doubled letter or one with an h is one consonant. */
-const KONKANI_SYLLABLE =
-  /(?<=[\p{L}’]{2}[aeiou])(?=(?:ll|nn|tth?|ddh?|[^aeiou’\P{L}]h?)[aeiou][\p{L}’]+)|(?<=[\p{L}’]{2}[aeiou](?:ll|nn|[lnrsmkpxvb]))(?=(?:ll|nn|tth?|ddh?|[^aeiouhy’\P{L}]h?)[aeiou][\p{L}’]+)/giu;
+const KONKANI_SYLLABLE = between([
+  ['[\\p{L}’]{2}[aeiou]', '(?:ll|nn|tth?|ddh?|[^aeiou’\\P{L}]h?)[aeiou][\\p{L}’]+'],
+  ['[\\p{L}’]{2}[aeiou](?:ll|nn|[lnrsmkpxvb])', '(?:ll|nn|tth?|ddh?|[^aeiouhy’\\P{L}]h?)[aeiou][\\p{L}’]+'],
+]);
 
 const KONKANI: LineRules = {
   // a case ending behind Latin letters: "AI क", "MAX चे"
@@ -148,7 +185,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'az-Armn': { ...divided(syllables('աեէըիոօւ')), ownFullStop: true },
   'az-Cyrl': divided(syllables('аеәыиоөуү'), '[Оо]јунчу'),
   'az-Geor': divided(syllables('აეიოუ'), 'ოჲუნჩუ'),
-  ban: divided(syllables('aeioué', '(?:ng|ny|[^aeiouéh\\P{L}])', '(?<=n)[gy]'), '[Pp]emain'),
+  ban: divided(syllables('aeioué', '(?:ng|ny|[^aeiouéh\\P{L}])', 'n[gy]'), '[Pp]emain'),
   'ban-Bali': {
     ...bothSides('ᬧᭂᬫᬳᬶᬦ᭄'),
     // a consonant that closes a syllable goes with it: browsers would let a line start with "ᬦ᭄"
@@ -157,8 +194,8 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   bho: SENTENCES,
   'bho-Kthi': SENTENCES,
-  'bho-Latn': divided(syllables('aeiou', '(?:chh|[^aeiou\\P{L}]h?)', '(?<=[^aeiou\\P{L}])h')),
-  bik: divided(syllables('aeiou', '(?:ng|[^aeiou\\P{L}])', '(?<=n)g'), '[Pp]arakawat|pahingalong'),
+  'bho-Latn': divided(syllables('aeiou', '(?:chh|[^aeiou\\P{L}]h?)', '[^aeiou\\P{L}]h')),
+  bik: divided(syllables('aeiou', '(?:ng|[^aeiou\\P{L}])', 'ng'), '[Pp]arakawat|pahingalong'),
   'bik-Tglg': { ...divided(BASAHAN_SYLLABLE, 'ᜉᜍᜃᜏᜆ᜔|ᜉᜑᜒᜅᜎᜓᜅ᜔'), ownFullStop: true },
   bo: TIBETAN,
   'bo-x-ume': TIBETAN,
@@ -263,7 +300,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
       labeled('gutxienez|gehienez|k =|b =|m =|baino|edo|eta|–'),
     ],
-    words: [[BASQUE_SYLLABLE, SOFT_HYPHEN]],
+    words: [BASQUE_SYLLABLE],
   },
   'eu-x-irulegi': BOTH_SIDES,
   fr: {
@@ -295,7 +332,12 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'pa-Mahj': SENTENCES,
   pl: {
     // words of one letter ("w", "i", "z") never end a line in print
-    words: [[/(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu, (_, before, words) => before + words.replaceAll(' ', NBSP)]],
+    words: [
+      [
+        /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu,
+        (_, before, words) => before + String(words).replaceAll(' ', NBSP),
+      ],
+    ],
   },
   sat: {
     ownFullStop: true,
@@ -309,7 +351,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   sm: SAMOAN,
   'sm-x-nomarks': SAMOAN,
   sr: divided(syllables('аеиоу')),
-  'sr-Latn': divided(syllables('aeiou', '(?:lj|nj|dž|[^aeiou\\P{L}])', '(?<=[ln])j|(?<=d)ž')),
+  'sr-Latn': divided(syllables('aeiou', '(?:lj|nj|dž|[^aeiou\\P{L}])', '[ln]j|dž')),
   tcy: {
     numbers: [
       countedByStem(

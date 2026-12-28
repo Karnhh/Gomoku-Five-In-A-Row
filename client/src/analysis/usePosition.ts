@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { lastOf } from '@gomoku/shared/lists';
 import { useUnsavedWork } from '../newVersion.ts';
 import type { Position } from './position.ts';
 
@@ -16,7 +17,7 @@ export function usePosition(initial: () => Position) {
   }
 
   function undo() {
-    const previous = history.at(-1);
+    const previous = lastOf(history);
     if (!previous) return;
     setPosition(previous);
     setHistory(history.slice(0, -1));

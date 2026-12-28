@@ -26,8 +26,8 @@ function plurals(message: string): string[][] {
       if (typeof part === 'string') return;
       if (part.kind === 'bold') return visit(part.parts);
       if (part.kind === 'value') return;
-      if (part.kind === 'plural') found.push(Object.keys(part.options));
-      Object.values(part.options).forEach(visit);
+      if (part.kind === 'plural') found.push([...part.options.keys()]);
+      part.options.forEach(visit);
     });
   visit(parse(message));
   return found;

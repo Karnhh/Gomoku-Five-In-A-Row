@@ -2,6 +2,7 @@ import { boardFromSeats, nextActiveSeat, outcomeAfter } from '@gomoku/shared/mul
 import type { MultiOutcome } from '@gomoku/shared/multi';
 import { isValidMove } from '@gomoku/shared/rules';
 import { MINUTE_MS, timeLeft } from '@gomoku/shared/time';
+import { lastOf } from '@gomoku/shared/lists';
 
 type Result = { winner: number; reason: 'five' | 'draw' | 'time'; line?: number[] };
 
@@ -80,7 +81,7 @@ export function placeMultiplayerMove(
 
 /** Whose move can be taken back: the last one, unless that player is out or time has decided the game. */
 function undoSeat(game: MultiplayerGame): number | undefined {
-  const previous = game.by.at(-1);
+  const previous = lastOf(game.by);
   return previous === undefined || game.out.includes(previous) || game.result?.reason === 'time' ? undefined : previous;
 }
 

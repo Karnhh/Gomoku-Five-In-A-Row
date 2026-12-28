@@ -1,6 +1,7 @@
 // Shared navigation for the main menu, play modes and learning pages.
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { lastOf } from '@gomoku/shared/lists';
 import { cx } from '../cx.ts';
 import { useLang } from '../i18n/index.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
@@ -86,7 +87,7 @@ function useSectionInView(): string {
     const look = () => {
       const line = window.innerHeight * READING_LINE;
       const begun = sections.filter((element) => element.getBoundingClientRect().top < line);
-      setSection((begun.at(-1) ?? sections[0])?.id ?? '');
+      setSection((lastOf(begun) ?? sections[0])?.id ?? '');
     };
     look();
     window.addEventListener('scroll', look, { passive: true });

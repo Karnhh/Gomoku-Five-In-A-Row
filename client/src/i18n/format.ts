@@ -1,5 +1,6 @@
 // Turns a message from locales/ into text: fills in its values and makes its choices by the rules of the language.
 // messageParser.ts has the syntax.
+import { lastOf } from '@gomoku/shared/lists';
 import { akkadianNumber, sumerianNumber } from './cuneiform/numbers.ts';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { numberLocales, pluralLocales } from './languages.ts';
@@ -75,21 +76,19 @@ export function format(message: string, values: Values, lang: string): string {
 }
 
 /** The option for a value: by its name, an exact number first, or else by the plural rules. */
-function optionFor({ kind, options }: Choice, value: unknown, lang: string): Part[] {
-  const nameOf = () => {
-    if (kind === 'select') return String(value);
-    if (Object.hasOwn(options, `=${value}`)) return `=${value}`;
-    return cached(plurals, lang, () => new Intl.PluralRules(pluralLocales(lang))).select(Number(value));
-  };
-  const name = nameOf();
-  return Object.hasOwn(options, name) ? options[name] : options.other;
+function optionFor({ kind, options, other }: Choice, value: unknown, lang: string): Part[] {
+  if (kind === 'select') return options.get(String(value)) ?? other;
+  const exact = options.get(`=${value}`);
+  if (exact) return exact;
+  const rules = cached(plurals, lang, () => new Intl.PluralRules(pluralLocales(lang)));
+  return options.get(rules.select(Number(value))) ?? other;
 }
 
 /** Neighboring strings as one. */
 function joinStrings<T>(parts: readonly (string | T)[]): (string | T)[] {
   const joined: (string | T)[] = [];
   for (const part of parts) {
-    const last = joined.at(-1);
+    const last = lastOf(joined);
     if (typeof part === 'string' && typeof last === 'string') joined[joined.length - 1] = last + part;
     else joined.push(part);
   }

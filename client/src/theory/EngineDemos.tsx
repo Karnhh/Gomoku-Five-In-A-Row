@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { EVAL_WEIGHTS, evalBreakdown } from '@gomoku/ai/game-playing';
 import { BLACK, CELLS, EMPTY, findWinner, other } from '@gomoku/shared/rules';
+import { lastOf } from '@gomoku/shared/lists';
 import Board from '../components/Board.tsx';
 import { DataTable } from '../components/DataTable.tsx';
 import { fmtScore } from '../components/fmtScore.ts';
@@ -56,7 +57,7 @@ export function EvalDemo() {
         <Board
           board={board}
           onPlay={won ? undefined : (cell) => setAdded([...added, cell])}
-          lastMove={added.at(-1) ?? null}
+          lastMove={lastOf(added)}
           winLine={won?.line}
           coords={false}
         />

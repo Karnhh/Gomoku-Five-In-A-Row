@@ -13,7 +13,9 @@ interface Value {
 export interface Choice {
   kind: 'plural' | 'select';
   name: string;
-  options: Readonly<Record<string, Part[]>>;
+  options: ReadonlyMap<string, Part[]>;
+  /** the option for everything else */
+  other: Part[];
 }
 interface Bold {
   kind: 'bold';
@@ -95,8 +97,9 @@ class MessageParser {
     if (kind !== 'plural' && kind !== 'select') this.#fail(`Unknown kind "${kind}"`);
     this.#at++;
     const options = this.#options(kind === 'plural' ? name : undefined);
+    const other = options.get('other') ?? this.#fail('Missing "other"');
     this.#expect('}');
-    return { kind, name, options };
+    return { kind, name, options, other };
   }
 
   #options(plural?: string): Choice['options'] {
@@ -109,8 +112,7 @@ class MessageParser {
       options.set(name, this.parts({ close: '}', plural }));
       this.#expect('}', 'Missing }');
     }
-    if (!options.has('other')) this.#fail('Missing "other"');
-    return Object.fromEntries(options);
+    return options;
   }
 
   #isAt(text: string): boolean {
@@ -153,7 +155,7 @@ export function valueNames(message: string): string[] {
   const namesIn = (part: Part): string[] => {
     if (typeof part === 'string') return [];
     if (part.kind === 'bold') return part.parts.flatMap(namesIn);
-    const inside = part.kind === 'value' ? [] : Object.values(part.options).flat().flatMap(namesIn);
+    const inside = part.kind === 'value' ? [] : [...part.options.values()].flat().flatMap(namesIn);
     return [part.name, ...inside];
   };
   return [...new Set(parse(message).flatMap(namesIn))].sort();
