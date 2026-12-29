@@ -3,7 +3,7 @@
   "coreTheoryComesFromTextbook": "Téori pokokna asalna tina slaid buku ajar jeung bahan kuliah anu didaptarkeun di handap. Situs ieu dijieun pikeun atikan, lain pikeun dagang.",
   "primarySources": "Rujukan utama",
   "slidesAccompanying": "Slaid pikeun {book} (éd. ka-2).",
-  "sourceForKindOfGame": "Rujukan pikeun: jenis kaulinan (dua pamaén, tanpa acak, katingali kabéh); gagasan jeung sipat minimax (lengkep lamun tangkalna aya tungtungna, pangalusna ngalawan lawan anu pangalusna, waktu O(bᵐ), rohangan O(bm)); conto tangkal 2 satengah léngkah 3, 12, 8 / 2, 4, 6 / 14, 5, 2 jeung mapas di jerona; harti α jeung β; sipat O(b^(m/2)) kalayan runtuyan sampurna; conto 100 dtk × 10⁴ simpul/dtk; uji wates; fungsi peunteun tina jumlah kalayan bobot; catetan yén peunteun Eval anu persis teu penting; jeung quiescence search.",
+  "sourceForKindOfGame": "Rujukan pikeun: jenis kaulinan (dua pamaén, tanpa acak, katingali kabéh); gagasan jeung sipat minimax (lengkep lamun tangkalna aya tungtungna, pangalusna ngalawan lawan anu pangalusna, waktu O(bᵐ), rohangan O(bm)); conto tangkal 2 ply 3, 12, 8 / 2, 4, 6 / 14, 5, 2 jeung mapas di jerona; harti α jeung β; sipat O(b^(m/2)) kalayan runtuyan sampurna; conto 100 dtk × 10⁴ simpul/dtk; uji wates; fungsi peunteun tina jumlah kalayan bobot; catetan yén peunteun Eval anu persis teu penting; jeung quiescence search.",
   "editionSlidesAboveFollowSo": "Édisi anu dituturkeun ku slaid di luhur, jadi nomer bab dina situs ieu (Bab 6) téh ti édisi ka-2.",
   "currentEditionOneShownOn": "Édisi ayeuna, anu ditémbongkeun dina situs bukuna, anu bahasan kaulinanana pindah ka Bab 5. Didaptarkeun sangkan bahan anu sarua bisa dipanggihan dina édisi anyar. Situs bukuna: {site}",
   "courseMaterials": "Bahan kuliah",

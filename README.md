@@ -6,7 +6,7 @@
 
 ## English
 
-Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [80 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
+Play Gomoku with friends or a bot on a 15×15 board. Use Analyze for move suggestions or to import a position from a picture. The site comes in [90 languages](#languages), has light and dark themes, and the scenery on its home page changes with the seasons and festivals.
 
 **Use the site:** [Pages](#pages) · [Rules](#rules) · [Play against the bot](#play-against-the-bot) · [Online mode](#online-mode) · [3–8 players](#38-players) · [Reading a picture](#reading-a-board-from-a-picture-neuro-symbolic) · [Controls](#screens-and-input) · [Languages](#languages)
 
@@ -142,6 +142,8 @@ The globe button in the header changes the language. A first visit starts in the
 | German           | Deutsch                                                             |                                                                                                                        |
 | Dutch            | Nederlands                                                          | also in blackletter with the long s, as it was printed until about 1800                                                |
 | French           | Français, 𛰄𛰋𛱤𛰜𛱇                                                     | also in the shorthand of Duployé, which writes sounds, and in the type of 1557 called Civilité                         |
+| Spanish          | Español                                                             | for Spain and Latin America                                                                                            |
+| Portuguese       | Português (Brasil)                                                  | as in Brazil                                                                                                           |
 | Basque           | Euskara                                                             | from both sides of the Pyrenees, without relatives; also in the signs of the bronze hand of Irulegi                    |
 | Galician         | Galego                                                              | from the northwest of Spain                                                                                            |
 | Swedish          | Svenska, ᛌᚢᛂᚿᛌᚴᛆ                                                    | also in the runes of Dalarna                                                                                           |
@@ -152,6 +154,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Polish           | Polski                                                              |                                                                                                                        |
 | Serbian          | Српски, Srpski                                                      | in Cyrillic or Latin letters                                                                                           |
 | Macedonian       | Македонски                                                          |                                                                                                                        |
+| Russian          | Русский                                                             |                                                                                                                        |
 | Slovenian        | Slovenščina                                                         | with the dual, a form of its own for two                                                                               |
 | Greek            | Ελληνικά                                                            |                                                                                                                        |
 | Italian          | Italiano                                                            |                                                                                                                        |
@@ -171,11 +174,16 @@ The globe button in the header changes the language. A first visit starts in the
 | Georgian         | ქართული                                                             |                                                                                                                        |
 | Baoulé           | Wawle                                                               | from Côte d’Ivoire                                                                                                     |
 | N’Ko             | ߒߞߏ                                                                 | the common written language of Maninka, Bambara and Dyula, in the N’Ko script from right to left, with its own numbers |
+| Hausa            | Hausa                                                               | in Latin letters with the hooked ɓ, ɗ, ƙ and ƴ                                                                         |
+| Swahili          | Kiswahili                                                           |                                                                                                                        |
 | Swati            | siSwati                                                             |                                                                                                                        |
 | Tumbuka          | Chitumbuka                                                          | from Malawi and Zambia, in the new or the older spelling, or in the Mwangwego script                                   |
 | Bemba            | Ichibemba                                                           | from Zambia                                                                                                            |
 | Tswana           | Setswana                                                            | from Botswana and South Africa                                                                                         |
 | Tigrinya         | ትግርኛ                                                                | from Eritrea and the north of Ethiopia, in the Ge’ez script                                                            |
+| Hindi            | हिन्दी                                                               | in Devanagari                                                                                                          |
+| Marathi          | मराठी                                                               | in Devanagari, with Devanagari numbers                                                                                 |
+| Bengali          | বাংলা                                                               | for Bangladesh and West Bengal, with Bengali numbers                                                                   |
 | Nepali           | नेपाली                                                               | with Nepali numbers                                                                                                    |
 | Bhojpuri         | भोजपुरी, 𑂦𑂷𑂔𑂣𑂳𑂩𑂲, Bhojpuri                                            | from Bihar and Uttar Pradesh in India and the south of Nepal; also in Kaithi, the hand of the scribes                  |
 | Maithili         | मैथिली                                                               | from Bihar in India and the southeast of Nepal, in Devanagari                                                          |
@@ -188,6 +196,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Tibetan          | བོད་ཡིག, bod yig                                                      | in print, in the hand Umê, in Wylie’s letters, and in ʼPhags-pa, Soyombo and Zanabazar’s script                        |
 | Dzongkha         | རྫོང་ཁ, Dzongkha                                                      | from Bhutan, in print, in the hand Joyig, or in Latin letters as it is spoken                                          |
 | Hakha Chin       | Laiholh                                                             | from Chin State in Myanmar and Mizoram in India                                                                        |
+| Indonesian       | Bahasa Indonesia                                                    |                                                                                                                        |
 | Acehnese         | Bahsa Acèh                                                          | from the north of Sumatra, Indonesia                                                                                   |
 | Balinese         | Basa Bali, ᬩᬲᬩᬮᬶ                                                     | in the polite register, in Latin letters or the Balinese script                                                        |
 | Sundanese        | Basa Sunda                                                          | from the west of Java, in Latin letters                                                                                |
@@ -197,6 +206,7 @@ The globe button in the header changes the language. A first visit starts in the
 | Bikol            | Bikol, ᜊᜒᜃᜓᜎ᜔                                                          | from the south of Luzon, in Latin letters and in Basahan                                                               |
 | Nuer             | Thok Nath, ثٔك نَث                                                    | from South Sudan and Ethiopia, in Latin letters and in those of the schoolbooks of the 1950s                           |
 | Buryat           | Буряад                                                              | from around Lake Baikal, in Cyrillic letters                                                                           |
+| Chinese          | 简体中文                                                            | in simplified characters, as in mainland China and Singapore                                                           |
 | Cantonese        | 廣東話                                                              | as spoken in Hong Kong, in traditional characters                                                                      |
 | Japanese         | 日本語                                                              |                                                                                                                        |
 | Korean           | 한국어                                                              |                                                                                                                        |
@@ -742,7 +752,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 ## ภาษาไทย
 
-เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [80 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
+เล่นหมากห้าตัวกับเพื่อนหรือบอทบนกระดาน 15×15 ใช้หน้า “วิเคราะห์” เพื่อดูตาที่แนะนำหรือนำเข้ากระดานจากรูป เว็บมี [90 ภาษา](#ภาษาของเว็บ) มีธีมสว่างและมืด และฉากหน้าแรกเปลี่ยนตามฤดูกาลและเทศกาล
 
 **ใช้งานเว็บ:** [หน้าในเว็บ](#หน้าในเว็บ) · [กติกา](#กติกา) · [เล่นกับบอท](#เล่นกับบอท) · [โหมดออนไลน์](#โหมดออนไลน์) · [เล่น 3–8 คน](#เล่น-38-คน) · [อ่านรูป](#อ่านกระดานจากรูป-neuro-symbolic) · [วิธีควบคุม](#หน้าจอและการควบคุม) · [ภาษา](#ภาษาของเว็บ)
 
@@ -878,6 +888,8 @@ flowchart TB
 | เยอรมัน       | Deutsch                                                             |                                                                                |
 | ดัตช์          | Nederlands                                                          | มีแบบอักษรกอทิกที่ใช้ตัว ſ อย่างหนังสือก่อนราว ค.ศ. 1800 ด้วย                              |
 | ฝรั่งเศส       | Français, 𛰄𛰋𛱤𛰜𛱇                                                     | มีชวเลขของดูปลัวเยที่เขียนตามเสียง และตัวพิมพ์ซีวีลีเต ลายมือของปี 1557                       |
+| สเปน         | Español                                                             | ใช้ได้ทั้งในสเปนและลาตินอเมริกา                                                      |
+| โปรตุเกส      | Português (Brasil)                                                  | แบบบราซิล                                                                       |
 | บาสก์         | Euskara                                                             | จากสองฝั่งเทือกเขาพิเรนีส ไม่มีภาษาญาติ มีแบบใช้อักษรจากมือสำริดแห่งอิรูเลกีด้วย                 |
 | กาลิเซีย       | Galego                                                              | จากตะวันตกเฉียงเหนือของสเปน                                                       |
 | สวีเดน        | Svenska, ᛌᚢᛂᚿᛌᚴᛆ                                                    | มีแบบอักษรรูนของแคว้นดาลาร์นาด้วย                                                    |
@@ -888,6 +900,7 @@ flowchart TB
 | โปแลนด์       | Polski                                                              |                                                                                |
 | เซอร์เบีย      | Српски, Srpski                                                      | เขียนด้วยอักษรซีริลลิกหรืออักษรละติน                                                    |
 | มาซิโดเนีย     | Македонски                                                          |                                                                                |
+| รัสเซีย        | Русский                                                             |                                                                                |
 | สโลวีเนีย      | Slovenščina                                                         | มีรูปทวิพจน์สำหรับของสองสิ่ง                                                          |
 | กรีก          | Ελληνικά                                                            |                                                                                |
 | อิตาลี         | Italiano                                                            |                                                                                |
@@ -907,11 +920,16 @@ flowchart TB
 | จอร์เจีย       | ქართული                                                             |                                                                                |
 | เบาเล        | Wawle                                                               | จากโกตดิวัวร์                                                                     |
 | อึนโก         | ߒߞߏ                                                                 | ภาษาเขียนร่วมของมานินกา บัมบารา และดิวลา ใช้อักษรอึนโกจากขวาไปซ้าย มีตัวเลขของตัวเอง       |
+| เฮาซา        | Hausa                                                               | ใช้อักษรละตินที่มีตัวตะขอ ɓ ɗ ƙ ƴ                                                     |
+| สวาฮีลี        | Kiswahili                                                           |                                                                                |
 | สวาติ         | siSwati                                                             |                                                                                |
 | ทุมบูกา        | Chitumbuka                                                          | จากมาลาวีและแซมเบีย มีตัวสะกดใหม่ ตัวสะกดเก่า และอักษรมวังเวโก                          |
 | เบมบา        | Ichibemba                                                           | จากแซมเบีย                                                                      |
 | ซวานา        | Setswana                                                            | จากบอตสวานาและแอฟริกาใต้                                                         |
 | ติกรินยา       | ትግርኛ                                                                | จากเอริเทรียและตอนเหนือของเอธิโอเปีย ใช้อักษรเกอเอซ                                   |
+| ฮินดี          | हिन्दी                                                               | ใช้อักษรเทวนาครี                                                                  |
+| มราฐี         | मराठी                                                               | ใช้อักษรและเลขเทวนาครี                                                            |
+| เบงกอล       | বাংলা                                                               | ใช้ได้ทั้งในบังกลาเทศและเบงกอลตะวันตก มีตัวเลขของตัวเอง                                 |
 | เนปาล        | नेपाली                                                               | ใช้ตัวเลขเนปาล                                                                   |
 | โภชปุรี        | भोजपुरी, 𑂦𑂷𑂔𑂣𑂳𑂩𑂲, Bhojpuri                                            | จากรัฐพิหารและอุตตรประเทศของอินเดีย และทางใต้ของเนปาล มีฉบับอักษรไกถี ลายมือของอาลักษณ์ ด้วย |
 | ไมถิลี         | मैथिली                                                               | จากรัฐพิหารของอินเดียและตะวันออกเฉียงใต้ของเนปาล ใช้อักษรเทวนาครี                        |
@@ -933,6 +951,7 @@ flowchart TB
 | บิโคล         | Bikol, ᜊᜒᜃᜓᜎ᜔                                                          | จากทางใต้ของเกาะลูซอน ทั้งอักษรละตินและอักษรบาซาฮัน                                    |
 | นูเออร์        | Thok Nath, ثٔك نَث                                                    | จากซูดานใต้และเอธิโอเปีย ทั้งอักษรละตินและอักษรอาหรับของแบบเรียนยุค 1950                   |
 | บูเรียต        | Буряад                                                              | จากรอบทะเลสาบไบคาล ใช้อักษรซีริลลิก                                                 |
+| จีน           | 简体中文                                                            | ใช้อักษรจีนตัวย่อแบบจีนแผ่นดินใหญ่และสิงคโปร์                                             |
 | กวางตุ้ง       | 廣東話                                                              | แบบที่พูดในฮ่องกง เขียนด้วยอักษรจีนตัวเต็ม                                               |
 | ญี่ปุ่น          | 日本語                                                              |                                                                                |
 | เกาหลี        | 한국어                                                              |                                                                                |

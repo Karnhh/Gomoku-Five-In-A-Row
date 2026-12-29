@@ -1,6 +1,6 @@
 {
-  "canForceWinInPly": "{color} sigi ulih menang dalam {plies} setengah langkah (dalam pendalam ke udah digiga)",
-  "cannotHoldWithinPlyPlies": "{color} enda ulih tan lebih ari {plies} setengah langkah (nyentukka ke ulih dipeda)",
+  "canForceWinInPly": "{color} sigi ulih menang dalam {plies} ply (dalam pendalam ke udah digiga)",
+  "cannotHoldWithinPlyPlies": "{color} enda ulih tan lebih ari {plies} ply (nyentukka ke ulih dipeda)",
   "analyzeBoard": "Papan dikena meresa",
   "thisBoardCameFromPicture": "Papan tu datai ari gambar. Bisi {points} titik patut diperesa (gelang oren): bandingka enggau gambar lalu tekan dikena ngamatka, pilih chura batu ba “Atur batu”. Gelang lenyau pengudah titik nya ditekan.",
   "allChecked": "Semua udah diperesa",
@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Pilih buku dikena meda langkah iya, tauka kena anak panah lalu tekan Enter.",
   "followAndExpand": "Titihka lalu besaika",
   "clearPath": "Puangka",
-  "treeIs2PliesDeep": "Pun tu pendalam iya 2 setengah langkah lalu semina nyimpan langkah ti pemadu manah penyangka. Rega daun datai ari Eval, ari penemu piak ke bisi giliran, lalu dibai niki ngena minimax.",
+  "treeIs2PliesDeep": "Pun tu pendalam iya 2 ply lalu semina nyimpan langkah ti pemadu manah penyangka. Rega daun datai ari Eval, ari penemu piak ke bisi giliran, lalu dibai niki ngena minimax.",
   "win": "MENANG",
   "loss": "ALAH",
   "gameTreeUseArrowKeys": "Pun main. Kena anak panah, udah nya Enter dikena meda jalai.",

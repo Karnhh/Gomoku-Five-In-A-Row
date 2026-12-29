@@ -33,12 +33,16 @@ const JA = '\\u3041-\\u30ff\\u4e00-\\u9fff';
 const JA_AFTER = new RegExp(`([\\d⁰¹²³⁴-⁹])(?=[${JA}])`, 'g');
 /** "第3節", "ゲート1", "約10", in Cantonese "玩家1": a word that ends in katakana or leads up to a number */
 const JA_BEFORE = /([第各約さ家\u30a1-\u30ff])(?=\d)/g;
-/** counters of two letters, which stay whole too, in Cantonese "5分鐘" */
-const JA_COUNTER = /(\d\u2060[手回人か番分])(?=[目所用鐘])/g;
+/** counters of two letters, which stay whole too, in Chinese "5分钟" and "5分鐘" */
+const JA_COUNTER = /(\d\u2060[手回人か番分])(?=[目所用鐘钟])/g;
 
 /** a short ending behind digits, an abbreviation or a name: "2-ply", "3-dən", "AI-up", "Google-a", "Mac-у" */
 const SHORT_ENDING =
   /((?:[\p{Nd}⁰¹²³⁴-⁹\p{Lu}]|Eval|Google)-|\p{Script=Latin}-(?=\p{Script=Cyrillic}))(?=\p{Ll}{1,4}(?!\p{L}))/gu;
+
+/** "b = 3" in the theory, and the keys "Ctrl/Cmd + V" */
+const EQUATION = /((?:^|[^\p{L}])[bkm]) = (?=\p{Nd})/gu;
+const SHORTCUT = /(Cmd) \+ (?=V)/g;
 
 /** the name of the goal, which reads as one idea: "five in a row", "5 in a row" */
 const IN_A_ROW = /\b(five|5) in a row\b/gi;
@@ -67,6 +71,7 @@ const gluedMarks = (text: string, ownFullStop = false): string => {
   const glued = text
     .replace(IN_A_ROW, (goal) => goal.replaceAll(' ', NBSP))
     .replace(TIGHT_RANGE, `$1${JOINER}`)
+    .replace(SHORTCUT, `$1${NBSP}+${NBSP}`)
     .replace(SHORT_ENDING, `$1${JOINER}`)
     .replace(LOOSE_MARK, `${NBSP}$1`)
     .replace(TH_REPEAT, NBSP);
@@ -77,6 +82,7 @@ const gluedMarks = (text: string, ownFullStop = false): string => {
 const gluedNumbers = (text: string, own?: readonly Rule[]): string => {
   const known = text
     .replace(RANGE, `$1${NBSP}$2${NBSP}`)
+    .replace(EQUATION, `$1${NBSP}=${NBSP}`)
     .replace(UNIT_AFTER, `$1${NBSP}`)
     .replace(LABEL_NUMBER, `$1${NBSP}`);
   const joined = `$1${JOINER}`;

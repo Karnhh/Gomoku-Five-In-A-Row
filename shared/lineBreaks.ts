@@ -119,6 +119,12 @@ function between(places: readonly Place[], inside = '(?!)'): Rule {
   return [new RegExp(`(?=${places.map(([, behind]) => behind).join('|')})`, 'giu'), divide];
 }
 
+/** Words of one letter, as "w", "i" and "z" in Polish, never end a line in print. */
+const notLast = (letters: string): Rule => [
+  new RegExp(`(^|[^\\p{L}\\p{N}])((?:[${letters}] )+)(?=\\S)`, 'giu'),
+  (_, before, words) => before + String(words).replaceAll(' ', NBSP),
+];
+
 /** Languages that put endings upon endings: long words may be divided between syllables, three signs from either end. */
 const divided = (rule: Rule, labels?: string): LineRules => ({ ...bothSides(labels), words: [rule] });
 /** Behind a vowel or a vowel and a consonant, in front of one consonant with its vowel. */
@@ -142,6 +148,8 @@ const KONKANI_SYLLABLE = between([
 
 /** Behind a vowel. What starts a Bemba syllable may be a nasal, a consonant and a glide: "i-nta-mpu-lo", "ama-lwe". */
 const BEMBA_SYLLABLE = between([['\\p{L}{2}[aeiou]', '[nm]?(?:sh|[^aeiou\\P{L}])[wy]?[aeiou]\\p{L}']]);
+/** Behind a vowel: every Swahili syllable is open, and its consonants go together, "wa-nda", "u-ngwe". */
+const SWAHILI_SYLLABLE = between([['\\p{L}{2}[aeiou]', '[^aeiou\\P{L}]{1,3}[aeiou]\\p{L}']]);
 /** Behind a vowel, or behind the consonant that closes the syllable. "tl", "tz", "ch", "hu" and "qu" are one sound. */
 const NAHUATL_SYLLABLE = between(
   [['\\p{L}{2}[aeiouí](?:t[lz]|ch|[^aeiouíhq\\P{L}])?', '(?:t[lz]|ch|[hq]u|[^aeiouíhq\\P{L}])[aeiouí]\\p{L}']],
@@ -214,6 +222,12 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   bik: divided(syllables('aeiou', '(?:ng|[^aeiou\\P{L}])', 'ng'), '[Pp]arakawat|pahingalong'),
   'bik-Tglg': { ...divided(BASAHAN_SYLLABLE, 'ᜉᜍᜃᜏᜆ᜔|ᜉᜑᜒᜅᜎᜓᜅ᜔'), ownFullStop: true },
   'bm-Nkoo': bothSides('ߕߏߟߏ߲ߠߊ'),
+  bn: {
+    ...bothSides('খেলোয়াড়|অংশ|যাচাই|চেষ্টা|গভীরতা|অধ্যায়|ধাপ'),
+    // endings joined to digits, Latin letters or a quotation: "৮-এর", "MAX-এর", "“ছবি”-তে"
+    words: [join(/([\p{Script=Latin}\p{Script=Greek}\p{Nd}⁰¹²³⁴-⁹)”]-)(?=\p{Script=Bengali})/gu)],
+    ownFullStop: true,
+  },
   bo: TIBETAN,
   'bo-x-ume': TIBETAN,
   dz: TIBETAN,
@@ -313,6 +327,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   eo: divided(syllables('aeiou'), '[Ll]udanto'),
   'eo-Shaw': bothSides('𐑤𐑪𐑛𐑨𐑵𐑑𐑩'),
+  es: bothSides('[Jj]ugador|[Ss]ección|[Cc]ontrol|[Ii]ntento|[Pp]rofundidad|[Cc]apítulo|[Pp]aso'),
   eu: {
     numbers: [
       counted(
@@ -340,7 +355,13 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   'fr-Dupl': SENTENCES,
   gl: bothSides('[Xx]ogador'),
+  ha: divided(syllables('aeiou', '(?:sh|ts|[^aeiou\\P{L}])', 'sh|ts'), '[Ɗɗ]an wasa|[Tt]antancewa|na'),
+  hi: { ...bothSides('खिलाड़ी|भाग|जाँच|कोशिश|गहराई|अध्याय|कदम'), ownFullStop: true },
   iba: bothSides('[Pp]emain'),
+  id: divided(
+    syllables('aeiou', '(?:ng|ny|[^aeiouh\\P{L}])', 'n[gy]'),
+    '[Pp]emain|[Bb]agian|[Pp]emeriksaan|[Pp]ercobaan|[Kk]edalaman|[Bb]ab|[Ll]angkah',
+  ),
   is: divided(ICELANDIC_SYLLABLE, '[Ll]eikmaður'),
   // what is counted comes first, "minitsit 5"; with the long word behind it too, a line would not fit a small phone
   'iu-Latn': { ...divided(syllables('aiu', '(?:ng|[^aiu\\P{L}])', 'ng')), numbers: [WITH_LAST] },
@@ -359,6 +380,15 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   mh: bothSides('[Rr]i-ikkure'),
   mi: bothSides('[Kk]aitākaro'),
   mk: divided(syllables('аеиоу'), '[Ии]грач'),
+  mr: {
+    ...bothSides('खेळाडू|भाग|तपासणी|प्रयत्न|खोली|प्रकरण|टप्पा'),
+    // a case ending behind Latin letters, digits or a quotation mark: "MAX चा", "१५ मध्ये"
+    words: [
+      tie(
+        `([\\p{Script=Latin}\\p{Script=Greek}\\p{Nd}⁰¹²³⁴-⁹)”]) (?=(?:ला|ने|चा|ची|चे|च्या|शी|वर|वरून|कडे|मध्ये|मधला|मधली|मधले|मधल्या|पेक्षा|पर्यंत|साठी)${END})`,
+      ),
+    ],
+  },
   nhe: divided(NAHUATL_SYLLABLE, '[Mm]ahuiltijquetl'),
   nl: DUTCH,
   'nl-Latf': DUTCH,
@@ -369,14 +399,12 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'pa-Deva': SENTENCES,
   'pa-Latn': BOTH_SIDES,
   'pa-Mahj': SENTENCES,
-  pl: {
-    // words of one letter ("w", "i", "z") never end a line in print
-    words: [
-      [
-        /(^|[^\p{L}\p{N}])((?:[aiouwz] )+)(?=\S)/giu,
-        (_, before, words) => before + String(words).replaceAll(' ', NBSP),
-      ],
-    ],
+  pl: { words: [notLast('aiouwz')] },
+  'pt-BR': bothSides('[Jj]ogador|[Ss]eção|[Vv]erificação|[Tt]entativa|[Pp]rofundidade|[Cc]apítulo|[Pp]asso'),
+  ru: {
+    ...bothSides('[Ии]грок|[Рр]аздел\\p{L}*|[Пп]роверк\\p{L}*|[Пп]опытк\\p{L}*|[Гг]лубин\\p{L}*|[Гг]лав\\p{L}*|[Шш]аг'),
+    // nor does a dash start a line
+    words: [notLast('авикосуя'), [/ (?=—)/g, NBSP], syllables('аеёиоуыэюя')],
   },
   sat: {
     ownFullStop: true,
@@ -393,6 +421,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   sr: divided(syllables('аеиоу')),
   'sr-Latn': divided(syllables('aeiou', '(?:lj|nj|dž|[^aeiou\\P{L}])', '[ln]j|dž')),
   su: divided(syllables('aeioué', '(?:ng|ny|[^aeiouéh\\P{L}])', 'n[gy]'), '[Pp]amaén'),
+  sw: divided(SWAHILI_SYLLABLE, '[Mm]chezaji|[Uu]kaguzi|ya|la|cha'),
   tcy: {
     numbers: [
       countedByStem(

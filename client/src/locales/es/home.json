@@ -1,0 +1,11 @@
+{
+  "tagline": "Se colocan piedras por turnos en un tablero de 15 × 15.\nGana quien primero ponga cinco en línea en cualquier dirección.",
+  "taglineNarrow": "Se colocan piedras por turnos\nen un tablero de 15 × 15.\nGana quien primero ponga cinco\nen línea en cualquier dirección.",
+  "fiveInRow": "Cinco en línea",
+  "playNow": "Jugar ahora",
+  "exampleGame": "Partida de ejemplo",
+  "pauseGameReplay": "Pausar la repetición",
+  "resumeGameReplay": "Reanudar la repetición",
+  "gameReplay": "Repetición",
+  "move": "Jugada {move}"
+}

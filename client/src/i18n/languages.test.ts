@@ -47,9 +47,18 @@ test('a browser gets its own kind of English', () => {
     ['bo-CN', 'bo'],
     ['dz-BT', 'dz'],
     ['nl-BE', 'nl'],
+    ['zh', 'zh-CN'],
+    ['zh-Hans-SG', 'zh-CN'],
+    ['zh-SG', 'zh-CN'],
+    ['es-MX', 'es'],
+    ['pt', 'pt-BR'],
+    ['pt-PT', 'pt-BR'],
+    ['in', 'id'], // as old Android phones say
+    ['sw-KE', 'sw'],
   ])
     assert.equal(suited(tag), code, tag);
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish
+  for (const tag of ['zh-TW', 'zh-Hant-HK']) assert.equal(suited(tag), undefined, tag); // traditional characters
   assert.equal(suited('not a tag'), undefined);
 });
 

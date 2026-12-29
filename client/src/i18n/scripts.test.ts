@@ -10,9 +10,10 @@ import { charactersOf } from './woff2.ts';
 import { FONT_FACES, writtenFontFaces } from './writeFontFaces.ts';
 
 /** Terms that stand in brackets behind their translation, and the names of games and models. */
-const TERMS = 'negamax quiescence search paranoid schema chess checkers Go ushabti Lai Sue Thai Ram Khamhaeng'.split(
-  ' ',
-);
+const TERMS =
+  'ply minimax Minimax negamax quiescence search paranoid schema signature chess checkers Go ushabti Lai Sue Thai Ram Khamhaeng'.split(
+    ' ',
+  );
 
 /** Abbreviations, units and variables. */
 const KEPT_WORDS = 'AI IA AA s ms min e px Eval k n α β'.split(' ');
@@ -37,6 +38,7 @@ const SCRIPTS = {
   bho: /[\p{Script=Devanagari}\p{M}]+/gu,
   'bho-Kthi': /[\p{Script=Kaithi}\p{M}]+/gu,
   'bik-Tglg': /[\p{Script=Tagalog}\p{M}]+/gu,
+  bn: /[\p{Script=Bengali}\p{M}]+/gu,
   'bm-Nkoo': /[\p{Script=Nko}\p{M}]+/gu,
   bo: /[\p{Script=Tibetan}\p{M}]+/gu,
   'bo-Phag': /\p{Script=Phags_Pa}+/gu,
@@ -47,17 +49,21 @@ const SCRIPTS = {
   'eo-Shaw': /\p{Script=Shavian}+/gu,
   'eu-x-irulegi': /[\uff21-\uff5a]+/gu,
   'fr-Dupl': /\p{Script=Duployan}+/gu,
+  hi: /[\p{Script=Devanagari}\p{M}]+/gu,
   kok: /[\p{Script=Devanagari}\p{M}]+/gu,
   'kok-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
   'kok-Knda': /[\p{Script=Kannada}\p{M}]+/gu,
   'kok-Mlym': /[\p{Script=Malayalam}\p{M}]+/gu,
   'kok-Modi': /[\p{Script=Modi}\p{M}]+/gu,
+  mr: /[\p{Script=Devanagari}\p{M}]+/gu,
   'nus-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
   pa: /[\p{Script=Gurmukhi}\p{M}]+/gu,
   'pa-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
   'pa-Deva': /[\p{Script=Devanagari}\p{M}]+/gu,
   'pa-Mahj': /\p{Script=Mahajani}+/gu,
+  ru: /\p{Script=Cyrillic}+/gu,
   sr: /\p{Script=Cyrillic}+/gu,
+  'zh-CN': /\p{Script=Han}+/gu,
 };
 /** Names keep their letters, and in Basque their endings: "Googlek", "B-ren". */
 const NAMED = new RegExp(`(?:${NAMES}|AA|${ABBREVIATIONS}|[ABC])-?\\p{Ll}*`, 'gu');

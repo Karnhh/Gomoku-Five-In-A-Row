@@ -1,0 +1,11 @@
+{
+  "tagline": "Coloquem pedras em turnos num tabuleiro de 15 × 15.\nVence quem alinhar cinco primeiro, em qualquer direção.",
+  "taglineNarrow": "Coloquem pedras em turnos\nnum tabuleiro de 15 × 15.\nVence quem alinhar cinco\nprimeiro, em qualquer direção.",
+  "fiveInRow": "Cinco em linha",
+  "playNow": "Jogar agora",
+  "exampleGame": "Partida de exemplo",
+  "pauseGameReplay": "Pausar o replay",
+  "resumeGameReplay": "Continuar o replay",
+  "gameReplay": "Replay da partida",
+  "move": "Jogada {move}"
+}
