@@ -85,8 +85,9 @@ export const readiness =
     events: Action<R, Seat>['events'],
   ): ReadAction<R, Seat> =>
   ({ ready, game }) => {
-    if (typeof ready !== 'boolean' || typeof game !== 'number' || !Number.isSafeInteger(game) || game < 1)
+    if (typeof ready !== 'boolean' || typeof game !== 'number' || !Number.isSafeInteger(game) || game < 1) {
       return invalid('invalid readiness or game number');
+    }
     return { apply: (room, act) => setReady(room, act, { ready, game }), events };
   };
 
@@ -121,11 +122,12 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
       '/:code/join',
       safe((req, res) => this.join(req, res)),
     );
-    for (const [name, read] of Object.entries(this.mode.actions))
+    for (const [name, read] of Object.entries(this.mode.actions)) {
       router.post(
         `/:code/${name}`,
         safe((req, res) => this.act(req, res, read)),
       );
+    }
     return router;
   }
 

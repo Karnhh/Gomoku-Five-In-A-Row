@@ -11,10 +11,10 @@ const many = [
   { code: 'tok', name: 'toki pona' },
 ];
 const codes = (typed: string, readers = ['th', 'en']) =>
-  new LanguageSearch(many, readers.map(languageNamesFor)).find(typed).map((l) => l.code);
+  new LanguageSearch(many, readers.map(languageNamesFor)).find(typed).map((language) => language.code);
 
 test('every language has a unique valid tag and its own name', () => {
-  assert.equal(new Set(allLanguages.map((l) => l.code)).size, allLanguages.length);
+  assert.equal(new Set(allLanguages.map((language) => language.code)).size, allLanguages.length);
   for (const { code, name } of allLanguages) {
     assert.equal(new Intl.Locale(code).toString(), code);
     assert.ok(name.trim());
@@ -22,10 +22,12 @@ test('every language has a unique valid tag and its own name', () => {
 });
 
 test('knows which way a language reads, by its script', () => {
-  for (const code of ['fa', 'zgh-Arab', 'ar', 'he', 'ur', 'ur-Aran', 'yi', 'dv', 'pa-Arab', 'az-Arab', 'syr'])
+  for (const code of ['fa', 'zgh-Arab', 'ar', 'he', 'ur', 'ur-Aran', 'yi', 'dv', 'pa-Arab', 'az-Arab', 'syr']) {
     assert.equal(direction(code), 'rtl', code);
-  for (const code of ['th', 'en', 'de', 'zgh-Tfng', 'zgh-Latn', 'pa-Guru', 'az', 'ja', 'mn-Mong', 'egy'])
+  }
+  for (const code of ['th', 'en', 'de', 'zgh-Tfng', 'zgh-Latn', 'pa-Guru', 'az', 'ja', 'mn-Mong', 'egy']) {
     assert.equal(direction(code), 'ltr', code);
+  }
 });
 
 test('a browser gets its own kind of English', () => {
@@ -33,8 +35,9 @@ test('a browser gets its own kind of English', () => {
   for (const tag of ['en-GB', 'en-AU', 'en-IN', 'en-NZ', 'en-CA']) assert.equal(suited(tag), 'en-GB', tag);
   assert.equal(suited('de-AT'), 'de');
   assert.equal(suited('hrx'), 'hrx');
-  for (const tag of ['got-Runr', 'yua-Maya', 'th-x-laisue', 'hrx-x-boll', 'sm-x-nomarks'])
+  for (const tag of ['got-Runr', 'yua-Maya', 'th-x-laisue', 'hrx-x-boll', 'sm-x-nomarks']) {
     assert.equal(suited(tag), tag);
+  }
   assert.equal(suited('yua-Maya-MX'), 'yua-Maya');
   assert.equal(suited('yua'), 'yua');
   for (const tag of ['zgh', 'zgh-MA']) assert.equal(suited(tag), 'zgh-Tfng', tag);
@@ -45,10 +48,22 @@ test('a browser gets its own kind of English', () => {
   for (const tag of ['iu', 'iu-CA']) assert.equal(suited(tag), 'iu-Cans', tag);
   assert.equal(suited('iu-Latn-CA'), 'iu-Latn');
   // who asks for a language gets it in its usual script, and in another one only by its name; Gothic has one of its own
-  for (const tag of ['zh', 'id', 'sw', 'mr', 'sa', 'mai', 'bn', 'gu', 'mk', 'ky', 'fa', 'el'])
+  for (const tag of ['zh', 'id', 'sw', 'mr', 'sa', 'mai', 'bn', 'gu', 'mk', 'ky', 'fa', 'el']) {
     assert.equal(suited(`${tag}-${new Intl.Locale(tag).maximize().region}`), tag === 'zh' ? 'zh-CN' : tag, tag);
-  for (const tag of ['zh-Bopo', 'id-Arab', 'sw-Arab', 'mr-Modi', 'su-Java', 'sa-Gran', 'bn-Sylo', 'en-Dsrt', 'fa-Mani'])
+  }
+  for (const tag of [
+    'zh-Bopo',
+    'id-Arab',
+    'sw-Arab',
+    'mr-Modi',
+    'su-Java',
+    'sa-Gran',
+    'bn-Sylo',
+    'en-Dsrt',
+    'fa-Mani',
+  ]) {
     assert.equal(suited(tag), tag);
+  }
   assert.equal(suited('got'), 'got-Goth');
   for (const [tag, code] of [
     ['ar-EG', 'ar'],
@@ -73,8 +88,9 @@ test('a browser gets its own kind of English', () => {
     ['qu-BO', 'qu'],
     ['gu-IN', 'gu'],
     ['be-BY', 'be'],
-  ])
+  ]) {
     assert.equal(suited(tag), code, tag);
+  }
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish
   assert.equal(suited('not a tag'), undefined);
 });
@@ -103,7 +119,7 @@ test('finds a language by its own name, the name readers use, or its code', () =
 });
 
 test('the languages of the sources page have a name in scripts whose names Chrome lacks', () => {
-  for (const page of ['ka', 'ne', 'yue', 'udm'])
+  for (const page of ['ka', 'ne', 'yue', 'udm']) {
     for (const code of [
       'bci',
       'yua',
@@ -120,18 +136,21 @@ test('the languages of the sources page have a name in scripts whose names Chrom
       'zgh-Tfng',
       'ur',
       'tn',
-    ])
+    ]) {
       if (code !== page) assert.ok(namesOf(page).has(code), `${code} in ${page}`);
+    }
+  }
 });
 
 test('names.json holds names of listed languages, and leaves the English ones to catalog.ts', () => {
-  const listed = new Set<string>(allLanguages.map((l) => l.code));
-  for (const { code } of allLanguages)
+  const listed = new Set<string>(allLanguages.map((language) => language.code));
+  for (const { code } of allLanguages) {
     for (const [named, name] of namesOf(code)) {
       assert.ok(listed.has(named), `${code}/names.json names ${named}, which is not in catalog.ts`);
       assert.ok(name.trim(), `${code}/names.json has no name for ${named}`);
       if (/^en-(?:US|GB)$/.test(code)) assert.fail('English names belong in catalog.ts');
     }
+  }
 });
 
 test('puts an exact code, then names that start with the text, first', () => {
@@ -147,13 +166,13 @@ test('a code finds the language in all its scripts and spellings', () => {
 test('an empty search keeps the whole list in order and a wrong one finds nothing', () => {
   assert.deepEqual(
     codes('  '),
-    many.map((l) => l.code),
+    many.map((language) => language.code),
   );
   assert.deepEqual(codes('zzz'), []);
 });
 
 test('a 200-entry menu keeps exact, prefix and substring matches stable across searches', () => {
-  const list = Array.from({ length: 200 }, (_, n) => ({ code: 'qaa-x-' + n, name: 'Test ' + n }));
+  const list = Array.from({ length: 200 }, (_, i) => ({ code: `qaa-x-${i}`, name: `Test ${i}` }));
   const search = new LanguageSearch(list, ['en', 'en'].map(languageNamesFor));
   assert.deepEqual(search.find('QAA-X-198'), [list[198]]);
   assert.deepEqual(search.find('test 19'), [list[19], ...list.slice(190)]);

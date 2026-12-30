@@ -29,7 +29,7 @@ test('labels round-trip (H8 is the center, A1 bottom-left)', () => {
   assert.equal(parseLabel('O15'), idx(0, 14));
   assert.equal(parseLabel('P1'), null);
   assert.equal(parseLabel('A16'), null);
-  for (let c = 0; c < CELLS; c++) assert.equal(parseLabel(cellLabel(c)), c);
+  for (let cell = 0; cell < CELLS; cell++) assert.equal(parseLabel(cellLabel(cell)), cell);
 });
 
 test('five in a row wins in all four directions', () => {
@@ -39,13 +39,13 @@ test('five in a row wins in all four directions', () => {
     'D4 E5 F6 G7 H8', // diagonal /
     'D12 E11 F10 G9 H8', // diagonal \
   ];
-  for (const l of lines) {
-    const b = boardFromLabels(l, '');
-    const line = winningLine(b, point('H8'));
-    assert.ok(line, l);
+  for (const labels of lines) {
+    const board = boardFromLabels(labels, '');
+    const line = winningLine(board, point('H8'));
+    assert.ok(line, labels);
     assert.equal(line.length, 5);
     // every stone of the line reports the win
-    for (const tok of l.split(' ')) assert.ok(winningLine(b, point(tok)));
+    for (const label of labels.split(' ')) assert.ok(winningLine(board, point(label)));
   }
 });
 

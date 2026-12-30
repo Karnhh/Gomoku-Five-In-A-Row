@@ -40,8 +40,9 @@ export function SidePanel({ analysis }: { analysis: Analysis }) {
 function Suggestions({ analysis: { position, play, advisor } }: { analysis: Analysis }) {
   const { turn } = position;
   const { advice, latest, timeMs, showsHeat } = advisor;
-  if (!advisor.isAdvised)
+  if (!advisor.isAdvised) {
     return <OtherSide turn={turn} result={advice.result} onPlay={play} onAdvise={advisor.setAdvised} />;
+  }
   return (
     <Advisor
       {...{ turn, advice, latest, timeMs, showsHeat }}

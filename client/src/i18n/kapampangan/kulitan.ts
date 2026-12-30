@@ -11,19 +11,19 @@ const CONSONANTS = new Map(
   Object.entries({ k: 'ᜃ', g: 'ᜄ', ŋ: 'ᜅ', t: 'ᜆ', d: 'ᜇ', r: 'ᜇ', n: 'ᜈ', p: 'ᜉ', b: 'ᜊ', m: 'ᜋ', l: 'ᜎ', s: 'ᜐ' }),
 );
 const VOWEL_LETTERS = 'ᜀᜁᜂ';
-const [A, I, U] = VOWEL_LETTERS;
+const [SIGN_A, SIGN_I, SIGN_U] = VOWEL_LETTERS;
 /** The vowel of a syllable by itself, behind a consonant, and behind y or w, whose letter would be a vowel alone. */
 const VOWELS: Record<string, readonly [alone: string, sign: string, behindGlide: string]> = {
-  a: [A, '', A],
-  i: [I, 'ᜒ', 'ᜒ'],
-  u: [U, 'ᜓ', 'ᜓ'],
-  e: [A + I, I, A + I],
-  o: [A + U, U, A + U],
+  a: [SIGN_A, '', SIGN_A],
+  i: [SIGN_I, 'ᜒ', 'ᜒ'],
+  u: [SIGN_U, 'ᜓ', 'ᜓ'],
+  e: [SIGN_A + SIGN_I, SIGN_I, SIGN_A + SIGN_I],
+  o: [SIGN_A + SIGN_U, SIGN_U, SIGN_A + SIGN_U],
 };
 /** y and w, by the letters of their vowels. */
 const GLIDES = new Map([
-  ['y', I],
-  ['w', U],
+  ['y', SIGN_I],
+  ['w', SIGN_U],
 ]);
 /** Below the syllable. */
 const CLOSING = '᜔';

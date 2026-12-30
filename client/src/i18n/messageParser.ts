@@ -65,13 +65,18 @@ class MessageParser {
     };
     while (this.at < this.message.length && !(close && this.isAt(close))) {
       const quoted = this.take(QUOTED);
-      if (quoted) text += quoted[1];
-      else if (this.isAt('{')) add(this.argument());
-      else if (this.isAt(BOLD)) add(this.bold(plural));
-      else if (plural && this.isAt(NUMBER)) {
+      if (quoted) {
+        text += quoted[1];
+      } else if (this.isAt('{')) {
+        add(this.argument());
+      } else if (this.isAt(BOLD)) {
+        add(this.bold(plural));
+      } else if (plural && this.isAt(NUMBER)) {
         this.expect(NUMBER);
         add({ kind: 'value', name: plural });
-      } else text += this.plainCharacter();
+      } else {
+        text += this.plainCharacter();
+      }
     }
     if (text) parts.push(text);
     return parts;

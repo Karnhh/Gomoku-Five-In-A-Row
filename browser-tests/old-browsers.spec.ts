@@ -28,7 +28,7 @@ test('no script has a pattern that looks behind, which Safari before 16.4 cannot
 });
 
 // Basque and Konkani divide long words by rules of the site's own
-for (const lang of ['en-US', 'eu', 'kok-Latn'])
+for (const lang of ['en-US', 'eu', 'kok-Latn']) {
   test(`every page opens without the newest functions (${lang})`, async ({ visit }) => {
     const { page } = await visit({ lang });
     await forgetNewFunctions(page);
@@ -37,6 +37,7 @@ for (const lang of ['en-US', 'eu', 'kok-Latn'])
       await expect(page.locator('main h1').first()).toBeVisible();
     }
   });
+}
 
 test('games of two and of three and the analysis work without the newest functions', async ({ visit }) => {
   const visitor = await visit();

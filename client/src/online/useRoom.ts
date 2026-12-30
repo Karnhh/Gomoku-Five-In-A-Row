@@ -48,10 +48,11 @@ function useRoomActions<View>(seat: Seat, accept: (room: View) => void) {
     try {
       const result = await action(seat);
       if (result.room) accept(result.room);
-      if (!result.ok)
+      if (!result.ok) {
         setNotice(
           result.status === NO_CONNECTION ? t('online.couldNotConnectPleaseTry') : t('online.roomHasChangedPleaseTry'),
         );
+      }
       return result.ok;
     } catch {
       setNotice(t('online.couldNotConnectPleaseTry'));

@@ -73,8 +73,9 @@ function Entrance<View extends PacedRoom>({ code, ...props }: EntryProps<View> &
 function JoinedRoom<View extends PacedRoom>({ code, kind, room: Room }: EntryProps<View> & { code: string }) {
   const { room, now, connection } = useRoom(kind, code);
   const { problem } = connection;
-  if (!room || problem === 'disabled' || problem === 'notfound')
+  if (!room || problem === 'disabled' || problem === 'notfound') {
     return <RoomFallback code={code} back={kind.lobby} connection={connection} />;
+  }
   return <Room {...{ code, room, now, connection }} />;
 }
 

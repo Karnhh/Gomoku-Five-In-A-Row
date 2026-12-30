@@ -82,10 +82,11 @@ const SAMPLES: Record<string, readonly Sample[]> = {
   ],
 };
 
-for (const [title, samples] of Object.entries(SAMPLES))
+for (const [title, samples] of Object.entries(SAMPLES)) {
   test(`spells ${title}`, () => {
     for (const [spell, text, wanted, english = ''] of samples) assert.equal(spell(text, english), wanted);
   });
+}
 
 test('the lists of words stop at one they do not know', () => {
   assert.throws(() => urduInDevanagari('ککک'), /has no "ککک"/);
@@ -101,7 +102,7 @@ for (const [lang, folder, syllable] of [
     'tulu/tigalari-font',
     /\u{113d1}?[\u{11380}-\u{113b5}](?:\u{113d0}[\u{11380}-\u{113b5}])*[\u{113b8}-\u{113ce}]*/gu,
   ],
-] as const)
+] as const) {
   test(`the font of ${lang} has a glyph for every syllable (if not: ${folder}/build.py)`, () => {
     const listed = readFileSync(new URL(`./${folder}/syllables.txt`, import.meta.url), 'utf8')
       .trim()
@@ -114,3 +115,4 @@ for (const [lang, folder, syllable] of [
       [],
     );
   });
+}

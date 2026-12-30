@@ -11,7 +11,7 @@ const BOTH = new Set([
 
 test('no word is written in two ways', () => {
   const spellings = new Map<string, Set<string>>();
-  for (const text of textsOf('ty').values())
+  for (const text of textsOf('ty').values()) {
     for (const [word] of text
       .replace(/\{\w+\}|<[^>]+>/g, ' ')
       .toLowerCase()
@@ -20,6 +20,7 @@ test('no word is written in two ways', () => {
       // among the shortest words many differ only so: ’āpī is new, ’api a page
       if (bare.length > 3 && !BOTH.has(bare)) spellings.set(bare, (spellings.get(bare) ?? new Set()).add(word));
     }
+  }
   assert.ok(spellings.size > 300);
   for (const words of spellings.values()) assert.equal(words.size, 1, [...words].join(' and '));
 });

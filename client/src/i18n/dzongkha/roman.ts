@@ -44,8 +44,9 @@ function wordAt(syllables: readonly string[], from: number): [length: number, so
     const base = word.replace(/འི$/, '');
     if (SPOKEN[word]) return [length, SPOKEN[word]];
     if (SPOKEN[base]) return [length, ofThe(SPOKEN[base])];
-    if (JOINED.has(word) || JOINED.has(base))
+    if (JOINED.has(word) || JOINED.has(base)) {
       return [length, join(parts.map((part, i) => (i && ENDINGS[part]) || syllableIn(part)))];
+    }
   }
   return [1, syllableIn(syllables[from])];
 }

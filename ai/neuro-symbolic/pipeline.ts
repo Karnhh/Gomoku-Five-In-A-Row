@@ -87,8 +87,9 @@ function throughGates(raw: string): Verdict {
   const shape = parseReading(raw);
   if (!shape.ok) return { failedGate: 1, errors: shape.errors };
   const { reading } = shape;
-  if (reading.black.length + reading.white.length === 0)
+  if (reading.black.length + reading.white.length === 0) {
     return { failedGate: 1, errors: ['The answer has no stones.'], noBoard: true };
+  }
   const geometry = placeStones(reading);
   if (!geometry.ok) return { failedGate: 2, errors: geometry.errors };
   const rules = checkPosition(geometry.board);

@@ -39,11 +39,13 @@ function allowedModel(req: Request, { kind, model }: VisionConfig): ModelCall {
   const expected: unknown = req.body?.expectedMode;
   // Old clients can still try the mock. No request can reach Google without explicit intent.
   const agreed = expected === kind || (expected === undefined && kind !== 'gemini');
-  if (!agreed)
+  if (!agreed) {
     throw new VisionError(HTTP.conflict, 'picture-reading mode changed, confirm the new mode before reading');
+  }
   if (!model) throw new VisionError(HTTP.unavailable, 'reading pictures is not set up on this server');
-  if (paidOnlyRegion(req, kind))
+  if (paidOnlyRegion(req, kind)) {
     throw new VisionError(HTTP.unavailableHere, 'reading pictures is not available in your region on this server');
+  }
   return model;
 }
 
@@ -54,8 +56,9 @@ function pictureOf(req: Request): PictureToRead {
   // the cheap size check first, so an oversized string is never scanned
   if (isTooLarge(image)) throw new VisionError(HTTP.tooLarge, 'image is too large');
   if (!isPicture(image)) throw new VisionError(HTTP.badRequest, NOT_A_PICTURE);
-  if (previous !== null && !isBoard(previous))
+  if (previous !== null && !isBoard(previous)) {
     throw new VisionError(HTTP.badRequest, `previous must be a list of ${CELLS} numbers, each 0, 1 or 2`);
+  }
   return { image, previous };
 }
 

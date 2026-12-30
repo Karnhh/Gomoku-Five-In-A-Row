@@ -38,8 +38,8 @@ test('disabling both room APIs preserves mock reading and reports the disabled s
   const app = createApp(null, Date.now, () => modelFromEnv({ VISION_MOCK: 'true' }));
   const { server, origin } = await startTestApi(app);
   t.after(() => server.close());
-  const api = origin + '/api';
-  const health = (await (await fetch(api + '/health')).json()) as { store: string; vision: string };
+  const api = `${origin}/api`;
+  const health = (await (await fetch(`${api}/health`)).json()) as { store: string; vision: string };
   assert.equal(health.store, 'disabled');
   assert.equal(health.vision, 'mock');
   for (const path of ['/rooms', '/multi', '/rooms/ABCDE/join', '/multi/ABCDE/join']) {
@@ -47,7 +47,7 @@ test('disabling both room APIs preserves mock reading and reports the disabled s
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), { code: 'ROOMS_DISABLED', error: 'online rooms are unavailable' });
   }
-  const reading = await fetch(api + '/vision/read', {
+  const reading = await fetch(`${api}/vision/read`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ image: PNG, expectedMode: 'mock' }),
@@ -58,10 +58,10 @@ test('disabling both room APIs preserves mock reading and reports the disabled s
 
 test('without a model the feature says it is not set up', async () => {
   model = () => null;
-  const r = await read({ image: PNG });
-  assert.equal(r.status, 503);
-  assert.ok('error' in r.body);
-  assert.match(r.body.error, /not set up/);
+  const reply = await read({ image: PNG });
+  assert.equal(reply.status, 503);
+  assert.ok('error' in reply.body);
+  assert.match(reply.body.error, /not set up/);
 });
 
 test('an absent or stale mode cannot send a mock upload to a live provider', async () => {
@@ -123,7 +123,7 @@ test('pictures are validated before anything is sent to the model', async () => 
   assert.equal((await read({ image: 'data:image/gif;base64,AAAA' })).status, 400);
   assert.equal((await read({ image: PNG, previous: [1, 2] })).status, 400);
   assert.equal((await read({ image: PNG, previous: new Array(225).fill(3) })).status, 400);
-  assert.equal((await read({ image: 'data:image/png;base64,' + 'A'.repeat(3_600_000) })).status, 413);
+  assert.equal((await read({ image: `data:image/png;base64,${'A'.repeat(3_600_000)}` })).status, 413);
   assert.equal(called, false);
 });
 
@@ -137,7 +137,7 @@ test('a broken or oversized request body is answered plainly, and never printed 
   try {
     const broken = await send('/read', '{"image": "data:image/png;base64,SECRETPICTURE');
     assert.equal(broken.status, 400);
-    const huge = await send('/read', JSON.stringify({ image: 'data:image/png;base64,' + 'A'.repeat(9_000_000) }));
+    const huge = await send('/read', JSON.stringify({ image: `data:image/png;base64,${'A'.repeat(9_000_000)}` }));
     assert.equal(huge.status, 413);
   } finally {
     console.error = original;
@@ -148,9 +148,9 @@ test('a broken or oversized request body is answered plainly, and never printed 
 test('a picture larger than the small default body limit is accepted on this route', async () => {
   model = mockModel;
   // a real JPEG starts with FF D8 FF ("/9j/" in base64)
-  const big = 'data:image/jpeg;base64,/9j/4AAQ' + 'A'.repeat(500_000);
-  const r = await read({ image: big });
-  assert.equal(r.status, 200);
+  const big = `data:image/jpeg;base64,/9j/4AAQ${'A'.repeat(500_000)}`;
+  const reply = await read({ image: big });
+  assert.equal(reply.status, 200);
 });
 
 test('data that only claims to be a picture is refused before the model sees it', async () => {
@@ -161,37 +161,37 @@ test('data that only claims to be a picture is refused before the model sees it'
   };
   // labelled PNG and JPEG, but the bytes are plain text
   for (const image of ['data:image/png;base64,aGVsbG8gd29ybGQ=', 'data:image/jpeg;base64,aGVsbG8gd29ybGQ=']) {
-    const r = await read({ image });
-    assert.equal(r.status, 400, image);
+    const reply = await read({ image });
+    assert.equal(reply.status, 400, image);
   }
   assert.equal(calls, 0);
 });
 
 test('the route runs the whole pipeline and returns every attempt', async () => {
   model = mockModel;
-  const r = await read({ image: PNG });
-  assert.equal(r.status, 200);
-  assert.ok('reading' in r.body);
-  assert.deepEqual(r.body.board, MOCK_BOARD);
+  const reply = await read({ image: PNG });
+  assert.equal(reply.status, 200);
+  assert.ok('reading' in reply.body);
+  assert.deepEqual(reply.body.board, MOCK_BOARD);
   assert.deepEqual(
-    r.body.reading.attempts.map((attempt) => attempt.failedGate),
+    reply.body.reading.attempts.map((attempt) => attempt.failedGate),
     [2, 3, null],
   );
-  assert.equal(r.body.reading.stones.length, 12);
-  assert.ok(r.body.reading.corners);
-  assert.equal(r.body.disagreements, null);
-  assert.equal(r.body.toMove, 1);
+  assert.equal(reply.body.reading.stones.length, 12);
+  assert.ok(reply.body.reading.corners);
+  assert.equal(reply.body.disagreements, null);
+  assert.equal(reply.body.toMove, 1);
 });
 
 test('a second reading sent with the previous board is compared with it', async () => {
   model = mockModel;
   const previous = [...MOCK_BOARD];
   previous[0] = 1;
-  const r = await read({ image: PNG, previous });
-  assert.equal(r.status, 200);
-  assert.ok('reading' in r.body);
-  assert.equal(r.body.disagreements, 1);
-  assert.ok(r.body.suspects.includes(0));
+  const reply = await read({ image: PNG, previous });
+  assert.equal(reply.status, 200);
+  assert.ok('reading' in reply.body);
+  assert.equal(reply.body.disagreements, 1);
+  assert.ok(reply.body.suspects.includes(0));
 });
 
 const MESSAGES: ChatMessage[] = [
@@ -225,8 +225,9 @@ test('the answer shape is sent as structured output, and a model that refuses it
   const fetchImpl = (async (_url: string, init: RequestInit) => {
     const body = JSON.parse(init.body as string);
     sent.push({ model: body.model, schema: 'response_format' in body });
-    if (body.model === FIRST && body.response_format)
+    if (body.model === FIRST && body.response_format) {
       return new Response('response_format is not supported', { status: 400 });
+    }
     return new Response(JSON.stringify({ choices: [{ message: { content: ROWS } }] }), { status: 200 });
   }) as unknown as typeof fetch;
   const ask = geminiModel('k', { fetchImpl, pauseMs: 0 });
@@ -258,7 +259,7 @@ test('the Gemini client sends the agreed request, with no temperature, and says 
 
 test('a busy or missing model falls back to the next one', async () => {
   for (const busy of [503, 429, 404, 500]) {
-    const { sent, fetchImpl } = fakeGemini((m) => (m === FIRST ? busy : 200));
+    const { sent, fetchImpl } = fakeGemini((asked) => (asked === FIRST ? busy : 200));
     const answer = await geminiModel('k', { fetchImpl, pauseMs: 0 })(MESSAGES);
     assert.deepEqual(answer, { text: ROWS, model: SECOND }, `status ${busy}`);
     assert.deepEqual(
@@ -271,13 +272,13 @@ test('a busy or missing model falls back to the next one', async () => {
 test('a model that does not answer in time counts as busy, and the next one is tried', async () => {
   const sent: string[] = [];
   const fetchImpl = (async (_url: string, init: RequestInit) => {
-    const { model: m } = JSON.parse(init.body as string);
-    sent.push(m);
-    if (m === FIRST) {
+    const { model: asked } = JSON.parse(init.body as string);
+    sent.push(asked);
+    if (asked === FIRST) {
       // never answers by itself; only the time limit ends it
-      return new Promise((_resolve, reject) =>
-        init.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
-      );
+      return new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+      });
     }
     return new Response(JSON.stringify({ choices: [{ message: { content: ROWS } }] }), { status: 200 });
   }) as unknown as typeof fetch;
@@ -287,19 +288,19 @@ test('a model that does not answer in time counts as busy, and the next one is t
 });
 
 test('when every model is busy it waits and goes round once more', async () => {
-  const n = GEMINI.models.length;
-  const { sent, fetchImpl } = fakeGemini((_model, count) => (count <= n ? 503 : 200));
+  const all = GEMINI.models.length;
+  const { sent, fetchImpl } = fakeGemini((_model, count) => (count <= all ? 503 : 200));
   const answer = await geminiModel('k', { fetchImpl, pauseMs: 0 })(MESSAGES);
   assert.deepEqual(answer, { text: ROWS, model: FIRST });
-  assert.equal(sent.length, n + 1);
+  assert.equal(sent.length, all + 1);
 });
 
 test('a bad key or bad request stops at once: another model would not help', async () => {
   for (const status of [400, 401, 403]) {
     const { sent, fetchImpl } = fakeGemini(() => status);
     model = () => geminiModel('k', { fetchImpl, pauseMs: 0 });
-    const r = await read({ image: PNG });
-    assert.equal(r.status, 502, `status ${status}`);
+    const reply = await read({ image: PNG });
+    assert.equal(reply.status, 502, `status ${status}`);
     // a 400 may be about the answer schema, so that one is asked once more without it
     assert.equal(sent.length, status === 400 ? 2 : 1);
   }

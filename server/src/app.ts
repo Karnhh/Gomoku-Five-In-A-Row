@@ -63,8 +63,9 @@ const health = (store: RoomStore | null, getVision: () => VisionConfig) => (req:
 function plainError(err: unknown, req: Request, res: Response, _next: NextFunction): unknown {
   const { type, status = HTTP.serverError } = (err ?? {}) as { type?: string; status?: number };
   if (type === 'entity.too.large') return res.status(HTTP.tooLarge).json({ error: 'request is too large' });
-  if (type === 'entity.parse.failed')
+  if (type === 'entity.parse.failed') {
     return res.status(HTTP.badRequest).json({ error: 'request body is not valid JSON' });
+  }
   // a broken address, or a body in an encoding nobody knows: the client's mistake too
   if (status >= HTTP.badRequest && status < HTTP.serverError) return res.status(status).json({ error: 'bad request' });
   console.error('API request failed', req.method, HTTP.serverError);

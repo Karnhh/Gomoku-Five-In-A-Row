@@ -70,10 +70,10 @@ function clearColumn(rows: number[][], values: number[], { row, col }: { row: nu
 export function homography(from: readonly XY[], to: readonly XY[]): Mapping {
   // Solve the 8 unknowns h0..h7 (h8 = 1) of u = (h0 x + h1 y + h2) / (h6 x + h7 y + 1), v = (h3 x + h4 y + h5) / (…).
   const rows = from.flatMap(([x, y], i) => {
-    const [u, v] = to[i];
+    const [goalX, goalY] = to[i];
     return [
-      [x, y, 1, 0, 0, 0, -u * x, -u * y],
-      [0, 0, 0, x, y, 1, -v * x, -v * y],
+      [x, y, 1, 0, 0, 0, -goalX * x, -goalX * y],
+      [0, 0, 0, x, y, 1, -goalY * x, -goalY * y],
     ];
   });
   const [h0, h1, h2, h3, h4, h5, h6, h7] = solve(rows, to.flat());
@@ -183,14 +183,16 @@ class StonePlacer {
   /** Why a stone on the grid cannot stay where it is, or null. */
   private problemOf(stone: PlacedStone): string | null {
     const label = cellLabel(stone.cell);
-    if (stone.offset > MAX_OFFSET)
+    if (stone.offset > MAX_OFFSET) {
       return (
         `The ${this.name(stone)} is between intersections (the nearest is ${label}, ${stone.offset.toFixed(2)} of a square away). ` +
         'Stones sit exactly on intersections: check where this stone is, and whether the corners are the corners of the grid.'
       );
+    }
     const other = this.stones.find(({ cell }) => cell === stone.cell);
-    if (other)
+    if (other) {
       return `Two stones were given for the same intersection ${label} (at ${where(other.point)} and ${where(stone.point)}). Each stone must be listed once.`;
+    }
     return null;
   }
 

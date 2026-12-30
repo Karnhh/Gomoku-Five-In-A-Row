@@ -41,8 +41,11 @@ class AlphaBeta {
     if (position.isWinAt(cell, player)) {
       this.line[this.ply] = [];
       score = WIN - this.ply;
-    } else if (position.allied(player, position.side)) score = this.best(depth - 1, alpha, beta);
-    else score = -this.best(depth - 1, -beta, -alpha);
+    } else if (position.allied(player, position.side)) {
+      score = this.best(depth - 1, alpha, beta);
+    } else {
+      score = -this.best(depth - 1, -beta, -alpha);
+    }
     this.ply--;
     position.unmake(cell);
     return score;

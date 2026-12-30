@@ -51,14 +51,14 @@ const sum = (signs: string) => [...signs].reduce((total, sign) => total + worth(
 
 test('every number reads back as itself: Sumerian counts in sixties, Akkadian in thousands and hundreds', () => {
   const numbers = [...Array(7_300).keys(), 9_999, 35_999, 36_000, 59_999, 99_999, 215_999].slice(1);
-  for (const n of numbers) {
-    assert.equal(sum(sumerianNumber(n)), n);
-    const [below, above = ''] = akkadianNumber(n).split('𒇷𒅎').reverse();
+  for (const value of numbers) {
+    assert.equal(sum(sumerianNumber(value)), value);
+    const [below, above = ''] = akkadianNumber(value).split('𒇷𒅎').reverse();
     const hundreds = (signs: string) => {
       const [rest, count = ''] = signs.split('𒈨').reverse();
       return sum(count) * 100 + sum(rest);
     };
-    assert.equal(hundreds(above) * 1_000 + hundreds(below), n);
+    assert.equal(hundreds(above) * 1_000 + hundreds(below), value);
   }
 });
 
@@ -79,9 +79,9 @@ test('a page in cuneiform writes its numbers in cuneiform', () => {
 
 test('the font has every sign the site shows', () => {
   const some = [9_999_999, ...Array.from({ length: 9 }, (_, i) => (i + 1) * 11_111)];
-  const numbers = [...some, ...Array.from({ length: 700 }, (_, i) => i)].flatMap((n) => [
-    sumerianNumber(n),
-    akkadianNumber(n),
+  const numbers = [...some, ...Array.from({ length: 700 }, (_, i) => i)].flatMap((value) => [
+    sumerianNumber(value),
+    akkadianNumber(value),
   ]);
   const names = [read('./catalog.ts'), ...['sux-Xsux', 'akk-Xsux'].flatMap((lang) => [...namesOf(lang).values()])].join(
     '',
@@ -101,17 +101,19 @@ test('every word of Sumerian is explained in the word list', () => {
     .map((line) => line.split('|')[1]?.trim() ?? '')
     .filter((signs) => [...signs].some(isSign));
   const known = new RegExp(`^(?:${parts.join('|')})+$`, 'u'); // a word with what stands before and after it
-  for (const [key, text] of sumerian)
+  for (const [key, text] of sumerian) {
     for (const group of groups(text)) {
       const rest = group.replace(number, '');
       assert.ok(!rest || known.test(rest) || known.test(group), `${key}: ${group}`);
     }
+  }
 });
 
 test('every word of Akkadian is explained in the word list', () => {
   const listed = new Set(words.akkadian.match(/[\u{12000}-\u{1247F}]+/gu));
-  for (const [key, text] of akkadian)
+  for (const [key, text] of akkadian) {
     for (const group of groups(text)) assert.ok(listed.has(group) || !group.replace(number, ''), `${key}: ${group}`);
+  }
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {

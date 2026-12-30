@@ -39,8 +39,9 @@ test('festival windows include both endpoints and stop at local midnight', () =>
     [2035, 10, 14, 16, 'loy-krathong'],
     [2036, 10, 2, 4, 'loy-krathong'],
   ] as const) {
-    for (let day = first - 1; day <= last + 1; day++)
+    for (let day = first - 1; day <= last + 1; day++) {
       assert.equal(festivalFor(new Date(year, month, day)), day >= first && day <= last ? name : undefined);
+    }
   }
   assert.equal(festivalFor(new Date(2031, 10, 9)), undefined);
 });

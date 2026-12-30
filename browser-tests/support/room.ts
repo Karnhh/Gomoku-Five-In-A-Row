@@ -65,10 +65,10 @@ export async function expectOnEveryScreen(visitor: Visitor, key: string): Promis
   for (const [width, height] of SCREENS) {
     await visitor.page.setViewportSize({ width, height });
     const isOnTop = () =>
-      button.evaluate((e) => {
-        const box = e.getBoundingClientRect();
+      button.evaluate((element) => {
+        const box = element.getBoundingClientRect();
         const at = (part: number) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height * part);
-        return [0.1, 0.5, 0.9].every((part) => e.contains(at(part)));
+        return [0.1, 0.5, 0.9].every((part) => element.contains(at(part)));
       });
     await expect.poll(isOnTop, { message: `"${key}" at ${width} × ${height}` }).toBe(true);
     await expectGoodLayout(visitor.page, `${key} at ${width} × ${height}`);

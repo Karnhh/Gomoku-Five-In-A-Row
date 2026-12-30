@@ -11,8 +11,8 @@ import { textsOf } from './testTexts.ts';
 
 const src = new URL('../', import.meta.url);
 const folders = readdirSync(new URL('locales/', src), { withFileTypes: true })
-  .filter((f) => f.isDirectory())
-  .map((f) => f.name);
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
 
 const english = textsOf('en-US');
 const englishValues = new Map([...english].map(([key, text]) => [key, valueNames(text)]));
@@ -22,8 +22,9 @@ function plurals(message: string): string[][] {
   const found: string[][] = [];
   const visit = (part: Part): void => {
     if (typeof part === 'string' || part.kind === 'value') return;
-    if (part.kind === 'bold') part.parts.forEach(visit);
-    else {
+    if (part.kind === 'bold') {
+      part.parts.forEach(visit);
+    } else {
       if (part.kind === 'plural') found.push([...part.options.keys()]);
       for (const parts of part.options.values()) parts.forEach(visit);
     }
@@ -105,14 +106,16 @@ for (const language of allLanguages) {
 
   test(`${lang}: a text that another one follows ends in a space`, () => {
     if (['ja', 'zh-CN', 'zh-TW'].includes(lang)) return; // no spaces between words
-    for (const [key, text] of own)
+    for (const [key, text] of own) {
       assert.ok(!english.get(key)?.endsWith(' ') || text.endsWith(' '), `${lang} ${key} needs a space at its end`);
+    }
   });
 
   test(`${lang}: no ending stands behind a player whose color follows in brackets`, () => {
     // "1. jokalaria (Beltza)ren zain" is wrong in Latin letters; Japanese and Nepali do write it so
-    for (const key of ['toMove', 'waitingFor', 'winnerAndReason'])
+    for (const key of ['toMove', 'waitingFor', 'winnerAndReason']) {
       assert.doesNotMatch(own.get(`multiplayer.${key}`)?.normalize('NFKC') ?? '', /\{player\}\p{Script=Latin}/u, key);
+    }
   });
 
   test(`${lang}: the manual calls the player-number option what the game calls it`, () => {
@@ -158,13 +161,15 @@ for (const language of allLanguages) {
 
   test(`${lang}: gives every plural the forms the language needs`, () => {
     const needed = new Intl.PluralRules(pluralLocales(lang)).resolvedOptions().pluralCategories;
-    for (const [key, text] of own)
-      for (const options of plurals(text).filter(needsGrammar))
+    for (const [key, text] of own) {
+      for (const options of plurals(text).filter(needsGrammar)) {
         assert.deepEqual(
           needed.filter((form) => !options.includes(form)),
           [],
           `${lang} ${key} lacks forms`,
         );
+      }
+    }
   });
 
   test(`${lang}: is complete, or marked as a draft`, (t) => {
@@ -188,7 +193,10 @@ test('American and British English say the same', () => {
     'game tree of tic-tac-toe': 'tic-tac-toe game tree',
   };
   const spelling = (text: string) =>
-    Object.entries(american).reduce((s, [gb, us]) => s.replace(new RegExp(`${gb}(?!is)`, 'g'), us), text.toLowerCase());
+    Object.entries(american).reduce(
+      (words, [gb, us]) => words.replace(new RegExp(`${gb}(?!is)`, 'g'), us),
+      text.toLowerCase(),
+    );
   for (const [key, text] of textsOf('en-GB')) {
     assert.equal(spelling(text), english.get(key)?.toLowerCase(), key);
     assert.doesNotMatch(text.replace(/\{\w+/g, ''), /\b(color|center|analyz|gray|favor|behavior)/i, `en-GB ${key}`);

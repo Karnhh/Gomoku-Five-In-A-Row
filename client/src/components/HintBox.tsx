@@ -151,7 +151,7 @@ interface SuggestionProps {
 /** Two lines: the move, then its score and depth. */
 function Suggestion({ best, isWaiting, isActive }: SuggestionProps) {
   const { t, rich, num } = useLang();
-  if (best)
+  if (best) {
     return (
       <div className="hint-line" role="status">
         <span>{rich('play.suggested', { move: <b className="mono">{cellLabel(best.best)}</b> })}</span>
@@ -163,6 +163,7 @@ function Suggestion({ best, isWaiting, isActive }: SuggestionProps) {
         </span>
       </div>
     );
+  }
   return (
     <div className="hint-line" role="status">
       <span className="muted">{isWaiting ? t('common.thinking') : t('play.suggested', { move: NOTHING })}</span>

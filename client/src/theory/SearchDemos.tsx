@@ -19,7 +19,10 @@ const QUESTION = { board: setupBoard(SAMPLE), turn: SAMPLE.turn };
 function useEngine() {
   const engine = useRef<EngineClient | null>(null);
   useEffect(() => () => engine.current?.cancel(), []);
-  return () => (engine.current ??= new EngineClient());
+  return () => {
+    engine.current ??= new EngineClient();
+    return engine.current;
+  };
 }
 
 /** How deep the experiment can look. */

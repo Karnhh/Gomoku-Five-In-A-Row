@@ -21,15 +21,16 @@ function mix(top: Color, below: Color): Color {
   return [red, green, blue, 1];
 }
 
-/** The relative luminance of WCAG. */
+/** The relative luminance of WCAG 2.2: https://www.w3.org/TR/WCAG22/#dfn-relative-luminance */
 function brightness(color: Color): number {
   const [red, green, blue] = color.slice(0, 3).map((value) => {
-    const v = value / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    const part = value / 255;
+    return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
+/** The contrast ratio of WCAG, from 1 to 21. */
 function contrastOf(one: Color, other: Color): number {
   const [dark, light] = [brightness(one), brightness(other)].sort((a, b) => a - b);
   return (light + 0.05) / (dark + 0.05);
@@ -55,8 +56,8 @@ function readableTexts(): { element: Element; text: string }[] {
 function backgroundOf(element: Element, parse: (color: string) => Color): { behind: Color; opacity: number } {
   let opacity = 1;
   const layers: Color[] = [];
-  for (let e: Element | null = element; e; e = e.parentElement) {
-    const style = getComputedStyle(e);
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    const style = getComputedStyle(at);
     opacity *= Number(style.opacity);
     const color = parse(style.backgroundColor);
     if (color[3] > 0) layers.push(color);

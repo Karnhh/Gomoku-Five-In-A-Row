@@ -96,8 +96,9 @@ export function charactersOf(font: Buffer): Set<number> {
   const found = new Set<number>();
   for (let i = 0; i < count; i++) {
     const table = map.subarray(map.readUInt32BE(8 * (i + 1)));
-    for (const [start, end] of RANGES[table.readUInt16BE(0)]?.(table) ?? [])
+    for (const [start, end] of RANGES[table.readUInt16BE(0)]?.(table) ?? []) {
       for (let code = start; code <= end; code++) found.add(code);
+    }
   }
   return found;
 }

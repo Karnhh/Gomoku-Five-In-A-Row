@@ -34,7 +34,7 @@ interface RequestProps {
 function PendingRequest({ by, you, busy, onAnswer, texts }: RequestProps) {
   const { t } = useLang();
   if (you === null) return <div className="callout ask">{texts.watching}</div>;
-  if (by === you)
+  if (by === you) {
     return (
       <div className="callout ask">
         <span>{texts.mine}</span>
@@ -43,6 +43,7 @@ function PendingRequest({ by, you, busy, onAnswer, texts }: RequestProps) {
         </button>
       </div>
     );
+  }
   return (
     <div className="callout ask">
       <span>{texts.theirs}</span>

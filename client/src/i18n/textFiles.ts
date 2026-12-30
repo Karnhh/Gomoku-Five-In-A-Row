@@ -22,7 +22,7 @@ export function writeLanguage(lang: string, files: ReadonlyMap<string, Texts>): 
   mkdirSync(folder, { recursive: true });
   for (const [file, texts] of files) {
     const json = JSON.stringify(texts, null, 2).replaceAll('\u00ad', '\\u00ad');
-    writeFileSync(new URL(file, folder), json + '\n');
+    writeFileSync(new URL(file, folder), `${json}\n`);
   }
 }
 

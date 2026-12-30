@@ -198,7 +198,7 @@ test('undo takes the marks of a picture away with its board, and back', async ({
 });
 
 // the languages with the longest words for "win" and "cut", and the one whose signs are the widest
-for (const lang of ['ty', 'pl', 'ss', 'udm', 'sat', 'egy-Egyp'])
+for (const lang of ['ty', 'pl', 'ss', 'udm', 'sat', 'egy-Egyp']) {
   test(`${lang}: the words of the game tree stay in their boxes`, async ({ visit }) => {
     const visitor = await visit({ lang });
     const { page } = visitor;
@@ -214,6 +214,7 @@ for (const lang of ['ty', 'pl', 'ss', 'udm', 'sat', 'egy-Egyp'])
     const widths = await words.evaluateAll((all) => all.map((word) => (word as SVGTextElement).getBBox().width));
     expect(Math.max(...widths)).toBeLessThan(40);
   });
+}
 
 test('the numbers under the game tree are in the digits of the language', async ({ visit }) => {
   const visitor = await visit({ lang: 'fa' });

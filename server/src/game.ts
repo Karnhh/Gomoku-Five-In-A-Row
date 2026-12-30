@@ -182,8 +182,9 @@ export function setReady(room: Room, { seat, now }: ColorAct, { ready, game }: R
   const confirmed = room.ready ?? [];
   if (confirmed.includes(seat) === ready) return done(room);
   const seen = { ...room.seen, [seat]: Math.max(room.seen[seat], now) };
-  if (ready && isTaken(room, other(seat)) && confirmed.includes(other(seat)))
+  if (ready && isTaken(room, other(seat)) && confirmed.includes(other(seat))) {
     return done({ ...room, seen, ready: [], status: 'playing', startedAt: now, turnStartedAt: now });
+  }
   return done({ ...room, seen, ready: confirmedWith(confirmed, seat, ready) });
 }
 
@@ -257,8 +258,9 @@ function notTheirs(askedBy: Player, seat: Player, action: RequestAction): Failur
 
 /** Asks for the last move back, which only the player who made it may do. */
 function requestUndo(room: Room, seat: Player): Result {
-  if (room.moves.length === 0 || turnOf(room) === seat)
+  if (room.moves.length === 0 || turnOf(room) === seat) {
     return conflict('you can only take back the move you just played');
+  }
   if (room.undoBy !== null) return conflict('an undo request is already pending');
   return done({ ...room, undoBy: seat });
 }

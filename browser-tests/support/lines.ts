@@ -22,8 +22,9 @@ class LineReader {
       if (this.isBelow(box)) {
         this.lines.push('');
         // the letters of a Maya word make signs together, so a line never ends within one
-        if (seen && /^[ʼａ-ｚ]+$/.test(text.slice(seen - 1, at)))
+        if (seen && /^[ʼａ-ｚ]+$/.test(text.slice(seen - 1, at))) {
           this.faults.push(`a line ends within "${text.slice(0, at)}"`);
+        }
       }
       [this.bottom, this.middle] = [box.bottom, box.top + box.height / 2];
       seen = at;
@@ -50,8 +51,9 @@ function look(): string[] {
   const faults = [...blocks].flatMap((block) => {
     const reader = new LineReader();
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode())
+    while (walker.nextNode()) {
       if (!walker.currentNode.parentElement?.closest('svg, code')) reader.read(walker.currentNode);
+    }
     return [...reader.faults, ...faultsOfLines(reader.lines)];
   });
   return [...new Set(faults)];

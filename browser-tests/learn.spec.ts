@@ -62,7 +62,7 @@ test('counts on the theory page are in the digits of the language', async ({ vis
 });
 
 // the longest words for "moves", "score" and "depth"
-for (const lang of ['ss', 'ty', 'udm', 'te'])
+for (const lang of ['ss', 'ty', 'udm', 'te']) {
   test(`${lang}: what the experiments found fits the narrowest phone`, async ({ visit }) => {
     const visitor = await visit({ lang, size: [320, 568] });
     const { page } = visitor;
@@ -75,6 +75,7 @@ for (const lang of ['ss', 'ty', 'udm', 'te'])
     await expect(think).toBeEnabled({ timeout: 30_000 });
     await expectGoodLayout(page, 'the table of the experiment');
   });
+}
 
 test('every puzzle can be solved, shown and taken to the analysis board', async ({ visit }) => {
   const visitor = await visit({ size: [390, 844], finger: true });

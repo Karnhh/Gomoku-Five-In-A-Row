@@ -25,11 +25,11 @@ import type { ChatMessage, Corners, ModelCall, Point, ResponseFormat } from './i
 import { point } from '@gomoku/shared/testPoint';
 
 const SQUARE: Corners = { topLeft: [100, 100], topRight: [100, 800], bottomRight: [800, 800], bottomLeft: [800, 100] };
-const snake = (c: Corners) => ({
-  top_left: c.topLeft,
-  top_right: c.topRight,
-  bottom_right: c.bottomRight,
-  bottom_left: c.bottomLeft,
+const snake = (corners: Corners) => ({
+  top_left: corners.topLeft,
+  top_right: corners.topRight,
+  bottom_right: corners.bottomRight,
+  bottom_left: corners.bottomLeft,
 });
 
 /** The answer a perfect model would give for `board` on a grid with these corners. */
@@ -37,12 +37,12 @@ function pointsFor(board: number[], corners: Corners = SQUARE): { corners: objec
   const at = gridToPicture(corners);
   const black: Point[] = [];
   const white: Point[] = [];
-  board.forEach((v, cell) => {
-    if (v) (v === 1 ? black : white).push(at(cell % 15, Math.floor(cell / 15)));
+  board.forEach((stone, cell) => {
+    if (stone) (stone === 1 ? black : white).push(at(cell % 15, Math.floor(cell / 15)));
   });
   return { corners: snake(corners), black, white };
 }
-const json = (o: unknown) => JSON.stringify(o);
+const json = (value: unknown) => JSON.stringify(value);
 
 /** A fake model that replies with the given answers in turn, and records what it was sent. */
 function scripted(answers: string[]): ModelCall & { calls: ChatMessage[][]; formats: (ResponseFormat | undefined)[] } {
@@ -62,11 +62,11 @@ function scripted(answers: string[]): ModelCall & { calls: ChatMessage[][]; form
 
 test('gate 1 accepts a well-formed answer, with or without reasoning and code fences', () => {
   const answer = pointsFor(MOCK_BOARD);
-  for (const raw of [json(answer), '<think>let me look…</think>\n```json\n' + json(answer) + '\n```']) {
-    const r = parseReading(raw);
-    assert.ok(r.ok);
-    assert.deepEqual(r.reading.corners, SQUARE);
-    assert.equal(r.reading.black.length + r.reading.white.length, 12);
+  for (const raw of [json(answer), `<think>let me look…</think>\n\`\`\`json\n${json(answer)}\n\`\`\``]) {
+    const parsed = parseReading(raw);
+    assert.ok(parsed.ok);
+    assert.deepEqual(parsed.reading.corners, SQUARE);
+    assert.equal(parsed.reading.black.length + parsed.reading.white.length, 12);
   }
 });
 
@@ -90,9 +90,9 @@ test('gate 1 rejects the wrong shape, with a reason the model can act on', () =>
     [json({ ...good, white: ['H8'] }), /"white" item 1/],
   ];
   for (const [raw, why] of cases) {
-    const r = parseReading(raw);
-    assert.equal(r.ok, false, raw);
-    assert.match((r as { errors: string[] }).errors.join(' '), why);
+    const answer = parseReading(raw);
+    assert.equal(answer.ok, false, raw);
+    assert.match((answer as { errors: string[] }).errors.join(' '), why);
   }
 });
 
@@ -111,12 +111,12 @@ test('boards turn into the 15-line text and back', () => {
 test('the homography maps the four corners exactly, and back again', () => {
   const toGrid = pictureToGrid(MOCK_CORNERS);
   const toPicture = gridToPicture(MOCK_CORNERS);
-  const close = (a: readonly number[], b: readonly number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+  const close = (a: readonly number[], b: readonly number[]) => a.every((value, i) => Math.abs(value - b[i]) < 1e-6);
   assert.ok(close(toGrid(MOCK_CORNERS.topLeft), [0, 0]));
   assert.ok(close(toGrid(MOCK_CORNERS.bottomRight), [14, 14]));
   assert.ok(close(toGrid(toPicture(3, 11)), [3, 11]));
   // a plain scaling is a special case
-  const h = homography(
+  const transform = homography(
     [
       [0, 0],
       [1, 0],
@@ -130,17 +130,17 @@ test('the homography maps the four corners exactly, and back again', () => {
       [0, 2],
     ],
   );
-  assert.ok(close(h([0.5, 0.25]), [1, 0.5]));
+  assert.ok(close(transform([0.5, 0.25]), [1, 0.5]));
 });
 
 test('gate 2 puts every stone on its intersection, even on a tilted grid', () => {
-  const r = parseReading(json(pointsFor(MOCK_BOARD, MOCK_CORNERS)));
-  assert.ok(r.ok);
-  const g = placeStones(r.reading);
-  assert.ok(g.ok);
-  assert.deepEqual(g.board, MOCK_BOARD);
-  assert.deepEqual(g.suspects, []);
-  assert.ok(g.stones.every((s) => s.offset < 1e-6));
+  const answer = parseReading(json(pointsFor(MOCK_BOARD, MOCK_CORNERS)));
+  assert.ok(answer.ok);
+  const placed = placeStones(answer.reading);
+  assert.ok(placed.ok);
+  assert.deepEqual(placed.board, MOCK_BOARD);
+  assert.deepEqual(placed.suspects, []);
+  assert.ok(placed.stones.every((stone) => stone.offset < 1e-6));
 });
 
 test('gate 2 marks a stone a little off its intersection, and rejects one between two', () => {
@@ -190,10 +190,10 @@ test('gate 3 proves impossible readings wrong', () => {
     ['D8 E8 F8 G8 H8', 'D9 E9 F9 G9 A1', /Black has five.*must have one stone more/],
     ['D8 E8 F8 G8 A1 B1', 'D9 E9 F9 G9 H9', /White has five.*as many stones as black/],
   ];
-  for (const [b, w, why] of bad) {
-    const r = checkPosition(boardFromLabels(b, w));
-    assert.equal(r.ok, false, `${b} / ${w}`);
-    assert.match((r as { errors: string[] }).errors.join(' '), why);
+  for (const [b, white, why] of bad) {
+    const check = checkPosition(boardFromLabels(b, white));
+    assert.equal(check.ok, false, `${b} / ${white}`);
+    assert.match((check as { errors: string[] }).errors.join(' '), why);
   }
 });
 
@@ -224,7 +224,7 @@ test('the loop sends each problem back and stops at the first good answer', asyn
   assert.deepEqual(out.corners, SQUARE);
   assert.ok(out.attempts.every((a) => a.model === null)); // a plain-text answer does not say which model
   // every call asks for the agreed shape
-  assert.ok(model.formats.every((f) => f === READ_FORMAT));
+  assert.ok(model.formats.every((format) => format === READ_FORMAT));
   // the conversation grows: picture, answer, feedback, answer, feedback, …
   assert.equal(model.calls.length, 4);
   assert.equal(model.calls[3].length, 7);

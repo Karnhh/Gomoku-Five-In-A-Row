@@ -53,11 +53,12 @@ export async function giveCameras(page: Page, cameras: FakeCamera[]): Promise<vo
       log,
       unplug(id) {
         fakes.cameras = fakes.cameras.filter((camera) => camera.id !== id);
-        for (const [track, of] of tracks)
+        for (const [track, of] of tracks) {
           if (of === id) {
             track.stop();
             track.dispatchEvent(new Event('ended')); // a page's own stop() says nothing, a lost camera does
           }
+        }
         update();
         navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
       },

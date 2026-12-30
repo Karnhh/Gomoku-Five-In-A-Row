@@ -5,8 +5,8 @@ import { point } from './testPoint.ts';
 import { MAX_PLAYERS, MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter, isPlayerCount } from './multi.ts';
 
 /** What the last of these moves did, with n players in turn. */
-function lastOutcome(moves: number[], n: number) {
-  const seats = moves.map((_, i) => (i % n) + 1);
+function lastOutcome(moves: number[], players: number) {
+  const seats = moves.map((_, i) => (i % players) + 1);
   return outcomeAfter(boardFromSeats(moves, seats), moves.at(-1)!);
 }
 
@@ -39,7 +39,7 @@ test('five stones of one player win, whichever player it is', () => {
   const p1 = ['H8', 'K12', 'C14', 'N3', 'F11'];
   const p2 = ['J4', 'B6', 'M9', 'E13', 'L2'];
   const p3 = ['A1', 'B1', 'C1', 'D1', 'E1'];
-  const moves = p3.flatMap((c, i) => [point(p1[i]), point(p2[i]), point(c)]);
+  const moves = p3.flatMap((label, i) => [point(p1[i]), point(p2[i]), point(label)]);
   assert.equal(lastOutcome(moves.slice(0, -1), 3), null);
   const outcome = lastOutcome(moves, 3);
   assert.deepEqual(outcome?.kind === 'five' && [outcome.winner, outcome.line.length], [3, 5]);
@@ -51,5 +51,5 @@ test('a line mixing two players does not win', () => {
   const p3 = ['B2', 'F3', 'K4', 'N6', 'D12'];
   const p4 = ['H14', 'M13', 'C10', 'L11', 'O1'];
   const moves = [0, 1, 2, 3, 4].flatMap((i) => [point(row[2 * i]), point(row[2 * i + 1]), point(p3[i]), point(p4[i])]);
-  for (let n = 1; n <= moves.length; n++) assert.equal(lastOutcome(moves.slice(0, n), 4), null);
+  for (let count = 1; count <= moves.length; count++) assert.equal(lastOutcome(moves.slice(0, count), 4), null);
 });

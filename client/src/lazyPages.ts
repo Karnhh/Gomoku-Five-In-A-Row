@@ -72,8 +72,9 @@ const QUIET_AFTER_MS = 1200;
 export function preloadAllPages(lang: Lang): void {
   const pageTexts = () => messages.load(lang, 'pages');
   const loadAll = () => {
-    for (const load of [...Object.values(learning), ...Object.values(playing), pageTexts, engine])
+    for (const load of [...Object.values(learning), ...Object.values(playing), pageTexts, engine]) {
       void load().catch(() => undefined);
+    }
   };
   if ('requestIdleCallback' in window) window.requestIdleCallback(loadAll, { timeout: LATEST_MS });
   else setTimeout(loadAll, QUIET_AFTER_MS);

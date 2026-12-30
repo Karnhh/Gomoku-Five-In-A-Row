@@ -201,5 +201,6 @@ export function inSpelling(lang: string): Map<string, Texts> {
   );
 }
 
-if (process.argv[1]?.endsWith('writeSpellings.ts'))
+if (process.argv[1]?.endsWith('writeSpellings.ts')) {
   for (const lang of Object.keys(SPELLED)) writeLanguage(lang, inSpelling(lang));
+}

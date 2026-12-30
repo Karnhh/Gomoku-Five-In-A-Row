@@ -99,8 +99,9 @@ export class MultiPosition extends SearchPosition {
     this.previous = this.next.map(
       (_, player) => this.everyone.find((before) => this.plays[before] && this.next[before] === player) ?? player,
     );
-    for (let cell = 0; cell < CELLS; cell++)
+    for (let cell = 0; cell < CELLS; cell++) {
       if (this.counts[board[cell]] && board[cell] !== EMPTY) this.put(cell, board[cell]);
+    }
   }
 
   private put(cell: number, player: number): void {

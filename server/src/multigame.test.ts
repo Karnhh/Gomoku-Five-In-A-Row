@@ -26,11 +26,11 @@ const at = (seat: number, now: number) => ({ seat, now });
 /** The words of a refusal. */
 const err = (answer: MultiResult): string => refused(answer).error;
 
-/** A room of n seats, all taken (tokens t1…tn), game started at T0. */
-function full(n: number): MultiRoom {
-  let room = createMultiRoom({ code: 'ABCDE', hostToken: 't1', players: n }, T0);
-  for (let s = 2; s <= n; s++) room = ok(joinMulti(room, `t${s}`, T0));
-  for (let s = 1; s <= n; s++) room = ok(setMultiReady(room, at(s, T0), { ready: true, game: 1 }));
+/** A room of so many seats, all taken (tokens t1…tn), game started at T0. */
+function full(players: number): MultiRoom {
+  let room = createMultiRoom({ code: 'ABCDE', hostToken: 't1', players }, T0);
+  for (let seat = 2; seat <= players; seat++) room = ok(joinMulti(room, `t${seat}`, T0));
+  for (let seat = 1; seat <= players; seat++) room = ok(setMultiReady(room, at(seat, T0), { ready: true, game: 1 }));
   return room;
 }
 
@@ -184,9 +184,9 @@ test('the result remains until all seats opt in again, then the board clears and
 
 test('the view hides the tokens and says who is online', () => {
   const room = { ...full(3), seen: [0, T0, T0 - 60_000, T0] };
-  const v = multiView(room, 2, T0);
-  assert.ok(!JSON.stringify(v).includes('t1'));
-  assert.deepEqual(v.joined, [false, true, true, true]);
-  assert.deepEqual(v.online, [false, true, false, true]);
-  assert.equal(v.you, 2);
+  const seen = multiView(room, 2, T0);
+  assert.ok(!JSON.stringify(seen).includes('t1'));
+  assert.deepEqual(seen.joined, [false, true, true, true]);
+  assert.deepEqual(seen.online, [false, true, false, true]);
+  assert.equal(seen.you, 2);
 });

@@ -31,9 +31,11 @@ export function languageNamesFor(reader: string): LanguageNames {
 export function textsOf(lang: string): Map<string, string> {
   const out = new Map<string, string>();
   const folder = folderFor(lang);
-  for (const file of textFiles(`${folder}/`))
-    for (const [key, text] of Object.entries(readTexts(`${folder}/${file}`)))
+  for (const file of textFiles(`${folder}/`)) {
+    for (const [key, text] of Object.entries(readTexts(`${folder}/${file}`))) {
       out.set(`${file.replace('.json', '')}.${key}`, text);
+    }
+  }
   return out;
 }
 

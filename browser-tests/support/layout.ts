@@ -15,7 +15,7 @@ function quote(text: string): string {
 }
 
 function* upwards(element: Element | null): Generator<Element> {
-  for (let e = element; e && e !== document.documentElement; e = e.parentElement) yield e;
+  for (let at = element; at && at !== document.documentElement; at = at.parentElement) yield at;
 }
 
 /** Text only for screen readers. */
@@ -25,12 +25,12 @@ function isOnlySpoken(element: Element, { position, clipPath, clip }: CSSStyleDe
 }
 
 function isShown(element: Element): boolean {
-  for (const e of upwards(element)) {
-    const style = getComputedStyle(e);
+  for (const box of upwards(element)) {
+    const style = getComputedStyle(box);
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.05) return false;
-    const parent = e.parentElement;
-    const isFolded = parent instanceof HTMLDetailsElement && !parent.open && e.tagName !== 'SUMMARY';
-    if (isFolded || isOnlySpoken(e, style)) return false;
+    const parent = box.parentElement;
+    const isFolded = parent instanceof HTMLDetailsElement && !parent.open && box.tagName !== 'SUMMARY';
+    if (isFolded || isOnlySpoken(box, style)) return false;
   }
   return true;
 }
@@ -38,9 +38,9 @@ function isShown(element: Element): boolean {
 /** The part of a line that is not scrolled out of sight inside a frame of its own. */
 function inSight(line: DOMRect, element: Element): DOMRect {
   let { left, top, right, bottom } = line;
-  for (const e of upwards(element)) {
-    if (e === document.body || !/auto|scroll/.test(getComputedStyle(e).overflowY)) continue;
-    const frame = e.getBoundingClientRect();
+  for (const box of upwards(element)) {
+    if (box === document.body || !/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+    const frame = box.getBoundingClientRect();
     [left, right] = [Math.max(left, frame.left), Math.min(right, frame.right)];
     [top, bottom] = [Math.max(top, frame.top), Math.min(bottom, frame.bottom)];
   }
@@ -48,18 +48,18 @@ function inSight(line: DOMRect, element: Element): DOMRect {
 }
 
 function isFixed(element: Element): boolean {
-  return [...upwards(element)].some((e) => /fixed|sticky/.test(getComputedStyle(e).position));
+  return [...upwards(element)].some((box) => /fixed|sticky/.test(getComputedStyle(box).position));
 }
 
-function isOver(p: DOMRect, q: DOMRect): boolean {
-  const width = Math.min(p.right, q.right) - Math.max(p.left, q.left);
-  const height = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
-  return width > 3 && height > Math.min(p.height, q.height) * 0.45;
+function isOver(box: DOMRect, other: DOMRect): boolean {
+  const width = Math.min(box.right, other.right) - Math.max(box.left, other.left);
+  const height = Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top);
+  return width > 3 && height > Math.min(box.height, other.height) * 0.45;
 }
 
 function covers(a: Seen, b: Seen): boolean {
   // the menu stays above a page that scrolls
-  return a.fixed === b.fixed && a.lines.some((p) => b.lines.some((q) => isOver(p, q)));
+  return a.fixed === b.fixed && a.lines.some((line) => b.lines.some((otherLine) => isOver(line, otherLine)));
 }
 
 /** The lines of a piece of text. One scrolled more than halfway out of sight is not judged by what is left of it. */
@@ -97,7 +97,9 @@ function controlsIn(root: Element): Seen[] {
 }
 
 function isOutside({ element, lines }: Seen): boolean {
-  const scrolls = [...upwards(element)].some((e) => e !== document.body && getComputedStyle(e).overflowX !== 'visible');
+  const scrolls = [...upwards(element)].some(
+    (box) => box !== document.body && getComputedStyle(box).overflowX !== 'visible',
+  );
   const { clientWidth } = document.documentElement;
   return !scrolls && lines.some((line) => line.right > clientWidth + 1 || line.left < -1);
 }
@@ -119,10 +121,10 @@ function leavesBox({ element, lines }: Seen): boolean {
 }
 
 function isCut({ element, lines }: Seen): boolean {
-  return [...upwards(element)].some((e) => {
-    const { overflowX, overflowY } = getComputedStyle(e);
-    const frame = e.getBoundingClientRect();
-    if (frame.width <= 2 || e.matches('.hint-peek')) return false; // the folded advice shortens its score
+  return [...upwards(element)].some((box) => {
+    const { overflowX, overflowY } = getComputedStyle(box);
+    const frame = box.getBoundingClientRect();
+    if (frame.width <= 2 || box.matches('.hint-peek')) return false; // the folded advice shortens its score
     const { x, y } = reaches(lines, frame, 1.5, 4);
     return (x && /hidden|clip/.test(overflowX)) || (y && /hidden|clip/.test(overflowY));
   });
@@ -131,17 +133,19 @@ function isCut({ element, lines }: Seen): boolean {
 /** Lays out what the page puts off, before anything is measured. */
 function layOutEverything(): void {
   // the sections of the learning pages that are far from view
-  for (const section of document.querySelectorAll<HTMLElement>('.t-section'))
+  for (const section of document.querySelectorAll<HTMLElement>('.t-section')) {
     section.style.contentVisibility = 'visible';
+  }
   // Not every device can hyphenate every language, so tables have to fit without it. Safari measures a
   // table again only when it is shown anew.
-  for (const table of document.querySelectorAll<HTMLElement>('table'))
+  for (const table of document.querySelectorAll<HTMLElement>('table')) {
     if (getComputedStyle(table).hyphens === 'auto') {
       table.style.hyphens = 'manual';
       table.style.display = 'none';
       table.getBoundingClientRect();
       table.style.display = '';
     }
+  }
 }
 
 /** A section draws nothing outside its box, and the marks of some scripts rise far above a heading's line. */
@@ -188,8 +192,9 @@ function look(): string[] {
   const texts = textsIn(root);
   const faults = [...faultsOfPage(), ...cutHeadings(), ...texts.flatMap(faultsOfText)];
   for (const [a, b] of pairsOf(texts)) if (covers(a, b)) faults.push(`${a.name} lies over ${b.name}`);
-  for (const [a, b] of pairsOf(controlsIn(root)))
+  for (const [a, b] of pairsOf(controlsIn(root))) {
     if (!a.element.contains(b.element) && covers(a, b)) faults.push(`the control ${a.name} covers ${b.name}`);
+  }
   return [...new Set(faults)];
 }
 

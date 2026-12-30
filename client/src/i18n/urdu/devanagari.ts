@@ -47,9 +47,11 @@ function readingsOf(text: string, roman: string): (word: string) => string | und
       spoken.filter((sound) => sound in ways).map((sound) => ways[sound]),
     ]),
   );
-  for (const [word, found] of readings)
-    if (found.length !== text.split(WORD).filter((other) => other === word).length)
+  for (const [word, found] of readings) {
+    if (found.length !== text.split(WORD).filter((other) => other === word).length) {
       throw new Error(`ur-Latn does not say how "${word}" is read in "${text}"`);
+    }
+  }
   return (word) => readings.get(word)?.shift();
 }
 

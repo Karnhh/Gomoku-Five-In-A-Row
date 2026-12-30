@@ -122,7 +122,7 @@ for (const [lang, mac, phone, desk] of [
   ['vi', 'Camera MacBook Pro', 'Camera Pat', 'Camera Desk View Pat'],
   ['udm', 'Камера (MacBook Pro)', 'Камера (Pat)', 'Камера Обзора стола (Pat)'],
   ['ko', 'MacBook Pro 카메라', 'Pat 카메라', 'Pat 데스크뷰 카메라'],
-])
+]) {
   test(`the cameras of a Mac are known in other languages too: ${lang}`, async ({ visit }) => {
     const visitor = await openCamera(
       visit,
@@ -139,6 +139,7 @@ for (const [lang, mac, phone, desk] of [
       named(visitor, mac, 'photo.builtInCamera'),
     ]);
   });
+}
 
 for (const [lang, front, main, two] of [
   ['de', 'Frontkamera', 'Rückkamera', 'Duale Rückkamera'],
@@ -146,7 +147,7 @@ for (const [lang, front, main, two] of [
   ['vi', 'Camera trước', 'Camera sau', 'Camera kép mặt sau'],
   ['udm', 'Фронтальная камера', 'Задняя камера', 'Задняя двойная камера'],
   ['ko', '전면 카메라', '후면 카메라', '후면 듀얼 카메라'],
-])
+]) {
   test(`a phone starts with its main lens, also where only the names tell the sides: ${lang}`, async ({ visit }) => {
     const { page } = await openCamera(
       visit,
@@ -161,6 +162,7 @@ for (const [lang, front, main, two] of [
     await expect(view(page).locator('option')).toContainText([main, two, front]);
     await expect.poll(() => on(page)).toEqual(['main']);
   });
+}
 
 test('zoom, light and flash reach the camera', async ({ visit }) => {
   const visitor = await openCamera(visit, IPHONE);

@@ -41,11 +41,12 @@ function nextFrame(video: HTMLVideoElement): Promise<void> {
       if (handle !== undefined) video.cancelVideoFrameCallback?.(handle);
       resolve();
     }, FRAME_WAIT_MS);
-    if ('requestVideoFrameCallback' in video)
+    if ('requestVideoFrameCallback' in video) {
       handle = video.requestVideoFrameCallback(() => {
         clearTimeout(timer);
         resolve();
       });
+    }
   });
 }
 

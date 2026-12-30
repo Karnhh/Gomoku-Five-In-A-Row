@@ -190,10 +190,11 @@ export class HighlightSlide {
     const press = new Press(event);
     this.currentPress = press;
     // a mouse slides as soon as it moves; a finger or pen can also press and hold
-    if (event.pointerType !== 'mouse')
+    if (event.pointerType !== 'mouse') {
       press.hold = window.setTimeout(() => {
         if (this.currentPress === press) this.pickUp(press);
       }, HOLD_MS);
+    }
   }
 
   /** The pointer moves: a slide begins or goes on, or the page scrolls. */
@@ -296,7 +297,9 @@ export class HighlightSlide {
       // settle on the new choice now; the re-render that marks it selected keeps it there
       this.show(option);
       option.click();
-    } else this.settle();
+    } else {
+      this.settle();
+    }
     this.skipsClick = true;
   }
 
@@ -326,7 +329,8 @@ export class HighlightSlide {
 
   /** Tells the styles where the highlight is. */
   private place(box: Box): void {
-    for (const side of ['x', 'y', 'width', 'height'] as const)
+    for (const side of ['x', 'y', 'width', 'height'] as const) {
       this.group.style.setProperty(`--choice-${side}`, `${box[side]}px`);
+    }
   }
 }

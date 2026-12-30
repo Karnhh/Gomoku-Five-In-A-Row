@@ -31,6 +31,21 @@ const NOT_IN_OLDER_BROWSERS = [
   },
 ];
 
+/** Everywhere: the project writes these things in one way. */
+const ONE_WAY = [
+  {
+    selector: ':matches(PrivateIdentifier, PropertyDefinition > PrivateIdentifier)',
+    message: 'Write `private`: for older browsers the build turns names with # into slower code.',
+  },
+  {
+    selector: 'SpreadElement > ObjectExpression, SpreadElement > ArrayExpression[elements.length=0]',
+    message: 'Write what is in it without the braces and the dots.',
+  },
+];
+
+/** Names of one letter that everybody knows: counters, places, the two sides of a comparison, and t() of i18n. */
+const SHORT_NAMES = ['a', 'b', 'i', 'j', 'k', 't', 'x', 'y', '_'];
+
 export default defineConfig(
   globalIgnores(['**/dist/', '**/node_modules/', 'server/public/']),
 
@@ -64,12 +79,35 @@ export default defineConfig(
       'prefer-const': 'error',
       // against the common smells: code that is hard to follow, and names that hide other names
       complexity: ['error', 20],
+      'id-length': ['error', { min: 2, properties: 'never', exceptions: SHORT_NAMES }],
       'max-depth': ['error', 3],
       'max-params': ['error', 4],
       'no-else-return': 'error',
       'no-multi-assign': 'error',
       'no-nested-ternary': 'error',
+      'no-param-reassign': 'error',
       '@typescript-eslint/no-shadow': 'error',
+      // one way to write a thing, and nothing that has no effect
+      'default-case-last': 'error',
+      'no-lonely-if': 'error',
+      'no-unneeded-ternary': 'error',
+      'no-useless-computed-key': 'error',
+      'no-useless-concat': 'error',
+      'no-useless-rename': 'error',
+      'no-useless-return': 'error',
+      'object-shorthand': 'error',
+      'prefer-template': 'error',
+      // likely mistakes
+      'array-callback-return': 'error',
+      'no-loop-func': 'error',
+      'no-promise-executor-return': 'error',
+      'no-return-assign': ['error', 'always'],
+      'no-self-compare': 'error',
+      'no-sequences': 'error',
+      'no-template-curly-in-string': 'error',
+      'no-unreachable-loop': 'error',
+      radix: 'error',
+      'no-restricted-syntax': ['error', ...ONE_WAY],
     },
   },
 
@@ -112,8 +150,11 @@ export default defineConfig(
       'client/src/i18n/*/!(numbers).ts',
       'client/src/i18n/{capitals,markup,pointed,rightToLeft,spelledWords,testTexts,textFiles,writeSpellings,woff2}.ts',
     ],
-    rules: { 'no-restricted-syntax': ['error', ...NOT_IN_OLDER_BROWSERS] },
+    rules: { 'no-restricted-syntax': ['error', ...ONE_WAY, ...NOT_IN_OLDER_BROWSERS] },
   },
 
   prettier,
+
+  // Prettier's set turns this rule off, since it may break a line that has no braces yet. Then they are added.
+  { rules: { curly: ['error', 'multi-line', 'consistent'] } },
 );

@@ -75,10 +75,11 @@ const SAMPLES: Record<string, readonly [spell: Speller, ...words: (readonly [tex
   'Persian in the letters of the Manichaeans': [inManichaean, ['آب و نان،', '𐫀𐫀𐫁 𐫈 𐫗𐫀𐫗𐫴'], ['۱۵ مهره‌ی', '15 𐫖𐫆𐫡𐫆‌𐫏']],
 };
 
-for (const [name, [spell, ...words]] of Object.entries(SAMPLES))
+for (const [name, [spell, ...words]] of Object.entries(SAMPLES)) {
   test(name, () => {
     for (const [text, wanted] of words) assert.equal(spell(text), wanted.normalize('NFC'), text);
   });
+}
 
 test('Sanskrit is the same text in six scripts of India and Sri Lanka', () => {
   const written = {
@@ -89,8 +90,9 @@ test('Sanskrit is the same text in six scripts of India and Sri Lanka', () => {
     inSiddham: '𑖎𑖴𑖬𑖿𑖜𑖾𑗂',
     inSinhala: 'කෘෂ්ණඃ.',
   };
-  for (const [name, wanted] of Object.entries(written))
+  for (const [name, wanted] of Object.entries(written)) {
     assert.equal(sanskrit[name as keyof typeof written]('कृष्णः।'), wanted, name);
+  }
   // three letters of Grantha never stand below each other
   assert.equal(sanskrit.inGrantha('पङ्क्तिः'), '𑌪𑌙𑍍\u200c𑌕𑍍𑌤𑌿𑌃');
   assert.equal(sanskrit.inSinhala('प्रज्ञा'), 'ප්\u200dරඥා');

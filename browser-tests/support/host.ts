@@ -48,9 +48,11 @@ export class Host {
   private newer = false;
   private opensOnReload = false;
   private server = createServer((request, response) => {
-    if (this.delay && this.delayed.test(request.url ?? ''))
+    if (this.delay && this.delayed.test(request.url ?? '')) {
       setTimeout(() => this.answer(request, response), this.delay);
-    else this.answer(request, response);
+    } else {
+      this.answer(request, response);
+    }
   });
 
   /** Start on this port, or on any free one. */
@@ -59,7 +61,9 @@ export class Host {
     // Node hangs up after 5 silent seconds, just as long as some tests look at a page before the next one.
     // WebKit on Linux may ask for a file in that very moment, and the file is lost.
     host.server.keepAliveTimeout = 10 * 60_000;
-    await new Promise<void>((ready) => host.server.listen(port, 'localhost', ready));
+    await new Promise<void>((ready) => {
+      host.server.listen(port, 'localhost', ready);
+    });
     host.url = `http://localhost:${(host.server.address() as AddressInfo).port}`;
     return host;
   }

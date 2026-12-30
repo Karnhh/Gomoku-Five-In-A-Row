@@ -31,8 +31,9 @@ let copy: string | undefined;
 export async function keepEngine(file: string): Promise<void> {
   if (copy) return;
   const reply = await fetch(file);
-  if (reply.ok && reply.headers.get('content-type')?.includes('javascript'))
+  if (reply.ok && reply.headers.get('content-type')?.includes('javascript')) {
     copy = URL.createObjectURL(await reply.blob());
+  }
 }
 
 /** A new engine, from the page's own copy if there is one. */

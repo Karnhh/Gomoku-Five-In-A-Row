@@ -54,25 +54,25 @@ test('room codes come from the safe alphabet and are checked before any lookup',
   for (let i = 0; i < 200; i++) assert.ok(isRoomCode(newCode(i % 2 ? 'two' : 'multi')));
   for (const bad of ['ABC', 'ABCDEF', 'ABCD0', 'ABCDI', 'AB$CD', '%24where']) assert.equal(isRoomCode(bad), false, bad);
   // a malformed code is a 404 without touching the database
-  const r = await call('GET', `/rooms/${encodeURIComponent('{"$gt":""}')}`);
-  assert.equal(r.status, 404);
-  assert.equal(r.body.code, 'ROOM_NOT_FOUND');
+  const reply = await call('GET', `/rooms/${encodeURIComponent('{"$gt":""}')}`);
+  assert.equal(reply.status, 404);
+  assert.equal(reply.body.code, 'ROOM_NOT_FOUND');
   assert.equal((await call('POST', '/multi/ab$cd/join', hex(1))).status, 404);
 });
 
 // ---------- headers ----------
 
 test('every API answer carries security headers and does not name the framework', async () => {
-  const r = await call('GET', '/health');
-  assert.equal(r.headers.get('x-powered-by'), null);
-  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(r.headers.get('x-frame-options'), 'DENY');
-  assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
-  assert.equal(r.headers.get('cache-control'), 'no-store');
-  assert.match(r.headers.get('content-security-policy') ?? '', /default-src 'none'; frame-ancestors 'none'/);
+  const reply = await call('GET', '/health');
+  assert.equal(reply.headers.get('x-powered-by'), null);
+  assert.equal(reply.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(reply.headers.get('x-frame-options'), 'DENY');
+  assert.equal(reply.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(reply.headers.get('cache-control'), 'no-store');
+  assert.match(reply.headers.get('content-security-policy') ?? '', /default-src 'none'; frame-ancestors 'none'/);
   // errors too
-  const e = await call('GET', '/rooms/ZZZZZ');
-  assert.equal(e.headers.get('x-content-type-options'), 'nosniff');
+  const missing = await call('GET', '/rooms/ZZZZZ');
+  assert.equal(missing.headers.get('x-content-type-options'), 'nosniff');
 });
 
 test('browsers may only call the API from allowed origins', async () => {
@@ -88,10 +88,10 @@ test('guessing room codes is cut off, and the limit resets after its window', as
   now += RATE_RULES.miss.windowMs; // a fresh window
   let first429 = -1;
   for (let i = 0; i < RATE_RULES.miss.max + 5; i++) {
-    const r = await call('GET', `/rooms/ZZZZ${'ABCDEFGHJK'[i % 10]}`);
-    if (r.status === 429 && first429 < 0) {
+    const reply = await call('GET', `/rooms/ZZZZ${'ABCDEFGHJK'[i % 10]}`);
+    if (reply.status === 429 && first429 < 0) {
       first429 = i;
-      assert.ok(Number(r.headers.get('retry-after')) >= 1);
+      assert.ok(Number(reply.headers.get('retry-after')) >= 1);
     }
   }
   assert.equal(first429, RATE_RULES.miss.max);
@@ -109,7 +109,7 @@ test('creating rooms is limited per client', async () => {
     const kind = i % 2 ? '/multi' : '/rooms';
     codes.push((await call('POST', kind, undefined, i % 2 ? { players: 3 } : {})).status);
   }
-  assert.equal(codes.filter((s) => s === 201).length, RATE_RULES.create.max);
+  assert.equal(codes.filter((status) => status === 201).length, RATE_RULES.create.max);
   assert.deepEqual(codes.slice(-2), [429, 429]);
   now += RATE_RULES.create.windowMs;
 });
@@ -118,11 +118,11 @@ test('reading pictures is limited per client, before the body is read', async ()
   now += RATE_RULES.vision.windowMs;
   const statuses: number[] = [];
   for (let i = 0; i < RATE_RULES.vision.max + 1; i++) {
-    const r = await send('/vision/read', '{}');
-    statuses.push(r.status);
+    const reply = await send('/vision/read', '{}');
+    statuses.push(reply.status);
   }
   assert.equal(statuses.at(-1), 429);
-  assert.equal(statuses.filter((s) => s === 429).length, 1);
+  assert.equal(statuses.filter((status) => status === 429).length, 1);
 });
 
 test('the limiter counts each rule and client separately and stays bounded', () => {
@@ -207,21 +207,24 @@ test('the database never holds a seat key, and the log holds neither keys nor th
   const two = (await call('POST', '/rooms', undefined, { first: 'me' })).body;
   keys.push(two.token, hex(901), hex(902));
   await call('POST', `/rooms/${two.code}/join`, hex(901));
-  for (const key of [two.token, hex(901)])
+  for (const key of [two.token, hex(901)]) {
     assert.equal((await call('POST', `/rooms/${two.code}/ready`, key, { ready: true, game: 1 })).status, 200);
+  }
   await call('GET', `/rooms/${two.code}`, hex(902));
-  for (const [i, c] of [112, 0, 113, 1, 114, 2, 115, 3, 116].entries())
+  for (const [i, cell] of [112, 0, 113, 1, 114, 2, 115, 3, 116].entries()) {
     await call('POST', `/rooms/${two.code}/move`, i % 2 ? hex(901) : two.token, {
-      cell: c,
+      cell,
       advice: { on: true, rank: 1 },
     });
+  }
   // a three-player game with a spectator
   const three = (await call('POST', '/multi', undefined, { players: 3 })).body;
   keys.push(three.token, hex(911), hex(912), hex(913));
   await call('POST', `/multi/${three.code}/join`, hex(911));
   await call('POST', `/multi/${three.code}/join`, hex(912));
-  for (const key of [three.token, hex(911), hex(912)])
+  for (const key of [three.token, hex(911), hex(912)]) {
     assert.equal((await call('POST', `/multi/${three.code}/ready`, key, { ready: true, game: 1 })).status, 200);
+  }
   await call('GET', `/multi/${three.code}`, hex(913));
   await call('POST', `/multi/${three.code}/move`, three.token, { cell: 112 });
   await call('POST', `/multi/${three.code}/leave`, hex(911));
@@ -251,7 +254,7 @@ function onVercel(t: TestContext): void {
 
 test('the site and its API are open in the same country', async (t) => {
   const from = (country?: string) =>
-    ({ header: (h: string) => (h === 'x-vercel-ip-country' ? country : undefined) }) as never;
+    ({ header: (name: string) => (name === 'x-vercel-ip-country' ? country : undefined) }) as never;
   const vercel = { VERCEL: '1' };
   assert.equal(shutOut(from('VN'), {}), false); // elsewhere anyone could send this header
   for (const unknown of ['', 'ZZ', undefined]) assert.equal(shutOut(from(unknown), vercel), true);

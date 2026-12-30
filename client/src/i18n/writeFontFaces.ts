@@ -30,5 +30,6 @@ export async function written({ file, table, rules }: WrittenStyles): Promise<st
   return format(`${note}\n${rules()}`, { ...(await resolveConfig(filepath)), filepath });
 }
 
-if (process.argv[1]?.endsWith('writeFontFaces.ts'))
+if (process.argv[1]?.endsWith('writeFontFaces.ts')) {
   for (const styles of WRITTEN_STYLES) writeFileSync(styles.file, await written(styles));
+}

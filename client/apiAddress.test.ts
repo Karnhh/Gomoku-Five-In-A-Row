@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import { assertSafeApi } from './apiAddress.ts';
 
 test('a build accepts an HTTPS address of the API, or one on this computer', () => {
-  for (const address of ['https://api.example.com', 'https://api.example.com:8443', 'http://localhost:3000'])
+  for (const address of ['https://api.example.com', 'https://api.example.com:8443', 'http://localhost:3000']) {
     assert.doesNotThrow(() => assertSafeApi(address), address);
+  }
 });
 
 test('a build refuses an address that is not encrypted or that gives something away', () => {
@@ -15,8 +16,9 @@ test('a build refuses an address that is not encrypted or that gives something a
     'https://api.example.com?key=1',
     'https://api.example.com#part',
     'no address',
-  ])
+  ]) {
     assert.throws(() => assertSafeApi(address), address);
+  }
 });
 
 test('on Vercel an address on this computer is a mistake', () => {

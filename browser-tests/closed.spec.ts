@@ -12,7 +12,7 @@ test('visitors from abroad get the page that says so and nothing else, those in 
   });
   const page = await context.newPage();
   const files: string[] = [];
-  page.on('response', (r) => files.push(new URL(r.url()).pathname));
+  page.on('response', (response) => files.push(new URL(response.url()).pathname));
   for (const path of ['/', '/play', '/theory', '/manual#privacy', '/room/ABCDE', '/icon-stones.svg']) {
     await page.goto(SITE_URL + path);
     await expect(page).toHaveURL(new RegExp('/closed.html(#.*)?$'));
@@ -22,6 +22,6 @@ test('visitors from abroad get the page that says so and nothing else, those in 
   expect(files.filter((file) => file.startsWith('/assets/'))).toEqual([]);
   await context.close();
 
-  const atHome = await request.get(SITE_URL + '/play', { headers: { 'x-vercel-ip-country': 'TH' } });
+  const atHome = await request.get(`${SITE_URL}/play`, { headers: { 'x-vercel-ip-country': 'TH' } });
   expect(await atHome.text()).toContain('/assets/index-');
 });

@@ -59,12 +59,13 @@ export default function PictureImport({ onUse, open, dropped, onPreview }: Props
 /** Until the service has answered, or if it cannot read pictures now. */
 function NotAvailable({ status, retry }: { status: VisionStatus | null; retry: () => void }) {
   const { t } = useLang();
-  if (status === null)
+  if (status === null) {
     return (
       <p className="muted" role="status">
         {t('photo.checkingPhotoImport')}
       </p>
     );
+  }
   const why = {
     off: t('photo.photoImportIsOffYou'),
     restricted: t('photo.photoImportIsUnavailableIn'),
@@ -145,9 +146,9 @@ function PictureButtons({ picture: { camera, setCamera, busy, phase, picture, ta
     else cameraInput.current?.click();
   }
 
-  function chooseFile(e: ChangeEvent<HTMLInputElement>) {
-    void take(e.currentTarget.files?.[0]);
-    e.currentTarget.value = '';
+  function chooseFile(event: ChangeEvent<HTMLInputElement>) {
+    void take(event.currentTarget.files?.[0]);
+    event.currentTarget.value = '';
   }
 
   return (

@@ -121,7 +121,9 @@ class TreeBuilder {
     if (this.position.isWinAt(cell, player)) {
       this.evaluated++;
       child = { ...node(cell, ply, isMax ? WIN - ply : ply - WIN), win: true };
-    } else child = this.grow(cell, ply, depth, bounds);
+    } else {
+      child = this.grow(cell, ply, depth, bounds);
+    }
     this.position.unmake(cell);
     return child;
   }

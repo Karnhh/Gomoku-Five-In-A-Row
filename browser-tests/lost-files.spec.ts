@@ -13,11 +13,11 @@ const test = base.extend<{ host: Host }>({
   },
 });
 
-for (const because of ['network', 'replaced'] as const)
+for (const because of ['network', 'replaced'] as const) {
   for (const [path, file] of [
     ['/analyze', /Analyze/],
     ['/theory', /Theory/],
-  ] as const)
+  ] as const) {
     test(`${path} says that it is missing and opens on "Try again" (${because})`, async ({ host, visit }) => {
       host.lose(file, because);
       const visitor = await visit({ reportsErrors: true });
@@ -33,12 +33,14 @@ for (const because of ['network', 'replaced'] as const)
       await expect(visitor.shows('common.couldNotReachServerCheck')).toHaveCount(0);
       expect(host.opened).toBe(2);
     });
+  }
+}
 
 for (const [file, because] of [
   [/index-.*\.js/, 'network'], // the script itself, without which nothing else can help
   [/index-.*\.js/, 'silence'],
   [/locale-/, 'silence'],
-] as const)
+] as const) {
   test(`a page that does not start says so and starts when it is loaded again (${file}, ${because})`, async ({
     host,
     visit,
@@ -57,6 +59,7 @@ for (const [file, because] of [
     await expect(page.locator('main h1')).toBeVisible();
     await expect(word).toHaveCount(0);
   });
+}
 
 test('a language chosen without a network can be chosen again later', async ({ host, visit }) => {
   const visitor = await visit();
@@ -142,12 +145,13 @@ test('nor the seat in a room when the browser keeps nothing', async ({ visit }) 
   const visitor = await visit();
   const { page } = visitor;
   await page.addInitScript(() => {
-    for (const storage of ['localStorage', 'sessionStorage'])
+    for (const storage of ['localStorage', 'sessionStorage']) {
       Object.defineProperty(window, storage, {
         get() {
           throw new DOMException('The operation is insecure.', 'SecurityError');
         },
       });
+    }
   });
   await page.route(/locale-de/, (route) => route.abort());
   await openRoom(visitor);
@@ -188,7 +192,7 @@ test('lines with chosen breaks fit when their fonts come late', async ({ host, v
     await page.waitForTimeout(500);
     return page
       .locator('.lines')
-      .evaluateAll((all) => all.map((e) => Number((e as HTMLElement).style.getPropertyValue('--lines-k'))));
+      .evaluateAll((all) => all.map((element) => Number((element as HTMLElement).style.getPropertyValue('--lines-k'))));
   };
   const atOnce = await measured();
   expect(atOnce.length).toBeGreaterThan(0);

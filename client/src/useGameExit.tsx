@@ -40,7 +40,9 @@ export function useGameExit(inProgress: boolean) {
     if (blocker.state === 'blocked') {
       if (leave) blocker.proceed();
       else blocker.reset();
-    } else if (leave) action?.();
+    } else if (leave) {
+      action?.();
+    }
   }
 
   const title = t('common.leaveThisGame');

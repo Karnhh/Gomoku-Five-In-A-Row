@@ -6,7 +6,7 @@ import { expect, test } from './support/visitor.ts';
 /** How far the top of something is below the menu that covers the top of the page. */
 const belowMenu = (target: Locator) =>
   target.evaluate(
-    (e) => e.getBoundingClientRect().top - document.querySelector('.nav')!.getBoundingClientRect().bottom,
+    (element) => element.getBoundingClientRect().top - document.querySelector('.nav')!.getBoundingClientRect().bottom,
   );
 
 /** The heading came to rest at the top of the page, not behind the menu and not further down. */
@@ -25,7 +25,7 @@ for (const [lang, word, size] of [
   ['th', 'บอท', [390, 844]],
   ['ka', 'ბოტ', [844, 390]],
   ['vi', 'choi voi bot', [844, 390]], // typed without its marks
-] as const)
+] as const) {
   test(`${lang}: the search leads to the heading, not to the chapter`, async ({ visit }) => {
     const reader = await visit({ lang, size });
     const { page } = reader;
@@ -38,6 +38,7 @@ for (const [lang, word, size] of [
     await expect(page).toHaveURL(/#bot$/);
     await expectAtTop(page, 'bot');
   });
+}
 
 for (const [path, id] of [
   ['/play', 'play'],
@@ -47,7 +48,7 @@ for (const [path, id] of [
   ['/room/ZZZZZ', 'online'],
   ['/analyze', 'next'],
   ['/patterns', 'nav'],
-] as const)
+] as const) {
   test(`help on ${path} opens at #${id}`, async ({ visit }) => {
     const { page } = await visit({ size: [390, 844], finger: true });
     await page.goto(path);
@@ -56,16 +57,21 @@ for (const [path, id] of [
     await settled(page);
     await expectAtTop(page, id);
   });
+}
 
 test('every heading of the manual can be opened from a link, one after the other', async ({ visit }) => {
   const { page } = await visit({ lang: 'th', size: [390, 844], finger: true });
   await page.goto('/manual#reload');
   await settled(page);
   await expectAtTop(page, 'reload', { orAtTheEnd: true });
-  const ids = await page.locator('.t-section[id], .t-section h3[id]').evaluateAll((all) => all.map((e) => e.id));
+  const ids = await page
+    .locator('.t-section[id], .t-section h3[id]')
+    .evaluateAll((all) => all.map((element) => element.id));
   expect(ids.length).toBeGreaterThan(20);
   for (const id of [...ids].reverse()) {
-    await page.evaluate((hash) => (location.hash = hash), id);
+    await page.evaluate((hash) => {
+      location.hash = hash;
+    }, id);
     await expectAtTop(page, id, { orAtTheEnd: true });
   }
 });
@@ -77,7 +83,11 @@ test('a visitor who scrolls on is not pulled back', async ({ visit }) => {
   await page.mouse.move(700, 500);
   await page.evaluate(async () => {
     location.hash = 'bot';
-    for (let i = 0; i < 3; i += 1) await new Promise((next) => requestAnimationFrame(next));
+    const nextFrame = () =>
+      new Promise((next) => {
+        requestAnimationFrame(next);
+      });
+    for (let i = 0; i < 3; i++) await nextFrame();
   });
   await page.mouse.wheel(0, -900);
   await expect.poll(() => belowMenu(page.locator('#bot'))).toBeGreaterThan(300);

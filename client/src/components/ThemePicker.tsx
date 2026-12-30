@@ -150,6 +150,6 @@ interface SwitchProps {
 const Switch = ({ children, onChange, ...state }: SwitchProps) => (
   <label>
     {children}
-    <input type="checkbox" role="switch" {...state} onChange={(e) => onChange(e.target.checked)} />
+    <input type="checkbox" role="switch" {...state} onChange={(event) => onChange(event.target.checked)} />
   </label>
 );

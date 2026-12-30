@@ -33,12 +33,13 @@ export function NeuroDemo() {
       isCurrent = false;
     };
   }, []);
-  if (!run)
+  if (!run) {
     return (
       <div className="widget">
         <p className="muted">{t('boardReader.gettingDemoReady')}</p>
       </div>
     );
+  }
 
   const { attempts } = run.reading;
   const last = attempts.length + 1; // 0: the picture · 1..n: each try · n+1: the board as read
@@ -147,13 +148,14 @@ function useTryStory() {
   const colorName = (color: Player) => (color === BLACK ? t('boardReader.black') : t('boardReader.white'));
   const twoDigits = (offset: number) => num(offset, 2);
   return (read: DemoTry | null, failedGate: Attempt['failedGate']): string => {
-    if (read && failedGate === null)
+    if (read && failedGate === null) {
       return t('boardReader.itPassesAll3Gates', {
         near: read.near.length,
         offsets: list(read.near.map(({ offset }) => twoDigits(offset))),
         warnAt: SUSPECT_OFFSET,
         limit: MAX_OFFSET,
       });
+    }
     if (read && failedGate === 2 && read.far.length) {
       const [{ color, offset }] = read.far;
       const values = { color: colorName(color), offset: twoDigits(offset), limit: MAX_OFFSET };
