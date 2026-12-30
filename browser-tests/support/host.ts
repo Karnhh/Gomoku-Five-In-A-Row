@@ -47,7 +47,7 @@ export class Host {
   private because: Reason = 'network';
   private newer = false;
   private opensOnReload = false;
-  private server = createServer((request, response) => {
+  private readonly server = createServer((request, response) => {
     if (this.delay && this.delayed.test(request.url ?? '')) {
       setTimeout(() => this.answer(request, response), this.delay);
     } else {

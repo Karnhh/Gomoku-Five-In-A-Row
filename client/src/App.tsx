@@ -73,6 +73,7 @@ function useStartOfPage() {
   useEffect(() => {
     if (hash) return scrollToPart(hash.slice(1));
     window.scrollTo(0, 0);
+    return undefined;
   }, [pathname, hash]);
 }
 

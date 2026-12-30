@@ -40,19 +40,21 @@ import { inOldSpelling } from './tumbuka/oldSpelling.ts';
 type Speller = (text: string, english?: string) => string;
 
 /** One text in several spellings. */
-const spells = (title: string, text: string, cases: readonly (readonly [Speller, string])[], english = '') =>
+function spells(title: string, text: string, cases: readonly (readonly [Speller, string])[], english = ''): void {
   test(title, () => {
     for (const [spell, wanted] of cases) assert.equal(spell(text, english), wanted);
   });
+}
 
 /** The texts of a language and what it calls the others, as the menu shows them. */
 const shownIn = (lang: string) => [...textsOf(lang).values(), ...namesOf(lang).values()];
 
 /** Words in one spelling. */
-const spellsWords = (title: string, spell: Speller, words: readonly (readonly [string, string])[]) =>
+function spellsWords(title: string, spell: Speller, words: readonly (readonly [string, string])[]): void {
   test(title, () => {
     for (const [word, wanted] of words) assert.equal(spell(word), wanted, word);
   });
+}
 
 spells(
   'spells Arabic in ten scripts',

@@ -27,7 +27,7 @@ interface Props {
 
 /** Keeps the menu in place around a page that failed. */
 export class PageBoundary extends Component<Props, { path: string; failed: boolean }> {
-  state = { path: this.props.path, failed: false };
+  override state = { path: this.props.path, failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
@@ -37,11 +37,11 @@ export class PageBoundary extends Component<Props, { path: string; failed: boole
     return path === state.path ? null : { path, failed: false };
   }
 
-  componentDidCatch() {
+  override componentDidCatch() {
     void reloadIfReplaced();
   }
 
-  render() {
+  override render() {
     return this.state.failed ? <PageProblem /> : this.props.children;
   }
 }
