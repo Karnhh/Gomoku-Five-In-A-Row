@@ -50,11 +50,16 @@ function nextFrame(video: HTMLVideoElement): Promise<void> {
   });
 }
 
-/** Red, green, blue and alpha of a pixel on a canvas; the alpha is not added up. */
+/** Red, green, blue and alpha of a pixel on a canvas, one byte each. */
 const CHANNELS = 4;
-const COLORS = 3;
 /** The highest value of a color. */
 const WHITE = 255;
+/** A pixel read as one number has red in its lowest byte, then green, blue and alpha, on every device with a browser. */
+const RED_AND_BLUE = 0x00ff00ff;
+const GREEN_AT = 8;
+/** Two sums share a number of 32 bits: red below, blue from this bit on. */
+const BLUE_AT = 16;
+const LOWER_HALF = 0xffff;
 /** How bright the eye sees red, green and blue. */
 const LUMA = [0.299, 0.587, 0.114] as const;
 /** The brightest pixels, as a part of all, that may turn white. */
@@ -62,16 +67,25 @@ const BRIGHTEST = 0.01;
 /** More would amplify the noise as well. */
 const MAX_GAIN = 3;
 
-/** The accumulator holds one sum per channel, never the entire sequence of frames. */
+/** The pixels of a canvas as one number each. They are not copied. */
+const pixelsOf = (rgba: Uint8ClampedArray): Uint32Array =>
+  new Uint32Array(rgba.buffer, rgba.byteOffset, rgba.length / CHANNELS);
+
+/**
+ * The accumulator holds one sum per color, never the entire sequence of frames. Frames are added while the camera's
+ * picture runs on the same page, so red and blue are added in one step.
+ */
 export class NightExposure {
-  // 30 × 255 fits in 16 bits per channel, half the space of a float.
+  // 30 × 255 fits in 16 bits per color, half the space of a float.
   static readonly maxFrames = 30;
-  private readonly sum: Uint16Array;
+  private readonly redAndBlue: Uint32Array;
+  private readonly green: Uint16Array;
   private count = 0;
 
   constructor(pixels: number) {
     if (!Number.isSafeInteger(pixels) || pixels <= 0) throw new RangeError('Invalid image size');
-    this.sum = new Uint16Array(pixels * COLORS);
+    this.redAndBlue = new Uint32Array(pixels);
+    this.green = new Uint16Array(pixels);
   }
 
   /** How many frames have been added. */
@@ -81,30 +95,32 @@ export class NightExposure {
 
   /** Throws if a frame has another size than the first. */
   private checkSize(rgba: Uint8ClampedArray): void {
-    if (rgba.length * COLORS !== this.sum.length * CHANNELS) throw new RangeError('Frame size changed');
+    if (rgba.length !== this.green.length * CHANNELS) throw new RangeError('Frame size changed');
   }
 
   /** Adds one frame, given as the pixels of a canvas. */
   add(rgba: Uint8ClampedArray): void {
     this.checkSize(rgba);
     if (this.count >= NightExposure.maxFrames) throw new RangeError('Too many frames');
-    const sum = this.sum;
-    for (let i = 0, j = 0; i < rgba.length; i += CHANNELS, j += COLORS) {
-      sum[j] += rgba[i];
-      sum[j + 1] += rgba[i + 1];
-      sum[j + 2] += rgba[i + 2];
+    const { redAndBlue, green } = this;
+    const pixels = pixelsOf(rgba);
+    for (let i = 0; i < pixels.length; i++) {
+      const pixel = pixels[i];
+      redAndBlue[i] += pixel & RED_AND_BLUE;
+      green[i] += (pixel >>> GREEN_AT) & WHITE;
     }
     this.count++;
   }
 
   /** How many pixels have each brightness. */
   private histogram(): Uint32Array {
-    const { sum, count } = this;
-    const [red, green, blue] = LUMA;
+    const { redAndBlue, green, count } = this;
+    const [redPart, greenPart, bluePart] = LUMA;
     const histogram = new Uint32Array(WHITE + 1);
-    for (let j = 0; j < sum.length; j += COLORS) {
-      const luma = (red * sum[j] + green * sum[j + 1] + blue * sum[j + 2]) / count;
-      histogram[Math.min(WHITE, Math.floor(luma))]++;
+    for (let i = 0; i < green.length; i++) {
+      const both = redAndBlue[i];
+      const luma = redPart * (both & LOWER_HALF) + greenPart * green[i] + bluePart * (both >>> BLUE_AT);
+      histogram[Math.min(WHITE, Math.floor(luma / count))]++;
     }
     return histogram;
   }
@@ -112,7 +128,7 @@ export class NightExposure {
   /** Brightens the top percentile to white, within limits. */
   private gain(): number {
     const histogram = this.histogram();
-    const enough = (this.sum.length / COLORS) * BRIGHTEST;
+    const enough = this.green.length * BRIGHTEST;
     let seen = 0;
     for (let level = WHITE; level > 0; level--) {
       seen += histogram[level];
@@ -126,12 +142,15 @@ export class NightExposure {
     this.checkSize(rgba);
     if (!this.count) throw new Error('No frames to average');
     const gain = this.gain() / this.count;
-    const sum = this.sum;
-    for (let i = 0, j = 0; i < rgba.length; i += CHANNELS, j += COLORS) {
-      rgba[i] = sum[j] * gain;
-      rgba[i + 1] = sum[j + 1] * gain;
-      rgba[i + 2] = sum[j + 2] * gain;
-      rgba[i + 3] = WHITE;
+    // what each possible sum becomes, rounded and cut off at white like every color of a canvas
+    const shown = Uint8ClampedArray.from({ length: this.count * WHITE + 1 }, (_, sum) => sum * gain);
+    const { redAndBlue, green } = this;
+    for (let i = 0, at = 0; i < green.length; i++, at += CHANNELS) {
+      const both = redAndBlue[i];
+      rgba[at] = shown[both & LOWER_HALF];
+      rgba[at + 1] = shown[green[i]];
+      rgba[at + 2] = shown[both >>> BLUE_AT];
+      rgba[at + 3] = WHITE;
     }
   }
 }
