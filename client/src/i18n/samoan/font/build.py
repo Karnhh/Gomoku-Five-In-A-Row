@@ -24,6 +24,7 @@ WEIGHTS = {
 
 
 def build(weight, width, start, sides):
+    """One weight of the font."""
     pen = TTGlyphPen(None)
     pen.moveTo(start)
     for side in sides:

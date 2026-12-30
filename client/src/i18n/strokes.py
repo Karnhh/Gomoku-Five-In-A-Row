@@ -76,6 +76,7 @@ def moved(strokes, x, y, size=1):
 
 
 def polylines(strokes, least_ring):
+    """Every stroke as a line of points; no ring is smaller than `least_ring`."""
     for stroke in strokes:
         if isinstance(stroke, tuple):
             _, x, y, r = stroke
@@ -121,6 +122,7 @@ def outlines(strokes, half, scale, nib=ROUND):
 # ---- from fine polylines to a few curves (Schneider's method) ----
 
 def curves(line, tolerance=1.1):
+    """A closed line of many points as the few cubic curves that stay within `tolerance` of it."""
     line = line[:-1] if np.allclose(line[0], line[-1]) else line
     along = np.r_[0, np.cumsum(np.hypot(*(np.roll(line, -1, 0) - line).T))]
     count = max(24, int(along[-1] / 4))
@@ -172,6 +174,7 @@ def weights(u):
 
 
 def curve_at(b, u):
+    """The points of the curve `b` at the places `u` (0..1)."""
     b0, b1, b2, b3 = weights(u)
     return b[0] * b0 + b[1] * b1 + b[2] * b2 + b[3] * b3
 

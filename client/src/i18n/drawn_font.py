@@ -1,4 +1,6 @@
 """Fonts made for this site, for the scripts without an open font. The strokes of a letter are in strokes.py's form."""
+from concurrent.futures import ProcessPoolExecutor
+
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -11,6 +13,13 @@ from strokes import ROUND, curves, flatten, outlines
 HEIGHT = 698  # as the capitals of IBM Plex Sans
 LINES = 1116, -534  # the top and the foot of a line: as IBM Plex Sans Thai, whose lines the pages share
 STYLES = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'}
+
+
+def build_all(build, jobs):
+    """Runs `build` with the arguments of every job, several at the same time."""
+    with ProcessPoolExecutor() as pool:
+        for job in [pool.submit(build, *arguments) for arguments in jobs]:
+            job.result()
 
 
 def enlarged(larger):
@@ -58,6 +67,7 @@ class Font:
         self.characters.update({code: name for code in codes})
 
     def blank(self, name, width, *codes):
+        """Adds a glyph that shows nothing."""
         self.add(name, glyph(), width, *codes)
 
     def save(self, folder, file=None):
@@ -67,7 +77,8 @@ class Font:
         fb.setupCharacterMap(self.characters)
         fb.setupGlyf(self.glyphs)
         table = fb.font['glyf']
-        fb.setupHorizontalMetrics({g: (self.widths[g], getattr(table[g], 'xMin', 0) or 0) for g in self.glyphs})
+        left = {name: getattr(table[name], 'xMin', 0) or 0 for name in self.glyphs}
+        fb.setupHorizontalMetrics({name: (self.widths[name], left[name]) for name in self.glyphs})
         self._name(fb)
         self._measure(fb)
         self._map_everything(fb.font['cmap'])
@@ -77,6 +88,7 @@ class Font:
         fb.font.save(folder / f"{file or self.family.replace(' ', '-').lower()}-{self.weight}.woff2")
 
     def _name(self, fb):
+        """What the font says about itself."""
         style = STYLES[self.weight]
         fb.setupNameTable({
             'copyright': f'Drawn for the Gomoku site {self.source}'.strip(),
@@ -86,6 +98,7 @@ class Font:
         })
 
     def _measure(self, fb):
+        """The height of its lines, and which weight it has."""
         top, foot = self.lines
         bold = self.weight == 700
         fb.setupHorizontalHeader(ascent=top, descent=foot)

@@ -130,4 +130,5 @@ def ra(left, right):
 
 
 def dot(left, right):
+    """The nasal dot above a letter."""
     return [('o', (left + right) / 2, 11.0, 0.35)]

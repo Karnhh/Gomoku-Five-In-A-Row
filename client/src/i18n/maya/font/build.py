@@ -12,19 +12,18 @@ It also writes signs.svg, a picture of all signs.
 """
 import math
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from signs import G as SIGNS
+from signs import SIGNS
 
 sys.path.append(str(Path(__file__).parents[2]))
-from drawn_font import Font, glyph  # noqa: E402
+from drawn_font import Font, build_all, glyph  # noqa: E402
 from strokes import flatten, outlines  # noqa: E402
 
 CONSONANTS = ['', 'b', 'ch', "ch'", 'j', 'k', "k'", 'l', 'm', 'n', 'p', 's', 't', "t'", 'ts', "ts'", 'w', 'x', 'y']
-SYLLABLES = [c + v for c in CONSONANTS for v in 'aeiou']
+SYLLABLES = [consonant + vowel for consonant in CONSONANTS for vowel in 'aeiou']
 WIDE = 0xFF41 - ord('a')  # from a letter to its full-width form
 APOSTROPHE = 0x02BC
 ZERO = 0x1D2E0
@@ -36,6 +35,7 @@ GAP = 60  # between the two signs of a block
 MIDDLE = 390  # of a block, above the line
 DIGIT = 840  # the width of a number
 LINES = 1000, -230  # the top and the foot of a line
+PEN = {400: 25, 700: 36}  # half its width in each weight
 
 
 def draw(parts, x, y, scale):
@@ -43,14 +43,14 @@ def draw(parts, x, y, scale):
     return glyph(line + [x, y] for strokes, half in parts for line in outlines(strokes, half, scale))
 
 
-def number(n, half):
+def number(value, half):
     """A bar is five, a dot is one, a shell is nothing. The dots are large: one is no full stop."""
     left = SIDE + half
-    if n == 0:
+    if value == 0:
         shell = [[(DIGIT / 100 * t, 2.6 * math.sin(math.pi * t) * s) for t in (i / 24 for i in range(25))] for s in (1, -1)]
         lines = [[(x, -y), (x, y)] for x, y in ((2.8, 1.4), (4.2, 1.9), (5.6, 1.4))]
         return draw([(shell + lines, half)], left, MIDDLE, 100)
-    fives, ones = divmod(n, 5)
+    fives, ones = divmod(value, 5)
     foot = -(fives + (ones > 0) - 1) / 2 * 2.05
     middle = DIGIT / 200
     bars = [[(0.5, foot + 2.05 * i), (2 * middle - 0.5, foot + 2.05 * i)] for i in range(fives)]
@@ -59,6 +59,7 @@ def number(n, half):
 
 
 def name(syllable):
+    """What the font calls the sign of a syllable."""
     return 'sign_' + syllable.replace("'", 'q')
 
 
@@ -68,15 +69,16 @@ def letter(char):
 
 
 def features():
+    """The rules of the font: letters become signs, and two signs a block."""
     names = [name(syllable) for syllable in SYLLABLES]
-    joined = sorted((s for s in SYLLABLES if len(s) > 1), key=len, reverse=True)
-    joins = ' '.join(f"sub {' '.join(letter(c) for c in s)} by {name(s)};" for s in joined)
+    joined = sorted((syllable for syllable in SYLLABLES if len(syllable) > 1), key=len, reverse=True)
+    joins = ' '.join(f"sub {' '.join(map(letter, syllable))} by {name(syllable)};" for syllable in joined)
     return f"""
     languagesystem DFLT dflt;
     languagesystem latn dflt;
     @SIGN = [{' '.join(names)}];
-    @UPPER = [{' '.join(n + '.upper' for n in names)}];
-    @LOWER = [{' '.join(n + '.lower' for n in names)}];
+    @UPPER = [{' '.join(sign + '.upper' for sign in names)}];
+    @LOWER = [{' '.join(sign + '.lower' for sign in names)}];
     lookup upper {{ sub @SIGN by @UPPER; }} upper;
     lookup lower {{ sub @SIGN by @LOWER; }} lower;
     lookup syllables {{ {joins} }} syllables;
@@ -124,6 +126,7 @@ def picture():
 
 
 def build(weight, half):
+    """One weight of the font."""
     font = Font('Maya Blocks', weight, 'after the shapes of the ancient signs', LINES)
     font.blank('space', 330, 0x20, 0xA0)
     for char in "bchjklmnpstwxy'":
@@ -138,14 +141,12 @@ def build(weight, half):
         pen = TTGlyphPen(font.glyphs)  # the same outline, further down
         pen.addComponent(sign + '.upper', (1, 0, 0, 1, 0, -(6 * UNIT + GAP + 2 * half)))
         font.add(sign + '.lower', pen.glyph(), round(10 * UNIT + room))
-    for n in range(20):
-        font.add(f'u{ZERO + n:X}', number(n, half), DIGIT + room, ZERO + n)
+    for value in range(20):
+        font.add(f'u{ZERO + value:X}', number(value, half), DIGIT + room, ZERO + value)
     font.features = features()
     font.save(Path(__file__).parent.parent)
 
 
 if __name__ == '__main__':
     picture()
-    with ProcessPoolExecutor() as pool:
-        for job in [pool.submit(build, 400, 25), pool.submit(build, 700, 36)]:
-            job.result()
+    build_all(build, PEN.items())
