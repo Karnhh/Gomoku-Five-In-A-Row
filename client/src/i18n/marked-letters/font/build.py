@@ -1,11 +1,12 @@
-"""Builds the font of letters with marks that the site's font lacks, in its four weights: ṭ, and the Marshallese m̧, n̄, o̧.
+"""Builds the font of letters with marks that the site's font lacks, in its four weights: ṭ, the ẍ of Mam, and the
+Marshallese m̧, n̄, o̧.
 
     pip install fonttools brotli
     python3 build.py
 
 Unicode has no single characters for the Marshallese ones, only a letter and a mark behind it. The site's font has no mark
 for below, and Chrome puts those of many devices beside the letter. Here each pair is one glyph, put together from the
-letters, the cedilla, the macron and the dot of IBM Plex Sans (LICENSE.txt), so that they look like the letters around.
+letters, the cedilla, the macron and the dots of IBM Plex Sans (LICENSE.txt), so that they look like the letters around.
 """
 import sys
 from pathlib import Path
@@ -27,7 +28,9 @@ PAIRS = {'m': BELOW, 'M': BELOW, 'o': BELOW, 'O': BELOW, 'n': ABOVE, 'N': ABOVE}
 SIGNS = {BELOW: '¸', ABOVE: '¯'}
 DOT_BELOW = '\u0323'  # stands in the middle under the place 0
 DOTTED = {'t': 'ṭ', 'T': 'Ṭ'}
-MACRON_ON_CAPITALS = 170  # as much higher as on the Ō of the same design
+ON_CAPITALS = 170  # how much higher a sign stands, as on the Ō of the same design
+DOTS = '¨'
+TWO_DOTS = {'x': 'ẍ', 'X': 'Ẍ'}
 
 
 class Letters:
@@ -70,6 +73,9 @@ def build(weight):
     for letter, dotted in DOTTED.items():
         dot = (sans, DOT_BELOW, site.middle(letter), 0)
         font.add(f'{letter}.dotted', site.drawn((letter, 0, 0), below=dot), site[letter].width, ord(dotted))
+    for letter, dotted in TWO_DOTS.items():
+        dots = (DOTS, site.middle(letter) - site.middle(DOTS), ON_CAPITALS if letter == 'X' else 0)
+        font.add(f'{letter}.dieresis', site.drawn((letter, 0, 0), dots), site[letter].width, ord(dotted))
     for mark, sign in SIGNS.items():
         at = site.stem(sign) if mark == BELOW else site.middle(sign)
         font.add(f'uni{mark:04X}', site.drawn((sign, -at, 0)), 0, mark)
@@ -77,7 +83,7 @@ def build(weight):
         middle, sign = site.middle(letter), SIGNS[mark]
         font.add(letter, site.drawn((letter, 0, 0)), site[letter].width, ord(letter))
         right = middle - (site.stem(sign) if mark == BELOW else site.middle(sign))
-        up = MACRON_ON_CAPITALS if letter == 'N' else 0
+        up = ON_CAPITALS if letter == 'N' else 0
         font.add(f'{letter}.marked', site.drawn((letter, 0, 0), (sign, right, up)), site[letter].width)
         joins.append(f'sub {letter} uni{mark:04X} by {letter}.marked;')
     font.features = f"feature ccmp {{ {' '.join(joins)} }} ccmp;"

@@ -23,6 +23,11 @@ test('picks the plural by the rules of each language', () => {
     ['no moves', '1 move', '2 moves'],
   );
   // Russian goes by the last digits, which "1 or not 1" in code always gets wrong
+  const sa = '{n, plural, one {# गुटिका} two {# गुटिके} other {# गुटिकाः}}'; // Safari has no rule for its dual
+  assert.deepEqual(
+    [1, 2, 3].map((n) => format(sa, { n }, 'sa')),
+    ['१ गुटिका', '२ गुटिके', '३ गुटिकाः'],
+  );
   const ru = '{n, plural, one {# ход} few {# хода} many {# ходов} other {# хода}}';
   assert.deepEqual(
     [1, 3, 5, 11, 21, 24].map((n) => format(ru, { n }, 'ru')),

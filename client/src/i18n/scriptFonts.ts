@@ -53,7 +53,7 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   plex('cyrillic-ext', '0460-048F 0492-04AF 04B2-052F'),
   // all but those that the file above has
   plex('latin-ext', '0100-0101 0104-010F 0112-0127 012A-0167 016A-017F 018F 0259 1E80-1E9E'),
-  { family: SITE_FONT, files: MARKED_LETTERS, letters: '1E6C-1E6D', hasStandIn: true }, // the ṭ of Hakha Chin
+  { family: SITE_FONT, files: MARKED_LETTERS, letters: '1E6C-1E6D 1E8C-1E8D', hasStandIn: true }, // the ṭ of Hakha Chin and the ẍ of Mam
   // with a name of its own, so that the α and β on the pages of other languages stay as they are
   { family: 'IBM Plex Sans Greek', files: packaged('ibm-plex-sans', 'greek', PLEX_WEIGHTS) },
 
@@ -132,6 +132,18 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
       ],
     ],
     letters: `0980-09FF 0964-0965 ${JOINERS}`,
+  },
+  {
+    family: 'Gujarati',
+    files: packaged('noto-sans-gujarati', 'gujarati'),
+    installed: [
+      ['KohinoorGujarati-Regular', 'NotoSansGujarati-Regular', 'Noto Sans Gujarati', 'Nirmala UI', 'GujaratiSangamMN'],
+      [
+        ...['KohinoorGujarati-Semibold', 'KohinoorGujarati-Bold', 'NotoSansGujarati-SemiBold'],
+        ...['NotoSansGujarati-Bold', 'Noto Sans Gujarati Bold', 'Nirmala UI Bold', 'GujaratiSangamMN-Bold'],
+      ],
+    ],
+    letters: `0A80-0AFF 0964-0965 ${JOINERS}`,
   },
   {
     family: 'Gurmukhi',

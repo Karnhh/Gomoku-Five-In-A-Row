@@ -89,5 +89,5 @@ export const numberLocales = (code: string): string[] => {
   // Browsers take th-x-laisue for Thai and would write 0–9, so a choice of digits goes first.
   return like.includes('-u-nu-') ? [like, 'en'] : [code, like, 'en'];
 };
-/** The same for plural rules. */
-export const pluralLocales = (code: string): string[] => [code, byCode.get(code)?.pluralsLike ?? 'en', 'en'];
+/** The same for plural rules. Safari has one form for Sanskrit, whose nouns have three, so `pluralsLike` goes first. */
+export const pluralLocales = (code: string): string[] => [byCode.get(code)?.pluralsLike ?? code, 'en'];

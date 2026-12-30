@@ -169,6 +169,25 @@ test('a consonant of two letters is never divided, and a divided word still keep
   assert.equal(divided('Pošaljite', 'sr-Latn'), 'Poša·ljite');
   assert.equal(divided('khatarnaak', 'bho-Latn'), 'kha·tar·naak');
   assert.equal(divided('Parakawat 1 enot', 'bik'), 'Para·ka·wat_1 enot');
+  assert.equal(divided('прагледжаных', 'be'), 'праг·ле·джа·ных');
+  assert.equal(divided('хьалхарачух', 'ce'), 'хьал·ха·ра·чух');
+  assert.equal(divided('тӀулгийн', 'ce'), 'тӀул·гийн');
+  assert.equal(divided('churaykunalla', 'qu'), 'chu·ray·ku·nalla');
+});
+
+test('a Sanskrit word is never divided inside a cluster of consonants', () => {
+  const divided = (text: string) => keepTogether(text, 'sa').replaceAll('\u00ad', '·');
+  assert.equal(divided('क्रीडावृक्षस्य'), 'क्री·डा·वृ·क्ष·स्य');
+  assert.equal(divided('कृष्णः'), 'कृष्णः');
+});
+
+test('a Mam letter with a hyphen stays with its word, and no Sanskrit line starts with a dash', () => {
+  assert.equal(keepTogether('toj t-xaq', 'mam'), 'toj t-\u2060xaq');
+  assert.equal(keepTogether('वारः – कृष्णः', 'sa'), `वारः${N}– कृष्णः`);
+});
+
+test('a Kapampangan number stays with the little word behind it and what it counts', () => {
+  assert.equal(keepTogether('5 a batu', 'pam'), `5${N}a${N}batu`);
 });
 
 test('an equation and the keys to paste a picture stay whole in every language', () => {

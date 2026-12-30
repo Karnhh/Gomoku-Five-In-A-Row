@@ -55,6 +55,15 @@ test('a browser gets its own kind of English', () => {
     ['pt-PT', 'pt-BR'],
     ['in', 'id'], // as old Android phones say
     ['sw-KE', 'sw'],
+    ['nb-NO', 'no'],
+    ['no-NO', 'no'],
+    ['nn-NO', 'no'], // who reads Nynorsk reads Bokmål too
+    ['ndc', 'ndc-ZW'],
+    ['ndc-MZ', 'ndc-ZW'],
+    ['quz-PE', 'qu'],
+    ['qu-BO', 'qu'],
+    ['gu-IN', 'gu'],
+    ['be-BY', 'be'],
   ])
     assert.equal(suited(tag), code, tag);
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish

@@ -11,7 +11,7 @@ import { FONT_FACES, writtenFontFaces } from './writeFontFaces.ts';
 
 /** Terms that stand in brackets behind their translation, and the names of games and models. */
 const TERMS =
-  'ply minimax Minimax negamax quiescence search paranoid schema signature chess checkers Go ushabti Lai Sue Thai Ram Khamhaeng'.split(
+  'ply minimax Minimax negamax quiescence search cutoff terminal test utility move ordering paranoid schema signature chess checkers Go ushabti Lai Sue Thai Ram Khamhaeng'.split(
     ' ',
   );
 
@@ -35,6 +35,7 @@ const SCRIPTS = {
   'az-Geor': /\p{Script=Georgian}+/gu,
   bal: /[\p{Script=Arabic}\p{M}]+/gu,
   'ban-Bali': /[\p{Script=Balinese}\p{M}]+/gu,
+  be: /\p{Script=Cyrillic}+/gu,
   bho: /[\p{Script=Devanagari}\p{M}]+/gu,
   'bho-Kthi': /[\p{Script=Kaithi}\p{M}]+/gu,
   'bik-Tglg': /[\p{Script=Tagalog}\p{M}]+/gu,
@@ -44,11 +45,13 @@ const SCRIPTS = {
   'bo-Phag': /\p{Script=Phags_Pa}+/gu,
   'bo-Soyo': /[\p{Script=Soyombo}\p{M}]+/gu,
   'bo-Zanb': /[\p{Script=Zanabazar_Square}\p{M}]+/gu,
+  ce: /\p{Script=Cyrillic}+/gu,
   ckb: /[\p{Script=Arabic}\p{M}]+/gu,
   dz: /[\p{Script=Tibetan}\p{M}]+/gu,
   'eo-Shaw': /\p{Script=Shavian}+/gu,
   'eu-x-irulegi': /[\uff21-\uff5a]+/gu,
   'fr-Dupl': /\p{Script=Duployan}+/gu,
+  gu: /[\p{Script=Gujarati}\p{M}]+/gu,
   hi: /[\p{Script=Devanagari}\p{M}]+/gu,
   kok: /[\p{Script=Devanagari}\p{M}]+/gu,
   'kok-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
@@ -62,6 +65,7 @@ const SCRIPTS = {
   'pa-Deva': /[\p{Script=Devanagari}\p{M}]+/gu,
   'pa-Mahj': /\p{Script=Mahajani}+/gu,
   ru: /\p{Script=Cyrillic}+/gu,
+  sa: /[\p{Script=Devanagari}\p{M}]+/gu,
   sr: /\p{Script=Cyrillic}+/gu,
   'zh-CN': /\p{Script=Han}+/gu,
 };
