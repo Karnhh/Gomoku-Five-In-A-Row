@@ -84,9 +84,10 @@ test('the last language chosen wins over one that did not arrive', async ({ host
   const visitor = await visit({ reportsErrors: true });
   await visitor.page.goto(`${host.url}/play`);
   await visitor.page.waitForLoadState('networkidle');
-  host.delay = 500; // the page is still finding out why German is missing when Polish is chosen
+  // the page is still finding out why German is missing when Polish is chosen: that takes two answers
+  host.delay = 1500;
   await visitor.chooseLanguage('Deutsch');
-  await visitor.page.waitForTimeout(IN_VAIN);
+  await visitor.page.waitForTimeout(host.delay + 100);
   await visitor.chooseLanguage('Polski');
   await expect(visitor.page.locator('html')).toHaveAttribute('lang', 'pl');
   await visitor.page.waitForTimeout(1500);
@@ -115,6 +116,33 @@ test('a language that does not arrive never costs a game', async ({ host, visit 
   await visitor.page.waitForTimeout(IN_VAIN);
   await expect(visitor.stones).toHaveCount(9);
   expect(host.opened).toBe(1);
+});
+
+test('a game changes its language although the texts of the manual do not arrive', async ({ host, visit }) => {
+  host.lose(/locale-de\.pages/, 'network');
+  const visitor = await visit({ reportsErrors: true });
+  const { page } = visitor;
+  await page.goto(`${host.url}/play`);
+  await visitor.startGame();
+  await visitor.place(112);
+  await visitor.chooseLanguage('Deutsch');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(visitor.stones).toHaveCount(1);
+  visitor.lang = 'de';
+  await visitor.place(113);
+  await expect(visitor.stones).toHaveCount(2);
+  expect(host.opened).toBe(1);
+
+  // none of the other pages needs them, and the manual says that they are missing
+  for (const path of ['/', '/multi', '/analyze']) {
+    await page.goto(host.url + path);
+    await expect(page.locator('main h1')).toBeVisible();
+  }
+  await page.locator('nav a[href="/manual"], a[href="/manual"]').first().click();
+  await expect(visitor.shows('common.couldNotReachServerCheck')).toBeVisible();
+  host.restore();
+  await visitor.button('common.tryAgain').click();
+  await expect(page.locator('#play h2')).toBeVisible();
 });
 
 test('nor a position set up to be analyzed', async ({ host, visit }) => {

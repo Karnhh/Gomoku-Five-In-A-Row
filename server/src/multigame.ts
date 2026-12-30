@@ -21,6 +21,8 @@ import { MINUTE_MS, SECOND_MS, timeLeft } from '@gomoku/shared/time';
 import { spectatorCount } from './game.ts';
 import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
 import type { Act, Readiness, RoomResult } from './roomResult.ts';
+import { STALE, changed, isStale } from './stale.ts';
+import type { Since } from './stale.ts';
 import { hashToken, tokenMatches } from './tokens.ts';
 
 /** A 3–8 player room as stored in the database (one document in the `multirooms` collection). */
@@ -72,6 +74,8 @@ export interface MultiRoom {
   pollVersion?: number;
   /** Advances with game writes. */
   version: number;
+  /** what an act has to have seen to count */
+  since?: Since;
   /** TTL index: quiet rooms are deleted after 24 h */
   updatedAt: Date;
 }
@@ -108,8 +112,13 @@ const joinedCount = (room: MultiRoom): number => seatsOf(room).filter((seat) => 
 /** The board with each stone stored as its seat number. */
 export const boardOf = (room: MultiRoom): number[] => boardFromSeats(room.moves, room.by);
 
-/** Whose turn comes after a seat. */
-const nextActive = (room: MultiRoom, from: number): number => nextActiveSeat(from, room.players, room.out);
+/** The room with the turn passed on from a seat. */
+const passTurn = (room: MultiRoom, from: number, now: number): MultiRoom => ({
+  ...room,
+  turn: nextActiveSeat(from, room.players, room.out),
+  since: changed(room, 'turn'),
+  turnStartedAt: now,
+});
 
 /** The state every game of a room starts from. */
 const FRESH_GAME = {
@@ -180,6 +189,7 @@ const begin = (room: MultiRoom, now: number): MultiRoom => ({
   clock: freshClock(room),
   ready: [],
   turn: room.first,
+  since: changed(room, 'game', 'turn'),
   startedAt: now,
   turnStartedAt: now,
 });
@@ -250,9 +260,11 @@ export function startMulti(room: MultiRoom, { seat, now }: Act): MultiResult {
 }
 
 /** Place a stone: checks the turn and the point, ends the game on five or a full board, else passes the turn on. */
-export function moveMulti(room: MultiRoom, { seat, now }: Act, cell: unknown): MultiResult {
+export function moveMulti(room: MultiRoom, act: Act, cell: unknown): MultiResult {
   if (room.status !== 'playing') return NOT_PLAYING;
+  const { seat, now } = act;
   if (room.turn !== seat) return conflict('not your turn');
+  if (isStale(act, room, 'turn')) return STALE;
   const board = boardOf(room);
   if (!isValidMove(board, cell)) return invalid('invalid move');
   board[cell] = seat;
@@ -262,13 +274,14 @@ export function moveMulti(room: MultiRoom, { seat, now }: Act, cell: unknown): M
   const outcome = outcomeAfter(board, cell);
   if (outcome?.kind === 'five') return done(finished(moved, { winner: seat, reason: 'five', winLine: outcome.line }));
   if (outcome?.kind === 'draw') return done(finished(moved, { winner: NOBODY, reason: 'draw' }));
-  return done({ ...moved, turn: nextActive(room, seat), turnStartedAt: now });
+  return done(passTurn(moved, seat, now));
 }
 
 /** Leave this game: stones stay, turns are skipped; the last one left wins. */
 export function leaveMulti(room: MultiRoom, act: Act): MultiResult {
   if (room.status !== 'playing') return NOT_PLAYING;
   if (room.out.includes(act.seat)) return conflict('you have already left this game');
+  if (isStale(act, room, 'game')) return STALE;
   return done(removeSeat(room, act, 'last'));
 }
 
@@ -278,14 +291,37 @@ function removeSeat(room: MultiRoom, { seat, now }: Act, reason: 'last' | 'time'
   const clock = remainingClock(room, now);
   const left = seatsOf(room).filter((other) => !next.out.includes(other));
   if (left.length === 1) return finished({ ...next, clock }, { winner: left[0], reason });
-  return room.turn === seat ? { ...next, clock, turn: nextActive(next, seat), turnStartedAt: now } : next;
+  return room.turn === seat ? passTurn({ ...next, clock }, seat, now) : next;
 }
 
-/** The room without the player to move, if their time has run out; otherwise null. */
-export const expireMultiClock = (room: MultiRoom, now: number): MultiRoom | null =>
-  room.status === 'playing' && remainingClock(room, now)?.[room.turn] === 0
-    ? removeSeat(room, { seat: room.turn, now }, 'time')
-    : null;
+/** When the time of the player to move is up, or null if no clock is running. */
+function timeUpAt(room: MultiRoom): number | null {
+  const clock = room.clock ?? freshClock(room);
+  if (!clock || room.status !== 'playing' || room.turnStartedAt === null) return null;
+  return room.turnStartedAt + clock[room.turn];
+}
+
+/** A player whose time was up: when that was, and the room without them. */
+interface Expiry {
+  seat: number;
+  at: number;
+  room: MultiRoom;
+}
+
+/**
+ * Everybody whose time was up by now, one after the other. The next clock runs from the moment the one before it ended,
+ * not from when somebody looked: the same game ends alike whether it is looked at every second or after an hour.
+ */
+export function expireClocks(room: MultiRoom, now: number): Expiry[] {
+  const expired: Expiry[] = [];
+  let current = room;
+  for (let at = timeUpAt(current); at !== null && at <= now; at = timeUpAt(current)) {
+    const seat = current.turn;
+    current = removeSeat(current, { seat, now: at }, 'time');
+    expired.push({ seat, at, room: current });
+  }
+  return expired;
+}
 
 /** The seat is taken and polled within ONLINE_WINDOW_MS. */
 const isOnline = (room: MultiRoom, seat: number, now: number): boolean =>
@@ -303,7 +339,7 @@ export function skipOffline(room: MultiRoom, now: number): MultiRoom | null {
   if (now - room.seen[turn] < OFFLINE_SKIP_MS || now - (turnStartedAt ?? 0) < TURN_GRACE_MS) return null;
   const others = seatsOf(room).filter((seat) => seat !== turn && !room.out.includes(seat));
   if (!others.some((seat) => isOnline(room, seat, now))) return null;
-  return { ...room, turn: nextActive(room, turn), turnStartedAt: now, skipped: skipped + 1 };
+  return { ...passTurn(room, turn, now), skipped: skipped + 1 };
 }
 
 /** The room with a sign of life from one seat. */

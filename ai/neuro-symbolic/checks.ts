@@ -11,7 +11,7 @@
 // compared (compareReadings), and a person confirms the board in the end, as
 // the lab concludes for hallucinated facts.
 
-import { ALL_CELLS, BLACK, WHITE, findWinner, winningLine } from '@gomoku/shared/rules';
+import { ALL_CELLS, BLACK, EMPTY, WHITE, findWinner, winningLine } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 
 /** What gate 3 works out about a position that passes. */
@@ -41,9 +41,14 @@ function countError(black: number, white: number): string | null {
   );
 }
 
+/** Is there a stone without which nobody has five yet? It lies in every five, so also in the line that is given. */
+const hasLastStone = (board: Board, line: readonly number[]): boolean =>
+  line.some((last) => !findWinner(ALL_CELLS.map((cell) => (cell === last ? EMPTY : board[cell]))));
+
 /**
- * Rule: the game ends as soon as someone makes five, so both sides cannot have five,
- * and whoever has five made the last move.
+ * Rule: the game ends as soon as someone makes five, so both sides cannot have five, whoever has five made the last
+ * move, and that one stone completed all their fives: it can join two short lines into a long one or finish two lines
+ * that cross, but not two that have no stone in common.
  */
 function fiveError(board: Board, blacks: number[], whites: number[]): string | null {
   const [black, white] = [blacks.length, whites.length];
@@ -58,6 +63,10 @@ function fiveError(board: Board, blacks: number[], whites: number[]): string | n
   }
   if (whiteFive && black !== white) {
     return `White has five in a row, so white made the last move and must have as many stones as black, but the reading has ${black} black and ${white} white.`;
+  }
+  const won = findWinner(board);
+  if (won && !hasLastStone(board, won.line)) {
+    return `${won.winner === BLACK ? 'Black' : 'White'} has more than one five in a row, and no single stone completes all of them. That is impossible: the game ends with the first five.`;
   }
   return null;
 }

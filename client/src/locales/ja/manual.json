@@ -24,7 +24,7 @@
   "choose2PlayersToTake": "「2人」を選ぶと、同じ画面を使って交互に打ちます。",
   "beforeGame": "対局の前",
   "chooseWhetherPlayer1Or": "<b>{label}</b>：プレイヤー1とプレイヤー2のどちらが黒を持つかを選びます。ランダムにもできます。",
-  "eachPlayersTotalTimeFor": "<b>持ち時間（1人あたり）</b>：1局を通して各プレイヤーが使える時間です。3分、5分、10分、無制限から選べます。",
+  "eachPlayersTotalTimeFor": "<b>{label}</b>：1局を通して各プレイヤーが使える時間です。3分、5分、10分、無制限から選べます。",
   "guardsAgainstMisTapsUseful": "<b>2回タップで着手を確定</b>：押し間違いを防ぎます。スマートフォンで便利です。",
   "pointMouseOrHoldApple": "<b>置く前に確かめる</b>：マウスを合わせるか、ポイント表示に対応したiPadでApple Pencilを盤のすぐ上に近づけると、その点に手番の色の石がうっすら見えます。ボタンも同じように反応します。",
   "seeBelow": "<b>次の一手のアドバイス</b>：下で説明します。",

@@ -1457,7 +1457,9 @@ export type Lang = (typeof allLanguages)[number]['code'];
 /** An entry of the catalog, by its known code. */
 export type SiteLanguage = Language & { code: Lang };
 
+/** Those of these languages that a build of the site offers: drafts are only on the sites of the people who make it. */
+export const offered = <T extends Language>(all: readonly T[], showDrafts: boolean): readonly T[] =>
+  all.filter(({ draft }) => showDrafts || !draft);
+
 /** The build and the picker must agree on which languages a visitor may load. */
-export function availableLanguages(showDrafts: boolean): readonly SiteLanguage[] {
-  return allLanguages.filter((entry: Language) => showDrafts || !entry.draft);
-}
+export const availableLanguages = (showDrafts: boolean) => offered<SiteLanguage>(allLanguages, showDrafts);

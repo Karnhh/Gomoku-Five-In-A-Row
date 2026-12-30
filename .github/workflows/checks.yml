@@ -70,6 +70,30 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run ${{ matrix.script }}
 
+  # The rooms in a real MongoDB, which lives only as long as the job. The other jobs keep them in memory.
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      mongodb:
+        image: mongo:8.0.40-noble@sha256:6fe1fa3359df93c70add59458a3b799dfb9bed3354909ce77d8026227986248e
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      MONGODB_TEST_URI: mongodb://127.0.0.1:27017
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:stores
+
   # The site in real browsers. WebKit is the engine of Safari, as built for Linux. Several machines share
   # the tests of each browser: that is faster than one, and none is so busy that a page answers too late.
   # The parts of a browser together are always all tests; WebKit has more parts because it is slower.

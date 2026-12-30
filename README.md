@@ -65,7 +65,7 @@ Players 1–8 use black, white, red, blue, green, purple, orange and cyan, in th
 
 - **Joining online:** create a room under “Separate devices (online)” and share the code or link. Seats are assigned in order of arrival. Everyone, including the creator, taps “Ready”. Select “Cancel” to undo your confirmation before play starts. A full room starts automatically when all players are ready. Anyone who joins a full room or a game in progress watches as a spectator.
 - **Starting early:** with at least 3 players and seats still open, the creator (seat 1) can start once every seated player has confirmed. If the creator has been offline for 30 seconds, another seated player can start under the same conditions. The room shrinks to the number of players who joined.
-- **Clock:** before starting a game or creating a room, choose 3, 5 or 10 minutes per player, or **No clock**. Time comes off your clock only on your turn. If you run out, your stones stay on the board and the others play on. The last remaining player wins.
+- **Clock:** before starting a game or creating a room, choose 3, 5 or 10 minutes per player, or **No clock**. Time comes off your clock only on your turn. If you run out, your stones stay on the board and the others play on: the next clock starts at that very moment, also if nobody is connected. The last remaining player wins.
 - **During online play:** choose **Withdraw from game** to stop taking turns and stay to watch. Your stones stay on the board. Online rooms have no take-backs or time-outs. In an untimed room, a player who has been offline for 30 seconds misses their turn once it has been waiting for 15 seconds. They can play again when they reconnect.
 - **Playing again:** the result stays visible until every player selects “Ready for next game”. The next seat in turn order goes first.
 - **Same code space:** the server never gives a 3–8 player room a code a two-player room uses, or the other way round, and each room page sends a code of the other kind to the right page.
@@ -118,7 +118,7 @@ flowchart TB
 - **Without a key:** run the API with `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server` to try every step with a stand-in model.
 - **Camera:** supported controls depend on the camera, OS and browser. Check lens selection, focus, resolution, orientation, permission denial and camera release on physical devices.
 - **Picture handling:** the browser prepares the JPEG locally and checks the API mode before a read. The initial read sends the entire resized picture. A crop retry sends a crop and the earlier board. Mock reads send data to the app server only. Gemini reads forward the picture to Google and can involve retries. The app does not write pictures to MongoDB. Review provider policies, host logs and retention separately. Avoid identifiable people or private information in the frame.
-- **Experiment:** put screenshots and their right answers in `experiments/vision/` and run `npm run vision:eval`; add `-- --max-calls=6` to cap how many times the model is called (see the README there).
+- **Experiment:** put screenshots and their right answers in `experiments/vision/` and run `npm run vision:eval`; add `-- --max-calls=6` to cap how many requests are sent, second tries included (see the README there).
 
 ### Screens and input
 
@@ -313,10 +313,11 @@ The first command downloads the two browsers and is needed once, and again after
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
 - what goes wrong: double taps, a turned screen, no network, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
 - older browsers: every page without the functions that Safari 14 lacks
+- what costs time or data for nothing: how much the first page downloads, the fonts of the language menu, and a page that is laid out twice
 
 `npm run test:browser -- rooms --project=webkit` runs one file in one browser. These tests do not replace a real phone: a real camera, the reading of real pictures, 120 Hz and foldable screens are not covered.
 
-[GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…`, `refactor/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. A separate job installs and builds the client and the server each from its own folder, as Vercel does, so a package that is missing in one `package.json` is noticed before `dev`. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
+[GitHub Checks](.github/workflows/checks.yml) runs all of these commands on pushes to `dev`, `feat/…`, `fix/…`, `refactor/…` and `docs/…` and on pull requests to `dev`, and also `npm run vision:eval -- --mock` (the picture experiment with a stand-in model) and `npm audit`. A separate job installs and builds the client and the server each from its own folder, as Vercel does, so a package that is missing in one `package.json` is noticed before `dev`. Another one runs `npm run test:stores` against a real MongoDB that lives only as long as the job. The web build includes package and font licenses in `THIRD_PARTY_NOTICES.txt`. After deployment, open the link on the References page.
 
 The browser tests are shared out among 18 machines there, so all checks together take about seven minutes. The machines use Playwright's own image with the browsers inside: when you upgrade `@playwright/test`, change the version of the image in the same commit.
 
@@ -741,6 +742,8 @@ When creating a room, set `minutes` to `0` (no clock), `3`, `5` or `10` per play
 
 The room view lists confirmed players in `ready` by color (1 for black, 2 for white) or seat number for 3–8 players. In two-player rooms, `joined` is a pair of booleans in `[black, white]` order. For 3–8 players, `joined[seat]` uses seat numbers starting at 1.
 
+Everything a player does may carry `version`, the `version` of the room that was on their screen. If the game, the turn or the question they acted on has changed since, the server answers 409 with the present room instead of applying it to something else. Requests without `version` are accepted as before. A request counts from the moment it first reaches the server.
+
 Only seated players can post to `/ready`. Send `{ ready: boolean, game: number }` with `true` to confirm or `false` to cancel. Use `room.game` while waiting for the first game and `room.game + 1` for the next game in a finished 3–8 player room. In two-player rooms, request or accept a rematch via `/rematch`. To cancel your own pending request, send `ready: false` with `room.game + 1` to `/ready`.
 
 | Method | Path                        | Purpose                                                                                                                                                                                                               |
@@ -832,7 +835,7 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 
 - **เข้าห้องออนไลน์:** สร้างห้องในส่วน “คนละเครื่อง (ออนไลน์)” แล้วส่งรหัสหรือลิงก์ให้เพื่อน ผู้เล่นได้ที่นั่งตามลำดับที่เข้าห้อง ทุกคนรวมถึงผู้สร้างห้องต้องกด “พร้อมเล่น” หากเปลี่ยนใจ กด “ยกเลิก” ได้ก่อนเกมเริ่ม เกมเริ่มอัตโนมัติเมื่อคนครบและทุกคนพร้อม ผู้ที่เข้ามาเมื่อห้องเต็มหรือเริ่มเกมแล้วจะเป็นผู้ชม
 - **เริ่มก่อนห้องเต็ม:** เมื่อมีผู้เล่นอย่างน้อย 3 คนและทุกคนที่เข้ามาเล่นกดพร้อมแล้ว ผู้สร้างห้อง (ผู้เล่น 1) กดเริ่มได้ ถ้าผู้สร้างห้องออฟไลน์ครบ 30 วินาที ผู้เล่นคนอื่นกดเริ่มแทนได้ภายใต้เงื่อนไขเดียวกัน ห้องจะลดจำนวนที่นั่งลงเท่ากับจำนวนผู้เล่นที่เข้ามา
-- **จับเวลา:** ก่อนเริ่มเกมหรือสร้างห้อง เลือกเวลาคิดต่อคน 3, 5 หรือ 10 นาที หรือเลือก **ไม่จับเวลา** นาฬิกาเดินเฉพาะเมื่อถึงตาของคุณ ถ้าเวลาหมด หมากเดิมยังอยู่และคนที่เหลือเล่นต่อ ผู้เล่นคนสุดท้ายที่ยังอยู่ในเกมจะชนะ
+- **จับเวลา:** ก่อนเริ่มเกมหรือสร้างห้อง เลือกเวลาคิดต่อคน 3, 5 หรือ 10 นาที หรือเลือก **ไม่จับเวลา** นาฬิกาเดินเฉพาะเมื่อถึงตาของคุณ ถ้าเวลาหมด หมากเดิมยังอยู่และคนที่เหลือเล่นต่อ นาฬิกาของคนถัดไปเริ่มเดินทันทีแม้ไม่มีใครเชื่อมต่ออยู่ ผู้เล่นคนสุดท้ายที่ยังอยู่ในเกมจะชนะ
 - **ระหว่างเล่นออนไลน์:** กด **ถอนตัวจากเกมนี้** เพื่อหยุดเล่นและอยู่ดูต่อ หมากเดิมของคุณยังอยู่บนกระดาน ห้องออนไลน์ไม่มีการย้อนตาหรือเวลานอก ในห้องที่ไม่จับเวลา ถ้าผู้เล่นออฟไลน์ครบ 30 วินาทีและคนอื่นรอตาของเขามาแล้ว 15 วินาที ระบบจะข้ามตานั้น เมื่อเชื่อมต่อใหม่ก็กลับมาเล่นต่อได้
 - **เล่นอีกครั้ง:** ผลเกมจะแสดงอยู่จนทุกคนกด “พร้อมเล่นเกมถัดไป” จากนั้นเกมใหม่จะเริ่มโดยเลื่อนคนเดินก่อนไปหนึ่งที่นั่ง
 - **รหัสห้องชุดเดียวกัน:** เซิร์ฟเวอร์ไม่ให้รหัสห้อง 3–8 คนซ้ำกับห้อง 2 คน และกลับกัน และหน้าห้องแต่ละแบบจะพารหัสของอีกแบบไปหน้าที่ถูกต้องเอง
@@ -885,7 +888,7 @@ flowchart TB
 - **ไม่มี key:** รัน API ด้วย `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server` เพื่อลองทุกขั้นด้วยโมเดลจำลอง
 - **กล้อง:** ตัวเลือกขึ้นกับกล้อง ระบบปฏิบัติการ และเบราว์เซอร์ ควรตรวจการเลือกเลนส์ โฟกัส ความละเอียด การหมุนเครื่อง การปฏิเสธสิทธิ์ และการปิดกล้องบนเครื่องจริง
 - **การส่งภาพ:** เบราว์เซอร์เตรียม JPEG ในเครื่องและตรวจโหมด API ก่อนส่ง ครั้งแรกส่งภาพเต็มที่ย่อแล้ว เมื่ออ่านแบบครอบซ้ำจะส่งส่วนที่ตัดพร้อมกระดานเดิม โหมดจำลองส่งถึงเซิร์ฟเวอร์ของเว็บเท่านั้น ส่วน Gemini ส่งภาพต่อไปยัง Google และอาจเรียกซ้ำ เว็บไม่เขียนภาพลง MongoDB ควรตรวจนโยบายของผู้ให้บริการ บันทึกโฮสต์ และอายุข้อมูลแยกกัน หลีกเลี่ยงการถ่ายติดคนหรือข้อมูลส่วนตัว
-- **การทดลอง:** ใส่รูปแคปจอพร้อมเฉลยใน `experiments/vision/` แล้วรัน `npm run vision:eval` เพิ่ม `-- --max-calls=6` เพื่อจำกัดจำนวนครั้งที่เรียกโมเดล (ดู README ในโฟลเดอร์นั้น)
+- **การทดลอง:** ใส่รูปแคปจอพร้อมเฉลยใน `experiments/vision/` แล้วรัน `npm run vision:eval` เพิ่ม `-- --max-calls=6` เพื่อจำกัดจำนวนคำขอที่ส่งออกไป นับรวมการลองซ้ำด้วย (ดู README ในโฟลเดอร์นั้น)
 
 ### หน้าจอและการควบคุม
 
@@ -1080,10 +1083,11 @@ npm run test:browser
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
 - ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
 - เบราว์เซอร์รุ่นเก่า: เปิดทุกหน้าโดยไม่มีคำสั่งที่ Safari 14 ยังไม่มี
+- สิ่งที่เสียเวลาหรือเสียเน็ตเปล่า: ขนาดที่ดาวน์โหลดในหน้าแรก ฟอนต์ของเมนูภาษา และการจัดหน้าซ้ำโดยไม่จำเป็น
 
 ถ้าจะรันไฟล์เดียวในเบราว์เซอร์เดียว ใช้ `npm run test:browser -- rooms --project=webkit` เทสต์ชุดนี้ใช้แทนมือถือจริงไม่ได้ เพราะไม่ได้ตรวจกล้องจริง การอ่านรูปจริง จอ 120 Hz และจอพับ
 
-[GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…`, `refactor/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` อีกงานหนึ่งติดตั้งและ build เว็บกับเซิร์ฟเวอร์แยกจากโฟลเดอร์ของตัวเองแบบเดียวกับ Vercel ถ้า `package.json` ไหนลืมประกาศแพ็กเกจจะรู้ก่อนเข้า `dev` เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
+[GitHub Checks](.github/workflows/checks.yml) รันคำสั่งทั้งหมดนี้เมื่อพุชโค้ดไปยัง `dev`, `feat/…`, `fix/…`, `refactor/…` หรือ `docs/…` หรือเปิด PR เข้า `dev` พร้อมกับ `npm run vision:eval -- --mock` (การทดลองอ่านรูปด้วยโมเดลจำลอง) และ `npm audit` อีกงานหนึ่งติดตั้งและ build เว็บกับเซิร์ฟเวอร์แยกจากโฟลเดอร์ของตัวเองแบบเดียวกับ Vercel ถ้า `package.json` ไหนลืมประกาศแพ็กเกจจะรู้ก่อนเข้า `dev` และมีอีกงานที่รัน `npm run test:stores` กับ MongoDB จริงซึ่งเปิดไว้เฉพาะตอนตรวจ เมื่อ build เว็บ ระบบจะรวมใบอนุญาตของแพ็กเกจและฟอนต์ไว้ใน `THIRD_PARTY_NOTICES.txt` หลังนำเว็บขึ้นใช้งาน ให้ลองเปิดไฟล์นี้จากหน้าอ้างอิง
 
 บน GitHub เทสต์ในเบราว์เซอร์แบ่งไปรันบน 18 เครื่องพร้อมกัน การตรวจทั้งหมดจึงใช้เวลาราวเจ็ดนาที แต่ละเครื่องใช้ image ของ Playwright ที่มีเบราว์เซอร์อยู่แล้ว เมื่ออัปเกรด `@playwright/test` ให้เปลี่ยนเวอร์ชันของ image ในคอมมิตเดียวกันด้วย
 

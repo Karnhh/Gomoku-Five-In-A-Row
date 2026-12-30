@@ -9,13 +9,15 @@ import type { SearchPosition } from './position.ts';
 /** The score of a full board without a five. */
 const DRAW = 0;
 
-/** One search: it plays moves on its position, and takes every one of them back. */
+/** One search: it plays moves on its position, and takes every one of them back, also if it is stopped (takeBack). */
 class AlphaBeta {
   private readonly position: SearchPosition;
   private readonly options: SearchOptions;
   private readonly effort: Effort;
   /** moves made since the root */
   private ply = 0;
+  /** played[n]: move n + 1 since the root; those up to `ply` are on the board */
+  private readonly played: number[] = [];
   /** line[ply]: the best line of play found from that ply on */
   private readonly line: number[][] = [];
 
@@ -31,12 +33,17 @@ class AlphaBeta {
     return { cell, score, pv: [cell, ...this.line[1]] };
   }
 
+  /** Takes back the moves of a search that was left in the middle: the position is again as it was given. */
+  takeBack(): void {
+    while (this.ply > 0) this.position.unmake(this.played[--this.ply]);
+  }
+
   /** The score of playing `cell` and looking `depth` plies ahead, that move included. */
   private play(cell: number, depth: number, alpha: number, beta: number): number {
     const position = this.position;
     const player = position.side;
     position.make(cell);
-    this.ply++;
+    this.played[this.ply++] = cell;
     let score: number;
     if (position.isWinAt(cell, player)) {
       this.line[this.ply] = [];
@@ -80,7 +87,8 @@ class AlphaBeta {
 
 /**
  * Best moves for the side to move, by α–β pruning and iterative deepening: depth 1, 2, 3, … until `maxDepth`, a forced
- * result, or the time limit. `onDepth` is called after every finished iteration.
+ * result, or the time limit. `onDepth` is called after every finished iteration. However the search ends, the position is
+ * left as it was given.
  */
 export function searchFrom(
   position: SearchPosition,
@@ -90,13 +98,17 @@ export function searchFrom(
   const all: SearchOptions = { ...DEFAULT_OPTIONS, ...options };
   const effort = new Effort(all.timeMs);
   const alphaBeta = new AlphaBeta(position, all, effort);
-  return deepen(
-    {
-      options: all,
-      effort,
-      rootMoves: position.candidates(all.rootWidth, all.order),
-      scoreOf: (cell, depth, alpha) => alphaBeta.rootMove(cell, depth, alpha),
-    },
-    onDepth,
-  );
+  try {
+    return deepen(
+      {
+        options: all,
+        effort,
+        rootMoves: position.candidates(all.rootWidth, all.order),
+        scoreOf: (cell, depth, alpha) => alphaBeta.rootMove(cell, depth, alpha),
+      },
+      onDepth,
+    );
+  } finally {
+    alphaBeta.takeBack();
+  }
 }

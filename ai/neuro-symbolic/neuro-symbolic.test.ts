@@ -189,11 +189,27 @@ test('gate 3 proves impossible readings wrong', () => {
     ['A1 B1 C1 D1 E1', 'A3 B3 C3 D3 E3', /Both black and white have five/],
     ['D8 E8 F8 G8 H8', 'D9 E9 F9 G9 A1', /Black has five.*must have one stone more/],
     ['D8 E8 F8 G8 A1 B1', 'D9 E9 F9 G9 H9', /White has five.*as many stones as black/],
+    // two fives without a stone in common, and ten in a row, which are two fives side by side
+    ['A1 B1 C1 D1 E1 A3 B3 C3 D3 E3', 'A8 C8 E8 G8 I8 K8 M8 O8 B10', /Black has more than one five/],
+    ['A1 B1 C1 D1 E1 F1 G1 H1 I1 J1', 'A8 C8 E8 G8 I8 K8 M8 O8 B10', /Black has more than one five/],
+    ['A8 C8 E8 G8 I8 K8 M8 O8 B10 D10', 'A1 B1 C1 D1 E1 A3 B3 C3 D3 E3', /White has more than one five/],
   ];
   for (const [black, white, why] of bad) {
     const check = checkPosition(boardFromLabels(black, white));
     assert.equal(check.ok, false, `${black} / ${white}`);
     assert.match((check as { errors: string[] }).errors.join(' '), why);
+  }
+});
+
+test('gate 3 accepts every way in which one last stone can win', () => {
+  for (const [black, white] of [
+    ['D8 E8 F8 G8 H8 H9 H10 H11 H12', 'A1 C1 E1 G1 I1 K1 M1 O1'], // two lines that cross at H8
+    ['A1 B1 C1 D1 E1 F1 G1 H1 I1', 'A8 C8 E8 G8 I8 K8 M8 O8'], // E1 joined four and four
+    ['D4 E5 F6 G7 H8 D8 E8 F8 G8 H4 H5 H6 H7', 'A1 C1 E1 G1 I1 K1 M1 O1 A3 A5 A7 A9'], // three at once
+  ]) {
+    const check = checkPosition(boardFromLabels(black, white));
+    assert.ok(check.ok, black);
+    assert.equal(check.facts.winner, 1);
   }
 });
 

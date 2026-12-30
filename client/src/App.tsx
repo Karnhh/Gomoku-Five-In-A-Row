@@ -7,6 +7,7 @@ import { SiteMenu } from './components/SiteMenu.tsx';
 import { SitePaint } from './components/SitePaint.tsx';
 import { PageSkeleton } from './components/Skeleton.tsx';
 import { LearnNav } from './components/Studio.tsx';
+import { isLesson } from './i18n/files.ts';
 import { useLang } from './i18n/index.tsx';
 import { Analyze, Manual, MultiPlay, MultiRoom, Patterns, Play, References, Room, Theory } from './lazyPages.ts';
 import { ONLINE_ENABLED } from './online/flag.ts';
@@ -17,14 +18,11 @@ declare const __SCENE_ADMIN__: boolean;
 /** The scenery inspector, which the real site does not have. */
 const AdminHome = __SCENE_ADMIN__ ? lazy(() => import('./scenery/AdminHome.tsx')) : null;
 
-/** The pages that share the menu of the learning part. */
-const LEARNING = ['/theory', '/patterns', '/manual', '/references'];
-
 /** The whole site: menu, the page for the current URL, and the footer. */
 export default function App() {
   const { t } = useLang();
   const { pathname } = useLocation();
-  const isLearning = LEARNING.includes(pathname);
+  const isLearning = isLesson(pathname); // these share the menu of the learning part
   useHoverOnceSeen();
   useStartOfPage();
 

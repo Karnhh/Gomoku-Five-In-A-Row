@@ -21,6 +21,7 @@ const CONNECT_LIMIT_MS = 10 * SECOND_MS;
 
 /** Legacy game summaries retain their original unique index. */
 interface Collections {
+  client: MongoClient;
   rooms: Collection<LiveRoom>;
   multis: Collection<LiveRoom>;
   events: Collection<LogEvent>;
@@ -29,7 +30,8 @@ interface Collections {
 }
 
 /** The names of the collections in the database. */
-const collectionsOf = (db: Db): Collections => ({
+const collectionsOf = (client: MongoClient, db: Db): Collections => ({
+  client,
   rooms: db.collection<LiveRoom>('rooms'),
   multis: db.collection<LiveRoom>('multirooms'),
   events: db.collection<LogEvent>('events'),
@@ -60,7 +62,7 @@ async function open(uri: string, database: string): Promise<Collections> {
   const client = new MongoClient(uri, ownLimit ? {} : { serverSelectionTimeoutMS: CONNECT_LIMIT_MS });
   try {
     await client.connect();
-    const collections = collectionsOf(client.db(database));
+    const collections = collectionsOf(client, client.db(database));
     await createIndexes(collections);
     return collections;
   } catch (error) {
@@ -90,6 +92,13 @@ export class MongoStore implements RoomStore {
       throw error;
     });
     return this.pending;
+  }
+
+  /** Ends the connection. A server keeps it for as long as it runs; a test has to come to an end. */
+  async close(): Promise<void> {
+    const opened = await this.pending?.catch(() => undefined);
+    this.pending = undefined;
+    await opened?.client.close();
   }
 
   /** The collection a room belongs in, and that of the other mode. */

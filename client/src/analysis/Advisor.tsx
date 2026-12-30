@@ -19,24 +19,27 @@ import type { LatestResult } from './useLatestResult.ts';
 
 interface OtherSideProps {
   turn: Player;
-  /** the engine's answer for that side, once it is there */
-  result: SearchResult | null;
+  /** the engine's advice for that side */
+  advice: Advice;
   onPlay: (cell: number) => void;
   onAdvise: (side: Player | 0) => void;
 }
 
 /** It is the turn of the side that gets no advice. */
-export function OtherSide({ turn, result, onPlay, onAdvise }: OtherSideProps) {
+export function OtherSide({ turn, advice: { result, failed, retry }, onPlay, onAdvise }: OtherSideProps) {
   const { t } = useLang();
   const color = useColorName()(turn);
   return (
     <section className="card panel">
       <b>{t('analyze.itIsSTurnNot', { color })}</b>
       <p className="muted">{t('analyze.placeSActualMoveOn', { color })}</p>
+      {failed && <AdviceFailed retry={retry} />}
       <div className="tree-actions">
-        <button className="btn" onClick={() => result && onPlay(result.best)} disabled={!result}>
-          {result ? t('analyze.playSSuggestedMove', { color, point: cellLabel(result.best) }) : t('common.thinking')}
-        </button>
+        {(result || !failed) && (
+          <button className="btn" onClick={() => result && onPlay(result.best)} disabled={!result}>
+            {result ? t('analyze.playSSuggestedMove', { color, point: cellLabel(result.best) }) : t('common.thinking')}
+          </button>
+        )}
         <button className="btn" onClick={() => onAdvise(turn)}>
           {t('analyze.switchTo', { color })}
         </button>

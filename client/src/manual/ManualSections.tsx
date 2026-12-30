@@ -73,7 +73,7 @@ function LocalGameHelp() {
       <h3 id="before">{t('manual.beforeGame')}</h3>
       <ol className="steps">
         <li>{rich('manual.chooseWhetherPlayer1Or', { label: t('common.whoMovesFirst') })}</li>
-        <li>{rich('manual.eachPlayersTotalTimeFor', { label: t('common.thinkingTime') })}</li>
+        <li>{rich('manual.eachPlayersTotalTimeFor', { label: t('common.totalThinkingTimePerPlayer') })}</li>
         <li>{rich('manual.guardsAgainstMisTapsUseful')}</li>
         <li>{rich('manual.pointMouseOrHoldApple')}</li>
         <li>{rich('manual.seeBelow')}</li>

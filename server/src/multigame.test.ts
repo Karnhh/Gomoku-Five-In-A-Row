@@ -1,12 +1,14 @@
 // Unit tests for the 3–8 player room logic in multigame.ts (pure functions, fake clock).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { lastOf } from '@gomoku/shared/lists';
 import { point } from '@gomoku/shared/testPoint';
 import {
   OFFLINE_SKIP_MS,
   TURN_GRACE_MS,
   boardOf,
   createMultiRoom,
+  expireClocks,
   joinMulti,
   leaveMulti,
   moveMulti,
@@ -132,6 +134,58 @@ test('the turn of a player offline for 30 s passes on, one turn at a time after 
   assert.equal(skipOffline({ ...room, seen: [0, T0, T0, T0, T0] }, now), null);
   // the player to move is online: nothing is skipped
   assert.equal(skipOffline({ ...room, seen: [0, now, T0, now, now] }, now), null);
+});
+
+/** A timed room of three that began at T0, with the seats that have no moves yet. */
+function timed(minutes = 3): MultiRoom {
+  let room = createMultiRoom({ code: 'ABCDE', hostToken: 't1', players: 3, minutes }, T0);
+  for (const seat of [2, 3]) room = ok(joinMulti(room, `t${seat}`, T0));
+  for (const seat of [1, 2, 3]) room = ok(setMultiReady(room, at(seat, T0), { ready: true, game: 1 }));
+  return room;
+}
+
+/** The room after looking at its clocks at these times. */
+const lookedAt = (room: MultiRoom, times: readonly number[]): MultiRoom =>
+  times.reduce((latest, time) => lastOf(expireClocks(latest, time))?.room ?? latest, room);
+
+test('the clocks do not care how often somebody looks at them', () => {
+  const minute = 60_000;
+  const start = ok(moveMulti(timed(), at(1, T0 + 10_000), point('H8'))); // seat 1 used 10 s
+  for (const end of [1, 3, 4, 5.9, 6, 7, 60].map((minutes) => T0 + 10_000 + minutes * minute)) {
+    const often = Array.from({ length: Math.ceil((end - T0) / 1000) }, (_, second) => T0 + second * 1000);
+    const [once, every] = [lookedAt(start, [end]), lookedAt(start, [...often, end])];
+    assert.deepEqual(once, every);
+    assert.deepEqual(multiView(once, null, end), multiView(every, null, end));
+  }
+  // seat 2 runs out after 3 minutes and seat 3 after 6; seat 1 is left
+  const expired = expireClocks(start, T0 + 60 * minute);
+  assert.deepEqual(
+    expired.map(({ seat, at: time }) => [seat, time - T0]),
+    [
+      [2, 190_000],
+      [3, 370_000],
+    ],
+  );
+  const { room } = expired[1];
+  assert.deepEqual([room.status, room.winner, room.reason, room.clock], ['finished', 1, 'time', [0, 170_000, 0, 0]]);
+  assert.deepEqual(expireClocks(room, T0 + 90 * minute), []);
+  assert.deepEqual(expireClocks(full(3), T0 + 90 * minute), []); // a room without clocks
+});
+
+test('a move or a withdrawal counts only for the turn and the game it was made in', () => {
+  const next = (room: MultiRoom) => ({ ...room, version: room.version + 1 });
+  let room = next(full(3));
+  const saw = room.version;
+  for (const [i, label] of ['H8', 'H9', 'H10'].entries()) {
+    room = next(ok(moveMulti(room, { ...at(i + 1, T0), saw: room.version }, point(label))));
+  }
+  // it is the turn of seat 1 again when another tab of theirs sends its move
+  assert.match(err(moveMulti(room, { ...at(1, T0), saw }, point('J8'))), /changed/);
+  assert.equal(ok(moveMulti(room, { ...at(1, T0), saw: room.version }, point('J8'))).moves.length, 4);
+  room = next(ok(leaveMulti(next(ok(leaveMulti(room, at(2, T0)))), at(3, T0))));
+  for (const seat of [1, 2, 3]) room = next(ok(setMultiReady(room, at(seat, T0), { ready: true, game: 2 })));
+  assert.equal(room.game, 2);
+  assert.match(err(leaveMulti(room, { ...at(1, T0), saw })), /changed/);
 });
 
 test('a player who stepped away keeps their first turn for the grace period', () => {

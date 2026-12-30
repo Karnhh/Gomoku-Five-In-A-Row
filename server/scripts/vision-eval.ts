@@ -4,7 +4,7 @@
 //   npm run vision:eval                  (needs GEMINI_API_KEY in server/.env)
 //   npm run vision:eval -- --mock        (the stand-in model, no key, for trying the script)
 //
-//   npm run vision:eval -- --max-calls=6 (stop before the model has been called more than 6 times)
+//   npm run vision:eval -- --max-calls=6 (send at most 6 requests, those to busy models and second tries included)
 //
 // Put pairs of files in experiments/vision/:
 //   game1.png   a picture of a board (screenshot or photo)
@@ -26,6 +26,7 @@ import {
   rowsToBoard,
 } from '@gomoku/ai/neuro-symbolic';
 import type { Attempt, BoardFromPicture, ModelCall } from '@gomoku/ai/neuro-symbolic';
+import { OutOfRequests, RequestBudget } from '../src/requestBudget.ts';
 import { modelFromEnv } from '../src/visionModel.ts';
 
 const DIR = resolve(import.meta.dirname, '../../experiments/vision');
@@ -63,28 +64,18 @@ function stop(reason: string): never {
   process.exit(1);
 }
 
-/** Thrown instead of a call beyond the limit. */
-class OutOfCalls extends Error {}
-
-/** The model under test, asked at most `maxCalls` times in all. */
-class CountedModel {
-  private asked = 0;
-
-  /** how often the model has been asked */
-  get calls(): number {
-    return this.asked;
-  }
-
-  /** A fresh one for every picture: the stand-in model counts its tries. */
-  forPicture(): ModelCall {
-    const model = useMock ? mockModel() : modelFromEnv().model;
-    if (!model) stop('No model: put GEMINI_API_KEY in server/.env, or run with --mock.');
-    return (messages, format) => {
-      if (this.asked >= maxCalls) throw new OutOfCalls(`stopped: ${MAX_CALLS}${maxCalls} reached`);
-      this.asked++;
-      return model(messages, format);
+/** The model for one picture: a fresh one each time, as the stand-in model counts its tries. */
+function modelWithin(budget: RequestBudget): ModelCall {
+  if (useMock) {
+    const answer = mockModel();
+    // it answers without a request, and is counted as if it needed one
+    return (...question) => {
+      budget.spend();
+      return answer(...question);
     };
   }
+  const { model } = modelFromEnv(process.env, { fetchImpl: budget.fetch });
+  return model ?? stop('No model: put GEMINI_API_KEY in server/.env, or run with --mock.');
 }
 
 const withoutExtension = (file: string) => file.slice(0, -extname(file).length);
@@ -140,8 +131,8 @@ function rowFor(picture: string, truth: Board, { board, suspects, reading }: Boa
   };
 }
 
-/** Reads the pictures one after the other, until there are no more or the calls are used up. */
-async function readPictures(model: CountedModel): Promise<{ rows: Row[]; answeredBy: Set<string> }> {
+/** Reads the pictures one after the other, until there are no more or the requests are used up. */
+async function readPictures(budget: RequestBudget): Promise<{ rows: Row[]; answeredBy: Set<string> }> {
   const rows: Row[] = [];
   const answeredBy = new Set<string>();
   try {
@@ -149,13 +140,13 @@ async function readPictures(model: CountedModel): Promise<{ rows: Row[]; answere
       const file = join(DIR, picture);
       const truth = readTruth(`${withoutExtension(file)}.txt`);
       process.stdout.write(`reading ${picture}… `);
-      const result = await boardFromPicture(dataUrl(file), model.forPicture());
+      const result = await boardFromPicture(dataUrl(file), modelWithin(budget), { signal: budget.signal });
       result.reading.attempts.forEach(({ model: name }) => name && answeredBy.add(name));
       rows.push(rowFor(picture, truth, result));
       console.log('done');
     }
   } catch (error) {
-    if (!(error instanceof OutOfCalls)) throw error;
+    if (!(error instanceof OutOfRequests)) throw error;
     console.log(error.message);
   }
   return { rows, answeredBy };
@@ -180,7 +171,7 @@ const tableRow = (row: Row) => ({
 });
 
 /** The totals over all pictures. */
-function summaryOf(rows: readonly Row[], answeredBy: ReadonlySet<string>, modelCalls: number) {
+function summaryOf(rows: readonly Row[], answeredBy: ReadonlySet<string>, requestsSent: number) {
   const sum = (count: (row: Row) => number | null) => rows.reduce((total, row) => total + (count(row) ?? 0), 0);
   const { kind, models } = modelFromEnv();
   return {
@@ -190,7 +181,9 @@ function summaryOf(rows: readonly Row[], answeredBy: ReadonlySet<string>, modelC
     firstTryExactBoards: rows.filter((row) => row.firstTryWrong === 0).length,
     finalExactBoards: rows.filter((row) => row.finalWrong === 0).length,
     readingsRejectedByGates: sum((row) => row.failedGate1 + row.failedGate2 + row.failedGate3),
-    modelCalls,
+    // an answer is one reading of a picture; it can take several requests while models are busy
+    answersFromTheModel: sum((row) => row.tries),
+    requestsSent,
     wrongPointsAfterChecks: sum((row) => row.finalWrong),
     wrongPointsFlaggedForAPerson: sum((row) => row.wrongFlagged),
     wrongPointsThatSlipThrough: sum((row) => row.wrongMissed),
@@ -203,11 +196,12 @@ const csv = (rows: readonly Row[]): string =>
     .map((line) => `${line.join(',')}\n`)
     .join('');
 
-const model = new CountedModel();
-const { rows, answeredBy } = await readPictures(model);
+if (!(maxCalls > 0)) stop(`${MAX_CALLS} needs a number above 0`);
+const budget = new RequestBudget(maxCalls);
+const { rows, answeredBy } = await readPictures(budget);
 if (!rows.length) stop('No picture was read.');
 console.table(rows.map(tableRow));
-const summary = summaryOf(rows, answeredBy, model.calls);
+const summary = summaryOf(rows, answeredBy, budget.sent);
 console.log(summary);
 writeFileSync(join(DIR, 'results.json'), `${JSON.stringify({ summary, rows }, null, 2)}\n`);
 writeFileSync(join(DIR, 'results.csv'), csv(rows));

@@ -1,7 +1,7 @@
 // Unit tests for the 3–8 player paranoid search in multi.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CENTER, emptyBoard } from '@gomoku/shared/rules';
+import { CELLS, CENTER, emptyBoard } from '@gomoku/shared/rules';
 import { WIN_THRESHOLD } from './engine.ts';
 import { MultiPosition, searchMulti } from './multi.ts';
 import { point } from '@gomoku/shared/testPoint';
@@ -23,8 +23,12 @@ test('empty board: the center', () => {
 
 test('make/unmake restores the position, and the turn wraps round n players', () => {
   const pos = new MultiPosition(setup({ 1: 'H8', 2: 'I9', 3: 'G7', 4: 'J10' }), { players: 4, turn: 1 });
-  const before = [...pos.total, ...pos.counts.flatMap((counts) => [...counts]), ...pos.near];
-  const value = pos.evaluateFor(1);
+  const state = () => [
+    pos.side,
+    pos.candidates(CELLS),
+    [1, 2, 3, 4].map((seat) => [pos.evaluateFor(seat), pos.linesOf(seat)]),
+  ];
+  const before = state();
   for (const cell of pos.candidates(10)) {
     pos.make(cell);
     assert.equal(pos.side, 2);
@@ -36,15 +40,13 @@ test('make/unmake restores the position, and the turn wraps round n players', ()
   pos.make(point('A7'));
   assert.equal(pos.side, 1);
   for (const cell of [point('A7'), point('A5'), point('A3'), point('A1')]) pos.unmake(cell);
-  assert.equal(pos.evaluateFor(1), value);
-  assert.deepEqual([...pos.total, ...pos.counts.flatMap((counts) => [...counts]), ...pos.near], before);
+  assert.deepEqual(state(), before);
 });
 
 test('a window shared by two players counts for nobody', () => {
   const pos = new MultiPosition(setup({ 1: 'D8 E8 F8 G8', 2: 'H8' }), { players: 3, turn: 1 });
-  const { score } = pos.lineScores();
-  const alone = new MultiPosition(setup({ 1: 'D8 E8 F8 G8' }), { players: 3, turn: 1 }).lineScores().score;
-  assert.ok(score[1] < alone[1]);
+  const alone = new MultiPosition(setup({ 1: 'D8 E8 F8 G8' }), { players: 3, turn: 1 });
+  assert.ok(pos.linesOf(1).score < alone.linesOf(1).score);
 });
 
 test('takes its own five', () => {
@@ -99,7 +101,7 @@ test('players who left take no turns, and their lines no longer threaten anyone'
   assert.equal(pos.side, 4); // 3 is skipped
   pos.unmake(point('A1'));
   assert.equal(pos.side, 2);
-  assert.equal(pos.lineScores().fours[3].size, 0);
+  assert.deepEqual(pos.linesOf(3), { score: 0, fours: new Set() });
   // with player 3 still in the game, player 1 must block; without, it need not
   assert.ok(
     [point('D8'), point('I8')].includes(searchMulti(b, { players: 4, turn: 1 }, { ...fixed, maxDepth: 2 }).best),
