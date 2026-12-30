@@ -1,8 +1,9 @@
-/* Baoulé, Hausa, Nuer, and Tamazight in Latin letters. The site's own font lacks ɛ, ɔ, ɲ, ɣ, ḍ, ɓ, ɗ, ƙ and ƴ, and a word with letters of
+/* Baoulé, Bambara, Hausa, Nuer, and Tamazight in Latin letters. The site's own font lacks ɛ, ɔ, ɲ, ɣ, ḍ, ɓ, ɗ, ƙ and ƴ, and a word with letters of
    two fonts looks broken. The fonts of every current system have them, so the whole page is set in those; the
    name of the site and the digits that are centered by their cap height (see styles.css) keep theirs. */
 [lang|='bci'],
 [lang='ha'],
+[lang='bm-Latn'],
 [lang='nus'],
 [lang='zgh-Latn'] {
   --font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;

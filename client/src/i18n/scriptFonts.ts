@@ -42,6 +42,8 @@ const HAN = '20 3000-30FF 3400-4DBF 4E00-9FFF FF00-FFEF';
 const TIBETAN = 'F00-FFF';
 const RUNES = '20 A0 16A0-16F8 FF10-FF19';
 
+/** The ṭ of Hakha Chin, the ẍ of Mam, and the dotted letters of Santali and Sanskrit. */
+const DOTTED_LETTERS = '1E0C-1E0D 1E24-1E25 1E36-1E37 1E42-1E47 1E5A-1E5D 1E62-1E63 1E6C-1E6D 1E8C-1E8D';
 const MARKED_LETTERS = PLEX_WEIGHTS.map((weight) => `marked-letters/marked-letters-${weight}.woff2`);
 
 const SCRIPT_FONTS: readonly ScriptFont[] = [
@@ -53,7 +55,7 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   plex('cyrillic-ext', '0460-048F 0492-04AF 04B2-052F'),
   // all but those that the file above has
   plex('latin-ext', '0100-0101 0104-010F 0112-0127 012A-0167 016A-017F 018F 0259 1E80-1E9E'),
-  { family: SITE_FONT, files: MARKED_LETTERS, letters: '1E6C-1E6D 1E8C-1E8D', hasStandIn: true }, // the ṭ of Hakha Chin and the ẍ of Mam
+  { family: SITE_FONT, files: MARKED_LETTERS, letters: DOTTED_LETTERS, hasStandIn: true },
   // with a name of its own, so that the α and β on the pages of other languages stay as they are
   { family: 'IBM Plex Sans Greek', files: packaged('ibm-plex-sans', 'greek', PLEX_WEIGHTS) },
 
@@ -85,6 +87,17 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
       [
         ...['PingFangSC-Semibold', 'PingFang SC Semibold', 'NotoSansCJKsc-Bold', 'NotoSansSC-Bold'],
         'Microsoft YaHei Bold',
+      ],
+    ],
+    letters: HAN,
+  },
+  {
+    family: 'Traditional Chinese',
+    installed: [
+      ['PingFangTC-Regular', 'PingFang TC', 'NotoSansCJKtc-Regular', 'NotoSansTC-Regular', 'Microsoft JhengHei'],
+      [
+        ...['PingFangTC-Semibold', 'PingFang TC Semibold', 'NotoSansCJKtc-Bold', 'NotoSansTC-Bold'],
+        'Microsoft JhengHei Bold',
       ],
     ],
     letters: HAN,
@@ -194,6 +207,31 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
     letters: `0D00-0D7F ${JOINERS}`,
   },
   {
+    family: 'Odia',
+    files: packaged('noto-sans-oriya', 'oriya'),
+    installed: [
+      ['NotoSansOriya-Regular', 'Noto Sans Oriya', 'Nirmala UI', 'OriyaSangamMN'],
+      [
+        ...['NotoSansOriya-SemiBold', 'NotoSansOriya-Bold', 'Noto Sans Oriya Bold', 'Nirmala UI Bold'],
+        'OriyaSangamMN-Bold',
+      ],
+    ],
+    letters: `0B00-0B7F 0964-0965 ${JOINERS}`,
+  },
+  {
+    family: 'Syllabics',
+    files: packaged('noto-sans-canadian-aboriginal', 'canadian-aboriginal'),
+    installed: [
+      ['NotoSansCanadianAboriginal-Regular', 'Noto Sans Canadian Aboriginal', 'Gadugi', 'EuphemiaUCAS'],
+      [
+        ...['NotoSansCanadianAboriginal-SemiBold', 'NotoSansCanadianAboriginal-Bold'],
+        ...['Noto Sans Canadian Aboriginal Bold', 'Gadugi Bold', 'EuphemiaUCAS-Bold'],
+      ],
+    ],
+    letters: '1400-167F',
+    size: 92, // its triangles are wider than letters
+  },
+  {
     family: 'Armenian',
     files: packaged('noto-sans-armenian', 'armenian'),
     installed: [
@@ -209,6 +247,10 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   // Many devices have no font for these, or only one without bold.
   { family: 'Noto Sans Ol Chiki', files: packaged('noto-sans-ol-chiki', 'ol-chiki'), letters: '1C50-1C7F' },
   { family: 'Noto Sans Thaana', files: packaged('noto-sans-thaana', 'thaana'), letters: '0780-07BF', size: 118 },
+  { family: 'Sundanese', files: packaged('noto-sans-sundanese', 'sundanese'), letters: '1B80-1BBF', size: 94 },
+  { family: 'Tirhuta', files: packaged('noto-sans-tirhuta', 'tirhuta', [400]), letters: '11480-114DF 0964-0965' },
+  { family: 'Nuskhuri', files: packaged('noto-serif-georgian', 'georgian'), letters: '10A0-10CF 2D00-2D2F' },
+  { family: 'Braille', files: packaged('noto-sans-symbols-2', 'braille', [400]), letters: '2800-28FF' },
   { family: 'Noto Sans Tifinagh', files: packaged('noto-sans-tifinagh', 'tifinagh', [400]), letters: '2D30-2D7F' },
 
   // No device has these: open-fonts/ says where they come from, and the others were drawn for this site.
@@ -237,6 +279,8 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   },
   { family: 'Modi', files: single('open-fonts/modi'), letters: '11600-1165F', size: 118 },
   { family: 'Kandevi', files: both('konkani/kandevi'), letters: '0900-097F', size: 112 },
+  { family: 'Tigalari', files: both('tulu/tigalari'), letters: '11380-113FF', size: 108 },
+  { family: 'Kulitan', files: both('kapampangan/kulitan'), letters: '1700-171F 200C', size: 124 },
   { family: 'Lai Sue Thai', files: both('lai-sue-thai/lai-sue-thai'), letters: 'E01-E5B 200B-200D 2060' },
   {
     family: 'Maya Blocks',

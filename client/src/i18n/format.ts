@@ -1,6 +1,7 @@
 // Turns a message from locales/ into text: fills in its values and makes its choices by the rules of the language.
 // messageParser.ts has the syntax.
 import { lastOf } from '@gomoku/shared/lists';
+import { englishBrailleNumber, thaiBrailleNumber } from './braille/numbers.ts';
 import { akkadianNumber, sumerianNumber } from './cuneiform/numbers.ts';
 import { egyptianNumber } from './egyptian/numbers.ts';
 import { numberLocales, pluralLocales } from './languages.ts';
@@ -32,6 +33,8 @@ export const OWN_NUMBERS: Partial<Record<string, (n: number, decimals?: number) 
   'sux-Xsux': sumerianNumber,
   'akk-Xsux': akkadianNumber,
   'yua-Maya': mayaNumber,
+  'en-Brai': englishBrailleNumber,
+  'th-Brai': thaiBrailleNumber,
   'och-x-early': oracleNumber,
   'och-x-late': oracleNumber,
   'got-Runr': runicNumber,
@@ -60,7 +63,9 @@ function writeDigits(n: number, lang: string): string {
 
 /** What stands between the items of a list in scripts that do not use the comma of the Latin one. */
 const COMMAS: Partial<Record<string, string>> = {
-  ...Object.fromEntries(['ar', 'ar-x-kufic', 'ar-Syrc', 'dv', 'fa', 'ur'].map((lang) => [lang, '، '])),
+  ...Object.fromEntries(
+    ['ar', 'ar-x-kufic', 'ar-Syrc', 'dv', 'fa', 'ha-Arab', 'ky-Arab', 'ur'].map((lang) => [lang, '، ']),
+  ),
   ja: '、',
   ti: '፣ ',
   yue: '、',

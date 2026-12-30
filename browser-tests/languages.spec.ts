@@ -79,7 +79,7 @@ test('a page reads from right to left in every language that the browser says do
 
 // A score can be a word, "win". In a font of one width its joined letters came apart.
 test('Arabic letters keep their own widths in a score', async ({ visit }) => {
-  for (const lang of ['fa', 'ur', 'ckb']) {
+  for (const lang of ['fa', 'ur', 'ckb', 'ky-Arab']) {
     const { page } = await visit({ lang });
     await page.goto('/play');
     await expect(page.locator('html')).toHaveAttribute('lang', lang);

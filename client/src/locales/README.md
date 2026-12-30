@@ -328,3 +328,7 @@ Add the key to every finished language, then call `t('file.key', { value })`. A 
 All languages are complete and have the same standing. The pages in this folder explain the words chosen in most of them.
 
 The site ships Latin, Greek, Thai and Tibetan letters, blackletter, Civilité, Duployé’s shorthand, Lai Sue Thai, Modi, Kandevi, the signs of Irulegi, Ol Chiki, Thaana, Mwangwego, Kufic, Hebrew, Syriac, Samaritan, Nabataean, Safaitic, Musnad, ʼPhags-pa, Soyombo, Zanabazar’s script, hieroglyphs, cuneiform, Maya glyphs, runes and oracle bone script. Other scripts use the visitor's own fonts. Another script that few devices can draw needs its font under `font` in [`i18n/catalog.ts`](../i18n/catalog.ts).
+
+## More ways of writing
+
+[`more-scripts.md`](more-scripts.md) has the twenty folders that are written from another one by rules, from Greek in Latin letters to braille, and what to run after changing their sources; also traditional Chinese, Persian in Latin letters and Bamanankan.

@@ -211,9 +211,11 @@ function FontsAndSoftware() {
           License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
         </li>
         <li>
-          Noto Sans Armenian, Noto Sans Bengali, Noto Sans Ethiopic, Noto Sans Gujarati, Noto Sans Gurmukhi, Noto Sans
-          Telugu, Noto Sans Kannada, Noto Sans Malayalam, Noto Sans Ol Chiki, Noto Sans Tifinagh, Noto Sans Thaana (The
-          Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
+          Noto Sans Armenian, Noto Sans Bengali, Noto Sans Canadian Aboriginal, Noto Sans Ethiopic, Noto Sans Gujarati,
+          Noto Sans Gurmukhi, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Malayalam, Noto Sans Ol Chiki, Noto Sans
+          Oriya, Noto Sans Sundanese, Noto Sans Symbols 2, Noto Sans Tifinagh, Noto Sans Thaana, Noto Sans Tirhuta, Noto
+          Serif Georgian (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
+          {t('references.fontFilesFromFontsourceServed')}
         </li>
         <li>
           Noto Sans Egyptian Hieroglyphs (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}

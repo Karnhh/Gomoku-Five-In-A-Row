@@ -16,7 +16,7 @@ HERE = Path(__file__).parent
 I18N = HERE.parents[1]
 sys.path.append(str(I18N))
 from drawn_font import DrawnFont, edges  # noqa: E402
-from strokes import moved, smooth  # noqa: E402
+from strokes import curved, moved  # noqa: E402
 
 CONSONANT = '[क-हऱळ]'
 SYLLABLE = re.compile(f'({CONSONANT}(?:्{CONSONANT})*)([ा-ौॅॉृ]|्)?([ंँ])?|(अॅ|[अ-औऍऑऋ])([ंँ])?')
@@ -58,10 +58,6 @@ def draw(syllable):
     if sign:
         strokes += signs(left, right)[sign]
     return strokes + (dot(left, right) if nasal else [])
-
-
-def curved(strokes):
-    return [stroke if isinstance(stroke, tuple) else smooth(stroke) for stroke in strokes]
 
 
 def build(weight, half):

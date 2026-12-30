@@ -1,5 +1,5 @@
-"""Builds the font of letters with marks that the site's font lacks, in its four weights: ṭ, the ẍ of Mam, and the
-Marshallese m̧, n̄, o̧.
+"""Builds the font of letters with marks that the site's font lacks, in its four weights: ṭ and the other dotted letters of
+Santali and Sanskrit, the ẍ of Mam, and the Marshallese m̧, n̄, o̧.
 
     pip install fonttools brotli
     python3 build.py
@@ -27,7 +27,9 @@ BELOW, ABOVE = 0x327, 0x304
 PAIRS = {'m': BELOW, 'M': BELOW, 'o': BELOW, 'O': BELOW, 'n': ABOVE, 'N': ABOVE}
 SIGNS = {BELOW: '¸', ABOVE: '¯'}
 DOT_BELOW = '\u0323'  # stands in the middle under the place 0
-DOTTED = {'t': 'ṭ', 'T': 'Ṭ'}
+DOTTED = dict(zip('tTdDhHlLmMnNrRsS', 'ṭṬḍḌḥḤḷḶṃṂṇṆṛṚṣṢ'))
+DOTTED_ABOVE = {'n': ('ṅ', 790), 'N': ('Ṅ', 960)}  # the same dot, and how much higher it stands
+LONG_DOTTED = {'r': 'ṝ', 'R': 'Ṝ'}  # with a line above and a dot below
 ON_CAPITALS = 170  # how much higher a sign stands, as on the Ō of the same design
 DOTS = '¨'
 TWO_DOTS = {'x': 'ẍ', 'X': 'Ẍ'}
@@ -73,6 +75,13 @@ def build(weight):
     for letter, dotted in DOTTED.items():
         dot = (sans, DOT_BELOW, site.middle(letter), 0)
         font.add(f'{letter}.dotted', site.drawn((letter, 0, 0), below=dot), site[letter].width, ord(dotted))
+    for letter, (dotted, up) in DOTTED_ABOVE.items():
+        dot = (sans, DOT_BELOW, site.middle(letter), up)
+        font.add(f'{letter}.above', site.drawn((letter, 0, 0), below=dot), site[letter].width, ord(dotted))
+    for letter, dotted in LONG_DOTTED.items():
+        line = (SIGNS[ABOVE], site.middle(letter) - site.middle(SIGNS[ABOVE]), ON_CAPITALS if letter == 'R' else 0)
+        dot = (sans, DOT_BELOW, site.middle(letter), 0)
+        font.add(f'{letter}.long', site.drawn((letter, 0, 0), line, below=dot), site[letter].width, ord(dotted))
     for letter, dotted in TWO_DOTS.items():
         dots = (DOTS, site.middle(letter) - site.middle(DOTS), ON_CAPITALS if letter == 'X' else 0)
         font.add(f'{letter}.dieresis', site.drawn((letter, 0, 0), dots), site[letter].width, ord(dotted))

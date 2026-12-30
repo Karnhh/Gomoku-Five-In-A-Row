@@ -81,7 +81,7 @@
   text-align: right;
 }
 /* Numbered lists count in the figures of the sentences. */
-:lang(fa) :is(.steps, ol.t-list, .refs-list) {
+[lang='fa'] :is(.steps, ol.t-list, .refs-list) {
   list-style-type: persian;
 }
 :lang(ckb) :is(.steps, ol.t-list, .refs-list) {

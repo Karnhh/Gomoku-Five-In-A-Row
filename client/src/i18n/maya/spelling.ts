@@ -58,6 +58,7 @@ const SPOKEN: Record<string, string> = {
   Thai: 'tayi',
   Ram: 'rama',
   Khamhaeng: 'kamjeng',
+  silábica: 'silabika',
 };
 
 /**

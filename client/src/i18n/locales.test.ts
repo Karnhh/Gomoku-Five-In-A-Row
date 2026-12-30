@@ -41,9 +41,14 @@ function needsGrammar(options: readonly string[]): boolean {
 /** A text as it looks on a button: no marks for bold words or line breaks, no arrows or spaces around it. */
 const label = (text: string) => text.replace(/<[^>]+>|[\u00ad\u200b]/g, '').replace(/^[\s←→×☰…]+|[\s←→×☰…]+$/g, '');
 
+/** The mark “ in braille stands in front of a word. The one for ” is a letter in Thai, so the rest of the text follows. */
+const IN_BRAILLE = /(?<![\u2800-\u28ff])\u2826(?=(.+))/gsu;
+
 /** What a text has between quotation marks, whichever a language uses. Swedish has the same ones on both sides, Slovenian »these«. */
 const quoted = (text: string) =>
-  [...text.matchAll(/[“”„«»「]([^“”„«»「」]+)[“”«»」]/g)].map(([, inside]) => label(inside).replace(/[.,]$/, ''));
+  [...text.matchAll(IN_BRAILLE), ...text.matchAll(/[“”„«»「]([^“”„«»「」]+)[“”«»」]/g)].map(([, inside]) =>
+    label(inside).replace(/[.,]$/, ''),
+  );
 
 const labelKeys = new Map<string, string[]>();
 for (const [key, text] of english) {
@@ -99,7 +104,7 @@ for (const language of allLanguages) {
   });
 
   test(`${lang}: a text that another one follows ends in a space`, () => {
-    if (['ja', 'zh-CN'].includes(lang)) return; // no spaces between words
+    if (['ja', 'zh-CN', 'zh-TW'].includes(lang)) return; // no spaces between words
     for (const [key, text] of own)
       assert.ok(!english.get(key)?.endsWith(' ') || text.endsWith(' '), `${lang} ${key} needs a space at its end`);
   });

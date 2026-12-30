@@ -245,7 +245,7 @@
     padding: 6px 4px;
   }
   /* long German words may break; English fits as it is */
-  :root:not(:lang(en)) .data-table {
+  :root:is(:not(:lang(en)), [data-traits~='divided-words']) .data-table {
     hyphens: auto;
     -webkit-hyphens: auto;
     hyphenate-limit-chars: 7; /* never "LL-M:en" */
@@ -298,6 +298,9 @@
   }
   :root[data-traits~='smaller-tables'] .data-table :is(th, td) {
     padding-inline: 2px;
+  }
+  :root[data-traits~='smallest-tables'] .data-table {
+    font-size: 10.5px;
   }
   :root:lang(kok-Mlym) .data-table th {
     font-size: 10.5px; /* the widest letters of all, in the fonts of Android and Windows */

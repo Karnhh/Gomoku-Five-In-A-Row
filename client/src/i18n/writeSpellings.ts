@@ -9,10 +9,13 @@ import { inArmenian } from './azerbaijani/armenian.ts';
 import { inCyrillic } from './azerbaijani/cyrillic.ts';
 import { inGeorgian } from './azerbaijani/georgian.ts';
 import { inBalineseScript } from './balinese/script.ts';
+import { inLatin as bengaliInLatin } from './bengali/latin.ts';
+import { inLatin as balochiInLatin } from './balochi/latin.ts';
 import { inIrulegi } from './basque/irulegi.ts';
 import { inKaithi } from './bhojpuri/kaithi.ts';
 import { inLatin as bhojpuriInLatin } from './bhojpuri/latin.ts';
 import { inBasahan } from './bikol/basahan.ts';
+import { allLanguages } from './catalog.ts';
 import { withLongS } from './dutch/blackletter.ts';
 import { inRoman } from './dzongkha/roman.ts';
 import { inShavian } from './esperanto/shavian.ts';
@@ -33,10 +36,31 @@ import { inPhagsPa, inSoyombo, inZanabazar } from './tibetan/mongol.ts';
 import { inWylie } from './tibetan/wylie.ts';
 import { inMwangwego } from './tumbuka/mwangwego.ts';
 import { inOldSpelling } from './tumbuka/oldSpelling.ts';
+import { inEnglishBraille } from './braille/english.ts';
+import { inThaiBraille } from './braille/thai.ts';
+import { inChurchLetters } from './georgian/church.ts';
+import { inLatin as greekInLatin } from './greek/latin.ts';
+import { inAjami } from './hausa/ajami.ts';
+import { inLatin as hindiInLatin } from './hindi/latin.ts';
+import { inSyllabics } from './inuktitut/syllabics.ts';
+import { inKulitan } from './kapampangan/kulitan.ts';
+import { inArabic as kyrgyzInArabic } from './kyrgyz/arabic.ts';
+import { inTirhuta } from './maithili/tirhuta.ts';
+import { inLatin as sanskritInLatin } from './sanskrit/latin.ts';
+import * as santali from './santali/scripts.ts';
+import { inSundaneseScript } from './sundanese/script.ts';
+import { inTigalari } from './tulu/tigalari.ts';
+import { inDevanagari as urduInDevanagari } from './urdu/devanagari.ts';
+import { languageNamesFor } from './testTexts.ts';
 import { mapTexts, NAMES_FILE, readTexts, textFiles, writeLanguage, type Texts } from './textFiles.ts';
 
-/** The language that has the texts, and what spells each of them. The English text shows where a sentence starts. */
-export const SPELLED: Record<string, readonly [source: string, spell: (text: string, english?: string) => string]> = {
+/**
+ * The language that has the texts, and what spells each of them. The same text in another folder tells a speller what
+ * the text alone does not: the English one where a sentence starts, the Roman Urdu one which of two words it has.
+ */
+type Spelling = readonly [source: string, spell: (text: string, same?: string) => string, beside?: string];
+
+export const SPELLED: Record<string, Spelling> = {
   'ar-Latn': ['ar', inLatin],
   'ar-x-kufic': ['ar', inKufic],
   'ar-Hebr': ['ar', inHebrew],
@@ -78,28 +102,60 @@ export const SPELLED: Record<string, readonly [source: string, spell: (text: str
   'sr-Latn': ['sr', serbianInLatin],
   'tum-x-old': ['tum', inOldSpelling],
   'tum-Mwgo': ['tum', inMwangwego],
+  'bal-Latn': ['bal', balochiInLatin],
+  'bn-Latn': ['bn', bengaliInLatin],
+  'el-Latn': ['el', greekInLatin],
+  'en-Brai': ['en-US', inEnglishBraille],
+  'ha-Arab': ['ha', inAjami],
+  'hi-Latn': ['hi', hindiInLatin],
+  'iu-Cans': ['iu-Latn', inSyllabics],
+  'ka-Geok': ['ka', inChurchLetters],
+  'ky-Arab': ['ky', kyrgyzInArabic],
+  'mai-Tirh': ['mai', inTirhuta],
+  'pam-x-kulitan': ['pam', inKulitan],
+  'sa-Latn': ['sa', sanskritInLatin],
+  'sat-Beng': ['sat', santali.inBengali],
+  'sat-Deva': ['sat', santali.inDevanagari],
+  'sat-Latn': ['sat', santali.inLatin],
+  'sat-Orya': ['sat', santali.inOdia],
+  'su-Sund': ['su', inSundaneseScript],
+  'tcy-Tutg': ['tcy', inTigalari],
+  'th-Brai': ['th', inThaiBraille],
+  'ur-Deva': ['ur', urduInDevanagari, 'ur-Latn'],
   'zgh-Latn': ['zgh-Tfng', toLatin],
   'zgh-Arab': ['zgh-Tfng', toArabic],
 };
 
 /** Looked for in the names a device gives its cameras, which are in the usual script. */
 const DEVICE_WORDS = 'cameraSideWords';
+/** Seven of these stand in a row. Where letters need more room than in the source, the number alone will do. */
+const SHORT_TIMES = 'secChoice';
+const WIDE = new Set(['en-Brai', 'sa-Latn']);
+const NAMED_BY_BROWSERS = ['el', 'en-US', 'ka', 'sat', 'th'];
+
+/** What a language calls the others. Browsers know many names in some languages, whose folders lack them. */
+function namesIn(source: string): Texts {
+  if (!NAMED_BY_BROWSERS.includes(source)) return readTexts(`${source}/${NAMES_FILE}`);
+  const names = languageNamesFor(source);
+  return Object.fromEntries(allLanguages.map(({ code }) => [code, names.of(code) ?? code]));
+}
 
 /** The files of a language in its second spelling. Its own name is in catalog.ts, not in its names. */
 export function inSpelling(lang: string): Map<string, Texts> {
-  const [source, spell] = SPELLED[lang];
+  const [source, spell, beside = 'en-US'] = SPELLED[lang];
   const written = new Map(
     textFiles(`${source}/`).map((file) => {
-      const english = readTexts(`en-US/${file}`);
+      const same = readTexts(`${beside}/${file}`);
       return [
         file,
-        mapTexts(readTexts(`${source}/${file}`), (text, key) =>
-          key === DEVICE_WORDS ? text : spell(text, english[key]),
-        ),
+        mapTexts(readTexts(`${source}/${file}`), (text, key) => {
+          if (key === SHORT_TIMES && WIDE.has(lang)) return '{seconds}';
+          return key === DEVICE_WORDS ? text : spell(text, same[key]);
+        }),
       ];
     }),
   );
-  const { [lang]: _, ...names } = readTexts(`${source}/${NAMES_FILE}`);
+  const { [lang]: _, ...names } = namesIn(source);
   return written.set(
     NAMES_FILE,
     mapTexts(names, (name) => spell(name)),

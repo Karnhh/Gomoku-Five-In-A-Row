@@ -1,7 +1,8 @@
-/* Bengali. Every current system has a font for its letters, so nobody downloads one: many readers have a slow connection.
+/* Bengali, and Santali in its letters. Every current system has a font for its letters, so nobody downloads one: many readers have a slow connection.
    Only where there is none (some Linux) the browser fetches Noto Sans Bengali from this site. Latin letters and signs keep
    the site's font. */
-[lang='bn'] {
+[lang='bn'],
+[lang='sat-Beng'] {
   --font: 'Bengali', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Bengali', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);
@@ -9,8 +10,8 @@
   & :is(p, li, .callout) {
     line-height: 1.75;
   }
-  /* Numbered lists count in the same digits as the sentences. */
-  & :is(.steps, ol.t-list, .refs-list) {
-    list-style-type: bengali;
-  }
+}
+/* Numbered lists count in the same digits as the sentences. */
+[lang='bn'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: bengali;
 }

@@ -3,15 +3,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { allLanguages, folderOf, type Language } from './catalog.ts';
+import { ENGLISH } from './inuktitut/syllabics.ts';
 import { direction, numberLocales } from './languages.ts';
 import { ABBREVIATIONS, NAMES } from './properNames.ts';
 import { assertOwnScript, textsOf } from './testTexts.ts';
+import { withoutMarkup } from './markup.ts';
 import { charactersOf } from './woff2.ts';
+import { SPELLED } from './writeSpellings.ts';
 import { FONT_FACES, writtenFontFaces } from './writeFontFaces.ts';
 
 /** Terms that stand in brackets behind their translation, and the names of games and models. */
 const TERMS =
-  'ply minimax Minimax negamax quiescence search cutoff terminal test utility move ordering paranoid schema signature chess checkers Go ushabti Lai Sue Thai Ram Khamhaeng'.split(
+  'App Enter ply minimax Minimax negamax quiescence search cutoff terminal test utility move ordering paranoid schema signature chess checkers Go ushabti Lai Sue Thai Ram Khamhaeng'.split(
     ' ',
   );
 
@@ -68,6 +71,21 @@ const SCRIPTS = {
   sa: /[\p{Script=Devanagari}\p{M}]+/gu,
   sr: /\p{Script=Cyrillic}+/gu,
   'zh-CN': /\p{Script=Han}+/gu,
+  'zh-TW': /\p{Script=Han}+/gu,
+  'en-Brai': /\p{Script=Braille}+/gu,
+  'ha-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
+  'iu-Cans': /\p{Script=Canadian_Aboriginal}+/gu,
+  'ka-Geok': /\p{Script=Georgian}+/gu,
+  'ky-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
+  'mai-Tirh': /[\p{Script=Tirhuta}\p{M}]+/gu,
+  'pam-x-kulitan': /[\p{Script=Tagalog}\p{M}]+/gu,
+  'sat-Beng': /[\p{Script=Bengali}\p{M}]+/gu,
+  'sat-Deva': /[\p{Script=Devanagari}\p{M}]+/gu,
+  'sat-Orya': /[\p{Script=Oriya}\p{M}]+/gu,
+  'su-Sund': /[\p{Script=Sundanese}\p{M}]+/gu,
+  'tcy-Tutg': /[\u{11380}-\u{113ff}]+/gu,
+  'th-Brai': /\p{Script=Braille}+/gu,
+  'ur-Deva': /[\p{Script=Devanagari}\p{M}]+/gu,
 };
 /** Names keep their letters, and in Basque their endings: "Googlek", "B-ren". */
 const NAMED = new RegExp(`(?:${NAMES}|AA|${ABBREVIATIONS}|[ABC])-?\\p{Ll}*`, 'gu');
@@ -75,9 +93,17 @@ const NAMES_WITH_ENDINGS = [...textsOf('eu').values()]
   .flatMap((text) => text.match(NAMED) ?? [])
   .flatMap((name) => name.split(/[^\p{L}]+/u));
 
+/** What the text a language is spelled from has in Latin letters, if those are not its own. */
+function latinIn(lang: string): string[] {
+  const texts = [...textsOf(SPELLED[lang]?.[0] ?? lang).values()].map(withoutMarkup).join(' ');
+  const words = texts.match(/\p{Script=Latin}+/gu) ?? [];
+  const isItsOwn = words.join('').length > texts.length / 2;
+  return isItsOwn || !(lang in SPELLED) ? [] : words;
+}
+
 for (const [lang, sign] of Object.entries(SCRIPTS))
   test(`${lang}: no text is left in other letters, except the names and formulas Persian keeps too`, () => {
-    const names = lang === 'eu-x-irulegi' ? NAMES_WITH_ENDINGS : [];
+    const names = { 'eu-x-irulegi': NAMES_WITH_ENDINGS, 'iu-Cans': ENGLISH }[lang] ?? latinIn(lang);
     assertOwnScript(textsOf(lang), sign, ...KEPT_WORDS, ...TERMS, ...names);
   });
 
@@ -91,6 +117,8 @@ const FILES = new Map([
   ...openFonts.map(({ family, files }) => [family, Object.keys(files).map((file) => `open-fonts/${file}`)] as const),
   ['Safaitic', ['arabic/safaitic-400.woff2', 'arabic/safaitic-700.woff2']] as const,
   ['Irulegi', ['basque/irulegi-400.woff2', 'basque/irulegi-700.woff2']] as const,
+  ['Kulitan', ['kapampangan/kulitan-400.woff2', 'kapampangan/kulitan-700.woff2']] as const,
+  ['Tigalari', ['tulu/tigalari-400.woff2', 'tulu/tigalari-700.woff2']] as const,
   ['Kandevi', ['konkani/kandevi-400.woff2', 'konkani/kandevi-700.woff2']] as const,
   ['Civilite', ['french/civilite-400.woff2', 'french/civilite-700.woff2']] as const,
 ]);
@@ -123,6 +151,8 @@ test('the script decides which way a page of Arabic reads and which digits a pag
   assert.equal(digits('dz-Latn'), '1,23,456');
   assert.equal(digits('ar-Samr'), '123,456');
   assert.equal(digits('ckb'), '١٢٣٬٤٥٦');
+  for (const lang of ['fa-Latn', 'bal-Latn', 'mai-Tirh', 'sat-Deva', 'ur-Deva'])
+    assert.match(digits(lang), /^[\d,]+$/, lang);
   assert.equal(digits('bm-Nkoo'), '߁߂߃,߄߅߆');
 });
 
