@@ -13,7 +13,6 @@ import {
   compareReadings,
   cornersProblem,
   gridToPicture,
-  homography,
   mockModel,
   parseReading,
   pictureToGrid,
@@ -22,6 +21,7 @@ import {
   rowsToBoard,
 } from './index.ts';
 import type { ChatMessage, Corners, ModelCall, Point, ResponseFormat } from './index.ts';
+import { Dice } from '@gomoku/shared/testDice';
 import { point } from '@gomoku/shared/testPoint';
 
 const SQUARE: Corners = { topLeft: [100, 100], topRight: [100, 800], bottomRight: [800, 800], bottomLeft: [800, 100] };
@@ -74,6 +74,9 @@ test('gate 1 rejects the wrong shape, with a reason the model can act on', () =>
   const good = pointsFor(MOCK_BOARD);
   const cases: [string, RegExp][] = [
     ['the board is empty', /not valid JSON/],
+    ['[[100, 100]]', /not valid JSON/],
+    ['null', /not valid JSON/],
+    ['} {', /not valid JSON/],
     [json({ black: [], white: [] }), /no "corners"/],
     [json({ ...good, corners: { ...snake(SQUARE), top_left: [100] } }), /corners.top_left/],
     [json({ corners: snake(SQUARE), black: [] }), /no "white" list/],
@@ -115,22 +118,54 @@ test('the homography maps the four corners exactly, and back again', () => {
   assert.ok(close(toGrid(MOCK_CORNERS.topLeft), [0, 0]));
   assert.ok(close(toGrid(MOCK_CORNERS.bottomRight), [14, 14]));
   assert.ok(close(toGrid(toPicture(3, 11)), [3, 11]));
-  // a plain scaling is a special case
-  const transform = homography(
-    [
+  // seen from straight above, half of the way on the board is half of the way in the picture
+  const [top, left] = SQUARE.topLeft;
+  const [bottom, right] = SQUARE.bottomRight;
+  assert.ok(close(gridToPicture(SQUARE)(7, 7), [(top + bottom) / 2, (left + right) / 2]));
+});
+
+test('any picture of a board puts every intersection back where it was, however slanted', () => {
+  const dice = new Dice(15 * 15);
+  /** Somewhere in a quarter of the picture. */
+  const inQuarter = (down: number, right: number): Point => [down * 500 + dice.roll(500), right * 500 + dice.roll(500)];
+  let tried = 0;
+  while (tried < 500) {
+    const corners: Corners = {
+      topLeft: inQuarter(0, 0),
+      topRight: inQuarter(0, 1),
+      bottomRight: inQuarter(1, 1),
+      bottomLeft: inQuarter(1, 0),
+    };
+    if (cornersProblem(corners)) continue;
+    tried += 1;
+    const [toGrid, toPicture] = [pictureToGrid(corners), gridToPicture(corners)];
+    for (const [col, row] of [
       [0, 0],
-      [1, 0],
-      [1, 1],
-      [0, 1],
-    ],
-    [
-      [0, 0],
-      [2, 0],
-      [2, 2],
-      [0, 2],
-    ],
-  );
-  assert.ok(close(transform([0.5, 0.25]), [1, 0.5]));
+      [14, 0],
+      [14, 14],
+      [0, 14],
+      [dice.roll(15), dice.roll(15)],
+    ]) {
+      const [y, x] = toPicture(col, row);
+      assert.ok(y >= -1e-6 && y <= 1000 + 1e-6 && x >= -1e-6 && x <= 1000 + 1e-6, 'inside the picture');
+      const [backCol, backRow] = toGrid([y, x]);
+      assert.ok(Math.hypot(backCol - col, backRow - row) < 1e-6, JSON.stringify(corners));
+    }
+  }
+});
+
+test('a board is read even if its horizon runs through a corner of the picture', () => {
+  // the long sides, made longer, meet at the place (0, 0)
+  const corners: Corners = {
+    topLeft: [100, 400],
+    topRight: [200, 800],
+    bottomRight: [800, 800],
+    bottomLeft: [400, 400],
+  };
+  const at = gridToPicture(corners);
+  const placed = placeStones({ corners, black: [at(7, 7)], white: [at(0, 14)] });
+  assert.ok(placed.ok);
+  assert.deepEqual([placed.board[point('H8')], placed.board[point('A1')]], [1, 2]);
 });
 
 test('gate 2 puts every stone on its intersection, even on a tilted grid', () => {
@@ -162,6 +197,10 @@ test('gate 2 rejects stones off the grid, two stones on one point, and corners t
   assert.match((twice as { errors: string[] }).errors[0], /same intersection H8/);
   const crossed: Corners = { ...SQUARE, topRight: SQUARE.bottomRight, bottomRight: SQUARE.topRight };
   assert.match(cornersProblem(crossed) ?? '', /without crossing/);
+  assert.deepEqual(placeStones({ corners: crossed, black: [], white: [] }), {
+    ok: false,
+    errors: [cornersProblem(crossed)],
+  });
   const tiny: Corners = { topLeft: [500, 500], topRight: [500, 520], bottomRight: [520, 520], bottomLeft: [520, 500] };
   assert.match(cornersProblem(tiny) ?? '', /very small area/);
   assert.equal(cornersProblem(MOCK_CORNERS), null);

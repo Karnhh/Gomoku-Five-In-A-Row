@@ -96,12 +96,12 @@ export interface PointReading {
 export type Gate1 = { ok: true; reading: PointReading } | { ok: false; errors: string[] };
 
 /** Find the JSON object in a reply that may also contain reasoning or code fences. */
-function extractJson(raw: string): unknown {
+function extractJson(raw: string): Record<string, unknown> {
   const text = raw.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/```(?:json)?/g, '');
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start < 0 || end <= start) throw new Error('no JSON object');
-  return JSON.parse(text.slice(start, end + 1));
+  return JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>; // between braces it is an object
 }
 
 /** The far edges of the picture: positions are normalized. */
@@ -157,7 +157,7 @@ class AnswerParts {
 
 /** Gate 1: does the answer have the agreed shape? */
 export function parseReading(raw: string): Gate1 {
-  let answer: unknown;
+  let answer: Record<string, unknown>;
   try {
     answer = extractJson(raw);
   } catch {
@@ -166,7 +166,6 @@ export function parseReading(raw: string): Gate1 {
       errors: ['The answer is not valid JSON. Reply with the JSON object only, in the agreed shape.'],
     };
   }
-  if (!isObject(answer)) return { ok: false, errors: ['The answer is not a JSON object.'] };
   const parts = new AnswerParts(answer);
   const corners = parts.corners();
   const [black, white] = [parts.stones('black'), parts.stones('white')];
