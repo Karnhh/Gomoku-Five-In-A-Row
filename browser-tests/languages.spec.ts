@@ -156,3 +156,30 @@ test('Chrome writes numbers as the language does', async ({ visit, browserName }
     );
   expect(await page.evaluate(written, locales)).toEqual(written(locales));
 });
+
+test('every page has a title and a heading of its own, in the language of the page', async ({ visit }) => {
+  const visitor = await visit({ lang: 'th' });
+  const { page } = visitor;
+  for (const [path, name] of [
+    ['/', null],
+    ['/play', 'common.play'],
+    ['/analyze', 'common.analyze'],
+    ['/theory', 'common.theory'],
+    ['/patterns', 'common.patterns'],
+    ['/manual', 'common.help'],
+    ['/references', 'common.references'],
+  ] as const) {
+    await page.goto(path);
+    const site = visitor.text('common.siteTitle');
+    await expect(page).toHaveTitle(name ? `${visitor.text(name)} · ${site}` : site);
+    await expect(page.locator('h1')).toHaveCount(1);
+  }
+  await page.goto('/play');
+  await visitor.startGame();
+  await expect(page.locator('h1')).toHaveCount(1);
+  await visitor.chooseLanguage('Deutsch');
+  visitor.lang = 'de';
+  await expect(page).toHaveTitle(`${visitor.text('common.play')} · Gomoku`);
+  await page.locator('nav a[href="/analyze"]').click();
+  await expect(page).toHaveTitle(`${visitor.text('common.analyze')} · Gomoku`);
+});

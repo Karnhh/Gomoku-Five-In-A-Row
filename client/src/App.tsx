@@ -9,6 +9,7 @@ import { PageSkeleton } from './components/Skeleton.tsx';
 import { LearnNav } from './components/Studio.tsx';
 import { isLesson } from './i18n/files.ts';
 import { useLang } from './i18n/index.tsx';
+import type { MessageKey } from './i18n/index.tsx';
 import { Analyze, Manual, MultiPlay, MultiRoom, Patterns, Play, References, Room, Theory } from './lazyPages.ts';
 import { ONLINE_ENABLED } from './online/flag.ts';
 import Home from './pages/Home.tsx';
@@ -25,6 +26,7 @@ export default function App() {
   const isLearning = isLesson(pathname); // these share the menu of the learning part
   useHoverOnceSeen();
   useStartOfPage();
+  usePageTitle();
 
   return (
     <div className="app">
@@ -44,6 +46,30 @@ export default function App() {
       </PageBoundary>
     </div>
   );
+}
+
+/** What the menus call the pages, by the first part of their addresses. */
+const PAGE_NAMES: Partial<Record<string, MessageKey>> = {
+  play: 'common.play',
+  multi: 'common.play',
+  room: 'common.play',
+  analyze: 'common.analyze',
+  theory: 'common.theory',
+  patterns: 'common.patterns',
+  manual: 'common.help',
+  references: 'common.references',
+};
+
+/** The tab, the history and a screen reader tell the pages apart by their titles. */
+function usePageTitle() {
+  const { t } = useLang();
+  const { pathname } = useLocation();
+  const name = PAGE_NAMES[pathname.split('/')[1]];
+  const site = t('common.siteTitle');
+  const title = name ? t(name) + t('common.separator') + site : site;
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 }
 
 /** The kinds of pointer that can be over something without touching it. */

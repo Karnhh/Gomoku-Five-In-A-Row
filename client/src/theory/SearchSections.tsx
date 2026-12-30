@@ -163,7 +163,8 @@ export function Evaluation() {
     <section className="t-section" id="eval">
       <h2>{t('learn.cutoffEval')}</h2>
       <p>{t('learn.depthLimitedSearchIsSame')}</p>
-      <pre className="code">{`function Search(state, depth, α, β):        value for the side to move
+      {/* it scrolls sideways on a phone, so the keyboard has to reach it */}
+      <pre className="code" tabIndex={0}>{`function Search(state, depth, α, β):        value for the side to move
     if the last move made five  →  return −WIN         ← Terminal?  (the side to move has lost)
     if depth = 0                →  return Eval(state)   ← Cutoff?
     for each move in Candidates(state), best first:

@@ -10,6 +10,8 @@ import LanguagePicker from './LanguagePicker.tsx';
 import { Icon } from './Studio.tsx';
 import ThemePicker from './ThemePicker.tsx';
 
+/** The same in every language. */
+const SITE_NAME = 'Gomoku';
 /** The addresses under which games are played. */
 const PLAYING = /^\/(multi|room|play)/;
 
@@ -105,8 +107,11 @@ function MenuLink({ to, isActive, children }: MenuLinkProps) {
  */
 function Brand() {
   const { t } = useLang();
+  const home = t('common.gomokuHome');
+  // whoever steers the computer by voice says the name that is on the screen, so it is always part of the label
+  const label = home.includes(SITE_NAME) ? home : SITE_NAME + t('common.separator') + home;
   return (
-    <Link to="/" className="brand" aria-label={t('common.gomokuHome')}>
+    <Link to="/" className="brand" aria-label={label}>
       <svg className="brand-stones" width="44" height="30" aria-hidden="true" viewBox="0 0 44 30">
         <defs>
           <radialGradient id="logo-shadow">
@@ -119,7 +124,7 @@ function Brand() {
         <circle className="logo-b" cx="14" cy="13.5" r="11.5" fill="url(#obsidian)" />
         <circle className="logo-w" cx="29" cy="15" r="11.5" fill="url(#shell)" />
       </svg>
-      <span className="brand-text">Gomoku</span>
+      <span className="brand-text">{SITE_NAME}</span>
     </Link>
   );
 }

@@ -19,11 +19,7 @@ interface Props {
 export const DataTable = ({ className, head, rows, hasRowNames = false, hasTotal = false }: Props) => (
   <table className={cx('data-table', className)}>
     <thead>
-      <tr>
-        {head.map((title, i) => (
-          <th key={i}>{title}</th>
-        ))}
-      </tr>
+      <tr>{head.map((title, i) => (title ? <th key={i}>{title}</th> : <td key={i} />))}</tr>
     </thead>
     <tbody>
       {rows.map((cells, i) => (
