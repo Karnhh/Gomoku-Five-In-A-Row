@@ -26,5 +26,5 @@ export function chooseBotMove(
     ticket -= weights[rank];
     if (ticket < 0) return moves[rank].cell;
   }
-  return null;
+  return moves[0]?.cell ?? null; // a ticket can be rounded up to the very end
 }
