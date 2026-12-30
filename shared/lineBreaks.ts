@@ -155,18 +155,25 @@ const BASAHAN_SYLLABLE = between([['[\\u1700-\\u1714]{3}', '[\\u1700-\\u1711](?!
 const SUNDANESE_SYLLABLE = between([
   ['[\\u1b80-\\u1baf]{3}', '[\\u1b83-\\u1ba0\\u1bae\\u1baf](?!\\u1baa)[\\u1b80-\\u1baf]'],
 ]);
+/** In front of a Javanese letter that has its vowel, but not of one that hangs below another. */
+const CACARAKAN_SYLLABLE = between([
+  ['[\\ua980-\\ua9c0]{2}[\\ua980-\\ua9bf]', '[\\ua984-\\ua9b2](?!\\ua9c0)[\\ua980-\\ua9bf]'],
+]);
+/** In front of an Old Turkic consonant whose vowel is written, two letters or more from either end. */
+const OLD_TURKIC_SYLLABLE = between([['[𐰀-𐱈]{3}', '(?![𐰁𐰂𐰄𐰅𐰆𐰈])[𐰀-𐱈][𐰁𐰂𐰄𐰅𐰆𐰈]']]);
+/** Between any two signs of the Cypriot syllabary, two or more from either end. */
+const CYPRIOT_SYLLABLE = between([['[𐠀-𐠿]{2}', '[𐠀-𐠿]{2}']]);
 /** In front of a syllable of Inuktitut, not of the small sign that closes one. */
 const INUKTITUT_SYLLABLE = between([['[\\u1400-\\u167f]{3}', '(?![ᑉᑦᒃᒡᒻᓐᔅᓪᔾᕝᕐᖅᖕᖖᖦᕼ])[\\u1400-\\u167f]{2}']]);
 /** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
 const BASQUE_SYLLABLE = between([['\\p{L}{2}[aeiou][nszlr]?', '(?:t[sxz]|rr|[^aeiou\\P{L}])[aeiou]\\p{L}']], 'll|rr');
 /** A letter or a vowel sign of an Indian script: names in Latin letters stay whole. */
 const INDIAN_SIGN = '(?![a-z])[\\p{L}\\p{M}]';
+/** Takes the vowel of a letter away: in Devanagari, Kannada, Malayalam, Sinhala, Modi and the old scripts of Sanskrit. */
+const VIRAMA = '[\\u094d\\u0ccd\\u0d4d\\u0dca\\u200d\\u{1163f}\\u{11046}\\u{111c0}\\u{1134d}\\u{115bf}\\u{119e0}]';
 /** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
 const AKSHARA = between([
-  [
-    `(?:${INDIAN_SIGN}){2}(?![\\u094d\\u0ccd\\u0d4d\\u{1163f}])${INDIAN_SIGN}`,
-    `(?![\\u0d7a-\\u0d7f]|\\p{M})(?:${INDIAN_SIGN}){3}`,
-  ],
+  [`(?:${INDIAN_SIGN}){2}(?!${VIRAMA})${INDIAN_SIGN}`, `(?![\\u0d7a-\\u0d7f]|\\p{M})(?:${INDIAN_SIGN}){3}`],
 ]);
 /** Behind a vowel, or behind one of two consonants. A doubled letter or one with an h is one consonant. */
 const KONKANI_SYLLABLE = between([
@@ -225,6 +232,13 @@ const CHECHEN_SYLLABLE = between(
 const BELARUSIAN_SYLLABLE = syllables('аеёіоуыэюя', '(?:д[зж]|[^аеёіоуыэюяь\\P{L}])ь?', 'д[зж]|\\p{L}ь');
 /** Behind a vowel, or behind the consonant that closes the syllable. "ch" and "ll" are one sound. */
 const QUECHUA_SYLLABLE = syllables('aiueoáéíóú', '(?:ch|ll|[^aiueoáéíóú\\P{L}])', 'ch|ll');
+
+/** Sanskrit has long words, and a dash that never starts a line. */
+const sanskrit = (labels: string): LineRules => ({
+  ...bothSides(labels),
+  words: [DASH_LAST, AKSHARA],
+  ownFullStop: true,
+});
 
 const KONKANI: LineRules = {
   // a case ending behind Latin letters: "AI क", "MAX चे"
@@ -303,6 +317,34 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'sat-Deva': { ...bothSides('खेलँडिया़'), ownFullStop: true },
   'sat-Orya': { ...bothSides('ଖେଲଁଡିୟା'), ownFullStop: true },
   'su-Sund': divided(SUNDANESE_SYLLABLE, 'ᮕᮙᮆᮔ᮪'),
+  'su-Java': { ...divided(CACARAKAN_SYLLABLE, 'ꦥꦩꦌꦤ꧀'), ownFullStop: true },
+  'zh-Bopo': {
+    ...bothSides('ㄐㄧㄚ'),
+    words: [
+      join(/(˙)(?=[ㄅ-ㄩ])/g), // the light tone stands in front of its syllable
+      // Safari would divide a syllable rather than end a line behind one of these
+      [/([，、。；：？！」）])(?=[ㄅ-ㄩ˙\d「（])/g, `$1${GAP}`],
+      [/([ㄅ-ㄩˊˇˋ])(?=[「（])/g, `$1${GAP}`],
+    ],
+  },
+  'id-Arab': bothSides('ڤماءين'),
+  'sw-Arab': bothSides('مْچٖزَاجِ'),
+  'mr-Modi': divided(AKSHARA, '𑘏𑘹𑘯𑘰𑘚𑘳'),
+  'sa-Sinh': sanskrit('ක්‍රීඩකඃ'),
+  'sa-Gran': sanskrit('𑌕𑍍𑌰𑍀𑌡𑌕𑌃'),
+  'sa-Nand': sanskrit('𑦮𑧠𑧈𑧓𑦺𑦮𑧟'),
+  'sa-Shrd': sanskrit('𑆑𑇀𑆫𑆵𑆝𑆑𑆂'),
+  'sa-Sidd': sanskrit('𑖎𑖿𑖨𑖱𑖚𑖎𑖾'),
+  'sa-Brah': sanskrit('𑀓𑁆𑀭𑀻𑀟𑀓𑀂'),
+  'mai-Newa': SENTENCES,
+  'bn-Sylo': { ...bothSides('ꠈꠦꠟꠧꠀꠠ'), ownFullStop: true },
+  'gu-Khoj': { ...bothSides('𑈉𑈰𑈧𑈬𑈖𑈮'), ownFullStop: true },
+  'mk-Glag': divided(syllables('ⰰⰵⰹⱁⱆ'), '[Ⰹⰹ]ⰳⱃⰰⱍ'),
+  'got-Goth': divided(syllables('𐌰𐌴𐌹𐍉𐌿'), '𐌻𐌰𐌹𐌺𐌰𐌽𐌳𐍃'),
+  'en-Dsrt': bothSides('[𐐑𐐹]𐑊𐐩𐐲𐑉'),
+  'ky-Orkh': { ...divided(OLD_TURKIC_SYLLABLE, '𐰆𐰗𐰆𐰣𐰳𐰆'), ownFullStop: true },
+  'fa-Mani': { ...bothSides('𐫁𐫀𐫉𐫏𐫐𐫗'), ownFullStop: true },
+  'el-Cprt': divided(CYPRIOT_SYLLABLE, '𐠞𐠂𐠋𐠮𐠩'),
   'pam-x-kulitan': {
     numbers: [
       [new RegExp(`(${DIGIT}) ᜀ (?=\\p{L})`, 'gu'), `$1${NBSP}ᜀ${NBSP}`],
@@ -536,11 +578,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     ...bothSides('[Ии]грок|[Рр]аздел\\p{L}*|[Пп]роверк\\p{L}*|[Пп]опытк\\p{L}*|[Гг]лубин\\p{L}*|[Гг]лав\\p{L}*|[Шш]аг'),
     words: [notLast('авикосуя'), DASH_LAST, syllables('аеёиоуыэюя')],
   },
-  sa: {
-    ...bothSides('क्रीडकः|परीक्षा|प्रयत्नः|भागः|भागे|अध्यायः|पदम्|गहनता'),
-    words: [DASH_LAST, AKSHARA],
-    ownFullStop: true,
-  },
+  sa: sanskrit('क्रीडकः|परीक्षा|प्रयत्नः|भागः|भागे|अध्यायः|पदम्|गहनता'),
   sat: {
     ownFullStop: true,
     numbers: [

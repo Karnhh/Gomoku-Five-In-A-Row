@@ -19,7 +19,8 @@
   --font: 'Chinese', var(--latin-first);
   --mono: 'IBM Plex Mono', 'Chinese', ui-monospace, Menlo, Consolas, 'PingFang SC', 'Noto Sans CJK SC', monospace;
 }
-[lang='zh-TW'] {
+[lang='zh-TW'],
+[lang='zh-Bopo'] {
   --latin-first:
     'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'PingFang TC', 'Noto Sans CJK TC', 'Noto Sans TC',
     'Microsoft JhengHei', system-ui, sans-serif;
@@ -57,6 +58,11 @@
    those that fit between two marks: Safari cuts a longer one anywhere, even before a comma. */
 :is([lang|='zh'], [lang|='yue']) :is(h1, h2, h3, .btn, .status) {
   word-break: keep-all;
+}
+/* A syllable of Zhuyin has up to three signs and a tone, and a space behind it: lines end there. */
+[lang='zh-Bopo'] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 /* "プレイヤー" just fits a third of the narrowest phones */
 @media (max-width: 359.98px) {

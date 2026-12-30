@@ -64,8 +64,13 @@ function writeDigits(n: number, lang: string): string {
 /** What stands between the items of a list in scripts that do not use the comma of the Latin one. */
 const COMMAS: Partial<Record<string, string>> = {
   ...Object.fromEntries(
-    ['ar', 'ar-x-kufic', 'ar-Syrc', 'dv', 'fa', 'ha-Arab', 'ky-Arab', 'ur'].map((lang) => [lang, '، ']),
+    [
+      ...['ar', 'ar-x-kufic', 'ar-Syrc', 'dv', 'el-Cprt', 'fa', 'ha-Arab', 'id-Arab', 'ky-Arab', 'ky-Orkh', 'sw-Arab'],
+      'ur',
+    ].map((lang) => [lang, '، ']),
   ),
+  'fa-Mani': '𐫴 ',
+  'su-Java': '꧈ ',
   ja: '、',
   ti: '፣ ',
   yue: '、',

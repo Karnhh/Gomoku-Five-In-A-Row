@@ -6,11 +6,12 @@ import { allLanguages, folderOf, type Language } from './catalog.ts';
 import { ENGLISH } from './inuktitut/syllabics.ts';
 import { direction, numberLocales } from './languages.ts';
 import { ABBREVIATIONS, NAMES } from './properNames.ts';
+import { fontNamed } from './scriptFonts.ts';
 import { assertOwnScript, textsOf } from './testTexts.ts';
 import { withoutMarkup } from './markup.ts';
 import { charactersOf } from './woff2.ts';
 import { SPELLED } from './writeSpellings.ts';
-import { FONT_FACES, writtenFontFaces } from './writeFontFaces.ts';
+import { written, WRITTEN_STYLES } from './writeFontFaces.ts';
 
 /** Terms that stand in brackets behind their translation, and the names of games and models. */
 const TERMS =
@@ -86,6 +87,26 @@ const SCRIPTS = {
   'tcy-Tutg': /[\u{11380}-\u{113ff}]+/gu,
   'th-Brai': /\p{Script=Braille}+/gu,
   'ur-Deva': /[\p{Script=Devanagari}\p{M}]+/gu,
+  'bn-Sylo': /[\p{Script=Syloti_Nagri}\p{M}]+/gu,
+  'el-Cprt': /\p{Script=Cypriot}+/gu,
+  'en-Dsrt': /\p{Script=Deseret}+/gu,
+  'fa-Mani': /\p{Script=Manichaean}+/gu,
+  'got-Goth': /[\p{Script=Gothic}\p{M}]+/gu,
+  'gu-Khoj': /[\p{Script=Khojki}\p{M}]+/gu,
+  'id-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
+  'ky-Orkh': /\p{Script=Old_Turkic}+/gu,
+  'mai-Newa': /[\p{Script=Newa}\p{M}]+/gu,
+  'mk-Glag': /\p{Script=Glagolitic}+/gu,
+  'mr-Modi': /[\p{Script=Modi}\p{M}]+/gu,
+  'sa-Brah': /[\p{Script=Brahmi}\p{M}]+/gu,
+  'sa-Gran': /[\p{Script=Grantha}\p{M}\u200c]+/gu,
+  'sa-Nand': /[\p{Script=Nandinagari}\p{M}]+/gu,
+  'sa-Shrd': /[\p{Script=Sharada}\p{M}]+/gu,
+  'sa-Sidd': /[\p{Script=Siddham}\p{M}]+/gu,
+  'sa-Sinh': /[\p{Script=Sinhala}\p{M}]+/gu,
+  'su-Java': /[\p{Script=Javanese}\p{M}]+/gu,
+  'sw-Arab': /[\p{Script=Arabic}\p{M}]+/gu,
+  'zh-Bopo': /[\p{Script=Bopomofo}\p{Lm}]+/gu,
 };
 /** Names keep their letters, and in Basque their endings: "Googlek", "B-ren". */
 const NAMED = new RegExp(`(?:${NAMES}|AA|${ABBREVIATIONS}|[ABC])-?\\p{Ll}*`, 'gu');
@@ -109,37 +130,32 @@ for (const [lang, sign] of Object.entries(SCRIPTS))
 
 const byCode = new Map<string, Language>(allLanguages.map((language) => [language.code, language]));
 
-/** The fonts that open-fonts/fetch.py makes: family → files. */
-const openFonts: readonly { family: string; files: Record<string, string> }[] = JSON.parse(
-  readFileSync(new URL('./open-fonts/fonts.json', import.meta.url), 'utf8'),
-);
-const FILES = new Map([
-  ...openFonts.map(({ family, files }) => [family, Object.keys(files).map((file) => `open-fonts/${file}`)] as const),
-  ['Safaitic', ['arabic/safaitic-400.woff2', 'arabic/safaitic-700.woff2']] as const,
-  ['Irulegi', ['basque/irulegi-400.woff2', 'basque/irulegi-700.woff2']] as const,
-  ['Kulitan', ['kapampangan/kulitan-400.woff2', 'kapampangan/kulitan-700.woff2']] as const,
-  ['Tigalari', ['tulu/tigalari-400.woff2', 'tulu/tigalari-700.woff2']] as const,
-  ['Kandevi', ['konkani/kandevi-400.woff2', 'konkani/kandevi-700.woff2']] as const,
-  ['Civilite', ['french/civilite-400.woff2', 'french/civilite-700.woff2']] as const,
-]);
+/** A file of a font: one of this folder, or of a package. */
+const contentOf = (file: string): Buffer =>
+  readFileSync(new URL(file.startsWith('@') ? `../../../node_modules/${file}` : `./${file}`, import.meta.url));
 
 test('a font of this site has every sign its language shows', () => {
   let checked = 0;
   for (const language of byCode.values()) {
-    const files = FILES.get(language.font?.family ?? '') ?? [];
+    const { files, isFor } = fontNamed(language.font?.family ?? '');
     const script = SCRIPTS[folderOf(language) as keyof typeof SCRIPTS];
     if (!files.length || !script) continue;
     const texts = textsOf(language.code);
     texts.delete('photo.cameraSideWords'); // from the names a device gives its cameras
-    const signs = new Set([...texts.values()].flatMap((text) => text.match(script) ?? []).join(''));
+    const signs = [...new Set([...texts.values()].flatMap((text) => text.match(script) ?? []).join(''))];
+    assert.deepEqual(
+      signs.filter((sign) => !isFor(sign)),
+      [],
+      `${language.code}: letters in scriptFonts.ts`,
+    );
     for (const file of files) {
-      const has = new Set(charactersOf(readFileSync(new URL(file, import.meta.url))));
-      const lacks = [...signs].filter((sign) => !has.has(sign.codePointAt(0)!));
+      const has = charactersOf(contentOf(file));
+      const lacks = signs.filter((sign) => !has.has(sign.codePointAt(0)!));
       assert.deepEqual(lacks, [], `${language.code}: ${file}`);
       checked++;
     }
   }
-  assert.ok(checked >= 10, `only ${checked} fonts`);
+  assert.ok(checked >= 40, `only ${checked} fonts`);
 });
 
 test('the script decides which way a page of Arabic reads and which digits a page of Dzongkha has', () => {
@@ -156,6 +172,13 @@ test('the script decides which way a page of Arabic reads and which digits a pag
   assert.equal(digits('bm-Nkoo'), '߁߂߃,߄߅߆');
 });
 
-test('fontFaces.css has the rules for the table of fonts (if not: writeFontFaces.ts)', async () => {
-  assert.equal(readFileSync(FONT_FACES, 'utf8'), await writtenFontFaces());
+test('the stylesheets made from a table have its rules (if not: writeFontFaces.ts)', async () => {
+  for (const styles of WRITTEN_STYLES) assert.equal(readFileSync(styles.file, 'utf8'), await written(styles));
+});
+
+test('a script that runs from right to left keeps its own font', () => {
+  const order = [...readFileSync(new URL('./scripts.css', import.meta.url), 'utf8').matchAll(/@import '\.\/(.+)'/g)];
+  const place = (file: string) => order.findIndex(([, name]) => name === file);
+  // both name the fonts of the page, and the later one wins
+  assert.ok(place('rtl.css') >= 0 && place('rtl.css') < place('scriptStyles.css'), 'rtl.css comes first');
 });

@@ -187,4 +187,21 @@ export const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sour
   ['zgh-Tfng', 'Tamazight', FLORES, SMOL, wikipedia('zgh')],
   ['sux-Xsux', 'Sumerian', wiktionary('Sumerian')],
   ['akk-Xsux', 'Akkadian', wiktionary('Akkadian')],
+  [
+    'en-Dsrt',
+    'English (Deseret)',
+    {
+      name: 'CMU Pronouncing Dictionary (Carnegie Mellon University, BSD)',
+      url: 'https://github.com/cmusphinx/cmudict',
+    },
+  ],
+  ['zh-Bopo', 'Zhuyin', { name: 'pypinyin (MIT)', url: 'https://github.com/mozillazg/python-pinyin' }],
+  [
+    'su-Java',
+    'Cacarakan',
+    {
+      name: 'Panduan Penulisan Cacarakan Sunda (I. Nurwansah)',
+      url: 'https://ilhamnurwansah.wordpress.com/',
+    },
+  ],
 ];

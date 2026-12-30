@@ -2,6 +2,7 @@
 // accents.
 import { inRows } from '../letterTable.ts';
 import { applied, type Rules } from '../rules.ts';
+import { spelledGreek } from './words.ts';
 
 const LETTERS = inRows(
   'α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ ς τ υ φ χ ψ ω',
@@ -16,8 +17,6 @@ const PAIRS: Rules = [
   [/γ(?=[γξχ])/g, 'n'],
   [/(?<!\p{L})μπ/gu, 'b'],
 ];
-/** A letter alone is a word only if it is one of these; others are names of values, such as α. */
-const WORD = /(?<!\p{L})(?:[Ά-ώ]{2,}|[οηήωώΟΗΉΩ])(?!\p{L})/gu;
 const isCapital = (letter: string): boolean => letter !== letter.toLowerCase();
 
 function inLetters(word: string): string {
@@ -29,10 +28,4 @@ function inLetters(word: string): string {
   return isCapital(word[0]) ? latin.replace(/^./u, (first) => first.toUpperCase()) : latin;
 }
 
-/** The Greek question mark looks like a semicolon, and the raised dot behind a word is the Greek semicolon. */
-export const inLatin = (text: string): string =>
-  text
-    .normalize('NFC')
-    .replace(WORD, inLetters)
-    .replaceAll(';', '?')
-    .replace(/(?<=\S)·(?=\s)/gu, ';');
+export const inLatin = (text: string): string => spelledGreek(text, inLetters);

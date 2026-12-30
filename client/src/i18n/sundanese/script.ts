@@ -1,8 +1,8 @@
 // Sundanese in its own script, in the standard of 1996 that schools and street signs of West Java use. A letter is a
 // syllable with an a; signs around it change the vowel, add y, r or l behind the consonant, or close the syllable.
 import { inRows, signFor } from '../letterTable.ts';
-import { applied, type Rules } from '../rules.ts';
 import { spelledWords } from '../spelledWords.ts';
+import { soundsOf, SYLLABLE } from './sounds.ts';
 
 const LETTERS = inRows(
   'k q g ŋ c j z ñ t d n p f v b m y r l w s x h',
@@ -15,21 +15,8 @@ const BEHIND = inRows('y r l', 'ᮡ ᮢ ᮣ');
 const CLOSING = inRows('ŋ r h', 'ᮀ ᮁ ᮂ');
 const SILENT = '᮪';
 
-/** How words from other languages are said. */
-const SAID: Record<string, string> = {};
-/** One letter for each sound. */
-const SOUNDS: Rules = [
-  [/[áâ]/g, 'a'],
-  [/ê/g, 'é'],
-  [/eu/g, 'ö'],
-  [/ng/g, 'ŋ'],
-  [/ny/g, 'ñ'],
-];
-const SYLLABLE = /([^aiuéoeö])([yrl](?=[aiuéoeö]))?([aiuéoeö])?|[aiuéoeö]/gu;
-
 function inSigns(word: string): string {
-  const latin = word.toLowerCase();
-  const heard = applied(SOUNDS, SAID[latin] ?? latin);
+  const heard = soundsOf(word);
   const signs = [...heard.matchAll(SYLLABLE)].map(({ 0: syllable, 1: consonant, 2: behind, 3: vowel, index }) => {
     if (!consonant) return signFor(syllable, ALONE);
     const isClosing = !behind && !vowel && index > 0 && ALONE.has(heard[index - 1]);

@@ -1,115 +1,13 @@
-/* Scripts that no device has a font for, each used by one entry of the language menu: Mahajani, Kaithi, Shavian,
-   Balinese, Basahan, N'Ko, Sundanese, Tirhuta, the church letters of Georgian, braille, the syllabics of Inuktitut,
-   Tigalari, Kulitan, and the Arabic letters of the Sudan, also for Hausa. Latin letters, digits and signs keep the site's font. fonts.json says where the files come from. */
-[lang='pa-Mahj'] {
-  --script: 'Mahajani';
-  --line: 1.7;
-}
-[lang='bho-Kthi'] {
-  --script: 'Kaithi';
-  --line: 1.9;
-}
-[lang='eo-Shaw'] {
-  --script: 'Shavian';
-  --line: 1.7;
-}
-[lang='ban-Bali'] {
-  --script: 'Balinese';
-  --line: 2.3; /* letters hang below letters, with their vowels around them */
-}
-[lang='bik-Tglg'] {
-  --script: 'Basahan';
-  --line: 1.9;
-  hyphenate-character: ''; /* the script has no hyphen */
-}
-[lang='nus-Arab'] {
-  --script: 'Sudanic';
-  --line: 2.1; /* every vowel has its sign above or below */
-}
-[lang='ha-Arab'] {
-  --script: 'Sudanic';
-  --line: 2.1;
-}
-[lang='su-Sund'] {
-  --script: 'Sundanese';
-  --line: 1.9;
-}
-[lang='mai-Tirh'] {
-  --script: 'Tirhuta';
-  --line: 1.9;
-}
-[lang='ka-Geok'] {
-  --script: 'Nuskhuri';
-  --line: 1.7;
-}
-[lang$='-Brai'] {
-  --script: 'Braille';
-  --line: 1.8;
-  hyphenate-character: '⠤';
-}
-[lang='iu-Cans'] {
-  --script: 'Syllabics';
-  --line: 1.75;
-}
-[lang='tcy-Tutg'] {
-  --script: 'Tigalari';
-  --line: 2.2; /* letters hang below letters */
-}
-[lang='pam-x-kulitan'] {
-  --script: 'Kulitan';
-  --line: 2.1; /* a closed syllable has two rows */
+/* What some scripts with a font of their own need besides the rules that all of them have (scriptStyles.css). fonts.json
+   says where the files come from. */
+
+/* These scripts have no hyphen. */
+:is([lang='bik-Tglg'], [lang='pam-x-kulitan'], [lang='su-Java'], [lang='el-Cprt'], [lang='ky-Orkh']) {
   hyphenate-character: '';
 }
-[lang='bm-Nkoo'] {
-  --script: 'NKo';
-  --line: 1.9; /* the tones stand above the letters */
-}
-:is(
-  [lang='pa-Mahj'],
-  [lang='bho-Kthi'],
-  [lang='eo-Shaw'],
-  [lang='ban-Bali'],
-  [lang='bik-Tglg'],
-  [lang='nus-Arab'],
-  [lang='ha-Arab'],
-  [lang='su-Sund'],
-  [lang='mai-Tirh'],
-  [lang='ka-Geok'],
-  [lang$='-Brai'],
-  [lang='iu-Cans'],
-  [lang='tcy-Tutg'],
-  [lang='pam-x-kulitan'],
-  [lang='bm-Nkoo']
-) {
-  --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
-  font-family: var(--font);
-  & :is(p, li, .callout, dd, td) {
-    line-height: var(--line);
-  }
-}
-/* The signs above and below a heading need room of their own. */
-[lang='ban-Bali'] :is(h1, h2, h3, summary):not(.welcome h1) {
-  line-height: 1.8;
-}
-:is(
-    [lang='bik-Tglg'],
-    [lang='nus-Arab'],
-    [lang='ha-Arab'],
-    [lang='su-Sund'],
-    [lang='mai-Tirh'],
-    [lang='tcy-Tutg'],
-    [lang='pam-x-kulitan'],
-    [lang='bm-Nkoo']
-  )
-  :is(h1, h2, h3, summary):not(.welcome h1) {
-  line-height: 1.6;
-}
-[lang='ban-Bali'] :is(.btn, .seg button, .seg a) {
-  line-height: 1.6;
-}
-/* Cells need more room than print: smaller lines under the title, and the boxes of the diagram divide their words. */
 [lang$='-Brai'] {
+  hyphenate-character: '⠤';
+  /* Cells need more room than print: smaller lines under the title, and the boxes of the diagram divide their words. */
   & .tagline {
     --lines-min: 12px !important; /* Lines.tsx sets it on the element */
   }
@@ -117,6 +15,9 @@
     hyphens: manual;
     -webkit-hyphens: manual;
   }
+}
+[lang='ban-Bali'] :is(.btn, .seg button, .seg a) {
+  line-height: 1.6;
 }
 /* Numbered lists count in the digits of the sentences. */
 @counter-style nko {

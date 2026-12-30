@@ -269,6 +269,7 @@ test('the camera goes off when it is closed, left or hidden', async ({ visit }) 
   const visitor = await openCamera(visit, IPHONE);
   const { page } = visitor;
   const reopen = async () => {
+    await visitor.pause(); // the button can come to lie where the last one was
     await visitor.button('photo.openCamera').click();
     await expect.poll(() => on(page)).toEqual(['main']);
   };

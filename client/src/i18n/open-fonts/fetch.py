@@ -50,6 +50,20 @@ def lowered(font: TTFont, by: float) -> TTFont:
     return font
 
 
+def attached(font: TTFont) -> TTFont:
+    """Takes away the room that the font gives a sign besides that of its letter: it left a gap as wide as a space."""
+    rules = font['GPOS'].table
+    signs = font['GDEF'].table.GlyphClassDef.classDefs
+    spacing = {i for record in rules.FeatureList.FeatureRecord if record.FeatureTag == 'dist'
+               for i in record.Feature.LookupListIndex}
+    for index in spacing:
+        for rule in rules.LookupList.Lookup[index].SubTable:
+            rule = getattr(rule, 'ExtSubTable', rule)
+            if rule.LookupType == 1 and rule.Format == 1 and all(signs.get(name) == 3 for name in rule.Coverage.glyphs):
+                rule.Value.XAdvance = 0
+    return font
+
+
 def smaller(font: TTFont, keep: str, family: str) -> TTFont:
     options = Options()
     options.flavor = 'woff2'
@@ -77,5 +91,7 @@ for entry in json.loads((HERE / 'fonts.json').read_text()):
         font = lowered(opened(entry['source'], file), entry.get('lower', 0))
         if 'joined' in entry:
             font = joined(font, fetch(f"{entry['source']}/{file}"), **entry['joined'])
+        if entry.get('attached'):
+            font = attached(font)
         smaller(font, entry['keep'], entry['family']).save(HERE / target)
         print(target, (HERE / target).stat().st_size, 'bytes')

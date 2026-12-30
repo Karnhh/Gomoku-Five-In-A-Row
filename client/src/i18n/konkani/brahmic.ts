@@ -1,8 +1,7 @@
-// Konkani in the sister scripts of Devanagari: Kannada letters in Karnataka, Malayalam letters in Kerala, and Modi,
-// the running hand of the old offices. Unicode gives a letter the same place in each of the first three blocks.
+// Konkani in the sister scripts of Devanagari: Kannada letters in Karnataka and Malayalam letters in Kerala. Unicode
+// gives a letter the same place in each of the three blocks.
 import type { Syllable } from '../devanagari/syllables.ts';
 import { spoken } from './speech.ts';
-import { inOrder, LetterTable } from '../letterTable.ts';
 import { applied, type Rules } from '../rules.ts';
 import { WORD } from './romi.ts';
 
@@ -95,29 +94,3 @@ export const inKannada = (text: string): string => KANNADA_SCRIPT.write(text);
 
 const MALAYALAM_SCRIPT = new SisterScript(0x400, MALAYALAM, joinedNasals);
 export const inMalayalam = (text: string): string => MALAYALAM_SCRIPT.write(text);
-
-/** Modi has its letters in the order of Devanagari, and one sign each for both kinds of i and of u. */
-const MODI = new LetterTable(
-  'Modi',
-  [
-    ...inOrder('अआ', 0x11600),
-    ...inOrder('ई', 0x11603),
-    ...inOrder('उ', 0x11604),
-    ...inOrder('ऋ', 0x11606),
-    ...inOrder('एऐओऔ', 0x1160a),
-    ...inOrder('कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ', 0x1160e),
-    ...inOrder('ा', 0x11630),
-    ...inOrder('िु', 0x11632),
-    ...inOrder('ृ', 0x11635),
-    ...inOrder('ेैोौं', 0x11639),
-    ['ऱ', '\u{11628}'],
-    ['्', '\u{1163f}'],
-    ['ॅ', '\u{11640}'],
-    ['ँ', '\u{1163d}'],
-  ],
-  { इ: 'ई', ऊ: 'उ', 'ी': 'ि', 'ू': 'ु' },
-);
-
-/** Modi is written as Devanagari is, letter by letter. */
-export const inModi = (text: string): string =>
-  text.replace(WORD, (word) => MODI.spell(word.replaceAll('ॉ', 'ाॅ').replaceAll('ऑ', 'आॅ')));

@@ -1,5 +1,6 @@
 /* The scripts of the world, one file each: which font a language has, line heights and line
-   breaks. The files of the fonts are in scriptFonts.ts, from which fontFaces.css is made. */
+   breaks. The files of the fonts are in scriptFonts.ts, from which fontFaces.css is made, and scriptStyles.css is
+   made from catalog.ts. It stands behind rtl.css, whose fonts it replaces. */
 @import './traits.css';
 @import './fontFaces.css';
 @import './greek.css';
@@ -31,6 +32,7 @@
 @import './marked-letters/marked-letters.css';
 @import './maya/maya.css';
 @import './oracle-bone/oracle-bone.css';
+@import './scriptStyles.css';
 @import './open-fonts/one-script.css';
 @import './runes/runes.css';
 @import './samoan/samoan.css';
