@@ -17,7 +17,7 @@ const NUMBER = cell('3456');
 const DIGITS = '⠚⠁⠃⠉⠙⠑⠋⠛⠓⠊';
 
 /** Writes numbers with the points and commas of a language. */
-export const inDigits =
+const inDigits =
   (point: string, comma: string) =>
   (text: string): string =>
     text.replace(/\d+(?:[.,]\d+)*/g, (number) => {

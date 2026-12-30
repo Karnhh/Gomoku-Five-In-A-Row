@@ -1,8 +1,9 @@
 // Random games and random requests: whatever players and strangers do, in whatever order, a room must stay a room that
-// the rules allow. Every run uses the same numbers, so a failure can be repeated.
+// the rules allow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { outcomeAfter } from '@gomoku/shared/multi';
+import { Dice } from '@gomoku/shared/testDice';
 import { CELLS, PLAYERS, boardFromMoves, findWinner, winningLine } from '@gomoku/shared/rules';
 import { MINUTE_MS, SECOND_MS } from '@gomoku/shared/time';
 import { createApp } from './app.ts';
@@ -13,25 +14,6 @@ import * as multi from './multigame.ts';
 import type { MultiRoom } from './multigame.ts';
 import type { RoomResult } from './roomResult.ts';
 import { testApi } from './testApi.ts';
-
-/** Numbers that look random and are the same in every run. */
-class Dice {
-  private state: number;
-
-  constructor(seed: number) {
-    this.state = seed;
-  }
-
-  /** From 0 up to, but not including, `sides`. */
-  roll(sides: number): number {
-    this.state = (this.state * 1_103_515_245 + 12_345) % 2_147_483_648;
-    return Math.floor((this.state / 2_147_483_648) * sides);
-  }
-
-  pick<T>(items: readonly T[]): T {
-    return items[this.roll(items.length)];
-  }
-}
 
 /** Fails unless the room could have come about in a real game. */
 function checkClocks(clock: readonly number[], minutes: number): void {

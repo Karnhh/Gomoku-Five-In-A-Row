@@ -10,6 +10,7 @@
     "./room": "./room.ts",
     "./multi": "./multi.ts",
     "./multiroom": "./multiroom.ts",
+    "./testDice": "./testDice.ts",
     "./testPoint": "./testPoint.ts",
     "./text": "./text.ts",
     "./time": "./time.ts"
