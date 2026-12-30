@@ -67,12 +67,13 @@ async function textOf(res: Response): Promise<string> {
  * asked again at once without it, and remembered, so no model is lost over it.
  */
 class GeminiClient {
-  private readonly apiKey: string;
+  /** Has the key inside, where no log of this object would show it. */
+  private readonly authorization: () => string;
   private readonly options: GeminiOptions;
   private readonly refusesSchema = new Set<string>();
 
   constructor(apiKey: string, options: GeminiOptions) {
-    this.apiKey = apiKey;
+    this.authorization = () => `Bearer ${apiKey}`;
     this.options = options;
   }
 
@@ -126,7 +127,7 @@ class GeminiClient {
     return this.options.fetchImpl(GEMINI.url, {
       method: 'POST',
       redirect: 'error',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.apiKey}` },
+      headers: { 'Content-Type': 'application/json', Authorization: this.authorization() },
       body: JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, limit]) : limit,
     });
