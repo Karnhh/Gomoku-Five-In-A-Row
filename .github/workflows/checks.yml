@@ -75,7 +75,7 @@ jobs:
   # The parts of a browser together are always all tests; WebKit has more parts because it is slower.
   browsers:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     container:
       # Playwright's own image has the browsers and all they need. To install them each time took 221 MB
       # from Ubuntu's servers, now and then for ten minutes and more. The version must be the one of
@@ -86,24 +86,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, part: 1, of: 7 }
-          - { browser: chromium, part: 2, of: 7 }
-          - { browser: chromium, part: 3, of: 7 }
-          - { browser: chromium, part: 4, of: 7 }
-          - { browser: chromium, part: 5, of: 7 }
-          - { browser: chromium, part: 6, of: 7 }
-          - { browser: chromium, part: 7, of: 7 }
-          - { browser: webkit, part: 1, of: 11 }
-          - { browser: webkit, part: 2, of: 11 }
-          - { browser: webkit, part: 3, of: 11 }
-          - { browser: webkit, part: 4, of: 11 }
-          - { browser: webkit, part: 5, of: 11 }
-          - { browser: webkit, part: 6, of: 11 }
-          - { browser: webkit, part: 7, of: 11 }
-          - { browser: webkit, part: 8, of: 11 }
-          - { browser: webkit, part: 9, of: 11 }
-          - { browser: webkit, part: 10, of: 11 }
-          - { browser: webkit, part: 11, of: 11 }
+          - { browser: chromium, part: 1, of: 8 }
+          - { browser: chromium, part: 2, of: 8 }
+          - { browser: chromium, part: 3, of: 8 }
+          - { browser: chromium, part: 4, of: 8 }
+          - { browser: chromium, part: 5, of: 8 }
+          - { browser: chromium, part: 6, of: 8 }
+          - { browser: chromium, part: 7, of: 8 }
+          - { browser: chromium, part: 8, of: 8 }
+          - { browser: webkit, part: 1, of: 13 }
+          - { browser: webkit, part: 2, of: 13 }
+          - { browser: webkit, part: 3, of: 13 }
+          - { browser: webkit, part: 4, of: 13 }
+          - { browser: webkit, part: 5, of: 13 }
+          - { browser: webkit, part: 6, of: 13 }
+          - { browser: webkit, part: 7, of: 13 }
+          - { browser: webkit, part: 8, of: 13 }
+          - { browser: webkit, part: 9, of: 13 }
+          - { browser: webkit, part: 10, of: 13 }
+          - { browser: webkit, part: 11, of: 13 }
+          - { browser: webkit, part: 12, of: 13 }
+          - { browser: webkit, part: 13, of: 13 }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
