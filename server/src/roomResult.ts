@@ -20,13 +20,16 @@ export interface Change<R> {
   after: R;
 }
 
+/** An act that is refused: the HTTP status and the reason, in English. */
 export type Failure = { ok: false; status: number; error: string };
 
 /** A successful action returns the new room, or the same room for a no-op. */
 export type RoomResult<R> = { ok: true; room: R } | Failure;
 
+/** An act that is allowed, and the room after it. */
 export const done = <R>(room: R): RoomResult<R> => ({ ok: true, room });
 
+/** Makes the failures of one HTTP status. */
 const refusal =
   (status: number) =>
   (error: string): Failure => ({ ok: false, status, error });

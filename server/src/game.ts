@@ -90,12 +90,13 @@ const PAUSE_MAX_S = 60;
 
 /** 'asked' = waiting for an answer, 'on' = the game is paused, 'none' = neither (or it has lapsed) */
 export function pauseState(room: Room, now: number): 'none' | 'asked' | 'on' {
-  const p = room.pause;
-  if (!p || room.status !== 'playing') return 'none';
-  if (p.until === null) return now - p.askedAt < PAUSE_ANSWER_MS ? 'asked' : 'none';
-  return now < p.until ? 'on' : 'none';
+  if (!room.pause || room.status !== 'playing') return 'none';
+  const { askedAt, until } = room.pause;
+  if (until === null) return now - askedAt < PAUSE_ANSWER_MS ? 'asked' : 'none';
+  return now < until ? 'on' : 'none';
 }
 
+/** The room after an act, or why the act is refused. */
 export type Result = RoomResult<Room>;
 type ColorAct = Act<Player>;
 
@@ -109,6 +110,7 @@ export const turnOf = (room: Room): Player => playerAfter(room.moves.length);
 export const colorOf = (room: Room, token: string | undefined): Player | null =>
   PLAYERS.find((color) => tokenMatches(room.tokens[color], token)) ?? null;
 
+/** Does somebody sit there? */
 const isTaken = (room: Room, color: Player): boolean => room.tokens[color] !== '';
 
 /** The state every game of a room starts from. */
@@ -135,14 +137,15 @@ export interface NewRoom {
   minutes: number;
 }
 
-function hostColor(first: First, rnd: number): Player {
-  if (first === 'random') return rnd < 0.5 ? BLACK : WHITE;
+/** The creator's color. `chance` lies between 0 and 1 and decides a random one. */
+function hostColor(first: First, chance: number): Player {
+  if (first === 'random') return chance < 1 / PLAYERS.length ? BLACK : WHITE;
   return first === 'me' ? BLACK : WHITE;
 }
 
-/** A new room holding only its creator. `rnd` decides a random color, so tests can fix it. */
-export function createRoom({ code, hostToken, first, minutes }: NewRoom, now: number, rnd = Math.random()): Room {
-  const host = hostColor(first, rnd);
+/** A new room holding only its creator. `chance` decides a random color, so tests can fix it. */
+export function createRoom({ code, hostToken, first, minutes }: NewRoom, now: number, chance = Math.random()): Room {
+  const host = hostColor(first, chance);
   return {
     ...freshGame(minutes),
     code,
@@ -255,6 +258,7 @@ function notTheirs(askedBy: Player, seat: Player, action: RequestAction): Failur
   return askedBy === seat ? conflict('your opponent has to answer') : null;
 }
 
+/** Asks for the last move back, which only the player who made it may do. */
 function requestUndo(room: Room, seat: Player): Result {
   if (room.moves.length === 0 || turnOf(room) === seat)
     return conflict('you can only take back the move you just played');

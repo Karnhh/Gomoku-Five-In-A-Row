@@ -39,10 +39,11 @@ export function spectatorPoll(watchers: Watchers | undefined, key: string, now: 
   const id = hashToken(key);
   const known = id in all;
   if (known && now - all[id] <= POLL_WRITE_MS) return null;
-  const others = Object.entries(all).filter(([k]) => k !== id);
-  const here = others.filter(([, at]) => now - at <= GONE_MS);
+  const isGone = (at: number) => now - at > GONE_MS;
+  const others = Object.entries(all).filter(([other]) => other !== id);
+  const here = others.filter(([, at]) => !isGone(at));
   if (!known && here.length >= MAX_WATCHERS) return null;
-  const stale = others.filter(([, at]) => now - at > GONE_MS).map(([k]) => k);
+  const stale = others.filter(([, at]) => isGone(at)).map(([other]) => other);
   return { id, stale, next: { ...Object.fromEntries(here), [id]: now } };
 }
 

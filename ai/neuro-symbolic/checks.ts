@@ -29,6 +29,7 @@ export interface PositionFacts {
 /** Result of gate 3: the facts of a possible position, or the rules it breaks. */
 export type Gate3 = { ok: true; facts: PositionFacts } | { ok: false; errors: string[] };
 
+/** The points where a player has a stone. */
 const stonesOf = (board: Board, player: Player): number[] => ALL_CELLS.filter((cell) => board[cell] === player);
 
 /** Rule: black moves first and the players alternate, so black has as many stones as white, or one more. */

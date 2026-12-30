@@ -109,6 +109,7 @@ class GeminiClient {
     throw new VisionError(HTTP.badGateway, 'the picture-reading service refused the request');
   }
 
+  /** Asks one model, without the schema if it refuses that. */
   private async send(model: string, { messages, format, signal }: Question): Promise<Response> {
     const schema = format && !this.refusesSchema.has(model) ? { response_format: format } : undefined;
     const res = await this.post({ model, messages, ...schema }, signal);
@@ -118,6 +119,7 @@ class GeminiClient {
     return this.post({ model, messages }, signal);
   }
 
+  /** The request itself. It ends with the caller's signal, or when the model takes too long. */
   private post(body: object, signal?: AbortSignal): Promise<Response> {
     signal?.throwIfAborted();
     const limit = AbortSignal.timeout(this.options.timeoutMs);

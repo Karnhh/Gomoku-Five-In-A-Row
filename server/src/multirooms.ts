@@ -23,6 +23,7 @@ import { invalid } from './roomResult.ts';
 import { readiness } from './roomRoutes.ts';
 import type { ReadAction, RoomMode } from './roomRoutes.ts';
 
+/** What a player can do, by the last part of the address. */
 const ACTIONS: Record<string, ReadAction<MultiRoom, number>> = {
   ready: readiness(setMultiReady, multiReadyEvents),
   start: () => ({
@@ -43,6 +44,7 @@ const ACTIONS: Record<string, ReadAction<MultiRoom, number>> = {
   'new-game': () => ({ apply: newGameMulti, events: multiReadyEvents }),
 };
 
+/** Rooms for three to eight players, as the routes serve them. */
 export const MULTI_ROOMS: RoomMode<MultiRoom, number> = {
   kind: 'multi',
   seatName: 'seat',

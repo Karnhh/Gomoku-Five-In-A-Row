@@ -80,6 +80,7 @@ export const OFFLINE_SKIP_MS = 30 * SECOND_MS;
 /** …once the turn itself has waited this long */
 export const TURN_GRACE_MS = 15 * SECOND_MS;
 
+/** The room after an act, or why the act is refused. */
 export type MultiResult = RoomResult<MultiRoom>;
 
 /** The seat of the player who created the room. */
@@ -89,9 +90,11 @@ const NOBODY = 0;
 
 const NOT_PLAYING = conflict('game is not in progress');
 
+/** Does somebody sit there? */
 const isTaken = (room: MultiRoom, seat: number): boolean => seat >= HOST && room.tokens[seat] !== '';
 /** Every seat of the room, from 1 on. */
 const seatsOf = ({ players }: MultiRoom): number[] => Array.from({ length: players }, (_, i) => i + HOST);
+/** Does the room play with clocks? */
 const isTimed = ({ minutes = 0 }: MultiRoom): boolean => minutes > 0;
 
 /** The seat `token` holds, or null for a spectator. */
@@ -104,6 +107,7 @@ const joinedCount = (room: MultiRoom): number => seatsOf(room).filter((seat) => 
 /** The board with each stone stored as its seat number. */
 export const boardOf = (room: MultiRoom): number[] => boardFromSeats(room.moves, room.by);
 
+/** Whose turn comes after a seat. */
 const nextActive = (room: MultiRoom, from: number): number => nextActiveSeat(from, room.players, room.out);
 
 /** The state every game of a room starts from. */
@@ -160,6 +164,7 @@ function freshClock(room: MultiRoom): number[] | undefined {
   return [0, ...seatsOf(room).map(() => ms)];
 }
 
+/** Time left right now for every seat (index 0 unused), or undefined without a clock. */
 function remainingClock(room: MultiRoom, now: number): number[] | undefined {
   const clock = room.clock ?? freshClock(room);
   if (!clock || room.status !== 'playing' || room.turnStartedAt === null) return clock;
@@ -167,6 +172,7 @@ function remainingClock(room: MultiRoom, now: number): number[] | undefined {
   return clock.map((ms, seat) => (seat === turn ? timeLeft(ms, turnStartedAt, now) : ms));
 }
 
+/** The room with its next game started: full clocks, and the first mover to move. */
 const begin = (room: MultiRoom, now: number): MultiRoom => ({
   ...room,
   status: 'playing',
@@ -185,6 +191,7 @@ interface Ending {
   winLine?: number[];
 }
 
+/** The room with its game over. */
 const finished = (room: MultiRoom, { winner, reason, winLine }: Ending): MultiRoom => ({
   ...room,
   status: 'finished',
@@ -268,7 +275,7 @@ export function leaveMulti(room: MultiRoom, act: Act): MultiResult {
 function removeSeat(room: MultiRoom, { seat, now }: Act, reason: 'last' | 'time'): MultiRoom {
   const next = { ...room, out: [...room.out, seat] };
   const clock = remainingClock(room, now);
-  const left = seatsOf(room).filter((s) => !next.out.includes(s));
+  const left = seatsOf(room).filter((other) => !next.out.includes(other));
   if (left.length === 1) return finished({ ...next, clock }, { winner: left[0], reason });
   return room.turn === seat ? { ...next, clock, turn: nextActive(next, seat), turnStartedAt: now } : next;
 }
@@ -301,7 +308,7 @@ export function skipOffline(room: MultiRoom, now: number): MultiRoom | null {
 /** The room with a sign of life from one seat. */
 export const seenNow = (room: MultiRoom, { seat, now }: Act): MultiRoom => ({
   ...room,
-  seen: room.seen.map((at, s) => (s === seat ? Math.max(now, at) : at)),
+  seen: room.seen.map((at, other) => (other === seat ? Math.max(now, at) : at)),
 });
 
 /** Older clients can opt into the next game, just like confirming through /ready. */

@@ -7,8 +7,8 @@ export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /** Characters in a room code. */
 export const ROOM_CODE_LENGTH = 5;
 const ROOM_CODE = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
-/** True if `s` can be a room code (two-player or 3–8 player; both kinds share one code space). */
-export const isRoomCode = (s: string): boolean => ROOM_CODE.test(s);
+/** True if a text can be a room code (two-player or 3–8 player; both kinds share one code space). */
+export const isRoomCode = (text: string): boolean => ROOM_CODE.test(text);
 
 // Both room APIs use the same machine-readable reasons. The English message stays for older clients.
 export const ROOM_ERRORS = {
@@ -18,12 +18,14 @@ export const ROOM_ERRORS = {
 
 /** The thinking times a room or a local game may have, in minutes per player; 0 = no clock. */
 export const CLOCK_MINUTES = [0, 3, 5, 10] as const;
+/** True for one of those thinking times. */
 export const isClockMinutes = (minutes: unknown): minutes is number =>
   CLOCK_MINUTES.some((option) => option === minutes);
 
-/** Who moves first, chosen by the player who creates the room. */
 const FIRST_MOVERS = ['me', 'opponent', 'random'] as const;
+/** Who moves first, chosen by the player who creates the room. */
 export type First = (typeof FIRST_MOVERS)[number];
+/** True for one of those choices. */
 export const isFirst = (choice: unknown): choice is First => FIRST_MOVERS.some((option) => option === choice);
 /** Where a room is: waiting for players, in a game, or between games. */
 export type Status = 'waiting' | 'playing' | 'finished';

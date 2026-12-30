@@ -38,21 +38,23 @@ const HALF_SQUARE = 0.5;
 
 /** A place in a plane: in the picture, or on the grid, where (0, 0) is A15 and one square is 1. */
 type XY = readonly [x: number, y: number];
-type Mapping = (p: XY) => XY;
+type Mapping = (place: XY) => XY;
 
 /** Smaller than any pivot of corners that form a board. */
 const NEARLY_ZERO = 1e-12;
 
 /** Solves the linear equations "rows × h = values" by Gauss–Jordan elimination, changing both in place. */
 function solve(rows: number[][], values: number[]): number[] {
-  const n = rows.length;
-  for (let col = 0; col < n; col++) {
+  const size = rows.length;
+  for (let col = 0; col < size; col++) {
     let pivot = col;
-    for (let r = col + 1; r < n; r++) if (Math.abs(rows[r][col]) > Math.abs(rows[pivot][col])) pivot = r;
+    for (let row = col + 1; row < size; row++) {
+      if (Math.abs(rows[row][col]) > Math.abs(rows[pivot][col])) pivot = row;
+    }
     [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
     [values[col], values[pivot]] = [values[pivot], values[col]];
     if (Math.abs(rows[col][col]) < NEARLY_ZERO) throw new Error('degenerate corners');
-    for (let r = 0; r < n; r++) if (r !== col) clearColumn(rows, values, { row: r, col });
+    for (let row = 0; row < size; row++) if (row !== col) clearColumn(rows, values, { row, col });
   }
   return values.map((value, i) => value / rows[i][i]);
 }
@@ -76,13 +78,14 @@ export function homography(from: readonly XY[], to: readonly XY[]): Mapping {
   });
   const [h0, h1, h2, h3, h4, h5, h6, h7] = solve(rows, to.flat());
   return ([x, y]) => {
-    const w = h6 * x + h7 * y + 1;
-    return [(h0 * x + h1 * y + h2) / w, (h3 * x + h4 * y + h5) / w];
+    const depth = h6 * x + h7 * y + 1;
+    return [(h0 * x + h1 * y + h2) / depth, (h3 * x + h4 * y + h5) / depth];
   };
 }
 
 /** Corners as [x, y] pairs, clockwise from the top-left. */
-const cornerXY = (c: Corners): XY[] => [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft].map(([y, x]) => [x, y]);
+const cornerXY = ({ topLeft, topRight, bottomRight, bottomLeft }: Corners): XY[] =>
+  [topLeft, topRight, bottomRight, bottomLeft].map(([y, x]) => [x, y]);
 /** The grid corners in grid coordinates (column, row), in the same order. */
 const GRID_CORNERS: readonly XY[] = [
   [0, 0],
@@ -91,12 +94,12 @@ const GRID_CORNERS: readonly XY[] = [
   [0, LAST],
 ];
 
-/** A board smaller than a tenth of the picture each way is a single square, or a mistake. */
+/** A board smaller than a tenth of the picture (0–1000) each way is a single square, or a mistake. */
 const SMALLEST_AREA = 100 * 100;
 
-/** Do the corners form a convex, clockwise four-sided shape of a reasonable size? */
-export function cornersProblem(c: Corners): string | null {
-  const corners = cornerXY(c);
+/** What is wrong with the corners, or null if they form a convex, clockwise four-sided shape of a reasonable size. */
+export function cornersProblem(found: Corners): string | null {
+  const corners = cornerXY(found);
   const after = (i: number) => corners[i % corners.length];
   const turns = corners.map(([ax, ay], i) => {
     const [bx, by] = after(i + 1);
@@ -118,14 +121,14 @@ export function cornersProblem(c: Corners): string | null {
 }
 
 /** Picture position → grid coordinates (column, row), from 0 to 14 on the grid. */
-export function pictureToGrid(c: Corners): (p: Point) => XY {
-  const toGrid = homography(cornerXY(c), GRID_CORNERS);
+export function pictureToGrid(corners: Corners): (point: Point) => XY {
+  const toGrid = homography(cornerXY(corners), GRID_CORNERS);
   return ([y, x]) => toGrid([x, y]);
 }
 
 /** Grid coordinates (column, row) → picture position [y, x]: to draw the grid the model found, over the picture. */
-export function gridToPicture(c: Corners): (col: number, row: number) => Point {
-  const toPicture = homography(GRID_CORNERS, cornerXY(c));
+export function gridToPicture(corners: Corners): (col: number, row: number) => Point {
+  const toPicture = homography(GRID_CORNERS, cornerXY(corners));
   return (col, row) => {
     const [x, y] = toPicture([col, row]);
     return [y, x];
@@ -147,19 +150,22 @@ export interface PlacedStone {
 export type Gate2 =
   { ok: true; board: number[]; stones: PlacedStone[]; suspects: number[] } | { ok: false; errors: string[] };
 
-const where = (p: Point) => `[${Math.round(p[0])}, ${Math.round(p[1])}]`;
+/** A point as the model writes it, for an answer to the model. */
+const where = ([y, x]: Point) => `[${Math.round(y)}, ${Math.round(x)}]`;
+/** Does a column or row belong to an intersection of the grid? */
 const isOnGrid = (coordinate: number) => coordinate > -HALF_SQUARE && coordinate < LAST + HALF_SQUARE;
 
 /** Puts the stones of one reading on their intersections, and remembers which are taken. */
 class StonePlacer {
   readonly stones: PlacedStone[] = [];
   readonly errors: string[] = [];
-  private readonly toGrid: (p: Point) => XY;
+  private readonly toGrid: (point: Point) => XY;
 
-  constructor(toGrid: (p: Point) => XY) {
+  constructor(toGrid: (point: Point) => XY) {
     this.toGrid = toGrid;
   }
 
+  /** Adds the stone to `stones`, or the reason why it has no place to `errors`. */
   place(color: Player, point: Point): void {
     const [x, y] = this.toGrid(point);
     const [col, row] = [Math.round(x), Math.round(y)];
@@ -169,10 +175,12 @@ class StonePlacer {
     else this.stones.push(stone);
   }
 
+  /** The error for a stone that is not on the grid. */
   private outside(stone: PlacedStone): string {
     return `The ${this.name(stone)} is outside the grid. Leave out stones that are not on the grid, or check the corners.`;
   }
 
+  /** Why a stone on the grid cannot stay where it is, or null. */
   private problemOf(stone: PlacedStone): string | null {
     const label = cellLabel(stone.cell);
     if (stone.offset > MAX_OFFSET)
@@ -186,6 +194,7 @@ class StonePlacer {
     return null;
   }
 
+  /** What an error calls a stone. */
   private name({ color, point }: PlacedStone): string {
     return `${color === BLACK ? 'black' : 'white'} stone at ${where(point)}`;
   }
@@ -193,8 +202,8 @@ class StonePlacer {
 
 /** Gate 2: put every stone on an intersection, or explain why that is not possible. */
 export function placeStones({ corners, black, white }: PointReading): Gate2 {
-  const bad = cornersProblem(corners);
-  if (bad) return { ok: false, errors: [bad] };
+  const problem = cornersProblem(corners);
+  if (problem) return { ok: false, errors: [problem] };
   let placer: StonePlacer;
   try {
     placer = new StonePlacer(pictureToGrid(corners));

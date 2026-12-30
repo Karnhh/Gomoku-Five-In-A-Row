@@ -37,6 +37,7 @@ function rematchEvents({ before, after }: RoomChange, act: ColorAct): LogEvent[]
   return before.rematchBy === after.rematchBy ? [] : [simpleEvent(after, 'rematch_request', act)];
 }
 
+/** What a player can do, by the last part of the address. */
 const ACTIONS: Record<string, ReadAction<Room, Player>> = {
   ready: readiness(setReady, ({ after }, act) =>
     after.status === 'playing' ? [simpleEvent(after, 'start', act)] : [],
@@ -68,6 +69,7 @@ const ACTIONS: Record<string, ReadAction<Room, Player>> = {
   rematch: () => ({ apply: rematch, events: rematchEvents }),
 };
 
+/** Rooms for two players, as the routes serve them. */
 export const TWO_PLAYER_ROOMS: RoomMode<Room, Player> = {
   kind: 'two',
   seatName: 'color',

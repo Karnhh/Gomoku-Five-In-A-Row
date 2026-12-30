@@ -8,11 +8,15 @@ import type { MultiRoom } from './multigame.ts';
 import type { RoomKind } from './roomCodes.ts';
 import type { Act } from './roomResult.ts';
 
+/** A room of either kind, as it is stored. */
 export type LiveRoom = Room | MultiRoom;
 
 const isMulti = (room: LiveRoom): room is MultiRoom => 'players' in room;
+/** Which kind of room this is. */
 export const kindOf = (room: LiveRoom): RoomKind => (isMulti(room) ? 'multi' : 'two');
+/** The room if it is one for two players, else null. */
 export const asTwo = (room: LiveRoom | null | undefined): Room | null => (room && !isMulti(room) ? room : null);
+/** The room if it is one for three to eight players, else null. */
 export const asMulti = (room: LiveRoom | null | undefined): MultiRoom | null => (room && isMulti(room) ? room : null);
 
 /** The fields a game write stores. */

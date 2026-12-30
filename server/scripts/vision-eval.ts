@@ -57,24 +57,31 @@ interface Row {
   missedPoints: string;
 }
 
+/** Ends the script with a reason. */
 function stop(reason: string): never {
   console.error(reason);
   process.exit(1);
 }
 
+/** Thrown instead of a call beyond the limit. */
 class OutOfCalls extends Error {}
 
 /** The model under test, asked at most `maxCalls` times in all. */
 class CountedModel {
-  calls = 0;
+  private asked = 0;
+
+  /** how often the model has been asked */
+  get calls(): number {
+    return this.asked;
+  }
 
   /** A fresh one for every picture: the stand-in model counts its tries. */
   forPicture(): ModelCall {
     const model = useMock ? mockModel() : modelFromEnv().model;
     if (!model) stop('No model: put GEMINI_API_KEY in server/.env, or run with --mock.');
     return (messages, format) => {
-      if (this.calls >= maxCalls) throw new OutOfCalls(`stopped: ${MAX_CALLS}${maxCalls} reached`);
-      this.calls++;
+      if (this.asked >= maxCalls) throw new OutOfCalls(`stopped: ${MAX_CALLS}${maxCalls} reached`);
+      this.asked++;
       return model(messages, format);
     };
   }
@@ -84,6 +91,7 @@ const withoutExtension = (file: string) => file.slice(0, -extname(file).length);
 const typeOf = (file: string): string | undefined => MIME[extname(file).toLowerCase()];
 const dataUrl = (file: string) => `data:${typeOf(file)};base64,${readFileSync(file).toString('base64')}`;
 
+/** The right answer that comes with a picture. */
 function readTruth(file: string): number[] {
   const board = rowsToBoard(readFileSync(file, 'utf8').split(/\r?\n/));
   return board ?? stop(`${basename(file)}: must be 15 lines of 15 characters (".", "X", "O")`);
@@ -108,11 +116,12 @@ function firstBoard(attempts: readonly Attempt[]): Board | null {
   return placed?.ok ? placed.board : null;
 }
 
+/** Compares a reading with the right answer. */
 function rowFor(picture: string, truth: Board, { board, suspects, reading }: BoardFromPicture): Row {
   const { attempts } = reading;
   const first = firstBoard(attempts);
   const wrong = board && compareReadings(board, truth);
-  const missed = wrong && wrong.filter((cell) => !suspects.includes(cell));
+  const missed = wrong?.filter((cell) => !suspects.includes(cell)) ?? null;
   const failures = (gate: number) => attempts.filter((attempt) => attempt.failedGate === gate).length;
   return {
     picture,
@@ -123,10 +132,10 @@ function rowFor(picture: string, truth: Board, { board, suspects, reading }: Boa
     failedGate2: failures(2),
     failedGate3: failures(3),
     finalValid: board !== null,
-    finalWrong: wrong && wrong.length,
+    finalWrong: wrong?.length ?? null,
     suspects: suspects.length,
     wrongFlagged: wrong && missed && wrong.length - missed.length,
-    wrongMissed: missed && missed.length,
+    wrongMissed: missed?.length ?? null,
     missedPoints: (missed ?? []).map(cellLabel).join(' '),
   };
 }
@@ -154,6 +163,7 @@ async function readPictures(model: CountedModel): Promise<{ rows: Row[]; answere
 
 const NONE = '-';
 
+/** A row as it is printed. */
 const tableRow = (row: Row) => ({
   picture: row.picture,
   'try 1 usable': row.firstTryValid,
@@ -169,6 +179,7 @@ const tableRow = (row: Row) => ({
   'wrong & missed': row.wrongMissed ?? NONE,
 });
 
+/** The totals over all pictures. */
 function summaryOf(rows: readonly Row[], answeredBy: ReadonlySet<string>, modelCalls: number) {
   const sum = (count: (row: Row) => number | null) => rows.reduce((total, row) => total + (count(row) ?? 0), 0);
   const { kind, models } = modelFromEnv();
@@ -186,9 +197,10 @@ function summaryOf(rows: readonly Row[], answeredBy: ReadonlySet<string>, modelC
   };
 }
 
+/** The rows as comma-separated text, under the names of their columns. */
 const csv = (rows: readonly Row[]): string =>
   [Object.keys(rows[0]), ...rows.map((row) => Object.values(row).map((value) => JSON.stringify(value ?? '')))]
-    .map((line) => line.join(',') + '\n')
+    .map((line) => `${line.join(',')}\n`)
     .join('');
 
 const model = new CountedModel();
@@ -197,6 +209,6 @@ if (!rows.length) stop('No picture was read.');
 console.table(rows.map(tableRow));
 const summary = summaryOf(rows, answeredBy, model.calls);
 console.log(summary);
-writeFileSync(join(DIR, 'results.json'), JSON.stringify({ summary, rows }, null, 2) + '\n');
+writeFileSync(join(DIR, 'results.json'), `${JSON.stringify({ summary, rows }, null, 2)}\n`);
 writeFileSync(join(DIR, 'results.csv'), csv(rows));
 console.log(`saved ${join(DIR, 'results.json')} and results.csv`);

@@ -30,9 +30,11 @@ interface PictureToRead {
 
 const NOT_A_PICTURE = 'image must be a PNG, JPEG or WebP data URL';
 
+/** Is this a board of two players, whatever the browser sent? */
 const isBoard = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.length === CELLS && value.every((v) => v === EMPTY || isPlayer(v));
+  Array.isArray(value) && value.length === CELLS && value.every((stone) => stone === EMPTY || isPlayer(stone));
 
+/** The model this request may use. Throws a VisionError if there is none, or if the browser expected another one. */
 function allowedModel(req: Request, { kind, model }: VisionConfig): ModelCall {
   const expected: unknown = req.body?.expectedMode;
   // Old clients can still try the mock. No request can reach Google without explicit intent.
@@ -45,6 +47,7 @@ function allowedModel(req: Request, { kind, model }: VisionConfig): ModelCall {
   return model;
 }
 
+/** What the browser sent, checked. Throws a VisionError if it is no picture. */
 function pictureOf(req: Request): PictureToRead {
   const { image, previous = null }: Record<string, unknown> = req.body ?? {};
   if (typeof image !== 'string') throw new VisionError(HTTP.badRequest, NOT_A_PICTURE);

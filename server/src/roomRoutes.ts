@@ -75,6 +75,7 @@ const ATTEMPTS = MAX_PLAYERS;
 /** How many codes are tried for a new room before giving up: almost all are free. */
 const CODE_ATTEMPTS = 5;
 
+/** Was a request refused before any room was looked at? */
 const isFailure = (result: object): result is Failure => 'error' in result;
 
 /** The action behind /ready, in both kinds of room. */
@@ -89,6 +90,7 @@ export const readiness =
     return { apply: (room, act) => setReady(room, act, { ready, game }), events };
   };
 
+/** The routes of one kind of room. */
 export class RoomRoutes<R extends LiveRoom, Seat extends number> {
   private readonly mode: RoomMode<R, Seat>;
   private readonly store: RoomStore;
@@ -127,6 +129,7 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
     return router;
   }
 
+  /** POST /: a new room, under the first code that is free. */
   private async create(req: Request, res: Response): Promise<Response> {
     const { kind, plan, seatOf, seatName } = this.mode;
     const planned = plan(req.body ?? {});
@@ -143,8 +146,10 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
     return res.status(HTTP.unavailable).json({ error: 'could not allocate a room code' });
   }
 
-  // Presence is part of the decision to skip a turn. If the decision loses
-  // a race with a returning player, retry recalculates from a new snapshot.
+  /**
+   * GET /:code. Presence is part of the decision to skip a turn. If the decision loses
+   * a race with a returning player, retry() recalculates from a new snapshot.
+   */
   private poll(req: Request, res: Response): Promise<Response> {
     const { seatOf, view } = this.mode;
     const key = tokenOf(req);
@@ -156,6 +161,7 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
     });
   }
 
+  /** POST /:code/join: a seat, or a place among the spectators. */
   private join(req: Request, res: Response): Promise<Response> {
     const { seatOf, seatName, join, joinEvent } = this.mode;
     // A browser can repeat a lost join with its original key and recover the same seat.
@@ -176,6 +182,7 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
     });
   }
 
+  /** POST /:code/<action>: something that only a player may do. */
   private act(req: Request, res: Response, read: ReadAction<R, Seat>): Promise<Response> | Response {
     const { seatOf, view, noteSeen } = this.mode;
     const action = read(req.body ?? {});

@@ -25,6 +25,7 @@ export const MOCK_CORNERS: Corners = {
 
 const toPicture = gridToPicture(MOCK_CORNERS);
 const TENTHS = 10;
+/** Models answer with one decimal at most. */
 const round = ([y, x]: Point): Point => [Math.round(y * TENTHS) / TENTHS, Math.round(x * TENTHS) / TENTHS];
 
 /** The answer for a board. A stone of `nudged`, by its label, is pointed at a fraction of a square too far right. */

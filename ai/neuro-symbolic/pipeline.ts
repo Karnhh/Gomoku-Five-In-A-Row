@@ -32,8 +32,8 @@ export type ModelReply = string | { text: string; model: string };
 /** Ask the model; `format` is the answer shape, for providers that can enforce it. */
 export type ModelCall = (messages: ChatMessage[], format?: ResponseFormat, signal?: AbortSignal) => Promise<ModelReply>;
 
-const textOf = (r: ModelReply) => (typeof r === 'string' ? r : r.text);
-const modelOf = (r: ModelReply) => (typeof r === 'string' ? null : r.model);
+const textOf = (reply: ModelReply) => (typeof reply === 'string' ? reply : reply.text);
+const modelOf = (reply: ModelReply) => (typeof reply === 'string' ? null : reply.model);
 
 /** Answers asked for per picture before giving up. */
 export const MAX_TRIES = 3;
@@ -68,12 +68,14 @@ export interface ReadOutcome {
   attempts: Attempt[];
 }
 
+/** What the model is told about its answer. */
 function feedbackText(errors: string[]): string {
-  return (
-    'Your answer cannot be right:\n- ' +
-    errors.join('\n- ') +
-    '\nLook at the picture again and send the whole corrected JSON, in the same shape.'
-  );
+  const problems = errors.map((error) => `- ${error}`);
+  return [
+    'Your answer cannot be right:',
+    ...problems,
+    'Look at the picture again and send the whole corrected JSON, in the same shape.',
+  ].join('\n');
 }
 
 type Accepted = Omit<ReadOutcome, 'attempts'>;

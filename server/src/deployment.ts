@@ -8,6 +8,6 @@ export type DeployEnv = 'production' | 'preview' | 'development' | 'local';
 
 /** The DeployEnv of this process, from VERCEL_ENV. */
 export function deployEnv(env: NodeJS.ProcessEnv = process.env): DeployEnv {
-  const v = env.VERCEL_ENV;
-  return v === 'production' || v === 'preview' || v === 'development' ? v : 'local';
+  const { VERCEL_ENV: name } = env;
+  return name === 'production' || name === 'preview' || name === 'development' ? name : 'local';
 }

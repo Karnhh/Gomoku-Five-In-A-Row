@@ -36,6 +36,7 @@ function allowedOrigins(): string[] {
   return deployEnv() === 'production' ? own : [...DEVELOPMENT_ORIGINS, ...own];
 }
 
+/** Middleware that answers nobody outside the country where the site is open. */
 function refuseShutOut(req: Request, res: Response, next: NextFunction): void {
   if (shutOut(req)) res.status(HTTP.unavailableHere).json({ error: 'this site is only open in Thailand for now' });
   else next();
