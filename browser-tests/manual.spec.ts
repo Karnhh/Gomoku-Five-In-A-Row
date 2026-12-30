@@ -112,3 +112,49 @@ test('Undo stays at the board whatever is open below it', async ({ visit }) => {
   await undo.click();
   await expect(reader.stones).toHaveCount(0);
 });
+
+test('a search without a match says so, and an emptied one shows all topics again', async ({ visit }) => {
+  const reader = await visit({ lang: 'ar' });
+  const { page } = reader;
+  await page.goto('/manual');
+  await settled(page);
+  const topics = page.locator('main .toc a');
+  const all = await topics.count();
+  await page.locator('.help-search').fill('qqqq');
+  await expect(topics).toHaveCount(0);
+  await expect(reader.shows('manual.noMatchingTopics')).toBeVisible();
+  await page.locator('.help-search').fill('');
+  await expect(topics).toHaveCount(all);
+});
+
+test('sections open and close smoothly where the styles alone cannot do it', async ({ visit }) => {
+  const reader = await visit({ reducedMotion: 'no-preference' });
+  const { page } = reader;
+  // a browser like Safari 17, which cannot animate to the height that a text needs
+  await page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS) as (...rule: string[]) => boolean;
+    CSS.supports = (...rule: string[]) => !rule[0].includes('interpolate-size') && supports(...rule);
+  });
+  await page.goto('/analyze');
+  const box = page.locator('.workspace > .help');
+  const summary = box.locator('summary');
+  const height = () => box.evaluate((element) => element.getBoundingClientRect().height);
+  const closed = await height();
+  await summary.click();
+  await expect(box).toHaveAttribute('open', '');
+  await expect(box).not.toHaveAttribute('style', /overflow/);
+  const opened = await height();
+  expect(opened).toBeGreaterThan(closed + 20);
+
+  await reader.pause();
+  // twice in a row: halfway through closing it opens again
+  await summary.evaluate((element: HTMLElement) => element.click());
+  await page.waitForTimeout(60);
+  await summary.evaluate((element: HTMLElement) => element.click());
+  await expect.poll(height).toBe(opened);
+  await expect(box).toHaveAttribute('open', '');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(box).not.toHaveAttribute('open');
+  await expect.poll(height).toBe(closed); // the browser of this test has its own way as well, and takes longer
+});
