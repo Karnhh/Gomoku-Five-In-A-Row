@@ -124,28 +124,28 @@
   font-weight: 400;
   font-display: swap;
   src: url('./marked-letters/marked-letters-400.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D;
+  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 500;
   font-display: swap;
   src: url('./marked-letters/marked-letters-500.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D;
+  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 600;
   font-display: swap;
   src: url('./marked-letters/marked-letters-600.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D;
+  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 700;
   font-display: swap;
   src: url('./marked-letters/marked-letters-700.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D;
+  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Greek';
@@ -317,6 +317,34 @@
     local('BanglaSangamMN-Bold'),
     url('@fontsource/noto-sans-bengali/files/noto-sans-bengali-bengali-600-normal.woff2') format('woff2');
   unicode-range: U+0980-09FF, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Gujarati';
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local('KohinoorGujarati-Regular'),
+    local('NotoSansGujarati-Regular'),
+    local('Noto Sans Gujarati'),
+    local('Nirmala UI'),
+    local('GujaratiSangamMN'),
+    url('@fontsource/noto-sans-gujarati/files/noto-sans-gujarati-gujarati-400-normal.woff2') format('woff2');
+  unicode-range: U+0A80-0AFF, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Gujarati';
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local('KohinoorGujarati-Semibold'),
+    local('KohinoorGujarati-Bold'),
+    local('NotoSansGujarati-SemiBold'),
+    local('NotoSansGujarati-Bold'),
+    local('Noto Sans Gujarati Bold'),
+    local('Nirmala UI Bold'),
+    local('GujaratiSangamMN-Bold'),
+    url('@fontsource/noto-sans-gujarati/files/noto-sans-gujarati-gujarati-600-normal.woff2') format('woff2');
+  unicode-range: U+0A80-0AFF, U+0964-0965, U+200C-200D, U+25CC;
 }
 @font-face {
   font-family: 'Gurmukhi';

@@ -49,7 +49,7 @@ export interface Language {
   letters?: string;
   /** A language that writes numbers the same way, for browsers that do not know this one. */
   numbersLike?: string;
-  /** A language with the same plural forms, if browsers have no plural rules for this one. */
+  /** The language whose plural forms the texts have, if a browser has no rules for this one or different ones. */
   pluralsLike?: string;
   /** What its letters or words ask of the page. */
   traits?: readonly Trait[];
@@ -126,6 +126,12 @@ export const allLanguages = [
   },
   { code: 'gl', name: 'Galego', numbersLike: 'de', traits: ['small-tables', 'smaller-tables', 'paired-modes'] }, // 1.234,5; Chrome does not know it
   { code: 'sv', name: 'Svenska' },
+  {
+    code: 'no',
+    otherTags: ['nb', 'nn'], // who reads Nynorsk reads Bokmål too
+    name: 'Norsk (bokmål)',
+    english: 'Norwegian (Bokmål)',
+  },
   { code: 'fi', name: 'Suomi', traits: [...LONG_WORDS, 'paired-modes'] },
   { code: 'is', name: 'Íslenska', numbersLike: 'de', pluralsLike: 'is', traits: [...LONG_WORDS, 'paired-modes'] }, // 1.234,5
   { code: 'cy', name: 'Cymraeg', letters: 'aŵ', numbersLike: 'en-GB' }, // 1,234.5; Chrome does not know it
@@ -144,6 +150,21 @@ export const allLanguages = [
   { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)', traits: LONG_WORDS },
   { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de', traits: [...LONG_WORDS, 'paired-modes-small'] }, // 1.234,5; Chrome does not know it
   { code: 'ru', name: 'Русский', letters: 'aи', traits: [...LONG_WORDS, 'paired-modes-small'] },
+  {
+    code: 'be',
+    name: 'Беларуская',
+    letters: 'aи',
+    numbersLike: 'ru', // 10 000 and 0,45; Chrome does not know it
+    traits: [...LONG_WORDS, 'paired-modes-small'],
+  },
+  {
+    code: 'ce', // the spelling of 2020, "йу" and not "ю"
+    name: 'Нохчийн',
+    english: 'Chechen',
+    letters: 'aиӀ',
+    numbersLike: 'ru-u-nu-latn', // 10 000 and 0,45, which Safari would write 10,000 and 0.45
+    traits: [...LONG_WORDS, 'paired-modes'],
+  },
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'it', name: 'Italiano' },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
@@ -452,6 +473,15 @@ export const allLanguages = [
     traits: [...LONG_WORDS, 'paired-modes'],
   },
   {
+    code: 'ndc-ZW',
+    otherTags: ['ndc'], // also of Mozambique, where the spelling differs a little
+    name: 'ChiNdau',
+    english: 'Ndau',
+    numbersLike: 'en-GB', // 1,234.5
+    pluralsLike: 'de', // one and more
+    traits: [...LONG_WORDS, 'paired-modes'],
+  },
+  {
     code: 'tn',
     name: 'Setswana',
     english: 'Tswana',
@@ -472,6 +502,7 @@ export const allLanguages = [
   { code: 'hi', name: 'हिन्दी', traits: ['natural-spacing'] },
   { code: 'mr', name: 'मराठी', numbersLike: 'mr-u-nu-deva', traits: ['natural-spacing'] },
   { code: 'bn', name: 'বাংলা', numbersLike: 'bn-u-nu-beng', traits: ['natural-spacing'] },
+  { code: 'gu', name: 'ગુજરાતી', traits: ['natural-spacing'] },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva', traits: ['smaller-tables', 'natural-spacing'] },
   {
     code: 'bho',
@@ -508,6 +539,14 @@ export const allLanguages = [
     traits: ['natural-spacing'],
   },
   // Konkani counts in lakhs, 12,34,567.8; not every browser knows
+  {
+    code: 'sa',
+    name: 'संस्कृतम्',
+    english: 'Sanskrit',
+    numbersLike: 'mr-u-nu-deva', // १,२३४.५
+    pluralsLike: 'iu', // one, two and more, as its nouns have it
+    traits: [...LONG_WORDS, 'natural-spacing'],
+  },
   {
     code: 'kok',
     name: 'कोंकणी',
@@ -760,6 +799,14 @@ export const allLanguages = [
     traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu', 'natural-spacing'],
   },
   {
+    code: 'pam',
+    name: 'Kapampangan',
+    english: 'Kapampangan',
+    numbersLike: 'en-GB', // 1,234.5
+    pluralsLike: 'de', // one and more
+    traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu-window'],
+  },
+  {
     code: 'bua',
     name: 'Буряад',
     english: 'Buryat',
@@ -842,6 +889,13 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
   {
+    code: 'pap', // the spelling of Curaçao and Bonaire
+    name: 'Papiamentu',
+    english: 'Papiamento',
+    numbersLike: 'nl', // 1.234,5
+    traits: ['small-tables', 'paired-modes-small'],
+  },
+  {
     code: 'nhe',
     name: 'Nahuatl',
     english: 'Nahuatl (Eastern Huasteca)',
@@ -864,6 +918,24 @@ export const allLanguages = [
     numbersLike: 'es-MX', // 1,234.5
     pluralsLike: 'id', // one form: a noun after a number stays as it is
     traits: ['small-tables', ...PAIRED_MODES],
+  },
+  {
+    code: 'mam',
+    name: 'Qyol Mam',
+    english: 'Mam',
+    letters: 'aẍ',
+    numbersLike: 'es-MX', // 1,234.5
+    pluralsLike: 'de', // one and more
+    traits: ['small-tables', ...PAIRED_MODES],
+  },
+  {
+    code: 'qu', // of Ayacucho, whose spelling has no marks for the sounds that only Cuzco and Bolivia have
+    otherTags: ['quy', 'quz'],
+    name: 'Runasimi',
+    english: 'Quechua',
+    numbersLike: 'es-MX', // 1,234.5
+    pluralsLike: 'de', // one and more; Safari knows a single form
+    traits: [...LONG_WORDS, ...PAIRED_MODES],
   },
   {
     code: 'egy-Egyp',

@@ -56,6 +56,11 @@ const tamazight = (of: string, labels: string): LineRules => ({
   numbers: [[new RegExp(`(${DIGIT}) ${of} (?=\\p{L})`, 'gu'), `$1${NBSP}${of}${NBSP}`], labeled(labels)],
 });
 
+/** Kapampangan joins a number to what it counts by a little word, "5 a batu". */
+const KAPAMPANGAN: LineRules = {
+  numbers: [[new RegExp(`(${DIGIT}) a (?=\\p{L})`, 'gu'), `$1${NBSP}a${NBSP}`], counted('px|ms|s|min')],
+};
+
 /** Tumbuka puts a number behind its noun, "malibwe 5"; it is spelled with c and ŵ or, in the older way, with ch and b. */
 const TUMBUKA: LineRules = {
   numbers: [
@@ -125,6 +130,9 @@ const notLast = (letters: string): Rule => [
   (_, before, words) => before + String(words).replaceAll(' ', NBSP),
 ];
 
+/** A dash between two parts of a sentence never starts a line. */
+const DASH_LAST: Rule = [/ (?=[—–] )/g, NBSP];
+
 /** Languages that put endings upon endings: long words may be divided between syllables, three signs from either end. */
 const divided = (rule: Rule, labels?: string): LineRules => ({ ...bothSides(labels), words: [rule] });
 /** Behind a vowel or a vowel and a consonant, in front of one consonant with its vowel. */
@@ -137,8 +145,11 @@ const BASAHAN_SYLLABLE = between([['[\\u1700-\\u1714]{3}', '[\\u1700-\\u1711](?!
 /** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
 const BASQUE_SYLLABLE = between([['\\p{L}{2}[aeiou][nszlr]?', '(?:t[sxz]|rr|[^aeiou\\P{L}])[aeiou]\\p{L}']], 'll|rr');
 /** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
-const KONKANI_AKSHARA = between([
-  ['[\\p{L}\\p{M}]{2}(?![\\u0ccd\\u0d4d\\u{1163f}])[\\p{L}\\p{M}]', '(?![\\u0d7a-\\u0d7f])\\p{L}[\\p{L}\\p{M}]{2}'],
+const AKSHARA = between([
+  [
+    '[\\p{L}\\p{M}]{2}(?![\\u094d\\u0ccd\\u0d4d\\u{1163f}])[\\p{L}\\p{M}]',
+    '(?![\\u0d7a-\\u0d7f])\\p{L}[\\p{L}\\p{M}]{2}',
+  ],
 ]);
 /** Behind a vowel, or behind one of two consonants. A doubled letter or one with an h is one consonant. */
 const KONKANI_SYLLABLE = between([
@@ -160,6 +171,20 @@ const NAHUATL_SYLLABLE = between(
 const ICELANDIC_SYLLABLE = between([
   ['\\p{L}{2}[aáeéiíoóuúyýæö](?:([^aáeéiíoóuúyýæö\\P{L}])\\1|[^aáeéiíoóuúyýæö\\P{L}])', '[aiu]\\p{L}{2}'],
 ]);
+
+/**
+ * Behind a vowel, or behind one of two consonants. The soft sign belongs to a vowel, "хьаьрк", and the palochka and the
+ * signs belong to a consonant, "тӀ", "къ", "кхь".
+ */
+const CHECHEN_CONSONANT = '(?:кх|[^аеёиоуыэюяьъӀ\\P{L}])[ьъӀ]?';
+const CHECHEN_SYLLABLE = between(
+  [[`\\p{L}{2}[аеёиоуыэюя]ь?(?:${CHECHEN_CONSONANT})?`, `${CHECHEN_CONSONANT}[аеёиоуыэюя]\\p{L}`]],
+  'кх|\\p{L}[ьъӀ]',
+);
+/** Behind a vowel, or behind one of two consonants. "дз" and "дж" are one sound, and "ь" stays with its consonant. */
+const BELARUSIAN_SYLLABLE = syllables('аеёіоуыэюя', '(?:д[зж]|[^аеёіоуыэюяь\\P{L}])ь?', 'д[зж]|\\p{L}ь');
+/** Behind a vowel, or behind the consonant that closes the syllable. "ch" and "ll" are one sound. */
+const QUECHUA_SYLLABLE = syllables('aiueoáéíóú', '(?:ch|ll|[^aiueoáéíóú\\P{L}])', 'ch|ll');
 
 const KONKANI: LineRules = {
   // a case ending behind Latin letters: "AI क", "MAX चे"
@@ -215,6 +240,12 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
     words: [join(/([\u1b00-\u1b44])(?=\p{L}\u1b44(?!\p{L}))/gu)],
     ownFullStop: true,
   },
+  be: {
+    ...bothSides(
+      '[Гг]улец|[Рр]аздзел\\p{L}*|[Пп]раверк\\p{L}*|[Сс]проб\\p{L}*|[Гг]лыбін\\p{L}*|[Гг]лав\\p{L}*|[Кк]рок|[Лл]іст\\p{L}*',
+    ),
+    words: [notLast('абжзійоуўя'), DASH_LAST, BELARUSIAN_SYLLABLE],
+  },
   bem: divided(BEMBA_SYLLABLE, '[Kk]ateya'),
   bho: SENTENCES,
   'bho-Kthi': SENTENCES,
@@ -233,6 +264,10 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   dz: TIBETAN,
   'dz-x-joyig': TIBETAN,
   bua: divided(syllables('аэиоуүөыеёюя'), '[Нн]аадагша'),
+  ce: {
+    ...bothSides('[Лл]овзархо|[Тт]аллам|[Хх]ьажар|[Гг]Ӏулч'),
+    words: [DASH_LAST, CHECHEN_SYLLABLE],
+  },
   chk: bothSides('[Cc]hon urumwot'),
   ckb: bothSides('یاریزانی'),
   cnh: {
@@ -355,6 +390,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   },
   'fr-Dupl': SENTENCES,
   gl: bothSides('[Xx]ogador'),
+  gu: bothSides('ખેલાડી|વિભાગ|ભાગ|તપાસ|પ્રયાસ|ઊંડાઈ|પ્રકરણ|પગલું|પાંદડું'),
   ha: divided(syllables('aeiou', '(?:sh|ts|[^aeiou\\P{L}])', 'sh|ts'), '[Ɗɗ]an wasa|[Tt]antancewa|na'),
   hi: { ...bothSides('खिलाड़ी|भाग|जाँच|कोशिश|गहराई|अध्याय|कदम'), ownFullStop: true },
   iba: bothSides('[Pp]emain'),
@@ -370,13 +406,17 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   kok: KONKANI,
   'kok-x-kandevi': KONKANI,
   'kok-Arab': BOTH_SIDES,
-  'kok-Knda': divided(KONKANI_AKSHARA),
+  'kok-Knda': divided(AKSHARA),
   'kok-Latn': divided(KONKANI_SYLLABLE),
-  'kok-Mlym': divided(KONKANI_AKSHARA),
-  'kok-Modi': divided(KONKANI_AKSHARA),
+  'kok-Mlym': divided(AKSHARA),
+  'kok-Modi': divided(AKSHARA),
   ky: divided(syllables('аоуыэеиөүёюя'), '[Оо]юнчу'),
   ltg: divided(syllables('aāeēiīoōuūy'), '[Ss]pēlātuojs'),
   mai: SENTENCES,
+  mam: {
+    ...bothSides('[Aa]jsaqchal|[Nn]iky’ib’eb’il|[Mm]aj|[Pp]aso|[Cc]apítulo|[Tt]xol'),
+    words: [join(/((?:^|[^\p{L}’])[ktx]-)(?=\p{L})/giu)], // a letter in front of a word: "t-xaq", "k-elil"
+  },
   mh: bothSides('[Rr]i-ikkure'),
   mi: bothSides('[Kk]aitākaro'),
   mk: divided(syllables('аеиоу'), '[Ии]грач'),
@@ -389,9 +429,12 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  // a number stands behind what it counts: "matanho 5"
+  'ndc-ZW': { words: [SWAHILI_SYLLABLE], numbers: [counted('px|ms|s'), WITH_LAST] },
   nhe: divided(NAHUATL_SYLLABLE, '[Mm]ahuiltijquetl'),
   nl: DUTCH,
   'nl-Latf': DUTCH,
+  no: bothSides('[Ss]piller|[Kk]ontroll|[Dd]el|[Ff]orsøk|[Dd]ybde|[Kk]apittel|[Ss]teg'),
   nus: NUER,
   'nus-Arab': NUER,
   pa: SENTENCES,
@@ -399,12 +442,19 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
   'pa-Deva': SENTENCES,
   'pa-Latn': BOTH_SIDES,
   'pa-Mahj': SENTENCES,
+  pam: { ...KAPAMPANGAN, words: [syllables('aeiou', '(?:ng|[^aeiou\\P{L}])', 'ng')] },
+  pap: bothSides('[Hh]ungadó|[Kk]ontrol|[Pp]arti|[Pp]urba|[Pp]rofundidat|[Kk]apítulo|[Pp]aso|[Bb]lachi'),
   pl: { words: [notLast('aiouwz')] },
   'pt-BR': bothSides('[Jj]ogador|[Ss]eção|[Vv]erificação|[Tt]entativa|[Pp]rofundidade|[Cc]apítulo|[Pp]asso'),
+  qu: divided(QUECHUA_SYLLABLE, '[Pp]ukllaq|[Qq]awapay|[Kk]uti|[Cc]apítulo|[Tt]atki|[Rr]aki'),
   ru: {
     ...bothSides('[Ии]грок|[Рр]аздел\\p{L}*|[Пп]роверк\\p{L}*|[Пп]опытк\\p{L}*|[Гг]лубин\\p{L}*|[Гг]лав\\p{L}*|[Шш]аг'),
-    // nor does a dash start a line
-    words: [notLast('авикосуя'), [/ (?=—)/g, NBSP], syllables('аеёиоуыэюя')],
+    words: [notLast('авикосуя'), DASH_LAST, syllables('аеёиоуыэюя')],
+  },
+  sa: {
+    ...bothSides('क्रीडकः|परीक्षा|प्रयत्नः|भागः|भागे|अध्यायः|पदम्|गहनता'),
+    words: [DASH_LAST, AKSHARA],
+    ownFullStop: true,
   },
   sat: {
     ownFullStop: true,

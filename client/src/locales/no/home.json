@@ -1,0 +1,11 @@
+{
+  "tagline": "Legg steiner etter tur på et brett med 15 × 15 linjer.\nFå fem på rad i en hvilken som helst retning, og du vinner.",
+  "taglineNarrow": "Legg steiner etter tur\npå et brett med 15 × 15 linjer.\nFå fem på rad i en hvilken\nsom helst retning, og du vinner.",
+  "fiveInRow": "Fem på rad",
+  "playNow": "Spill nå",
+  "exampleGame": "Et eksempelparti",
+  "pauseGameReplay": "Sett avspillingen på pause",
+  "resumeGameReplay": "Fortsett avspillingen",
+  "gameReplay": "Avspilling av partiet",
+  "move": "Trekk {move}"
+}
