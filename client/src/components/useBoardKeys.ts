@@ -1,8 +1,10 @@
+// Playing with the keyboard.
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { CENTER, SIZE, colOf, idx, rowOf } from '@gomoku/shared/rules';
 import type { View } from '../data/positions.ts';
 
+/** Where the focus may go unless only a part of the board is shown. */
 const WHOLE_BOARD: View = [0, 0, SIZE - 1, SIZE - 1];
 
 /** Rows and columns to go. */
@@ -13,6 +15,7 @@ const ARROWS: Readonly<Partial<Record<string, readonly [number, number]>>> = {
   ArrowRight: [0, 1],
 };
 
+/** The value, or the bound that it lies beyond. */
 const within = (value: number, lowest: number, highest: number) => Math.min(highest, Math.max(lowest, value));
 
 interface Options {

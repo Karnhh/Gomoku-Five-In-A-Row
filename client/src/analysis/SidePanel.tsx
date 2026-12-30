@@ -1,3 +1,4 @@
+// The panel beside the analysis board.
 import type { Player } from '@gomoku/shared/rules';
 import PictureImport from '../components/PictureImport.tsx';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
@@ -35,6 +36,7 @@ export function SidePanel({ analysis }: { analysis: Analysis }) {
   );
 }
 
+/** The advice for the side to move, or a note that it gets none. */
 function Suggestions({ analysis: { position, play, advisor } }: { analysis: Analysis }) {
   const { turn } = position;
   const { advice, latest, timeMs, showsHeat } = advisor;
@@ -50,6 +52,7 @@ function Suggestions({ analysis: { position, play, advisor } }: { analysis: Anal
   );
 }
 
+/** Chooses what the panel shows. */
 function Tabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
   const { t } = useLang();
   const names: [Tab, string][] = [
@@ -68,6 +71,7 @@ function Tabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
   );
 }
 
+/** Why there is nothing to suggest, and what to do about it. */
 function GameOver({ winner, canUndo }: { winner?: Player; canUndo: boolean }) {
   const { t } = useLang();
   const colorName = useColorName();

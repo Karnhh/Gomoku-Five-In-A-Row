@@ -68,6 +68,7 @@ function useTwoPlayerMoves({ local: { isRunning, play }, game, settings }: Pick<
   return { ...placing, board, turn, botTurn, botMove, isPlayable, isAdvising, advice };
 }
 
+/** The board with everything around it. */
 export function TwoPlayerScreen({ local, game, settings, change, onStart }: Props) {
   const { t, lang } = useLang();
   const cards = useCardNames(lang);
@@ -150,6 +151,7 @@ interface PlayerProps {
   clock: number | null;
 }
 
+/** The card of one player. */
 function LocalPlayer({ game, color, difficulty, clock }: PlayerProps) {
   const { t } = useLang();
   const nameOf = usePlayerName(game);

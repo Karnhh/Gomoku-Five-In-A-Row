@@ -10,10 +10,16 @@ export const USUAL_THINK_MS = 1000;
 export const MAX_DEPTH = 20;
 
 type InterruptedSearch = { status: 'cancelled' } | { status: 'failed' };
+/** How a search ended. */
 export type EngineOutcome = { status: 'finished'; result: SearchResult } | InterruptedSearch;
 
 type WorkerPort = Pick<Worker, 'onmessage' | 'onmessageerror' | 'onerror' | 'postMessage' | 'terminate'>;
-type Job = { resolve: (outcome: EngineOutcome) => void; onDepth?: (r: SearchResult) => void };
+/** A search that somebody waits for. */
+interface Job {
+  resolve: (outcome: EngineOutcome) => void;
+  /** hears of every depth that is finished */
+  onDepth?: (result: SearchResult) => void;
+}
 
 /** Where the page keeps its own copy of the engine, once it has one. */
 let copy: string | undefined;
@@ -29,6 +35,7 @@ export async function keepEngine(file: string): Promise<void> {
     copy = URL.createObjectURL(await reply.blob());
 }
 
+/** A new engine, from the page's own copy if there is one. */
 function createWorker(): WorkerPort {
   if (copy) return new Worker(copy, { type: 'module' });
   return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -45,6 +52,7 @@ export class EngineClient {
     this.createWorker = create;
   }
 
+  /** The worker of this client, which is started if there is none. */
   private ensure(): WorkerPort {
     if (this.worker) return this.worker;
     const worker = this.createWorker();
@@ -72,7 +80,7 @@ export class EngineClient {
   run(
     question: Question,
     options: Partial<SearchOptions>,
-    onDepth?: (r: SearchResult) => void,
+    onDepth?: (result: SearchResult) => void,
   ): Promise<EngineOutcome> {
     const id = this.nextId++;
     const request: EngineRequest = { id, question, options };
@@ -91,6 +99,7 @@ export class EngineClient {
     this.stop({ status: 'cancelled' });
   }
 
+  /** Ends the worker, and tells everybody who waits why. */
   private stop(outcome: InterruptedSearch): void {
     const worker = this.worker;
     this.worker = null;

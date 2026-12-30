@@ -1,3 +1,4 @@
+// Which addresses the API may have.
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
 /** Refuses an address of the API that a visitor's browser must not send anything to. */

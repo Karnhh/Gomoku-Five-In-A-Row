@@ -1,3 +1,4 @@
+// A row of choices whose highlight can be moved by hand.
 import { useCallback, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { cx } from '../cx.ts';

@@ -27,6 +27,7 @@ interface Props {
   onUse: (board: ImportedBoard) => void;
 }
 
+/** What the page says about each way to fail. */
 const ERRORS: Record<ImportError, MessageKey> = {
   changed: 'photo.photoServiceChangedCheckWho',
   file: 'photo.thisFileCouldNotBe',
@@ -79,6 +80,7 @@ function NotAvailable({ status, retry }: { status: VisionStatus | null; retry: (
   );
 }
 
+/** The card with the picture or the camera, the buttons, and what came out of the reading. */
 function ImportCard({ picture: all, onUse }: { picture: Import; onUse: Props['onUse'] }) {
   const { t } = useLang();
   const { status, camera, setCamera, busy, error, take, read, picture, result, zoomed } = all;
@@ -102,10 +104,10 @@ function ImportCard({ picture: all, onUse }: { picture: Import; onUse: Props['on
         ) : (
           <div
             className="ns-drop"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              void take(e.dataTransfer.files?.[0]);
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              void take(event.dataTransfer.files?.[0]);
             }}
           >
             {picture ? (

@@ -8,6 +8,7 @@ import engineFile from './ai-worker/worker.ts?worker&url';
 import type { Lang } from './i18n/languages.ts';
 import { messages } from './i18n/messages.ts';
 
+/** The pages that come with texts of their own. */
 const learning = {
   theory: () => import('./pages/Theory.tsx'),
   manual: () => import('./pages/Manual.tsx'),
@@ -15,6 +16,7 @@ const learning = {
   references: () => import('./pages/References.tsx'),
 };
 
+/** The other pages. */
 const playing = {
   play: () => import('./pages/Play.tsx'),
   room: () => import('./pages/Room.tsx'),

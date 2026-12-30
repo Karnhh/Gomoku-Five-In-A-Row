@@ -3,6 +3,7 @@ import { BLACK, EMPTY, WHITE, boardFromLabels, emptyBoard, findWinner, isFull, o
 import type { Player } from '@gomoku/shared/rules';
 import { SAMPLE, countStones, setupBoard } from '../data/positions.ts';
 
+/** What stands on the analysis board. */
 export interface Position {
   board: number[];
   turn: Player;
@@ -15,8 +16,10 @@ export interface Position {
 /** What a tap does while setting up: alternate colors, always black, always white, or erase. */
 export type Brush = 'auto' | Player | typeof EMPTY;
 
+/** An empty board, with black to move. */
 export const emptyPosition = (): Position => ({ board: emptyBoard(), turn: BLACK, last: null, suspects: [] });
 
+/** The example that the page offers. */
 export const samplePosition = (): Position => ({
   ...emptyPosition(),
   board: setupBoard(SAMPLE),
@@ -31,6 +34,7 @@ export function positionInLink(params: URLSearchParams): Position {
   return { ...emptyPosition(), board: boardFromLabels(black ?? '', white ?? ''), turn };
 }
 
+/** Has somebody won, or is the board full? */
 const isOver = ({ board }: Position): boolean => !!findWinner(board) || isFull(board);
 
 /** The board with one point changed, which has then been looked at. */

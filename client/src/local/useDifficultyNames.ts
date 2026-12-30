@@ -1,6 +1,8 @@
+// What the bots are called.
 import { useLang } from '../i18n/index.tsx';
 import type { BotDifficulty } from './botDifficulty.ts';
 
+/** The names in the language of the page. */
 export function useDifficultyNames(): Record<BotDifficulty, string> {
   const { t } = useLang();
   return {

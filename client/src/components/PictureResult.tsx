@@ -27,6 +27,7 @@ interface Props {
   onCrop: () => void;
 }
 
+/** The board that was read, or that none was, and the details of the reading. */
 export function PictureResult(props: Props) {
   const { t } = useLang();
   const { result, zoomed } = props;
@@ -42,6 +43,7 @@ export function PictureResult(props: Props) {
   );
 }
 
+/** The board with the points to check, and the buttons that take it over or read it again. */
 function BoardToConfirm({ board, result, busy, zoomed, onUse, onCrop }: Props & { board: number[] }) {
   const { t, rich } = useLang();
   const colorName = useColorName();
@@ -125,12 +127,14 @@ function ReadingDetails({ result, zoomed }: { result: BoardFromPicture; zoomed: 
   );
 }
 
+/** What stopped an answer of the model. */
 const GATES = {
   1: 'photo.failedGate1AnswerFormat',
   2: 'photo.failedGate2PositionsOn',
   3: 'photo.failedGate3BreaksRules',
 } as const;
 
+/** One answer of the model, and what the gates made of it. */
 function AttemptItem({ attempt, number }: { attempt: Attempt; number: number }) {
   const { t, rich } = useLang();
   const { failedGate, model, errors, feedback, raw } = attempt;

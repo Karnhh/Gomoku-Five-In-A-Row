@@ -1,3 +1,4 @@
+// The analysis board and what is around it.
 import { other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
@@ -20,10 +21,10 @@ export function Workspace({ analysis }: { analysis: Analysis }) {
   return (
     <div
       className={cx('workspace', reviewed && 'preview')}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        photo.takeDropped(e.dataTransfer.files[0]);
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        photo.takeDropped(event.dataTransfer.files[0]);
       }}
     >
       <TopTools advised={advised} onAdvise={setAdvised} brush={brush} onBrush={setBrush} />
@@ -43,6 +44,7 @@ export function Workspace({ analysis }: { analysis: Analysis }) {
   );
 }
 
+/** The board as it is edited, with the marks of the advisor or the chosen line of the tree. */
 function EditedBoard({ analysis: { position, won, isOver, brush, tab, tap, advisor, tree } }: { analysis: Analysis }) {
   const { t } = useLang();
   const { board, turn, last, suspects } = position;

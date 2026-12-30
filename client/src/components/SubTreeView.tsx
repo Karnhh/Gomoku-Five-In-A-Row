@@ -10,6 +10,7 @@ import { fmtScore } from './fmtScore.ts';
 import { STEPS, layOut } from './subTreeLayout.ts';
 import type { PlacedNode } from './subTreeLayout.ts';
 
+/** The height of the drawing. */
 const HEIGHT = 262;
 /** A wide tree scrolls; it is drawn at least this large, up to a limit. */
 const SMALLEST_SCALE = 0.8;
@@ -87,6 +88,7 @@ const ROOT_BASE = 14;
 const REPLY_TIP = 12;
 const SHAPE_TOP = 14;
 
+/** The line between a node and one of its children. */
 function Edge({ from, to }: { from: PlacedNode; to: PlacedNode }) {
   const isBest = to.node.best && from.node.best;
   return (
@@ -109,6 +111,7 @@ const LOOKS = {
   leaf: { shape: <rect x={-20} y={-14} width={40} height={28} rx={6} />, valueY: 0, moveY: 27 },
 };
 
+/** The look of a node, by its row and by whether the game goes on. */
 function lookOf({ depth, node }: PlacedNode) {
   if (depth === 0) return LOOKS.max;
   if (depth > 1) return LOOKS.leaf;
@@ -128,6 +131,7 @@ interface NodeProps {
   onClick: () => void;
 }
 
+/** A node that can be chosen. */
 function NodeButton({ placed, isSelected, isLastSelected, isTabStop, button, ...events }: NodeProps) {
   const { t } = useLang();
   const { node, depth, path, x, y } = placed;

@@ -18,11 +18,16 @@ export const ROOM_ERRORS = {
 
 /** The thinking times a room or a local game may have, in minutes per player; 0 = no clock. */
 export const CLOCK_MINUTES = [0, 3, 5, 10] as const;
+/** The thinking time of a room for two unless its creator chooses another. */
+export const USUAL_MINUTES = 5;
 /** True for one of those thinking times. */
 export const isClockMinutes = (minutes: unknown): minutes is number =>
   CLOCK_MINUTES.some((option) => option === minutes);
 
 const FIRST_MOVERS = ['me', 'opponent', 'random'] as const;
+/** The length of a time-out that a player may ask for, in seconds. */
+export const PAUSE_SECONDS = { min: 5, max: 60 } as const;
+
 /** Who moves first, chosen by the player who creates the room. */
 export type First = (typeof FIRST_MOVERS)[number];
 /** True for one of those choices. */

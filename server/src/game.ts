@@ -16,6 +16,7 @@ import {
   winningLine,
 } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
+import { PAUSE_SECONDS } from '@gomoku/shared/room';
 import type { First, PauseView, Reason, RoomView, Status } from '@gomoku/shared/room';
 import { MINUTE_MS, SECOND_MS, timeLeft } from '@gomoku/shared/time';
 import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
@@ -73,7 +74,7 @@ export interface Room {
 interface Pause {
   /** color that asked */
   by: Player;
-  /** length asked for, PAUSE_MIN_S to PAUSE_MAX_S */
+  /** length asked for, see PAUSE_SECONDS */
   seconds: number;
   /** when it was asked for */
   askedAt: number;
@@ -83,10 +84,6 @@ interface Pause {
 
 /** how long the opponent has to answer a time-out request */
 const PAUSE_ANSWER_MS = 5 * SECOND_MS;
-/** Shortest time-out that can be asked for, in seconds. */
-const PAUSE_MIN_S = 5;
-/** Longest time-out that can be asked for, in seconds. */
-const PAUSE_MAX_S = 60;
 
 /** 'asked' = waiting for an answer, 'on' = the game is paused, 'none' = neither (or it has lapsed) */
 export function pauseState(room: Room, now: number): 'none' | 'asked' | 'on' {
@@ -296,7 +293,7 @@ export function pause(
   const state = pauseState(room, now);
   if (action === 'request') {
     if (state !== 'none') return conflict('a time-out is already asked for or running');
-    if (!isWholeBetween(seconds, PAUSE_MIN_S, PAUSE_MAX_S)) return invalid('bad time-out length');
+    if (!isWholeBetween(seconds, PAUSE_SECONDS.min, PAUSE_SECONDS.max)) return invalid('bad time-out length');
     return done({ ...room, pause: { by: seat, seconds, askedAt: now, until: null } });
   }
   if (state !== 'asked' || !room.pause) return conflict('no time-out request is waiting');

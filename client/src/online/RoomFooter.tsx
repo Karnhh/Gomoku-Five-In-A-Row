@@ -47,6 +47,7 @@ export function RoomFooter({ connection, isSeated, back, cancelReady, isTimed = 
 
 type LeaveProps = Omit<FooterProps, 'isSeated' | 'children'> & { onStay: () => void };
 
+/** Asks whether to leave, and whether to give up the seat on this device. */
 function LeaveDialog({ connection: { seat, saved, busy }, back, cancelReady, isTimed, onStay }: LeaveProps) {
   const { t } = useLang();
   const navigate = useNavigate();

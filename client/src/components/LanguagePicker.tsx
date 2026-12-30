@@ -16,6 +16,7 @@ const SEARCH_AFTER = 8;
 /** Enter and Space click without a press count. */
 const isByKeyboard = (click: { detail: number }) => click.detail === 0;
 
+/** The button and, while it is open, its menu. */
 export default function LanguagePicker() {
   const { lang, setLang, t } = useLang();
   const { isOpen, root, trigger, close, toggle } = useMenu();
@@ -23,7 +24,7 @@ export default function LanguagePicker() {
   const byKeyboard = useRef(false);
   const current = languageFor(lang);
   // In English too, so it can be found from a page in a language the visitor can't read.
-  const title = isEnglish(lang) ? 'Language' : t('common.language') + ' / Language';
+  const title = isEnglish(lang) ? 'Language' : `${t('common.language')} / Language`;
 
   function choose(code: Lang, withKeyboard: boolean) {
     setLang(code);
@@ -91,6 +92,7 @@ interface MenuProps {
   onChoose: (code: Lang, withKeyboard: boolean) => void;
 }
 
+/** All languages, or those that match what is typed. */
 function LanguageMenu({ list, byKeyboard, onChoose }: MenuProps) {
   const { lang, t } = useLang();
   const [typed, setTyped] = useState('');
@@ -130,7 +132,7 @@ function LanguageMenu({ list, byKeyboard, onChoose }: MenuProps) {
         <input
           type="search"
           value={typed}
-          onChange={(e) => setTyped(e.target.value)}
+          onChange={(event) => setTyped(event.target.value)}
           onKeyDown={chooseFirst}
           aria-label={t('common.searchLanguages')}
           placeholder={t('common.searchLanguages')}
@@ -160,6 +162,7 @@ interface RowProps {
   onChoose: MenuProps['onChoose'];
 }
 
+/** One language: its own name, and a note in the language of the page. */
 const LanguageRow = ({ language: { code, name }, isCurrent, note, onChoose }: RowProps) => (
   <button aria-pressed={isCurrent} onClick={(click) => onChoose(code, isByKeyboard(click))}>
     <svg className="stone black" viewBox="0 0 24 24" aria-hidden="true">

@@ -1,3 +1,4 @@
+// The moves of the bot.
 import { useEffect, useState } from 'react';
 import type { Board, Player } from '@gomoku/shared/rules';
 import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
@@ -47,7 +48,7 @@ export function useBotMove({ board, turn, moves }: BotGame, { active, difficulty
     failed: active && failedPosition === moves,
     retry: () => {
       setFailedPosition(null);
-      setRevision((n) => n + 1);
+      setRevision((count) => count + 1);
     },
   };
 }

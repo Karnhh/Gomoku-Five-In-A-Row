@@ -1,6 +1,7 @@
 // The play page (/play): a two-player game on one device or against the bot,
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
 import { useSearchParams } from 'react-router-dom';
+import { USUAL_MINUTES } from '@gomoku/shared/room';
 import { ChoiceField, MinutesField } from '../components/ChoiceField.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
 import OnlineLobby from '../components/OnlineLobby.tsx';
@@ -26,7 +27,7 @@ interface Settings extends MoveSettings {
   minutes: number;
 }
 
-const DEFAULTS: Settings = { ...MOVE_SETTINGS, first: 'random', difficulty: 'medium', minutes: 5 };
+const DEFAULTS: Settings = { ...MOVE_SETTINGS, first: 'random', difficulty: 'medium', minutes: USUAL_MINUTES };
 const CLOCK_RULES = { expire: expireTwoPlayerTurn, clock: twoPlayerClock };
 
 type Mode = 'local' | 'online' | 'bot';

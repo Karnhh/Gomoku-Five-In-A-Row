@@ -1,6 +1,7 @@
 // What two players in an online room ask each other: to take a move back, for a time-out, for another game.
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { PAUSE_SECONDS } from '@gomoku/shared/room';
 import type { RoomView } from '@gomoku/shared/room';
 import { other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
@@ -13,7 +14,9 @@ import type { Answer } from './api.ts';
 import type { currentPause } from './roomSnapshot.ts';
 import type { RoomConnection } from './useRoom.ts';
 
+/** A time-out that is asked for or running. */
 type Pause = NonNullable<ReturnType<typeof currentPause>>;
+/** What the panels need of the way to the room. */
 type Connection = Pick<RoomConnection<RoomView>, 'send' | 'busy'>;
 
 interface RequestProps {
@@ -124,8 +127,8 @@ export function PauseOverlay({ pause, you }: { pause: Pause; you: Player | null 
   );
 }
 
-/** The length of a time-out in seconds, as the server allows it. */
-const PAUSE_LENGTH = { min: 5, max: 60, step: 5 };
+/** The slider for the length of a time-out moves in steps of so many seconds. */
+const PAUSE_STEP_S = 5;
 
 interface PauseFormProps {
   seconds: number;
@@ -135,6 +138,7 @@ interface PauseFormProps {
   onSend: () => void;
 }
 
+/** Asks how long the time-out should be. */
 function PauseForm({ seconds, onSeconds, busy, onCancel, onSend }: PauseFormProps) {
   const { t } = useLang();
   return (
@@ -143,11 +147,11 @@ function PauseForm({ seconds, onSeconds, busy, onCancel, onSend }: PauseFormProp
         <span>{t('online.stopClocksForSeconds', { seconds })}</span>
         <input
           type="range"
-          min={PAUSE_LENGTH.min}
-          max={PAUSE_LENGTH.max}
-          step={PAUSE_LENGTH.step}
+          min={PAUSE_SECONDS.min}
+          max={PAUSE_SECONDS.max}
+          step={PAUSE_STEP_S}
           value={seconds}
-          onChange={(e) => onSeconds(Number(e.target.value))}
+          onChange={(event) => onSeconds(Number(event.target.value))}
           aria-label={t('online.lengthOfTimeOutSeconds')}
         />
         <small className="muted">{t('online.yourFriendHas5Seconds')}</small>

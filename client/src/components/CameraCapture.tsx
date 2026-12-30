@@ -14,6 +14,7 @@ import { NightExposure } from '../vision/capture.ts';
 import { useCamera } from '../vision/useCamera.ts';
 import { Check } from './Check.tsx';
 
+/** What a camera is, in a few words. */
 const LENS_NOTES = {
   desk: 'photo.looksDownAtDeskGood',
   iphone: 'photo.iphoneCameraThroughContinuityCamera',
@@ -24,6 +25,7 @@ const LENS_NOTES = {
   tele: 'photo.zoomedIn',
 } satisfies Record<NonNullable<Camera['kind']>, MessageKey>;
 
+/** Which way a camera looks. */
 const SIDES = {
   back: 'photo.backCamera',
   front: 'photo.frontCamera',
@@ -100,13 +102,18 @@ function useCameraName(): (camera: Camera, index: number) => string {
   };
 }
 
+/** The list of cameras. */
 function CameraPicker({ camera: { active, cameras, choose, ready, problem, shooting } }: { camera: CameraState }) {
   const { t } = useLang();
   const nameOf = useCameraName();
   return (
     <label className="ns-camera-pick small">
       <span>{t('photo.camera')}</span>
-      <select value={active ?? ''} onChange={(e) => choose(e.target.value)} disabled={!(ready || problem) || shooting}>
+      <select
+        value={active ?? ''}
+        onChange={(event) => choose(event.target.value)}
+        disabled={!(ready || problem) || shooting}
+      >
         {!cameras.some(({ id }) => id === active) && <option value="">{t('photo.currentCamera')}</option>}
         {cameras.map((camera, i) => (
           <option key={camera.id} value={camera.id}>
@@ -126,6 +133,7 @@ interface SliderProps {
   children: ReactNode;
 }
 
+/** A setting of the camera between two values. */
 const Slider = ({ label, range: { min, max, step, value }, onChange, children }: SliderProps) => (
   <label className="ns-camera-pick">
     <span>{label}</span>
@@ -135,12 +143,13 @@ const Slider = ({ label, range: { min, max, step, value }, onChange, children }:
       max={max}
       step={step}
       value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
+      onChange={(event) => onChange(Number(event.target.value))}
     />
     <span className="mono">{children}</span>
   </label>
 );
 
+/** Zoom, exposure and night mode, as far as the camera has them. */
 function CameraSettings({ camera }: { camera: CameraState }) {
   const { t } = useLang();
   const { format, zoom, exposure, exposureOn, night, shooting } = camera;
@@ -187,6 +196,7 @@ function MacTips({ cameras }: { cameras: readonly Camera[] }) {
   );
 }
 
+/** Take the photo, switch the light, close the camera. */
 function CameraButtons({ camera, onClose }: { camera: CameraState; onClose: () => void }) {
   const { t } = useLang();
   const { problem, ready, shooting, torch, snap, switchTorch } = camera;

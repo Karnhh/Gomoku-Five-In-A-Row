@@ -1,6 +1,7 @@
 // The "online with a room code" card on the Play page, for two-player rooms.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { USUAL_MINUTES } from '@gomoku/shared/room';
 import type { First } from '@gomoku/shared/room';
 import { createRoom } from '../online/api.ts';
 import { CreateRoomButton, CreateRoomFailure } from '../online/CreateRoom.tsx';
@@ -15,7 +16,7 @@ import { GameSettings } from './GameSettings.tsx';
 export default function OnlineLobby() {
   const { t } = useLang();
   const [first, setFirst] = useState<First>('random');
-  const [minutes, setMinutes] = useState(5);
+  const [minutes, setMinutes] = useState<number>(USUAL_MINUTES);
   const { create, busy, failed } = useCreateRoom('/room/', () => createRoom(first, minutes));
 
   return (

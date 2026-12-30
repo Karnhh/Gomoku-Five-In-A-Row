@@ -1,3 +1,4 @@
+// Confirming the next game, in both kinds of room.
 import { cx } from '../cx.ts';
 import { useLang } from '../i18n/index.tsx';
 

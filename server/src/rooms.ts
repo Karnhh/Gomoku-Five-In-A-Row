@@ -1,5 +1,5 @@
 // Two-player rooms (/api/rooms): their rules (game.ts) and events (log.ts) as the routes need them.
-import { isClockMinutes, isFirst } from '@gomoku/shared/room';
+import { USUAL_MINUTES, isClockMinutes, isFirst } from '@gomoku/shared/room';
 import type { Player } from '@gomoku/shared/rules';
 import {
   colorOf,
@@ -25,9 +25,6 @@ import type { ReadAction, RoomMode } from './roomRoutes.ts';
 
 type RoomChange = Change<Room>;
 type ColorAct = Act<Player>;
-
-/** What a room gets if the request does not say, or says nonsense. */
-const DEFAULT_MINUTES = 5;
 
 const BAD_ACTION = invalid('bad action');
 
@@ -78,7 +75,7 @@ export const TWO_PLAYER_ROOMS: RoomMode<Room, Player> = {
   view,
   plan({ first: wish, minutes: time }) {
     const first = isFirst(wish) ? wish : 'random';
-    const minutes = isClockMinutes(time) ? time : DEFAULT_MINUTES;
+    const minutes = isClockMinutes(time) ? time : USUAL_MINUTES; // also if the request says nonsense
     return {
       room: (code, hostToken, now) => createRoom({ code, hostToken, first, minutes }, now),
       event: (room, act) => createEvent(room, first, act),

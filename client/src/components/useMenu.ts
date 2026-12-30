@@ -1,3 +1,4 @@
+// The menus that open under a button of the main menu.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**

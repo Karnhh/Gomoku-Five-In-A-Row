@@ -1,3 +1,4 @@
+// The small stones beside names and colors.
 import { stoneClass } from '../data/stones.ts';
 import { cx } from '../cx.ts';
 

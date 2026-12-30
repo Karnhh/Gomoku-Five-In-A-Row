@@ -1,3 +1,4 @@
+// Placing stones with one tap or with two.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 interface Options {

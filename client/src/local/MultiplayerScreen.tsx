@@ -19,6 +19,7 @@ import type { MultiplayerGame } from './multiplayerGame.ts';
 import type { LocalGameState } from './useLocalGame.ts';
 import type { MoveSettings } from './useSettings.ts';
 
+/** What can be set in such a game. */
 export interface MultiplayerSettings extends MoveSettings {
   /** player numbers on the stones */
   numbers: boolean;
@@ -33,6 +34,7 @@ interface Props {
   onStart: () => void;
 }
 
+/** The board with everything around it. */
 export function MultiplayerScreen({ local, game, settings, change, onStart }: Props) {
   const { t, lang } = useLang();
   const { isRunning, clock, play, exitDialog } = local;
@@ -89,6 +91,7 @@ export function MultiplayerScreen({ local, game, settings, change, onStart }: Pr
   );
 }
 
+/** The card of one player. */
 function LocalSeat({ game, player, clock }: { game: MultiplayerGame; player: number; clock: number | null }) {
   const { t } = useLang();
   const colorName = useColorName();

@@ -61,6 +61,7 @@ interface AdvisorProps {
   onPlay: (cell: number) => void;
 }
 
+/** The best move, the lines the engine expects, and how it can be set. */
 export function Advisor(props: AdvisorProps) {
   const { t } = useLang();
   const { turn, advice, latest, timeMs, onTime, showsHeat, onShowHeat, onPlay } = props;
@@ -103,6 +104,7 @@ interface ResultProps {
   onPlay: (cell: number) => void;
 }
 
+/** The suggested move with its score, and a button that plays it. */
 function BestMove({ turn, result: { best, score }, isStale, onPlay }: ResultProps & { turn: Player }) {
   const { t } = useLang();
   const color = useColorName()(turn);
@@ -144,6 +146,7 @@ function BestMove({ turn, result: { best, score }, isStale, onPlay }: ResultProp
 const LINES = 8;
 const REPLIES = 4;
 
+/** The best moves, each with the line of play expected after it. */
 function PredictedLines({ result, isStale, onPlay }: ResultProps) {
   const { t } = useLang();
   return (
@@ -171,6 +174,7 @@ function PredictedLines({ result, isStale, onPlay }: ResultProps) {
   );
 }
 
+/** How deep the engine looked, and at how many positions. */
 function SearchStatistics({ result: { depth, nodes, cutoffs, timeMs } }: { result: SearchResult }) {
   const { t, rich, num } = useLang();
   return (

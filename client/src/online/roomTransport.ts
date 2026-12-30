@@ -1,3 +1,4 @@
+// Sends the requests about rooms and turns every way they can fail into an ApiError.
 import { ROOM_ERRORS } from '@gomoku/shared/room';
 import { API } from '../apiBase.ts';
 import { isRecord, isText } from '../guards.ts';
@@ -6,8 +7,11 @@ import type { Guard } from '../guards.ts';
 // Leave time for another poll within the six-second presence window. Writes can take longer.
 const ROOM_TIMEOUT_MS = { GET: 4_000, POST: 10_000 };
 
+/** A request that failed: refused by the server, or without an answer that can be used. */
 export class ApiError extends Error {
+  /** the HTTP status, or NO_CONNECTION */
   readonly status: number;
+  /** the room as it is, which the server sends along with a refusal */
   readonly room: unknown;
   readonly code: unknown;
 
@@ -19,6 +23,7 @@ export class ApiError extends Error {
   }
 }
 
+/** Why the page cannot show its room. */
 export type RoomProblem = keyof typeof ROOM_ERRORS | 'network';
 
 /** Only an explicit API response can expire a saved seat or disable the lobby. */
@@ -41,7 +46,8 @@ export interface RoomRequest {
   body?: unknown;
 }
 
-const NO_CONNECTION = 0;
+/** The status of a request that got no usable answer. */
+export const NO_CONNECTION = 0;
 
 /** The answer and its JSON (null if it is none), or an error if it did not arrive in time. */
 async function send({ method, path, token, body }: RoomRequest): Promise<{ response: Response; data: unknown }> {
@@ -68,6 +74,7 @@ async function send({ method, path, token, body }: RoomRequest): Promise<{ respo
   }
 }
 
+/** Sends a request and gives back its answer, once that has passed the check. Throws an ApiError otherwise. */
 export async function readRoomReply<T>(request: RoomRequest, check: Guard<T>): Promise<T> {
   const { response, data } = await send(request);
   if (!response.ok) {
@@ -78,6 +85,7 @@ export async function readRoomReply<T>(request: RoomRequest, check: Guard<T>): P
   return data;
 }
 
+/** What became of something a player did. */
 export type RoomAction<T> = { ok: true; room: T } | { ok: false; status: number; room?: T };
 
 /** A rejected action may carry a fresh room. Apply the same contract as for a successful reply. */

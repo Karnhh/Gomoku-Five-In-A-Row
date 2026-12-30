@@ -1,3 +1,4 @@
+// What the pages of both kinds of game on this device do alike.
 import { useCallback, useState } from 'react';
 import { useGameExit } from '../useGameExit.tsx';
 import { useUnsavedWork } from '../newVersion.ts';
@@ -33,6 +34,7 @@ export function useLocalGame<Game extends LocalGame>({ expire, clock }: ClockRul
     setGame((current) => current && change(current, at));
   }, []);
 
+  /** Starts a game, in place of the one there is. */
   function start(newGame: (now: number) => Game) {
     setGame(newGame(performance.now()));
     // the settings page may have been scrolled down to the button: the game starts at the top

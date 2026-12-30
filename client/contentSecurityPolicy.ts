@@ -1,3 +1,4 @@
+// What the built pages may load, and from where.
 import type { Plugin } from 'vite';
 
 /**

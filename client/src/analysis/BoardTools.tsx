@@ -16,6 +16,7 @@ import type { Brush, Position } from './position.ts';
 /** Whom to advise; 0 = both sides: every position gets a suggestion for whoever is to move. */
 export type Advised = Player | 0;
 
+/** A row of choices with its name. */
 function ToolField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="field-inline">
@@ -34,6 +35,7 @@ interface TopProps {
   onBrush: (brush: Brush) => void;
 }
 
+/** Whom to advise, and what a tap on the board does. */
 export function TopTools({ advised, onAdvise, brush, onBrush }: TopProps) {
   const { t } = useLang();
   const colorName = useColorName();
@@ -79,6 +81,7 @@ interface TurnProps {
   onUndo: () => void;
 }
 
+/** Whose turn it is, and the buttons that change it or go back. */
 export function TurnRow({ position, isOver, canUndo, onChange, onUndo }: TurnProps) {
   const { t } = useLang();
   const colorName = useColorName();
@@ -102,6 +105,7 @@ export function TurnRow({ position, isOver, canUndo, onChange, onUndo }: TurnPro
   );
 }
 
+/** Clear the board, load the example, or copy the stones as text. */
 export function WholeBoardTools({ board, onChange }: { board: number[]; onChange: (next: Position) => void }) {
   const { t } = useLang();
   const { copy, isCopied } = useCopy();
@@ -122,7 +126,7 @@ export function WholeBoardTools({ board, onChange }: { board: number[]; onChange
           </button>
           <button
             className="btn"
-            onClick={() => void copy(boardToRows(board).join('\n') + '\n')}
+            onClick={() => void copy(`${boardToRows(board).join('\n')}\n`)}
             title={t('analyze.copyBoardAs15Lines')}
           >
             {isCopied ? t('common.copied') : t('analyze.copyAsText')}

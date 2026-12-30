@@ -1,6 +1,6 @@
 // The state of the analysis page: the position, how it is edited, and what the panel beside it shows.
 import { useEffect, useMemo, useState } from 'react';
-import { findWinner, isFull } from '@gomoku/shared/rules';
+import { BLACK, findWinner, isFull } from '@gomoku/shared/rules';
 import { USUAL_THINK_MS } from '../ai-worker/client.ts';
 import type { ImportedBoard } from '../components/PictureResult.tsx';
 import { useAdvice } from '../components/useAdvice.ts';
@@ -13,6 +13,7 @@ import { usePosition } from './usePosition.ts';
 /** How many moves the game tree shows at first below each position. */
 const USUAL_WIDTH = 4;
 
+/** What the panel beside the board shows. */
 export type Tab = 'advisor' | 'tree' | 'photo';
 
 /** The engine's advice, for one color or for whoever has the turn. */
@@ -34,6 +35,7 @@ function useTreeChoice({ board, turn }: Position) {
   return { width, setWidth, path, setPath };
 }
 
+/** Everything the analysis page needs, starting from a position. */
 export function useAnalysis(initial: () => Position) {
   const editor = usePosition(initial);
   const { position, commit } = editor;
@@ -46,6 +48,7 @@ export function useAnalysis(initial: () => Position) {
   const advisor = useAdvisor(position, !isOver && tab === 'advisor');
   const tree = useTreeChoice(position);
 
+  /** Changes a point as the chosen brush says. */
   function tap(cell: number) {
     const next = (brush === 'auto' && played(position, cell)) || edited(position, cell, brush);
     if (next) commit(next);
@@ -53,13 +56,15 @@ export function useAnalysis(initial: () => Position) {
     else if (position.suspects.includes(cell)) editor.markChecked(cell);
   }
 
+  /** Takes over the board of a picture and asks for advice on it. */
   function importBoard({ board, toMove, suspects }: ImportedBoard) {
     commit({ board, turn: toMove, last: null, suspects });
     setTab('advisor');
     advisor.setAdvised(toMove);
-    setBrush(1);
+    setBrush(BLACK);
   }
 
+  /** A file was dropped on the board: if it is a picture, it is read. */
   function takeDropped(file: File | undefined) {
     if (!file?.type.startsWith('image/')) return;
     setTab('photo');

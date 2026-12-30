@@ -13,6 +13,7 @@ interface LayoutProps {
   over?: ReactNode;
 }
 
+/** The board on one side, and everything else on the other or below. */
 export function GameLayout({ board, children, over }: LayoutProps) {
   return (
     <main className="page play-page" ref={fitBoard}>

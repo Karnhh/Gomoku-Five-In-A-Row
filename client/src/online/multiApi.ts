@@ -4,6 +4,7 @@ import { RoomApi } from './roomApi.ts';
 import type { Seat } from './roomApi.ts';
 import { isCreateMultiReply, isJoinMultiReply, isMultiRoomView } from './roomPayload.ts';
 
+/** The rooms for three to eight players. */
 export const multiApi = new RoomApi('/multi', isMultiRoomView, isJoinMultiReply);
 
 /** Create a 3–8 player room with `players` seats. */

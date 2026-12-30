@@ -1,12 +1,11 @@
 // Home page with a replay of a short game and links to the main sections.
 import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
-import { boardFromMoves } from '@gomoku/shared/rules';
+import { boardFromMoves, cellsOf } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import { Lines } from '../components/Lines.tsx';
 import { Icon } from '../components/Studio.tsx';
 import { cx } from '../cx.ts';
-import { cells } from '../data/positions.ts';
 import type { View } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 import { reducedMotion } from '../reducedMotion.ts';
@@ -16,8 +15,8 @@ import { useCornerRoom } from '../scenery/room.ts';
 import { Scenery } from '../scenery/Scenery.tsx';
 
 /** A short replay, ending with Black's diagonal five. */
-const MOVES = cells('H8 H9 G9 I7 I9 J9 J10 K11 G8 F8 H7 H6 I8 J8 H10 G10 F6 F9 G6 E6 G7');
-const WINNING_FIVE = cells('F6 G7 H8 I9 J10');
+const MOVES = cellsOf('H8 H9 G9 I7 I9 J9 J10 K11 G8 F8 H7 H6 I8 J8 H10 G10 F6 F9 G6 E6 G7');
+const WINNING_FIVE = cellsOf('F6 G7 H8 I9 J10');
 const FRAMES = MOVES.map((_, i) => boardFromMoves(MOVES.slice(0, i + 1)));
 const LAST = MOVES.length - 1;
 /** The visitor comes in the middle of the game; after its end it goes on from an early position. */

@@ -133,7 +133,7 @@ export function parseLabel(label: string): number | null {
 }
 
 /** The cells of labels with spaces, commas or full stops between them; what is no label is left out. */
-const cellsOf = (labels: string): number[] =>
+export const cellsOf = (labels: string): number[] =>
   labels
     .split(/[\s.,]+/)
     .map(parseLabel)

@@ -7,7 +7,7 @@ import { useLang } from '../i18n/index.tsx';
 import { ONLINE_ENABLED } from '../online/flag.ts';
 import { SlidingChoices } from './SlidingChoices.tsx';
 
-/** In a box of 24 × 24. */
+/** The lines of every icon, in a box of 24 × 24. */
 const ICONS = {
   play: 'M4 4h16v16H4z M4 12h16M12 4v16 M8 8h.01 M16 16h.01',
   analyze: 'M10 3a7 7 0 1 0 .01 14A7 7 0 0 0 10 3 M15 15l6 6 M7 10h6M10 7v6',
@@ -52,6 +52,7 @@ export function LearnNav() {
   );
 }
 
+/** The four ways to play. */
 type Mode = 'local' | 'online' | 'bot' | 'multi';
 
 /** Switches modes in place on the two-player page and links back to it from multiplayer. */
@@ -110,7 +111,7 @@ export function Contents({ items }: { items: [string, string][] }) {
         {items.map(([id, label]) => (
           <a
             key={id}
-            href={'#' + id}
+            href={`#${id}`}
             aria-current={section === id ? 'location' : undefined}
             onClick={() => setIsExpanded(false)}
           >

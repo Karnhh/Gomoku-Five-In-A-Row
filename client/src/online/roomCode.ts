@@ -21,6 +21,6 @@ export function readRoomCode(text: string): { code: string | null; problem: Code
   if (isRoomCode(typed)) return { code: typed, problem: null };
   if (text.trim() && (!typed || typed.includes('/') || typed.length > ROOM_CODE_LENGTH))
     return { code: null, problem: 'length' };
-  const possible = [...typed].every((c) => ROOM_CODE_ALPHABET.includes(c));
+  const possible = [...typed].every((letter) => ROOM_CODE_ALPHABET.includes(letter));
   return { code: null, problem: possible ? null : 'letters' };
 }

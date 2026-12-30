@@ -1,3 +1,4 @@
+// The online card for three to eight players.
 import { MIN_PLAYERS } from '@gomoku/shared/multi';
 import { useLang } from '../i18n/index.tsx';
 import { CreateRoomButton, CreateRoomFailure } from './CreateRoom.tsx';
@@ -6,7 +7,7 @@ import { createMulti } from './multiApi.ts';
 import { OnlineNotice } from './RoomEntry.tsx';
 import { useCreateRoom } from './useCreateRoom.ts';
 
-/** Create a room for n players on their own devices, or join one with its code. */
+/** Create a room for so many players on their own devices, or join one with its code. */
 export default function MultiLobby({ players, minutes }: { players: number; minutes: number }) {
   const { t } = useLang();
   const { create, busy, failed } = useCreateRoom('/multi/', () => createMulti(players, minutes));

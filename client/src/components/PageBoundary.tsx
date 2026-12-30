@@ -4,6 +4,7 @@ import { Component, type ReactNode } from 'react';
 import { useLang } from '../i18n/index.tsx';
 import { reloadIfReplaced } from '../newVersion.ts';
 
+/** Says that the page did not arrive, with a button that tries again. */
 export function PageProblem() {
   const { t } = useLang();
   return (

@@ -14,6 +14,7 @@ function packageOf(file: string): string | undefined {
   return /^(.+\/node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(file)?.[1];
 }
 
+/** The name, version and license of a package. */
 function packageNotice(root: string): string {
   const { name, version } = JSON.parse(textOf(join(root, 'package.json')));
   const file = ['LICENSE', 'LICENSE.md', 'LICENSE.txt'].find((candidate) => existsSync(join(root, candidate)));
@@ -29,6 +30,7 @@ const SUBSETS = [
   ...openFonts.map(({ name }) => [name, `open-fonts/${name.replaceAll(' ', '-')}.LICENSE.txt`]),
 ];
 
+/** The name and license of a font. */
 const fontNotice = ([font, file]: string[]): string =>
   `${font} (subset)\n\n${textOf(new URL(`src/i18n/${file}`, import.meta.url))}`;
 
@@ -58,7 +60,7 @@ export function bundledNotices(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'THIRD_PARTY_NOTICES.txt',
-        source: notices.sort().join('\n\n---------\n\n') + '\n',
+        source: `${notices.sort().join('\n\n---------\n\n')}\n`,
       });
     },
   };

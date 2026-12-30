@@ -1,3 +1,4 @@
+// Check boxes for the settings of a game.
 import { Check } from '../components/Check.tsx';
 import { useLang } from '../i18n/index.tsx';
 import type { MoveSettings } from './useSettings.ts';

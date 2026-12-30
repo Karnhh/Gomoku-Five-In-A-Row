@@ -1,3 +1,4 @@
+// The names of the colors.
 import { useCallback } from 'react';
 import { stoneName } from '../data/stones.ts';
 import { useLang } from '../i18n/index.tsx';
