@@ -11,20 +11,19 @@ const ENDINGS: Record<string, string> = { ءَ: 'a', ءِ: 'e', اِت: 'et' };
 /** Behind a verb these belong to it, elsewhere they are words: "kanant", "siàh ant". */
 const VERB_ENDINGS: Record<string, string> = { ایں: 'èn', انت: 'ant' };
 const VERBS = new Set('کن بکن دار گند گر کپ گوش لوٹ چار اوشت جنز بُرّ جن وان زان بدئے چکاس من سر'.split(' '));
+/** Words that Arabic letters write with marks. */
 const SMALL: Record<string, string> = { ءُ: 'o', اِنت: 'ent' };
+// prettier-ignore
 const MARKS: Record<string, string> = {
-  '۔': '.',
-  '،': ',',
-  '؛': ';',
-  '؟': '?',
-  '←': '→',
-  '→': '←',
-  '\u2066': '',
-  '\u2069': '',
+  '۔': '.', '،': ',', '؛': ';', '؟': '?', '←': '→', '→': '←',
+  // unseen marks that keep formulas from turning around
+  '\u2066': '', '\u2069': '',
 };
 
+/** A word, and the space in front of it. */
 const TOKEN = new RegExp(`( ?)(${LETTERS}+)`, 'gu');
 
+/** A Balochi text in Latin letters, with capitals where the English one has them. */
 export function inLatin(text: string, english = ''): string {
   const capital = capitalsOf(text.replaceAll('۔', '.').replaceAll('؟', '?'), english, LETTERS);
   let before = '';

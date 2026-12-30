@@ -2,7 +2,9 @@
 // the place, from the stones of the first kings in Brahmi to the palm leaves of the south in Grantha. All of them have
 // the letters of Devanagari and join them in the same way, so the texts are written letter by letter.
 import { inOrder, LetterTable } from '../letterTable.ts';
+import { digitsFrom } from '../signs.ts';
 
+/** Letters and signs of Devanagari that follow each other. */
 const TEXT = /[\u0901-\u094d]+/gu;
 const CONSONANTS = 'कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह';
 
@@ -84,7 +86,9 @@ const SINHALA = new LetterTable('Sinhala', [
   ...inOrder('ौ', 0x0dde),
   ['ऽ', '’'],
 ]);
+/** Unseen: joins two consonants, or keeps them apart. */
 const JOINER = '\u200d';
+const SEPARATE = '\u200c';
 /** Two consonants are joined where print joins them; elsewhere the first one keeps its mark. */
 const joined = (sinhala: string): string =>
   sinhala
@@ -93,7 +97,6 @@ const joined = (sinhala: string): string =>
     .replace(/ර්(?=[ක-හ])/g, `ර්${JOINER}`)
     .replace(/(?:ක්(?=ෂ)|ද්(?=[ධව])|ත්(?=[ථව])|න්(?=[ථදධව]))/g, `$&${JOINER}`);
 
-const SEPARATE = '\u200c';
 /**
  * No more than two letters of Grantha stand below each other: of three, the first keeps its mark and stands alone. A y
  * and an r go beside the others.
@@ -101,8 +104,7 @@ const SEPARATE = '\u200c';
 const stackedByTwo = (grantha: string): string =>
   grantha.replace(/(\p{Lo}\u{1134d})(?=\p{Lo}\u{1134d}(?![\u{1132f}\u{11330}])\p{Lo})/gu, `$1${SEPARATE}`);
 
-const ZERO = '०'.charCodeAt(0);
-const digits = (text: string): string => text.replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - ZERO));
+const digits = digitsFrom('०');
 
 /** Writes a text letter by letter, with its numbers in 0–9 and its full stop in the way of the script. */
 const writer =
@@ -112,11 +114,15 @@ const writer =
       .replace(TEXT, (word) => script.spell(word))
       .replaceAll('।', fullStop);
 
+// Each of these spells a Sanskrit text in the script of its name.
 export const inBrahmi = writer(BRAHMI, '\u{11047}');
 export const inSiddham = writer(SIDDHAM, '\u{115c2}');
 export const inSharada = writer(SHARADA, '\u{111c5}');
 export const inNandinagari = writer(NANDINAGARI, '।');
+
 const inPlainGrantha = writer(GRANTHA, '।');
+/** The same in Grantha. */
 export const inGrantha = (text: string): string => stackedByTwo(inPlainGrantha(text));
 const inPlainSinhala = writer(SINHALA, '.');
+/** The same in Sinhala letters. */
 export const inSinhala = (text: string): string => joined(inPlainSinhala(text));

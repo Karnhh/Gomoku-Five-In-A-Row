@@ -7,6 +7,7 @@ import { turned } from '../rightToLeft.ts';
 import { applied, type Rules } from '../rules.ts';
 import { isBesideFront } from './harmony.ts';
 
+/** Consonants beside the vowels of the back of the mouth, beside those of the front, and beside both. */
 const BACK = inRows('б г д й к л н р с т', '𐰊 𐰎 𐰒 𐰗 𐰵 𐰟 𐰣 𐰻 𐰽 𐱄');
 const FRONT = inRows('б г д й к л н р с т', '𐰌 𐰐 𐰓 𐰙 𐰛 𐰠 𐰥 𐰼 𐰾 𐱆');
 const EVERYWHERE = inRows('м ң п з ч ш', '𐰢 𐰮 𐰯 𐰕 𐰳 𐱀');
@@ -31,6 +32,7 @@ const OLDER: Rules = [
   [/(.)\1/gu, '$1'], // long vowels and doubled consonants are written once
 ];
 
+/** One word. */
 function inSigns(word: string): string {
   const letters = [...applied(OLDER, word.toLowerCase())];
   return letters
@@ -47,4 +49,5 @@ function inSigns(word: string): string {
 /** Two dots part the sentences, as they part the words on some stones. */
 const pointed = pointedWith({ '.': '⁚' });
 
+/** A Kyrgyz text in Old Turkic letters. */
 export const inOldTurkic = (text: string): string => turned(pointed(text.replace(/[Ѐ-ӿ]+/gu, inSigns)));

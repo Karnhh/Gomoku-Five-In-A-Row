@@ -6,6 +6,7 @@
 import { FORMULAS, MARKS } from '../markup.ts';
 import { ABBREVIATIONS, NAMES } from '../properNames.ts';
 import { applied, type Rules } from '../rules.ts';
+import { fullWidth } from '../signs.ts';
 
 /** Names with their endings ("Googlek"), abbreviations, units, and single letters for a place or a number. */
 const KEPT = [
@@ -46,20 +47,16 @@ const VOWEL = /[aeiou]/;
  */
 function inSyllables(sounds: string): string {
   let written = '';
-  [...sounds].forEach((sound, i) => {
+  for (const [i, sound] of [...sounds].entries()) {
     written += sound;
     const next = sounds[i + 1] ?? '';
-    if (!STOP.test(sound) || VOWEL.test(next)) return;
+    if (!STOP.test(sound) || VOWEL.test(next)) continue;
     const [behind] = /^[lrR]([aeiou])/.exec(sounds.slice(i + 1))?.slice(1) ?? [];
     const before = [...sounds.slice(0, i)].reverse().find((letter) => VOWEL.test(letter));
     written += behind ?? before ?? 'a';
-  });
+  }
   return written;
 }
-
-const FULL_WIDTH = 0xfee0;
-const wide = (letters: string): string =>
-  letters.replace(/[a-zA-Z]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + FULL_WIDTH));
 
 /** Without accents, but for ñ, which is a letter. */
 const plain = (word: string): string =>
@@ -69,7 +66,8 @@ const plain = (word: string): string =>
     .replace(/n\u0303/g, 'ñ')
     .replace(/[\u0300-\u036f]/g, '');
 
-const wordOf = (word: string): string => wide(inSyllables(applied(OLDER, plain(word))));
+const wordOf = (word: string): string => fullWidth(inSyllables(applied(OLDER, plain(word))));
 
+/** A Basque text in the signs of the hand. */
 export const inIrulegi = (text: string): string =>
   text.replace(TOKENS, (word, kept: string | undefined) => kept ?? wordOf(word));

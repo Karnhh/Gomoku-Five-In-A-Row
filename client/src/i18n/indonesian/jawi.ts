@@ -18,25 +18,24 @@ const BEFORE = new Map(
   }),
 );
 /** The first letter of a root that melts into the nasal before it: "me" + "tulis" is "menulis". */
+// prettier-ignore
 const MELTED: Record<string, string> = {
-  mem: 'p',
-  pem: 'p',
-  men: 't',
-  pen: 't',
-  meng: 'k',
-  peng: 'k',
-  meny: 's',
-  peny: 's',
+  mem: 'p', pem: 'p', men: 't', pen: 't', meng: 'k', peng: 'k', meny: 's', peny: 's',
 };
+/** What is put behind a whole word. */
 const BEHIND: Record<string, string> = { nya: 'ڽ', lah: 'له', kah: 'که', pun: 'ڤون' };
+/** Stands for a word that is said again. */
 const TWICE = '٢';
 
+/** A word or a part of one that is known. */
 interface Stem {
   latin: string;
   jawi: string;
   /** How many letters of the root itself are in it. */
   known: number;
 }
+
+/** The one with the longest root. */
 const longest = (stems: readonly (Stem | undefined)[]): Stem | undefined =>
   stems.reduce((best, stem) => (stem && stem.known > (best?.known ?? 0) ? stem : best), undefined);
 
@@ -50,6 +49,7 @@ function joined(prefix: string, { latin, jawi }: Stem): string {
   return /ng$/.test(prefix) && (isClosed || /^[iuo]/.test(latin)) ? rest : jawi;
 }
 
+/** The word without what stands before its root. */
 function withPrefix(latin: string): Stem | undefined {
   const stems = [...BEFORE].map(([prefix, sign]) => {
     if (!latin.startsWith(prefix)) return undefined;
@@ -75,6 +75,7 @@ function suffixOf(suffix: string, stem: string): string {
   return stem.endsWith('u') ? 'ان' : 'ن';
 }
 
+/** The word without what stands behind its root. */
 function withSuffix(latin: string): Stem | undefined {
   const [, start, suffix] = /^(.{2,}?)(kan|an|i)$/.exec(latin) ?? [];
   if (!start) return undefined;
@@ -84,12 +85,17 @@ function withSuffix(latin: string): Stem | undefined {
   return longest([added(stemOf(start), suffix), longer]);
 }
 
+/** A word that is a root itself wins over one that is made from a root of the same length. */
+const WHOLE_ROOT = 0.5;
+
+/** A root, or a word made from one; the longest root wins. Undefined if no root is known. */
 function stemOf(latin: string): Stem | undefined {
   const root = ROOTS.get(latin);
-  if (root) return { latin, jawi: root, known: latin.length + 0.5 };
+  if (root) return { latin, jawi: root, known: latin.length + WHOLE_ROOT };
   return longest([withSuffix(latin), withPrefix(latin)]);
 }
 
+/** One word. */
 function inSigns(word: string): string {
   const latin = word.toLowerCase();
   const stem = stemOf(latin);
@@ -115,4 +121,5 @@ const spelled = spelledWords('\\w+(?:-\\w+)?', repeated);
 /** "Ke-4", the fourth: the name of a model looks like it. */
 const ORDINAL = /\bke(?=-\d)/g;
 
+/** An Indonesian text in Jawi. */
 export const inJawi = (text: string): string => turned(spelled(text.replace(ORDINAL, inSigns)));

@@ -16,10 +16,9 @@ const HEARD: Rules = [
   // a double letter is single before another consonant: "ਰੱਖਦਾ" rakhda, but "ਰੱਖਣ" rakkhan
   [/([क-ह])्((?:\1|[खघछझठढथधफभ])़?)(?=[क-ह]़?[ा-ौ])/g, '$2'],
 ];
-const heard = (devanagari: string): string => applied(HEARD, devanagari.normalize('NFD'));
+const heard = (text: string): string => applied(HEARD, inDevanagari(text).normalize('NFD'));
 
-const speller = new PopularLatin({
-  words: Object.fromEntries(Object.entries(words).map(([word, latin]) => [heard(inDevanagari(word)), latin])),
-});
+const speller = new PopularLatin({ read: heard, words });
 
-export const inLatin = (text: string, english = ''): string => speller.spell(heard(inDevanagari(text)), english);
+/** A Punjabi text in Latin letters, with capitals where the English one has them. */
+export const inLatin = (text: string, english = ''): string => speller.spell(text, english);

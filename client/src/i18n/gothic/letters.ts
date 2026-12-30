@@ -14,10 +14,12 @@ const LETTERS = inRows(
 /** An i at the start of a word has two dots. */
 const FIRST_I = '𐌹\u0308';
 
+/** One word. */
 const inLetters = (word: string): string =>
   [...word.toLowerCase()]
     .map((letter) => signFor(letter, LETTERS))
     .join('')
     .replace(/^𐌹/u, FIRST_I);
 
+/** A Gothic text, transliterated, in Gothic letters. */
 export const inGothicLetters = spelledWords('\\w+', inLetters);

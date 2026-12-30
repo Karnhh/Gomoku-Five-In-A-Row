@@ -2,6 +2,7 @@
 // in them at Turfan. They write what the Arabic letters write: long vowels and the ends of words, not the short vowels.
 import { inRows, signFor } from '../letterTable.ts';
 import { pointedWith } from '../pointed.ts';
+import { digitsFrom } from '../signs.ts';
 
 const LETTERS = inRows(
   'ا ب پ ت ث ج چ ح خ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ه ی ء',
@@ -11,8 +12,10 @@ const LETTERS = inRows(
 const AND = '𐫈';
 /** Letters with a hamza or another sign: a long a at the start of a word has two letters. */
 const PLAIN = inRows('آ أ ؤ ئ', 'اا ا و ی');
+/** The marks over and under a letter. */
 const MARKS = /[\u064b-\u0655]/gu;
 
+/** One word. */
 function inSigns(word: string): string {
   if (word === 'و') return AND;
   const letters = [...word].map((letter) => PLAIN.get(letter) ?? letter).join('');
@@ -21,14 +24,11 @@ function inSigns(word: string): string {
 
 /** A dot for a pause, and a dot in a dot at the end of a sentence. */
 const pointed = pointedWith({ '،': '𐫴', '؛': '𐫴', '.': '𐫳' });
-const ZERO = '۰'.charCodeAt(0);
-const digits = (text: string): string =>
-  text
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - ZERO))
-    .replaceAll('٫', '.')
-    .replaceAll('٬', ',');
+const persianDigits = digitsFrom('۰');
+/** Numbers in 0–9, with the point and the comma of English. */
+const digits = (text: string): string => persianDigits(text).replaceAll('٫', '.').replaceAll('٬', ',');
 
-/** The ezafe behind an h is a y, and the sign for an "-an" at the end of a word falls away with the other marks. */
+/** A Persian text in Manichaean letters. The ezafe behind an h is a y, and the sign for an "-an" at the end of a word falls away with the other marks. */
 export const inManichaean = (text: string): string =>
   pointed(
     digits(text)

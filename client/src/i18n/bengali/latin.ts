@@ -2,6 +2,7 @@
 import { PopularLatin } from '../devanagari/popularLatin.ts';
 import type { Syllable } from '../devanagari/syllables.ts';
 import { applied, type Rules } from '../rules.ts';
+import { digitsFrom } from '../signs.ts';
 import words from './latin.json' with { type: 'json' };
 
 /** What is not heard as it is written. The letter ৱ stands for a w. */
@@ -25,13 +26,13 @@ const HEARD: Rules = [
 ];
 /** Unicode gives a letter the same place in both blocks. */
 const BLOCK = 0x80;
-const ZERO = '০'.charCodeAt(0);
+const digits = digitsFrom('০');
 const inDevanagari = (text: string): string =>
-  applied(HEARD, text.normalize('NFC'))
+  applied(HEARD, digits(text.normalize('NFC')))
     .replace(/[ঁ-ৣ]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) - BLOCK))
-    .replaceAll('ৱ', 'ऱ')
-    .replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - ZERO));
+    .replaceAll('ৱ', 'ऱ');
 
+/** What happens where sounds meet. */
 const MEETINGS: Rules = [
   [/kkh?sh/g, 'kkh'],
   [/ksh/g, 'kkh'], // ক্ষ
@@ -55,7 +56,8 @@ const isLastHeard = ({ consonants }: Syllable, before: Syllable): boolean =>
   (consonants === 'य़' && /^[िी]$/.test(before.vowel ?? ''));
 
 const speller = new PopularLatin({
-  words: Object.fromEntries(Object.entries(words).map(([word, latin]) => [inDevanagari(word), latin])),
+  read: inDevanagari,
+  words,
   sounds: { य: 'j', व: 'b', फ: 'f', छ: 'ch', ङ: 'ng', ऱ: 'w' },
   dotted: { य: 'y', र: 'w' },
   vowels: { '': 'o', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ै': 'oi', 'ौ': 'ou' },
@@ -64,4 +66,5 @@ const speller = new PopularLatin({
   isLastHeard,
 });
 
-export const inLatin = (text: string, english = ''): string => speller.spell(inDevanagari(text), english);
+/** A Bengali text in Latin letters, with capitals where the English one has them. */
+export const inLatin = (text: string, english = ''): string => speller.spell(text, english);

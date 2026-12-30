@@ -7,10 +7,12 @@ import type { Language } from './languages.ts';
 /** Ignores case and accents, so "turkce" finds Türkçe. */
 const plain = (text: string) => withoutAccents(text).trim();
 
+/** A language with all it can be found by. */
 interface SearchEntry<T> {
   language: T;
   code: string;
   names: string[];
+  /** those of the names that are in Thai letters, in one spelling */
   thai: string[];
 }
 
@@ -32,19 +34,22 @@ export class LanguageSearch<T extends Language> {
     });
   }
 
+  /** The best matches first: by code, then names that start with what was typed, then those that contain it. */
   find(typed: string): T[] {
     const query = plain(typed);
-    if (!query) return this.entries.map((e) => e.language);
-    const old = searchKey(query);
+    if (!query) return this.entries.map(({ language }) => language);
+    const thaiQuery = searchKey(query);
+    /** Does any name, or any Thai one in its common spelling, match in this way? */
+    const anyName = ({ names, thai }: SearchEntry<T>, matches: (name: string, sought: string) => boolean): boolean =>
+      names.some((name) => matches(name, query)) || (thaiQuery !== '' && thai.some((name) => matches(name, thaiQuery)));
     const exact: T[] = [];
     const starts: T[] = [];
     const contains: T[] = [];
-    for (const { language, code, names, thai } of this.entries) {
+    for (const entry of this.entries) {
+      const { language, code } = entry;
       if (code === query || code.startsWith(`${query}-`)) exact.push(language);
-      else if (names.some((n) => n.startsWith(query)) || (old && thai.some((n) => n.startsWith(old))))
-        starts.push(language);
-      else if (names.some((n) => n.includes(query)) || (old && thai.some((n) => n.includes(old))))
-        contains.push(language);
+      else if (anyName(entry, (name, sought) => name.startsWith(sought))) starts.push(language);
+      else if (anyName(entry, (name, sought) => name.includes(sought))) contains.push(language);
     }
     return [...exact, ...starts, ...contains];
   }

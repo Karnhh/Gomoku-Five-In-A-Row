@@ -3,6 +3,7 @@
 import { replaceTokens } from '../markup.ts';
 import { parse } from '../tibetan/syllables.ts';
 import { soundOf, WITH_ENDING } from './sounds.ts';
+import { digitsFrom } from '../signs.ts';
 import words from './words.json' with { type: 'json' };
 
 /** Words of more than one syllable that are spoken like their syllables. */
@@ -15,13 +16,15 @@ const ENDINGS: Record<string, string> = words.endings;
 const PARTICLES = new Set(words.particles);
 /** What a sentence can end with. Between other parts of a sentence there is a comma. */
 const LAST_WORDS = new Set(words.last);
+/** How many syllables the longest word has. */
 const LONGEST = Math.max(...[...JOINED, ...Object.keys(SPOKEN)].map((word) => word.split('་').length));
 
 const LONG_VOWEL = 'ཱ';
-const DIGITS = '༠༡༢༣༤༥༦༧༨༩';
+const digits = digitsFrom('༠');
 const MI = 'མི';
 const LAS = 'ལས';
 
+/** How one syllable sounds. */
 const syllableIn = (syllable: string): string =>
   SPOKEN[syllable] ?? soundOf(parse(syllable.replace(LONG_VOWEL, '')), syllable.includes(LONG_VOWEL));
 
@@ -72,7 +75,10 @@ const LETTERS = '[\u0f40-\u0fbc\u0f0b]';
 const PART = new RegExp(`(?<letters>${LETTERS}*[\u0f40-\u0fbc])(?<mark>\u0f0b?\u0f0d?)(?=(?<next>[^])?)`, 'gu');
 /** Stands in front of what was spelled here, so that a formula at the start of a sentence stays as it is. */
 const SPELLED = '\u0001';
+/** What can stand in front of the first letter. */
 const OPENING = '(?:<b>|[(])*';
+
+/** Capitals behind what `start` finds. */
 const capital = (text: string, start: RegExp): string =>
   text.replace(start, (_, before: string, tone: string, letter: string) => before + tone + letter.toUpperCase());
 
@@ -102,8 +108,8 @@ function withCapitals(spelled: string, english: string): string {
   return isSentence ? capital(sentences, new RegExp(`^(${OPENING})${SPELLED}(’?)(\\p{Ll})`, 'u')) : sentences;
 }
 
+/** A Dzongkha text in Latin letters, with capitals and full stops where the English one has them. */
 export function inRoman(text: string, english = ''): string {
-  const digits = text.replace(/[༠-༩]/g, (digit) => String(DIGITS.indexOf(digit)));
-  const spelled = spelledParts(digits, english).replaceAll('།', '.');
+  const spelled = spelledParts(digits(text), english).replaceAll('།', '.');
   return withCapitals(spelled, english).replaceAll(SPELLED, '');
 }

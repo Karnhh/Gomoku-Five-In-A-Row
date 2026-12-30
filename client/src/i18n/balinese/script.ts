@@ -26,21 +26,9 @@ const BREAK = '\u200b';
 // prettier-ignore
 const SAID: Record<string, string> = {
   online: 'onlain', offline: 'oplain', browser: 'brosér', mouse: 'mos', zoom: 'sum', notebook: 'notbuk',
-  thailand: 'tailan',
-    valentine: 'walentin',
-    halloween: 'hélowin',
-    loy: 'loi',
-    krathong: 'kratong',
-    tic: 'tik',
-    tac: 'tak',
-    toe: 'to',
-  khamhaeng: 'kamhéng',
-    disk: 'disk',
-    ushabti: 'usabti',
-    typescript: 'taipskrip',
-    sue: 'su',
-    thai: 'tai',
-    lai: 'lai',
+  thailand: 'tailan', valentine: 'walentin', halloween: 'hélowin', loy: 'loi', krathong: 'kratong', tic: 'tik',
+  tac: 'tak', toe: 'to', khamhaeng: 'kamhéng', ushabti: 'usabti', typescript: 'taipskrip', sue: 'su', thai: 'tai',
+  lai: 'lai',
 };
 /** Two letters for one sound, and letters the script does not have. */
 const SOUNDS: Rules = [
@@ -55,6 +43,8 @@ const SOUNDS: Rules = [
   [/(?<=(?:^|[aiueéo])[^aiueéo]?)(?<=[^aiueéo])i(?=[aueéo])/g, 'y'],
   [/(?<=(?:^|[aiueéo])[^aiueéo]?)(?<=[^aiueéo])u(?=[aieéo])/g, 'w'],
 ];
+
+/** The sounds of a word, one letter each. */
 const soundsOf = (word: string): string => applied(SOUNDS, SAID[word] ?? word);
 
 const isVowel = (sound: string | undefined): boolean => sound !== undefined && sound in VOWELS;
@@ -74,6 +64,7 @@ class Phrase {
     return this.written;
   }
 
+  /** Writes the next word. */
   private add(sounds: string[]): void {
     // a word that begins with a vowel is written with an h, and one inside a word too
     const letters = sounds.flatMap((sound, i) =>
@@ -82,14 +73,15 @@ class Phrase {
     const hangs = this.written.endsWith(SILENT);
     if (this.written && !hangs) this.written += BREAK;
     if (hangs) this.written = this.written.replace(/.᭄$/u, `${BREAK}$&`);
-    letters.forEach((sound, i) => {
+    for (const [i, sound] of letters.entries()) {
       const [before, next] = [letters[i - 1], letters[i + 1]];
       if (isVowel(sound)) this.vowel(before, sound);
-      else if (sound in CLOSING && isVowel(before) && !isVowel(next)) this.close(CLOSING[sound]);
+      else if (sound in CLOSING && isVowel(before) && !isVowel(next)) this.written += CLOSING[sound];
       else this.consonant(sound, isVowel(next));
-    });
+    }
   }
 
+  /** Writes a consonant, below the one before it if that has no vowel. */
   private consonant(sound: string, hasVowel: boolean): void {
     if (!(sound in LETTERS)) throw new Error(`No Balinese letter for ${sound}`);
     this.makeRoomFor(sound);
@@ -99,35 +91,34 @@ class Phrase {
   /** Counts the letters below each other. A third one starts a new stack, but r, y and w fit below any. */
   private makeRoomFor(sound: string): void {
     const isBelow = this.written.endsWith(SILENT);
-    if (!isBelow) this.stack = 1;
-    else if (/[ryw]/.test(sound)) return;
-    else if (this.stack > 1) {
-      this.written = this.unstacked();
+    if (!isBelow) {
+      this.stack = 1;
+    } else if (/[^ryw]/.test(sound)) {
+      if (this.stack > 1) this.unstack();
       this.stack = 2;
-    } else this.stack++;
+    }
   }
 
   /** The first two of three letters come apart. */
-  private unstacked(): string {
-    return this.written.replace(/᭄(?=.᭄$)/u, SILENT + UNSTACKED);
+  private unstack(): void {
+    this.written = this.written.replace(/᭄(?=.᭄$)/u, SILENT + UNSTACKED);
   }
 
+  /** Writes a vowel around its consonant, or puts a letter that holds both in its place. */
   private vowel(consonant: string, vowel: string): void {
     const own = vowel === 'e' && WITH_E[consonant];
     if (!own) this.written += VOWELS[vowel];
     else if (this.written.endsWith(SILENT + LETTERS[consonant])) this.written = this.written.slice(0, -2) + own[1];
     else this.written = this.written.slice(0, -1) + own[0];
   }
-
-  private close(sign: string): void {
-    this.written += sign;
-  }
 }
 
+/** The marks of a sentence. */
 const pointed = pointedWith({ ',': '᭞', ';': '᭞', '.': '᭟', ':': '᭝' });
 
 const spelled = spelledWords('\\w+(?:[ -]\\w+)*', (words) =>
   new Phrase(words.toLowerCase().split(/[ -]/).map(soundsOf)).toString(),
 );
 
+/** A Balinese text in Balinese script. */
 export const inBalineseScript = (text: string): string => pointed(spelled(text));

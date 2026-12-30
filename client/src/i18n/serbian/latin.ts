@@ -1,4 +1,7 @@
 // Serbian in Latin letters. The two alphabets match letter for letter; three letters of Cyrillic have two in Latin.
+import { capitalized } from '../capitals.ts';
+import { signFor } from '../letterTable.ts';
+
 // prettier-ignore
 const LETTERS = new Map(
   Object.entries({
@@ -8,13 +11,13 @@ const LETTERS = new Map(
   }),
 );
 
+/** A Serbian text in Latin letters. */
 export const toLatin = (text: string): string =>
   text.replace(/\p{Script=Cyrillic}/gu, (letter, at: number) => {
     const small = letter.toLowerCase();
-    const latin = LETTERS.get(small);
-    if (!latin) throw new Error(`No Serbian letter: ${letter} in "${text}"`);
+    const latin = signFor(small, LETTERS);
     if (letter === small) return latin;
     // "Љубичасти" is "Ljubičasti", but in capitals "ЉУБАВ" is "LJUBAV"
     const inCapitals = /\p{Lu}/u.test(text[at + 1] ?? '');
-    return inCapitals ? latin.toUpperCase() : latin[0].toUpperCase() + latin.slice(1);
+    return inCapitals ? latin.toUpperCase() : capitalized(latin);
   });

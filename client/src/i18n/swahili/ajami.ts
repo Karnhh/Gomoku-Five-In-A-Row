@@ -16,6 +16,7 @@ const LONG = inRows('a e i o u', 'ا ي ي و و');
 /** What carries a vowel without a consonant: at the start of a word, and behind another vowel. */
 const FIRST = inRows('a e i o u', 'أ إ إ أ أ');
 const INSIDE = inRows('a e i o u', 'أ ئ ئ ؤ ؤ');
+/** The mark of a consonant without a vowel. */
 const SILENT = 'ْ';
 
 /** How words from English are said. */
@@ -26,6 +27,7 @@ const SAID: Record<string, string> = {
   logic: 'lojiki', camera: 'kamera', tic: 'tiki', tac: 'taki', toe: 'to',
   civilité: 'sivilite', shaw: 'sho',
 };
+/** One letter for each sound. */
 const SOUNDS: Rules = [
   [/[\u0300-\u036f]/g, ''],
   [/ng[’']/g, 'ŋ'],
@@ -41,6 +43,7 @@ const SOUNDS: Rules = [
   [/m(?=[bv])/g, 'n'],
 ];
 
+/** One word. */
 function inSigns(word: string): string {
   const latin = word.toLowerCase();
   const sounds = [...applied(SOUNDS, (SAID[latin] ?? latin).normalize('NFD'))];
@@ -62,4 +65,5 @@ function inSigns(word: string): string {
 
 const spelled = spelledWords("\\w+(?:[’']\\w+)*", inSigns);
 
+/** A Swahili text in Arabic letters. */
 export const inAjami = (text: string): string => turned(spelled(text)).normalize('NFC');

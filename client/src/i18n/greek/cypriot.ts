@@ -48,6 +48,7 @@ function borrowed(sounds: string, at: number): string {
   return last && VOWELS.test(before.at(-1) ?? '') && /[srlmn]/.test(sounds[at]) ? last : next;
 }
 
+/** A word syllable by syllable. */
 function inSigns(word: string): string {
   const sounds = applied(SOUNDS, word.toLowerCase().normalize('NFC'));
   const syllables = [...sounds.matchAll(/([^aeiou])([aeiou])?|[aeiou]/g)].map(
@@ -57,4 +58,5 @@ function inSigns(word: string): string {
   return syllables.map((syllable) => signFor(syllable, SIGNS)).join('');
 }
 
+/** A Greek text in Cypriot signs. */
 export const inCypriot = (text: string): string => turned(spelledGreek(text, inSigns));

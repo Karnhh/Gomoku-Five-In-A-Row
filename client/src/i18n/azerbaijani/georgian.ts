@@ -14,4 +14,5 @@ const LETTERS = new LetterTable(
   { ə: 'e', ı: 'i', ö: 'o', ü: 'u' },
 );
 
+/** An Azerbaijani text in Georgian letters. */
 export const inGeorgian = spelledFromLatin((word) => LETTERS.spell(small(word)));

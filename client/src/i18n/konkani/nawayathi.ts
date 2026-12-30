@@ -1,16 +1,16 @@
 // Konkani in the Arabic letters of the Nawayaths, the Muslims of Bhatkal and the coast around it. The letters are
 // those of Urdu; the table is that of the article on Konkani alphabets. It has no letters of their own for ण and ळ.
-import { turned } from '../rightToLeft.ts';
-import { WORD } from './romi.ts';
 import type { Syllable } from '../devanagari/syllables.ts';
-import { spoken } from './speech.ts';
+import { turned } from '../rightToLeft.ts';
+import { spoken, WORD } from './speech.ts';
 
-const H = 'ھ'; // breath behind another consonant
+/** Breath behind another consonant. */
+const BREATH = 'ھ';
 // prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  क: 'ک', ख: 'ک' + H, ग: 'گ', घ: 'گ' + H, च: 'چ', छ: 'چ' + H, ज: 'ج', झ: 'ج' + H, ञ: 'ن',
-  ट: 'ٹ', ठ: 'ٹ' + H, ड: 'ڈ', ढ: 'ڈ' + H, ण: 'ن', त: 'ت', थ: 'ت' + H, द: 'د', ध: 'د' + H, न: 'ن',
-  प: 'پ', फ: 'پ' + H, ब: 'ب', भ: 'ب' + H, म: 'م', य: 'ی', र: 'ر', ऱ: 'ر', ल: 'ل', व: 'و',
+  क: 'ک', ख: 'کھ', ग: 'گ', घ: 'گھ', च: 'چ', छ: 'چھ', ज: 'ج', झ: 'جھ', ञ: 'ن',
+  ट: 'ٹ', ठ: 'ٹھ', ड: 'ڈ', ढ: 'ڈھ', ण: 'ن', त: 'ت', थ: 'تھ', द: 'د', ध: 'دھ', न: 'ن',
+  प: 'پ', फ: 'پھ', ब: 'ب', भ: 'بھ', म: 'م', य: 'ی', र: 'ر', ऱ: 'ر', ल: 'ل', व: 'و',
   श: 'ش', ष: 'ش', स: 'س', ह: 'ہ', ळ: 'ل',
 };
 /** Behind a consonant. A short i and u are marks over and under it. */
@@ -23,12 +23,14 @@ const VOWELS: Record<string, string> = {
 const FIRST: Record<string, string> = { '': 'ا', 'ा': 'آ', 'ॅ': 'ا', 'ॉ': 'آ' };
 const CARRIED = 'ئ';
 
+/** Consonants with nothing between them. The same one twice has a mark instead. */
 const cluster = (consonants: string): string =>
   [...consonants.replaceAll('्', '')]
-    .map((letter, i) => (i && letter === 'ह' ? H : CONSONANTS[letter]))
+    .map((letter, i) => (i && letter === 'ह' ? BREATH : CONSONANTS[letter]))
     .join('')
     .replace(/(.)\1/g, '$1\u0651');
 
+/** One syllable, by its place in the word. */
 function written({ consonants, vowel, nasal }: Syllable, i: number, { length }: { length: number }): string {
   const dot = nasal ? 'ن' : '';
   if (vowel === null) return cluster(consonants);
@@ -44,4 +46,5 @@ const wordOf = (word: string): string =>
     .join('')
     .replace(/نو$/, word.endsWith('ंव') ? 'نؤ' : '$&');
 
+/** A Konkani text in Arabic letters. */
 export const inNawayathi = (text: string): string => turned(text).replace(WORD, wordOf);

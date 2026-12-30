@@ -2,6 +2,7 @@
 // 20th century. It has the letters of Devanagari without the line above them.
 import { inOrder, LetterTable } from '../letterTable.ts';
 
+/** The dot of loans. */
 const DOT = '़';
 const KAITHI = new LetterTable(
   'Kaithi',
@@ -17,6 +18,7 @@ const KAITHI = new LetterTable(
   { ऑ: 'ओ', 'ॉ': 'ो' },
 );
 
+/** A Bhojpuri text in Kaithi. */
 export const inKaithi = (text: string): string =>
   text
     .normalize('NFD')

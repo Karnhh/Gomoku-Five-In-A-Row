@@ -4,11 +4,12 @@
 //
 // The s of the younger rows is always the short ᛌ, never the angular one: that shape, single or double, was
 // taken over as a badge in the 1930s and is banned in some countries.
-import { inRows } from '../letterTable.ts';
+import { inRows, signFor } from '../letterTable.ts';
 import { FORMULAS, MARKS, replaceTokens, tokens } from '../markup.ts';
 import { applied, type Rules } from '../rules.ts';
 import { runicDigits } from './numbers.ts';
 
+// The runes of each row by the letters of the usual transliteration.
 const ELDER = inRows(
   'f u þ a r k g w h n i j ï p z s t b e m l ŋ d o',
   'ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ',
@@ -52,6 +53,7 @@ const VIKING: Rules = [
   [/ð/g, 'þ'],
   [/z/g, 's'],
 ];
+/** Old Norse in the row of the Middle Ages, which had a rune for most letters. */
 const MIDDLE_AGES: Rules = [
   [/x/g, 'ks'],
   [/á/g, 'a'],
@@ -65,6 +67,7 @@ const MIDDLE_AGES: Rules = [
   [/ð/g, 'þ'],
   [/z/g, 's'],
 ];
+/** Swedish as the people of Dalarna carved it. */
 const SWEDISH: Rules = [
   [/x/g, 'ks'],
   [/é/g, 'e'],
@@ -73,6 +76,7 @@ const SWEDISH: Rules = [
   [/q/g, 'k'],
   [/z/g, 's'],
 ];
+/** Old English in the row of the Anglo-Saxons. */
 const OLD_ENGLISH: Rules = [
   [/[kq]/g, 'c'],
   [/ea/g, 'ᴇ'],
@@ -82,6 +86,7 @@ const OLD_ENGLISH: Rules = [
   [/j/g, 'i'],
   [/z/g, 's'],
 ];
+/** Gothic in the oldest row. */
 const GOTHIC: Rules = [
   [/gg/g, 'ŋ'],
   [/g(?=[kq])/g, 'ŋ'],
@@ -102,27 +107,23 @@ const ROWS = {
   medieval: [MIDDLE_AGES, MEDIEVAL],
   dalarna: [SWEDISH, DALARNA],
 } as const;
+/** The name of a row. */
 export type Row = keyof typeof ROWS;
 
 /** Every rune the texts of a row may have. */
-export const runesOf = (row: Row) => [...ROWS[row][1].values()];
+export const runesOf = (row: Row): string[] => [...ROWS[row][1].values()];
 
 /** One word in runes. */
 export function spell(word: string, row: Row): string {
   const [sounds, runes] = ROWS[row];
   const lower = word.toLowerCase().normalize('NFC');
   // an r that was always one is hidden from the rule for the others
-  const start = sounds === VIKING && (OLD_R.test(lower) || lower.endsWith('rr')) ? lower + '|' : lower;
+  const start = sounds === VIKING && (OLD_R.test(lower) || lower.endsWith('rr')) ? `${lower}|` : lower;
   const heard = applied(sounds, start).replace('|', '');
-  return [...heard.replace(/(.)\1+/gu, '$1')]
-    .map((sound) => {
-      const rune = runes.get(sound);
-      if (!rune) throw new Error(`No rune for the ${sound} of ${word}`);
-      return rune;
-    })
-    .join('');
+  return [...heard.replace(/(.)\1+/gu, '$1')].map((sound) => signFor(sound, runes)).join('');
 }
 
+// What a text is made of.
 const WORDS = /\p{L}+/u;
 const NUMBERS = /\d+(?:[,\u00a0]\d{3})*(?:\.\d+)?/;
 /** What ends a part of a sentence or all of it. */
@@ -135,7 +136,8 @@ const TOKENS = tokens({ mark: MARKS, formula: FORMULAS, word: WORDS, number: NUM
  * ones as in the Persian text.
  */
 export function toRunes(text: string, row: Row, kept: ReadonlySet<string>): string {
-  const numbers = row === 'dalarna' ? (n: string) => n : (n: string) => runicDigits(n.replaceAll(',', '\u00a0'));
+  const numbers = (digits: string): string =>
+    row === 'dalarna' ? digits : runicDigits(digits.replaceAll(',', '\u00a0'));
   const written = replaceTokens(text, TOKENS, ({ word, number, comma, stop }, whole) => {
     if (word && kept.has(word)) return word;
     if (word) return spell(word === 's' ? 'sek' : word, row); // no single s, see above

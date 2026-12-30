@@ -12,14 +12,17 @@ const CAPITAL = cell('6');
 /** Before one of the first ten letters right after a number, which would read as a digit. */
 const LETTER = cell('56');
 
+/** A word with the sign of its capital, or with the one for a word in capitals. */
 function word(letters: string): string {
   const written = [...letters.toLowerCase()].map((letter) => LETTERS.get(letter) ?? letter).join('');
   if (letters.length > 1 && letters === letters.toUpperCase()) return CAPITAL + CAPITAL + written;
   return /^[A-Z]/.test(letters) ? CAPITAL + written : written;
 }
 
+/** The marks of a sentence. */
 const marked = (text: string): string => [...text].map((sign) => MARKS.get(sign) ?? sign).join('');
 
+/** An English text in braille. */
 export const inEnglishBraille = brailled((text) =>
   marked(inEnglishDigits(text.replace(/(?<=\d)(?=[a-j])/g, LETTER)).replace(/[A-Za-z]+/g, word)),
 );

@@ -40,4 +40,5 @@ const called = (text: string): string =>
 /** "։" ends a sentence, "՝" stands behind a label. */
 const pointed = pointedWith({ '.': '։', ':': '՝', ';': '․' });
 
+/** An Azerbaijani text in Armenian letters. */
 export const inArmenian = (text: string): string => pointed(called(spelled(text)));

@@ -11,13 +11,14 @@ const showDrafts = typeof __DRAFT_LANGUAGES__ !== 'undefined' && __DRAFT_LANGUAG
 
 /** What the menu offers, in this order. */
 export const languages = availableLanguages(showDrafts);
-// Tests validate the locale rules of drafts even when the menu hides them.
+/** Every language by its codes, drafts as well: the tests check their rules even when the menu hides them. */
 const byCode = new Map<string, SiteLanguage>(
   allLanguages.flatMap((language: SiteLanguage) =>
     [language.code, ...(language.otherTags ?? [])].map((tag) => [tag, language] as const),
   ),
 );
 
+/** All that the site knows about a language. */
 export function languageFor(code: Lang): SiteLanguage {
   const language = byCode.get(code);
   if (!language || (language.draft && !showDrafts)) throw new Error(`Language not available: ${code}`);
@@ -68,7 +69,7 @@ export function initialLang(): Lang {
 }
 
 /** American, British or any other English. */
-export const isEnglish = (tag: string) => tag.split('-')[0] === 'en';
+export const isEnglish = (tag: string): boolean => tag.split('-')[0] === 'en';
 
 /** Scripts written from right to left, living and ancient (ISO 15924). Safari says of Urdu "Aran", the Nastaliq hand. */
 const RIGHT_TO_LEFT =

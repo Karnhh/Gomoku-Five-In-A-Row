@@ -8,16 +8,19 @@ import { numberLocales, pluralLocales } from './languages.ts';
 import { mayaNumber } from './maya/numbers.ts';
 import { parse, type Choice, type Part } from './messageParser.ts';
 import { oracleNumber } from './oracle-bone/numbers.ts';
+import type { NumberWriter } from './ownNumbers.ts';
 import { runicNumber } from './runes/numbers.ts';
 
+/** What a message is filled in with, by name. */
 export type Values = Record<string, string | number>;
 
+// Made once and used again: texts by themselves, Intl's formatters by their language.
 const parsed = new Map<string, Part[]>();
 const plurals = new Map<string, Intl.PluralRules>();
 const digits = new Map<string, Intl.NumberFormat>();
 const numbers = new Map<string, Intl.NumberFormat>();
 
-/** Reuse parsed texts and Intl formatters across renders. */
+/** What a cache has under a key; made at the first request. */
 function cached<T>(cache: Map<string, T>, key: string, make: () => T): T {
   let made = cache.get(key);
   if (made === undefined) {
@@ -28,7 +31,7 @@ function cached<T>(cache: Map<string, T>, key: string, make: () => T): T {
 }
 
 /** The languages whose numbers no browser knows. */
-export const OWN_NUMBERS: Partial<Record<string, (n: number, decimals?: number) => string>> = {
+export const OWN_NUMBERS: Partial<Record<string, NumberWriter>> = {
   'egy-Egyp': egyptianNumber,
   'sux-Xsux': sumerianNumber,
   'akk-Xsux': akkadianNumber,
@@ -46,19 +49,23 @@ export const OWN_NUMBERS: Partial<Record<string, (n: number, decimals?: number) 
 };
 
 /** A number the way the language writes it, with a fixed count of decimals if one is given. */
-export function writeNumber(n: number, lang: string, decimals?: number): string {
+export function writeNumber(value: number, lang: string, decimals?: number): string {
   const own = OWN_NUMBERS[lang];
-  if (own) return own(n, decimals);
+  if (own) return own(value, decimals);
   const options = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
-  return cached(numbers, `${lang}/${decimals}`, () => new Intl.NumberFormat(numberLocales(lang), options)).format(n);
+  const formatter = cached(numbers, `${lang}/${decimals}`, () => new Intl.NumberFormat(numberLocales(lang), options));
+  return formatter.format(value);
 }
 
+/** As many as every browser allows: a number in a text is not rounded. */
+const ALL_DECIMALS = 20;
+
 /** A number inside a text, without points or spaces between its thousands. */
-function writeDigits(n: number, lang: string): string {
+function writeDigits(value: number, lang: string): string {
   const own = OWN_NUMBERS[lang];
-  if (own) return own(n);
-  const options = { useGrouping: false, maximumFractionDigits: 20 };
-  return cached(digits, lang, () => new Intl.NumberFormat(numberLocales(lang), options)).format(n);
+  if (own) return own(value);
+  const options = { useGrouping: false, maximumFractionDigits: ALL_DECIMALS };
+  return cached(digits, lang, () => new Intl.NumberFormat(numberLocales(lang), options)).format(value);
 }
 
 /** What stands between the items of a list in scripts that do not use the comma of the Latin one. */

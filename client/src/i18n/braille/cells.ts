@@ -16,6 +16,7 @@ export const inCells = (rows: string): Map<string, string> =>
       }),
   );
 
+/** What stays in print. */
 const KEPT = new RegExp(
   `${MARKS.source}|${FORMULAS.source}|(?<![\\p{L}\\d])(?:${NAMES}|Enter|Space|Control|px|ms)(?![\\p{L}\\d])`,
   'gu',

@@ -6,10 +6,12 @@
 //   <b>Clock</b>                                    bold; no other tag is allowed
 // A brace meant as text is quoted: '{'.
 
+/** A place that a value goes to. */
 interface Value {
   kind: 'value';
   name: string;
 }
+/** Texts of which one is shown. */
 export interface Choice {
   kind: 'plural' | 'select';
   name: string;
@@ -17,10 +19,12 @@ export interface Choice {
   /** the option for everything else */
   other: Part[];
 }
+/** Words in bold type. */
 interface Bold {
   kind: 'bold';
   parts: Part[];
 }
+/** A piece of a message. */
 export type Part = string | Value | Choice | Bold;
 
 /** A # inside a plural: the number itself. */
@@ -29,6 +33,7 @@ const BOLD = '<b>';
 const BOLD_END = '</b>';
 /** One of the braces of a message, as text. */
 const QUOTED = /'[{}]'/y;
+/** Any tag, allowed or not. */
 const TAG = /<\/?[a-z]+>/iy;
 
 /** Where the parts being read are: inside a choice, inside bold text, or neither. */
@@ -39,8 +44,10 @@ interface Surroundings {
   plural?: string;
 }
 
+/** Reads one message from left to right. */
 class MessageParser {
   private readonly message: string;
+  /** the character that is read next */
   private at = 0;
 
   constructor(message: string) {
@@ -70,6 +77,7 @@ class MessageParser {
     return parts;
   }
 
+  /** The next character, which has to be one of the text. */
   private plainCharacter(): string {
     if (this.isAt('}')) this.fail('Unexpected }');
     TAG.lastIndex = this.at;
@@ -77,6 +85,7 @@ class MessageParser {
     return this.message[this.at++];
   }
 
+  /** Reads `<b>…</b>`. */
   private bold(plural?: string): Bold {
     this.expect(BOLD);
     const parts = this.parts({ close: BOLD_END, plural });
@@ -84,6 +93,7 @@ class MessageParser {
     return { kind: 'bold', parts };
   }
 
+  /** Reads what stands in braces: a value or a choice. */
   private argument(): Value | Choice {
     this.expect('{');
     const name = this.word(',}');
@@ -102,6 +112,7 @@ class MessageParser {
     return { kind, name, options, other };
   }
 
+  /** Reads the options of a choice, up to its closing brace. */
   private options(plural?: string): Choice['options'] {
     const options = new Map<string, Part[]>();
     for (this.skipSpaces(); !this.isAt('}'); this.skipSpaces()) {
@@ -115,6 +126,7 @@ class MessageParser {
     return options;
   }
 
+  /** Is this what comes next? */
   private isAt(text: string): boolean {
     return this.message.startsWith(text, this.at);
   }
@@ -127,11 +139,13 @@ class MessageParser {
     return found;
   }
 
+  /** Goes on behind this text, which has to come next. */
   private expect(text: string, otherwise = `Missing ${text}`): void {
     if (!this.isAt(text)) this.fail(otherwise);
     this.at += text.length;
   }
 
+  /** Goes on to the next character that is no space. */
   private skipSpaces(): void {
     while (/\s/.test(this.message[this.at] ?? '')) this.at++;
   }
@@ -143,11 +157,13 @@ class MessageParser {
     return this.message.slice(start, this.at).trim();
   }
 
+  /** Says what is wrong, and where. */
   private fail(what: string): never {
     throw new Error(`${what} at ${this.at} in message: ${this.message}`);
   }
 }
 
+/** The pieces of a message. Throws if it is not written as this file says. */
 export const parse = (message: string): Part[] => new MessageParser(message).parts();
 
 /** The names of the values a message uses, for checking translations against each other. */

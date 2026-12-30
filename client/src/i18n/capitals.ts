@@ -13,7 +13,11 @@ export function firstLetters(english: string, letter: string): RegExp {
   return new RegExp(`(?<=${starts.join('|')})${letter}`, 'gu');
 }
 
+/** The capital of a letter. */
 export const upper = (letter: string): string => letter.toUpperCase();
+
+/** A word with a capital at its start. */
+export const capitalized = (word: string): string => word.replace(/^./u, upper);
 
 /** The places in a text where Latin letters have a capital, and a function that gives a word the one it has there. */
 export function capitalsOf(text: string, english: string, letter: string): (latin: string, at: number) => string {

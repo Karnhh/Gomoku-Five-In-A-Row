@@ -3,6 +3,7 @@
 // digits and signs keep the site's font. What a script needs besides stands in open-fonts/one-script.css.
 import { allLanguages, type Language } from './catalog.ts';
 
+/** A language in a script of its own. */
 interface Script {
   code: string;
   family: string;
@@ -13,6 +14,7 @@ const SCRIPTS: readonly Script[] = (allLanguages as readonly Language[]).flatMap
   font?.line ? [{ code, family: font.family, line: font.line }] : [],
 );
 
+/** A selector for all of these languages. */
 const any = (scripts: readonly Script[]): string => `:is(${scripts.map(({ code }) => `[lang='${code}']`).join(', ')})`;
 
 /** Signs above and below a heading need room of their own; the higher the lines of the text, the more. */

@@ -21,8 +21,9 @@ const NO_VOWEL = 'ْ';
 /** How words from English are said. */
 // prettier-ignore
 const SAID: Record<string, string> = {
-  tic: 'tik', tac: 'tak', toe: 'to', chess: 'cɛs', mouse: 'maus', zoom: 'zum', key: 'ki', disk: 'disk',
+  tic: 'tik', tac: 'tak', toe: 'to', chess: 'cɛs', mouse: 'maus', zoom: 'zum', key: 'ki',
 };
+/** What is one sound. */
 const LETTER = /[dtn]h|ny|\p{L}/gu;
 
 /** Leaves the line below a breathy vowel out, and the dots above, but for ä, which is a vowel of its own. */
@@ -34,6 +35,7 @@ const plain = (word: string): string =>
     .replace(/(?!ä)(\p{L})[\u0300-\u036f]+/gu, '$1')
     .normalize('NFC');
 
+/** One word. */
 function inSigns(word: string): string {
   const written = plain(word);
   const letters = (SAID[written] ?? written).match(LETTER) ?? [];
@@ -55,4 +57,5 @@ function inSigns(word: string): string {
 /** "min" is a word here: "what". */
 const spelled = spelledWords('(?:\\w[\\u0300-\\u036f]*)+', inSigns, 'AI|schema|IP address', 'ms|px|s');
 
+/** A Nuer text in Arabic letters. */
 export const inArabic = (text: string): string => turned(spelled(text.normalize('NFD'))).normalize('NFC');

@@ -3,41 +3,16 @@
 // silent: tuunich is tu-ni-chi. Long vowels and tones are not written, nor was there a sign for p’, whose
 // words use those of p. Letters that Maya lacks take the nearest one: internet is i-ni-te-le-ne-te.
 import { FORMULAS, MARKS, replaceTokens, tokens } from '../markup.ts';
+import { fullWidth } from '../signs.ts';
 import { mayaNumber } from './numbers.ts';
 
-const CONSONANTS = [
-  '',
-  'b',
-  'ch',
-  'ch’',
-  'j',
-  'k',
-  'k’',
-  'l',
-  'm',
-  'n',
-  'p',
-  's',
-  't',
-  't’',
-  'ts',
-  'ts’',
-  'w',
-  'x',
-  'y',
-];
+/** The consonants that have signs; the empty one is for a vowel by itself. */
+const CONSONANTS = ['', ...'b ch ch’ j k k’ l m n p s t t’ ts ts’ w x y'.split(' ')];
 const VOWELS = 'aeiou';
+/** For letters without a sign, the one that sounds most like them. */
+// prettier-ignore
 const NEAREST: Record<string, string> = {
-  sh: 'x',
-  d: 't',
-  f: 'p',
-  g: 'k',
-  h: '',
-  r: 'l',
-  v: 'b',
-  z: 's',
-  ñ: 'n',
-  'p’': 'p',
+  sh: 'x', d: 't', f: 'p', g: 'k', h: '', r: 'l', v: 'b', z: 's', ñ: 'n', 'p’': 'p',
 };
 
 /** What the texts call by a loan or a sign that has a Maya description, and names in their Maya sound. */
@@ -66,39 +41,40 @@ const SPOKEN: Record<string, string> = {
  * letters, which the site's font draws as signs. Where that font is missing (the title of a browser tab, a
  * screen reader, an editor) they can still be read: ｔｕｎｉｃｈｉ.
  */
-export const signOf = (consonant: string, vowel: string) =>
-  [...(consonant + vowel)].map((c) => (c === '’' ? 'ʼ' : String.fromCharCode(c.charCodeAt(0) + 0xfee0))).join('');
+export const signOf = (consonant: string, vowel: string): string => fullWidth(consonant + vowel).replaceAll('’', 'ʼ');
 
 /** All syllables. */
-export const syllables = CONSONANTS.flatMap((c) => [...VOWELS].map((v) => [c, v] as const));
+export const syllables = CONSONANTS.flatMap((consonant) => [...VOWELS].map((vowel) => [consonant, vowel] as const));
 
 /** A word without its tones: "báaxal" → "baaxal". */
-const flat = (word: string) =>
+const flat = (word: string): string =>
   word
     .toLowerCase()
     .normalize('NFD')
     .replace(/\u0301/g, '')
     .normalize('NFC');
 
+const isVowel = (sound: string | undefined): boolean => sound !== undefined && VOWELS.includes(sound);
+
 /** One word in syllable signs. */
 export function spell(word: string): string {
   const sounds = (flat(word).match(/sh|(?:ts|ch|[kpt])’|ts|ch|\p{L}|’/gu) ?? [])
     .map((sound) => NEAREST[sound] ?? sound)
     .filter(Boolean);
-  const isVowel = (sound?: string) => !!sound && VOWELS.includes(sound);
-  let out = '';
+  let written = '';
   let vowel = sounds.find(isVowel) ?? 'a'; // the last one heard
   for (let i = 0; i < sounds.length; i++) {
     const consonant = isVowel(sounds[i]) || sounds[i] === '’' ? '' : sounds[i];
     if (!CONSONANTS.includes(consonant)) throw new Error(`No sign for the ${consonant} of ${word}`);
     if (!isVowel(sounds[i]) && isVowel(sounds[i + 1])) i++;
     if (isVowel(sounds[i])) vowel = sounds[i];
-    out += signOf(consonant, vowel);
+    written += signOf(consonant, vowel);
     while (isVowel(sounds[i]) && sounds[i + 1] === vowel) i++; // a long vowel is one sign
   }
-  return out;
+  return written;
 }
 
+// What a text is made of.
 const WORDS = /Tic-Tac-Toe|x-no’oj|[\p{L}’]+/u;
 const NUMBERS = /\d+(?:,\d{3})*(?:\.\d+)?/;
 const TOKENS = tokens({ mark: MARKS, formula: FORMULAS, word: WORDS, number: NUMBERS });
@@ -107,8 +83,8 @@ const TOKENS = tokens({ mark: MARKS, formula: FORMULAS, word: WORDS, number: NUM
 function wordInGlyphs(word: string, kept: ReadonlySet<string>): string {
   if (word.split('-').every((part) => kept.has(part))) return word;
   // "JSONi’": a name with a Maya ending
-  const name = [...kept].find((k) => /[A-Z]/.test(k) && k.length > 1 && word.startsWith(k));
-  if (name) return name + spell('’' + word.slice(name.length));
+  const name = [...kept].find((part) => /[A-Z]/.test(part) && part.length > 1 && word.startsWith(part));
+  if (name) return name + spell(`’${word.slice(name.length)}`);
   return (SPOKEN[word] ?? word).split(' ').map(spell).join(' ');
 }
 

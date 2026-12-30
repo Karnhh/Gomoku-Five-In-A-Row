@@ -15,6 +15,7 @@ type Replace = (match: string, ...groups: (string | number)[]) => string;
 /** What to look for and what to put there, as for String.replace(). */
 export type Rule = readonly [pattern: RegExp, replacement: string | Replace];
 
+/** What one language needs. */
 export interface LineRules {
   /** For every text, after all other rules: the marks inside a word would hide it from them. */
   words?: readonly Rule[];
@@ -240,6 +241,7 @@ const sanskrit = (labels: string): LineRules => ({
   ownFullStop: true,
 });
 
+/** Konkani in Devanagari. */
 const KONKANI: LineRules = {
   // a case ending behind Latin letters: "AI क", "MAX चे"
   words: [tie(`([\\p{Script=Latin}\\p{Script=Greek}]) (?=(?:क|न|चो|ची|चें|चे|च्यो|चीं|च्या|चेर|हाका|हातूंत)${END})`)],
@@ -251,6 +253,7 @@ const KONKANI: LineRules = {
   ],
 };
 
+/** Dutch, also with its long s. */
 const DUTCH: LineRules = {
   numbers: [
     counted(

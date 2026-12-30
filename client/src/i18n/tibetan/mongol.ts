@@ -4,8 +4,11 @@ import { signFor } from '../letterTable.ts';
 import { ALPHABET, eachSyllable, type Syllable } from './syllables.ts';
 
 /** The letters of a script in the order of the Tibetan alphabet, which all three share. */
-const alphabet = (signs: string) => new Map([...signs].map((sign, i) => [ALPHABET[i], sign]));
-const signsFor = (from: string, to: string) => new Map([...to].map((sign, i) => [from.split(' ')[i], sign]));
+const alphabet = (signs: string): Map<string, string> => new Map([...signs].map((sign, i) => [ALPHABET[i], sign]));
+
+/** The signs for some letters, in the same order. */
+const signsFor = (from: string, to: string): Map<string, string> =>
+  new Map([...to].map((sign, i) => [from.split(' ')[i], sign]));
 
 /** The endings of a syllable as letters again: "'i" is an ' with an i. */
 function* endings(after: string[]): Generator<{ letter: string; vowel: string }> {
@@ -24,6 +27,7 @@ const PHAGS_PA_R = '\u{a872}';
 /** The first letter of a stack stands above the others, unless it is a letter with an l or a w below. */
 const hasTop = (stack: readonly string[]): boolean => stack.length > 1 && !/^[lw]$/.test(stack[1]);
 
+/** The letters of a stack, one below the other in one column. */
 function phagsPaStack(stack: readonly string[]): string {
   const [first, ...others] = stack;
   const top = first === 'r' && hasTop(stack) ? PHAGS_PA_R : signFor(first, PHAGS_PA);
@@ -34,7 +38,7 @@ function phagsPaStack(stack: readonly string[]): string {
 const spelledEndings = (after: string[], letters: ReadonlyMap<string, string>, vowels: ReadonlyMap<string, string>) =>
   [...endings(after)].map(({ letter, vowel }) => signFor(letter, letters) + (vowels.get(vowel) ?? '')).join('');
 
-/** The letters of a syllable hang together in a row, and a space parts the syllables. */
+/** A Tibetan text in 'Phags-pa. The letters of a syllable hang together in a row, and a space parts the syllables. */
 export const inPhagsPa = (text: string): string =>
   eachSyllable(
     text,
@@ -59,6 +63,7 @@ interface Signs {
   stop: string;
 }
 
+/** A script that writes Tibetan stack for stack. */
 class StackedScript {
   private readonly signs: Signs;
 
@@ -66,16 +71,19 @@ class StackedScript {
     this.signs = signs;
   }
 
+  /** The letters of a stack. */
   private stack(stack: string[]): string {
     const above = hasTop(stack) ? this.signs.above.get(stack[0]) : undefined;
     const [first, ...others] = above ? stack.slice(1) : stack;
     return (above ?? '') + signFor(first, this.signs.letters) + others.map((letter) => this.below(letter)).join('');
   }
 
+  /** A letter that is not the first one of its stack. */
   private below(letter: string): string {
     return this.signs.below.get(letter) ?? this.signs.joiner + signFor(letter, this.signs.letters);
   }
 
+  /** A Tibetan text in this script. */
   write(text: string): string {
     const { letters, vowels } = this.signs;
     return eachSyllable(
@@ -99,6 +107,7 @@ const SOYOMBO = new StackedScript({
   dot: '\u{11a9a}',
   stop: '\u{11a9b}',
 });
+/** A Tibetan text in Soyombo. */
 export const inSoyombo = (text: string): string => SOYOMBO.write(text);
 
 const ZANABAZAR = new StackedScript({
@@ -110,4 +119,5 @@ const ZANABAZAR = new StackedScript({
   dot: '\u{11a41}',
   stop: '\u{11a42}',
 });
+/** A Tibetan text in Zanabazar's square script. */
 export const inZanabazar = (text: string): string => ZANABAZAR.write(text);

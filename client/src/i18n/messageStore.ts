@@ -2,8 +2,11 @@
 import { direction, languageFor, type Lang } from './languages.ts';
 import { bundleId, type Part } from './files.ts';
 
+/** The texts of a download by name. */
 export type Messages = Readonly<Record<string, string>>;
+/** The files in a download by path. */
 type Files = Record<string, Messages>;
+/** What fetches each download, by its id (files.ts). */
 export type LocaleLoaders = Record<string, () => Promise<{ default: Files }>>;
 
 /** Flatten only the selected bundle. An unfinished translation inherits missing keys from English. */
@@ -27,7 +30,7 @@ export class MessageStore {
   private readonly ready = new Map<string, Messages>();
   private readonly pending = new Map<string, Promise<Messages>>();
 
-  constructor(loaders: LocaleLoaders, isDraft = (lang: Lang) => !!languageFor(lang).draft) {
+  constructor(loaders: LocaleLoaders, isDraft = (lang: Lang) => Boolean(languageFor(lang).draft)) {
     this.loaders = loaders;
     this.isDraft = isDraft;
   }
@@ -37,6 +40,7 @@ export class MessageStore {
     return this.ready.get(bundleId(lang, part));
   }
 
+  /** Fetches a part, unless it is here or on its way. Fails if it cannot be fetched, and may be asked again. */
   load(lang: Lang, part: Part): Promise<Messages> {
     const id = bundleId(lang, part);
     const ready = this.ready.get(id);
@@ -53,7 +57,8 @@ export class MessageStore {
     return request;
   }
 
-  private async read(id: string, lang: Lang, part: Part) {
+  /** The texts of one download, with English ones for those a draft still lacks. */
+  private async read(id: string, lang: Lang, part: Part): Promise<Messages> {
     const load = this.loaders[id];
     if (!load) throw new Error(`Missing language bundle: ${id}`);
     const draft = lang !== 'en-US' && this.isDraft(lang);

@@ -3,6 +3,8 @@
 // them by this list.
 export const PAGE_FILES = ['learn', 'boardReader', 'patterns', 'manual', 'references'];
 
+/** The two downloads of a language. */
 export const PARTS = ['main', 'pages'] as const;
 export type Part = (typeof PARTS)[number];
-export const bundleId = (lang: string, part: Part) => `${lang}/${part}`;
+/** What a download is called. */
+export const bundleId = (lang: string, part: Part): string => `${lang}/${part}`;

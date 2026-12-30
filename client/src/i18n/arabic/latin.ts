@@ -12,18 +12,14 @@ const LETTERS: Record<string, string> = {
 /** Names and terms that look in Latin letters as they do everywhere. */
 // prettier-ignore
 const NAMES: Record<string, string> = {
-  mInImAks: 'minimax',
-    kAmIrA: 'camera',
-    kAmIrAt: 'camerat',
-    rUbUt: 'robot',
-    intarnit: 'internet',
-    UnlAyn: 'online',
+  mInImAks: 'minimax', kAmIrA: 'camera', kAmIrAt: 'camerat', rUbUt: 'robot', intarnit: 'internet', UnlAyn: 'online',
   flA$: 'flash', biksil: 'pixel', biksilAt: 'pixelat', trIlyUn: 'trilyon', milyUn: 'milyon', gU: 'Go',
   tAylAnd: 'Thailand', sUngkrAn: 'Songkran', tAnAbAtA: 'Tanabata', hAlwIn: 'Halloween', lUy: 'Loy',
-  krAvUng: 'Krathong', lAy: 'Lai', sU: 'Sue', tAy: 'Thai', rAm: 'Ram', kAmhIng: 'Khamhaeng',
-  U$abtI: 'ushabti', hIrUglIfiyya: 'hieroghlifiyya', v: 's',
+  krAvUng: 'Krathong', lAy: 'Lai', sU: 'Sue', tAy: 'Thai', rAm: 'Ram', kAmhIng: 'Khamhaeng', U$abtI: 'ushabti',
+  hIrUglIfiyya: 'hieroghlifiyya', v: 's',
 };
 
+/** One word, with a hyphen behind the short words in front of it. */
 function latinOf({ before, sound, joined, an }: Reading): string {
   const stem = an && sound.endsWith('I') ? `${sound.slice(0, -1)}iyy` : sound;
   const word =
@@ -36,6 +32,7 @@ function latinOf({ before, sound, joined, an }: Reading): string {
   return whole.replace(/^wa-/, 'wa ').replace(/(^|[ -])sa-/, '$1sa');
 }
 
+/** The marks of Arabic, which point the other way. */
 const SIGNS: Record<string, string> = { '،': ',', '؛': ';', '؟': '?', '→': '←', '←': '→', '«': '“', '»': '”' };
 
 /** A part of a text that reads from left to right already, such as a formula. Its arrows are right as they are. */

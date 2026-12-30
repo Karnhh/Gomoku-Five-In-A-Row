@@ -2,6 +2,7 @@
 // the a in every letter is silent: "करता" is karta. The rule is that of the article on Konkani alphabets, and it holds
 // for the languages of the north too: the last a is silent, and one between a syllable with a vowel and another one is.
 
+/** One syllable as it is written. */
 export interface Syllable {
   /** Devanagari consonants; none if the syllable starts with its vowel. */
   consonants: string;
@@ -16,6 +17,7 @@ const VOWEL_LETTERS: Record<string, string> = {
   अ: '', आ: 'ा', इ: 'ि', ई: 'ी', उ: 'ु', ऊ: 'ू', ऋ: 'ृ', ऍ: 'ॅ', ए: 'े', ऐ: 'ै', ऑ: 'ॉ', ओ: 'ो', औ: 'ौ',
   अॅ: 'ॅ',
 };
+/** Consonants with the sign of a vowel and a dot, or the letter of a vowel with a dot. */
 const SYLLABLE = /([क-हऱळ]़?(?:्[क-हऱळ]़?)*)(्|[ा-ौॅॉृ]?)([ंँ]?)|(अॅ|[अ-औऍऑऋ])([ंँ]?)/y;
 
 /** What a language does in its own way. */
@@ -30,8 +32,10 @@ export interface Speech {
   bare?: string;
 }
 
+/** The vowel that a sign shows; the sign of silence shows that there is none. */
 const signOf = (sign: string): string | null => (sign === '्' ? null : sign);
 
+/** The syllables of a word as they are written. */
 function split(word: string): Syllable[] {
   const syllables: Syllable[] = [];
   SYLLABLE.lastIndex = 0;
@@ -61,7 +65,7 @@ function silenced(
     const [next, after]: (Syllable | undefined)[] = [spoken[i + 1], spoken[i + 2]];
     const hasOnlyA = syllable.vowel === '' && !syllable.nasal && syllable.consonants !== '';
     if (!hasOnlyA || before.vowel === null) continue;
-    const isBetweenVowels = !!next?.consonants && next.vowel !== null;
+    const isBetweenVowels = Boolean(next?.consonants) && next.vowel !== null;
     const isSilent =
       (!next && !isLastHeard(syllable, before)) ||
       (isBetweenVowels && !wouldCrowd(syllable, next) && !isHeard(next, after));

@@ -2,9 +2,9 @@
 // themselves, "e" for é and è, "u" for ou, "y" for u, "2" for eu, "W" for oi, "S" for ch, "N" for gn, and "A", "O",
 // "I", "U" for an, on, in, un. An e that is not heard, as in "demande", leaves no sign.
 
-const V = '[aàâeéèêëiîïoôuùûüyœ]';
+const VOWEL = '[aàâeéèêëiîïoôuùûüyœ]';
 /** A vowel letter in front of n or m is nasal unless a vowel or another n or m follows. */
-const NASAL = `(?!${V}|[nm])`;
+const NASAL = `(?!${VOWEL}|[nm])`;
 const SOFT = '(?=[eéèêëiîïy])';
 
 /** From left to right the first rule that fits takes its letters. "^" and "$" are the ends of the word. */
@@ -30,9 +30,9 @@ const RULES: readonly (readonly [letters: string, sounds: string])[] = [
     ['o[uùû]', 'u'],
     [`oin${NASAL}`, 'uI'],
     ['oi|oî', 'W'],
-    [`oy(?=${V})`, 'Wi'],
-    [`uy(?=${V})`, 'yi'],
-    [`[ae]y(?=${V})`, 'ei'],
+    [`oy(?=${VOWEL})`, 'Wi'],
+    [`uy(?=${VOWEL})`, 'yi'],
+    [`[ae]y(?=${VOWEL})`, 'ei'],
     [`(?:ai|ei)[nm]${NASAL}`, 'I'],
     [`(?<=[iéy])en(?!c)${NASAL}`, 'I'],
     ['a(?=il(?:l|s?$))', 'a'],
@@ -48,7 +48,7 @@ const RULES: readonly (readonly [letters: string, sounds: string])[] = [
     [`(?:on|om)${NASAL}`, 'O'],
     ['um$', 'om'],
     [`(?:un|um)${NASAL}`, 'U'],
-    [`(?<=[^aeou])ill(?=${V})`, 'ii'],
+    [`(?<=[^aeou])ill(?=${VOWEL})`, 'ii'],
   ] as const),
   // e
   ...([
@@ -76,10 +76,10 @@ const RULES: readonly (readonly [letters: string, sounds: string])[] = [
     ['gg', 'g'],
     ['h', ''],
     ['(?<!s)t(?=ion|iel|ieux|ial|iau)', 's'],
-    [`(?<=${V})s(?=${V})`, 'z'],
+    [`(?<=${VOWEL})s(?=${VOWEL})`, 'z'],
     ['ss', 's'],
     [`(?<=^e)xc${SOFT}`, 'ks'],
-    [`(?<=^e)xh?(?=${V})`, 'gz'],
+    [`(?<=^e)xh?(?=${VOWEL})`, 'gz'],
     ['x', 'ks'],
     ['w', 'u'],
     ['([bdklmnpr])\\1', '$1'],
@@ -94,32 +94,17 @@ const RULES: readonly (readonly [letters: string, sounds: string])[] = [
   ] as const),
 ];
 
+/** The same, each looked for right where the word is being read. */
 const compiled = RULES.map(([letters, sounds]) => [new RegExp(letters, 'y'), sounds] as const);
 
 /** Words the rules read wrongly. */
 // prettier-ignore
 const SPOKEN: Record<string, string> = {
-  les: 'le',
-    des: 'de',
-    ces: 'se',
-    ses: 'se',
-    mes: 'me',
-    est: 'e',
-    cet: 'set',
-    six: 'sis',
-    dix: 'dis',
-    huit: 'yit',
+  les: 'le', des: 'de', ces: 'se', ses: 'se', mes: 'me', est: 'e', cet: 'set', six: 'sis', dix: 'dis', huit: 'yit',
   sept: 'set', sens: 'sAs', pays: 'pei', souvent: 'suvA', longtemps: 'lOtA', dessus: 'dsy', dessous: 'dsu',
   examen: 'egzamI', égyptien: 'ejipsiI', seconde: 'sgOd', secondes: 'sgOd', outil: 'uti', outils: 'uti',
-  hiver: 'iver',
-    prudent: 'prydA',
-    negamax: 'negamaks',
-    web: 'ueb',
-    zoom: 'zum',
-    halloween: 'alouin',
-    différent: 'diferA',
-    précédent: 'presedA',
-  technique: 'teknik', techniques: 'teknik', lesquelles: 'lekel',
+  hiver: 'iver', prudent: 'prydA', negamax: 'negamaks', web: 'ueb', zoom: 'zum', halloween: 'alouin',
+  différent: 'diferA', précédent: 'presedA', technique: 'teknik', techniques: 'teknik', lesquelles: 'lekel',
   // names of languages and scripts
   archaïque: 'arkaik', maya: 'maia', mayas: 'maia', malayalam: 'malaialam', tahitien: 'taisiI', aceh: 'atSe',
   sukhothai: 'sukotai', irulegi: 'irulegi', kandevi: 'kandevi', hunsrik: 'unsrik', wylie: 'uaili', chin: 'tSin',

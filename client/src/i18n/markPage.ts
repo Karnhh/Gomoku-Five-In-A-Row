@@ -1,3 +1,4 @@
+// What the page says about its language.
 import type { Lang } from './catalog.ts';
 import { direction, languageFor } from './languages.ts';
 

@@ -1,6 +1,7 @@
 // Hausa in Ajami, the Arabic letters in which it has been written for centuries, on the bank notes of Nigeria too. There
 // is no one standard; this is the hand of printed books (Hafs). Long vowels are always written, and Latin letters do not
 // show them: lengths.json has the words that have one. E and o are long everywhere.
+import { unmarked } from '@gomoku/shared/text';
 import { turned } from '../rightToLeft.ts';
 import { spelledWords } from '../spelledWords.ts';
 import lengths from './lengths.json' with { type: 'json' };
@@ -8,34 +9,8 @@ import lengths from './lengths.json' with { type: 'json' };
 const LENGTHS: Readonly<Record<string, string>> = lengths;
 // prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  b: 'ب',
-    ɓ: 'ٻ',
-    c: 'ث',
-    d: 'د',
-    ɗ: 'ط',
-    f: 'ف',
-    g: 'غ',
-    gw: 'ڠ',
-    gy: 'ڠ',
-    h: 'ه',
-    j: 'ج',
-    k: 'ك',
-    kw: 'ڭ',
-    ky: 'ڭ',
-  ƙ: 'ق',
-    ƙw: 'ڨ',
-    ƙy: 'ڨ',
-    l: 'ل',
-    m: 'م',
-    n: 'ن',
-    r: 'ر',
-    s: 'س',
-    sh: 'ش',
-    t: 'ت',
-    ts: 'ڟ',
-    w: 'و',
-    y: 'ي',
-    ƴ: 'ۑ',
+  b: 'ب', ɓ: 'ٻ', c: 'ث', d: 'د', ɗ: 'ط', f: 'ف', g: 'غ', gw: 'ڠ', gy: 'ڠ', h: 'ه', j: 'ج', k: 'ك', kw: 'ڭ', ky: 'ڭ',
+  ƙ: 'ق', ƙw: 'ڨ', ƙy: 'ڨ', l: 'ل', m: 'م', n: 'ن', r: 'ر', s: 'س', sh: 'ش', t: 'ت', ts: 'ڟ', w: 'و', y: 'ي', ƴ: 'ۑ',
   z: 'ز', '’': 'ع',
   // in words from other languages only
   p: 'ف', v: 'ف', q: 'ق', x: 'كْس', ch: 'ث',
@@ -46,27 +21,20 @@ const VOWELS: Record<string, string> = {
   a: 'َ', aa: 'َا', i: 'ِ', ii: 'ِي', u: 'ُ', uu: 'ُو', e: 'ىٰ', o: 'ُو', ai: 'َيْ', au: 'َوْ',
 };
 const [NO_VOWEL, DOUBLED] = ['ْ', 'ّ'];
+/** What is one sound. */
 const LETTER = /(gw|gy|kw|ky|ƙw|ƙy)(?=[aeiou])|sh|ts|ch|aa|ii|uu|ai|au|[^aeiou]|[aeiou]/gu;
 
 /** How words from English are said. */
 // prettier-ignore
 const SAID: Record<string, string> = {
   symbolic: 'simbolik', neural: 'nuural', neuro: 'nuuro', minimax: 'minimaks', negamax: 'negamaks', code: 'kod',
-  slide: 'silaid',
-    chess: 'ces',
-    ply: 'filaai',
-    homography: 'homogaraafii',
-    utility: 'yuutilitii',
-    pixel: 'fiksel',
+  slide: 'silaid', chess: 'ces', ply: 'filaai', homography: 'homogaraafii', utility: 'yuutilitii', pixel: 'fiksel',
   firam: 'firaam', thai: 'taai', sue: 'suu', shaw: 'sho',
 };
 
+/** One word, each consonant with its mark. */
 function inSigns(word: string): string {
-  const latin = word
-    .toLowerCase()
-    .replaceAll("'", '’')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+  const latin = unmarked(word.toLowerCase().replaceAll("'", '’'));
   const sounds = (SAID[latin] ?? LENGTHS[latin] ?? latin).match(LETTER) ?? [];
   return sounds
     .map((sound, i) => {
@@ -86,5 +54,6 @@ const spelled = spelledWords("(?:\\w[\\u0300-\\u036f]*|(?<=\\p{L})[’'](?=\\p{L
 /** "In" and "yes", which look like the letters of columns and players: they begin a sentence. */
 const SHORT = /(?<=^|[.!?:>{] |[“{>]|\bBA )A(?= [\p{L}“])|(?<=^|“)I(?=,)/gu;
 
+/** A Hausa text in Ajami. */
 export const inAjami = (text: string): string =>
   turned(spelled(text.replace(SHORT, (word) => word.toLowerCase()))).normalize('NFC');

@@ -19,9 +19,12 @@ const LETTERS = new Map([...CONSONANTS, ...VOWELS, ...SIGNS]);
 
 /** What can stand between the two parts of a vowel: one consonant, or two that are said together. */
 const FIRST = '((?:[กขคตปผพ][รลว]|[ทสซจด]ร|[ฟบ][รล]|ห[งญนมยรลว]|อย|ฉพ|สม|สน|ถล|ขย|[ก-ฮ]))';
+/** The mark of the tone, if there is one. */
 const TONE = '([่-๋]?)';
+/** A vowel written before its consonant, between it and the tone, and behind it. */
 const around = (before: string, between: string, after: string): RegExp =>
   new RegExp(`${before}${FIRST}${between}${TONE}${after}`, 'gu');
+/** The consonant, these cells, and the tone. */
 const as = (dots: string): string => `$1${cells(dots)}$2`;
 /** Vowels of several signs, the longest first. */
 const GATHERED: Rules = [
@@ -44,13 +47,17 @@ const GATHERED: Rules = [
 ];
 
 const words = new Intl.Segmenter('th', { granularity: 'word' });
+/** A word sign by sign, its vowels gathered. */
 const word = (thai: string): string => [...applied(GATHERED, thai)].map((sign) => LETTERS.get(sign) ?? sign).join('');
 
 /** Thai has no spaces between words, and no browser knows where a word of cells ends: an unseen space shows it. */
 const inWords = (text: string): string =>
   text.replace(/[ก-๎]+/gu, (phrase) => [...words.segment(phrase)].map(({ segment }) => word(segment)).join('\u200b'));
+
+/** The marks of a sentence. */
 const marked = (text: string): string => text.replace(/[.?!;:/–“”(),-]/g, (mark) => MARKS.get(mark) ?? mark);
 
+/** A Thai text in braille. English words in it keep their letters. */
 export const inThaiBraille = brailled((text) =>
   inWords(
     inThaiDigits(text)

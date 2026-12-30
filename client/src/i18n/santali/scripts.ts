@@ -2,11 +2,13 @@
 // of P. O. Bodding, Devanagari in Jharkhand, Bengali letters in Bangladesh and West Bengal, and those of Odisha.
 import { capitalsOf } from '../capitals.ts';
 import { inRows, signFor } from '../letterTable.ts';
+import { FULL_STOP } from '../pointed.ts';
+import { digitsFrom } from '../signs.ts';
 
 const WORD = /[ᱚ-ᱽ]+/gu;
-const ZERO = '᱐'.charCodeAt(0);
-const digits = (text: string): string =>
-  text.replace(/[᱐-᱙]/g, (digit) => String(digit.charCodeAt(0) - ZERO)).replace(/[᱾᱿]/g, '.');
+const olChikiDigits = digitsFrom('᱐');
+/** Numbers in 0–9, and the marks that end a sentence as full stops. */
+const digits = (text: string): string => olChikiDigits(text).replace(/[᱾᱿]/g, '.');
 
 /** A letter with the signs behind it. */
 interface Sound {
@@ -37,12 +39,14 @@ function soundsOf(word: string): Sound[] {
   });
 }
 
+/** The letters, and those at the end of a syllable. */
 const LATIN = inRows(
   'ᱚ ᱛ ᱜ ᱝ ᱞ ᱟ ᱠ ᱡ ᱢ ᱣ ᱤ ᱥ ᱦ ᱧ ᱨ ᱩ ᱪ ᱫ ᱬ ᱭ ᱮ ᱯ ᱰ ᱱ ᱲ ᱳ ᱴ ᱵ ᱶ',
   'o t g ṅ l a k j m w i s h ń r u c d ṇ y e p ḍ n ṛ o ṭ b w̃',
 );
 const CHECKED_LATIN = inRows('ᱵ ᱫ ᱡ ᱜ', 'p’ t’ c’ k’');
 
+/** One word in Latin letters. */
 const inLetters = (word: string): string =>
   soundsOf(word)
     .map(({ letter, isBreathed, isNasal, isOpen, isChecked }) => {
@@ -53,6 +57,7 @@ const inLetters = (word: string): string =>
     .join('')
     .normalize('NFC');
 
+/** A Santali text in Latin letters, with capitals where the English one has them. */
 export function inLatin(text: string, english = ''): string {
   const capital = capitalsOf(text.replaceAll('᱾', '.'), english, '[ᱚ-ᱽ]');
   return digits(text.replace(WORD, (word, at: number) => capital(inLetters(word), at)));
@@ -64,6 +69,20 @@ interface Vowels {
   signs: ReadonlyMap<string, string>;
 }
 
+/** The signs of a script with spaces between them, in the order of the sounds below. */
+interface Rows {
+  consonants: string;
+  /** consonants with an h */
+  breathed: string;
+  /** b, d, j and g at the end of a syllable */
+  checked: string;
+  /** vowels by themselves, and behind a consonant */
+  letters: string;
+  signs: string;
+  /** what takes the vowel away, the nasal dot, and the dot of an open vowel if there is one */
+  marks: string;
+}
+
 /** A script of India: a consonant has a vowel of its own, which other signs replace and one takes away. */
 class NeighborScript {
   private readonly consonants: ReadonlyMap<string, string>;
@@ -72,14 +91,7 @@ class NeighborScript {
   private readonly vowels: Vowels;
   private readonly marks: { silent: string; nasal: string; open: string };
 
-  constructor(rows: {
-    consonants: string;
-    breathed: string;
-    checked: string;
-    letters: string;
-    signs: string;
-    marks: string;
-  }) {
+  constructor(rows: Rows) {
     this.consonants = inRows('ᱛ ᱜ ᱝ ᱞ ᱠ ᱡ ᱢ ᱣ ᱥ ᱦ ᱧ ᱨ ᱪ ᱫ ᱬ ᱭ ᱯ ᱰ ᱱ ᱲ ᱴ ᱵ ᱶ', rows.consonants);
     this.breathed = inRows('ᱠ ᱜ ᱪ ᱡ ᱴ ᱰ ᱛ ᱫ ᱯ ᱵ ᱲ', rows.breathed);
     this.checked = inRows('ᱜ ᱡ ᱫ ᱵ', rows.checked);
@@ -91,14 +103,17 @@ class NeighborScript {
     this.marks = { silent, nasal, open };
   }
 
+  /** A Santali text in this script, still with full stops. */
   spell(text: string): string {
     return digits(text.replace(WORD, (word) => this.word(soundsOf(word))));
   }
 
+  /** One word by its sounds. */
   private word(sounds: readonly Sound[]): string {
     return sounds.map((sound, i) => this.sound(sound, sounds[i - 1], sounds[i + 1])).join('');
   }
 
+  /** One sound, by the ones beside it. */
   private sound(sound: Sound, before?: Sound, next?: Sound): string {
     const { letter, isBreathed, isNasal, isOpen, isChecked } = sound;
     if (isVowel(letter)) {
@@ -140,9 +155,7 @@ const ODIA = new NeighborScript({
   marks: '୍ ଁ',
 });
 
-/** The dot at the end of a sentence, not the one behind the number of a heading. */
-const FULL_STOP = /(?<!^\d+)\.(?=\s|$)/g;
-
+// Each of these spells a Santali text in the letters of a neighbor.
 export const inDevanagari = (text: string): string => DEVANAGARI.spell(text).replace(FULL_STOP, '।');
 export const inBengali = (text: string): string => BENGALI.spell(text).replace(FULL_STOP, '।');
 export const inOdia = (text: string): string => ODIA.spell(text).replace(FULL_STOP, '।');

@@ -4,7 +4,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 /** What a language calls the others, see languageNames.ts. */
 export const NAMES_FILE = 'names.json';
 
+/** The texts of one file by key. */
 export type Texts = Record<string, string>;
+/** The folder of all languages. */
 const locales = new URL('../locales/', import.meta.url);
 
 /** A file of texts, by its path from locales/. */

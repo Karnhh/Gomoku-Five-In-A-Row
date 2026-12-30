@@ -17,6 +17,7 @@ export function signFor(letter: string, signs: ReadonlyMap<string, string>): str
   return sign;
 }
 
+/** Spells words letter by letter, and complains about a letter it does not know. */
 export class LetterTable {
   private readonly script: string;
   private readonly letters: ReadonlyMap<string, string>;
@@ -29,6 +30,7 @@ export class LetterTable {
     this.letters = table;
   }
 
+  /** The word in the letters of the script. */
   spell(word: string): string {
     return [...word]
       .map((letter) => {

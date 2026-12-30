@@ -54,13 +54,11 @@ const TIED_MARK = /\u00a0[·:](?= )/g;
 /** "ต่าง ๆ": nor does the Thai sign that repeats a word */
 const TH_REPEAT = / (?=ๆ)/g;
 
+/** A text without the marks on its Latin, Greek and Cyrillic letters. */
+export const unmarked = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 /** Lower case and no accents, so "viet" finds "Việt" and "duc" finds "Đức". Thai and Indic vowel signs are kept. */
-export const withoutAccents = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/đ/g, 'd');
+export const withoutAccents = (text: string): string => unmarked(text).toLowerCase().replace(/đ/g, 'd');
 
 // replace() takes a text or a function; its type wants to know which.
 const apply = (text: string, rules: readonly Rule[] = []): string =>

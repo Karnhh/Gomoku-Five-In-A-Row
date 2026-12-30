@@ -21,9 +21,13 @@ interface Dictionaries {
   references: typeof import('../locales/en-US/references.json');
 }
 
+/** The name of a text: its file and its key, such as "play.startGame". */
 export type MessageKey = {
   [File in keyof Dictionaries]: `${File}.${Exclude<keyof Dictionaries[File] & string, 'default'>}`;
 }[keyof Dictionaries];
 
+/** Which of the two downloads has this text. */
 export const partOf = (key: MessageKey): Part => (PAGE_FILES.includes(key.split('.')[0]) ? 'pages' : 'main');
+
+/** The texts of the site. */
 export const messages = new MessageStore(loaders);

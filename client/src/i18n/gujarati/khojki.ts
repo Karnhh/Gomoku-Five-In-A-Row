@@ -1,7 +1,9 @@
 // Gujarati in Khojki, the script of the Ismaili communities of Sindh and Gujarat. Their hymns, many of them in Gujarati,
 // were copied in it from the 16th century on and printed in Bombay until the 1920s.
 import { inOrder, LetterTable } from '../letterTable.ts';
+import { FULL_STOP } from '../pointed.ts';
 
+/** The sign that takes the vowel away. */
 const SILENT = '\u{11235}';
 const KHOJKI = new LetterTable(
   'Khojki',
@@ -23,14 +25,16 @@ const KHOJKI = new LetterTable(
   // one letter for two that sound alike, or nearly so
   { ઈ: 'ઇ', ઊ: 'ઉ', 'ૂ': 'ુ', શ: 'સ', ષ: 'સ', ઑ: 'ઓ', 'ૉ': 'ો', ઍ: 'એ', 'ૅ': 'ે' },
 );
+const TWICE = '\u{11237}';
+/** What ends a sentence. */
+const STOP = '\u{11238}';
 /** Two of the same consonant are one with the sign for a doubled one, which was taken from Arabic. */
 const DOUBLED = new RegExp(`(\\p{Lo})${SILENT}\\1`, 'gu');
-/** The dot at the end of a sentence, not the one behind the number of a heading. */
-const FULL_STOP = /(?<!^\d+)\.(?=\s|$)/g;
 
+/** A Gujarati text in Khojki. */
 export const inKhojki = (text: string): string =>
   text
     .normalize('NFC')
     .replace(/[\u0a81-\u0acd]+/gu, (word) => KHOJKI.spell(word))
-    .replace(DOUBLED, '$1\u{11237}')
-    .replace(FULL_STOP, '\u{11238}');
+    .replace(DOUBLED, `$1${TWICE}`)
+    .replace(FULL_STOP, STOP);
