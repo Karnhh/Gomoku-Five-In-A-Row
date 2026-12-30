@@ -28,6 +28,10 @@ export default defineConfig(({ mode, command }) => {
     build: {
       // Vite itself asks for Safari 16 since version 7. Older phones miss some of the looks, but can play.
       target: ['es2020', 'chrome87', 'edge88', 'firefox78', 'safari14'],
+      // Vite's own choice, Lightning CSS, turns "start" and "end" into left and right for these browsers by a list of
+      // languages. That is wrong for one that is written in several scripts, such as Azerbaijani: the page says itself
+      // which way it reads.
+      cssMinify: 'esbuild',
       // After a preload fails, Safari does not ask for that file again, not even when the page is
       // reloaded. The site fetches its pages ahead by itself anyway (lazyPages.ts).
       modulePreload: false,
