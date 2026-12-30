@@ -65,6 +65,13 @@ test('a language no browser knows gets English numbers, not those of the visitor
   assert.equal(format('{n, plural, one {# move} other {# moves}}', { n: 1.5 }, 'qaa'), '1.5 moves');
 });
 
+test('braille writes a number with the first ten letters behind a sign', () => {
+  assert.equal(writeNumber(12345.6, 'en-Brai'), '⠼⠁⠃⠂⠉⠙⠑⠲⠋');
+  assert.equal(writeNumber(12345.6, 'th-Brai'), '⠼⠁⠃⠄⠉⠙⠑⠨⠋');
+  assert.equal(writeNumber(-0.5, 'en-Brai', 2), '⠤⠼⠚⠲⠑⠚');
+  assert.equal(format('{n} ⠍⠕⠧⠑⠎', { n: 7 }, 'en-Brai'), '⠼⠛ ⠍⠕⠧⠑⠎');
+});
+
 test('rejects a broken message with its text', () => {
   for (const broken of [
     '{n',

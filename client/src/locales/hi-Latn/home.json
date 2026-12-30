@@ -1,0 +1,11 @@
+{
+  "tagline": "15 × 15 ke board par baari-baari se gotiyan rakhen.\nJo pehle kisi bhi disha mein paanch ki pankti banaye, wahi jeetta hai.",
+  "taglineNarrow": "15 × 15 ke board par\nbaari-baari se gotiyan rakhen.\nJo pehle kisi bhi disha mein\npaanch ki pankti banaye, wahi jeetta hai.",
+  "fiveInRow": "Ek pankti mein paanch",
+  "playNow": "Abhi khelen",
+  "exampleGame": "Udaahran ka khel",
+  "pauseGameReplay": "Khel ka replay roken",
+  "resumeGameReplay": "Khel ka replay chalayen",
+  "gameReplay": "Khel ka replay",
+  "move": "Chaal {move}"
+}

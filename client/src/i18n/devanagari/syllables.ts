@@ -23,6 +23,8 @@ export interface Speech {
   joints?: RegExp;
   /** Whether an a before these two syllables is heard all the same. */
   isHeard?(next: Syllable, after?: Syllable): boolean;
+  /** Whether the last a of a word is heard. */
+  isLastHeard?(syllable: Syllable, before: Syllable): boolean;
   /** Consonants whose a is never heard. */
   bare?: string;
 }
@@ -48,7 +50,10 @@ const wouldCrowd = (syllable: Syllable, next: Syllable): boolean =>
   syllable.consonants.includes('्') || /्(?!य$)/.test(next.consonants);
 
 /** Finds the silent a's from the end of the word. */
-function silenced(syllables: Syllable[], { isHeard = () => false, bare = '' }: Speech): Syllable[] {
+function silenced(
+  syllables: Syllable[],
+  { isHeard = () => false, isLastHeard = () => false, bare = '' }: Speech,
+): Syllable[] {
   const spoken = [...syllables];
   for (let i = spoken.length - 1; i > 0; i--) {
     const [before, syllable] = [spoken[i - 1], spoken[i]];
@@ -56,7 +61,9 @@ function silenced(syllables: Syllable[], { isHeard = () => false, bare = '' }: S
     const hasOnlyA = syllable.vowel === '' && !syllable.nasal && syllable.consonants !== '';
     if (!hasOnlyA || before.vowel === null) continue;
     const isBetweenVowels = !!next?.consonants && next.vowel !== null;
-    const isSilent = !next || (isBetweenVowels && !wouldCrowd(syllable, next) && !isHeard(next, after));
+    const isSilent =
+      (!next && !isLastHeard(syllable, before)) ||
+      (isBetweenVowels && !wouldCrowd(syllable, next) && !isHeard(next, after));
     if (isSilent || syllable.consonants === bare) spoken[i] = { ...syllable, vowel: null };
   }
   return spoken;

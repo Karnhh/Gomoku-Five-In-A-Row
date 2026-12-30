@@ -1,6 +1,6 @@
 /* Greek, from IBM Plex Sans: the same design as the site's font, which lacks its letters. It has a name of its
    own, so that the α and β on the pages of other languages stay as they are. */
-[lang|='el'] {
+[lang='el'] {
   --font: 'IBM Plex Sans Thai', 'IBM Plex Sans Greek', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'IBM Plex Sans Greek', ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--font);

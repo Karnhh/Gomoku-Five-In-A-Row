@@ -195,6 +195,20 @@ test('a Kapampangan number stays with the little word behind it and what it coun
   assert.equal(keepTogether('5 a batu', 'pam'), `5${N}a${N}batu`);
 });
 
+test('numbers stay with their words, and long words get their places, in scripts written after another one', () => {
+  const shown = (text: string, lang: string) => keepTogether(text, lang).replaceAll('\u00ad', '|').replaceAll(N, '_');
+  assert.equal(shown('⠠⠛⠁⠞⠑ ⠼⠃ ⠕⠋ ⠼⠉ ⠛⠁⠞⠑⠎', 'en-Brai'), '⠠⠛⠁⠞⠑_⠼⠃ ⠕⠋ ⠼⠉_⠛⠁⠞⠑⠎');
+  assert.equal(shown('⠎⠉⠗⠑⠑⠝⠎⠓⠕⠞ ⠼⠁⠃⠚⠚', 'en-Brai'), '⠎⠉⠗⠑⠑⠝|⠎⠓⠕⠞_⠼⠁⠃⠚⠚'); // no place in a number
+  assert.equal(shown('⠝⠑⠥⠗⠕⠤⠎⠽⠍⠃⠕⠇⠊⠉ ⠼⠉⠤⠼⠓', 'en-Brai'), '⠝⠑⠥|⠗⠕⠤\u200b⠎⠽⠍⠃⠕|⠇⠊⠉_⠼⠉⠤⠼⠓');
+  assert.equal(shown('charaktiristikon', 'el-Latn'), 'cha|rak|ti|ris|ti|kon');
+  assert.equal(shown('Ⴋⴍⴇⴀⴋⴀⴘⴄ', 'ka-Geok'), 'Ⴋⴍⴇⴀ|ⴋⴀⴘⴄ');
+  assert.equal(shown('krīḍakasaṅkhyā', 'sa-Latn'), 'krī|ḍa|ka|saṅkhyā');
+  assert.equal(shown('ᮃᮒᮥᮛᮔ᮪', 'su-Sund'), 'ᮃᮒᮥ|ᮛᮔ᮪'); // never in front of a letter without a vowel
+  assert.equal(shown('ᒪᓕᒐᐃᑦ', 'iu-Cans'), 'ᒪᓕᒐ|ᐃᑦ');
+  assert.equal(shown('3 ᜀ ᜐᜓᜊᜓᜃ᜔', 'pam-x-kulitan'), '3_ᜀ_ᜐᜓᜊᜓᜃ᜔');
+  assert.equal(keepTogether('MAX-er', 'bn-Latn'), 'MAX-\u2060er');
+});
+
 test('an equation and the keys to paste a picture stay whole in every language', () => {
   assert.equal(keepTogether('with b = 3 and m = 2'), `with b${N}=${N}3 and m${N}=${N}2`);
   assert.equal(keepTogether('粘贴（Ctrl/Cmd + V）', 'zh-CN'), `粘贴（Ctrl/Cmd${N}+${N}V）`);

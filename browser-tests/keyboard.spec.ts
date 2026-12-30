@@ -1,4 +1,5 @@
 // The site without a mouse. Safari moves between all controls with Option + Tab.
+import { allLanguages } from '../client/src/i18n/languages.ts';
 import type { Page } from '@playwright/test';
 import { drawn, settled } from './support/look.ts';
 import { openRoom } from './support/room.ts';
@@ -90,10 +91,11 @@ test('a game, its dialog and the language menu', async ({ visit, browserName }) 
   const menu = page.locator('.lang-trigger');
   await menu.press('Enter');
   await expect(page.locator('.lang-list button[aria-pressed=true]')).toBeFocused(); // American English
-  await page.keyboard.press('ArrowDown'); // British English
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  const secondBelow = allLanguages[allLanguages.findIndex(({ code }) => code === 'en-US') + 2];
+  await expect(page.locator('html')).toHaveAttribute('lang', secondBelow.code);
   await expect(menu).toBeFocused();
 });
 

@@ -19,6 +19,14 @@
   --font: 'Chinese', var(--latin-first);
   --mono: 'IBM Plex Mono', 'Chinese', ui-monospace, Menlo, Consolas, 'PingFang SC', 'Noto Sans CJK SC', monospace;
 }
+[lang='zh-TW'] {
+  --latin-first:
+    'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'PingFang TC', 'Noto Sans CJK TC', 'Noto Sans TC',
+    'Microsoft JhengHei', system-ui, sans-serif;
+  --font: 'Traditional Chinese', var(--latin-first);
+  --mono:
+    'IBM Plex Mono', 'Traditional Chinese', ui-monospace, Menlo, Consolas, 'PingFang TC', 'Noto Sans CJK TC', monospace;
+}
 [lang|='yue'] {
   --latin-first:
     'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'PingFang HK', 'Noto Sans CJK HK', 'Noto Sans HK',

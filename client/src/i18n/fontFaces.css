@@ -124,28 +124,28 @@
   font-weight: 400;
   font-display: swap;
   src: url('./marked-letters/marked-letters-400.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
+  unicode-range: U+1E0C-1E0D, U+1E24-1E25, U+1E36-1E37, U+1E42-1E47, U+1E5A-1E5D, U+1E62-1E63, U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 500;
   font-display: swap;
   src: url('./marked-letters/marked-letters-500.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
+  unicode-range: U+1E0C-1E0D, U+1E24-1E25, U+1E36-1E37, U+1E42-1E47, U+1E5A-1E5D, U+1E62-1E63, U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 600;
   font-display: swap;
   src: url('./marked-letters/marked-letters-600.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
+  unicode-range: U+1E0C-1E0D, U+1E24-1E25, U+1E36-1E37, U+1E42-1E47, U+1E5A-1E5D, U+1E62-1E63, U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Thai';
   font-weight: 700;
   font-display: swap;
   src: url('./marked-letters/marked-letters-700.woff2') format('woff2');
-  unicode-range: U+1E6C-1E6D, U+1E8C-1E8D;
+  unicode-range: U+1E0C-1E0D, U+1E24-1E25, U+1E36-1E37, U+1E42-1E47, U+1E5A-1E5D, U+1E62-1E63, U+1E6C-1E6D, U+1E8C-1E8D;
 }
 @font-face {
   font-family: 'IBM Plex Sans Greek';
@@ -217,6 +217,22 @@
   src:
     local('PingFangSC-Semibold'), local('PingFang SC Semibold'), local('NotoSansCJKsc-Bold'), local('NotoSansSC-Bold'),
     local('Microsoft YaHei Bold');
+  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Traditional Chinese';
+  font-weight: 100 500;
+  src:
+    local('PingFangTC-Regular'), local('PingFang TC'), local('NotoSansCJKtc-Regular'), local('NotoSansTC-Regular'),
+    local('Microsoft JhengHei');
+  unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Traditional Chinese';
+  font-weight: 600 900;
+  src:
+    local('PingFangTC-Semibold'), local('PingFang TC Semibold'), local('NotoSansCJKtc-Bold'), local('NotoSansTC-Bold'),
+    local('Microsoft JhengHei Bold');
   unicode-range: U+20, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
 }
 @font-face {
@@ -450,6 +466,60 @@
   unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC;
 }
 @font-face {
+  font-family: 'Odia';
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local('NotoSansOriya-Regular'),
+    local('Noto Sans Oriya'),
+    local('Nirmala UI'),
+    local('OriyaSangamMN'),
+    url('@fontsource/noto-sans-oriya/files/noto-sans-oriya-oriya-400-normal.woff2') format('woff2');
+  unicode-range: U+0B00-0B7F, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Odia';
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local('NotoSansOriya-SemiBold'),
+    local('NotoSansOriya-Bold'),
+    local('Noto Sans Oriya Bold'),
+    local('Nirmala UI Bold'),
+    local('OriyaSangamMN-Bold'),
+    url('@fontsource/noto-sans-oriya/files/noto-sans-oriya-oriya-600-normal.woff2') format('woff2');
+  unicode-range: U+0B00-0B7F, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Syllabics';
+  font-weight: 100 500;
+  font-display: swap;
+  size-adjust: 92%;
+  src:
+    local('NotoSansCanadianAboriginal-Regular'),
+    local('Noto Sans Canadian Aboriginal'),
+    local('Gadugi'),
+    local('EuphemiaUCAS'),
+    url('@fontsource/noto-sans-canadian-aboriginal/files/noto-sans-canadian-aboriginal-canadian-aboriginal-400-normal.woff2')
+      format('woff2');
+  unicode-range: U+1400-167F;
+}
+@font-face {
+  font-family: 'Syllabics';
+  font-weight: 600 900;
+  font-display: swap;
+  size-adjust: 92%;
+  src:
+    local('NotoSansCanadianAboriginal-SemiBold'),
+    local('NotoSansCanadianAboriginal-Bold'),
+    local('Noto Sans Canadian Aboriginal Bold'),
+    local('Gadugi Bold'),
+    local('EuphemiaUCAS-Bold'),
+    url('@fontsource/noto-sans-canadian-aboriginal/files/noto-sans-canadian-aboriginal-canadian-aboriginal-600-normal.woff2')
+      format('woff2');
+  unicode-range: U+1400-167F;
+}
+@font-face {
   font-family: 'Armenian';
   font-weight: 100 500;
   font-display: swap;
@@ -503,6 +573,46 @@
   size-adjust: 118%;
   src: url('@fontsource/noto-sans-thaana/files/noto-sans-thaana-thaana-600-normal.woff2') format('woff2');
   unicode-range: U+0780-07BF;
+}
+@font-face {
+  font-family: 'Sundanese';
+  font-weight: 100 500;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-sundanese/files/noto-sans-sundanese-sundanese-400-normal.woff2') format('woff2');
+  unicode-range: U+1B80-1BBF;
+}
+@font-face {
+  font-family: 'Sundanese';
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-sundanese/files/noto-sans-sundanese-sundanese-600-normal.woff2') format('woff2');
+  unicode-range: U+1B80-1BBF;
+}
+@font-face {
+  font-family: 'Tirhuta';
+  font-display: swap;
+  src: url('@fontsource/noto-sans-tirhuta/files/noto-sans-tirhuta-tirhuta-400-normal.woff2') format('woff2');
+  unicode-range: U+11480-114DF, U+0964-0965;
+}
+@font-face {
+  font-family: 'Nuskhuri';
+  font-weight: 100 500;
+  font-display: swap;
+  src: url('@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-400-normal.woff2') format('woff2');
+  unicode-range: U+10A0-10CF, U+2D00-2D2F;
+}
+@font-face {
+  font-family: 'Nuskhuri';
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-600-normal.woff2') format('woff2');
+  unicode-range: U+10A0-10CF, U+2D00-2D2F;
+}
+@font-face {
+  font-family: 'Braille';
+  font-display: swap;
+  src: url('@fontsource/noto-sans-symbols-2/files/noto-sans-symbols-2-braille-400-normal.woff2') format('woff2');
+  unicode-range: U+2800-28FF;
 }
 @font-face {
   font-family: 'Noto Sans Tifinagh';
@@ -696,6 +806,38 @@
   size-adjust: 112%;
   src: url('./konkani/kandevi-700.woff2') format('woff2');
   unicode-range: U+0900-097F;
+}
+@font-face {
+  font-family: 'Tigalari';
+  font-weight: 100 500;
+  font-display: block;
+  size-adjust: 108%;
+  src: url('./tulu/tigalari-400.woff2') format('woff2');
+  unicode-range: U+11380-113FF;
+}
+@font-face {
+  font-family: 'Tigalari';
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 108%;
+  src: url('./tulu/tigalari-700.woff2') format('woff2');
+  unicode-range: U+11380-113FF;
+}
+@font-face {
+  font-family: 'Kulitan';
+  font-weight: 100 500;
+  font-display: block;
+  size-adjust: 124%;
+  src: url('./kapampangan/kulitan-400.woff2') format('woff2');
+  unicode-range: U+1700-171F, U+200C;
+}
+@font-face {
+  font-family: 'Kulitan';
+  font-weight: 600 900;
+  font-display: block;
+  size-adjust: 124%;
+  src: url('./kapampangan/kulitan-700.woff2') format('woff2');
+  unicode-range: U+1700-171F, U+200C;
 }
 @font-face {
   font-family: 'Lai Sue Thai';

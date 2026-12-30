@@ -8,6 +8,8 @@ export const NBSP = '\u00a0';
 export const JOINER = '\u2060';
 /** An invisible mark where a word may be divided. */
 const SOFT_HYPHEN = '\u00ad';
+/** An invisible mark where a line may end without a hyphen. */
+const GAP = '\u200b';
 
 type Replace = (match: string, ...groups: (string | number)[]) => string;
 /** What to look for and what to put there, as for String.replace(). */
@@ -149,6 +151,12 @@ const syllables = (vowels: string, consonant = `[^${vowels}\\P{L}]`, inside?: st
 const NUER: LineRules = { ...BOTH_SIDES, words: [join(/((?:^|[\s“(])\/)(?!api)(?=\p{L})/gu)] };
 /** In front of a letter of Basahan that has its vowel, two signs or more from either end. */
 const BASAHAN_SYLLABLE = between([['[\\u1700-\\u1714]{3}', '[\\u1700-\\u1711](?!\\u1714)[\\u1700-\\u1714]']]);
+/** The same in Sundanese letters, where ᮪ takes the vowel away. */
+const SUNDANESE_SYLLABLE = between([
+  ['[\\u1b80-\\u1baf]{3}', '[\\u1b83-\\u1ba0\\u1bae\\u1baf](?!\\u1baa)[\\u1b80-\\u1baf]'],
+]);
+/** In front of a syllable of Inuktitut, not of the small sign that closes one. */
+const INUKTITUT_SYLLABLE = between([['[\\u1400-\\u167f]{3}', '(?![ᑉᑦᒃᒡᒻᓐᔅᓪᔾᕝᕐᖅᖕᖖᖦᕼ])[\\u1400-\\u167f]{2}']]);
 /** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
 const BASQUE_SYLLABLE = between([['\\p{L}{2}[aeiou][nszlr]?', '(?:t[sxz]|rr|[^aeiou\\P{L}])[aeiou]\\p{L}']], 'll|rr');
 /** A letter or a vowel sign of an Indian script: names in Latin letters stay whole. */
@@ -165,6 +173,29 @@ const KONKANI_SYLLABLE = between([
   ['[\\p{L}’]{2}[aeiou]', '(?:ll|nn|tth?|ddh?|[^aeiou’\\P{L}]h?)[aeiou][\\p{L}’]+'],
   ['[\\p{L}’]{2}[aeiou](?:ll|nn|[lnrsmkpxvb])', '(?:ll|nn|tth?|ddh?|[^aeiouhy’\\P{L}]h?)[aeiou][\\p{L}’]+'],
 ]);
+
+/**
+ * Braille has no digits of its own, only letters behind the sign ⠼. A number stays with the word that it numbers, or at
+ * the end of a text with any word, and a short one that stands behind no such word stays with what it counts.
+ */
+const braille = (labels: string): Rule[] => [
+  tie(`((?:^|[^\\u2801-\\u28ff])⠠?(?:${labels})) (?=⠼)`),
+  tie(/([\u2801-\u28ff]) (?=\u283c[\u2801-\u28ff]{1,5}$)/u),
+  tie(`((?:^|[^\\u2801-\\u28ff${NBSP}])⠼[\\u2801-\\u28ff]{1,2}) (?=[\\u2801-\\u28ff])`),
+  // no browser knows that a line may end behind this hyphen
+  [/([⠁-⠽]⠤)(?=(?!⠼)[⠁-⠽⠠])/gu, `$1${GAP}`],
+];
+const [BRAILLE_VOWEL, BRAILLE_CONSONANT] = ['[⠁⠑⠊⠕⠥]', '(?:[⠞⠎⠉⠏]⠓|[⠃⠉⠙⠋⠛⠓⠚⠅⠇⠍⠝⠏⠟⠗⠎⠞⠧⠺⠭⠵])'];
+/** Behind a vowel, or behind one of two consonants, but not in a number. */
+const BRAILLE_SYLLABLE = between(
+  [
+    [
+      `(?:^|[^\\u2801-\\u28ff])(?:(?!⠼)[\\u2801-\\u28ff])+[⠁-⠽]${BRAILLE_VOWEL}${BRAILLE_CONSONANT}?`,
+      `${BRAILLE_CONSONANT}${BRAILLE_VOWEL}[⠁-⠽]`,
+    ],
+  ],
+  '[⠞⠎⠉⠏]⠓',
+);
 
 /** Behind a vowel. What starts a Bemba syllable may be a nasal, a consonant and a glide: "i-nta-mpu-lo", "ama-lwe". */
 const BEMBA_SYLLABLE = between([['\\p{L}{2}[aeiou]', '[nm]?(?:sh|[^aeiou\\P{L}])[wy]?[aeiou]\\p{L}']]);
@@ -236,6 +267,51 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       ),
     ],
   },
+  'th-Brai': { words: braille('⠋⠇⠔⠝|⠙⠔⠡⠝') },
+  'en-Brai': {
+    words: [
+      ...braille('⠏⠇⠁⠽⠑⠗|⠛⠁⠞⠑|⠎⠞⠑⠏|⠞⠗⠽|⠎⠑⠉⠞⠊⠕⠝|⠉⠓⠁⠏⠞⠑⠗'),
+      [/⠞⠗⠁⠝⠎(?=⠇)|⠥⠝(?=⠅⠝)/gu, `$&${SOFT_HYPHEN}`],
+      BRAILLE_SYLLABLE,
+    ],
+  },
+  'el-Latn': divided(syllables('aeiouyáéíóúýïü', '(?:th|ch|ps|[^aeiouyáéíóúýïü\\P{L}])', 'th|ch|ps'), '[Pp]aiktis'),
+  'ky-Arab': BOTH_SIDES,
+  'fa-Latn': bothSides('[Bb]azikone'),
+  'bal-Latn': bothSides('[Ll]èbòk'),
+  'ur-Deva': { ...bothSides('खिलाड़ी'), ownFullStop: true },
+  'ka-Geok': {
+    // endings joined to Latin letters or digits, as in the usual letters
+    words: [
+      join(/([\p{Script=Latin}\p{Script=Greek}\p{Nd}]-)(?=[ⴀ-ⴥ])/gu),
+      between([['[Ⴀ-Ⴥⴀ-ⴥ]{2}[ⴀⴄⴈⴍⴓ][^ⴀⴄⴈⴍⴓ\\P{L}]*', '[^ⴀⴄⴈⴍⴓ\\P{L}][ⴀⴄⴈⴍⴓ][ⴀ-ⴥ]']]),
+    ],
+  },
+  'bm-Latn': bothSides('[Tt]olonkɛla'),
+  'ha-Arab': bothSides('طَنْ وَاسَا'),
+  'hi-Latn': bothSides('[Kk]hilaadi'),
+  // endings joined to digits, short names or a quotation: "8-er", "MAX-er"
+  'bn-Latn': { ...bothSides('[Kk]heloyar'), words: [join(/([\p{Lu}\p{Nd}⁰¹²³⁴-⁹)”]-)(?=\p{Ll})/gu)] },
+  'mai-Tirh': SENTENCES,
+  'sa-Latn': {
+    ...bothSides('krīḍakaḥ|parīkṣā|prayatnaḥ|bhāgaḥ|bhāge|adhyāyaḥ|padam|gahanatā'),
+    words: [DASH_LAST, syllables('aāiīuūeoṛṝ', '(?:[kgcjṭḍtdpb]h|[^aāiīuūeoṛṝ\\P{L}])', '[kgcjṭḍtdpb]h')],
+  },
+  'tcy-Tutg': bothSides('𑎔𑏇𑎨𑏐𑎨𑎻𑎥𑎸𑎬𑏎'),
+  'sat-Latn': bothSides('[Kk]helõḍiyạ'),
+  'sat-Beng': { ...bothSides('খেলঁডিয়া'), ownFullStop: true },
+  'sat-Deva': { ...bothSides('खेलँडिया़'), ownFullStop: true },
+  'sat-Orya': { ...bothSides('ଖେଲଁଡିୟା'), ownFullStop: true },
+  'su-Sund': divided(SUNDANESE_SYLLABLE, 'ᮕᮙᮆᮔ᮪'),
+  'pam-x-kulitan': {
+    numbers: [
+      [new RegExp(`(${DIGIT}) ᜀ (?=\\p{L})`, 'gu'), `$1${NBSP}ᜀ${NBSP}`],
+      ...(bothSides('ᜋᜋᜒ\u200cᜁᜀᜎᜓᜅ᜔').numbers ?? []),
+    ],
+    words: [BASAHAN_SYLLABLE],
+    ownFullStop: true,
+  },
+  'iu-Cans': { ...divided(INUKTITUT_SYLLABLE), numbers: [WITH_LAST] },
   az: divided(syllables('aeəıioöuü'), '[Oo]yunçu'),
   'az-Arab': BOTH_SIDES,
   'az-Armn': { ...divided(syllables('աեէըիոօւ')), ownFullStop: true },

@@ -40,7 +40,10 @@ test('a browser gets its own kind of English', () => {
   for (const tag of ['zgh', 'zgh-MA']) assert.equal(suited(tag), 'zgh-Tfng', tag);
   assert.equal(suited('zgh-Latn-MA'), 'zgh-Latn');
   for (const tag of ['bm-Nkoo', 'nqo', 'nqo-GN']) assert.equal(suited(tag), 'bm-Nkoo', tag);
-  assert.equal(suited('bm'), undefined); // Bambara in Latin letters
+  for (const tag of ['bm', 'bm-ML']) assert.equal(suited(tag), 'bm-Latn', tag);
+  for (const tag of ['zh-TW', 'zh-HK', 'zh-Hant-MO']) assert.equal(suited(tag), 'zh-TW', tag);
+  for (const tag of ['iu', 'iu-CA']) assert.equal(suited(tag), 'iu-Cans', tag);
+  assert.equal(suited('iu-Latn-CA'), 'iu-Latn');
   for (const [tag, code] of [
     ['ar-EG', 'ar'],
     ['ar-Latn-EG', 'ar-Latn'],
@@ -67,7 +70,6 @@ test('a browser gets its own kind of English', () => {
   ])
     assert.equal(suited(tag), code, tag);
   assert.equal(suited('fil'), undefined); // Filipino, not Finnish
-  for (const tag of ['zh-TW', 'zh-Hant-HK']) assert.equal(suited(tag), undefined, tag); // traditional characters
   assert.equal(suited('not a tag'), undefined);
 });
 
@@ -122,7 +124,7 @@ test('names.json holds names of listed languages, and leaves the English ones to
     for (const [named, name] of namesOf(code)) {
       assert.ok(listed.has(named), `${code}/names.json names ${named}, which is not in catalog.ts`);
       assert.ok(name.trim(), `${code}/names.json has no name for ${named}`);
-      if (code.startsWith('en-')) assert.fail('English names belong in catalog.ts');
+      if (/^en-(?:US|GB)$/.test(code)) assert.fail('English names belong in catalog.ts');
     }
 });
 

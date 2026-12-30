@@ -2,6 +2,7 @@
 // no marks: a long vowel is doubled inside a word and single at its end, a retroflex letter looks like a dental one.
 import { capitalsOf } from '../capitals.ts';
 import { applied, type Rules } from '../rules.ts';
+import englishWords from './english.json' with { type: 'json' };
 import { speaker, type Speech, type Syllable } from './syllables.ts';
 
 const CONSONANTS: Record<string, string> = {
@@ -19,8 +20,8 @@ const VOWELS: Record<string, string> = {
 /** At the end of a word and before another vowel. */
 const SINGLE: Record<string, string> = { 'ा': 'a', 'ी': 'i', 'ू': 'u' };
 
-/** What happens where sounds meet. "~" is the nasal dot until its neighbors are known. */
-const MEETINGS: Rules = [
+/** What happens where sounds meet in Hindi and its sisters. "~" is the nasal dot until its neighbors are known. */
+export const MEETINGS: Rules = [
   [/chch/g, 'cch'],
   [/(?<=[^aeiouy~])i(?=~?[auo])/g, 'y'], // गिआ gya, किउं kyun
   [/(?<=[ao])e(?![a-z])/g, 'ye'], // गए gaye
@@ -37,21 +38,38 @@ const WORD = /[\u0901-\u0963\u0970-\u097f]+/gu;
 export interface Habits extends Speech {
   /** Consonants that are typed in another way. */
   sounds?: Readonly<Record<string, string>>;
-  /** Words from English, and others that are not typed as they are spoken. "*" stands for any ending. */
+  /** The same for those with a dot below. */
+  dotted?: Readonly<Record<string, string>>;
+  /** Vowels that are typed in another way. */
+  vowels?: Readonly<Record<string, string>>;
+  /** What happens where sounds meet, if it is not what is usual. */
+  meetings?: Rules;
+  /** Words that are not typed as they are spoken, besides those from English. "*" stands for any ending. */
   words: Readonly<Record<string, string>>;
 }
 
 export class PopularLatin {
   readonly #spoken: (word: string) => Syllable[];
   readonly #consonants: Readonly<Record<string, string>>;
+  readonly #dotted: Readonly<Record<string, string>>;
+  readonly #meetings: Rules;
+  readonly #vowels: Readonly<Record<string, string>>;
+  /** At the end of a word and before another vowel. */
+  readonly #single: Readonly<Record<string, string>>;
   readonly #words: Map<string, string>;
   /** The longest first. */
   readonly #stems: [string, string][];
 
-  constructor({ words, sounds, ...speech }: Habits) {
+  constructor({ words, sounds, dotted, vowels, meetings = MEETINGS, ...speech }: Habits) {
     this.#consonants = { ...CONSONANTS, ...sounds };
+    this.#dotted = { ...DOTTED, ...dotted };
+    this.#vowels = { ...VOWELS, ...vowels };
+    this.#single = vowels ?? SINGLE;
+    this.#meetings = meetings;
     this.#spoken = speaker(speech);
-    const entries = Object.entries(words).map(([word, spelled]) => [word.normalize('NFD'), spelled] as const);
+    const entries = Object.entries({ ...englishWords, ...words }).map(
+      ([word, spelled]) => [word.normalize('NFD'), spelled] as const,
+    );
     this.#words = new Map(entries);
     this.#stems = entries
       .filter(([word]) => word.endsWith('*'))
@@ -72,8 +90,9 @@ export class PopularLatin {
     const stem = this.#stems.find(([start]) => word.startsWith(start));
     if (!stem) return this.#byRules(word);
     const [start, spelled] = stem;
-    // the ending as it is spelled behind another syllable: "ਬੋਰਡਾਂ" boardan, "ਸਲਾਈਡਾਂ" slidan
-    const ending = this.#byRules(`हह${word.slice(start.length)}`).slice('hah'.length);
+    // the ending as it is spelled behind another syllable: "ਬੋਰਡਾਂ" boardan, "ਸਲਾਈਡਾਂ" slidan, "ক্যামেরার" camerar
+    const [behind, sounds] = /^\p{M}/u.test(word.slice(start.length)) ? ['हह', 'hah'] : ['हहु', 'hahu'];
+    const ending = this.#byRules(behind + word.slice(start.length)).slice(sounds.length);
     return (/^[aeiou]/.test(ending) ? spelled.replace(/e$/, '') : spelled) + ending;
   }
 
@@ -83,15 +102,15 @@ export class PopularLatin {
       const next: Syllable | undefined = syllables[i + 1];
       const { consonants, vowel, nasal } = syllable;
       const isLong = !!next?.consonants || (syllables.length === 1 && nasal); // हां haan
-      const sound = vowel === null ? '' : (!isLong && SINGLE[vowel]) || VOWELS[vowel];
+      const sound = vowel === null ? '' : (!isLong && this.#single[vowel]) || this.#vowels[vowel];
       const glide = next && !next.consonants && vowel === 'ी' ? 'y' : ''; // गोटीआं gotiyan
       return this.#cluster(consonants) + sound + (nasal ? '~' : '') + glide;
     });
-    return applied(MEETINGS, written.join(''));
+    return applied(this.#meetings, written.join(''));
   }
 
   #cluster(consonants: string): string {
     const letters = consonants.match(/[^़्]़?/gu) ?? [];
-    return letters.map((letter) => (letter.length > 1 ? DOTTED[letter[0]] : this.#consonants[letter])).join('');
+    return letters.map((letter) => (letter.length > 1 ? this.#dotted[letter[0]] : this.#consonants[letter])).join('');
   }
 }

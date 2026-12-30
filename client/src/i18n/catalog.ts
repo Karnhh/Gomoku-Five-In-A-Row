@@ -14,8 +14,10 @@ type Trait =
   | 'divided-words'
   /** Tables in small type on phones, */
   | 'small-tables'
-  /** and in smaller type on the narrowest ones. */
+  /** and in smaller type on the narrowest ones, */
   | 'smaller-tables'
+  /** or in the smallest, for words that nothing divides. */
+  | 'smallest-tables'
   /** The names of the four ways to play stand two by two on phones, */
   | 'paired-modes'
   /** only on the narrowest ones, */
@@ -77,8 +79,34 @@ export const allLanguages = [
     pluralsLike: 'th',
     traits: ['natural-spacing'],
   },
+  {
+    code: 'th-Brai',
+    name: '⠱⠾⠽',
+    short: 'BRL',
+    english: 'Thai (braille)',
+    font: { family: 'Braille', letter: '⠁' },
+    pluralsLike: 'th',
+    traits: [
+      'small-tables',
+      'smaller-tables',
+      'smallest-tables',
+      'paired-modes',
+      'small-menu',
+      'small-menu-window',
+      'natural-spacing',
+    ],
+  },
   { code: 'en-US', name: 'English (US)' },
   { code: 'en-GB', name: 'English (UK)' },
+  {
+    code: 'en-Brai', // for those who see it and learn it: a screen reader turns the English texts into braille by itself
+    name: '⠠⠑⠝⠛⠇⠊⠎⠓',
+    short: 'BRL',
+    english: 'English (braille)',
+    font: { family: 'Braille', letter: '⠁' },
+    pluralsLike: 'en',
+    traits: [...LONG_WORDS, 'smallest-tables', 'paired-modes', 'small-menu', 'small-menu-window', 'natural-spacing'],
+  },
   { code: 'de', name: 'Deutsch', traits: ['small-tables'] },
   { code: 'nl', name: 'Nederlands' },
   {
@@ -166,6 +194,7 @@ export const allLanguages = [
     traits: [...LONG_WORDS, 'paired-modes'],
   },
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
+  { code: 'el-Latn', name: 'Ellinika', english: 'Greek (Latin letters)', numbersLike: 'el', traits: LONG_WORDS },
   { code: 'it', name: 'Italiano' },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
   {
@@ -266,6 +295,14 @@ export const allLanguages = [
     traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
+    code: 'ky-Arab', // in China
+    name: 'قىرعىزچا',
+    english: 'Kyrgyz (Arabic letters)',
+    numbersLike: 'ru-u-nu-latn',
+    pluralsLike: 'id',
+    traits: ['small-tables', 'smaller-tables', 'smallest-tables'],
+  },
+  {
     code: 'ar', // with the digits 0–9, as in the texts
     name: 'العربية',
     numbersLike: 'ar-u-nu-latn',
@@ -337,6 +374,14 @@ export const allLanguages = [
   },
   { code: 'fa', name: 'فارسی', numbersLike: 'fa-u-nu-arabext' },
   {
+    code: 'fa-Latn',
+    name: 'Farsi',
+    english: 'Persian (Latin letters)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'fa',
+    traits: ['small-tables', 'smaller-tables', 'smallest-tables'],
+  },
+  {
     code: 'ckb', // Sorani, with a letter for every vowel
     name: 'کوردی',
     english: 'Kurdish (Sorani)',
@@ -350,8 +395,23 @@ export const allLanguages = [
     numbersLike: 'en-GB-u-nu-latn', // 1,234.5
     pluralsLike: 'id', // one form: a noun after a number stays as it is
   },
+  {
+    code: 'bal-Latn',
+    name: 'Balòci',
+    english: 'Balochi (Latin letters)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'id',
+  },
   { code: 'ur', name: 'اردو' },
   { code: 'ur-Latn', name: 'Roman Urdu', english: 'Urdu (Latin letters)' },
+  {
+    code: 'ur-Deva', // poetry and novels printed in India
+    name: 'उर्दू',
+    english: 'Urdu (Devanagari)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'ur',
+    traits: ['natural-spacing'],
+  },
   // Punjabi counts in lakhs, 12,34,567.8, in India; not every browser knows
   { code: 'pa', name: 'ਪੰਜਾਬੀ', numbersLike: 'en-IN-u-nu-latn', pluralsLike: 'hi', traits: ['natural-spacing'] },
   {
@@ -411,6 +471,15 @@ export const allLanguages = [
   },
   { code: 'ka', name: 'ქართული', numbersLike: 'pl', traits: ['divided-words', 'small-tables', ...PAIRED_MODES] }, // 85 821,5; Chrome does not know it
   {
+    code: 'ka-Geok', // the books of the church
+    name: 'Ⴕⴀⴐⴇⴓⴊⴈ',
+    english: 'Georgian (church letters)',
+    font: { family: 'Nuskhuri', letter: 'ⴀ' },
+    numbersLike: 'pl',
+    pluralsLike: 'ka',
+    traits: [...LONG_WORDS, ...PAIRED_MODES],
+  },
+  {
     code: 'bci',
     name: 'Wawle',
     english: 'Baoulé',
@@ -428,7 +497,25 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a noun after a number stays as it is
     traits: ['natural-spacing'],
   },
+  {
+    code: 'bm-Latn', // as schools and newspapers in Mali write it
+    otherTags: ['bm'],
+    name: 'Bamanankan',
+    english: 'Bambara',
+    numbersLike: 'en-GB', // 1,234.5
+    pluralsLike: 'de',
+    traits: ['small-tables', 'paired-modes'],
+  },
   { code: 'ha', name: 'Hausa', traits: [...LONG_WORDS, 'paired-modes'] },
+  {
+    code: 'ha-Arab',
+    name: 'هَوْسَ',
+    english: 'Hausa (Ajami)',
+    font: { family: 'Sudanic', letter: 'ڠ' },
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'ha',
+    traits: ['natural-spacing'],
+  },
   { code: 'sw', name: 'Kiswahili', traits: [...LONG_WORDS, 'paired-modes'] },
   {
     code: 'ss',
@@ -500,8 +587,24 @@ export const allLanguages = [
   },
   { code: 'ti', name: 'ትግርኛ', traits: [...PAIRED_MODES, 'natural-spacing'] },
   { code: 'hi', name: 'हिन्दी', traits: ['natural-spacing'] },
+  {
+    code: 'hi-Latn',
+    name: 'Hindi',
+    english: 'Hindi (Latin letters)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'hi',
+    traits: ['paired-modes'],
+  },
   { code: 'mr', name: 'मराठी', numbersLike: 'mr-u-nu-deva', traits: ['natural-spacing'] },
   { code: 'bn', name: 'বাংলা', numbersLike: 'bn-u-nu-beng', traits: ['natural-spacing'] },
+  {
+    code: 'bn-Latn',
+    name: 'Bangla',
+    english: 'Bengali (Latin letters)',
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'bn',
+    traits: ['small-tables'],
+  },
   { code: 'gu', name: 'ગુજરાતી', traits: ['natural-spacing'] },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva', traits: ['smaller-tables', 'natural-spacing'] },
   {
@@ -538,6 +641,15 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a noun after a number stays as it is
     traits: ['natural-spacing'],
   },
+  {
+    code: 'mai-Tirh',
+    name: '𑒧𑒻𑒟𑒱𑒪𑒲',
+    english: 'Maithili (Tirhuta)',
+    font: { family: 'Tirhuta', letter: '𑒏' },
+    numbersLike: 'en-IN-u-nu-latn',
+    pluralsLike: 'id',
+    traits: ['natural-spacing'],
+  },
   // Konkani counts in lakhs, 12,34,567.8; not every browser knows
   {
     code: 'sa',
@@ -546,6 +658,14 @@ export const allLanguages = [
     numbersLike: 'mr-u-nu-deva', // १,२३४.५
     pluralsLike: 'iu', // one, two and more, as its nouns have it
     traits: [...LONG_WORDS, 'natural-spacing'],
+  },
+  {
+    code: 'sa-Latn', // the marks of scholars and of yoga books
+    name: 'saṃskṛtam',
+    english: 'Sanskrit (Latin letters)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'iu',
+    traits: [...LONG_WORDS, 'paired-modes', 'small-menu-window'],
   },
   {
     code: 'kok',
@@ -618,12 +738,52 @@ export const allLanguages = [
     traits: ['natural-spacing'],
   },
   {
+    code: 'tcy-Tutg',
+    name: '𑎡𑎻𑎳𑎻',
+    english: 'Tulu (Tigalari)',
+    font: { family: 'Tigalari', letter: '𑎒' },
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'kn',
+    traits: ['natural-spacing'],
+  },
+  {
     code: 'sat',
     name: 'ᱥᱟᱱᱛᱟᱲᱤ',
     english: 'Santali',
     font: { family: 'Noto Sans Ol Chiki', letter: 'ᱚ' },
     numbersLike: 'en-u-nu-olck', // ᱑,᱒᱓᱔.᱕
     pluralsLike: 'he', // one, two and more
+    traits: ['natural-spacing'],
+  },
+  {
+    code: 'sat-Latn',
+    name: 'Santaṛi',
+    english: 'Santali (Latin letters)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'he',
+  },
+  {
+    code: 'sat-Beng',
+    name: 'সান্তাড়ি',
+    english: 'Santali (Bengali letters)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'he',
+    traits: ['natural-spacing'],
+  },
+  {
+    code: 'sat-Deva',
+    name: 'सान्ताड़ि',
+    english: 'Santali (Devanagari)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'he',
+    traits: ['natural-spacing'],
+  },
+  {
+    code: 'sat-Orya',
+    name: 'ସାନ୍ତାଡ଼ି',
+    english: 'Santali (Odia letters)',
+    numbersLike: 'en-GB-u-nu-latn',
+    pluralsLike: 'he',
     traits: ['natural-spacing'],
   },
   {
@@ -766,6 +926,15 @@ export const allLanguages = [
     traits: [...LONG_WORDS, 'paired-modes-small'],
   },
   {
+    code: 'su-Sund',
+    name: 'ᮘᮞ ᮞᮥᮔ᮪ᮓ',
+    english: 'Sundanese (Sundanese script)',
+    font: { family: 'Sundanese', letter: 'ᮊ' },
+    numbersLike: 'id',
+    pluralsLike: 'id',
+    traits: [...LONG_WORDS, 'natural-spacing'],
+  },
+  {
     code: 'iba',
     name: 'Jaku Iban',
     english: 'Iban',
@@ -807,6 +976,16 @@ export const allLanguages = [
     traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu-window'],
   },
   {
+    code: 'pam-x-kulitan',
+    name: 'ᜃᜉᜋ᜔ᜉᜅᜈ᜔',
+    short: 'KUL',
+    english: 'Kapampangan (Kulitan)',
+    font: { family: 'Kulitan', letter: 'ᜃ' },
+    numbersLike: 'en-GB',
+    pluralsLike: 'de',
+    traits: [...LONG_WORDS, 'paired-modes', 'natural-spacing'],
+  },
+  {
     code: 'bua',
     name: 'Буряад',
     english: 'Buryat',
@@ -820,6 +999,13 @@ export const allLanguages = [
     otherTags: ['zh-Hans'], // also in Singapore; not for the traditional characters of Taiwan and Hong Kong
     name: '简体中文',
     english: 'Chinese (Simplified)',
+    traits: ['natural-spacing'],
+  },
+  {
+    code: 'zh-TW',
+    otherTags: ['zh-Hant'], // also in Hong Kong and Macau
+    name: '繁體中文',
+    english: 'Chinese (Traditional)',
     traits: ['natural-spacing'],
   },
   { code: 'yue', name: '廣東話', traits: ['natural-spacing'] },
@@ -880,6 +1066,14 @@ export const allLanguages = [
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: the texts name what is counted first, as a label
     traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu', 'small-tabs'],
+  },
+  {
+    code: 'iu-Cans',
+    name: 'ᐃᓄᒃᑎᑐᑦ',
+    english: 'Inuktitut (syllabics)',
+    numbersLike: 'en-GB',
+    pluralsLike: 'id',
+    traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu', 'small-tabs', 'natural-spacing'],
   },
   {
     code: 'jam', // the spelling of Cassidy and the Jamaican Language Unit

@@ -1,0 +1,11 @@
+{
+  "tagline": "在15 × 15的棋盤上輪流落子。\n橫、直、斜，先連成五子者勝。",
+  "taglineNarrow": "在15 × 15的棋盤上\n輪流落子。\n橫、直、斜，\n先連成五子者勝。",
+  "fiveInRow": "五子連珠",
+  "playNow": "開始下棋",
+  "exampleGame": "範例對局",
+  "pauseGameReplay": "暫停重播",
+  "resumeGameReplay": "繼續重播",
+  "gameReplay": "對局重播",
+  "move": "第{move}步"
+}

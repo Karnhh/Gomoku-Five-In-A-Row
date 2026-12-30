@@ -30,7 +30,7 @@
   "answerMustBeJsonWith": "Javaab JSON hona chaaheeda hai, jis vich chaare kone, kaaliyan gotiyan di soochi, chittiyan gotiyan di soochi ate 0 ton 1000 tak de ankre hon.",
   "homography": "Homography",
   "pictureIntersections": "tasveer → kaatven bindu",
-  "fourCornersFixExactlyOne": "Chaar kone tasveer ate board vichkaar nazriye da ikko mel mithde han, is lai tasveer da har bindu jaal utte aapni thaan paunda hai ate sabh ton nerle kaatven bindu utte jaanda hai. Tedhiyan photoaan vi chaldiyan han, ate model kade lakeeran nahi ginda.",
+  "fourCornersFixExactlyOne": "Chaar kone tasveer ate board vichkaar nazriye da ikko mel mithde han, is lai tasveer da har bindu jaal utte aapni thaan paunda hai ate sabh ton nerle kaatven bindu utte jaanda hai. Tedhiyan photoan vi chaldiyan han, ate model kade lakeeran nahi ginda.",
   "gate2": "Jaanch 2",
   "geometry": "geometry",
   "cornersMustFormRealBoard": "Konyan ton asal board banna chaaheeda hai; har goti us utte, kaatven bindu ton 0.45 khaane de andar, ate utthe ikalli honi chaaheedi hai. 0.35 ton 0.45 tak goti man lai jaandi hai, par bande de vekhan lai us duaale santri ghera lagda hai.",

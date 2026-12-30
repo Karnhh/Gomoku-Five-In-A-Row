@@ -137,6 +137,7 @@ export const LOOKED_UP: readonly (readonly [code: string, latin: string, ...sour
   ['mk', 'Makedonski', wikipedia('mk')],
   ['mi', 'Te Reo Māori', FINEWEB, wikipedia('mi')],
   ['bem', 'Ichibemba', SMOL, GATITOS, FINEWEB],
+  ['bm-Latn', 'Bamanankan', SMOL, GATITOS, FINEWEB],
   ['jam', 'Patwa', GATITOS, FINEWEB, wikipedia('jam')],
   ['mai', 'Maithili', GATITOS, FINEWEB, wikipedia('mai')],
   ['iu-Latn', 'Inuktut', GATITOS, FINEWEB, wikipedia('iu')],

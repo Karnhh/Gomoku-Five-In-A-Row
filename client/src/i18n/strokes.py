@@ -61,6 +61,11 @@ def smooth(points):
     return line
 
 
+def curved(strokes):
+    """All strokes of a letter as curves; its rings stay."""
+    return [stroke if isinstance(stroke, tuple) else smooth(stroke) for stroke in strokes]
+
+
 def moved(strokes, x, y, size=1):
     """The strokes in another place, and larger or smaller."""
     return [
