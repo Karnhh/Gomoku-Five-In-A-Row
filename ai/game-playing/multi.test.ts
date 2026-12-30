@@ -17,7 +17,7 @@ function setup(stones: Record<number, string>): number[] {
   return b;
 }
 
-test('empty board: the centre', () => {
+test('empty board: the center', () => {
   assert.equal(searchMulti(emptyBoard(), { players: 4, turn: 1 }, { ...fixed, maxDepth: 2 }).best, CENTER);
 });
 

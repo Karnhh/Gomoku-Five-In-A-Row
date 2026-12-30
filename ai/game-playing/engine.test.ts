@@ -13,7 +13,7 @@ test('there are 572 windows of five on a 15×15 board', () => {
   assert.equal(WINDOW_COUNT, 572);
 });
 
-test('empty board: the only candidate is the centre', () => {
+test('empty board: the only candidate is the center', () => {
   const result = search(emptyBoard(), 1, { ...fixed, maxDepth: 2 });
   assert.equal(result.best, CENTER);
 });
@@ -91,7 +91,7 @@ test('sub-tree: root value matches a depth-2 search and pruned leaves are flagge
 });
 
 test('eval features count open windows', () => {
-  // one lone stone in the centre sits in 20 windows
+  // one lone stone in the center sits in 20 windows
   const breakdown = evalBreakdown(boardFromLabels('H8', ''), 2);
   assert.equal(breakdown.black[1], 20);
   assert.equal(breakdown.score, -20);

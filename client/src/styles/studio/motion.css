@@ -421,7 +421,7 @@
   :root[data-theme='dark'] .landing .scenery {
     height: calc(100% - 92px);
   }
-  :root[data-theme='dark'] .scenery:after {
+  :root[data-theme='dark'] .scenery::after {
     top: auto;
     height: 52%;
   }

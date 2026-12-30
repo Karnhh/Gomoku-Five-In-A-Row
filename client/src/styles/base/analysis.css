@@ -1,3 +1,4 @@
+/* The Analyze page: reading a picture, the board that is edited, the advice and the game tree. */
 .ns-card {
   margin-top: 20px;
   display: flex;
@@ -53,7 +54,7 @@
   pointer-events: none;
 }
 .ns-shot line {
-  stroke: #22d3ee;
+  stroke: var(--on-photo);
   stroke-width: 1.5;
   stroke-opacity: 0.75;
   vector-effect: non-scaling-stroke;
@@ -64,15 +65,15 @@
 }
 .ns-shot .ns-dot.black {
   fill: #111;
-  stroke: #22d3ee;
+  stroke: var(--on-photo);
 }
 .ns-shot .ns-dot.white {
   fill: #fff;
-  stroke: #0e7490;
+  stroke: var(--on-photo-edge);
 }
 .ns-shot .ns-suspect {
   fill: none;
-  stroke: #f59e0b;
+  stroke: var(--suspect);
   stroke-width: 2.5;
   stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
@@ -499,9 +500,7 @@
   fill: var(--muted);
   text-anchor: middle;
   dominant-baseline: central;
-}
-/* a halo the color of the panel, so an edge passing under a move label never runs through its letters */
-.tnode .tmove {
+  /* a halo the color of the panel, so an edge passing under a move label never runs through its letters */
   paint-order: stroke;
   stroke: var(--surface-2);
   stroke-width: 4px;

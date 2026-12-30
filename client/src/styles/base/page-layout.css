@@ -1,3 +1,4 @@
+/* Tables, the footer and the references, and how pages fold on narrow and short screens. */
 @media (max-width: 760px) {
   .ns-demo {
     grid-template-columns: 1fr;
@@ -50,7 +51,8 @@
   background: var(--surface-2);
   overflow: hidden;
 }
-/* grows with transform, which the GPU animates at the screen's own rate (60, 120 Hz or more) without relaying out the page */
+/* grows with transform, which the GPU animates at the screen's own rate (60, 120 Hz or more) without relaying out the
+   page */
 .bar i {
   display: block;
   width: 100%;
@@ -141,6 +143,7 @@
   .play-board {
     max-width: min(640px, calc(100dvh - var(--nav-h) - var(--above-board, 150px)));
     min-width: min(100%, 240px);
+    order: 2;
   }
   /* the side panel dissolves into the page grid so the board can sit between
      the player cards and the rest: players, status, board, then controls */
@@ -149,6 +152,10 @@
   }
   .play-side > * {
     order: 3;
+    max-width: 640px;
+    width: 100%;
+    margin-inline-start: auto;
+    margin-inline-end: auto;
   }
   .play-side > .room-head {
     order: 0;
@@ -156,15 +163,6 @@
   .play-side > .players,
   .play-side > .status {
     order: 1;
-  }
-  .play-board {
-    order: 2;
-  }
-  .play-side > * {
-    max-width: 640px;
-    width: 100%;
-    margin-inline-start: auto;
-    margin-inline-end: auto;
   }
   .players {
     flex-direction: row;

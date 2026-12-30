@@ -330,7 +330,7 @@
 .play-setup h1 {
   justify-content: center;
 }
-.analyze-page h1:after {
+.analyze-page h1::after {
   content: '';
   height: 1px;
   background: linear-gradient(90deg, var(--border), transparent);
@@ -425,7 +425,7 @@
   height: 3px;
   grid-area: auto;
 }
-.advisor .thinking.done span:before {
+.advisor .thinking.done span::before {
   content: '✓';
   margin-inline-end: 6px;
   color: var(--good);

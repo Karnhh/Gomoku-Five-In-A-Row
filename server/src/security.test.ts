@@ -236,7 +236,7 @@ test('the database never holds a seat key, and the log holds neither keys nor th
     assert.equal(log.includes(hashToken(k)), false, 'a key hash in the log');
     assert.equal(rooms.includes(k), false, 'a key stored as it is');
   }
-  // the rooms hold the hashes, which is all they need to recognise a seat
+  // the rooms hold the hashes, which is all they need to recognize a seat
   assert.ok(rooms.includes(hashToken(two.token)) && rooms.includes(hashToken(hex(902))));
 });
 

@@ -1,5 +1,5 @@
-/* What some scripts with a font of their own need besides the rules that all of them have (scriptStyles.css). fonts.json
-   says where the files come from. */
+/* What some scripts with a font of their own need besides the rules that all of them have (scriptStyles.css).
+   fonts.json says where the files come from. */
 
 /* These scripts have no hyphen. */
 :is([lang='bik-Tglg'], [lang='pam-x-kulitan'], [lang='su-Java'], [lang='el-Cprt'], [lang='ky-Orkh']) {
