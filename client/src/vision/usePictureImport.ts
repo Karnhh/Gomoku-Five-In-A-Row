@@ -52,7 +52,11 @@ export function usePictureImport(isOpen: boolean, dropped?: File) {
   }, [status]);
 
   async function take(file: Blob | null | undefined) {
-    if (isOccupied() || !file?.type.startsWith('image/')) return;
+    if (isOccupied() || !file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('file');
+      return;
+    }
     isPreparing.current = true;
     setCamera(false);
     setPhase('preparing');
