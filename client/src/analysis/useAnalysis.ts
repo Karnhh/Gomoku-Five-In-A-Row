@@ -87,4 +87,5 @@ export function useAnalysis(initial: () => Position) {
   };
 }
 
+/** The position on the page, and what can be done with it. */
 export type Analysis = ReturnType<typeof useAnalysis>;

@@ -18,6 +18,7 @@ export const festivals = [
 /** What a visitor can choose: the season of the day, always the same one, or no scenery. */
 export const choices = ['auto', ...seasons, 'minimal'] as const;
 type Season = (typeof seasons)[number];
+// One of the choices, and one of the festivals.
 export type Choice = (typeof choices)[number];
 export type Festival = (typeof festivals)[number];
 

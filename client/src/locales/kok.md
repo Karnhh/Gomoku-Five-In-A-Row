@@ -20,7 +20,7 @@ Notes on the texts in [`kok/`](kok) and its six other scripts. Change a text in 
 
 ## The other scripts
 
-Devanagari has an `a` in every letter and does not show where it is silent. [`syllables.ts`](../i18n/konkani/syllables.ts) finds that out, after the rules in the article on [Konkani alphabets](https://en.wikipedia.org/wiki/Konkani_alphabets); the scripts that write Konkani as it is spoken use it.
+Devanagari has an `a` in every letter and does not show where it is silent. [`devanagari/syllables.ts`](../i18n/devanagari/syllables.ts) finds that out, after the rules in the article on [Konkani alphabets](https://en.wikipedia.org/wiki/Konkani_alphabets); the scripts that write Konkani as it is spoken use it.
 
 - `kok-Latn`, Romi, is the oldest printed one (Thomas Stephens’s catechism of 1622) and has about half a million readers. The spelling is that of the Thomas Stephens Konknni Kendr, checked against the Romi texts of FineWeb-2: `अ` is `o`, letters of the roof of the mouth are double, `ल्ल` is `l’l`. [`shared.json`](../i18n/konkani/shared.json) lists the words that keep their English spelling.
 - `kok-Knda` (Karnataka) and `kok-Mlym` (Kerala) use the letters of the state, with the short `e` and `o` of those scripts.

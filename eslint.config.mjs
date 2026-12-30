@@ -46,6 +46,29 @@ const ONE_WAY = [
 /** Names of one letter that everybody knows: counters, places, the two sides of a comparison, and t() of i18n. */
 const SHORT_NAMES = ['a', 'b', 'i', 'j', 'k', 't', 'x', 'y', '_'];
 
+/**
+ * What a file gives to others says what it is for, in a comment right above it. Lines that follow each other without a
+ * gap may share one.
+ */
+const describedExports = {
+  meta: { type: 'suggestion', schema: [], messages: { missing: 'Say in a comment above it what this is for.' } },
+  create({ sourceCode, report }) {
+    const isDescribed = (node) => {
+      if (sourceCode.getCommentsBefore(node).length > 0) return true;
+      const { body } = sourceCode.ast;
+      const above = body[body.indexOf(node) - 1];
+      return isExport(above) && above.loc.end.line + 1 === node.loc.start.line && isDescribed(above);
+    };
+    const check = (node) => {
+      if (isExport(node) && !isDescribed(node)) report({ node, messageId: 'missing' });
+    };
+    return { ExportNamedDeclaration: check, ExportDefaultDeclaration: check };
+  },
+};
+
+/** Not for names that only pass through a file. */
+const isExport = (node) => node?.type === 'ExportDefaultDeclaration' || Boolean(node?.declaration);
+
 export default defineConfig(
   globalIgnores(['**/dist/', '**/node_modules/', 'server/public/']),
 
@@ -119,6 +142,14 @@ export default defineConfig(
       'max-lines': ['error', { max: 350, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
     },
+  },
+
+  // what one file has for others
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/*.d.ts', '**/*.config.ts'],
+    plugins: { gomoku: { rules: { 'described-exports': describedExports } } },
+    rules: { 'gomoku/described-exports': 'error' },
   },
 
   // the browser app

@@ -284,6 +284,17 @@ npm run bundle -w server
 
 `npm outdated` lists some packages that are held back on purpose. TypeScript 7 does not have the programming interface that `typescript-eslint` and `textsInCode.test.ts` use. Vite 8, with version 6 of its React plugin, makes the first screen wait for a second file. `@types/node` follows the Node.js version in `.nvmrc`.
 
+**How the code is written**
+
+[`eslint.config.mjs`](eslint.config.mjs) and [`tsconfig.base.json`](tsconfig.base.json) check most of this:
+
+- one function for one task, short enough to be seen at a glance, and nothing written twice
+- names that say what a thing is; one letter only for counters, places and the two sides of a comparison
+- numbers and texts with a meaning get a name with their unit, such as `STEP_MS`, and every fact stands in one place
+- a comment says what a file, a class or a function is for and what its caller has to know, not how each line works
+- what others need not know is `private`; the names with `#` would be slower in older browsers
+- a test for every mistake that was found
+
 **Browser tests**
 
 ```bash
@@ -1039,6 +1050,17 @@ npm run bundle -w server
 `format:check` ตรวจอย่างเดียว ถ้าจะให้ Prettier จัดรูปแบบไฟล์ให้ ใช้ `npm run format` ไฟล์เทสต์อยู่ข้างโค้ดที่ทดสอบ ชื่อลงท้ายด้วย `.test.ts`
 
 `npm outdated` จะแสดงบางแพ็กเกจที่ตั้งใจยังไม่อัปเกรด TypeScript 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `textsInCode.test.ts` ต้องใช้ ส่วน Vite 8 คู่กับปลั๊กอิน React รุ่น 6 ทำให้หน้าแรกต้องรอไฟล์ที่สอง และ `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc`
+
+**วิธีเขียนโค้ดของโปรเจกต์**
+
+[`eslint.config.mjs`](eslint.config.mjs) และ [`tsconfig.base.json`](tsconfig.base.json) ตรวจเรื่องส่วนใหญ่ในนี้ให้
+
+- ฟังก์ชันหนึ่งทำงานเดียว สั้นพอที่จะเห็นได้ในครั้งเดียว และไม่เขียนเรื่องเดิมซ้ำสองที่
+- ตั้งชื่อให้รู้ว่าเป็นอะไร ชื่อตัวอักษรเดียวใช้กับตัวนับ ตำแหน่ง และสองข้างของการเปรียบเทียบเท่านั้น
+- ตัวเลขและข้อความที่มีความหมายต้องมีชื่อพร้อมหน่วย เช่น `STEP_MS` และข้อเท็จจริงหนึ่งเรื่องอยู่ที่เดียว
+- คอมเมนต์บอกว่าไฟล์ คลาส หรือฟังก์ชันมีไว้ทำอะไร และคนเรียกใช้ต้องรู้อะไร ไม่ใช่อธิบายทีละบรรทัด
+- สิ่งที่คนอื่นไม่ต้องรู้ให้เป็น `private` ส่วนชื่อที่ขึ้นต้นด้วย `#` จะช้ากว่าในเบราว์เซอร์รุ่นเก่า
+- เจอข้อผิดพลาดหนึ่งเรื่อง เพิ่มเทสต์หนึ่งข้อ
 
 **เทสต์ในเบราว์เซอร์**
 

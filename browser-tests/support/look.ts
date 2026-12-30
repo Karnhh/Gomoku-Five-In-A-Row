@@ -37,6 +37,7 @@ export const unfold = (page: Page) =>
 const expectNone = (page: Page, check: Check, where: string) =>
   expect.poll(() => faultsIn(page, check), { message: where, timeout: 3000 }).toEqual([]);
 
+/** No text is cut off, covered or outside the page, and no button lies over another one. */
 export async function expectGoodLayout(page: Page, where: string): Promise<void> {
   await drawn(page);
   await expectNone(page, LAYOUT, where);
@@ -48,6 +49,7 @@ export async function expectGoodLines(page: Page, where: string): Promise<void> 
   await expectNone(page, LINES, where);
 }
 
+/** Every text stands out from what is behind it. */
 export async function expectReadableColors(page: Page, where: string): Promise<void> {
   await expectNone(page, CONTRAST, where);
 }

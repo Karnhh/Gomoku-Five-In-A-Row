@@ -244,6 +244,7 @@ export function resign(room: Room, { seat, now }: ColorAct): Result {
 }
 
 const REQUEST_ACTIONS = ['request', 'accept', 'decline', 'cancel'] as const;
+/** What a player can do with a request: make it, answer it, or take it back. */
 export type RequestAction = (typeof REQUEST_ACTIONS)[number];
 
 /** Undo and pause share the same request and response actions. */

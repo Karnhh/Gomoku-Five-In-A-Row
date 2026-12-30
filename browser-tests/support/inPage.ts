@@ -8,5 +8,6 @@ export interface Check {
   uses: readonly { readonly name: string }[];
 }
 
+/** What a check finds on the page as it is now. */
 export const faultsIn = (page: Page, { look, uses }: Check): Promise<string[]> =>
   page.evaluate(`(() => {\n${uses.map(String).join('\n')}\nreturn (${look})();\n})()`);

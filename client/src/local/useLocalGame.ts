@@ -46,4 +46,5 @@ export function useLocalGame<Game extends LocalGame>({ expire, clock }: ClockRul
   return { game, isRunning, clock: game && clock(game, now), play, start, close, requestExit, exitDialog };
 }
 
+/** A game on this device, and what the players can do. */
 export type LocalGameState<Game extends LocalGame> = ReturnType<typeof useLocalGame<Game>>;
