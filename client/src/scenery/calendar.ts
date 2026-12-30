@@ -2,7 +2,9 @@
 import { DAY_MS } from '@gomoku/shared/time';
 import { chineseNewYear } from './chineseNewYear.ts';
 
+/** In the order of the year, from March on. */
 export const seasons = ['spring', 'summer', 'autumn', 'winter'] as const;
+/** The festivals that the home page knows. */
 export const festivals = [
   'songkran',
   'loy-krathong',
@@ -13,6 +15,7 @@ export const festivals = [
   'halloween',
   'christmas',
 ] as const;
+/** What a visitor can choose: the season of the day, always the same one, or no scenery. */
 export const choices = ['auto', ...seasons, 'minimal'] as const;
 type Season = (typeof seasons)[number];
 export type Choice = (typeof choices)[number];
@@ -20,10 +23,13 @@ export type Festival = (typeof festivals)[number];
 
 /** Spring begins in March, the third month. */
 const SPRING = 2;
+const MONTHS_PER_YEAR = 12;
+const MONTHS_PER_SEASON = MONTHS_PER_YEAR / seasons.length;
 
+/** The season of a day, for the northern half of the earth. */
 export function seasonFor(date: Date): Season {
-  const monthsOfSpringYear = (date.getMonth() - SPRING + 12) % 12;
-  return seasons[Math.floor(monthsOfSpringYear / 3)];
+  const monthsSinceSpring = (date.getMonth() - SPRING + MONTHS_PER_YEAR) % MONTHS_PER_YEAR;
+  return seasons[Math.floor(monthsSinceSpring / MONTHS_PER_SEASON)];
 }
 
 // November day. 2026: https://thainews.prd.go.th/regionnews/news/view/2472917/
@@ -43,11 +49,15 @@ const LOY_KRATHONG_DAY: Partial<Record<number, number>> = {
   2036: 3,
 };
 
+const NOVEMBER = 11;
+
+/** The day of Loy Krathong, for the years above. */
 function loyKrathong(year: number): MonthDay | undefined {
   const day = LOY_KRATHONG_DAY[year];
-  return day === undefined ? undefined : [11, day];
+  return day === undefined ? undefined : [NOVEMBER, day];
 }
 
+/** A day of any year; January is 1. */
 type MonthDay = readonly [month: number, day: number];
 
 /** When a festival is, and on how many days around it the page shows it as well. */
@@ -76,19 +86,21 @@ const OBSERVANCES: readonly Observance[] = [
 /** Counts calendar days and not hours, which some days have fewer or more of. */
 const dayNumber = (year: number, month: number, day: number): number => Date.UTC(year, month - 1, day) / DAY_MS;
 
+/** The festival of a day, if there is one. */
 export function festivalFor(date: Date): Festival | undefined {
   const year = date.getFullYear();
   const today = dayNumber(year, date.getMonth() + 1, date.getDate());
   /** Is today between so many days before the festival and so many after it? The new year may be the next one. */
   const falls = ({ first, days = 1 }: Observance, before: number, after: number) =>
-    [year, year + 1].some((y) => {
-      const start = first(y);
-      const since = start ? today - dayNumber(y, ...start) : NaN;
+    [year, year + 1].some((observed) => {
+      const start = first(observed);
+      const since = start ? today - dayNumber(observed, ...start) : NaN;
       return since >= -before && since < days + after;
     });
   // The dates themselves always win over the decorated days next to another festival.
   const found =
-    OBSERVANCES.find((o) => falls(o, 0, 0)) ?? OBSERVANCES.find((o) => falls(o, o.before ?? 0, o.after ?? 0));
+    OBSERVANCES.find((observance) => falls(observance, 0, 0)) ??
+    OBSERVANCES.find((observance) => falls(observance, observance.before ?? 0, observance.after ?? 0));
   return found?.festival;
 }
 
@@ -104,18 +116,20 @@ const FESTIVAL_SEASON: Record<Festival, Season> = {
   christmas: 'winter',
 };
 
+/** What the visitor has chosen. */
 export interface Preferences {
   choice: Choice;
   festivals: boolean;
   motion: boolean;
 }
+/** A scene to look at, whatever the day. */
 export type ScenePreview = { season: Season } | { festival: Festival };
 
 /** Only the dev-only admin route reads preview parameters. */
 export function readPreview(params: URLSearchParams): ScenePreview | undefined {
-  const festival = festivals.find((f) => f === params.get('festival'));
+  const festival = festivals.find((name) => name === params.get('festival'));
   if (festival) return { festival };
-  const season = seasons.find((s) => s === params.get('season'));
+  const season = seasons.find((name) => name === params.get('season'));
   return season && { season };
 }
 
@@ -123,6 +137,7 @@ export function readPreview(params: URLSearchParams): ScenePreview | undefined {
 export const festivalOnShow = (date: Date, prefs: Preferences): Festival | undefined =>
   prefs.choice !== 'minimal' && prefs.festivals ? festivalFor(date) : undefined;
 
+/** What the home page shows: the preview, or what the day and the visitor's choices ask for. */
 export function resolveScene(
   date: Date,
   prefs: Preferences,

@@ -30,7 +30,7 @@ export const RADIUS = {
 
 /** Where a line is, counted from 0. */
 export const atLine = (line: number): number => PAD + line * STEP;
-/** The middle of a point. */
+// The middle of a point.
 export const xOf = (cell: number): number => atLine(colOf(cell));
 export const yOf = (cell: number): number => atLine(rowOf(cell));
 

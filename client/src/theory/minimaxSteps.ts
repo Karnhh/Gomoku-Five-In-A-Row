@@ -8,11 +8,13 @@ export const LEAVES: readonly (readonly number[])[] = [
   [2, 4, 6],
   [14, 5, 2],
 ];
+/** What the MIN nodes are called. */
 export const NAMES = ['A', 'B', 'C'];
 
 /** A MIN node: not reached, being searched, finished, or cut off by α–β. */
 type NodeState = 'idle' | 'open' | 'done' | 'cut';
 
+/** A MIN node at one step. */
 interface MinNode {
   state: NodeState;
   /** the text inside: '' (not started), '≤3' (in progress) or '3' (final) */
@@ -55,6 +57,7 @@ class Recorder {
     this.prunes = prunes;
   }
 
+  /** All steps from the start to the answer. */
   run(): Step[] {
     this.record(null, { key: 'learn.minimaxStart' });
     for (const node of LEAVES.keys()) this.search(node);
@@ -62,6 +65,7 @@ class Recorder {
     return this.steps;
   }
 
+  /** Adds a step that shows everything as it is now. */
   private record(focus: Step['focus'], message: Step['message'], isFinished = false): void {
     this.steps.push({
       nodes: this.nodes.map((node) => ({ ...node, leaves: [...node.leaves] })),
@@ -87,7 +91,7 @@ class Recorder {
       const look = { leaf: value, node: NAMES[node], most: least };
       // with pruning, a node that is not the first is compared with the best one after every leaf but the last
       const rival = this.prunes && leaf < LEAVES[node].length - 1 ? this.best : null;
-      const cuts = !!rival && least <= rival.value;
+      const cuts = rival !== null && least <= rival.value;
       this.record(
         { node, leaf },
         rival && !cuts
@@ -102,6 +106,7 @@ class Recorder {
     this.finish(node, least);
   }
 
+  /** The other leaves of a node cannot change the answer any more. */
   private cut(node: number, from: number, most: number, rival: { node: number; value: number }): void {
     const state = this.nodes[node];
     state.state = 'cut';
@@ -113,6 +118,7 @@ class Recorder {
     this.showRoot(node, rival.value);
   }
 
+  /** All leaves of a node have been seen. */
   private finish(node: number, most: number): void {
     const state = this.nodes[node];
     state.state = 'done';
@@ -136,6 +142,7 @@ class Recorder {
     this.root = node < LEAVES.length - 1 ? `≥${value}` : `${value}`;
   }
 
+  /** The last step: the answer. */
   private conclude({ node, value }: { node: number; value: number }): void {
     const answer = { best: NAMES[node], value };
     this.record(
@@ -148,4 +155,5 @@ class Recorder {
   }
 }
 
+/** The steps of the demo, with α–β pruning or without. */
 export const minimaxSteps = (alphaBeta: boolean): Step[] => new Recorder(alphaBeta).run();

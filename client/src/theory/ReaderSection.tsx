@@ -5,6 +5,7 @@ import { useLang } from '../i18n/index.tsx';
 import { NeuroArchitecture } from './NeuroArchitecture.tsx';
 import { NeuroDemo } from './NeuroDemo.tsx';
 
+/** The whole section. */
 export function BoardReader() {
   return (
     <section className="t-section" id="neuro">
@@ -19,6 +20,7 @@ export function BoardReader() {
   );
 }
 
+/** What each side is good at. */
 function HowBothHelp() {
   const { t } = useLang();
   return (
@@ -39,6 +41,7 @@ function HowBothHelp() {
   );
 }
 
+/** The diagram. */
 function ReaderArchitecture() {
   const { t } = useLang();
   return (
@@ -50,6 +53,7 @@ function ReaderArchitecture() {
   );
 }
 
+/** The steps in words, numbered like the diagram. */
 function ReaderSteps() {
   const { t, rich } = useLang();
   return (
@@ -69,6 +73,7 @@ function ReaderSteps() {
   );
 }
 
+/** The demo with the stand-in model. */
 function ReaderDemo() {
   const { t } = useLang();
   return (
@@ -80,6 +85,7 @@ function ReaderDemo() {
   );
 }
 
+/** Why the model points instead of writing the rows of the board. */
 function WhyPoints() {
   const { t } = useLang();
   return (
@@ -98,6 +104,7 @@ function WhyPoints() {
   );
 }
 
+/** Which mistakes are found, and which are not. */
 function WhatGatesCatch() {
   const { t } = useLang();
   return (
@@ -120,6 +127,7 @@ function WhatGatesCatch() {
   );
 }
 
+/** The same idea in the course's lab. */
 function ComparedWithZ3() {
   const { t } = useLang();
   return (

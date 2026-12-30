@@ -6,6 +6,7 @@ export type Guard<T> = (value: unknown) => value is T;
 /** A check for every field, also for those that can be missing. */
 type Fields<T> = { [K in keyof T]-?: Guard<T[K]> };
 
+// One value of a kind.
 export const isText = (value: unknown): value is string => typeof value === 'string';
 export const isFlag = (value: unknown): value is boolean => typeof value === 'boolean';
 export const isFiniteNumber = (value: unknown): value is number => Number.isFinite(value);

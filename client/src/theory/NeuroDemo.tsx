@@ -90,6 +90,7 @@ function DemoStep({ picture, message, legend, gates, feedback }: StepProps) {
   );
 }
 
+/** The photo before any answer. */
 function PictureStep() {
   const { t } = useLang();
   return (
@@ -109,6 +110,7 @@ const overlayOf = ({ corners, stones, far, near, missing }: DemoTry, failedGate:
   missing: failedGate === 3 ? missing : [],
 });
 
+/** One answer of the model, and which gate stopped it. */
 function TryStep({ attempt, number }: { attempt: Attempt; number: number }) {
   const { t } = useLang();
   const { failedGate, feedback } = attempt;
@@ -132,6 +134,7 @@ function TryStep({ attempt, number }: { attempt: Attempt; number: number }) {
   );
 }
 
+/** The names of the three gates. */
 function useGateNames(): string[] {
   const { t } = useLang();
   return [t('boardReader.gate1AnswerFormat'), t('boardReader.gate2Geometry'), t('boardReader.gate3Rules')];
@@ -169,8 +172,10 @@ function useTryStory() {
   };
 }
 
+/** Passed, stopped here, and never reached. */
 const VERDICTS = { pass: '✓', fail: '✗', skip: '–' };
 
+/** What the gates said about a try. */
 function Gates({ failed }: { failed: Attempt['failedGate'] }) {
   const gateNames = useGateNames();
   const verdictOf = (gate: number) => {
@@ -187,9 +192,10 @@ function Gates({ failed }: { failed: Attempt['failedGate'] }) {
   });
 }
 
+/** The board that was accepted. */
 function BoardStep({ run: { board, suspects } }: { run: BoardFromPicture }) {
   const { t } = useLang();
-  const isSame = board !== null && board.every((stone, cell) => stone === MOCK_BOARD[cell]);
+  const isSame = board?.every((stone, cell) => stone === MOCK_BOARD[cell]);
   return (
     <DemoStep
       picture={

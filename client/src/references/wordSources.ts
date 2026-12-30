@@ -1,5 +1,6 @@
 // Where the words of the translations were checked, as the references page lists them.
 
+/** A collection of texts or words, and where it is. */
 export interface WordSource {
   name: string;
   url: string;

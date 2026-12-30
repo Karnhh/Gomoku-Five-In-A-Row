@@ -3,6 +3,7 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 import type { Choice, Festival } from './calendar.ts';
 
+/** So many small pieces, which the styles spread and move. */
 function Particles({ count }: { count: number }) {
   return Array.from({ length: count }, (_, i) => <i key={i} />);
 }
@@ -19,6 +20,7 @@ function River({ children }: { children: ReactNode }) {
   );
 }
 
+/** The festivals that replace the whole scenery. */
 const RIVERS: Partial<Record<Festival, ReactNode>> = {
   songkran: (
     <River>
@@ -99,6 +101,7 @@ const SummerNight = () => (
   </div>
 );
 
+/** How many pieces fall. */
 const SNOWFLAKES = 18;
 const SNOWFLAKES_AT_FESTIVALS = 14;
 const LEAVES = 8;
@@ -108,18 +111,19 @@ interface Props {
   festival?: Festival;
 }
 
+/** The drawings of a season, of a festival, or of both. */
 function SceneryOf({ season, festival }: Props) {
   if (season === 'minimal') return null;
   const river = festival && RIVERS[festival];
   if (river) return river;
   /** the season on its own, without a festival */
-  const only = festival ? undefined : season;
+  const only = festival ? null : season;
   const hasSnow = season === 'winter' && festival !== 'chinese-new-year';
   return (
     <>
       <div className="scenery" aria-hidden="true" />
       <div className="spring" aria-hidden="true">
-        {(only || festival === 'halloween') && <div className="twig" />}
+        {(only !== null || festival === 'halloween') && <div className="twig" />}
         {hasSnow && <Particles count={festival ? SNOWFLAKES_AT_FESTIVALS : SNOWFLAKES} />}
         {(only === 'spring' || only === 'autumn') && <Particles count={LEAVES} />}
         {only === 'summer' && <div className="furin" />}

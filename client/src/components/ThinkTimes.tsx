@@ -4,6 +4,7 @@ import { THINK_TIMES } from '../ai-worker/client.ts';
 import { useLang } from '../i18n/index.tsx';
 import { SlidingChoices } from './SlidingChoices.tsx';
 
+/** A button for every choice. */
 export function ThinkTimes({ timeMs, onTime }: { timeMs: number; onTime: (ms: number) => void }) {
   const { t } = useLang();
   return (

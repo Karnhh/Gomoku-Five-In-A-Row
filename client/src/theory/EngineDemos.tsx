@@ -10,9 +10,10 @@ import { mono } from '../components/tableCells.ts';
 import { SAMPLE, setupBoard } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 
+/** The position that all demos of the page share. */
 const sample = setupBoard(SAMPLE);
-/** Whose stone is the nth that is added. */
-const colorOf = (n: number) => (n % 2 === 0 ? SAMPLE.turn : other(SAMPLE.turn));
+/** Whose stone comes after so many others have been added. */
+const colorOf = (added: number) => (added % 2 === 0 ? SAMPLE.turn : other(SAMPLE.turn));
 
 /** Shows which empty points the search will even consider. */
 export function CandidateDemo() {
@@ -47,7 +48,9 @@ export function EvalDemo() {
   const [added, setAdded] = useState<number[]>([]);
   const board = useMemo(() => {
     const stones = [...sample];
-    added.forEach((cell, i) => (stones[cell] = colorOf(i)));
+    added.forEach((cell, i) => {
+      stones[cell] = colorOf(i);
+    });
     return stones;
   }, [added]);
   const won = findWinner(board);

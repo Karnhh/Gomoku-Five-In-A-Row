@@ -28,6 +28,7 @@ const playing = {
 /** The bot and the move advice. The development server has no single file to keep. */
 const engine = async () => (import.meta.env.DEV ? undefined : keepEngine(engineFile));
 
+// The pages as the routes use them (App.tsx).
 export const Theory = lazy(learning.theory);
 export const Manual = lazy(learning.manual);
 export const Patterns = lazy(learning.patterns);

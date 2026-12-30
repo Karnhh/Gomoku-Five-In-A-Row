@@ -12,26 +12,32 @@ const PICK_UP_MS = 100;
 const RELEASE_MARGIN_PX = 32;
 /** Options whose tops differ by less are in one row. */
 const SAME_ROW_PX = 4;
+/** Past the middle between two options the second one is nearer. */
+const HALFWAY = 0.5;
 
 /** What is asked of a pointer event. */
 type Pointer = Pick<PointerEvent, 'pointerId' | 'pointerType' | 'clientX' | 'clientY'>;
 
+/** A place inside the group, in px. */
 interface Box {
   x: number;
   y: number;
   width: number;
   height: number;
 }
+/** An option and its place. */
 interface Slot extends Box {
   element: HTMLElement;
   center: number;
 }
+/** The options that stand side by side. */
 interface Row {
   middle: number;
   /** from left to right */
   slots: Slot[];
 }
 
+/** Where an option is, whatever is transformed or scrolled. */
 const boxOf = ({ offsetLeft, offsetTop, offsetWidth, offsetHeight }: HTMLElement): Box => ({
   x: offsetLeft,
   y: offsetTop,
@@ -54,6 +60,7 @@ function measure(group: HTMLElement): Row[] {
   return rows;
 }
 
+/** The value that lies so far (0..1) on the way from one to the other. */
 const between = (from: number, to: number, part: number): number => from + (to - from) * part;
 
 /**
@@ -76,7 +83,7 @@ function follow(rows: readonly Row[], x: number, y: number): { box: Box; nearest
     width: between(a.width, b.width, part),
     height: between(a.height, b.height, part),
   };
-  return { box, nearest: part < 0.5 ? a.element : b.element };
+  return { box, nearest: part < HALFWAY ? a.element : b.element };
 }
 
 /** The pointer that presses the group, until it is clear whether it taps, scrolls the page or slides. */
@@ -85,8 +92,10 @@ class Press {
   readonly startX: number;
   readonly startY: number;
   readonly threshold: number;
+  /** where the pointer is now */
   x: number;
   y: number;
+  /** the timer that picks the highlight up, or 0 */
   hold = 0;
   slide: Slide | null = null;
 
@@ -107,6 +116,7 @@ class Press {
     return along >= this.threshold && along > across ? 'along' : null;
   }
 
+  /** Nothing more will come of this press. */
   drop(): void {
     clearTimeout(this.hold);
     if (this.slide) cancelAnimationFrame(this.slide.frame);
@@ -125,6 +135,7 @@ interface Slide {
   frame: number;
 }
 
+/** The highlight of one group. The component hands it every event of the pointer. */
 export class HighlightSlide {
   private readonly group: HTMLElement;
   private currentPress: Press | null = null;
@@ -135,8 +146,9 @@ export class HighlightSlide {
     this.group = group;
   }
 
+  /** Does the highlight follow a pointer? */
   get isSliding(): boolean {
-    return !!this.currentPress?.slide;
+    return Boolean(this.currentPress?.slide);
   }
 
   /** Keeps the highlight on the chosen option, whatever changes. Returns a function that ends it. */
@@ -171,6 +183,7 @@ export class HighlightSlide {
     };
   }
 
+  /** A pointer goes down on the group. */
   press(event: Pointer): void {
     this.skipsClick = false;
     this.currentPress?.drop();
@@ -183,6 +196,7 @@ export class HighlightSlide {
       }, HOLD_MS);
   }
 
+  /** The pointer moves: a slide begins or goes on, or the page scrolls. */
   move(event: Pointer): void {
     const press = this.pressOf(event);
     if (!press) return;
@@ -208,6 +222,7 @@ export class HighlightSlide {
     this.end(event, false);
   }
 
+  /** The pointer leaves the group before it has started to slide. */
   leave(): void {
     if (this.currentPress && !this.currentPress.slide) this.forget(this.currentPress);
   }
@@ -219,15 +234,18 @@ export class HighlightSlide {
     return true;
   }
 
+  /** The press this event belongs to: other fingers do not count. */
   private pressOf(event: Pointer): Press | null {
     return this.currentPress?.id === event.pointerId ? this.currentPress : null;
   }
 
+  /** Ends a press without a choice. */
   private forget(press: Press): void {
     press.drop();
     this.currentPress = null;
   }
 
+  /** The highlight goes into the hand of the pointer. */
   private pickUp(press: Press): void {
     clearTimeout(press.hold);
     const rows = measure(this.group);
@@ -263,6 +281,7 @@ export class HighlightSlide {
     this.mark(nearest);
   }
 
+  /** The pointer is gone: the highlight settles on the nearest option if that is chosen, else where it was. */
   private end(event: Pointer, commits: boolean): void {
     const press = this.pressOf(event);
     if (!press) return;
@@ -286,6 +305,7 @@ export class HighlightSlide {
     this.show(this.group.querySelector<HTMLElement>(`:scope > ${SELECTED}`));
   }
 
+  /** Puts the highlight on an option, or takes it away if there is none to be seen. */
   private show(option: HTMLElement | null): void {
     this.mark(option);
     if (!option?.offsetWidth || !option.offsetHeight) {
@@ -304,6 +324,7 @@ export class HighlightSlide {
     if (option) option.dataset.highlighted = '';
   }
 
+  /** Tells the styles where the highlight is. */
   private place(box: Box): void {
     for (const side of ['x', 'y', 'width', 'height'] as const)
       this.group.style.setProperty(`--choice-${side}`, `${box[side]}px`);

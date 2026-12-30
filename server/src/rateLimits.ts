@@ -86,14 +86,14 @@ export const RATE_RULES = {
 const MANY_WINDOWS = 20_000;
 const SWEEP_EVERY_MS = 10 * SECOND_MS;
 
+/** Under which name the requests of one client are counted against one rule. */
+const keyOf = (rule: RateRule, client: string): string => `${rule.name}:${client}`;
+
 /**
  * Fixed-window counters kept in memory. On a serverless host each running
  * instance counts on its own, so this is a first line of defense; a platform
  * firewall (such as Vercel's) can add a shared limit in front of it.
  */
-/** Under which name the requests of one client are counted against one rule. */
-const keyOf = (rule: RateRule, client: string): string => `${rule.name}:${client}`;
-
 export class RateLimiter {
   private readonly hits = new Map<string, { end: number; count: number }>();
   private readonly clock: () => number;

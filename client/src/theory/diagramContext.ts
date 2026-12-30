@@ -1,3 +1,4 @@
+// What the parts of the board reader diagram share.
 import { createContext, use } from 'react';
 import type { ArchId, ArchMark } from './boardReaderDiagram.ts';
 
@@ -15,8 +16,10 @@ export interface Diagram {
   icon: (id: ArchId) => (element: HTMLElement | null) => void;
 }
 
+/** Set by the diagram for everything inside it. */
 export const DiagramContext = createContext<Diagram | null>(null);
 
+/** The same, for a part of the diagram. */
 export function useDiagram(): Diagram {
   const diagram = use(DiagramContext);
   if (!diagram) throw new Error('Outside of the diagram');

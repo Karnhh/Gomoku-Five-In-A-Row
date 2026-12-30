@@ -9,6 +9,7 @@ import { CandidateDemo, EvalDemo } from './EngineDemos.tsx';
 import MinimaxDemo from './MinimaxDemo.tsx';
 import { DeepeningDemo, OrderingBench } from './SearchDemos.tsx';
 
+/** The game as a tree of moves. */
 export function GameTree() {
   const { t } = useLang();
   return (
@@ -33,6 +34,7 @@ export function GameTree() {
   );
 }
 
+/** How minimax values a move. */
 export function Minimax() {
   const { t, rich } = useLang();
   return (
@@ -62,6 +64,7 @@ export function Minimax() {
   );
 }
 
+/** What α–β can leave out. */
 export function Pruning() {
   const { t, rich } = useLang();
   return (
@@ -80,10 +83,14 @@ export function Pruning() {
   );
 }
 
+/** The ways to fill the board of tic-tac-toe, legal or not (3⁹), and the positions in its game tree. */
+const TIC_TAC_TOE = { fillings: 19_683, treeNodes: 549_946 };
+
+/** Why nobody can search the whole tree. */
 export function TreeSize() {
   const { t, rich, lang } = useLang();
   // 549,946 or 549.946: the table keeps the digits 0–9 in every language, like its formulas
-  const grouped = (n: number) => n.toLocaleString(numberLocales(lang), { numberingSystem: 'latn' });
+  const grouped = (count: number) => count.toLocaleString(numberLocales(lang), { numberingSystem: 'latn' });
   return (
     <section className="t-section" id="size">
       <h2>{t('learn.whyFullTreeIsOut')}</h2>
@@ -93,8 +100,12 @@ export function TreeSize() {
         rows={[
           [t('learn.points'), mono('9'), mono('225')],
           [t('learn.movesOnFirstTurnB'), mono('9'), mono('225')],
-          [t('learn.waysToFillBoardUpper'), mono(sup(`3⁹ = ${grouped(19683)}`)), mono(sup('3²²⁵ ≈ 10¹⁰⁷'))],
-          [t('learn.gameTreeSize'), mono(grouped(549946)), num(sup(t('learn.aboutTenTo70')))],
+          [
+            t('learn.waysToFillBoardUpper'),
+            mono(sup(`3⁹ = ${grouped(TIC_TAC_TOE.fillings)}`)),
+            mono(sup('3²²⁵ ≈ 10¹⁰⁷')),
+          ],
+          [t('learn.gameTreeSize'), mono(grouped(TIC_TAC_TOE.treeNodes)), num(sup(t('learn.aboutTenTo70')))],
         ]}
       />
       <h3>{t('learn.howLongWouldSearchingEverything')}</h3>
@@ -133,6 +144,7 @@ export function TreeSize() {
   );
 }
 
+/** Which moves are looked at. */
 export function Candidates() {
   const { t } = useLang();
   return (
@@ -144,6 +156,7 @@ export function Candidates() {
   );
 }
 
+/** How a position is valued before its end. */
 export function Evaluation() {
   const { t } = useLang();
   return (
@@ -167,6 +180,7 @@ export function Evaluation() {
   );
 }
 
+/** Why the order of the moves matters. */
 export function Ordering() {
   const { t } = useLang();
   return (
@@ -179,6 +193,7 @@ export function Ordering() {
   );
 }
 
+/** Depth after depth, until the time is up. */
 export function Deepening() {
   const { t } = useLang();
   return (
@@ -192,6 +207,7 @@ export function Deepening() {
   );
 }
 
+/** What this search cannot do. */
 export function Limits() {
   const { t, rich } = useLang();
   return (

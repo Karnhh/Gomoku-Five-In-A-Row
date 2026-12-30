@@ -88,6 +88,7 @@ export function isMultiRoomView(value: unknown): value is MultiRoomView {
 
 /** Is this the answer to creating a room? */
 export const isCreateRoomReply = passes<CreateRoomReply>({ code: isCode, token: isToken, color: isColor });
+/** The same for three to eight players. */
 export const isCreateMultiReply = passes<CreateMultiReply>({ code: isCode, token: isToken, seat: isSeat });
 
 const isSpectator = passes<{ spectator: true }>({ spectator: oneOf(true) });
@@ -96,5 +97,6 @@ const isMultiSeat = passes<{ token: string; seat: number }>({ token: isToken, se
 /** Is this the answer to joining a room? */
 export const isJoinRoomReply: Guard<JoinRoomReply> = (value): value is JoinRoomReply =>
   isTwoPlayerSeat(value) || isSpectator(value);
+/** The same for three to eight players. */
 export const isJoinMultiReply: Guard<JoinMultiReply> = (value): value is JoinMultiReply =>
   isMultiSeat(value) || isSpectator(value);

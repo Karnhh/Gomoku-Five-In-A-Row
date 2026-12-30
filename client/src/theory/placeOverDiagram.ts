@@ -1,8 +1,11 @@
 // Puts the ring on the current box of the diagram and the bubble next to the box it talks about.
 // One transform each per change, animated by the GPU; nothing runs per frame here.
+import { within } from '../within.ts';
 
-/** The ring is drawn this wide and scaled to sit a little outside the icon it marks,
- * inside the box's own padding, so it never covers the box's text. */
+/**
+ * The ring is drawn this wide and scaled to sit a little outside the icon it marks,
+ * inside the box's own padding, so it never covers the box's text.
+ */
 const RING_PX = 46;
 const RING_MARGIN_PX = 4;
 /** Between the bubble and its box, and the least room to the edges of the diagram. */
@@ -11,8 +14,7 @@ const EDGE_PX = 8;
 /** The tip of the bubble keeps away from its round corners. */
 const TIP_MARGIN_PX = 16;
 
-const within = (value: number, lowest: number, highest: number) => Math.max(lowest, Math.min(value, highest));
-
+/** Finds the places for the ring and the bubble in one drawing of the diagram. */
 export class DiagramOverlay {
   private readonly figure: HTMLElement;
 
@@ -28,6 +30,7 @@ export class DiagramOverlay {
     return new DOMRect(left - x, top - y, width, height);
   }
 
+  /** Around the icon of the current box. */
   placeRing(ring: HTMLElement, icon: HTMLElement): void {
     const { x, y, width, height } = this.boxOf(icon);
     ring.dataset.round = icon.closest('.link, .loop') ? '1' : '';

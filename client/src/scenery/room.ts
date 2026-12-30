@@ -1,3 +1,4 @@
+// The room that the page leaves for the drawings in the corner.
 import { type RefObject, useLayoutEffect } from 'react';
 
 /**
