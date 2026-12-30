@@ -39,8 +39,7 @@ export default function LanguagePicker() {
       className="lang-picker"
       ref={root}
       onKeyDown={(event) => {
-        if (isOpen && event.key === 'Escape') close(true);
-        else if (isOpen) moveFocus(event, list.current);
+        if (isOpen) moveFocus(event, list.current);
       }}
     >
       <button
