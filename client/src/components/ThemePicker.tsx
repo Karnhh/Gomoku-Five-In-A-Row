@@ -38,13 +38,7 @@ export default function ThemePicker() {
   }
 
   return (
-    <div
-      className="theme-picker"
-      ref={root}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') close(true);
-      }}
-    >
+    <div className="theme-picker" ref={root}>
       <button
         className="theme-trigger"
         ref={trigger}

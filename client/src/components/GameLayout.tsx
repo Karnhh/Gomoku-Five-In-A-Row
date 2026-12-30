@@ -1,6 +1,7 @@
 // The page of a game, on this device or online: the board, and beside it everything about the game.
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../cx.ts';
+import { useLang } from '../i18n/index.tsx';
 import { Clock } from './Clock.tsx';
 import { StoneChip } from './StoneChip.tsx';
 import { fitBoard } from './fitBoard.ts';
@@ -15,8 +16,10 @@ interface LayoutProps {
 
 /** The board on one side, and everything else on the other or below. */
 export function GameLayout({ board, children, over }: LayoutProps) {
+  const { t } = useLang();
   return (
     <main className="page play-page" ref={fitBoard}>
+      <h1 className="sr-only">{t('common.play')}</h1>
       <div className="play-layout">
         <div className="play-board">{board}</div>
         <aside className="play-side">{children}</aside>

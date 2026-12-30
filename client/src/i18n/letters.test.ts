@@ -40,10 +40,7 @@ function facesIn(stylesheet: URL): Face[] {
   });
 }
 
-const faces = [
-  FONT_FACES,
-  ...WEIGHTS.map((weight) => pathToFileURL(require.resolve(`@fontsource/ibm-plex-sans-thai/${weight}.css`))),
-].flatMap(facesIn);
+const faces = facesIn(FONT_FACES);
 
 /** Not the raised and lowered ones of the formulas, nor the wide ones that stand for the signs of Irulegi. */
 const LETTERS = /(?![\uff21-\uff5a])(?=[\p{Lu}\p{Ll}])[\p{Script=Latin}\p{Script=Cyrillic}]/gu;

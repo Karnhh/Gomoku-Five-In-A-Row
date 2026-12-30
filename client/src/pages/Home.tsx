@@ -140,12 +140,9 @@ function Showcase({ replay: { step, isRunning, toggle } }: { replay: ReturnType<
         />
       </div>
       <div className="replay">
-        <button
-          className="btn sm"
-          onClick={toggle}
-          aria-label={isRunning ? t('home.pauseGameReplay') : t('home.resumeGameReplay')}
-        >
+        <button className="btn sm" onClick={toggle}>
           <Icon name={isRunning ? 'pause' : 'resume'} />
+          <span className="sr-only">{isRunning ? t('home.pauseGameReplay') : t('home.resumeGameReplay')}</span>
           {t('home.gameReplay')}
           <span>·</span>
           {t('home.move', { move: step + 1 })}

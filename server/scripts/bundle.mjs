@@ -20,7 +20,7 @@ const result = await build({
   outfile: join(root, 'dist/app.cjs'),
   bundle: true,
   platform: 'node',
-  target: 'node20',
+  target: 'node22',
   format: 'cjs',
   sourcemap: false,
   legalComments: 'eof',

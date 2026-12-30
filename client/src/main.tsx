@@ -10,11 +10,6 @@ import { lettersOf, loadOwnFont, loadSiteFont } from './i18n/fonts.ts';
 import { messages } from './i18n/messages.ts';
 import { preloadAllPages, preloadPage } from './lazyPages.ts';
 // The fonts are served by this site, not loaded from Google: no visitor data goes to a third party.
-import '@fontsource/ibm-plex-sans-thai/400.css';
-import '@fontsource/ibm-plex-sans-thai/500.css';
-import '@fontsource/ibm-plex-sans-thai/600.css';
-import '@fontsource/ibm-plex-sans-thai/700.css';
-import '@fontsource/ibm-plex-mono/500.css';
 import './styles.css';
 import './studio.css';
 import './scenery/scenery.css';

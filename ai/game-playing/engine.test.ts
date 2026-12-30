@@ -1,7 +1,8 @@
 // Unit tests for the two-player search and evaluation in engine.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boardFromLabels, emptyBoard, CELLS, CENTER } from '@gomoku/shared/rules';
+import { boardFromLabels, boardFromMoves, emptyBoard, CELLS, CENTER } from '@gomoku/shared/rules';
+import { drawnGame } from '@gomoku/shared/testDraw';
 import { searchFrom } from './alphaBeta.ts';
 import { WIN_THRESHOLD, buildTree, evalBreakdown, search } from './engine.ts';
 import { Position } from './position.ts';
@@ -112,6 +113,43 @@ test('sub-tree: root value matches a depth-2 search and pruned leaves are flagge
   const flagged = t.root.children.flatMap((child) => child.children).filter((child) => child.pruned).length;
   assert.equal(flagged, t.pruned);
   assert.ok(t.root.children.some((child) => child.best));
+});
+
+test('sub-tree: a five ends the line it is on, for either side', () => {
+  const own = buildTree(boardFromLabels('E8 F8 G8 H8', 'E9 F9 G9 D8'), 1, 6);
+  const winning = own.root.children.find((child) => child.move === point('I8'));
+  assert.ok(winning?.win);
+  assert.deepEqual(winning.children, []);
+  assert.equal(own.root.value, winning.value);
+  // whatever White plays, except at one end, Black has a five: the best line runs through the block
+  const forced = buildTree(boardFromLabels('E8 F8 G8 H8', 'D8 E9 F9'), 2, 6);
+  const replies = forced.root.children.flatMap(({ children }) => children);
+  assert.ok(replies.some(({ win, value }) => win && value !== null && value < -WIN_THRESHOLD));
+  assert.equal(forced.root.children.find(({ best }) => best)?.move, point('I8'));
+});
+
+test('a full board has no move to search, and its tree is the root alone', () => {
+  const full = boardFromMoves(drawnGame(2));
+  const result = search(full, 1, { ...fixed, maxDepth: 3 });
+  assert.deepEqual([result.best, result.moves], [-1, []]);
+  assert.deepEqual(buildTree(full, 1, 5), {
+    root: { move: -1, ply: 0, value: 0, pruned: false, win: false, best: true, children: [] },
+    evaluated: 0,
+    pruned: 0,
+    leaves: 0,
+  });
+  // one free point: there is nothing after it, which is a draw
+  const last = drawnGame(2).slice(0, -1);
+  const drawn = search(boardFromMoves(last), 1, { ...fixed, maxDepth: 3 });
+  assert.ok(drawn.score === 0); // or −0, which is the same score
+  assert.equal(drawn.moves.length, 1);
+});
+
+test('an error of the caller goes through the search, which only stops for its own reasons', () => {
+  const broken = () => {
+    throw new Error('the page is gone');
+  };
+  assert.throws(() => search(emptyBoard(), 1, { ...fixed, maxDepth: 2 }, broken), /the page is gone/);
 });
 
 test('eval features count open windows', () => {

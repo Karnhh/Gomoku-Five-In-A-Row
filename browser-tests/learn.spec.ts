@@ -119,3 +119,83 @@ test('every puzzle can be solved, shown and taken to the analysis board', async 
   await expect(page).toHaveURL(/\/analyze/);
   await expect(visitor.stones).toHaveCount(7);
 });
+
+test('every demo goes back, to its end and to its start, and forgets what was tried', async ({ visit }) => {
+  test.slow();
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/theory');
+  await settled(page);
+  for (const controls of await page
+    .locator('.widget-controls')
+    .filter({ has: visitor.button('common.back') })
+    .all()) {
+    const [back, next, restart] = ['common.back', 'common.next', 'common.restart'].map((key) =>
+      visitor.button(key, controls),
+    );
+    await expect(back).toBeDisabled();
+    await next.click();
+    await next.click();
+    await back.click();
+    await expect(back).toBeEnabled();
+    const skip = visitor.button('learn.skipToEnd', controls);
+    if (await skip.count()) {
+      await skip.click();
+      await expect(next).toBeDisabled();
+    }
+    await restart.click();
+    await expect(back).toBeDisabled();
+  }
+
+  const board = page.locator('.goban.playable').first();
+  const stones = board.locator('.stone:not(.pending, .hover-ghost)');
+  const before = await stones.count();
+  for (const point of [140, 142, 144]) await visitor.tap(point, board);
+  await expect(stones).toHaveCount(before + 3);
+  const widget = page
+    .locator('.widget')
+    .filter({ has: visitor.button('common.reset') })
+    .first();
+  await visitor.button('common.undo', widget).click();
+  await expect(stones).toHaveCount(before + 2);
+  await visitor.button('common.reset', widget).click();
+  await expect(stones).toHaveCount(before);
+
+  const depths = page.getByRole('group', { name: visitor.shown('learn.depth') });
+  await visitor.button('learn.runExperiment').click();
+  await expect(visitor.shows('learn.everyMethodReturnsSameValue')).toBeVisible({ timeout: 30_000 });
+  await depths.locator('button').first().click();
+  await expect(page.locator('.bench')).toHaveCount(0); // it was the answer for another depth
+});
+
+test('the boxes of the board reader explain themselves to a mouse, a tap and the keyboard', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/theory#neuro');
+  await settled(page);
+  const diagram = page.locator('.arch');
+  const boxes = diagram.locator('button.anode');
+  const bubble = diagram.locator('.arch-bubble');
+  await boxes.first().scrollIntoViewIfNeeded();
+  await boxes.first().hover();
+  await expect(bubble).toBeVisible();
+  const first = await bubble.innerText();
+  await boxes.nth(3).click();
+  await expect(boxes.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  await expect(bubble).not.toHaveText(first);
+  await boxes.nth(1).focus();
+  await page.keyboard.press('Enter');
+  await expect(boxes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(boxes.nth(3)).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Enter');
+  await expect(boxes.nth(1)).toHaveAttribute('aria-pressed', 'false');
+
+  await visitor.button('boardReader.watchItWork', diagram).click();
+  await visitor.pause(); // the same button has another name now
+  await visitor.button('boardReader.pause', diagram).click();
+  await expect(visitor.button('boardReader.resume', diagram)).toBeVisible();
+  await visitor.pause();
+  await visitor.button('boardReader.resume', diagram).click();
+  await page.evaluate(() => scrollTo(0, 0)); // out of sight it does not go on
+  await expect(visitor.button('boardReader.resume', diagram)).toHaveCount(1);
+});

@@ -25,10 +25,11 @@ export default function LanguagePicker() {
   const current = languageFor(lang);
   // In English too, so it can be found from a page in a language the visitor can't read.
   const title = isEnglish(lang) ? 'Language' : `${t('common.language')} / Language`;
+  const code = current.short ?? lang.split('-')[0].toUpperCase();
 
   const choose = useCallback(
-    (code: Lang, withKeyboard: boolean) => {
-      setLang(code);
+    (chosen: Lang, withKeyboard: boolean) => {
+      setLang(chosen);
       close(withKeyboard);
     },
     [setLang, close],
@@ -39,14 +40,13 @@ export default function LanguagePicker() {
       className="lang-picker"
       ref={root}
       onKeyDown={(event) => {
-        if (isOpen && event.key === 'Escape') close(true);
-        else if (isOpen) moveFocus(event, list.current);
+        if (isOpen) moveFocus(event, list.current);
       }}
     >
       <button
         className="lang-trigger"
         ref={trigger}
-        aria-label={title + t('common.separator') + current.name}
+        aria-label={[title, current.name, code].join(t('common.separator'))}
         title={title}
         aria-expanded={isOpen}
         onClick={(click) => {
@@ -56,7 +56,7 @@ export default function LanguagePicker() {
       >
         <Icon name="globe" />
         <span className="lang-name">{current.name}</span>
-        <span className="lang-code">{current.short ?? lang.split('-')[0].toUpperCase()}</span>
+        <span className="lang-code">{code}</span>
       </button>
       {isOpen && <LanguageMenu list={list} byKeyboard={byKeyboard} onChoose={choose} />}
     </div>

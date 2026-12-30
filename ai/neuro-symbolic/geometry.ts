@@ -38,62 +38,60 @@ const HALF_SQUARE = 0.5;
 
 /** A place in a plane: in the picture, or on the grid, where (0, 0) is A15 and one square is 1. */
 type XY = readonly [x: number, y: number];
-type Mapping = (place: XY) => XY;
 
-/** Smaller than any pivot of corners that form a board. */
-const NEARLY_ZERO = 1e-12;
+/** Twice the area between two arrows: 0 if they point the same way. */
+const cross = ([ax, ay]: XY, [bx, by]: XY): number => ax * by - ay * bx;
 
-/** Solves the linear equations "rows × h = values" by Gauss–Jordan elimination, changing both in place. */
-function solve(rows: number[][], values: number[]): number[] {
-  const size = rows.length;
-  for (let col = 0; col < size; col++) {
-    let pivot = col;
-    for (let row = col + 1; row < size; row++) {
-      if (Math.abs(rows[row][col]) > Math.abs(rows[pivot][col])) pivot = row;
-    }
-    [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
-    [values[col], values[pivot]] = [values[pivot], values[col]];
-    if (Math.abs(rows[col][col]) < NEARLY_ZERO) throw new Error('degenerate corners');
-    for (let row = 0; row < size; row++) if (row !== col) clearColumn(rows, values, { row, col });
+/** Three numbers that stand for the place (x / depth, y / depth). */
+type Row = readonly [x: number, y: number, depth: number];
+
+/** A perspective mapping between two planes: a 3 × 3 matrix that is applied to the column (x, y, 1). */
+class Homography {
+  private readonly rows: readonly [Row, Row, Row];
+
+  private constructor(...rows: [Row, Row, Row]) {
+    this.rows = rows;
   }
-  return values.map((value, i) => value / rows[i][i]);
-}
 
-/** Subtracts the pivot row so often from another one that its number in the column of the pivot becomes 0. */
-function clearColumn(rows: number[][], values: number[], { row, col }: { row: number; col: number }): void {
-  const factor = rows[row][col] / rows[col][col];
-  for (let k = col; k < rows.length; k++) rows[row][k] -= factor * rows[col][k];
-  values[row] -= factor * values[col];
-}
+  /**
+   * What a camera makes of a square: (0, 0), (1, 0), (1, 1) and (0, 1) go to four corners in the picture, no three of
+   * which lie on one line. Without the tilts this is a parallelogram on the first, second and last corner. The tilts
+   * bring the third one to its place: two equations for two numbers.
+   */
+  static ofSquare([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]: readonly XY[]): Homography {
+    const right: XY = [x1 - x2, y1 - y2];
+    const bottom: XY = [x3 - x2, y3 - y2];
+    const missing: XY = [x0 - x1 + x2 - x3, y0 - y1 + y2 - y3];
+    const area = cross(right, bottom);
+    const tiltX = cross(missing, bottom) / area;
+    const tiltY = cross(right, missing) / area;
+    return new Homography(
+      [x1 - x0 + tiltX * x1, x3 - x0 + tiltY * x3, x0],
+      [y1 - y0 + tiltX * y1, y3 - y0 + tiltY * y3, y0],
+      [tiltX, tiltY, 1],
+    );
+  }
 
-/** The homography sending the four `from` points to the four `to` points, as a function. */
-export function homography(from: readonly XY[], to: readonly XY[]): Mapping {
-  // Solve the 8 unknowns h0..h7 (h8 = 1) of u = (h0 x + h1 y + h2) / (h6 x + h7 y + 1), v = (h3 x + h4 y + h5) / (…).
-  const rows = from.flatMap(([x, y], i) => {
-    const [goalX, goalY] = to[i];
-    return [
-      [x, y, 1, 0, 0, 0, -goalX * x, -goalX * y],
-      [0, 0, 0, x, y, 1, -goalY * x, -goalY * y],
-    ];
-  });
-  const [h0, h1, h2, h3, h4, h5, h6, h7] = solve(rows, to.flat());
-  return ([x, y]) => {
-    const depth = h6 * x + h7 * y + 1;
-    return [(h0 * x + h1 * y + h2) / depth, (h3 * x + h4 * y + h5) / depth];
-  };
+  /** The mapping back. Its matrix is the adjugate: the size of a matrix does not matter, as the depth divides it away. */
+  inverse(): Homography {
+    const [[a0, a1, a2], [b0, b1, b2], [c0, c1, c2]] = this.rows;
+    return new Homography(
+      [b1 * c2 - b2 * c1, a2 * c1 - a1 * c2, a1 * b2 - a2 * b1],
+      [b2 * c0 - b0 * c2, a0 * c2 - a2 * c0, a2 * b0 - a0 * b2],
+      [b0 * c1 - b1 * c0, a1 * c0 - a0 * c1, a0 * b1 - a1 * b0],
+    );
+  }
+
+  /** Where a place goes. */
+  map([x, y]: XY): XY {
+    const [toX, toY, depth] = this.rows.map((row) => row[0] * x + row[1] * y + row[2]);
+    return [toX / depth, toY / depth];
+  }
 }
 
 /** Corners as [x, y] pairs, clockwise from the top-left. */
 const cornerXY = ({ topLeft, topRight, bottomRight, bottomLeft }: Corners): XY[] =>
   [topLeft, topRight, bottomRight, bottomLeft].map(([y, x]) => [x, y]);
-/** The grid corners in grid coordinates (column, row), in the same order. */
-const GRID_CORNERS: readonly XY[] = [
-  [0, 0],
-  [LAST, 0],
-  [LAST, LAST],
-  [0, LAST],
-];
-
 /** A board smaller than a tenth of the picture (0–1000) each way is a single square, or a mistake. */
 const SMALLEST_AREA = 100 * 100;
 
@@ -122,15 +120,18 @@ export function cornersProblem(found: Corners): string | null {
 
 /** Picture position → grid coordinates (column, row), from 0 to 14 on the grid. */
 export function pictureToGrid(corners: Corners): (point: Point) => XY {
-  const toGrid = homography(cornerXY(corners), GRID_CORNERS);
-  return ([y, x]) => toGrid([x, y]);
+  const toSquare = Homography.ofSquare(cornerXY(corners)).inverse();
+  return ([y, x]) => {
+    const [col, row] = toSquare.map([x, y]);
+    return [col * LAST, row * LAST];
+  };
 }
 
 /** Grid coordinates (column, row) → picture position [y, x]: to draw the grid the model found, over the picture. */
 export function gridToPicture(corners: Corners): (col: number, row: number) => Point {
-  const toPicture = homography(GRID_CORNERS, cornerXY(corners));
+  const toPicture = Homography.ofSquare(cornerXY(corners));
   return (col, row) => {
-    const [x, y] = toPicture([col, row]);
+    const [x, y] = toPicture.map([col / LAST, row / LAST]);
     return [y, x];
   };
 }
@@ -206,12 +207,7 @@ class StonePlacer {
 export function placeStones({ corners, black, white }: PointReading): Gate2 {
   const problem = cornersProblem(corners);
   if (problem) return { ok: false, errors: [problem] };
-  let placer: StonePlacer;
-  try {
-    placer = new StonePlacer(pictureToGrid(corners));
-  } catch {
-    return { ok: false, errors: ['The four corners do not form a board (three of them lie on one line).'] };
-  }
+  const placer = new StonePlacer(pictureToGrid(corners));
   for (const point of black) placer.place(BLACK, point);
   for (const point of white) placer.place(WHITE, point);
   const { stones, errors } = placer;

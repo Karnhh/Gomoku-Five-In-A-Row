@@ -83,3 +83,50 @@ test('links between pages slide as well, from right to left too', async ({ visit
   await expect(page).toHaveURL(/\/manual$/);
   await expect(page.locator('.learn-nav a').nth(2)).toHaveAttribute('aria-current', 'page');
 });
+
+test('a finger slides at once sideways, after a moment when it rests, and scrolls the page otherwise', async ({
+  visit,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test move a finger');
+  const { page } = await visit({ size: [390, 844], finger: true });
+  const { group, choices } = await openTimes(page);
+  const session = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: { x: number; y: number }[]) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const [from, y] = await centerOf(choices.nth(1));
+  const [to, below] = await centerOf(choices.last()); // on a phone the choices may stand in two rows
+
+  await touch('touchStart', { x: from, y });
+  await expect(group).toHaveAttribute('data-dragging', /.*/); // it rested, and the highlight came along
+  for (const part of [0.3, 0.6, 1]) {
+    await touch('touchMove', { x: from + (to - from) * part, y: y + (below - y) * part });
+  }
+  await touch('touchEnd');
+  await expect(choices.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(group).not.toHaveAttribute('data-dragging', /.*/);
+
+  await page.waitForTimeout(450);
+  await touch('touchStart', { x: from, y });
+  await touch('touchMove', { x: from, y: y - 40 });
+  await touch('touchMove', { x: from, y: y - 120 });
+  await expect(group).not.toHaveAttribute('data-dragging', /.*/);
+  await touch('touchEnd');
+  await expect(choices.last()).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a slide that the browser takes away changes nothing', async ({ visit }) => {
+  const { page } = await visit();
+  const { group, choices } = await openTimes(page);
+  const [from, y] = await centerOf(choices.nth(1));
+  const [to] = await centerOf(choices.nth(4));
+  await page.mouse.move(from, y);
+  await page.mouse.down();
+  await page.mouse.move(to, y, { steps: 4 });
+  await expect(group).toHaveAttribute('data-dragging', /.*/);
+  await group.dispatchEvent('pointercancel', { pointerId: 1 });
+  await expect(group).not.toHaveAttribute('data-dragging', /.*/);
+  await page.mouse.up();
+  await expect(choices.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  expect(await highlight(group)).toEqual(await boxOf(choices.nth(1)));
+});

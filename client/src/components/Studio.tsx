@@ -103,7 +103,7 @@ export function Contents({ items }: { items: [string, string][] }) {
   const section = useSectionInView();
   const [isExpanded, setIsExpanded] = useState(false);
   return (
-    <nav className={cx('index-nav', isExpanded && 'expanded')}>
+    <nav className={cx('index-nav', isExpanded && 'expanded')} aria-label={t('common.contents')}>
       <button className="btn" aria-expanded={isExpanded} onClick={() => setIsExpanded(!isExpanded)}>
         {isExpanded ? t('common.close') : t('common.contents')}
       </button>

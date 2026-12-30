@@ -113,6 +113,12 @@ const NAMES = new Set(['Continuity', 'TypeScript']);
 /** What ends in front of such a place, and what starts behind it. */
 type Place = readonly [before: string, behind: string];
 
+/**
+ * The end of a text. "$" says the same, but Chrome 146 and its relatives (V8 14.6) then miss a letter of the old scripts,
+ * which has two code units.
+ */
+const LAST = '(?![^])';
+
 /** The letters on both sides of a place. */
 const wordAround = (start: string, end: string): string =>
   (/\p{L}*$/u.exec(start)?.[0] ?? '') + (/^\p{L}*/u.exec(end)?.[0] ?? '');
@@ -120,7 +126,7 @@ const wordAround = (start: string, end: string): string =>
 /** Soft hyphens between two syllables. `inside` are two letters that write one sound: "pa-ngaran", not "pan-garan". */
 function between(places: readonly Place[], inside = '(?!)'): Rule {
   const patterns = places.map(([before, behind]) => [
-    new RegExp(`(?:${before})$`, 'iu'),
+    new RegExp(`(?:${before})${LAST}`, 'iu'),
     new RegExp(`^(?:${behind})`, 'iu'),
   ]);
   const oneSound = new RegExp(`^(?:${inside})$`, 'iu');

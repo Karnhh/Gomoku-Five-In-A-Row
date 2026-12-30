@@ -1,4 +1,5 @@
-// The fonts for letters that the site's own font lacks. writeFontFaces.ts makes the rules of fontFaces.css from them.
+// The font of the site, and the fonts for letters that it lacks. writeFontFaces.ts makes the rules of fontFaces.css from
+// them.
 // A browser fetches a file only when a page shows one of its letters.
 
 /** A font for a script. */
@@ -52,12 +53,35 @@ const RUNES = '20 A0 16A0-16F8 FF10-FF19';
 const DOTTED_LETTERS = '1E0C-1E0D 1E24-1E25 1E36-1E37 1E42-1E47 1E5A-1E5D 1E62-1E63 1E6C-1E6D 1E8C-1E8D';
 const MARKED_LETTERS = PLEX_WEIGHTS.map((weight) => `marked-letters/marked-letters-${weight}.woff2`);
 
+// The packages of the fonts have stylesheets of their own. These rules ask for less: no file for a letter that no text
+// has, and none a second time for the space, which is in every file.
+const LATIN = '0-FF 0131 0152-0153 02BB-02BC 02C6 02DA 02DC 2000-206F 20AC 2122 2191 2193 2212 2215';
+const VIETNAMESE =
+  '0102-0103 0110-0111 0128-0129 0168-0169 01A0-01A1 01AF-01B0 0300-0301 0303-0304 0308-0309 0323 0329 1EA0-1EF9 20AB';
+const CYRILLIC = '0301 0400-045F 0490-0491 04B0-04B1 2116';
+const site = (part: string, letters: string): ScriptFont => ({
+  family: SITE_FONT,
+  files: packaged('ibm-plex-sans-thai', part, PLEX_WEIGHTS),
+  letters,
+});
+/** Letters of the font for coordinates, codes and scores. */
+const mono = (part: string, letters: string): ScriptFont => ({
+  family: 'IBM Plex Mono',
+  files: packaged('ibm-plex-mono', part, [500]),
+  letters,
+});
+
 const SCRIPT_FONTS: readonly ScriptFont[] = [
-  plex(
-    'vietnamese',
-    '0102-0103 0110-0111 0128-0129 0168-0169 01A0-01A1 01AF-01B0 0300-0301 0303-0304 0308-0309 0323 0329 1EA0-1EF9 20AB',
-  ),
-  plex('cyrillic', '0301 0400-045F 0490-0491 04B0-04B1 2116'),
+  site('thai', '02D7 0303 0331 0E01-0E5B 200C-200D 25CC'),
+  site('latin-ext', '0192 0237 02C7 02DD 2020 20A1-20AB 20AD-20BF 2113'),
+  site('latin', LATIN),
+  mono('cyrillic-ext', '0460-052F'),
+  mono('cyrillic', CYRILLIC),
+  mono('vietnamese', VIETNAMESE),
+  mono('latin-ext', '0100-02BA 02BD-02C5 02C7-02CC 02CE-02D7 02DD-02FF 0304 0308 0329 1E00-1E9F 1EF2-1EFF 2020 2113'),
+  mono('latin', LATIN),
+  plex('vietnamese', VIETNAMESE),
+  plex('cyrillic', CYRILLIC),
   plex('cyrillic-ext', '0460-048F 0492-04AF 04B2-052F'),
   // all but those that the file above has
   plex('latin-ext', '0100-0101 0104-010F 0112-0127 012A-0167 016A-017F 018F 0259 1E80-1E9E'),

@@ -282,7 +282,7 @@ npm run bundle -w server
 
 `format:check` only reports; `npm run format` lets Prettier fix the files. Tests sit next to the code they test, as `*.test.ts`.
 
-`npm outdated` lists some packages that are held back on purpose. TypeScript 7 does not have the programming interface that `typescript-eslint` and `textsInCode.test.ts` use. Vite 8, with version 6 of its React plugin, makes the first screen wait for a second file. `@types/node` follows the Node.js version in `.nvmrc`.
+`npm outdated` lists TypeScript, which is held back on purpose: version 7 does not have the programming interface that `typescript-eslint` and `textsInCode.test.ts` use. `@types/node` follows the Node.js version in `.nvmrc`, which `engines` in the two `package.json` files asks of Vercel as well.
 
 **How the code is written**
 
@@ -306,12 +306,15 @@ The first command downloads the two browsers and is needed once, and again after
 
 - every page, running games and a room in every language on seven screen sizes: no text cut off, on top of other text or outside the page, no button over another, and no line that starts with a comma
 - readable colors in the light and the dark theme, and every page with the keyboard alone: each control has a name, shows the focus and is never hidden behind the menu
+- the themes, the seasons and every festival on its day, also in a page that stays open over New Year
 - the manual: its search and the help button lead to the right heading
 - the demos of the theory page and the puzzles, to the end
+- the analysis page: setting a position up, advice for one side or both, and the game tree by keyboard
+- a picture of a board: every way to bring one, and every way in which reading it can fail
 - games on one device, against the bot and online with up to four windows, from the first move to the rematch; what a room asks for can be pressed on nine screen sizes without scrolling
 - how often a room asks the server: less from a hidden or forgotten page, without anybody appearing offline or seeing a rematch late
 - the camera, with stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again
-- what goes wrong: double taps, a turned screen, no network, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
+- what goes wrong: double taps, a turned screen, no network, a server without rooms, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online
 - older browsers: every page without the functions that Safari 14 lacks
 - what costs time or data for nothing: how much the first page downloads, the fonts of the language menu, and a page that is laid out twice
 
@@ -1052,7 +1055,7 @@ npm run bundle -w server
 
 `format:check` ตรวจอย่างเดียว ถ้าจะให้ Prettier จัดรูปแบบไฟล์ให้ ใช้ `npm run format` ไฟล์เทสต์อยู่ข้างโค้ดที่ทดสอบ ชื่อลงท้ายด้วย `.test.ts`
 
-`npm outdated` จะแสดงบางแพ็กเกจที่ตั้งใจยังไม่อัปเกรด TypeScript 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `textsInCode.test.ts` ต้องใช้ ส่วน Vite 8 คู่กับปลั๊กอิน React รุ่น 6 ทำให้หน้าแรกต้องรอไฟล์ที่สอง และ `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc`
+`npm outdated` จะแสดง TypeScript ซึ่งตั้งใจยังไม่อัปเกรด เพราะรุ่น 7 ยังไม่มีส่วนที่ให้โปรแกรมอื่นเรียกใช้ ซึ่ง `typescript-eslint` และ `textsInCode.test.ts` ต้องใช้ ส่วน `@types/node` ใช้รุ่นตาม Node.js ใน `.nvmrc` ซึ่ง `engines` ใน `package.json` ทั้งสองไฟล์บอก Vercel ให้ใช้รุ่นเดียวกัน
 
 **วิธีเขียนโค้ดของโปรเจกต์**
 
@@ -1076,12 +1079,15 @@ npm run test:browser
 
 - ทุกหน้า เกมที่กำลังเล่น และห้องออนไลน์ ครบทุกภาษา บนจอ 7 ขนาด: ข้อความไม่ถูกตัด ไม่ซ้อนกัน และไม่ล้นจอ ปุ่มไม่ทับกัน และไม่มีบรรทัดที่ขึ้นต้นด้วยเครื่องหมายอย่างจุลภาคหรือ ๆ
 - สีตัวอักษรอ่านออกทั้งธีมสว่างและธีมมืด และใช้ทุกหน้าได้ด้วยคีย์บอร์ดอย่างเดียว: ทุกปุ่มมีชื่อ เห็นว่าเลือกอยู่ที่ปุ่มไหน และไม่ถูกเมนูด้านบนบัง
+- ธีม ฤดูกาล และทุกเทศกาลในวันของมัน รวมถึงหน้าที่เปิดค้างข้ามปีใหม่
 - คู่มือ: ช่องค้นหาและปุ่มช่วยเหลือพาไปถูกหัวข้อ
 - ตัวอย่างในหน้าทฤษฎีและโจทย์รูปแบบหมาก ลองจนจบ
+- หน้าวิเคราะห์: จัดหมาก ขอคำแนะนำให้ฝ่ายเดียวหรือสองฝ่าย และใช้ต้นไม้เกมด้วยคีย์บอร์ด
+- รูปกระดาน: ทุกวิธีที่นำรูปเข้ามา และทุกแบบที่อ่านรูปไม่สำเร็จ
 - เกมบนเครื่องเดียว เกมกับบอท และเกมออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีกตา และปุ่มที่ห้องรอให้กดต้องกดได้โดยไม่ต้องเลื่อนบนจอ 9 ขนาด
 - ห้องถามเซิร์ฟเวอร์บ่อยแค่ไหน: หน้าที่ซ่อนหรือเปิดทิ้งไว้ถามน้อยลง โดยไม่ขึ้นว่าออฟไลน์และไม่รู้ช้าตอนเริ่มเล่นใหม่
 - กล้อง โดยจำลองเลนส์ของมือถือและกล้องของ Mac: เลือกกล้องตัวไหน กล้องที่ไม่ได้รับอนุญาต มีแอปอื่นใช้อยู่ หรือหลุดไป และกล้องดับเมื่อเลิกใช้
-- ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
+- ตอนที่มีปัญหา: แตะรัวสองที หมุนจอ เน็ตหลุด เซิร์ฟเวอร์ปิดห้องออนไลน์ เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่
 - เบราว์เซอร์รุ่นเก่า: เปิดทุกหน้าโดยไม่มีคำสั่งที่ Safari 14 ยังไม่มี
 - สิ่งที่เสียเวลาหรือเสียเน็ตเปล่า: ขนาดที่ดาวน์โหลดในหน้าแรก ฟอนต์ของเมนูภาษา และการจัดหน้าซ้ำโดยไม่จำเป็น
 

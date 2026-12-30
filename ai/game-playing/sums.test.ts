@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { nextActiveSeat } from '@gomoku/shared/multi';
 import { ALL_CELLS, CELLS, EMPTY, WIN_LENGTH, colOf, emptyBoard, isPlayer, other, rowOf } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
+import { Dice } from '@gomoku/shared/testDice';
 import { MultiPosition } from './multi.ts';
 import type { Seats } from './multi.ts';
 import { Position } from './position.ts';
@@ -63,29 +64,20 @@ function movesBy(board: Board, worthOf: (window: Held) => number): number[] {
     .map(({ cell }) => cell);
 }
 
-/** The same numbers in every run. */
-function dice(seed: number): (sides: number) => number {
-  let state = seed;
-  return (sides) => {
-    state = (state * 1_103_515_245 + 12_345) % 2_147_483_648;
-    return Math.floor((state / 2_147_483_648) * sides);
-  };
-}
-
 /** Plays a game of good and bad moves, goes back now and then, and calls `check` with the board after each step. */
 function wander(pos: Position | MultiPosition, seed: number, check: (board: number[]) => void): void {
-  const roll = dice(seed);
+  const dice = new Dice(seed);
   const board = emptyBoard();
   const played: number[] = [];
   for (let step = 0; step < 60; step++) {
-    const back = played.length > 0 && roll(4) === 0;
+    const back = played.length > 0 && dice.roll(4) === 0;
     if (back) {
       const cell = played.pop()!;
       pos.unmake(cell);
       board[cell] = EMPTY;
     } else {
       const player = pos.side;
-      const cell = pos.candidates(6)[roll(6)] ?? pos.nearbyEmpty()[0];
+      const cell = pos.candidates(6)[dice.roll(6)] ?? pos.nearbyEmpty()[0];
       pos.make(cell);
       board[cell] = player;
       played.push(cell);

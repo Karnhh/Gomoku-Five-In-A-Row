@@ -23,6 +23,39 @@ test('a language is found by its name in the page’s language, the browser’s 
   await expect(page.locator('.lang-menu')).toHaveCount(0);
 });
 
+test('the list of languages is walked with the keyboard, and says when nothing matches', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  await page.goto('/');
+  const trigger = page.locator('.lang-trigger');
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const rows = page.locator('.lang-list button');
+  await expect(rows.first()).toBeVisible();
+  const last = (await rows.count()) - 1;
+  const search = page.locator('.lang-menu input');
+  await search.focus();
+  for (const [key, row] of [
+    ['ArrowDown', 0],
+    ['ArrowUp', last],
+    ['ArrowDown', 0],
+    ['ArrowDown', 1],
+    ['ArrowUp', 0],
+    ['End', last],
+    ['Home', 0],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(rows.nth(row), key).toBeFocused();
+  }
+  await search.fill('no such language');
+  await expect(visitor.shows('common.noMatchTryAnotherName')).toBeVisible();
+  await search.press('ArrowDown');
+  await search.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', /^en/);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
 test('every language in the menu says what the page calls it', async ({ visit }) => {
   for (const [lang, name] of [
     ['en-US', 'Ancient Egyptian'],
@@ -122,4 +155,31 @@ test('Chrome writes numbers as the language does', async ({ visit, browserName }
       ]),
     );
   expect(await page.evaluate(written, locales)).toEqual(written(locales));
+});
+
+test('every page has a title and a heading of its own, in the language of the page', async ({ visit }) => {
+  const visitor = await visit({ lang: 'th' });
+  const { page } = visitor;
+  for (const [path, name] of [
+    ['/', null],
+    ['/play', 'common.play'],
+    ['/analyze', 'common.analyze'],
+    ['/theory', 'common.theory'],
+    ['/patterns', 'common.patterns'],
+    ['/manual', 'common.help'],
+    ['/references', 'common.references'],
+  ] as const) {
+    await page.goto(path);
+    const site = visitor.text('common.siteTitle');
+    await expect(page).toHaveTitle(name ? `${visitor.text(name)} · ${site}` : site);
+    await expect(page.locator('h1')).toHaveCount(1);
+  }
+  await page.goto('/play');
+  await visitor.startGame();
+  await expect(page.locator('h1')).toHaveCount(1);
+  await visitor.chooseLanguage('Deutsch');
+  visitor.lang = 'de';
+  await expect(page).toHaveTitle(`${visitor.text('common.play')} · Gomoku`);
+  await page.locator('nav a[href="/analyze"]').click();
+  await expect(page).toHaveTitle(`${visitor.text('common.analyze')} · Gomoku`);
 });

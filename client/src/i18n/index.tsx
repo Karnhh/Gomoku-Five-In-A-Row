@@ -63,7 +63,7 @@ interface CurrentLanguage {
 
 const LanguageContext = createContext<CurrentLanguage>({ lang: 'en-US', setLang: () => {} });
 
-/** Holds the current language for everything inside it, and keeps the page's language, direction and title in step. */
+/** Holds the current language for everything inside it, and keeps the page's language and direction in step. */
 export function LangProvider({ initial, children }: { initial: Lang; children: ReactNode }) {
   const [lang, setLangState] = useState(initial);
   const wanted = useRef(initial);
@@ -71,7 +71,6 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
   // Before the layout effects of the page, which measure texts in the font of the language.
   useInsertionEffect(() => {
     markPage(document.documentElement, lang);
-    document.title = translate(lang, 'common.siteTitle');
   }, [lang]);
 
   // The page keeps its language until the new one has arrived, so it never shows a mix or a gap.

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lastOf } from '@gomoku/shared/lists';
+import { drawnGame } from '@gomoku/shared/testDraw';
 import { point } from '@gomoku/shared/testPoint';
 import {
   OFFLINE_SKIP_MS,
@@ -104,6 +105,12 @@ test('five of one seat wins', () => {
     room = ok(moveMulti(room, at(3, T0), point(p3[i])));
   }
   assert.deepEqual([room.status, room.winner, room.reason, room.winLine?.length], ['finished', 1, 'five', 5]);
+});
+
+test('a full board without five is a draw', () => {
+  const cells = drawnGame(5);
+  const room = cells.reduce((before, cell, i) => ok(moveMulti(before, at((i % 5) + 1, T0 + i), cell)), full(5));
+  assert.deepEqual([room.status, room.winner, room.reason, room.winLine], ['finished', 0, 'draw', null]);
 });
 
 test('a player who leaves is skipped; the last one left wins', () => {
