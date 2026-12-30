@@ -43,6 +43,7 @@ export default function Patterns() {
   );
 }
 
+/** The patterns of one group. */
 const PatternGrid = ({ group, showsAll }: { group: Pattern['group']; showsAll: boolean }) => (
   <div className="pattern-grid">
     {PATTERNS.filter((pattern) => pattern.group === group).map((pattern) => (

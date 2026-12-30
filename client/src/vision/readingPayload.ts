@@ -5,10 +5,12 @@ import type { Player } from '@gomoku/shared/rules';
 import { isFiniteNumber, isRecord, isText, listOf, nullable, oneOf, pairOf, passes } from '../guards.ts';
 import type { Guard } from '../guards.ts';
 
+// The parts of an answer.
 type Reading = BoardFromPicture['reading'];
 type Attempt = Reading['attempts'][number];
 type Stone = Reading['stones'][number];
 
+// The checks for them.
 const isColor: Guard<Player> = oneOf(BLACK, WHITE);
 const isPoint: Guard<Point> = pairOf(isFiniteNumber);
 const areStones = listOf(oneOf(EMPTY, BLACK, WHITE));

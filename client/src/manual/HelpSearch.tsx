@@ -10,6 +10,7 @@ const TYPED_AS: Partial<Record<string, (text: string) => string>> = {
   'th-x-laisue': searchKey,
 };
 
+/** A text as it is compared: small letters, without the marks that nobody types. */
 function searchable(text: string, lang: string): string {
   const plain = plainSpaces(text).trim().toLowerCase();
   return TYPED_AS[lang]?.(plain) ?? plain;
@@ -31,11 +32,12 @@ function topicsOf(id: string, label: string, lang: string): Topic[] {
   for (const part of document.getElementById(id)?.children ?? []) {
     const text = part.textContent ?? '';
     if (part.tagName === 'H3') topics.push({ id: part.id, label: text, section: label, words: '' });
-    topics[topics.length - 1].words += text + ' ';
+    topics[topics.length - 1].words += `${text} `;
   }
   return topics.map((topic) => ({ ...topic, words: searchable(topic.words, lang) }));
 }
 
+/** What the list shows of a topic. */
 type Match = Pick<Topic, 'id' | 'label' | 'section'>;
 
 /** Without a search the sections; with one, first the headings that name what was asked for. */
@@ -53,6 +55,7 @@ function useMatches(items: [string, string][], query: string): { isSearching: bo
   return { isSearching: true, matches };
 }
 
+/** The search field, and the topics that match or all sections. */
 export function HelpSearch({ items }: { items: [string, string][] }) {
   const { t } = useLang();
   const [query, setQuery] = useState('');
@@ -68,7 +71,7 @@ export function HelpSearch({ items }: { items: [string, string][] }) {
         value={query}
         placeholder={t('manual.searchHelp')}
         aria-label={t('manual.searchHelp')}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(event) => setQuery(event.target.value)}
       />
       <nav
         className="toc"
@@ -79,7 +82,7 @@ export function HelpSearch({ items }: { items: [string, string][] }) {
           {isSearching && news()}
         </span>
         {matches.map(({ id, label, section }) => (
-          <a href={'#' + id} key={id}>
+          <a href={`#${id}`} key={id}>
             {section && <small>{section} </small>}
             {label}
           </a>

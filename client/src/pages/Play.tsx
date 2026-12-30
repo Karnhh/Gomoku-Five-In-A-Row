@@ -2,6 +2,7 @@
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
 import { useSearchParams } from 'react-router-dom';
 import { USUAL_MINUTES } from '@gomoku/shared/room';
+import { PLAYERS } from '@gomoku/shared/rules';
 import { ChoiceField, MinutesField } from '../components/ChoiceField.tsx';
 import { GameSettings } from '../components/GameSettings.tsx';
 import OnlineLobby from '../components/OnlineLobby.tsx';
@@ -27,11 +28,14 @@ interface Settings extends MoveSettings {
   minutes: number;
 }
 
+/** What is set at first. */
 const DEFAULTS: Settings = { ...MOVE_SETTINGS, first: 'random', difficulty: 'medium', minutes: USUAL_MINUTES };
 const CLOCK_RULES = { expire: expireTwoPlayerTurn, clock: twoPlayerClock };
 
+/** Which game the page offers. */
 type Mode = 'local' | 'online' | 'bot';
 
+/** The mode in the address of the page. */
 function modeOf(params: URLSearchParams): Mode {
   if (ONLINE_ENABLED && params.has('online')) return 'online';
   return params.has('bot') ? 'bot' : 'local';
@@ -39,7 +43,7 @@ function modeOf(params: URLSearchParams): Mode {
 
 /** Which player (0 or 1) gets black. */
 function whoIsBlack(first: Settings['first']): 0 | 1 {
-  if (first === 'random') return Math.random() < 0.5 ? 0 : 1;
+  if (first === 'random') return Math.random() < 1 / PLAYERS.length ? 0 : 1;
   return first === 'p1' ? 0 : 1;
 }
 
@@ -80,6 +84,7 @@ function PlaySetup({ mode, ...setup }: SetupProps) {
   );
 }
 
+/** The card for a game on this device, against a friend or the bot. */
 function LocalSetup({ isBot, settings, change, onStart }: Omit<SetupProps, 'mode'> & { isBot: boolean }) {
   const { t } = useLang();
   const difficultyNames = useDifficultyNames();

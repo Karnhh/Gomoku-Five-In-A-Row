@@ -13,6 +13,7 @@ export interface Press {
 
 /** A tap this soon after the screen changed was not meant for what is there now. */
 const WITHIN_MS = 400;
+/** A tap this near counts as one on the same spot. */
 const WITHIN_PX = 20;
 
 /**
@@ -35,6 +36,7 @@ function pressOf({ target, clientX, clientY }: MouseEvent): Press {
 /** Install once, before the page listens for anything. */
 export function ignoreStrayTaps(): void {
   let first: Press | null = null;
+  /** the press that is under way was stopped, so its click must be stopped as well */
   let ignoring = false;
   // Counted from the picture on the screen and not from the first tap: a slow phone needs a while to
   // draw a board, and handles a tap that came meanwhile only after that.

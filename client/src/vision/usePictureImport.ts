@@ -1,3 +1,4 @@
+// The state of the import card: the picture, the camera and the request that is on its way.
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { SECOND_MS } from '@gomoku/shared/time';
 import { useUnsavedWork } from '../newVersion.ts';

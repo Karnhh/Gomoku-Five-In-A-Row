@@ -10,8 +10,9 @@
 // So once the names are known, the view moves to the main back lens.
 
 /** False on old browsers, and on plain-http addresses other than localhost, where browsers hide the camera API. */
-export const canUseLiveCamera = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+export const canUseLiveCamera = () => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
 
+/** Which way a camera looks. */
 type Facing = 'back' | 'front' | 'unknown';
 /**
  * What a camera is, from its name: Desk View, an iPhone used from a Mac, a
@@ -28,6 +29,7 @@ interface NamedCamera {
   /** null: nothing special */
   kind: Kind | null;
 }
+/** A camera in the list. */
 export interface Camera extends NamedCamera {
   /** the plain back lens, the best one for a board */
   main: boolean;
@@ -71,6 +73,7 @@ const KINDS: readonly (readonly [RegExp, Kind])[] = [
 const meaningOf = <T>(name: string, patterns: readonly (readonly [RegExp, T])[]): T | undefined =>
   patterns.find(([pattern]) => pattern.test(name))?.[1];
 
+/** Which way it looks, by what the browser tells or else by its name. */
 function facingOf(device: MediaDeviceInfo): Facing {
   const modes = (device as InputDeviceInfo).getCapabilities?.().facingMode ?? [];
   if (modes.includes('environment')) return 'back';
@@ -89,7 +92,9 @@ function mainBack(cameras: readonly NamedCamera[]): string | undefined {
   return plain.sort((a, b) => a.label.length - b.label.length)[0]?.id;
 }
 
+/** The cameras inside a computer or its screen. */
 const BUILT_IN = /facetime|macbook|imac|built-?in|integrated|studio display/i;
+/** What is left out of a name to find the owner's. */
 const CAMERA_WORDS = /[ck]amera|กล้อง|カメラ|相機|카메라|камера|κάμερα|[()]/gi;
 
 /**
@@ -124,6 +129,7 @@ const ORDER: readonly ((camera: Camera) => boolean)[] = [
   ({ kind }) => kind === 'builtin',
 ];
 
+/** The place of a camera in that order. */
 function rank(camera: Camera): number {
   const place = ORDER.findIndex((fits) => fits(camera));
   return place < 0 ? ORDER.length : place;

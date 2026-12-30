@@ -1,3 +1,4 @@
+// Which camera runs, which others there are, and what can be changed.
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { listCameras } from './cameraDevices.ts';
@@ -16,10 +17,11 @@ function useCameraList(isReady: boolean) {
   useEffect(() => {
     if (!isReady) return;
     let latest = 0;
-    const refresh = async () => {
+    const refresh = () => {
       const mine = ++latest;
-      const found = await listCameras();
-      if (mine === latest) setCameras(found);
+      void listCameras().then((found) => {
+        if (mine === latest) setCameras(found);
+      });
     };
     navigator.mediaDevices.addEventListener?.('devicechange', refresh);
     return () => {
@@ -73,7 +75,7 @@ export function useRunningCamera(videoRef: RefObject<HTMLVideoElement | null>) {
         // take whatever is left
         preferences.device = null;
         setWanted(null);
-        setLosses((n) => n + 1);
+        setLosses((count) => count + 1);
       },
       onFail(name) {
         setReady(false);

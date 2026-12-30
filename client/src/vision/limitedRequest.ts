@@ -11,6 +11,7 @@ export class LimitedRequest {
     }, limitMs);
   }
 
+  /** Ends the request in either case. */
   get signal(): AbortSignal {
     return this.controller.signal;
   }
@@ -25,6 +26,7 @@ export class LimitedRequest {
     clearTimeout(this.timeout);
   }
 
+  /** Nobody waits for the answer any more. */
   cancel(): void {
     this.finish();
     this.controller.abort();

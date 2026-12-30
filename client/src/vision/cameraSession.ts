@@ -16,8 +16,10 @@ interface Listener {
   onFail: (name: string) => void;
 }
 
+/** Switches the camera off. */
 const stopAll = (stream: MediaStream | null) => stream?.getTracks().forEach((track) => track.stop());
 
+/** Starts a camera, tells the page about it and stops it again. It is used once. */
 export class CameraSession {
   private readonly video: HTMLVideoElement | null;
   private readonly wanted: string | null;
@@ -38,6 +40,7 @@ export class CameraSession {
     return this.currentTrack;
   }
 
+  /** Switches the camera on; the listener hears how it goes. */
   start(): void {
     this.open().catch((error: unknown) => {
       if (this.isOver) return;
@@ -57,6 +60,7 @@ export class CameraSession {
     if (this.currentTrack) void adjust(this.currentTrack, setting).catch(() => {});
   }
 
+  /** The start in its order: the camera, its picture, then what the page hears. */
   private async open(): Promise<void> {
     const stream = await openCamera(this.wanted);
     if (this.isOver) {
@@ -74,6 +78,7 @@ export class CameraSession {
     if (!this.isOver) await this.introduce(track);
   }
 
+  /** Plays the camera in the video element. A browser may refuse to start by itself; the picture then stands still. */
   private async show(stream: MediaStream): Promise<void> {
     if (!this.video) return;
     this.video.srcObject = stream;
@@ -91,6 +96,7 @@ export class CameraSession {
     if (!this.isOver) this.listener.onCameras(cameras, running);
   }
 
+  /** Switches the camera off, and leaves the video element to whoever has it by now. */
   private release(): void {
     this.currentTrack = null;
     if (this.video && this.stream && this.video.srcObject === this.stream) this.video.srcObject = null;

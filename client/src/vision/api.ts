@@ -7,9 +7,12 @@ import { isRecord } from '../guards.ts';
 import { isBoardFromPicture } from './readingPayload.ts';
 
 const MODES = ['mock', 'gemini'] as const;
+/** What reads the pictures: a stand-in with one fixed answer, or Google's model. */
 export type VisionMode = (typeof MODES)[number];
+/** The same, or why no picture can be read now. */
 export type VisionStatus = VisionMode | 'off' | 'unreachable' | 'restricted';
 
+/** Can pictures be read? */
 export const isMode = (value: unknown): value is VisionMode => MODES.some((mode) => mode === value);
 
 /** A transient failure must not turn into a cached "off" for the rest of the visit. */
@@ -37,7 +40,9 @@ export const FAILED = {
   timeout: 504,
 } as const;
 
+/** A picture that was not read. */
 export class VisionError extends Error {
+  /** see FAILED */
   readonly status: number;
   constructor(status: number, message: string) {
     super(message);
@@ -54,6 +59,7 @@ export interface PictureRequest {
   expectedMode: VisionMode;
 }
 
+/** Sends a picture, and gives back what was read from it. Throws a VisionError if there is no answer to use. */
 export async function readBoardFromPicture(request: PictureRequest, signal?: AbortSignal): Promise<BoardFromPicture> {
   // The UI may have been left open through a deployment. Check before sending any bytes.
   const mode = await visionStatus(signal);

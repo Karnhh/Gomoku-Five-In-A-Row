@@ -2,6 +2,8 @@
 // click is muted by an iPhone's silent switch (elsewhere it follows the media
 // volume), and the buzz uses the Vibration API (Android) or the tap iPhones
 // give when a switch control flips (Safari 18 and later).
+
+/** Browsers allow only a few of these, so the page keeps one. */
 let audio: AudioContext | null = null;
 
 /** One of the two sounds of a shutter: noise around a pitch, which dies away. */
@@ -14,6 +16,7 @@ interface Burst {
   length: number;
 }
 
+/** The sound of a shutter that opens and closes. */
 const CHK_CHK: readonly Burst[] = [
   { after: 0, pitch: 3200, length: 0.05 },
   { after: 0.07, pitch: 2200, length: 0.08 },
@@ -21,15 +24,19 @@ const CHK_CHK: readonly Burst[] = [
 const VOLUME = 0.5;
 /** How narrow the band of noise is around the pitch. */
 const SHARPNESS = 1.2;
+/** How fast the noise dies away: with this power of the time that is left. */
+const FADE = 3;
 const BUZZ_MS = 30;
 
+/** So many seconds of noise that dies away. */
 function noise(context: AudioContext, seconds: number): AudioBuffer {
   const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * seconds), context.sampleRate);
   const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 3;
+  for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** FADE;
   return buffer;
 }
 
+/** Plays one of the two sounds. */
 function play(context: AudioContext, { after, pitch, length }: Burst): void {
   const source = context.createBufferSource();
   source.buffer = noise(context, length);
