@@ -24,6 +24,12 @@ const single = (path: string) => [`${path}-400.woff2`];
 const packaged = (name: string, part: string, weights = [400, 600]) =>
   weights.map((weight) => `@fontsource/${name}/files/${name}-${part}-${weight}-normal.woff2`);
 
+/** The package of a font called Noto Sans, and its part with the letters of the script. */
+function notoSans(script: string): [name: string, part: string] {
+  const part = script.toLowerCase().replaceAll(' ', '-');
+  return [`noto-sans-${part}`, part];
+}
+
 const SITE_FONT = 'IBM Plex Sans Thai';
 const PLEX_WEIGHTS = [400, 500, 600, 700];
 /**
@@ -207,6 +213,18 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
     letters: `0D00-0D7F ${JOINERS}`,
   },
   {
+    family: 'Sinhala',
+    files: packaged('noto-sans-sinhala', 'sinhala'),
+    installed: [
+      ['NotoSansSinhala-Regular', 'Noto Sans Sinhala', 'Nirmala UI', 'SinhalaSangamMN'],
+      [
+        ...['NotoSansSinhala-SemiBold', 'NotoSansSinhala-Bold', 'Noto Sans Sinhala Bold', 'Nirmala UI Bold'],
+        'SinhalaSangamMN-Bold',
+      ],
+    ],
+    letters: `0D80-0DFF ${JOINERS}`,
+  },
+  {
     family: 'Odia',
     files: packaged('noto-sans-oriya', 'oriya'),
     installed: [
@@ -249,6 +267,22 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   { family: 'Noto Sans Thaana', files: packaged('noto-sans-thaana', 'thaana'), letters: '0780-07BF', size: 118 },
   { family: 'Sundanese', files: packaged('noto-sans-sundanese', 'sundanese'), letters: '1B80-1BBF', size: 94 },
   { family: 'Tirhuta', files: packaged('noto-sans-tirhuta', 'tirhuta', [400]), letters: '11480-114DF 0964-0965' },
+  ...[
+    { name: 'Newa', letters: '11400-1147F' },
+    { name: 'Sharada', letters: '11180-111DF' },
+    { name: 'Siddham', letters: '11580-115FF' },
+    { name: 'Brahmi', letters: '11000-1107F' },
+    { name: 'Nandinagari', letters: '119A0-119FF 0964-0965' },
+    { name: 'Glagolitic', letters: '2C00-2C5F', size: 88 },
+    { name: 'Gothic', letters: '10330-1034F 308', size: 92 },
+    { name: 'Deseret', letters: '10400-1044F' },
+    { name: 'Old Turkic', letters: '10C00-10C4F 205A' },
+    { name: 'Manichaean', letters: '10AC0-10AFF', size: 92 },
+    { name: 'Cypriot', letters: '10800-1083F' },
+  ].map(({ name, ...font }) => ({ family: name, files: packaged(...notoSans(name), [400]), ...font })),
+  { family: 'Sylheti Nagri', files: packaged('noto-sans-syloti-nagri', 'syloti-nagri', [400]), letters: 'A800-A82F' },
+  { family: 'Khojki', files: packaged('noto-serif-khojki', 'khojki'), letters: '11200-1124F' },
+  { family: 'Javanese', files: packaged('noto-sans-javanese', 'javanese'), letters: 'A980-A9DF 200C-200D', size: 84 },
   { family: 'Nuskhuri', files: packaged('noto-serif-georgian', 'georgian'), letters: '10A0-10CF 2D00-2D2F' },
   { family: 'Braille', files: packaged('noto-sans-symbols-2', 'braille', [400]), letters: '2800-28FF' },
   { family: 'Noto Sans Tifinagh', files: packaged('noto-sans-tifinagh', 'tifinagh', [400]), letters: '2D30-2D7F' },
@@ -290,6 +324,7 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   },
   { family: 'Oracle Bone Early', files: both('oracle-bone/oracle-bone-early'), letters: '20 A0 4E00-9FFF', size: 128 },
   { family: 'Oracle Bone Late', files: both('oracle-bone/oracle-bone-late'), letters: '20 A0 4E00-9FFF', size: 122 },
+  { family: 'Grantha', files: single('open-fonts/grantha'), letters: '11300-1137F 0964-0965 200C', size: 84 },
   { family: 'Mahajani', files: single('open-fonts/mahajani'), letters: '11150-1117F', size: 112 },
   { family: 'Kaithi', files: single('open-fonts/kaithi'), letters: '11080-110CF', size: 112 },
   { family: 'Shavian', files: single('open-fonts/shavian'), letters: '10450-1047F', size: 108 },
@@ -340,6 +375,21 @@ function rulesOf({ family, files = [], installed = [[], []], letters, size, hasS
     const lines = Object.entries(declarations).filter(([, value]) => value);
     return `@font-face { ${lines.map(([name, value]) => `${name}: ${value};`).join(' ')} }`;
   });
+}
+
+/** The files of a font that this site has, and whether it is for a character. For the tests. */
+export function fontNamed(family: string): { files: readonly string[]; isFor: (character: string) => boolean } {
+  const fonts = SCRIPT_FONTS.filter((font) => font.family === family);
+  const ranges = fonts.flatMap(({ letters }) =>
+    (letters ?? '0-10FFFF').split(' ').map((range) => range.split('-').map((code) => Number.parseInt(code, 16))),
+  );
+  return {
+    files: fonts.flatMap(({ files = [] }) => files),
+    isFor: (character) => {
+      const code = character.codePointAt(0) ?? 0;
+      return ranges.some(([first, last = first]) => first <= code && code <= last);
+    },
+  };
 }
 
 /** fontFaces.css, before it is laid out. */

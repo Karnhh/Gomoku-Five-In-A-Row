@@ -200,6 +200,27 @@ function WordSources() {
 const MODELS =
   'Google Gemini API (\u2066gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite\u2069)';
 
+/** The scripts that a font of the Noto family from a package shows. */
+const NOTO_FONTS = [
+  ...[
+    ...[
+      'Armenian',
+      'Bengali',
+      'Brahmi',
+      'Canadian Aboriginal',
+      'Cypriot',
+      'Deseret',
+      'Ethiopic',
+      'Glagolitic',
+      'Gothic',
+    ],
+    ...['Gujarati', 'Gurmukhi', 'Javanese', 'Kannada', 'Malayalam', 'Manichaean', 'Nandinagari', 'Newa'],
+    ...['Ol Chiki', 'Old Turkic', 'Oriya', 'Sharada', 'Siddham', 'Sinhala', 'Sundanese', 'Syloti Nagri', 'Symbols 2'],
+    ...['Telugu', 'Thaana', 'Tifinagh', 'Tirhuta'],
+  ].map((script) => `Noto Sans ${script}`),
+  ...['Georgian', 'Khojki'].map((script) => `Noto Serif ${script}`),
+].join(', ');
+
 function FontsAndSoftware() {
   const { t } = useLang();
   return (
@@ -211,10 +232,7 @@ function FontsAndSoftware() {
           License 1.1&nbsp;· {t('references.fontFilesFromFontsourceServed')}
         </li>
         <li>
-          Noto Sans Armenian, Noto Sans Bengali, Noto Sans Canadian Aboriginal, Noto Sans Ethiopic, Noto Sans Gujarati,
-          Noto Sans Gurmukhi, Noto Sans Telugu, Noto Sans Kannada, Noto Sans Malayalam, Noto Sans Ol Chiki, Noto Sans
-          Oriya, Noto Sans Sundanese, Noto Sans Symbols 2, Noto Sans Tifinagh, Noto Sans Thaana, Noto Sans Tirhuta, Noto
-          Serif Georgian (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
+          {NOTO_FONTS} (The Noto Project Authors)&nbsp;· SIL Open Font License 1.1&nbsp;·{' '}
           {t('references.fontFilesFromFontsourceServed')}
         </li>
         <li>

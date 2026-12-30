@@ -207,6 +207,15 @@
     font-size: 14px;
   }
 }
+/* Small phones held sideways: the code stands in for the name of the language, as on upright ones. */
+@media (max-width: 740px) {
+  [data-traits~='code-for-name'] .lang-name {
+    display: none;
+  }
+  [data-traits~='code-for-name'] .lang-code {
+    display: inline;
+  }
+}
 @media (max-width: 400px) {
   [data-traits~='small-menu'] .nav a.link {
     padding-inline: 3px;

@@ -206,6 +206,17 @@
     "keep": "U+11600-11644, U+200C-200D, U+25CC"
   },
   {
+    "name": "Noto Sans Grantha",
+    "by": "The Noto Project Authors",
+    "family": "Grantha",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansgrantha",
+    "files": {
+      "grantha-400.woff2": "NotoSansGrantha-Regular.ttf"
+    },
+    "attached": true,
+    "keep": "U+11300-1137F, U+964-965, U+200C"
+  },
+  {
     "name": "Noto Sans Mahajani",
     "by": "The Noto Project Authors",
     "family": "Mahajani",
@@ -265,7 +276,7 @@
       "sudanic-400.woff2": "NotoSansArabic[wdth,wght].ttf, wdth 100, wght 400",
       "sudanic-700.woff2": "NotoSansArabic[wdth,wght].ttf, wdth 100, wght 700"
     },
-    "keep": "U+60C, U+61B, U+61F, U+621-63A, U+640-657, U+670, U+67B, U+67E, U+686, U+69F, U+6A0, U+6A4, U+6A8, U+6AD, U+6AF, U+6D1, U+767, U+200C-200D"
+    "keep": "U+60C, U+61B, U+61F, U+621-63A, U+640-657, U+662, U+670, U+67B, U+67E, U+686, U+69F, U+6A0, U+6A4, U+6A8-6A9, U+6AD, U+6AF, U+6BD, U+6CF, U+6D1, U+75D, U+762, U+767, U+200C-200D"
   },
   {
     "name": "Noto Sans NKo",

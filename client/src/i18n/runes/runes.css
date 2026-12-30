@@ -23,28 +23,3 @@ html[lang*='-Runr']:not([lang^='sv']) :is(.steps, ol.t-list, .refs-list) {
 [lang$='-dalrunor'] {
   --runes: 'Runes Dalarna';
 }
-
-/* No browser knows where to divide a word in runes. Carvers went on around the corner wherever it was. */
-@media (max-width: 700px) {
-  html[lang*='-Runr'] .data-table :is(th, td) {
-    min-width: 3.6em;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-/* The names of the ways to play are long in Gothic and Old English: two by two where one row has no room. */
-@media (max-width: 540px), (orientation: landscape) and (max-height: 560px) {
-  html:is([lang='got-Runr'], [lang='ang-Runr']) {
-    & .seg.modes > * {
-      flex: 1 1 0;
-      min-width: 0;
-      padding-inline: 4px;
-      white-space: normal;
-      text-align: center;
-    }
-    & .seg.modes:has(> :nth-child(4)) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-}

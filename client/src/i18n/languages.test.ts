@@ -44,6 +44,12 @@ test('a browser gets its own kind of English', () => {
   for (const tag of ['zh-TW', 'zh-HK', 'zh-Hant-MO']) assert.equal(suited(tag), 'zh-TW', tag);
   for (const tag of ['iu', 'iu-CA']) assert.equal(suited(tag), 'iu-Cans', tag);
   assert.equal(suited('iu-Latn-CA'), 'iu-Latn');
+  // who asks for a language gets it in its usual script, and in another one only by its name; Gothic has one of its own
+  for (const tag of ['zh', 'id', 'sw', 'mr', 'sa', 'mai', 'bn', 'gu', 'mk', 'ky', 'fa', 'el'])
+    assert.equal(suited(`${tag}-${new Intl.Locale(tag).maximize().region}`), tag === 'zh' ? 'zh-CN' : tag, tag);
+  for (const tag of ['zh-Bopo', 'id-Arab', 'sw-Arab', 'mr-Modi', 'su-Java', 'sa-Gran', 'bn-Sylo', 'en-Dsrt', 'fa-Mani'])
+    assert.equal(suited(tag), tag);
+  assert.equal(suited('got'), 'got-Goth');
   for (const [tag, code] of [
     ['ar-EG', 'ar'],
     ['ar-Latn-EG', 'ar-Latn'],

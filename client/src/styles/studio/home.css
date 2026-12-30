@@ -440,3 +440,11 @@
     gap: 4px;
   }
 }
+/* Phones held sideways: with wide letters the replay button would leave its half of the screen. */
+@media (orientation: landscape) and (max-height: 560px) {
+  [data-traits~='small-replay'] .replay .btn {
+    max-width: 100%;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}

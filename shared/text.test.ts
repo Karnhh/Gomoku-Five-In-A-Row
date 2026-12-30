@@ -234,3 +234,15 @@ test('no Russian line ends in a word of one letter or starts with a dash', () =>
 test('a Chinese number stays with its counter and with the word that leads up to it', () => {
   assert.equal(keepTogether('第1关，玩家1，5分钟', 'zh-CN'), '第\u20601\u2060关，玩家\u20601，5\u2060分\u2060钟');
 });
+
+test('a syllable of Zhuyin stays whole: its light tone in front of it, and lines end behind punctuation', () => {
+  assert.equal(keepTogether('˙ㄉㄜ ㄑㄧˊ，ㄗˇ（ㄧ）', 'zh-Bopo'), '˙\u2060ㄉㄜ ㄑㄧˊ，\u200bㄗˇ\u200b（ㄧ）');
+  assert.equal(keepTogether('ㄨㄢˊ ㄐㄧㄚ 1 ㄒㄧㄢ ㄗㄡˇ', 'zh-Bopo'), 'ㄨㄢˊ ㄐㄧㄚ\u00a01 ㄒㄧㄢ ㄗㄡˇ');
+});
+
+test('the old scripts divide long words between their syllables', () => {
+  const parts = (text: string, lang: string) => keepTogether(text, lang).split('\u00ad');
+  assert.deepEqual(parts('𐠀𐠚𐠡𐠊𐠮', 'el-Cprt'), ['𐠀𐠚', '𐠡', '𐠊𐠮']);
+  assert.deepEqual(parts('𐌲𐌰𐌺𐌹𐌿𐍃𐌴𐌹𐌽𐌰𐌹𐍃', 'got-Goth').join('-'), '𐌲𐌰𐌺𐌹𐌿-𐍃𐌴𐌹-𐌽𐌰𐌹𐍃');
+  assert.deepEqual(parts('𑌵𑌿𑌶𑍍𑌲𑍇𑌷𑌣𑌮𑍍', 'sa-Gran'), ['𑌵𑌿𑌶𑍍𑌲𑍇', '𑌷', '𑌣𑌮𑍍']); // not inside 𑌶𑍍𑌲
+});

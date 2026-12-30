@@ -65,27 +65,10 @@ html[lang$='-Xsux'] :is(p, li) > b {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* phones held sideways: the replay button keeps to its half of the screen */
-@media (orientation: landscape) and (max-height: 560px) {
-  html[lang$='-Xsux'] .replay .btn {
-    max-width: 100%;
-    padding-inline: 10px;
-    font-size: 12px;
-  }
-}
 @media (max-width: 340px) {
   html[lang$='-Xsux'] .nav a.link {
     padding-inline: 4px;
     font-size: 13px;
-  }
-}
-/* small phones held sideways: the code stands in for the name of the language, as on upright ones */
-@media (max-width: 740px) {
-  html[lang$='-Xsux'] .lang-name {
-    display: none;
-  }
-  html[lang$='-Xsux'] .lang-code {
-    display: inline;
   }
 }
 /* The names of the pages stay beside the help button, as on smaller screens, instead of in the middle. */

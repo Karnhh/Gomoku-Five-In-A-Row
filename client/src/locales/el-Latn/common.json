@@ -51,7 +51,7 @@
   "noClock": "Choris chronometro",
   "min": "{minutes} lepta",
   "sec": "{seconds} deft.",
-  "secChoice": "{seconds} δ",
+  "secChoice": "{seconds} d",
   "showNextMoveAdviceCan": "Symvoules gia tin epomeni kinisi (allazei kai kata to paichnidi)",
   "tapTwiceToConfirmMove": "Diplo patima gia epivevaiosi tis kinisis",
   "startGame": "Enarxi paichnidiou",
