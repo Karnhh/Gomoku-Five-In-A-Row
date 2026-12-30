@@ -1,6 +1,7 @@
 // Unit tests for the two-player room logic in game.ts (pure functions, fake clock).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { drawnGame } from '@gomoku/shared/testDraw';
 import { point } from '@gomoku/shared/testPoint';
 import type { Player } from '@gomoku/shared/rules';
 import {
@@ -109,6 +110,14 @@ test('five in a row ends the game', () => {
   assert.equal(room.reason, 'five');
   assert.equal(room.winLine?.length, 5);
   assert.match(refused(move(room, at(2, now + 1), point('A1'))).error, /not in progress/);
+});
+
+test('a full board without five is a draw', () => {
+  const cells = drawnGame(2);
+  const room = cells.reduce((before, cell, i) => ok(move(before, at(i % 2 ? 2 : 1, 2000 + i), cell)), started(0));
+  assert.deepEqual([room.status, room.winner, room.reason, room.winLine], ['finished', 0, 'draw', null]);
+  assert.equal(room.moves.length, cells.length);
+  assert.equal(room.turnStartedAt, null);
 });
 
 test('only the side to move loses time', () => {
