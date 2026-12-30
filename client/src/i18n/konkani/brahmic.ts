@@ -10,9 +10,10 @@ const DOT = 'ं';
 const moved = (devanagari: string, by: number): string =>
   devanagari.replace(/[ऀ-ॿ]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + by));
 
+// prettier-ignore
 const LETTER_OF_SIGN: Record<string, string> = {
-  ...{ '': 'अ', 'ा': 'आ', 'ि': 'इ', 'ी': 'ई', 'ु': 'उ', 'ू': 'ऊ', 'ृ': 'ऋ', 'े': 'ए', 'ै': 'ऐ', 'ो': 'ओ', 'ौ': 'औ' },
-  ...{ 'ॆ': 'ऎ', 'ॊ': 'ऒ' },
+  '': 'अ', 'ा': 'आ', 'ि': 'इ', 'ी': 'ई', 'ु': 'उ', 'ू': 'ऊ', 'ृ': 'ऋ', 'े': 'ए', 'ै': 'ऐ', 'ो': 'ओ', 'ौ': 'औ',
+  'ॆ': 'ऎ', 'ॊ': 'ऒ',
 };
 /** Both scripts have a short e and o, and end words in short vowels: "ಖೆಳ್ತಾ", "ಬರೆಂ". */
 const SHORT: Record<string, string> = { 'े': 'ॆ', 'ो': 'ॊ' };

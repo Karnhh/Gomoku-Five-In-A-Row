@@ -181,12 +181,28 @@ test('bad options fall back to defaults', async () => {
 
 /** What the page sends about the advisor with a move. */
 const ADVICE = {
-  ...{ on: true, timeMs: 1000, rank: 1, shown: 14, depth: 7, best: point('H8'), score: 296 },
-  ...{ changes: 0, stops: 0, done: true },
+  on: true,
+  timeMs: 1000,
+  rank: 1,
+  shown: 14,
+  depth: 7,
+  best: point('H8'),
+  score: 296,
+  changes: 0,
+  stops: 0,
+  done: true,
 };
 const NO_ADVICE = {
-  ...{ on: false, timeMs: null, rank: null, shown: null, depth: null, best: null, score: null },
-  ...{ changes: null, stops: null, done: null },
+  on: false,
+  timeMs: null,
+  rank: null,
+  shown: null,
+  depth: null,
+  best: null,
+  score: null,
+  changes: null,
+  stops: null,
+  done: null,
 };
 
 /** A game of four moves, each with something else about the advisor. */

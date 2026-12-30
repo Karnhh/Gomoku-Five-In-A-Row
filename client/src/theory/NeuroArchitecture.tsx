@@ -51,7 +51,10 @@ export function NeuroArchitecture() {
   const panel = panelOf(isPlaying ? null : highlighted, marks, step);
 
   const diagram: Diagram = {
-    ...{ at, marks, picked, highlighted },
+    at,
+    marks,
+    picked,
+    highlighted,
     onPick(id) {
       play.pause();
       setPicked(picked === id ? null : id);

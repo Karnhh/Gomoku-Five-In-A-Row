@@ -5,9 +5,10 @@ import { pointedWith } from '../pointed.ts';
 import { applied, type Rules } from '../rules.ts';
 import { spelledWords } from '../spelledWords.ts';
 
+// prettier-ignore
 const LETTERS: Record<string, string> = {
-  ...{ h: 'ᬳ', n: 'ᬦ', c: 'ᬘ', r: 'ᬭ', k: 'ᬓ', d: 'ᬤ', t: 'ᬢ', s: 'ᬲ', w: 'ᬯ' },
-  ...{ l: 'ᬮ', m: 'ᬫ', g: 'ᬕ', b: 'ᬩ', ŋ: 'ᬗ', p: 'ᬧ', j: 'ᬚ', y: 'ᬬ', ñ: 'ᬜ' },
+  h: 'ᬳ', n: 'ᬦ', c: 'ᬘ', r: 'ᬭ', k: 'ᬓ', d: 'ᬤ', t: 'ᬢ', s: 'ᬲ', w: 'ᬯ',
+  l: 'ᬮ', m: 'ᬫ', g: 'ᬕ', b: 'ᬩ', ŋ: 'ᬗ', p: 'ᬧ', j: 'ᬚ', y: 'ᬬ', ñ: 'ᬜ',
 };
 const VOWELS: Record<string, string> = { a: '', i: 'ᬶ', u: 'ᬸ', e: 'ᭂ', é: 'ᬾ', o: 'ᭀ' };
 /** Signs that close a syllable: ng, r and h. */
@@ -22,10 +23,10 @@ const UNSTACKED = '\u200c';
 const BREAK = '\u200b';
 
 /** How words from other languages are said. */
+// prettier-ignore
 const SAID: Record<string, string> = {
-  ...{ online: 'onlain', offline: 'oplain', browser: 'brosér', mouse: 'mos', zoom: 'sum', notebook: 'notbuk' },
-  ...{
-    thailand: 'tailan',
+  online: 'onlain', offline: 'oplain', browser: 'brosér', mouse: 'mos', zoom: 'sum', notebook: 'notbuk',
+  thailand: 'tailan',
     valentine: 'walentin',
     halloween: 'hélowin',
     loy: 'loi',
@@ -33,16 +34,13 @@ const SAID: Record<string, string> = {
     tic: 'tik',
     tac: 'tak',
     toe: 'to',
-  },
-  ...{
-    khamhaeng: 'kamhéng',
+  khamhaeng: 'kamhéng',
     disk: 'disk',
     ushabti: 'usabti',
     typescript: 'taipskrip',
     sue: 'su',
     thai: 'tai',
     lai: 'lai',
-  },
 };
 /** Two letters for one sound, and letters the script does not have. */
 const SOUNDS: Rules = [

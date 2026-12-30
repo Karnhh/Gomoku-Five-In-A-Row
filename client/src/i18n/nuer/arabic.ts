@@ -4,21 +4,24 @@
 import { spelledWords } from '../spelledWords.ts';
 import { turned } from '../rightToLeft.ts';
 
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ b: 'ب', c: 'چ', d: 'د', dh: 'ذ', g: 'گ', ɣ: 'غ', h: 'ه', j: 'ج', k: 'ك', l: 'ل', m: 'م', n: 'ن', nh: 'نه' },
-  ...{ ny: 'ݧ', ŋ: 'ڠ', p: 'پ', r: 'ر', t: 'ت', th: 'ث', w: 'و', y: 'ي' },
+  b: 'ب', c: 'چ', d: 'د', dh: 'ذ', g: 'گ', ɣ: 'غ', h: 'ه', j: 'ج', k: 'ك', l: 'ل', m: 'م', n: 'ن', nh: 'نه',
+  ny: 'ݧ', ŋ: 'ڠ', p: 'پ', r: 'ر', t: 'ت', th: 'ث', w: 'و', y: 'ي',
   // in words from other languages only
-  ...{ f: 'ف', q: 'ق', s: 'س', v: 'ڤ', x: 'كس', z: 'ز' },
+  f: 'ف', q: 'ق', s: 'س', v: 'ڤ', x: 'كس', z: 'ز',
 };
 /** The sign on the letter before, and the letter that makes it long or leads over to another vowel. */
+// prettier-ignore
 const VOWELS: Record<string, readonly [sign: string, long: string]> = {
-  ...{ a: ['َ', 'ا'], ä: ['ٗ', 'ا'], e: ['ٕ', 'ي'], ɛ: ['ٖ', 'ي'], i: ['ِ', 'ي'], o: ['ٓ', 'و'], ɔ: ['ٔ', 'و'] },
-  ...{ u: ['ُ', 'و'] },
+  a: ['َ', 'ا'], ä: ['ٗ', 'ا'], e: ['ٕ', 'ي'], ɛ: ['ٖ', 'ي'], i: ['ِ', 'ي'], o: ['ٓ', 'و'], ɔ: ['ٔ', 'و'],
+  u: ['ُ', 'و'],
 };
 const NO_VOWEL = 'ْ';
 /** How words from English are said. */
+// prettier-ignore
 const SAID: Record<string, string> = {
-  ...{ tic: 'tik', tac: 'tak', toe: 'to', chess: 'cɛs', mouse: 'maus', zoom: 'zum', key: 'ki', disk: 'disk' },
+  tic: 'tik', tac: 'tak', toe: 'to', chess: 'cɛs', mouse: 'maus', zoom: 'zum', key: 'ki', disk: 'disk',
 };
 const LETTER = /[dtn]h|ny|\p{L}/gu;
 

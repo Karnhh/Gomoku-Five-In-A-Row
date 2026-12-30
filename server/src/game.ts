@@ -341,7 +341,17 @@ export function view(room: Room, you: Player | null, now: number): RoomView {
   const { code, status, moves, winner, reason, winLine, minutes, undoBy, rematchBy, game, version } = room;
   const isOnline = (color: Player) => isTaken(room, color) && now - room.seen[color] < ONLINE_WINDOW_MS;
   return {
-    ...{ code, status, moves, winner, reason, winLine, minutes, undoBy, rematchBy, game, version },
+    code,
+    status,
+    moves,
+    winner,
+    reason,
+    winLine,
+    minutes,
+    undoBy,
+    rematchBy,
+    game,
+    version,
     you,
     turn: turnOf(room),
     joined: [isTaken(room, BLACK), isTaken(room, WHITE)],

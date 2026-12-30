@@ -41,13 +41,14 @@ function syllable(parts: RegExpExecArray): string {
 }
 
 /** Terms as Tumbuka would say them: every syllable of the script ends in a vowel. */
+// prettier-ignore
 const SAID: Record<string, string> = {
-  ...{ minimax: 'minimakisi', negamax: 'negamakisi', orenji: 'olenji', sek: 'se', tic: 'tiki', tac: 'taki', toe: 'to' },
-  ...{ songkran: 'songikilani', tanabata: 'tanabata', halloween: 'halowini', loy: 'loyi', krathong: 'kilatoni' },
-  ...{ thailand: 'tayilandi', homography: 'homogilafi', symbolic: 'simboliki', neural: 'nyulo', chess: 'chesi' },
-  ...{ paranoid: 'palanoyidi', odd: 'odi', even: 'iveni', draft: 'dalafuti', logic: 'lojiki', slides: 'silayidi' },
-  ...{ hieroglyphs: 'hayilogilifi', lai: 'layi', sue: 'su', thai: 'tayi', ram: 'lamu', khamhaeng: 'kamahengi' },
-  ...{ ushabti: 'ushabuti', notebook: 'notibuku', search: 'seci', quiescence: 'kwiyesensi' },
+  minimax: 'minimakisi', negamax: 'negamakisi', orenji: 'olenji', sek: 'se', tic: 'tiki', tac: 'taki', toe: 'to',
+  songkran: 'songikilani', tanabata: 'tanabata', halloween: 'halowini', loy: 'loyi', krathong: 'kilatoni',
+  thailand: 'tayilandi', homography: 'homogilafi', symbolic: 'simboliki', neural: 'nyulo', chess: 'chesi',
+  paranoid: 'palanoyidi', odd: 'odi', even: 'iveni', draft: 'dalafuti', logic: 'lojiki', slides: 'silayidi',
+  hieroglyphs: 'hayilogilifi', lai: 'layi', sue: 'su', thai: 'tayi', ram: 'lamu', khamhaeng: 'kamahengi',
+  ushabti: 'ushabuti', notebook: 'notibuku', search: 'seci', quiescence: 'kwiyesensi',
 };
 
 /** What stays in Latin letters: the marks of a message, formulas, abbreviations, and names of products and files. */

@@ -28,10 +28,11 @@ const ALIKE: Record<string, Record<string, string>> = {
 const JOINED =
   /(?<![ऀ-ॿ])(मिनी|नेगा|ऑन|ऑफ़|स्क्रीन|री|अप|वेब|नोट|सॉफ़्ट|शाह|आइस) (?=मैक्स|लाइन|शॉट|प्ले|लोड|साइट|बुक्स|वेयर|मुखी|लैंडी)|(?<=[ऀ-ॿ]) (?=ग[ाीे](?![ऀ-ॿ]))/gu;
 const WORD = /([\u0621-\u0670\u0672-\u06d3\u200c]+)/gu;
+// prettier-ignore
 const MARKS: Record<string, string> = {
-  ...{ '۔': '।', '،': ',', '؛': ';', '؟': '?', '←': '→', '→': '←' },
+  '۔': '।', '،': ',', '؛': ';', '؟': '?', '←': '→', '→': '←',
   // unseen marks that keep formulas from turning around
-  ...{ '\u2066': '', '\u2069': '' },
+  '\u2066': '', '\u2069': '',
 };
 
 /** Says which of the words written alike each one is, one after the other, by the same text in Latin letters. */

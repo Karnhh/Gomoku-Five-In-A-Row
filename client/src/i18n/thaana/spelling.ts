@@ -3,13 +3,14 @@
 import { capitalsOf } from '../capitals.ts';
 import { signFor } from '../letterTable.ts';
 
+// prettier-ignore
 const CONSONANTS = new Map(
   Object.entries({
-    ...{ ހ: 'h', ށ: 'sh', ނ: 'n', ރ: 'r', ބ: 'b', ޅ: 'lh', ކ: 'k', އ: '', ވ: 'v', މ: 'm', ފ: 'f', ދ: 'dh' },
-    ...{ ތ: 'th', ލ: 'l', ގ: 'g', ޏ: 'gn', ސ: 's', ޑ: 'd', ޒ: 'z', ޓ: 't', ޔ: 'y', ޕ: 'p', ޖ: 'j', ޗ: 'ch' },
+    ހ: 'h', ށ: 'sh', ނ: 'n', ރ: 'r', ބ: 'b', ޅ: 'lh', ކ: 'k', އ: '', ވ: 'v', މ: 'm', ފ: 'f', ދ: 'dh',
+    ތ: 'th', ލ: 'l', ގ: 'g', ޏ: 'gn', ސ: 's', ޑ: 'd', ޒ: 'z', ޓ: 't', ޔ: 'y', ޕ: 'p', ޖ: 'j', ޗ: 'ch',
     // letters with dots, for words from Arabic
-    ...{ ޙ: 'h', ޚ: 'kh', ޜ: 'zh', ޢ: '’', ޣ: 'gh', ޥ: 'w', ޛ: 'dh', ޠ: 't', ޡ: 'z', ޘ: 'th', ޤ: 'q', ޞ: 's' },
-    ...{ ޟ: 'l', ޝ: 'sh' },
+    ޙ: 'h', ޚ: 'kh', ޜ: 'zh', ޢ: '’', ޣ: 'gh', ޥ: 'w', ޛ: 'dh', ޠ: 't', ޡ: 'z', ޘ: 'th', ޤ: 'q', ޞ: 's',
+    ޟ: 'l', ޝ: 'sh',
   }),
 );
 const VOWELS = new Map(['a', 'aa', 'i', 'ee', 'u', 'oo', 'e', 'ey', 'o', 'oa'].map((v, i) => [0x07a6 + i, v]));

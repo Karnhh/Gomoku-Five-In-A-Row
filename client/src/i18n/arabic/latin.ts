@@ -3,25 +3,25 @@
 import { capitalsOf } from '../capitals.ts';
 import { eachWord, type Reading } from './reading.ts';
 
+// prettier-ignore
 const LETTERS: Record<string, string> = {
-  ...{ "'": '2', v: 'th', H: '7', x: 'kh', '*': 'dh', $: 'sh', S: 's', D: 'd', T: 't', Z: 'z', E: '3', g: 'gh' },
-  ...{ A: 'a', I: 'i', U: 'u' },
+  "'": '2', v: 'th', H: '7', x: 'kh', '*': 'dh', $: 'sh', S: 's', D: 'd', T: 't', Z: 'z', E: '3', g: 'gh',
+  A: 'a', I: 'i', U: 'u',
 };
 
 /** Names and terms that look in Latin letters as they do everywhere. */
+// prettier-ignore
 const NAMES: Record<string, string> = {
-  ...{
-    mInImAks: 'minimax',
+  mInImAks: 'minimax',
     kAmIrA: 'camera',
     kAmIrAt: 'camerat',
     rUbUt: 'robot',
     intarnit: 'internet',
     UnlAyn: 'online',
-  },
-  ...{ flA$: 'flash', biksil: 'pixel', biksilAt: 'pixelat', trIlyUn: 'trilyon', milyUn: 'milyon', gU: 'Go' },
-  ...{ tAylAnd: 'Thailand', sUngkrAn: 'Songkran', tAnAbAtA: 'Tanabata', hAlwIn: 'Halloween', lUy: 'Loy' },
-  ...{ krAvUng: 'Krathong', lAy: 'Lai', sU: 'Sue', tAy: 'Thai', rAm: 'Ram', kAmhIng: 'Khamhaeng' },
-  ...{ U$abtI: 'ushabti', hIrUglIfiyya: 'hieroghlifiyya', v: 's' },
+  flA$: 'flash', biksil: 'pixel', biksilAt: 'pixelat', trIlyUn: 'trilyon', milyUn: 'milyon', gU: 'Go',
+  tAylAnd: 'Thailand', sUngkrAn: 'Songkran', tAnAbAtA: 'Tanabata', hAlwIn: 'Halloween', lUy: 'Loy',
+  krAvUng: 'Krathong', lAy: 'Lai', sU: 'Sue', tAy: 'Thai', rAm: 'Ram', kAmhIng: 'Khamhaeng',
+  U$abtI: 'ushabti', hIrUglIfiyya: 'hieroghlifiyya', v: 's',
 };
 
 function latinOf({ before, sound, joined, an }: Reading): string {

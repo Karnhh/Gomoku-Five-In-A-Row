@@ -6,16 +6,18 @@ import type { Syllable } from '../devanagari/syllables.ts';
 import { spoken } from './speech.ts';
 
 const H = 'ھ'; // breath behind another consonant
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ क: 'ک', ख: 'ک' + H, ग: 'گ', घ: 'گ' + H, च: 'چ', छ: 'چ' + H, ज: 'ج', झ: 'ج' + H, ञ: 'ن' },
-  ...{ ट: 'ٹ', ठ: 'ٹ' + H, ड: 'ڈ', ढ: 'ڈ' + H, ण: 'ن', त: 'ت', थ: 'ت' + H, द: 'د', ध: 'د' + H, न: 'ن' },
-  ...{ प: 'پ', फ: 'پ' + H, ब: 'ب', भ: 'ب' + H, म: 'م', य: 'ی', र: 'ر', ऱ: 'ر', ल: 'ل', व: 'و' },
-  ...{ श: 'ش', ष: 'ش', स: 'س', ह: 'ہ', ळ: 'ل' },
+  क: 'ک', ख: 'ک' + H, ग: 'گ', घ: 'گ' + H, च: 'چ', छ: 'چ' + H, ज: 'ج', झ: 'ج' + H, ञ: 'ن',
+  ट: 'ٹ', ठ: 'ٹ' + H, ड: 'ڈ', ढ: 'ڈ' + H, ण: 'ن', त: 'ت', थ: 'ت' + H, द: 'د', ध: 'د' + H, न: 'ن',
+  प: 'پ', फ: 'پ' + H, ब: 'ب', भ: 'ب' + H, म: 'م', य: 'ی', र: 'ر', ऱ: 'ر', ल: 'ل', व: 'و',
+  श: 'ش', ष: 'ش', स: 'س', ह: 'ہ', ळ: 'ل',
 };
 /** Behind a consonant. A short i and u are marks over and under it. */
+// prettier-ignore
 const VOWELS: Record<string, string> = {
-  ...{ '': '', 'ा': 'ا', 'ि': '\u0650', 'ी': 'ی', 'ु': '\u064f', 'ू': 'و', 'ृ': 'ر\u064f', 'ॅ': 'ی' },
-  ...{ 'े': 'ی', 'ै': 'ی', 'ॉ': 'ا', 'ो': 'و', 'ौ': 'و' },
+  '': '', 'ा': 'ا', 'ि': '\u0650', 'ी': 'ی', 'ु': '\u064f', 'ू': 'و', 'ृ': 'ر\u064f', 'ॅ': 'ی',
+  'े': 'ی', 'ै': 'ی', 'ॉ': 'ا', 'ो': 'و', 'ौ': 'و',
 };
 /** At the start of a word an alif carries the vowel, inside it a hamza does. */
 const FIRST: Record<string, string> = { '': 'ا', 'ा': 'آ', 'ॅ': 'ا', 'ॉ': 'آ' };

@@ -5,13 +5,15 @@ import { pointedWith } from '../pointed.ts';
 import { spelledWords } from '../spelledWords.ts';
 import { heardIn } from './sounds.ts';
 
+// prettier-ignore
 const LETTERS: Record<string, string> = {
-  ...{ k: 'ᜃ', g: 'ᜄ', ŋ: 'ᜅ', t: 'ᜆ', d: 'ᜇ', n: 'ᜈ', p: 'ᜉ', b: 'ᜊ', m: 'ᜋ', y: 'ᜌ', r: 'ᜍ', l: 'ᜎ', w: 'ᜏ' },
-  ...{ s: 'ᜐ', h: 'ᜑ' },
+  k: 'ᜃ', g: 'ᜄ', ŋ: 'ᜅ', t: 'ᜆ', d: 'ᜇ', n: 'ᜈ', p: 'ᜉ', b: 'ᜊ', m: 'ᜋ', y: 'ᜌ', r: 'ᜍ', l: 'ᜎ', w: 'ᜏ',
+  s: 'ᜐ', h: 'ᜑ',
 };
 /** A vowel by itself, and behind a consonant. */
+// prettier-ignore
 const VOWELS: Record<string, readonly [alone: string, sign: string]> = {
-  ...{ a: ['ᜀ', ''], i: ['ᜁ', 'ᜒ'], e: ['ᜁ', 'ᜒ'], u: ['ᜂ', 'ᜓ'], o: ['ᜂ', 'ᜓ'] },
+  a: ['ᜀ', ''], i: ['ᜁ', 'ᜒ'], e: ['ᜁ', 'ᜒ'], u: ['ᜂ', 'ᜓ'], o: ['ᜂ', 'ᜓ'],
 };
 const WITHOUT_VOWEL = '᜔';
 

@@ -5,8 +5,9 @@ import { GURMUKHI_WORD } from './words.ts';
 const BLOCK = 0x100;
 const moved = (gurmukhi: string): string =>
   gurmukhi.replace(/[\u0a01-\u0a4d]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) - BLOCK));
+// prettier-ignore
 const UNBREATHED: Record<string, string> = {
-  ...{ ਖ: 'ਕ', ਘ: 'ਗ', ਛ: 'ਚ', ਝ: 'ਜ', ਠ: 'ਟ', ਢ: 'ਡ', ਥ: 'ਤ', ਧ: 'ਦ', ਫ: 'ਪ', ਭ: 'ਬ' },
+  ਖ: 'ਕ', ਘ: 'ਗ', ਛ: 'ਚ', ਝ: 'ਜ', ਠ: 'ਟ', ਢ: 'ਡ', ਥ: 'ਤ', ਧ: 'ਦ', ਫ: 'ਪ', ਭ: 'ਬ',
 };
 const doubled = (_: string, letter: string, dot = ''): string =>
   `${(!dot && UNBREATHED[letter]) || letter + dot}੍${letter}${dot}`;

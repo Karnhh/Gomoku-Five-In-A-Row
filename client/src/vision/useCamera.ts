@@ -98,7 +98,16 @@ export function useCamera(onPhoto: (photo: Blob) => void) {
   }
 
   return {
-    ...{ ...camera, ...controls, ...shutter, videoRef, exposureOn, night },
-    ...{ changeZoom, changeExposure, switchExposure, switchNight, switchTorch },
+    ...camera,
+    ...controls,
+    ...shutter,
+    videoRef,
+    exposureOn,
+    night,
+    changeZoom,
+    changeExposure,
+    switchExposure,
+    switchNight,
+    switchTorch,
   };
 }

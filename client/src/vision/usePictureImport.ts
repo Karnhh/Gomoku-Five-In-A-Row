@@ -97,7 +97,15 @@ export function usePictureImport(isOpen: boolean, dropped?: File) {
   }
 
   return {
-    ...{ status, retry, camera, setCamera, phase, busy, error, take, read },
+    status,
+    retry,
+    camera,
+    setCamera,
+    phase,
+    busy,
+    error,
+    take,
+    read,
     picture: selection?.picture,
     result: selection?.reading?.result ?? null,
     zoomed: selection?.zoomed ?? false,

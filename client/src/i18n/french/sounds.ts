@@ -97,9 +97,9 @@ const RULES: readonly (readonly [letters: string, sounds: string])[] = [
 const compiled = RULES.map(([letters, sounds]) => [new RegExp(letters, 'y'), sounds] as const);
 
 /** Words the rules read wrongly. */
+// prettier-ignore
 const SPOKEN: Record<string, string> = {
-  ...{
-    les: 'le',
+  les: 'le',
     des: 'de',
     ces: 'se',
     ses: 'se',
@@ -109,11 +109,9 @@ const SPOKEN: Record<string, string> = {
     six: 'sis',
     dix: 'dis',
     huit: 'yit',
-  },
-  ...{ sept: 'set', sens: 'sAs', pays: 'pei', souvent: 'suvA', longtemps: 'lOtA', dessus: 'dsy', dessous: 'dsu' },
-  ...{ examen: 'egzamI', égyptien: 'ejipsiI', seconde: 'sgOd', secondes: 'sgOd', outil: 'uti', outils: 'uti' },
-  ...{
-    hiver: 'iver',
+  sept: 'set', sens: 'sAs', pays: 'pei', souvent: 'suvA', longtemps: 'lOtA', dessus: 'dsy', dessous: 'dsu',
+  examen: 'egzamI', égyptien: 'ejipsiI', seconde: 'sgOd', secondes: 'sgOd', outil: 'uti', outils: 'uti',
+  hiver: 'iver',
     prudent: 'prydA',
     negamax: 'negamaks',
     web: 'ueb',
@@ -121,11 +119,10 @@ const SPOKEN: Record<string, string> = {
     halloween: 'alouin',
     différent: 'diferA',
     précédent: 'presedA',
-  },
-  ...{ technique: 'teknik', techniques: 'teknik', lesquelles: 'lekel' },
+  technique: 'teknik', techniques: 'teknik', lesquelles: 'lekel',
   // names of languages and scripts
-  ...{ archaïque: 'arkaik', maya: 'maia', mayas: 'maia', malayalam: 'malaialam', tahitien: 'taisiI', aceh: 'atSe' },
-  ...{ sukhothai: 'sukotai', irulegi: 'irulegi', kandevi: 'kandevi', hunsrik: 'unsrik', wylie: 'uaili', chin: 'tSin' },
+  archaïque: 'arkaik', maya: 'maia', mayas: 'maia', malayalam: 'malaialam', tahitien: 'taisiI', aceh: 'atSe',
+  sukhothai: 'sukotai', irulegi: 'irulegi', kandevi: 'kandevi', hunsrik: 'unsrik', wylie: 'uaili', chin: 'tSin',
 };
 
 /** The signs of a word in small letters. */

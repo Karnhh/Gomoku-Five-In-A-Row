@@ -7,23 +7,26 @@ import shared from './shared.json' with { type: 'json' };
 import type { Syllable } from '../devanagari/syllables.ts';
 import { spoken } from './speech.ts';
 
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ क: 'k', ख: 'kh', ग: 'g', घ: 'gh', च: 'ch', छ: 'chh', ज: 'z', झ: 'zh', ञ: 'n' },
-  ...{ ट: 'tt', ठ: 'tth', ड: 'dd', ढ: 'ddh', ण: 'nn', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n' },
-  ...{ प: 'p', फ: 'f', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ऱ: 'r', ल: 'l', व: 'v' },
-  ...{ श: 'x', ष: 'x', स: 's', ह: 'h', ळ: 'll' },
+  क: 'k', ख: 'kh', ग: 'g', घ: 'gh', च: 'ch', छ: 'chh', ज: 'z', झ: 'zh', ञ: 'n',
+  ट: 'tt', ठ: 'tth', ड: 'dd', ढ: 'ddh', ण: 'nn', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n',
+  प: 'p', फ: 'f', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ऱ: 'r', ल: 'l', व: 'v',
+  श: 'x', ष: 'x', स: 's', ह: 'h', ळ: 'll',
 };
+// prettier-ignore
 const VOWELS: Record<string, string> = {
-  ...{ '': 'ø', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ृ': 'ru', 'ॅ': 'e', 'े': 'e', 'ै': 'oi' },
-  ...{ 'ॉ': 'o', 'ो': 'o', 'ौ': 'ou' },
+  '': 'ø', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ृ': 'ru', 'ॅ': 'e', 'े': 'e', 'ै': 'oi',
+  'ॉ': 'o', 'ो': 'o', 'ौ': 'ou',
 };
 
 /** Words that Konkani takes from English, and names. Endings follow them: "ब्रावझरांत" is browserant. */
 const SHARED = new Map(Object.entries(shared));
 const STEM = new RegExp(`^(${[...SHARED.keys()].sort((a, b) => b.length - a.length).join('|')})(?=[ा-ौंॉ]|$)`);
 /** Some of them with an ending, and the endings that stand alone behind a name, with their vowel in front. */
+// prettier-ignore
 const WHOLE: Record<string, string> = {
-  ...{ फायली: 'files', फायलीं: 'files', स्लायडी: 'slides', टॅबय: 'taboi', होमोग्राफीन: 'homographyn', क: 'ak', न: 'an' },
+  फायली: 'files', फायलीं: 'files', स्लायडी: 'slides', टॅबय: 'taboi', होमोग्राफीन: 'homographyn', क: 'ak', न: 'an',
 };
 /** Words that are not spelled like others. */
 const OWN: Rules = [

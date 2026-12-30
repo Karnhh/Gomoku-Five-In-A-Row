@@ -68,7 +68,15 @@ export function useAnalysis(initial: () => Position) {
 
   return {
     ...editor,
-    ...{ won, isOver, brush, setBrush, tab, setTab, advisor, tree, tap },
+    won,
+    isOver,
+    brush,
+    setBrush,
+    tab,
+    setTab,
+    advisor,
+    tree,
+    tap,
     play: (cell: number) => commit(played(position, cell)),
     photo: { dropped, takeDropped, preview, setPreview, importBoard },
   };

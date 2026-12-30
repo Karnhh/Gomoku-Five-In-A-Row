@@ -3,12 +3,13 @@
 import { LetterTable } from '../letterTable.ts';
 import { small, spelledFromLatin } from './letters.ts';
 
+// prettier-ignore
 const LETTERS = new LetterTable(
   'Georgian',
   Object.entries({
-    ...{ a: 'ა', b: 'ბ', c: 'ჯ', ç: 'ჩ', d: 'დ', e: 'ე', f: 'ფ', g: 'გ', ğ: 'ღ', h: 'ჰ', x: 'ხ', i: 'ი', j: 'ჟ' },
-    ...{ k: 'ქ', q: 'ყ', l: 'ლ', m: 'მ', n: 'ნ', o: 'ო', p: 'ფ', r: 'რ', s: 'ს', ş: 'შ', t: 'თ', u: 'უ', v: 'ვ' },
-    ...{ y: 'ჲ', z: 'ზ' },
+    a: 'ა', b: 'ბ', c: 'ჯ', ç: 'ჩ', d: 'დ', e: 'ე', f: 'ფ', g: 'გ', ğ: 'ღ', h: 'ჰ', x: 'ხ', i: 'ი', j: 'ჟ',
+    k: 'ქ', q: 'ყ', l: 'ლ', m: 'მ', n: 'ნ', o: 'ო', p: 'ფ', r: 'რ', s: 'ს', ş: 'შ', t: 'თ', u: 'უ', v: 'ვ',
+    y: 'ჲ', z: 'ზ',
   }),
   { ə: 'e', ı: 'i', ö: 'o', ü: 'u' },
 );

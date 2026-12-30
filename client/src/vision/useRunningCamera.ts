@@ -98,6 +98,12 @@ export function useRunningCamera(videoRef: RefObject<HTMLVideoElement | null>) {
     session,
     /** another one for every start of a camera */
     startId: `${wanted} ${losses}`,
-    ...{ active, cameras, ready, problem, controls, change, choose },
+    active,
+    cameras,
+    ready,
+    problem,
+    controls,
+    change,
+    choose,
   };
 }

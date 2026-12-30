@@ -4,10 +4,11 @@
 import { leftToRight } from './latin.ts';
 import { eachWord, type Reading } from './reading.ts';
 
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ "'": '', b: 'β', t: 'τ', v: 'θ', j: 'γ', H: 'χ', x: 'χ', d: 'δ', '*': 'δ', r: 'ρ', z: 'ζ', s: 'σ', $: 'χ' },
-  ...{ S: 'σ', D: 'δ', T: 'τ', Z: 'δ', E: 'γ', g: 'γ', f: 'φ', q: 'κ', k: 'κ', l: 'λ', m: 'μ', n: 'ν', h: 'ὑ' },
-  ...{ w: 'ο', y: 'ἱ' },
+  "'": '', b: 'β', t: 'τ', v: 'θ', j: 'γ', H: 'χ', x: 'χ', d: 'δ', '*': 'δ', r: 'ρ', z: 'ζ', s: 'σ', $: 'χ',
+  S: 'σ', D: 'δ', T: 'τ', Z: 'δ', E: 'γ', g: 'γ', f: 'φ', q: 'κ', k: 'κ', l: 'λ', m: 'μ', n: 'ν', h: 'ὑ',
+  w: 'ο', y: 'ἱ',
 };
 const VOWEL = /[aiuAIU]/;
 
@@ -70,8 +71,13 @@ function greekWord(word: string): string {
   const stress = stressed(word);
   const written = [...word].map((sound, i) => {
     const place: Place = {
-      ...{ sound, before: word[i - 1] ?? '', next: word[i + 1] ?? '', after: word[i + 2] ?? '' },
-      ...{ isFirst: i === 0, isLast: i === word.length - 1, isStressed: i === stress },
+      sound,
+      before: word[i - 1] ?? '',
+      next: word[i + 1] ?? '',
+      after: word[i + 2] ?? '',
+      isFirst: i === 0,
+      isLast: i === word.length - 1,
+      isStressed: i === stress,
     };
     return sound in VOWELS ? VOWELS[sound](place) : consonantOf(place);
   });
@@ -86,9 +92,10 @@ function endingOf({ sound, feminine, joined, an }: Reading): string {
 }
 
 /** The short words in front, also with "al" behind them. */
+// prettier-ignore
 const SMALL: Record<string, string> = {
-  ...{ wa: 'οα', wal: 'οελ', fa: 'φα', fal: 'φελ', bi: 'βη', bil: 'βιλ', ka: 'κε', kal: 'κελ' },
-  ...{ li: 'λη', lil: 'λιλ', la: 'λε', sa: 'σε', al: 'ελ' },
+  wa: 'οα', wal: 'οελ', fa: 'φα', fal: 'φελ', bi: 'βη', bil: 'βιλ', ka: 'κε', kal: 'κελ',
+  li: 'λη', lil: 'λιλ', la: 'λε', sa: 'σε', al: 'ελ',
 };
 
 function greekOf(reading: Reading): string {

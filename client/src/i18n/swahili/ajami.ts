@@ -19,11 +19,12 @@ const INSIDE = inRows('a e i o u', 'أ ئ ئ ؤ ؤ');
 const SILENT = 'ْ';
 
 /** How words from English are said. */
+// prettier-ignore
 const SAID: Record<string, string> = {
-  ...{ minimax: 'minimaksi', negamax: 'negamaksi', neural: 'nyuro', symbolic: 'simboliki', paranoid: 'paranoidi' },
-  ...{ neuro: 'nyuro', schema: 'skima', quiescence: 'kwiesensi', utility: 'yutiliti', thai: 'tai', sue: 'su' },
-  ...{ logic: 'lojiki', camera: 'kamera', tic: 'tiki', tac: 'taki', toe: 'to' },
-  ...{ civilité: 'sivilite', shaw: 'sho' },
+  minimax: 'minimaksi', negamax: 'negamaksi', neural: 'nyuro', symbolic: 'simboliki', paranoid: 'paranoidi',
+  neuro: 'nyuro', schema: 'skima', quiescence: 'kwiesensi', utility: 'yutiliti', thai: 'tai', sue: 'su',
+  logic: 'lojiki', camera: 'kamera', tic: 'tiki', tac: 'taki', toe: 'to',
+  civilité: 'sivilite', shaw: 'sho',
 };
 const SOUNDS: Rules = [
   [/[\u0300-\u036f]/g, ''],

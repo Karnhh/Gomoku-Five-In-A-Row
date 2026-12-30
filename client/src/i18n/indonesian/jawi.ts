@@ -9,11 +9,12 @@ import roots from './roots.json' with { type: 'json' };
 const ROOTS: ReadonlyMap<string, string> = new Map(Object.entries(roots));
 
 /** What stands before a root, the longest first. */
+// prettier-ignore
 const BEFORE = new Map(
   Object.entries({
-    ...{ meng: 'مڠ', meny: 'مڽ', mem: 'مم', men: 'من', me: 'م' },
-    ...{ peng: 'ڤڠ', peny: 'ڤڽ', pem: 'ڤم', pen: 'ڤن', pel: 'ڤل', per: 'ڤر', pe: 'ڤ' },
-    ...{ ber: 'بر', bel: 'بل', be: 'ب', ter: 'تر', te: 'ت', di: 'د', ke: 'ک', se: 'س' },
+    meng: 'مڠ', meny: 'مڽ', mem: 'مم', men: 'من', me: 'م',
+    peng: 'ڤڠ', peny: 'ڤڽ', pem: 'ڤم', pen: 'ڤن', pel: 'ڤل', per: 'ڤر', pe: 'ڤ',
+    ber: 'بر', bel: 'بل', be: 'ب', ter: 'تر', te: 'ت', di: 'د', ke: 'ک', se: 'س',
   }),
 );
 /** The first letter of a root that melts into the nasal before it: "me" + "tulis" is "menulis". */

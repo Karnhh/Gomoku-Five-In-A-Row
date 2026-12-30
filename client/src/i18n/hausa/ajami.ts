@@ -6,9 +6,9 @@ import { spelledWords } from '../spelledWords.ts';
 import lengths from './lengths.json' with { type: 'json' };
 
 const LENGTHS: Readonly<Record<string, string>> = lengths;
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{
-    b: 'ب',
+  b: 'ب',
     ɓ: 'ٻ',
     c: 'ث',
     d: 'د',
@@ -22,9 +22,7 @@ const CONSONANTS: Record<string, string> = {
     k: 'ك',
     kw: 'ڭ',
     ky: 'ڭ',
-  },
-  ...{
-    ƙ: 'ق',
+  ƙ: 'ق',
     ƙw: 'ڨ',
     ƙy: 'ڨ',
     l: 'ل',
@@ -38,30 +36,29 @@ const CONSONANTS: Record<string, string> = {
     w: 'و',
     y: 'ي',
     ƴ: 'ۑ',
-  },
-  ...{ z: 'ز', '’': 'ع' },
+  z: 'ز', '’': 'ع',
   // in words from other languages only
-  ...{ p: 'ف', v: 'ف', q: 'ق', x: 'كْس', ch: 'ث' },
+  p: 'ف', v: 'ف', q: 'ق', x: 'كْس', ch: 'ث',
 };
 /** The mark on a consonant, and the letter behind it. */
+// prettier-ignore
 const VOWELS: Record<string, string> = {
-  ...{ a: 'َ', aa: 'َا', i: 'ِ', ii: 'ِي', u: 'ُ', uu: 'ُو', e: 'ىٰ', o: 'ُو', ai: 'َيْ', au: 'َوْ' },
+  a: 'َ', aa: 'َا', i: 'ِ', ii: 'ِي', u: 'ُ', uu: 'ُو', e: 'ىٰ', o: 'ُو', ai: 'َيْ', au: 'َوْ',
 };
 const [NO_VOWEL, DOUBLED] = ['ْ', 'ّ'];
 const LETTER = /(gw|gy|kw|ky|ƙw|ƙy)(?=[aeiou])|sh|ts|ch|aa|ii|uu|ai|au|[^aeiou]|[aeiou]/gu;
 
 /** How words from English are said. */
+// prettier-ignore
 const SAID: Record<string, string> = {
-  ...{ symbolic: 'simbolik', neural: 'nuural', neuro: 'nuuro', minimax: 'minimaks', negamax: 'negamaks', code: 'kod' },
-  ...{
-    slide: 'silaid',
+  symbolic: 'simbolik', neural: 'nuural', neuro: 'nuuro', minimax: 'minimaks', negamax: 'negamaks', code: 'kod',
+  slide: 'silaid',
     chess: 'ces',
     ply: 'filaai',
     homography: 'homogaraafii',
     utility: 'yuutilitii',
     pixel: 'fiksel',
-  },
-  ...{ firam: 'firaam', thai: 'taai', sue: 'suu', shaw: 'sho' },
+  firam: 'firaam', thai: 'taai', sue: 'suu', shaw: 'sho',
 };
 
 function inSigns(word: string): string {

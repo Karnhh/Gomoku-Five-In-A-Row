@@ -5,12 +5,14 @@ import { turned } from '../rightToLeft.ts';
 import lexicon from './arabic.json' with { type: 'json' };
 import { isVowel, small, spelledFromLatin } from './letters.ts';
 
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ b: 'ب', c: 'ج', ç: 'چ', d: 'د', f: 'ف', g: 'گ', ğ: 'غ', h: 'ه', x: 'خ', j: 'ژ', k: 'ک', q: 'ق', l: 'ل', m: 'م' },
-  ...{ n: 'ن', p: 'پ', r: 'ر', s: 'س', ş: 'ش', t: 'ت', v: 'و', y: 'ی', z: 'ز' },
+  b: 'ب', c: 'ج', ç: 'چ', d: 'د', f: 'ف', g: 'گ', ğ: 'غ', h: 'ه', x: 'خ', j: 'ژ', k: 'ک', q: 'ق', l: 'ل', m: 'م',
+  n: 'ن', p: 'پ', r: 'ر', s: 'س', ş: 'ش', t: 'ت', v: 'و', y: 'ی', z: 'ز',
 };
+// prettier-ignore
 const AT_START: Record<string, string> = {
-  ...{ a: 'آ', ə: 'ا', e: 'ائ', ı: 'ای', i: 'ای', o: 'او', ö: 'اؤ', u: 'او', ü: 'اۆ' },
+  a: 'آ', ə: 'ا', e: 'ائ', ı: 'ای', i: 'ای', o: 'او', ö: 'اؤ', u: 'او', ü: 'اۆ',
 };
 /** Behind another letter. The most frequent vowel, ə, is not written there. */
 const BEHIND: Record<string, string> = { a: 'ا', ə: '', e: 'ئ', ı: 'ی', i: 'ی', o: 'و', ö: 'ؤ', u: 'و', ü: 'و' };

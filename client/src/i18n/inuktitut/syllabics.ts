@@ -5,11 +5,12 @@ import { applied, type Rules } from '../rules.ts';
 import { spelledWords } from '../spelledWords.ts';
 
 /** With i, ii, u, uu, a and aa, then without a vowel. */
+// prettier-ignore
 const SERIES: Record<string, string> = {
   '': 'ᐃᐄᐅᐆᐊᐋ',
-  ...{ p: 'ᐱᐲᐳᐴᐸᐹᑉ', t: 'ᑎᑏᑐᑑᑕᑖᑦ', k: 'ᑭᑮᑯᑰᑲᑳᒃ', g: 'ᒋᒌᒍᒎᒐᒑᒡ', m: 'ᒥᒦᒧᒨᒪᒫᒻ', n: 'ᓂᓃᓄᓅᓇᓈᓐ', s: 'ᓯᓰᓱᓲᓴᓵᔅ' },
-  ...{ l: 'ᓕᓖᓗᓘᓚᓛᓪ', j: 'ᔨᔩᔪᔫᔭᔮᔾ', v: 'ᕕᕖᕗᕘᕙᕚᕝ', r: 'ᕆᕇᕈᕉᕋᕌᕐ', q: 'ᕿᖀᖁᖂᖃᖄᖅ', ng: 'ᖏᖐᖑᖒᖓᖔᖕ' },
-  ...{ nng: 'ᙱᙲᙳᙴᙵᙶᖖ', ł: 'ᖠᖡᖢᖣᖤᖥᖦ' },
+  p: 'ᐱᐲᐳᐴᐸᐹᑉ', t: 'ᑎᑏᑐᑑᑕᑖᑦ', k: 'ᑭᑮᑯᑰᑲᑳᒃ', g: 'ᒋᒌᒍᒎᒐᒑᒡ', m: 'ᒥᒦᒧᒨᒪᒫᒻ', n: 'ᓂᓃᓄᓅᓇᓈᓐ', s: 'ᓯᓰᓱᓲᓴᓵᔅ',
+  l: 'ᓕᓖᓗᓘᓚᓛᓪ', j: 'ᔨᔩᔪᔫᔭᔮᔾ', v: 'ᕕᕖᕗᕘᕙᕚᕝ', r: 'ᕆᕇᕈᕉᕋᕌᕐ', q: 'ᕿᖀᖁᖂᖃᖄᖅ', ng: 'ᖏᖐᖑᖒᖓᖔᖕ',
+  nng: 'ᙱᙲᙳᙴᙵᙶᖖ', ł: 'ᖠᖡᖢᖣᖤᖥᖦ',
 };
 const VOWELS = ['i', 'ii', 'u', 'uu', 'a', 'aa', ''];
 const SIGNS = new Map(

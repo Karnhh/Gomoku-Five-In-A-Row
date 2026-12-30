@@ -41,8 +41,13 @@ type Bounds = { alpha: number; beta: number };
 const NO_MOVE = -1;
 
 const node = <V extends number | null>(move: number, ply: number, value: V): TreeNode & { value: V } => ({
-  ...{ move, ply, value },
-  ...{ pruned: false, win: false, best: false, children: [] },
+  move,
+  ply,
+  value,
+  pruned: false,
+  win: false,
+  best: false,
+  children: [],
 });
 
 /** Searches a small tree with α–β, and keeps the moves it never looked at as pruned leaves. */

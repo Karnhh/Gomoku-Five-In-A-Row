@@ -16,9 +16,10 @@ const WITH_Y: Record<string, [plain: string, bright: string]> = {
   b: ['bj', 'bj'],
   m: ['ny', 'ny'],
 };
+// prettier-ignore
 const WITH_R: Record<string, string> = {
-  ...{ k: 'tr', t: 'tr', p: 'tr', kh: 'thr', th: 'thr', ph: 'thr', g: 'dr', d: 'dr', b: 'dr' },
-  ...{ h: 'hr', s: 's', m: 'm', n: 'n', sh: 'sh' },
+  k: 'tr', t: 'tr', p: 'tr', kh: 'thr', th: 'thr', ph: 'thr', g: 'dr', d: 'dr', b: 'dr',
+  h: 'hr', s: 's', m: 'm', n: 'n', sh: 'sh',
 };
 /** What is heard of a b with d in front: "དབང" is wang, "དབྱར" is yar. */
 const BEHIND_D: Record<string, string> = { y: 'y', r: 'r' };

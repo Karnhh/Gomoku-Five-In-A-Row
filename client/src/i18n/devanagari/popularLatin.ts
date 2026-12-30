@@ -5,17 +5,19 @@ import { applied, type Rules } from '../rules.ts';
 import englishWords from './english.json' with { type: 'json' };
 import { speaker, type Speech, type Syllable } from './syllables.ts';
 
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'n', च: 'ch', छ: 'chh', ज: 'j', झ: 'jh', ञ: 'n' },
-  ...{ ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n' },
-  ...{ प: 'p', फ: 'ph', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ल: 'l', व: 'v', ळ: 'l' },
-  ...{ श: 'sh', ष: 'sh', स: 's', ह: 'h' },
+  क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'n', च: 'ch', छ: 'chh', ज: 'j', झ: 'jh', ञ: 'n',
+  ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n',
+  प: 'p', फ: 'ph', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ल: 'l', व: 'v', ळ: 'l',
+  श: 'sh', ष: 'sh', स: 's', ह: 'h',
 };
 /** With a dot below, for sounds of Persian and for the r of the north. */
 const DOTTED: Record<string, string> = { क: 'q', ख: 'kh', ग: 'gh', ज: 'z', ड: 'r', ढ: 'rh', फ: 'f' };
+// prettier-ignore
 const VOWELS: Record<string, string> = {
-  ...{ '': 'a', 'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri', 'े': 'e', 'ै': 'ai' },
-  ...{ 'ो': 'o', 'ौ': 'au', 'ॅ': 'a', 'ॉ': 'o' },
+  '': 'a', 'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri', 'े': 'e', 'ै': 'ai',
+  'ो': 'o', 'ौ': 'au', 'ॅ': 'a', 'ॉ': 'o',
 };
 /** At the end of a word and before another vowel. */
 const SINGLE: Record<string, string> = { 'ा': 'a', 'ी': 'i', 'ू': 'u' };

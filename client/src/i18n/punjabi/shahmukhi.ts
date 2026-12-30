@@ -5,10 +5,11 @@ import { turned } from '../rightToLeft.ts';
 import lexicon from './shahmukhi.json' with { type: 'json' };
 
 const H = 'ھ'; // breath behind another consonant
+// prettier-ignore
 const LETTERS: Record<string, string> = {
-  ...{ ਕ: 'ک', ਖ: 'ک' + H, ਗ: 'گ', ਘ: 'گ' + H, ਙ: 'ن', ਚ: 'چ', ਛ: 'چ' + H, ਜ: 'ج', ਝ: 'ج' + H, ਞ: 'ن' },
-  ...{ ਟ: 'ٹ', ਠ: 'ٹ' + H, ਡ: 'ڈ', ਢ: 'ڈ' + H, ਣ: 'ن', ਤ: 'ت', ਥ: 'ت' + H, ਦ: 'د', ਧ: 'د' + H, ਨ: 'ن' },
-  ...{ ਪ: 'پ', ਫ: 'پ' + H, ਬ: 'ب', ਭ: 'ب' + H, ਮ: 'م', ਯ: 'ی', ਰ: 'ر', ਲ: 'ل', ਵ: 'و', ੜ: 'ڑ', ਸ: 'س', ਹ: 'ہ' },
+  ਕ: 'ک', ਖ: 'ک' + H, ਗ: 'گ', ਘ: 'گ' + H, ਙ: 'ن', ਚ: 'چ', ਛ: 'چ' + H, ਜ: 'ج', ਝ: 'ج' + H, ਞ: 'ن',
+  ਟ: 'ٹ', ਠ: 'ٹ' + H, ਡ: 'ڈ', ਢ: 'ڈ' + H, ਣ: 'ن', ਤ: 'ت', ਥ: 'ت' + H, ਦ: 'د', ਧ: 'د' + H, ਨ: 'ن',
+  ਪ: 'پ', ਫ: 'پ' + H, ਬ: 'ب', ਭ: 'ب' + H, ਮ: 'م', ਯ: 'ی', ਰ: 'ر', ਲ: 'ل', ਵ: 'و', ੜ: 'ڑ', ਸ: 'س', ਹ: 'ہ',
 };
 /** Letters with a dot below them, for sounds of Persian. */
 const DOTTED: Record<string, string> = { ਸ: 'ش', ਖ: 'خ', ਗ: 'غ', ਜ: 'ز', ਫ: 'ف', ਲ: 'ل' };
@@ -24,8 +25,9 @@ const SIGNS: Record<string, string> = {
   'ੋ': 'و',
   'ੌ': 'و',
 };
+// prettier-ignore
 const AT_START: Record<string, string> = {
-  ...{ ਅ: 'ا', ਆ: 'آ', ਇ: 'ا', ਈ: 'ای', ਉ: 'ا', ਊ: 'او', ਏ: 'ای', ਐ: 'ای', ਓ: 'او', ਔ: 'او' },
+  ਅ: 'ا', ਆ: 'آ', ਇ: 'ا', ਈ: 'ای', ਉ: 'ا', ਊ: 'او', ਏ: 'ای', ਐ: 'ای', ਓ: 'او', ਔ: 'او',
 };
 const BEHIND: Record<string, string> = { ਅ: '', ਆ: 'ا', ਇ: 'ئ', ਈ: 'ئی', ਉ: 'ؤ', ਊ: 'ؤ', ਏ: 'ئی', ਓ: 'ؤ' };
 const NASAL = /[ਂੰ]/;
@@ -89,7 +91,9 @@ function writtenAs({ letter, before, next, isLast }: Place): string {
 function byRules(word: string, start = 0): string {
   const letters = [...word];
   const places = letters.map((letter, i) => ({
-    ...{ letter, before: letters[i - 1], next: letters[i + 1] },
+    letter,
+    before: letters[i - 1],
+    next: letters[i + 1],
     isLast: i === letters.length - 1 || (i === letters.length - 2 && NASAL.test(letters[i + 1])),
   }));
   return places.slice(start).map(writtenAs).join('');

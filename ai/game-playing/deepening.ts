@@ -83,7 +83,12 @@ export interface SearchResult extends Iteration {
 }
 
 const NOTHING_FOUND: Readonly<SearchResult> = {
-  ...{ depth: 0, nodes: 0, cutoffs: 0, timeMs: 0, best: -1, score: 0 },
+  depth: 0,
+  nodes: 0,
+  cutoffs: 0,
+  timeMs: 0,
+  best: -1,
+  score: 0,
   moves: [],
   iterations: [],
 };

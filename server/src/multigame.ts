@@ -315,7 +315,20 @@ export function multiView(room: MultiRoom, you: number | null, now: number): Mul
   const { code, status, players, moves, by, turn, out, winner, reason, winLine, first, skipped, game, version } = room;
   const bySeat = [NOBODY, ...seatsOf(room)];
   return {
-    ...{ code, status, players, moves, by, turn, out, winner, reason, winLine, first, skipped, game, version },
+    code,
+    status,
+    players,
+    moves,
+    by,
+    turn,
+    out,
+    winner,
+    reason,
+    winLine,
+    first,
+    skipped,
+    game,
+    version,
     ready: room.ready ?? [],
     you,
     host: HOST,
