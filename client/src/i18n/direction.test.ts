@@ -25,8 +25,9 @@ function isPhysical(rule: string): boolean {
   return /^(?:margin|padding)-(?:left|right)\s*:/.test(rule) && !rule.includes('safe-area-inset');
 }
 
-for (const file of [...siteStylesheets, 'scenery/scenery.css', 'scenery/admin.css'])
+for (const file of [...siteStylesheets, 'scenery/scenery.css', 'scenery/admin.css']) {
   test(`${file}: spacing and alignment follow the reading direction`, () => {
     const wrong = physicalRules(readFileSync(new URL(file, src), 'utf8'));
     assert.deepEqual(wrong, [], 'use margin-inline-start, padding-inline-end, text-align: start …');
   });
+}

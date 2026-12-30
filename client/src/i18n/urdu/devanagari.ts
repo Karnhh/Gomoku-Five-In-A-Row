@@ -27,11 +27,14 @@ const ALIKE: Record<string, Record<string, string>> = {
 /** Written apart in Urdu letters and together in these. */
 const JOINED =
   /(?<![ऀ-ॿ])(मिनी|नेगा|ऑन|ऑफ़|स्क्रीन|री|अप|वेब|नोट|सॉफ़्ट|शाह|आइस) (?=मैक्स|लाइन|शॉट|प्ले|लोड|साइट|बुक्स|वेयर|मुखी|लैंडी)|(?<=[ऀ-ॿ]) (?=ग[ाीे](?![ऀ-ॿ]))/gu;
+/** A word in Arabic letters. */
 const WORD = /([\u0621-\u0670\u0672-\u06d3\u200c]+)/gu;
+/** The marks of a sentence. */
+// prettier-ignore
 const MARKS: Record<string, string> = {
-  ...{ '۔': '।', '،': ',', '؛': ';', '؟': '?', '←': '→', '→': '←' },
+  '۔': '।', '،': ',', '؛': ';', '؟': '?', '←': '→', '→': '←',
   // unseen marks that keep formulas from turning around
-  ...{ '\u2066': '', '\u2069': '' },
+  '\u2066': '', '\u2069': '',
 };
 
 /** Says which of the words written alike each one is, one after the other, by the same text in Latin letters. */
@@ -44,12 +47,15 @@ function readingsOf(text: string, roman: string): (word: string) => string | und
       spoken.filter((sound) => sound in ways).map((sound) => ways[sound]),
     ]),
   );
-  for (const [word, found] of readings)
-    if (found.length !== text.split(WORD).filter((other) => other === word).length)
+  for (const [word, found] of readings) {
+    if (found.length !== text.split(WORD).filter((other) => other === word).length) {
       throw new Error(`ur-Latn does not say how "${word}" is read in "${text}"`);
+    }
+  }
   return (word) => readings.get(word)?.shift();
 }
 
+/** An Urdu text in Devanagari. `roman` is the same text in Latin letters. */
 export function inDevanagari(text: string, roman = ''): string {
   const readingOf = readingsOf(text, roman);
   return text

@@ -5,6 +5,7 @@ import type { SubTree, TreeNode } from '@gomoku/ai/game-playing';
 const SLOT = 46;
 const ROWS = [34, 128, 226];
 
+/** A node of the tree and its place in the drawing. */
 export interface PlacedNode {
   node: TreeNode;
   /** 0 for the root */
@@ -18,6 +19,7 @@ export interface PlacedNode {
   parent?: PlacedNode;
 }
 
+/** The whole drawing. */
 export interface TreeLayout {
   width: number;
   /** the root, then its replies, then the leaves, each row from left to right */
@@ -27,7 +29,8 @@ export interface TreeLayout {
 /** The leaves stand side by side, and every other node over the middle of what is below it. */
 export function layOut(tree: SubTree): TreeLayout {
   let slots = 0;
-  const nextSlot = () => (slots++ + 0.5) * SLOT;
+  /** The middle of the next free slot. */
+  const nextSlot = () => (slots++ + 1 / 2) * SLOT;
   const place = (node: TreeNode, parent?: PlacedNode): PlacedNode => {
     const depth = parent ? parent.depth + 1 : 0;
     const path = parent ? [...parent.path, node.move] : [];
@@ -48,6 +51,7 @@ export function layOut(tree: SubTree): TreeLayout {
   return { width, nodes: [root, ...replies, ...leaves] };
 }
 
+/** Finds the node that a key leads to from the one with an index. */
 type Step = (nodes: readonly PlacedNode[], index: number) => number;
 
 /** The index of the next node for every key that moves the focus; -1 or beyond the end is nowhere. */

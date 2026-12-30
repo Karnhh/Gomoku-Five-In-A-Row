@@ -1,3 +1,4 @@
+// The field for a room code.
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n/index.tsx';
@@ -19,8 +20,8 @@ export function JoinRoom({ path }: { path: RoomPath }) {
   return (
     <form
       className="join-row"
-      onSubmit={(e) => {
-        e.preventDefault();
+      onSubmit={(event) => {
+        event.preventDefault();
         if (!code) return;
         seatKey(code);
         void navigate(path + code);
@@ -32,7 +33,7 @@ export function JoinRoom({ path }: { path: RoomPath }) {
           className="code-input mono"
           value={text}
           // of an invite link only the code stays, so the player can compare it with the friend's
-          onChange={(e) => setText(codeInLink(e.target.value) ?? e.target.value)}
+          onChange={({ target }) => setText(codeInLink(target.value) ?? target.value)}
           placeholder="K7P2Q"
           autoCapitalize="characters"
           autoComplete="off"

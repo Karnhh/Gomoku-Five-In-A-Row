@@ -16,6 +16,7 @@ const UNWRITTEN = /[ਁਂਃ਼ਾ-੍ੰੱ]/g;
 /** A vowel behind another letter is heard, not written. */
 const INNER_VOWEL = /(?<=.)[ਅ-ਔ]/gu;
 
+/** A Punjabi text in Mahajani. */
 export const inMahajani = (text: string): string =>
   text
     .normalize('NFD')

@@ -1,3 +1,4 @@
+// Chooses the vision model of this server.
 import { mockModel } from '@gomoku/ai/neuro-symbolic';
 import type { ModelCall } from '@gomoku/ai/neuro-symbolic';
 import { GEMINI, geminiModel } from './gemini.ts';

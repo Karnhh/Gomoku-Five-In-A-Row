@@ -21,6 +21,7 @@ const HEADERS = {
   'Cache-Control': 'public, max-age=0, must-revalidate',
 };
 
+/** What the files are, by the ends of their names. */
 const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -34,6 +35,7 @@ const TYPES: Record<string, string> = {
 /** The connection breaks, no answer comes, or something else has the place of the file. */
 type Reason = 'network' | 'silence' | 'replaced';
 
+/** The site as one host serves it. */
 export class Host {
   /** How many times the site was opened or reloaded. */
   opened = 0;
@@ -42,15 +44,18 @@ export class Host {
   /** Every answer takes this long, in ms, or only the answers for some files. */
   delay = 0;
   delayed = /./;
+  /** Where the site is. */
   url = '';
-  #lost: RegExp | null = null;
-  #because: Reason = 'network';
-  #newer = false;
-  #opensOnReload = false;
-  #server = createServer((request, response) => {
-    if (this.delay && this.delayed.test(request.url ?? ''))
-      setTimeout(() => this.#answer(request, response), this.delay);
-    else this.#answer(request, response);
+  private lost: RegExp | null = null;
+  private because: Reason = 'network';
+  private newer = false;
+  private opensOnReload = false;
+  private readonly server = createServer((request, response) => {
+    if (this.delay && this.delayed.test(request.url ?? '')) {
+      setTimeout(() => this.answer(request, response), this.delay);
+    } else {
+      this.answer(request, response);
+    }
   });
 
   /** Start on this port, or on any free one. */
@@ -58,27 +63,30 @@ export class Host {
     const host = new Host();
     // Node hangs up after 5 silent seconds, just as long as some tests look at a page before the next one.
     // WebKit on Linux may ask for a file in that very moment, and the file is lost.
-    host.#server.keepAliveTimeout = 10 * 60_000;
-    await new Promise<void>((ready) => host.#server.listen(port, 'localhost', ready));
-    host.url = `http://localhost:${(host.#server.address() as AddressInfo).port}`;
+    host.server.keepAliveTimeout = 10 * 60_000;
+    await new Promise<void>((ready) => {
+      host.server.listen(port, 'localhost', ready);
+    });
+    host.url = `http://localhost:${(host.server.address() as AddressInfo).port}`;
     return host;
   }
 
+  /** Nobody gets an answer any more, and the port is free again. */
   close(): void {
-    this.#server.closeAllConnections();
-    this.#server.close();
+    this.server.closeAllConnections();
+    this.server.close();
   }
 
   /** From now on these files do not arrive. */
   lose(files: RegExp, because: Reason): void {
-    this.#lost = files;
-    this.#because = because;
+    this.lost = files;
+    this.because = because;
   }
 
   /** Everything arrives again. */
   restore(): void {
-    this.#lost = null;
-    this.#newer = false;
+    this.lost = null;
+    this.newer = false;
   }
 
   /**
@@ -87,11 +95,12 @@ export class Host {
    */
   deploy(lost?: RegExp): void {
     this.lose(lost ?? /./, 'replaced');
-    this.#newer = true;
-    this.#opensOnReload = !lost;
+    this.newer = true;
+    this.opensOnReload = !lost;
   }
 
-  #answer(request: IncomingMessage, response: ServerResponse): void {
+  /** Answers one request. */
+  private answer(request: IncomingMessage, response: ServerResponse): void {
     if (this.offline) {
       request.socket.destroy();
       return;
@@ -102,24 +111,25 @@ export class Host {
       response.writeHead(307, { Location: elsewhere }).end();
       return;
     }
-    const isOpening = !!request.headers.accept?.includes('text/html');
-    if (isOpening) this.#open();
-    const isLost = path.startsWith('/assets/') && !!this.#lost?.test(path);
-    if (isLost && this.#because === 'silence') return;
-    if (isLost && this.#because === 'network') request.socket.destroy();
-    else if (isLost || !sendFile(path, response)) this.#sendPage(response, isOpening);
+    const isOpening = request.headers.accept?.includes('text/html') === true;
+    if (isOpening) this.open();
+    const isLost = path.startsWith('/assets/') && this.lost?.test(path) === true;
+    if (isLost && this.because === 'silence') return;
+    if (isLost && this.because === 'network') request.socket.destroy();
+    else if (isLost || !sendFile(path, response)) this.sendPage(response, isOpening);
   }
 
-  #open(): void {
+  /** Counts a visit, which also gets the newer version if there is one. */
+  private open(): void {
     this.opened += 1;
-    if (this.#newer && this.#opensOnReload) this.restore();
+    if (this.newer && this.opensOnReload) this.restore();
   }
 
   /** The page of a newer version has another main script, which is how an old tab notices. */
-  #sendPage(response: ServerResponse, isOpening: boolean): void {
+  private sendPage(response: ServerResponse, isOpening: boolean): void {
     const page = readFileSync(join(SITE, 'index.html'), 'utf8');
     response.writeHead(200, { ...HEADERS, 'Content-Type': TYPES['.html'] });
-    response.end(this.#newer && !isOpening ? page.replace(/index-[\w-]+\.js/, 'index-newer.js') : page);
+    response.end(this.newer && !isOpening ? page.replace(/index-[\w-]+\.js/, 'index-newer.js') : page);
   }
 }
 

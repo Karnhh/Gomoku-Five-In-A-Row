@@ -1,3 +1,4 @@
+// The tables of the learning pages.
 import type { ReactNode } from 'react';
 import { cx } from '../cx.ts';
 import { contentOf, isStyled } from './tableCells.ts';

@@ -9,6 +9,7 @@ import type { Picture } from './pictures.ts';
 export type ImportError =
   'file' | 'network' | 'region' | 'quota' | 'timeout' | 'busy' | 'crop' | 'reread' | 'changed' | 'other';
 
+/** The reasons behind the ways a request can fail. */
 const REASONS: Partial<Record<number, ImportError>> = {
   [FAILED.unreachable]: 'network',
   [FAILED.modeChanged]: 'changed',
@@ -47,6 +48,7 @@ async function cropped({ source, reading }: Selection): Promise<{ picture: Pictu
   }
 }
 
+/** Why no board was read. */
 export function reasonOf(error: unknown): ImportError {
   if (error instanceof ReadError) return error.reason;
   return (error instanceof VisionError && REASONS[error.status]) || 'other';

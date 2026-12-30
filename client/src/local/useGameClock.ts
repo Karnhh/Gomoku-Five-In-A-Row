@@ -1,3 +1,4 @@
+// The clock of a game on this device.
 import { useEffect, useState } from 'react';
 
 /** Often enough for the seconds on a clock to change when they should. */

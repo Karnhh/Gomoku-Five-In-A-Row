@@ -3,7 +3,8 @@
 import { defineConfig } from '@playwright/test';
 import { API_URL, SITE_URL } from './support/addresses.ts';
 
-const ci = !!process.env.CI;
+/** On GitHub's machines? */
+const ci = Boolean(process.env.CI);
 
 export default defineConfig({
   testMatch: '*.spec.ts',

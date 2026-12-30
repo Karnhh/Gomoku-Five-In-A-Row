@@ -4,10 +4,12 @@ import { SIZE } from '@gomoku/shared/rules';
 
 /** Longest side of the pictures sent. */
 const MAX_SIDE = 1280;
+/** Good enough for the model, and quick to send. */
 const JPEG_QUALITY = 0.9;
 /** The model gives positions in thousandths of the picture's sides. */
 const POINT_SCALE = 1000;
 
+/** In pixels. */
 interface Size {
   width: number;
   height: number;
@@ -36,6 +38,7 @@ export const pointIn = ({ width, height }: Size, [y, x]: Point): { x: number; y:
   y: (y / POINT_SCALE) * height,
 });
 
+/** The picture in a file. Fails if the file holds none. */
 async function loadImage(file: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file);
   try {
@@ -50,6 +53,7 @@ async function loadImage(file: Blob): Promise<HTMLImageElement> {
   }
 }
 
+/** The size of the picture itself, not of its place on the page. */
 const sizeOf = ({ naturalWidth, naturalHeight }: HTMLImageElement): Size => ({
   width: naturalWidth,
   height: naturalHeight,

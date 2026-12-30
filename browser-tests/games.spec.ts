@@ -163,7 +163,7 @@ test('a board read from a picture can be analyzed', async ({ visit }) => {
   await page.locator('input[type=file]').first().setInputFiles('../experiments/vision/sample-mock.png');
   await visitor.button('photo.readBoard').click();
   await visitor.button('photo.useThisBoard').click();
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(12);
+  await expect(visitor.stones).toHaveCount(12);
   await visitor.button('analyze.suggestions').click();
   await expect(page.locator('.best-move')).toHaveText(/^[A-O]\d{1,2}$/);
 });
@@ -192,13 +192,13 @@ test('undo takes the marks of a picture away with its board, and back', async ({
 
   await visitor.pause();
   await undo.click(); // the board from before the picture
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(0);
+  await expect(visitor.stones).toHaveCount(0);
   await expect(marks).toHaveCount(0);
   await expect(notice).toHaveCount(0);
 });
 
 // the languages with the longest words for "win" and "cut", and the one whose signs are the widest
-for (const lang of ['ty', 'pl', 'ss', 'udm', 'sat', 'egy-Egyp'])
+for (const lang of ['ty', 'pl', 'ss', 'udm', 'sat', 'egy-Egyp']) {
   test(`${lang}: the words of the game tree stay in their boxes`, async ({ visit }) => {
     const visitor = await visit({ lang });
     const { page } = visitor;
@@ -214,6 +214,7 @@ for (const lang of ['ty', 'pl', 'ss', 'udm', 'sat', 'egy-Egyp'])
     const widths = await words.evaluateAll((all) => all.map((word) => (word as SVGTextElement).getBBox().width));
     expect(Math.max(...widths)).toBeLessThan(40);
   });
+}
 
 test('the numbers under the game tree are in the digits of the language', async ({ visit }) => {
   const visitor = await visit({ lang: 'fa' });

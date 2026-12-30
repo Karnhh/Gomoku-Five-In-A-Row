@@ -4,8 +4,10 @@ import type { PauseView, RoomView } from '@gomoku/shared/room';
 import { BLACK } from '@gomoku/shared/rules';
 import { SECOND_MS, timeLeft } from '@gomoku/shared/time';
 
+/** A room, and when the page got it by its own clock. */
 export type RoomSnapshot<T> = T & { receivedAt: number };
 
+/** Two lists with the same items in the same order. */
 const isSameList = (a: unknown, b: unknown): boolean =>
   Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, i) => item === b[i]);
 

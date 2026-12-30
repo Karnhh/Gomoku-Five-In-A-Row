@@ -40,19 +40,21 @@ import { inOldSpelling } from './tumbuka/oldSpelling.ts';
 type Speller = (text: string, english?: string) => string;
 
 /** One text in several spellings. */
-const spells = (title: string, text: string, cases: readonly (readonly [Speller, string])[], english = '') =>
+function spells(title: string, text: string, cases: readonly (readonly [Speller, string])[], english = ''): void {
   test(title, () => {
     for (const [spell, wanted] of cases) assert.equal(spell(text, english), wanted);
   });
+}
 
 /** The texts of a language and what it calls the others, as the menu shows them. */
 const shownIn = (lang: string) => [...textsOf(lang).values(), ...namesOf(lang).values()];
 
 /** Words in one spelling. */
-const spellsWords = (title: string, spell: Speller, words: readonly (readonly [string, string])[]) =>
+function spellsWords(title: string, spell: Speller, words: readonly (readonly [string, string])[]): void {
   test(title, () => {
     for (const [word, wanted] of words) assert.equal(spell(word), wanted, word);
   });
+}
 
 spells(
   'spells Arabic in ten scripts',
@@ -134,8 +136,9 @@ test('spells Dzongkha as it is spoken, after the official guide', () => {
     ['བརྟག་དཔྱད', 'takcê'], // a test
     ['པར་ཆས', 'pâchä'], // a camera
     ['འཕྲུལ་ཆས', 'thrüchä'], // an engine
-  ])
+  ]) {
     assert.equal(inRoman(dzongkha), roman);
+  }
   assert.equal(inRoman('ཁྱོད་ཀྱི་རེས། རྡོ་ ༥ བཞག་གནང་།', 'Your turn. Place 5.'), 'Chö g°i rê, do 5 zhâ ’nang.');
   assert.equal(inRoman('<b>གནགཔོ་</b>གིས་ “ལོག་འབད”', '<b>Black</b> can “Redo”'), '<b>’Nap</b>g°i “Lok be”');
 });
@@ -157,8 +160,9 @@ test('spells French as it sounds, for the shorthand', () => {
     ['position', 'pozisiO'],
     ['exemple', 'egzApl'],
     ['technique', 'teknik'],
-  ])
+  ]) {
     assert.equal(soundsOf(word), sounds, word);
+  }
 });
 
 test('writes in one stroke what hangs together in French, and keeps names, units and formulas', () => {
@@ -278,8 +282,9 @@ test('spells Nuer in Arabic letters, with a sign for every vowel', () => {
     ['Dhieec rɛy thäp kɛl', 'ذِيٕيچ رٖي ثٗپ كٖل'],
     ['/Ci̱ nhiam, {n} min gɔaa.', '/چِ نهِيَم، {n} مِن گٔوَا.'], // "min" is a word, not a unit
     ['ɛ nyɔk', 'اٖ ݧٔك'],
-  ])
+  ]) {
     assert.equal(nuerInArabic(latin), arabic.normalize('NFC'));
+  }
 });
 
 spellsWords('spells Balinese as schools teach it', inBalineseScript, [
@@ -334,8 +339,9 @@ test('Konkani in Roman letters leaves out the a that is not heard', () => {
     ['खंयचो', 'khoincho'],
     ['मनशाक', 'mon’xak'],
     ['कोडान', 'codan'],
-  ])
+  ]) {
     assert.equal(inRomi(devanagari, 'a word'), roman);
+  }
   assert.throws(() => inRomi('कz्'), /No syllable/);
 });
 

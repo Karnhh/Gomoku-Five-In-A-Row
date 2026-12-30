@@ -4,38 +4,39 @@
 import { turned } from '../rightToLeft.ts';
 import lexicon from './shahmukhi.json' with { type: 'json' };
 
-const H = 'ھ'; // breath behind another consonant
+/** Breath behind another consonant. */
+const BREATH = 'ھ';
+// prettier-ignore
 const LETTERS: Record<string, string> = {
-  ...{ ਕ: 'ک', ਖ: 'ک' + H, ਗ: 'گ', ਘ: 'گ' + H, ਙ: 'ن', ਚ: 'چ', ਛ: 'چ' + H, ਜ: 'ج', ਝ: 'ج' + H, ਞ: 'ن' },
-  ...{ ਟ: 'ٹ', ਠ: 'ٹ' + H, ਡ: 'ڈ', ਢ: 'ڈ' + H, ਣ: 'ن', ਤ: 'ت', ਥ: 'ت' + H, ਦ: 'د', ਧ: 'د' + H, ਨ: 'ن' },
-  ...{ ਪ: 'پ', ਫ: 'پ' + H, ਬ: 'ب', ਭ: 'ب' + H, ਮ: 'م', ਯ: 'ی', ਰ: 'ر', ਲ: 'ل', ਵ: 'و', ੜ: 'ڑ', ਸ: 'س', ਹ: 'ہ' },
+  ਕ: 'ک', ਖ: 'کھ', ਗ: 'گ', ਘ: 'گھ', ਙ: 'ن', ਚ: 'چ', ਛ: 'چھ', ਜ: 'ج', ਝ: 'جھ', ਞ: 'ن',
+  ਟ: 'ٹ', ਠ: 'ٹھ', ਡ: 'ڈ', ਢ: 'ڈھ', ਣ: 'ن', ਤ: 'ت', ਥ: 'تھ', ਦ: 'د', ਧ: 'دھ', ਨ: 'ن',
+  ਪ: 'پ', ਫ: 'پھ', ਬ: 'ب', ਭ: 'بھ', ਮ: 'م', ਯ: 'ی', ਰ: 'ر', ਲ: 'ل', ਵ: 'و', ੜ: 'ڑ', ਸ: 'س', ਹ: 'ہ',
 };
 /** Letters with a dot below them, for sounds of Persian. */
 const DOTTED: Record<string, string> = { ਸ: 'ش', ਖ: 'خ', ਗ: 'غ', ਜ: 'ز', ਫ: 'ف', ਲ: 'ل' };
 /** Behind a consonant. A short vowel is not written. */
+// prettier-ignore
 const SIGNS: Record<string, string> = {
-  'ਾ': 'ا',
-  'ਿ': '',
-  'ੀ': 'ی',
-  'ੁ': '',
-  'ੂ': 'و',
-  'ੇ': 'ی',
-  'ੈ': 'ی',
-  'ੋ': 'و',
-  'ੌ': 'و',
+  'ਾ': 'ا', 'ਿ': '', 'ੀ': 'ی', 'ੁ': '', 'ੂ': 'و', 'ੇ': 'ی', 'ੈ': 'ی', 'ੋ': 'و', 'ੌ': 'و',
 };
+/** A vowel at the start of a word. */
+// prettier-ignore
 const AT_START: Record<string, string> = {
-  ...{ ਅ: 'ا', ਆ: 'آ', ਇ: 'ا', ਈ: 'ای', ਉ: 'ا', ਊ: 'او', ਏ: 'ای', ਐ: 'ای', ਓ: 'او', ਔ: 'او' },
+  ਅ: 'ا', ਆ: 'آ', ਇ: 'ا', ਈ: 'ای', ਉ: 'ا', ਊ: 'او', ਏ: 'ای', ਐ: 'ای', ਓ: 'او', ਔ: 'او',
 };
+/** A vowel behind another one. */
 const BEHIND: Record<string, string> = { ਅ: '', ਆ: 'ا', ਇ: 'ئ', ਈ: 'ئی', ਉ: 'ؤ', ਊ: 'ؤ', ਏ: 'ئی', ਓ: 'ؤ' };
+/** The nasal dots. */
 const NASAL = /[ਂੰ]/;
+/** The dot below a letter. */
 const NUKTA = '\u0a3c';
 
 /** The entries with the dots of their letters apart, as the rules see them, the longest first. */
-const entriesOf = (table: Record<string, string>) =>
+const entriesOf = (table: Record<string, string>): (readonly [word: string, written: string])[] =>
   Object.entries(table)
     .map(([word, written]) => [word.normalize('NFD'), written] as const)
     .sort(([a], [b]) => b.length - a.length);
+/** Several words that are written in another way together. */
 const PHRASES = entriesOf(lexicon.phrases);
 /** Beginnings of words. What follows is written by the rules: ਤਸਵੀਰਾਂ is تصویر + اں. */
 const STEMS = entriesOf(lexicon.stems);
@@ -76,9 +77,10 @@ function signOf(vowel: string, isLast: boolean, nasal: string | undefined): stri
 /** Signs that change the letter beside them and are no sound of their own. */
 const SILENT = [NUKTA, '੍', 'ੱ'];
 
+/** One letter of Gurmukhi. */
 function writtenAs({ letter, before, next, isLast }: Place): string {
   if (SILENT.includes(letter)) return '';
-  if (letter === 'ਹ' && before === '੍') return H;
+  if (letter === 'ਹ' && before === '੍') return BREATH;
   if (letter in LETTERS) return next === NUKTA ? DOTTED[letter] : LETTERS[letter];
   if (NASAL.test(letter)) return nasalOf(letter, next);
   if (letter in SIGNS) return signOf(letter, isLast, next);
@@ -86,10 +88,13 @@ function writtenAs({ letter, before, next, isLast }: Place): string {
   return afterVowel({ letter, before, next, isLast });
 }
 
+/** The letters of a word from `start` on. */
 function byRules(word: string, start = 0): string {
   const letters = [...word];
   const places = letters.map((letter, i) => ({
-    ...{ letter, before: letters[i - 1], next: letters[i + 1] },
+    letter,
+    before: letters[i - 1],
+    next: letters[i + 1],
     isLast: i === letters.length - 1 || (i === letters.length - 2 && NASAL.test(letters[i + 1])),
   }));
   return places.slice(start).map(writtenAs).join('');
@@ -113,6 +118,7 @@ function joined(stem: string, ending: string): string {
   return ending === 'ا' ? stem : stem.slice(0, -1) + ending;
 }
 
+/** A word as shahmukhi.json has it, or its stem with an ending, or by rules. */
 function wordOf(word: string): string {
   const known = WORDS.get(word);
   if (known) return known;
@@ -128,6 +134,7 @@ function wordOf(word: string): string {
 /** Words, also two with a hyphen: ਕਦਮ-ਕਦਮ. */
 const WORD = /\p{Script=Gurmukhi}+(?:-\p{Script=Gurmukhi}+)*/gu;
 
+/** A Punjabi text in Shahmukhi. */
 export function inShahmukhi(text: string): string {
   let written = turned(text.normalize('NFD')).replace(YOU_ARE, 'او').replace(WE_ARE, 'آں');
   for (const [phrase, instead] of PHRASES) written = written.replaceAll(phrase, instead);

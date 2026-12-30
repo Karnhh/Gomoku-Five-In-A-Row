@@ -1,3 +1,4 @@
+// The store of the deployed server: rooms and logs in MongoDB, so that every instance of the server sees the same.
 import { MongoClient, MongoServerError } from 'mongodb';
 import type { Collection, Db } from 'mongodb';
 import { DAY_MS, SECOND_MS } from '@gomoku/shared/time';
@@ -27,6 +28,7 @@ interface Collections {
   gamesV2: Collection<GameRecord>;
 }
 
+/** The names of the collections in the database. */
 const collectionsOf = (db: Db): Collections => ({
   rooms: db.collection<LiveRoom>('rooms'),
   multis: db.collection<LiveRoom>('multirooms'),
@@ -35,6 +37,7 @@ const collectionsOf = (db: Db): Collections => ({
   gamesV2: db.collection<GameRecord>('gamesV2'),
 });
 
+/** Indexes for finding rooms and games quickly, for codes that are never given twice, and for forgetting quiet rooms. */
 const createIndexes = ({ rooms, multis, events, games, gamesV2 }: Collections) =>
   Promise.all([
     ...[rooms, multis].flatMap((collection) => [
@@ -60,9 +63,9 @@ async function open(uri: string, database: string): Promise<Collections> {
     const collections = collectionsOf(client.db(database));
     await createIndexes(collections);
     return collections;
-  } catch (e) {
-    await client.close().catch(() => {});
-    throw e;
+  } catch (error) {
+    await client.close().catch(() => {}); // the first error says more
+    throw error;
   }
 }
 
@@ -80,6 +83,7 @@ export class MongoStore implements RoomStore {
     this.database = database;
   }
 
+  /** The collections, over one connection that every call shares. */
   private connect(): Promise<Collections> {
     this.pending ??= open(this.uri, this.database).catch((error: unknown) => {
       this.pending = undefined;
@@ -102,9 +106,9 @@ export class MongoStore implements RoomStore {
     try {
       await own.insertOne({ ...room });
       return true;
-    } catch (e) {
-      if (e instanceof MongoServerError && e.code === DUPLICATE_KEY) return false;
-      throw e;
+    } catch (error) {
+      if (error instanceof MongoServerError && error.code === DUPLICATE_KEY) return false;
+      throw error;
     }
   }
 
@@ -139,7 +143,7 @@ export class MongoStore implements RoomStore {
   }
 
   async watch(room: LiveRoom, { key, now, drop }: Watch): Promise<boolean> {
-    const lastPolls = drop.map((k) => [`watchers.${k}`, room.watchers?.[k]] as const);
+    const lastPolls = drop.map((gone) => [`watchers.${gone}`, room.watchers?.[gone]] as const);
     if (lastPolls.some(([, at]) => at === undefined)) return false;
     // Recheck capacity and stale entries atomically. Two new spectators may have seen the last slot.
     const count = { $size: { $objectToArray: { $ifNull: ['$watchers', {}] } } };

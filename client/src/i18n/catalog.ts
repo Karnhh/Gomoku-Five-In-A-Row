@@ -1451,8 +1451,10 @@ export const allLanguages = [
 /** The folder in locales/ that has the texts of a language. */
 export const folderOf = ({ code, texts }: Language): string => texts ?? code;
 
+/** The code of a language on this site. */
 export type Lang = (typeof allLanguages)[number]['code'];
 
+/** An entry of the catalog, by its known code. */
 export type SiteLanguage = Language & { code: Lang };
 
 /** The build and the picker must agree on which languages a visitor may load. */

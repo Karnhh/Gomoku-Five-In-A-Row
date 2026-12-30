@@ -54,6 +54,7 @@ function useTaps(onPlay: (cell: number) => void) {
   };
 }
 
+/** An invisible circle on every point that can be pressed. */
 export function BoardPoints({ cells, onPlay, onHover }: Props) {
   const taps = useTaps(onPlay);
   return cells.map((cell) => (

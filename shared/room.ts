@@ -1,14 +1,15 @@
 // Types of the two-player room API (/api/rooms), shared by the server (which
 // produces them) and the client (which renders them).
 import type { Player } from './rules.ts';
+import { SECOND_MS } from './time.ts';
 
 /** Letters and digits of room codes: no 0/O or 1/I, which are easy to confuse when read aloud. */
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /** Characters in a room code. */
 export const ROOM_CODE_LENGTH = 5;
 const ROOM_CODE = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
-/** True if `s` can be a room code (two-player or 3–8 player; both kinds share one code space). */
-export const isRoomCode = (s: string): boolean => ROOM_CODE.test(s);
+/** True if a text can be a room code (two-player or 3–8 player; both kinds share one code space). */
+export const isRoomCode = (text: string): boolean => ROOM_CODE.test(text);
 
 // Both room APIs use the same machine-readable reasons. The English message stays for older clients.
 export const ROOM_ERRORS = {
@@ -18,12 +19,24 @@ export const ROOM_ERRORS = {
 
 /** The thinking times a room or a local game may have, in minutes per player; 0 = no clock. */
 export const CLOCK_MINUTES = [0, 3, 5, 10] as const;
+/** The thinking time of a room for two unless its creator chooses another. */
+export const USUAL_MINUTES = 5;
+/** True for one of those thinking times. */
 export const isClockMinutes = (minutes: unknown): minutes is number =>
   CLOCK_MINUTES.some((option) => option === minutes);
 
-/** Who moves first, chosen by the player who creates the room. */
+/** The length of a time-out that a player may ask for, in seconds. */
+export const PAUSE_SECONDS = { min: 5, max: 60 } as const;
+/**
+ * A player or spectator whose page asked for the room within this many ms counts as online. Hidden pages ask every 3 s
+ * (client/src/online/pollPace.ts).
+ */
+export const ONLINE_WINDOW_MS = 6 * SECOND_MS;
+
 const FIRST_MOVERS = ['me', 'opponent', 'random'] as const;
+/** Who moves first, chosen by the player who creates the room. */
 export type First = (typeof FIRST_MOVERS)[number];
+/** True for one of those choices. */
 export const isFirst = (choice: unknown): choice is First => FIRST_MOVERS.some((option) => option === choice);
 /** Where a room is: waiting for players, in a game, or between games. */
 export type Status = 'waiting' | 'playing' | 'finished';

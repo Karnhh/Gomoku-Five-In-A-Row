@@ -3,20 +3,20 @@ import { search } from '@gomoku/ai/game-playing';
 import { searchMulti } from '@gomoku/ai/multiplayer';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import { isPlayer } from '@gomoku/shared/rules';
-
 import type { EngineReply, EngineRequest } from './protocol.ts';
 
-const ctx = self as unknown as {
-  postMessage(msg: EngineReply): void;
-  onmessage: ((e: MessageEvent<EngineRequest>) => void) | null;
+/** This worker, with the messages it gets and sends. */
+const worker = self as unknown as {
+  postMessage(reply: EngineReply): void;
+  onmessage: ((event: MessageEvent<EngineRequest>) => void) | null;
 };
 
-ctx.onmessage = ({ data: { id, question, options } }) => {
+worker.onmessage = ({ data: { id, question, options } }) => {
   const { board, turn, players = 2, out } = question;
-  const progress = (result: SearchResult) => ctx.postMessage({ id, done: false, result });
+  const progress = (result: SearchResult) => worker.postMessage({ id, done: false, result });
   const result =
     players === 2 && isPlayer(turn)
       ? search(board, turn, options, progress)
       : searchMulti(board, { players, turn, out }, options, progress);
-  ctx.postMessage({ id, done: true, result });
+  worker.postMessage({ id, done: true, result });
 };

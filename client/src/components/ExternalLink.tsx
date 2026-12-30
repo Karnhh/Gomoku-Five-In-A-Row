@@ -1,3 +1,4 @@
+// Links that leave the site.
 import type { ReactNode } from 'react';
 
 /** A link to another site, which opens beside this one and is not told where the visitor comes from. */

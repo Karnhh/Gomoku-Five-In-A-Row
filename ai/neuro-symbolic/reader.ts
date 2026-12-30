@@ -106,22 +106,23 @@ function extractJson(raw: string): unknown {
 
 /** The far edges of the picture: positions are normalized. */
 const PICTURE_SIZE = 1000;
-const isCoordinate = (n: unknown): boolean => typeof n === 'number' && n >= 0 && n <= PICTURE_SIZE;
-const isPoint = (p: unknown): p is Point => Array.isArray(p) && p.length === 2 && p.every(isCoordinate);
+const isCoordinate = (value: unknown): boolean => typeof value === 'number' && value >= 0 && value <= PICTURE_SIZE;
+const isPoint = (value: unknown): value is Point =>
+  Array.isArray(value) && value.length === 2 && value.every(isCoordinate);
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 /** Collects what is wrong with an answer while its parts are read. */
 class AnswerParts {
   readonly errors: string[] = [];
-  readonly #answer: Record<string, unknown>;
+  private readonly answer: Record<string, unknown>;
 
   constructor(answer: Record<string, unknown>) {
-    this.#answer = answer;
+    this.answer = answer;
   }
 
   /** The four corners, or null if one of them is missing or no point. */
   corners(): Corners | null {
-    const { corners } = this.#answer;
+    const { corners } = this.answer;
     if (!isObject(corners)) {
       this.errors.push('The JSON has no "corners" object.');
       return null;
@@ -137,8 +138,9 @@ class AnswerParts {
     return { topLeft, topRight, bottomRight, bottomLeft };
   }
 
+  /** The stones of one color; what is no point goes to `errors`. */
   stones(color: 'black' | 'white'): Point[] {
-    const list = this.#answer[color];
+    const list = this.answer[color];
     if (!Array.isArray(list)) {
       this.errors.push(`The JSON has no "${color}" list (use [] if there are no ${color} stones).`);
       return [];
@@ -175,18 +177,26 @@ export function parseReading(raw: string): Gate1 {
 /** How a stone of each color, or none, is written in the rows of a board. */
 const MARKS: Readonly<Record<number, string>> = { [EMPTY]: '.', [BLACK]: 'X', [WHITE]: 'O' };
 const STONES: Readonly<Record<string, number>> = { '.': EMPTY, X: BLACK, O: WHITE };
+/** One row of a board in such marks. */
+const ROW = new RegExp(`^[.XO]{${SIZE}}$`);
 
 /** A board as 15 lines of ".", "X" (black) and "O" (white): the experiment's answer files and "Copy as text". */
 export function boardToRows(board: Board): string[] {
-  const row = (r: number) => Array.from({ length: SIZE }, (_, c) => MARKS[board[idx(r, c)]] ?? MARKS[EMPTY]).join('');
-  return Array.from({ length: SIZE }, (_, r) => row(r));
+  const markAt = (row: number, col: number) => MARKS[board[idx(row, col)]] ?? MARKS[EMPTY];
+  return Array.from({ length: SIZE }, (_row, row) =>
+    Array.from({ length: SIZE }, (_col, col) => markAt(row, col)).join(''),
+  );
 }
 
 /** The reverse of boardToRows; null if the text is not 15 lines of 15 such characters. */
 export function rowsToBoard(rows: string[]): number[] | null {
   const lines = rows.map((line) => line.replace(/\s/g, '')).filter(Boolean);
-  if (lines.length !== SIZE || lines.some((line) => !/^[.XO]{15}$/.test(line))) return null;
+  if (lines.length !== SIZE || lines.some((line) => !ROW.test(line))) return null;
   const board = emptyBoard();
-  lines.forEach((line, r) => [...line].forEach((mark, c) => (board[idx(r, c)] = STONES[mark])));
+  lines.forEach((line, row) => {
+    [...line].forEach((mark, col) => {
+      board[idx(row, col)] = STONES[mark];
+    });
+  });
   return board;
 }

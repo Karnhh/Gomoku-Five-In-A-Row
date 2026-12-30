@@ -1,6 +1,7 @@
 // Resolve the saved theme and apply it to the page and browser chrome.
 import { reducedMotion } from './reducedMotion.ts';
 
+/** Where the browser keeps the choice. */
 const THEME_STORAGE_KEY = 'gomoku-theme';
 
 /** The user's preference. The system option resolves to light or dark at runtime. */
@@ -23,8 +24,10 @@ export const darkScreen = window.matchMedia('(prefers-color-scheme: dark)');
 /** What the browser draws around the page, for a light and for a dark one. */
 const CHROME_COLORS = { light: '#f8f5ed', dark: '#161617' };
 
+/** What the device is set to. */
 const systemTheme = () => (darkScreen.matches ? 'dark' : 'light');
 
+/** The change of theme that is being shown. */
 let currentTransition: ViewTransition | undefined;
 
 /** Apply the palette, optionally animating from the button that triggered the change. */

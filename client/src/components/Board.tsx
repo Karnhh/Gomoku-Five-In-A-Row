@@ -8,7 +8,7 @@ import { cx } from '../cx.ts';
 import type { View } from '../data/positions.ts';
 import { stoneName } from '../data/stones.ts';
 import { useLang } from '../i18n/index.tsx';
-import { viewBoxOf, xOf, yOf } from './boardGeometry.ts';
+import { RADIUS, viewBoxOf, xOf, yOf } from './boardGeometry.ts';
 import { BoardGrid } from './BoardGrid.tsx';
 import { Heat, LastMove, MarkSign, Stone, Victory } from './BoardMarks.tsx';
 import type { HeatCell, Mark } from './BoardMarks.tsx';
@@ -25,6 +25,7 @@ export interface Ghost {
   text?: string;
 }
 
+/** What a board shows, and what a tap on it does. */
 interface Props {
   board: BoardData;
   /** called with the cell tapped; without it the board is a picture */
@@ -59,11 +60,12 @@ interface Props {
   stoneNumbers?: boolean;
 }
 
+/** The board itself; the page uses it through memo(), see below. */
 function Board(props: Props) {
   const { t } = useLang();
-  const { board, onPlay, lastMove, pending, view, clickOccupied, hoverColor, stoneNumbers } = props;
+  const { board, onPlay, lastMove, pending, view, clickOccupied = false, hoverColor, stoneNumbers } = props;
   const { coords = true, label = t('common.board') } = props;
-  const isOpen = (cell: number) => board[cell] === EMPTY || !!clickOccupied;
+  const isOpen = (cell: number) => board[cell] === EMPTY || clickOccupied;
   const keys = useBoardKeys({
     start: lastMove,
     view,
@@ -115,7 +117,7 @@ function Pointed({
       {!!hoverColor && hovered !== null && (
         <Stone key={`hover-${hovered}`} cell={hovered} color={hoverColor} state="hover-ghost" />
       )}
-      {focus !== null && <circle className="kbd-focus" cx={xOf(focus)} cy={yOf(focus)} r={15} />}
+      {focus !== null && <circle className="kbd-focus" cx={xOf(focus)} cy={yOf(focus)} r={RADIUS.focus} />}
     </>
   );
 }
@@ -129,7 +131,7 @@ function Stones({ board, dots, heat, winLine, lastMove, ghosts, pending, stoneNu
   return (
     <>
       {dots?.map((cell) => (
-        <circle key={cell} className="goban-dot" cx={xOf(cell)} cy={yOf(cell)} r={5} />
+        <circle key={cell} className="goban-dot" cx={xOf(cell)} cy={yOf(cell)} r={RADIUS.dot} />
       ))}
       {heat?.map((suggestion) => (
         <Heat key={suggestion.cell} {...suggestion} />

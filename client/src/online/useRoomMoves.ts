@@ -1,3 +1,4 @@
+// Moves and advice in a room.
 import { useLayoutEffect, useState } from 'react';
 import type { MultiRoomView } from '@gomoku/shared/multiroom';
 import type { AdviceInfo, RoomView } from '@gomoku/shared/room';

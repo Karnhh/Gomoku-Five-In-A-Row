@@ -46,6 +46,7 @@ class Letters:
         return self.glyphs[self.names[ord(character)]]
 
     def middle(self, character):
+        """The middle of a letter, from the left edge of its room."""
         pen = BoundsPen(self.glyphs)
         self[character].draw(pen)
         return (pen.bounds[0] + pen.bounds[2]) / 2
@@ -70,6 +71,7 @@ class Letters:
 
 
 def build(weight):
+    """One weight of the font."""
     site, font, joins = Letters(weight), Font('Marked Letters', weight, SOURCE), []
     sans = Letters(weight, 'ibm-plex-sans')
     for letter, dotted in DOTTED.items():

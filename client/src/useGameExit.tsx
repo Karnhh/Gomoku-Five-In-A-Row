@@ -1,3 +1,4 @@
+// Nobody loses a game by accident: whoever is about to leave one is asked first.
 import { useCallback, useEffect, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
 import type { BlockerFunction } from 'react-router-dom';
@@ -27,21 +28,26 @@ export function useGameExit(inProgress: boolean) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [inProgress]);
 
+  /** Goes on with `next`, after a question if a game is on. */
   function requestExit(next: () => void) {
     if (inProgress) setAction(() => next);
     else next();
   }
 
+  /** The answer to the question. */
   function decide(leave: boolean) {
     setAction(null);
     if (blocker.state === 'blocked') {
       if (leave) blocker.proceed();
       else blocker.reset();
-    } else if (leave) action?.();
+    } else if (leave) {
+      action?.();
+    }
   }
 
   const title = t('common.leaveThisGame');
-  const exitDialog = (action || blocker.state === 'blocked') && (
+  const isAsking = action !== null || blocker.state === 'blocked';
+  const exitDialog = isAsking && (
     <Modal className="exit-dialog" label={title} description="exit-message" onCancel={() => decide(false)}>
       <h2>{title}</h2>
       <p id="exit-message">{t('common.leavingNowWillDiscardYour')}</p>

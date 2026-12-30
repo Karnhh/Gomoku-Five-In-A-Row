@@ -1,3 +1,4 @@
+// The scenery inspector (/admin), which the real site does not have.
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLang } from '../i18n/index.tsx';
@@ -45,6 +46,7 @@ interface ToolsProps {
   onClose: () => void;
 }
 
+/** The buttons for every scene. */
 function SceneTools({ current, onChoose, onClose }: ToolsProps) {
   const { t } = useLang();
   const { names, festivalNames } = useSceneLabels();
@@ -91,6 +93,7 @@ interface ScenesProps<Scene extends string> {
   onChoose: (scene: Scene) => void;
 }
 
+/** The buttons for the seasons, or for the festivals. */
 function Scenes<Scene extends string>({ title, scenes, names, current, onChoose }: ScenesProps<Scene>) {
   return (
     <fieldset>

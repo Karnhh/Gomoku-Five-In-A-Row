@@ -43,6 +43,7 @@ function withdrawalOf({ you, status, rematchBy, ready, game }: RoomView, { send 
   return () => send((seat) => sendReady(seat, false, wantsRematch ? game + 1 : game));
 }
 
+/** The room with its board, its two players and everything they can do. */
 function TwoPlayerRoom({ code, room, now, connection }: RoomProps<RoomView>) {
   const { t, lang } = useLang();
   const { you, status, moves } = room;
@@ -111,6 +112,7 @@ function TwoPlayerRoom({ code, room, now, connection }: RoomProps<RoomView>) {
   );
 }
 
+/** What the parts of the page need. */
 type Shown = Pick<RoomProps<RoomView>, 'room' | 'connection'>;
 
 /** Who is ready for the first game. */
@@ -148,7 +150,7 @@ function Requests({ room, pause, connection, onCancelRematch }: RequestsProps) {
           key={room.game}
           room={room}
           you={you}
-          hasPause={!!pause}
+          hasPause={pause !== null}
           pauseSeconds={pauseSeconds}
           onPauseSeconds={setPauseSeconds}
           connection={connection}

@@ -28,8 +28,10 @@ test('counts in twenties, with a sign for each place', () => {
   assert.equal(mayaNumber(225), '𝋫𝋥'); // 11 × 20 + 5
   assert.equal(mayaNumber(8_000), '𝋡𝋠𝋠𝋠');
   assert.equal(mayaNumber(-3), '−𝋣');
-  const value = (signs: string) => [...signs].reduce((sum, sign) => sum * 20 + sign.codePointAt(0)! - 0x1d2e0, 0);
-  for (const n of [...Array(8_100).keys(), 159_999, 160_000, 549_946]) assert.equal(value(mayaNumber(n)), n);
+  const valueOf = (signs: string) => [...signs].reduce((sum, sign) => sum * 20 + sign.codePointAt(0)! - 0x1d2e0, 0);
+  for (const value of [...Array(8_100).keys(), 159_999, 160_000, 549_946]) {
+    assert.equal(valueOf(mayaNumber(value)), value);
+  }
 });
 
 test('writes what is less than one in twentieths', () => {
@@ -58,8 +60,9 @@ test('spells a word by its syllables', () => {
     ['ti’its’', 'ti-i-ts’i'],
     ['p’iis', 'pi-si'],
     ['internet', 'i-ni-te-le-ne-te'],
-  ])
+  ]) {
     assert.equal(read(spell(word)), signs);
+  }
 });
 
 test('keeps names, formulas and values, and ends a sentence with a dot in the middle', () => {
@@ -71,8 +74,9 @@ test('keeps names, formulas and values, and ends a sentence with a dot in the mi
 });
 
 test('the texts in glyphs are those of Yucatec Maya', () => {
-  for (const [file, texts] of inGlyphs())
+  for (const [file, texts] of inGlyphs()) {
     assert.deepEqual(readTexts(`yua-Maya/${file}`), texts, `${file}: run client/src/i18n/maya/write.ts`);
+  }
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
@@ -81,15 +85,17 @@ test('no text is left in letters, except the names and formulas Persian keeps to
 
 test('the texts consist of whole syllables', () => {
   const known = new Set(syllables.map(([consonant, vowel]) => consonant + vowel));
-  for (const [key, text] of textsOf('yua-Maya'))
-    for (const word of text.match(SIGNS) ?? [])
+  for (const [key, text] of textsOf('yua-Maya')) {
+    for (const word of text.match(SIGNS) ?? []) {
       for (const syllable of read(word).split('-')) assert.ok(known.has(syllable), `${key}: ${syllable}`);
+    }
+  }
 });
 
 test('both weights of the font have every letter and digit, and a picture shows the signs', () => {
   const picture = readFileSync(new URL('./maya/font/signs.svg', import.meta.url), 'utf8');
   const letters = new Set(syllables.flatMap(([consonant, vowel]) => [...signOf(consonant, vowel)]));
-  const digits = Array.from({ length: 20 }, (_, n) => mayaNumber(n));
+  const digits = Array.from({ length: 20 }, (_, value) => mayaNumber(value));
   for (const weight of [400, 700]) {
     const font = charactersOf(readFileSync(new URL(`./maya/maya-blocks-${weight}.woff2`, import.meta.url)));
     for (const sign of [' ', '\u00a0', ...letters, ...digits]) assert.ok(font.has(sign.codePointAt(0)!), sign);

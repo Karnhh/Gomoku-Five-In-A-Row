@@ -32,6 +32,7 @@ type TranslateRich = (key: MessageKey, values?: Record<string, ReactNode>) => Re
 /** The parts a page waited for in vain, and why. Without this it would ask for them again, over and over. */
 const failures = new Map<string, unknown>();
 
+/** The text with this name, still with its marks. Throws while it is on its way: see Suspense. */
 function message(lang: Lang, key: MessageKey): string {
   const part = partOf(key);
   const texts = messages.get(lang, part);
@@ -42,10 +43,11 @@ function message(lang: Lang, key: MessageKey): string {
   throw messages.load(lang, part).catch((error) => void failures.set(id, error));
 }
 
-// Numbers come back glued to their units ("5 ตัว", "15 × 15"), so no line breaks between them.
+/** A finished text. Its numbers are glued to their units ("5 ตัว", "15 × 15"), so that no line breaks between them. */
 const translate = (lang: Lang, key: MessageKey, values: Values = {}) =>
   keepTogether(format(message(lang, key), values, lang), lang);
 
+/** The same with elements in it. */
 function translateRich(lang: Lang, key: MessageKey, values: Record<string, ReactNode> = {}): ReactNode {
   const glue = (parts: ReactNode[]) =>
     parts.map((part) => (typeof part === 'string' ? keepTogether(part, lang) : part));
@@ -53,7 +55,13 @@ function translateRich(lang: Lang, key: MessageKey, values: Record<string, React
   return createElement(Fragment, null, ...glue(formatParts<ReactNode>(message(lang, key), values, lang, bold)));
 }
 
-const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'en-US', setLang: () => {} });
+interface CurrentLanguage {
+  lang: Lang;
+  /** Changes the page to another language as soon as its texts are here, and remembers it. */
+  setLang: (next: Lang) => void;
+}
+
+const LanguageContext = createContext<CurrentLanguage>({ lang: 'en-US', setLang: () => {} });
 
 /** Holds the current language for everything inside it, and keeps the page's language, direction and title in step. */
 export function LangProvider({ initial, children }: { initial: Lang; children: ReactNode }) {
@@ -92,7 +100,7 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
   }, []);
 
   const value = useMemo(() => ({ lang, setLang }), [lang, setLang]);
-  return <LangCtx.Provider value={value}>{children}</LangCtx.Provider>;
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 /**
@@ -104,10 +112,10 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
  *   list(['2', '3'])                              2, 3 with the comma of the language
  */
 export function useLang() {
-  const { lang, setLang } = useContext(LangCtx);
+  const { lang, setLang } = useContext(LanguageContext);
   const t: Translate = useCallback((key, values) => translate(lang, key, values), [lang]);
   const rich: TranslateRich = useCallback((key, values) => translateRich(lang, key, values), [lang]);
-  const num = useCallback((n: number, decimals?: number) => writeNumber(n, lang, decimals), [lang]);
+  const num = useCallback((value: number, decimals?: number) => writeNumber(value, lang, decimals), [lang]);
   const list = useCallback((items: readonly string[]) => writeList(items, lang), [lang]);
   return { lang, setLang, t, rich, num, list };
 }

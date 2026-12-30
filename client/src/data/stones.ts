@@ -20,18 +20,18 @@ const STONE_NAMES: readonly MessageKey[] = [
   'common.cyan',
 ];
 
-/** The name of the color of player p's stones (1–8). */
-export const stoneName = (p: number): MessageKey => STONE_NAMES[p - 1];
+/** The name of the color of a player's stones (1–8). */
+export const stoneName = (player: number): MessageKey => STONE_NAMES[player - 1];
 
-/** White, orange and cyan. */
+/** The players with white, orange and cyan stones. */
 const LIGHT_STONES = [WHITE, 7, 8];
 
 /** Light stones get dark marks and numbers on them; the others get white ones. */
-export const isLightStone = (p: number): boolean => LIGHT_STONES.includes(p);
+export const isLightStone = (player: number): boolean => LIGHT_STONES.includes(player);
 
-/** CSS class of player p's stones: black and white as before, p3…p8 for the rest. */
-export function stoneClass(p: number): string {
-  if (p === BLACK) return 'black';
-  if (p === WHITE) return 'white';
-  return cx('color', `p${p}`, isLightStone(p) && 'light');
+/** CSS class of a player's stones: black and white as before, p3…p8 for the rest. */
+export function stoneClass(player: number): string {
+  if (player === BLACK) return 'black';
+  if (player === WHITE) return 'white';
+  return cx('color', `p${player}`, isLightStone(player) && 'light');
 }

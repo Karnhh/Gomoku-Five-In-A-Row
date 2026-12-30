@@ -14,6 +14,7 @@ const plain = (word: string): string =>
     .replace(/ؤ/g, 'و')
     .replace(/[ئى]/g, 'ي');
 
+/** Writes the Arabic words of a text letter by letter. `finish` changes a word as a whole. */
 const speller =
   (letters: Map<string, string>, finish: (word: string) => string = (word) => word) =>
   (text: string): string =>
@@ -21,18 +22,24 @@ const speller =
 
 /** Scripts without a comma of their own use the one of Latin letters today. */
 const LATIN_MARKS: Record<string, string> = { '،': ',', '؛': ';', '؟': '?' };
+
+/** A text with these marks. */
 export const withLatinMarks = (text: string): string => text.replace(/[،؛؟]/g, (mark) => LATIN_MARKS[mark]);
 
+/** The dot above a letter. */
 const DOT = '\u05c4';
 const HEBREW = inRows(
   'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه ة و ي',
   `א ב ת ת${DOT} ג ח כ${DOT} ד ד${DOT} ר ז ס ש צ צ${DOT} ט ט${DOT} ע ג${DOT} פ ק כ ל מ נ ה ה ו י`,
 );
+/** The shapes at the end of a word. */
 const HEBREW_ENDS = inRows('כ מ נ פ צ', 'ך ם ן ף ץ');
 /** Judeo-Arabic. A dot marks the Arabic letters Hebrew lacks, as the dot of the Arabic letter does. */
 const hebrew = speller(HEBREW, (word) =>
   word.replace(/([כמנפצ])(\u05c4?)$/, (_, letter: string, dot: string) => signFor(letter, HEBREW_ENDS) + dot),
 );
+
+/** An Arabic text in Hebrew letters. */
 export const inHebrew = (text: string): string => withLatinMarks(hebrew(text));
 
 /** The dot under a letter that is spoken with more breath. */
@@ -52,6 +59,8 @@ const samaritan = speller(
     'ࠀ ࠁ ࠕ ࠕ ࠂ ࠇ ࠊ ࠃ ࠃ ࠓ ࠆ ࠎ ࠔ ࠑ ࠑ ࠈ ࠈ ࠏ ࠂ ࠐ ࠒ ࠊ ࠋ ࠌ ࠍ ࠄ ࠄ ࠅ ࠉ',
   ),
 );
+
+/** An Arabic text in Samaritan letters. */
 export const inSamaritan = (text: string): string => withLatinMarks(samaritan(text));
 
 /** Kufic. Without dots several letters look alike, and a reader knows the word from the others around it. */

@@ -26,6 +26,7 @@ interface Props {
   onFollow: () => void;
 }
 
+/** The tree, how wide it is, and the line in it that is chosen. */
 export function TreePanel({ position: { board, turn }, width, onWidth, path, onPath, onFollow }: Props) {
   const { t, num } = useLang();
   // built on this thread, so only while its tab is open
@@ -36,9 +37,9 @@ export function TreePanel({ position: { board, turn }, width, onWidth, path, onP
         <div className="field-inline">
           <span className="field-label">{t('analyze.movesPerNode')}</span>
           <SlidingChoices className="small" role="group" aria-label={t('analyze.movesPerNode')}>
-            {WIDTHS.map((n) => (
-              <button key={n} aria-pressed={width === n} onClick={() => onWidth(n)}>
-                {num(n)}
+            {WIDTHS.map((moves) => (
+              <button key={moves} aria-pressed={width === moves} onClick={() => onWidth(moves)}>
+                {num(moves)}
               </button>
             ))}
           </SlidingChoices>
@@ -70,6 +71,7 @@ export function TreePanel({ position: { board, turn }, width, onWidth, path, onP
   );
 }
 
+/** What the signs in the tree mean. */
 function Legend({ turn }: { turn: Player }) {
   const { t } = useLang();
   const colorName = useColorName();
@@ -90,6 +92,7 @@ function Legend({ turn }: { turn: Player }) {
   );
 }
 
+/** How much of the tree was looked at. */
 function Totals({ tree: { evaluated, leaves, pruned, root } }: { tree: SubTree }) {
   const { t, num } = useLang();
   return (

@@ -1,5 +1,5 @@
-/* What the letters of a language ask of every page. catalog.ts gives each language its traits, and the page carries them
-   (markPage.ts). The traits of tables, of the ways to play and of the header are in the stylesheets of those. */
+/* What the letters of a language ask of every page. catalog.ts gives each language its traits, and the page carries
+   them (markPage.ts). The traits of tables, of the ways to play and of the header are in the stylesheets of those. */
 
 /* The tight spacing of Latin headings makes round and square letters touch, and any space tears apart what joins. */
 :is([data-traits~='natural-spacing'], [dir='rtl'])
@@ -52,8 +52,8 @@
     }
   }
 }
-/* No browser knows where to divide a word in runes. Carvers went on around the corner wherever it was. In the letters of
-   Wulfila "a million times a million times" would not fit a table either. */
+/* No browser knows where to divide a word in runes. Carvers went on around the corner wherever it was. In the letters
+   of Wulfila "a million times a million times" would not fit a table either. */
 @media (max-width: 700px) {
   [data-traits~='wrapped-tables'] .data-table :is(th, td) {
     min-width: 3.6em;

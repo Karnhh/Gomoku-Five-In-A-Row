@@ -45,17 +45,21 @@ function loadFonts(letters: string): Promise<unknown> {
   );
 }
 
+/** Waits for the next 'load' event of a file or of the window. */
+const loaded = (target: EventTarget): Promise<Event> =>
+  new Promise((done) => {
+    target.addEventListener('load', done, { once: true });
+  });
+
 /**
  * Safari can run this file before the stylesheet has arrived. Until then the browser knows none of the
  * fonts, so loading them does nothing, and text measured to fit a line gets the wrong width.
  */
 function stylesheet(): Promise<unknown> {
-  const late = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter((l) => !l.sheet);
+  const late = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter((link) => !link.sheet);
   if (!late.length || document.readyState === 'complete') return Promise.resolve();
-  const arrived = late.map((l) => new Promise((done) => l.addEventListener('load', done, { once: true })));
   // the window's own event comes last, also when the file could not be loaded
-  const over = new Promise((done) => window.addEventListener('load', done, { once: true }));
-  return Promise.race([Promise.all(arrived), over]);
+  return Promise.race([Promise.all(late.map(loaded)), loaded(window)]);
 }
 
 /** Give up waiting after this long: a slow network still gets a page, with a font swap at worst. */
@@ -63,11 +67,19 @@ const MAX_WAIT_MS = 600;
 /** The Thai and Latin letters, which any page can show, are fetched this long after the first drawing. */
 const OTHER_LETTERS_AFTER_MS = 1500;
 
+/** The element of index.html that the app fills. */
+function rootElement(): HTMLElement {
+  const root = document.getElementById('root');
+  if (!root) throw new Error('index.html has no #root');
+  return root;
+}
+
+/** Draws the app, and fetches what the other pages need once that is done. */
 function start(initial: Lang) {
   document.documentElement.dir = direction(initial); // before the first drawing, not after it
   // A data router can block Back and Forward as well as in-app links during a game.
   const router = createBrowserRouter([{ path: '*', element: <App />, errorElement: <PageProblem /> }]);
-  ReactDOM.createRoot(document.getElementById('root')!).render(
+  ReactDOM.createRoot(rootElement()).render(
     <React.StrictMode>
       <LangProvider initial={initial}>
         <RouterProvider router={router} />
@@ -102,12 +114,16 @@ void Promise.all([
   styled,
   Promise.race([
     Promise.all([fonts, preloadPage(location.pathname, initial)]),
-    styled.then(() => new Promise((done) => setTimeout(done, MAX_WAIT_MS))),
+    styled.then(
+      () =>
+        new Promise((done) => {
+          setTimeout(done, MAX_WAIT_MS);
+        }),
+    ),
   ]),
 ]).then(
   ([lang]) => start(lang),
   () => {
-    document.getElementById('root')!.textContent =
-      'โหลดหน้าเว็บไม่สำเร็จ ลองโหลดใหม่ · Could not load the page. Reload to try again.';
+    rootElement().textContent = 'โหลดหน้าเว็บไม่สำเร็จ ลองโหลดใหม่ · Could not load the page. Reload to try again.';
   },
 );

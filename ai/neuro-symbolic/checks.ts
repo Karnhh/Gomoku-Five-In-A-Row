@@ -29,6 +29,7 @@ export interface PositionFacts {
 /** Result of gate 3: the facts of a possible position, or the rules it breaks. */
 export type Gate3 = { ok: true; facts: PositionFacts } | { ok: false; errors: string[] };
 
+/** The points where a player has a stone. */
 const stonesOf = (board: Board, player: Player): number[] => ALL_CELLS.filter((cell) => board[cell] === player);
 
 /** Rule: black moves first and the players alternate, so black has as many stones as white, or one more. */
@@ -49,12 +50,15 @@ function fiveError(board: Board, blacks: number[], whites: number[]): string | n
   const hasFive = (stones: number[]) => stones.some((cell) => winningLine(board, cell));
   const blackFive = hasFive(blacks);
   const whiteFive = hasFive(whites);
-  if (blackFive && whiteFive)
+  if (blackFive && whiteFive) {
     return 'Both black and white have five in a row. That is impossible: the game ends as soon as one side makes five.';
-  if (blackFive && black !== white + 1)
+  }
+  if (blackFive && black !== white + 1) {
     return `Black has five in a row, so black made the last move and must have one stone more than white, but the reading has ${black} black and ${white} white.`;
-  if (whiteFive && black !== white)
+  }
+  if (whiteFive && black !== white) {
     return `White has five in a row, so white made the last move and must have as many stones as black, but the reading has ${black} black and ${white} white.`;
+  }
   return null;
 }
 

@@ -1,6 +1,6 @@
-/* Santali in the letters of Odisha. Every current system has a font for its letters, so nobody downloads one: many readers have a slow connection.
-   Only where there is none (some Linux) the browser fetches Noto Sans Oriya from this site. Latin letters and signs
-   keep the site's font. */
+/* Santali in the letters of Odisha. Every current system has a font for its letters, so nobody downloads one: many
+   readers have a slow connection. Only where there is none (some Linux) the browser fetches Noto Sans Oriya from this
+   site. Latin letters and signs keep the site's font. */
 [lang='sat-Orya'] {
   --font: 'Odia', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Odia', ui-monospace, Menlo, Consolas, monospace;

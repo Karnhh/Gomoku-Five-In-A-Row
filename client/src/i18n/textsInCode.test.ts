@@ -15,18 +15,21 @@ const callee = (node: ts.Node) =>
 /** <b>{t('a')}</b> {t('b')}: a sentence in pieces, whose words no language can put in another order. */
 function splitSentence(node: ts.Node): boolean {
   if (!ts.isJsxElement(node) && !ts.isJsxFragment(node)) return false;
-  const parts = node.children.filter((c) => {
-    const inner = ts.isJsxExpression(c) ? c.expression : undefined;
-    return !(ts.isJsxText(c) ? !c.text.trim() : inner && ts.isStringLiteral(inner) && !inner.text.trim());
+  const parts = node.children.filter((child) => {
+    const inner = ts.isJsxExpression(child) ? child.expression : undefined;
+    return !(ts.isJsxText(child) ? !child.text.trim() : inner && ts.isStringLiteral(inner) && !inner.text.trim());
   });
-  const text = (c?: ts.Node) =>
-    !!c && ts.isJsxExpression(c) && !!c.expression && ['t', 'rich'].includes(callee(c.expression) ?? '');
-  const inline = (c: ts.Node) => {
-    if (ts.isJsxSelfClosingElement(c)) return c.tagName.getText() === 'U';
-    if (!ts.isJsxElement(c) || !/^(b|i|strong|em)$/.test(c.openingElement.tagName.getText())) return false;
-    return c.children.some((inner) => text(inner) || (ts.isJsxText(inner) && /\p{L}/u.test(inner.text)));
+  const text = (child?: ts.Node) =>
+    !!child &&
+    ts.isJsxExpression(child) &&
+    !!child.expression &&
+    ['t', 'rich'].includes(callee(child.expression) ?? '');
+  const inline = (child: ts.Node) => {
+    if (ts.isJsxSelfClosingElement(child)) return child.tagName.getText() === 'U';
+    if (!ts.isJsxElement(child) || !/^(b|i|strong|em)$/.test(child.openingElement.tagName.getText())) return false;
+    return child.children.some((inner) => text(inner) || (ts.isJsxText(inner) && /\p{L}/u.test(inner.text)));
   };
-  return parts.some((c, i) => inline(c) && (text(parts[i - 1]) || text(parts[i + 1])));
+  return parts.some((child, i) => inline(child) && (text(parts[i - 1]) || text(parts[i + 1])));
 }
 
 /** Names and terms that stay the same in every language. */
@@ -83,8 +86,9 @@ test('the code uses every text, whole, and passes the values it needs', () => {
     const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
     for (const node of partsOf(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, kind))) {
       if (ts.isStringLiteral(node) && english.has(node.text)) used.add(node.text);
-      if (file !== 'pages/References.tsx')
+      if (file !== 'pages/References.tsx') {
         assert.ok(!untranslated(node), `${file}: move to the language files: ${node.getText().trim()}`);
+      }
       assert.ok(!splitSentence(node), `${file}: use one text and rich() for\n${node.getText()}`);
       if (ts.isCallExpression(node) && ['t', 'rich'].includes(callee(node) ?? '')) checkCall(node, file);
     }

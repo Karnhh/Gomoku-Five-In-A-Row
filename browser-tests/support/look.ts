@@ -12,7 +12,12 @@ import { LINES } from './lines.ts';
  * was started: the page answers, but what waits for a picture, such as a ResizeObserver, waits too.
  */
 export const drawn = (page: Page) =>
-  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(done));
+      }),
+  );
 
 /** Wait until a page has its content and its fonts. */
 export async function settled(page: Page): Promise<void> {
@@ -32,6 +37,7 @@ export const unfold = (page: Page) =>
 const expectNone = (page: Page, check: Check, where: string) =>
   expect.poll(() => faultsIn(page, check), { message: where, timeout: 3000 }).toEqual([]);
 
+/** No text is cut off, covered or outside the page, and no button lies over another one. */
 export async function expectGoodLayout(page: Page, where: string): Promise<void> {
   await drawn(page);
   await expectNone(page, LAYOUT, where);
@@ -43,6 +49,7 @@ export async function expectGoodLines(page: Page, where: string): Promise<void> 
   await expectNone(page, LINES, where);
 }
 
+/** Every text stands out from what is behind it. */
 export async function expectReadableColors(page: Page, where: string): Promise<void> {
   await expectNone(page, CONTRAST, where);
 }
@@ -51,30 +58,32 @@ export async function expectReadableColors(page: Page, where: string): Promise<v
 export async function expectWholeLetters(page: Page, where: string): Promise<void> {
   const boxes = await page.evaluateHandle(() =>
     [...document.querySelectorAll<HTMLElement>('body *')].filter(
-      (e) => getComputedStyle(e).textOverflow === 'ellipsis' && e.checkVisibility() && e.innerText.trim(),
+      (element) =>
+        getComputedStyle(element).textOverflow === 'ellipsis' && element.checkVisibility() && element.innerText.trim(),
     ),
   );
   const count = await boxes.evaluate((all) => all.length);
   expect(count, `${where}: boxes that shorten a text`).toBeGreaterThan(0);
-  for (let i = 0; i < count; i += 1)
-    await expectWholeFeet(page, await boxes.evaluateHandle((all, n) => all[n], i), where);
+  for (let i = 0; i < count; i += 1) {
+    await expectWholeFeet(page, await boxes.evaluateHandle((all, nth) => all[nth], i), where);
+  }
 }
 
 /**
  * Too little is lost to measure, so this compares pictures: as it is, and with the letters let out of the box.
  */
 async function expectWholeFeet(page: Page, box: ElementHandle<HTMLElement>, where: string): Promise<void> {
-  if (await box.evaluate((e) => getComputedStyle(e).overflowY === 'visible')) return; // cuts sideways only
+  if (await box.evaluate((element) => getComputedStyle(element).overflowY === 'visible')) return; // cuts sideways only
   // to the middle of the screen, where the pictures have room above and below it
-  await box.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await box.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   const place = await box.boundingBox();
   if (!place || place.height < 6) return; // only for screen readers
   // again if something else changed there between the pictures
   await expect(async () => {
     const now = await edgesOf(page, place);
-    await box.evaluate((e) => e.style.setProperty('overflow', 'clip visible', 'important'));
+    await box.evaluate((element) => element.style.setProperty('overflow', 'clip visible', 'important'));
     const whole = await edgesOf(page, place);
-    await box.evaluate((e) => e.style.removeProperty('overflow'));
+    await box.evaluate((element) => element.style.removeProperty('overflow'));
     const lost = await page.evaluate(differentPixels, [now, whole]);
     expect(lost, `${where}: pixels cut off "${await box.innerText()}"`).toBe(0);
   }).toPass({ timeout: 5000 });
@@ -86,7 +95,7 @@ export async function expectWholePlaceholder(page: Page, field: Locator, where: 
   const now = await picture();
   const style = await page.addStyleTag({ content: '::placeholder { overflow: visible !important }' });
   const whole = await picture();
-  await style.evaluate((e) => (e as Element).remove());
+  await style.evaluate((element) => (element as Element).remove());
   expect(await page.evaluate(differentPixels, [now, whole]), `${where}: pixels cut off`).toBe(0);
 }
 
@@ -106,7 +115,7 @@ async function edgesOf(page: Page, { x, y, width, height }: Box): Promise<string
 /** How many pixels differ clearly; browsers do not draw the same letter twice in quite the same shades. */
 async function differentPixels([before, after]: string[][]): Promise<number> {
   const pixels = async (picture: string) => {
-    const bytes = Uint8Array.from(atob(picture), (c) => c.charCodeAt(0));
+    const bytes = Uint8Array.from(atob(picture), (char) => char.charCodeAt(0));
     const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
     const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
     canvas.drawImage(image, 0, 0);
@@ -115,8 +124,9 @@ async function differentPixels([before, after]: string[][]): Promise<number> {
   let different = 0;
   for (let i = 0; i < before.length; i += 1) {
     const [a, b] = [await pixels(before[i]), await pixels(after[i])];
-    for (let p = 0; p < a.length; p += 4)
-      if ([0, 1, 2].some((color) => Math.abs(a[p + color] - b[p + color]) > 64)) different += 1;
+    for (let at = 0; at < a.length; at += 4) {
+      if ([0, 1, 2].some((color) => Math.abs(a[at + color] - b[at + color]) > 64)) different += 1;
+    }
   }
   return different;
 }

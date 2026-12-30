@@ -1,3 +1,4 @@
+// The state of the import card: the picture, the camera and the request that is on its way.
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { SECOND_MS } from '@gomoku/shared/time';
 import { useUnsavedWork } from '../newVersion.ts';
@@ -97,7 +98,15 @@ export function usePictureImport(isOpen: boolean, dropped?: File) {
   }
 
   return {
-    ...{ status, retry, camera, setCamera, phase, busy, error, take, read },
+    status,
+    retry,
+    camera,
+    setCamera,
+    phase,
+    busy,
+    error,
+    take,
+    read,
     picture: selection?.picture,
     result: selection?.reading?.result ?? null,
     zoomed: selection?.zoomed ?? false,

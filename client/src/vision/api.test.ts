@@ -31,10 +31,11 @@ test('invalid readings cannot reach the board or details view', async (t) => {
   t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) =>
     Response.json(init.method === 'POST' ? malformed.shift() : { vision: 'mock' }),
   );
-  for (let i = malformed.length; i > 0; i--)
+  for (let i = malformed.length; i > 0; i--) {
     await assert.rejects(readBoardFromPicture({ image: 'fixture', previous: null, expectedMode: 'mock' }), {
       status: 502,
     });
+  }
 });
 
 test('unavailable status is retried and never mistaken for off', async (t) => {
@@ -46,8 +47,9 @@ test('unavailable status is retried and never mistaken for off', async (t) => {
     Response.json({ vision: 'gemini', visionRestricted: true }),
   ];
   t.mock.method(globalThis, 'fetch', async () => replies.shift());
-  for (const expected of ['unreachable', 'unreachable', 'off', 'mock', 'restricted'])
+  for (const expected of ['unreachable', 'unreachable', 'off', 'mock', 'restricted']) {
     assert.equal(await visionStatus(), expected);
+  }
 });
 
 test('a different mode or failed health check prevents sending the picture', async (t) => {
@@ -61,8 +63,9 @@ test('a different mode or failed health check prevents sending the picture', asy
     if (init.method === 'POST') writes++;
     return replies.shift();
   });
-  for (const status of [409, 409, 0])
+  for (const status of [409, 409, 0]) {
     await assert.rejects(readBoardFromPicture({ image: 'fixture', previous: null, expectedMode: 'mock' }), { status });
+  }
   assert.equal(writes, 0);
 });
 

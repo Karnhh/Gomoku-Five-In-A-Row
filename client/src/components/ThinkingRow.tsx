@@ -1,3 +1,4 @@
+// The row that shows how far the engine is.
 import type { CSSProperties } from 'react';
 import { SECOND_MS } from '@gomoku/shared/time';
 import { cx } from '../cx.ts';

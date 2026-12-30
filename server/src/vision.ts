@@ -30,29 +30,35 @@ interface PictureToRead {
 
 const NOT_A_PICTURE = 'image must be a PNG, JPEG or WebP data URL';
 
+/** Is this a board of two players, whatever the browser sent? */
 const isBoard = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.length === CELLS && value.every((v) => v === EMPTY || isPlayer(v));
+  Array.isArray(value) && value.length === CELLS && value.every((stone) => stone === EMPTY || isPlayer(stone));
 
+/** The model this request may use. Throws a VisionError if there is none, or if the browser expected another one. */
 function allowedModel(req: Request, { kind, model }: VisionConfig): ModelCall {
   const expected: unknown = req.body?.expectedMode;
   // Old clients can still try the mock. No request can reach Google without explicit intent.
   const agreed = expected === kind || (expected === undefined && kind !== 'gemini');
-  if (!agreed)
+  if (!agreed) {
     throw new VisionError(HTTP.conflict, 'picture-reading mode changed, confirm the new mode before reading');
+  }
   if (!model) throw new VisionError(HTTP.unavailable, 'reading pictures is not set up on this server');
-  if (paidOnlyRegion(req, kind))
+  if (paidOnlyRegion(req, kind)) {
     throw new VisionError(HTTP.unavailableHere, 'reading pictures is not available in your region on this server');
+  }
   return model;
 }
 
+/** What the browser sent, checked. Throws a VisionError if it is no picture. */
 function pictureOf(req: Request): PictureToRead {
   const { image, previous = null }: Record<string, unknown> = req.body ?? {};
   if (typeof image !== 'string') throw new VisionError(HTTP.badRequest, NOT_A_PICTURE);
   // the cheap size check first, so an oversized string is never scanned
   if (isTooLarge(image)) throw new VisionError(HTTP.tooLarge, 'image is too large');
   if (!isPicture(image)) throw new VisionError(HTTP.badRequest, NOT_A_PICTURE);
-  if (previous !== null && !isBoard(previous))
+  if (previous !== null && !isBoard(previous)) {
     throw new VisionError(HTTP.badRequest, `previous must be a list of ${CELLS} numbers, each 0, 1 or 2`);
+  }
   return { image, previous };
 }
 

@@ -122,11 +122,12 @@ function latinIn(lang: string): string[] {
   return isItsOwn || !(lang in SPELLED) ? [] : words;
 }
 
-for (const [lang, sign] of Object.entries(SCRIPTS))
+for (const [lang, sign] of Object.entries(SCRIPTS)) {
   test(`${lang}: no text is left in other letters, except the names and formulas Persian keeps too`, () => {
     const names = { 'eu-x-irulegi': NAMES_WITH_ENDINGS, 'iu-Cans': ENGLISH }[lang] ?? latinIn(lang);
     assertOwnScript(textsOf(lang), sign, ...KEPT_WORDS, ...TERMS, ...names);
   });
+}
 
 const byCode = new Map<string, Language>(allLanguages.map((language) => [language.code, language]));
 
@@ -159,16 +160,18 @@ test('a font of this site has every sign its language shows', () => {
 });
 
 test('the script decides which way a page of Arabic reads and which digits a page of Dzongkha has', () => {
-  for (const { code } of allLanguages.filter((language) => language.code.split('-')[0] === 'ar'))
+  for (const { code } of allLanguages.filter((language) => language.code.split('-')[0] === 'ar')) {
     assert.equal(direction(code), /-(?:Latn|Grek)$/.test(code) ? 'ltr' : 'rtl', code);
+  }
   const digits = (lang: string) => new Intl.NumberFormat(numberLocales(lang)).format(123456);
   assert.equal(digits('dz'), '༡,༢༣,༤༥༦');
   assert.equal(digits('dz-x-joyig'), '༡,༢༣,༤༥༦');
   assert.equal(digits('dz-Latn'), '1,23,456');
   assert.equal(digits('ar-Samr'), '123,456');
   assert.equal(digits('ckb'), '١٢٣٬٤٥٦');
-  for (const lang of ['fa-Latn', 'bal-Latn', 'mai-Tirh', 'sat-Deva', 'ur-Deva'])
+  for (const lang of ['fa-Latn', 'bal-Latn', 'mai-Tirh', 'sat-Deva', 'ur-Deva']) {
     assert.match(digits(lang), /^[\d,]+$/, lang);
+  }
   assert.equal(digits('bm-Nkoo'), '߁߂߃,߄߅߆');
 });
 

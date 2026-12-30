@@ -1,6 +1,6 @@
-/* The letters of Kannada, in which Tulu is written, and Konkani in Karnataka. Every current system has a font for them, so nobody
-   downloads one. Only where there is none (some Linux) the browser fetches Noto Sans Kannada from this
-   site. Latin letters, digits and signs keep the site's font. */
+/* The letters of Kannada, in which Tulu is written, and Konkani in Karnataka. Every current system has a font for
+   them, so nobody downloads one. Only where there is none (some Linux) the browser fetches Noto Sans Kannada from
+   this site. Latin letters, digits and signs keep the site's font. */
 :is([lang='tcy'], [lang='kok-Knda']) {
   --font: 'Kannada', 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Kannada', ui-monospace, Menlo, Consolas, monospace;

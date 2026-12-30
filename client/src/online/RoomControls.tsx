@@ -14,6 +14,7 @@ interface HeaderProps {
   connection: Pick<RoomConnection<unknown>, 'saved'>;
 }
 
+/** The code of the room with a button that copies its link, and who is watching. */
 export function RoomHeader({ code, path, room: { you, spectators }, connection: { saved } }: HeaderProps) {
   const { t } = useLang();
   const isWatching = you === null;
@@ -62,6 +63,7 @@ export function PresentName({ online, children }: { online: boolean; children: R
   );
 }
 
+/** Why an action failed, and whether the server is out of reach. */
 export function RoomNotices({
   connection: { notice, problem },
 }: {
@@ -80,6 +82,7 @@ export function RoomNotices({
   );
 }
 
+/** The setting for placing a stone with two taps. */
 export function MoveConfirmation({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   const { t } = useLang();
   return (

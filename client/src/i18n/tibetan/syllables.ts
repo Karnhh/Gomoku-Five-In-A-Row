@@ -13,9 +13,12 @@ const VOWELS: Record<string, string> = { 'ི': 'i', 'ུ': 'u', 'ེ': 'e', '�
 /** A letter below another one has its own place in Unicode, 0x50 further on, and a w has a small form there. */
 const BELOW = 0x50;
 const SMALL_W = '\u0fad';
+
+/** The letter that stands below another one. */
 const letterOf = (below: string): string =>
   below === SMALL_W ? 'ཝ' : String.fromCharCode(below.charCodeAt(0) - BELOW);
 
+/** A syllable by its parts. */
 export interface Syllable {
   /** A letter in front: g, d, b, m or '. */
   before: string;
@@ -27,11 +30,13 @@ export interface Syllable {
   after: string[];
 }
 
+/** Letters on top of each other with their vowel. */
 interface Unit {
   stack: string[];
   vowel: string;
 }
 
+/** The stacks of a syllable, from left to right. */
 function unitsOf(syllable: string): Unit[] {
   const units: Unit[] = [];
   for (const sign of syllable) {
@@ -45,12 +50,12 @@ function unitsOf(syllable: string): Unit[] {
 }
 
 /** Endings that are written as a syllable of their own without a dot between: "པའི", "ལའང", "རམ" is no such. */
-const isEnding = (unit: Unit, next: Unit | undefined) =>
+const isEnding = (unit: Unit, next: Unit | undefined): boolean =>
   unit.stack.join() === "'" &&
   (unit.vowel ? !next || next.stack.join() === 's' : /^(?:m|ng)$/.test(next?.stack.join() ?? ''));
 
 /** Dzongkha writes "དཀརཔོ" in one: "པོ" and "མོ" are an ending there. */
-const isShortened = ({ stack, vowel }: Unit) => vowel === 'o' && /^[pm]$/.test(stack.join());
+const isShortened = ({ stack, vowel }: Unit): boolean => vowel === 'o' && /^[pm]$/.test(stack.join());
 
 /** The place of the letter the syllable is named after. */
 function rootOf(units: Unit[]): number {
@@ -63,6 +68,7 @@ function rootOf(units: Unit[]): number {
   return letters.length === 3 && letters[2] === 's' && /^(?:g|ng|b|m)$/.test(letters[1]) ? 0 : 1;
 }
 
+/** Takes a syllable apart. */
 export function parse(syllable: string): Syllable {
   const units = unitsOf(syllable);
   const at = units.findIndex((unit, i) => i > 0 && isEnding(unit, units[i + 1]));
@@ -85,6 +91,7 @@ export function parse(syllable: string): Syllable {
 }
 
 const LETTER = '[\u0f40-\u0fbc]';
+/** The dot behind a syllable, and the stroke behind a sentence. */
 const TSHEG = '\u0f0b';
 const SHAD = '\u0f0d';
 

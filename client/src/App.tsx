@@ -14,8 +14,10 @@ import Home from './pages/Home.tsx';
 import { scrollToPart } from './scrollToPart.ts';
 
 declare const __SCENE_ADMIN__: boolean;
+/** The scenery inspector, which the real site does not have. */
 const AdminHome = __SCENE_ADMIN__ ? lazy(() => import('./scenery/AdminHome.tsx')) : null;
 
+/** The pages that share the menu of the learning part. */
 const LEARNING = ['/theory', '/patterns', '/manual', '/references'];
 
 /** The whole site: menu, the page for the current URL, and the footer. */
@@ -71,9 +73,11 @@ function useStartOfPage() {
   useEffect(() => {
     if (hash) return scrollToPart(hash.slice(1));
     window.scrollTo(0, 0);
+    return undefined;
   }, [pathname, hash]);
 }
 
+/** The page of each address; an unknown one opens the home page. */
 const Pages = () => (
   <Routes>
     <Route path="/" element={<Home />} />
@@ -91,6 +95,7 @@ const Pages = () => (
   </Routes>
 );
 
+/** What stands below every page. */
 function SiteFooter() {
   const { t } = useLang();
   return (

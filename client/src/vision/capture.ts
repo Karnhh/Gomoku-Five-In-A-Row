@@ -2,6 +2,7 @@
 import { SECOND_MS } from '@gomoku/shared/time';
 import { pictureSize } from './pictures.ts';
 
+/** Nearly the best (1): the photo may still be cut down and made into a JPEG once more. */
 const JPEG_QUALITY = 0.92;
 
 /** A regular photo preserves every pixel so the original can be cropped later. */
@@ -19,14 +20,15 @@ export async function capturePhoto(video: HTMLVideoElement, night: boolean): Pro
   return encode(canvas);
 }
 
+/** The canvas as a JPEG. */
 const encode = (canvas: HTMLCanvasElement): Promise<Blob> =>
-  new Promise((resolve, reject) =>
+  new Promise((resolve, reject) => {
     canvas.toBlob(
       (photo) => (photo ? resolve(photo) : reject(new Error('Photo encoding failed'))),
       'image/jpeg',
       JPEG_QUALITY,
-    ),
-  );
+    );
+  });
 
 /** How long to wait for a frame where the browser cannot tell when one comes, or none does. */
 const FRAME_WAIT_MS = 120;
@@ -39,17 +41,19 @@ function nextFrame(video: HTMLVideoElement): Promise<void> {
       if (handle !== undefined) video.cancelVideoFrameCallback?.(handle);
       resolve();
     }, FRAME_WAIT_MS);
-    if ('requestVideoFrameCallback' in video)
+    if ('requestVideoFrameCallback' in video) {
       handle = video.requestVideoFrameCallback(() => {
         clearTimeout(timer);
         resolve();
       });
+    }
   });
 }
 
 /** Red, green, blue and alpha of a pixel on a canvas; the alpha is not added up. */
 const CHANNELS = 4;
 const COLORS = 3;
+/** The highest value of a color. */
 const WHITE = 255;
 /** How bright the eye sees red, green and blue. */
 const LUMA = [0.299, 0.587, 0.114] as const;
@@ -70,14 +74,17 @@ export class NightExposure {
     this.sum = new Uint16Array(pixels * COLORS);
   }
 
+  /** How many frames have been added. */
   get frames(): number {
     return this.count;
   }
 
+  /** Throws if a frame has another size than the first. */
   private checkSize(rgba: Uint8ClampedArray): void {
     if (rgba.length * COLORS !== this.sum.length * CHANNELS) throw new RangeError('Frame size changed');
   }
 
+  /** Adds one frame, given as the pixels of a canvas. */
   add(rgba: Uint8ClampedArray): void {
     this.checkSize(rgba);
     if (this.count >= NightExposure.maxFrames) throw new RangeError('Too many frames');
@@ -114,6 +121,7 @@ export class NightExposure {
     return MAX_GAIN;
   }
 
+  /** Writes the brightened average of all frames into the pixels of a canvas. */
   render(rgba: Uint8ClampedArray): void {
     this.checkSize(rgba);
     if (!this.count) throw new Error('No frames to average');

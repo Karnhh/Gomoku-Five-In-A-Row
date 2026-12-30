@@ -12,16 +12,22 @@ import { SAMPLE, setupBoard } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 import type { MessageKey } from '../i18n/index.tsx';
 
+/** What the engine is asked in both demos. */
 const QUESTION = { board: setupBoard(SAMPLE), turn: SAMPLE.turn };
 
 /** An engine worker for one widget, made on first use and stopped when the widget goes away. */
 function useEngine() {
   const engine = useRef<EngineClient | null>(null);
   useEffect(() => () => engine.current?.cancel(), []);
-  return () => (engine.current ??= new EngineClient());
+  return () => {
+    engine.current ??= new EngineClient();
+    return engine.current;
+  };
 }
 
+/** How deep the experiment can look. */
 const DEPTHS = [3, 4, 5];
+const USUAL_DEPTH = 4;
 /** One line of the move-ordering table: only pruning and order change. */
 const METHODS: readonly { name: MessageKey; options: Partial<SearchOptions> }[] = [
   { name: 'learn.minimaxNoPruning', options: { alphaBeta: false } },
@@ -45,7 +51,7 @@ const SHORTEST_BAR = 0.01;
 export function OrderingBench() {
   const { t, num } = useLang();
   const getEngine = useEngine();
-  const [depth, setDepth] = useState(4);
+  const [depth, setDepth] = useState(USUAL_DEPTH);
   /** by method, null until it has run; no list before the first run */
   const [results, setResults] = useState<(SearchResult | null)[] | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -95,6 +101,7 @@ export function OrderingBench() {
   );
 }
 
+/** What each way has cost so far. */
 function BenchTable({ results }: { results: readonly (SearchResult | null)[] }) {
   const { t, num } = useLang();
   const most = Math.max(1, ...results.map((result) => result?.nodes ?? 0));

@@ -51,7 +51,10 @@ export function NeuroArchitecture() {
   const panel = panelOf(isPlaying ? null : highlighted, marks, step);
 
   const diagram: Diagram = {
-    ...{ at, marks, picked, highlighted },
+    at,
+    marks,
+    picked,
+    highlighted,
     onPick(id) {
       play.pause();
       setPicked(picked === id ? null : id);
@@ -80,6 +83,7 @@ export function NeuroArchitecture() {
   );
 }
 
+/** The text for the box in focus, or for the step of the play-through; null before both. */
 function panelOf(focus: ArchId | null, marks: Diagram['marks'], step: number): Panel | null {
   if (focus) {
     const { detail, code } = ARCH[focus];
@@ -98,8 +102,10 @@ interface BarProps {
   results: readonly ('pass' | 'fail')[];
 }
 
+/** The tries of the play-through. */
 const TRIES = [1, 2, 3];
 
+/** The buttons of the play-through, and how its tries have ended. */
 function PlayBar({ play, onUse, tries, results }: BarProps) {
   const { t } = useLang();
   const { step, isPlaying, isOver } = play;
@@ -131,8 +137,8 @@ function PlayBar({ play, onUse, tries, results }: BarProps) {
       </button>
       <span className="arch-tries" aria-label={t('boardReader.tryOf3', { try: tries })}>
         {t('boardReader.try')}
-        {TRIES.map((n) => (
-          <i key={n} className={cx('arch-try', results[n - 1] ?? (tries === n && 'now'))} />
+        {TRIES.map((number) => (
+          <i key={number} className={cx('arch-try', results[number - 1] ?? (tries === number && 'now'))} />
         ))}
       </span>
     </div>
@@ -188,9 +194,10 @@ function Overlay({ figure, icons, at, mark, panel }: OverlayProps) {
   );
 }
 
+/** The explanation of a box: its name, where it runs, and its source file. */
 function Bubble({ panel: { id, text, mark, code } }: { panel: Panel }) {
   const { t, num } = useLang();
-  const { n, tone, icon, title, where } = ARCH[id];
+  const { number, tone, icon, title, where } = ARCH[id];
   return (
     <div className="arch-bubble-body">
       <div className="arch-bubble-head">
@@ -198,7 +205,7 @@ function Bubble({ panel: { id, text, mark, code } }: { panel: Panel }) {
           <ArchIcon name={icon} />
         </span>
         <b>
-          {n !== undefined && `${num(n)}. `}
+          {number !== undefined && `${num(number)}. `}
           {t(title)}
         </b>
         {mark && <span className={cx('arch-verdict', mark)}>{MARK_GLYPH[mark]}</span>}

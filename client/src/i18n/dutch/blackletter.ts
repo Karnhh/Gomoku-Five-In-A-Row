@@ -10,4 +10,5 @@ const KEPT = new RegExp(
 /** Before these letters it ends a part of a word: "basis-vormen". */
 const LONG = /s(?=[^\P{L}bdfghrvwz])/gu;
 
+/** A Dutch text with every long s. */
 export const withLongS = (text: string): string => changedAround(KEPT, text, (part) => part.replace(LONG, 'ſ'));

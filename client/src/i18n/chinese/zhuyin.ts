@@ -3,15 +3,18 @@
 // zhuyin.json has the reading of every character, as it is taught in Taiwan, and of words that read one in another way.
 import readings from './zhuyin.json' with { type: 'json' };
 
+/** The reading of every character. */
 const CHARACTERS = new Map(
   Object.entries(readings.characters).flatMap(([sound, characters]) =>
     [...characters].map((character): [string, string] => [character, sound]),
   ),
 );
+/** Words that read a character in another way. */
 const WORDS = new Map(Object.entries(readings.words));
 const LONGEST_FIRST = [...WORDS.keys()].sort((a, b) => b.length - a.length);
 const WORD = new RegExp(`${LONGEST_FIRST.join('|')}|\\p{Script=Han}`, 'gu');
 
+/** The reading of a word or a character, with a space on either side. */
 function reading(word: string): string {
   const read = WORDS.get(word) ?? CHARACTERS.get(word);
   if (!read) throw new Error(`chinese/zhuyin.json lacks "${word}"`);
@@ -31,6 +34,6 @@ const spaced = (text: string): string =>
     .replace(/ (<\/\w+>|[})\]”])/g, '$1')
     .trim();
 
-/** A text beside another one has a space there, as the English one shows; Chinese characters need none. */
+/** A Chinese text in Zhuyin. One beside another text has a space there, as the English one shows; Chinese characters need none. */
 export const inZhuyin = (text: string, english = ''): string =>
   (text.startsWith(' ') ? ' ' : '') + spaced(text) + (/\S $/.test(english) ? ' ' : '');

@@ -39,6 +39,7 @@ function turnOf(room: RoomSnapshot<MultiRoomView>, now: number): 'mine' | 'timeU
   return onlineSeatClock(room, you, now) === 0 ? 'timeUp' : 'mine';
 }
 
+/** The room with its board, its players and everything they can do. */
 function LargeRoom({ code, room, now, connection }: RoomProps<MultiRoomView>) {
   const { t, lang } = useLang();
   const { you, status, game, players, moves, by, out } = room;
@@ -80,7 +81,7 @@ function LargeRoom({ code, room, now, connection }: RoomProps<MultiRoomView>) {
       }
     >
       <RoomHeader {...{ code, room, connection }} path="/multi/" />
-      <SeatCards players={players} isTimed={!!room.clock} isRoom measure={cards}>
+      <SeatCards players={players} isTimed={Boolean(room.clock)} isRoom measure={cards}>
         {everyPlayer(players).map((seat) => (
           <RoomSeat key={seat} room={room} seat={seat} clock={onlineSeatClock(room, seat, now)} />
         ))}
@@ -118,6 +119,7 @@ function LargeRoom({ code, room, now, connection }: RoomProps<MultiRoomView>) {
   );
 }
 
+/** What the parts of the page need. */
 type Shown = Pick<RoomProps<MultiRoomView>, 'room' | 'connection'>;
 
 /** Confirms this game, or the next one once it has ended. */

@@ -21,6 +21,7 @@ const NEWA = new LetterTable(
   { ऑ: 'ओ', 'ॉ': 'ो', ऍ: 'ए', 'ॅ': 'े' },
 );
 
+/** A Maithili text in the Newar script. */
 export const inNewa = (text: string): string =>
   text
     .normalize('NFD')

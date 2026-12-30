@@ -11,31 +11,33 @@ const fixed = { timeMs: Infinity };
 /** Board from { player: 'H8 I9 …' }. */
 function setup(stones: Record<number, string>): number[] {
   const b = emptyBoard();
-  for (const [p, labels] of Object.entries(stones)) for (const s of labels.split(' ')) b[point(s)] = Number(p);
+  for (const [player, labels] of Object.entries(stones)) {
+    for (const label of labels.split(' ')) b[point(label)] = Number(player);
+  }
   return b;
 }
 
-test('empty board: the centre', () => {
+test('empty board: the center', () => {
   assert.equal(searchMulti(emptyBoard(), { players: 4, turn: 1 }, { ...fixed, maxDepth: 2 }).best, CENTER);
 });
 
 test('make/unmake restores the position, and the turn wraps round n players', () => {
   const pos = new MultiPosition(setup({ 1: 'H8', 2: 'I9', 3: 'G7', 4: 'J10' }), { players: 4, turn: 1 });
-  const before = [...pos.total, ...pos.counts.flatMap((c) => [...c]), ...pos.near];
-  const e = pos.evaluateFor(1);
-  for (const m of pos.candidates(10)) {
-    pos.make(m);
+  const before = [...pos.total, ...pos.counts.flatMap((counts) => [...counts]), ...pos.near];
+  const value = pos.evaluateFor(1);
+  for (const cell of pos.candidates(10)) {
+    pos.make(cell);
     assert.equal(pos.side, 2);
-    pos.unmake(m);
+    pos.unmake(cell);
   }
   pos.make(point('A1'));
   pos.make(point('A3'));
   pos.make(point('A5'));
   pos.make(point('A7'));
   assert.equal(pos.side, 1);
-  for (const m of [point('A7'), point('A5'), point('A3'), point('A1')]) pos.unmake(m);
-  assert.equal(pos.evaluateFor(1), e);
-  assert.deepEqual([...pos.total, ...pos.counts.flatMap((c) => [...c]), ...pos.near], before);
+  for (const cell of [point('A7'), point('A5'), point('A3'), point('A1')]) pos.unmake(cell);
+  assert.equal(pos.evaluateFor(1), value);
+  assert.deepEqual([...pos.total, ...pos.counts.flatMap((counts) => [...counts]), ...pos.near], before);
 });
 
 test('a window shared by two players counts for nobody', () => {
@@ -47,29 +49,29 @@ test('a window shared by two players counts for nobody', () => {
 
 test('takes its own five', () => {
   const b = setup({ 2: 'E8 F8 G8 H8', 1: 'E9 F9 G9 A1', 3: 'E10 F10 G10' });
-  const r = searchMulti(b, { players: 3, turn: 2 }, { ...fixed, maxDepth: 3 });
-  assert.ok([point('D8'), point('I8')].includes(r.best));
-  assert.ok(r.score >= WIN_THRESHOLD);
+  const result = searchMulti(b, { players: 3, turn: 2 }, { ...fixed, maxDepth: 3 });
+  assert.ok([point('D8'), point('I8')].includes(result.best));
+  assert.ok(result.score >= WIN_THRESHOLD);
 });
 
 test("blocks the next player's five", () => {
   // player 2 moves next with four (D8 is taken by player 3, so I8 is the only point)
   const b = setup({ 2: 'E8 F8 G8 H8', 3: 'D8 A1 A2', 1: 'K3 L4 M5' });
-  const r = searchMulti(b, { players: 3, turn: 1 }, { ...fixed, maxDepth: 3 });
-  assert.equal(r.best, point('I8'));
+  const result = searchMulti(b, { players: 3, turn: 1 }, { ...fixed, maxDepth: 3 });
+  assert.equal(result.best, point('I8'));
 });
 
 test('blocks a five from a player further round the table (the players between will not help)', () => {
   // 4 players, player 1 to move; player 3 has the four, players 2 and 4 are elsewhere
   const b = setup({ 3: 'E8 F8 G8 H8', 4: 'D8 A1 A2', 2: 'B14 C14', 1: 'K3 L4 M5' });
-  const r = searchMulti(b, { players: 4, turn: 1 }, { ...fixed, maxDepth: 3 });
-  assert.equal(r.best, point('I8'));
+  const result = searchMulti(b, { players: 4, turn: 1 }, { ...fixed, maxDepth: 3 });
+  assert.equal(result.best, point('I8'));
 });
 
 test('its own five comes before blocking', () => {
   const b = setup({ 1: 'B2 B3 B4 B5', 2: 'E8 F8 G8 H8', 3: 'D8 B1' });
-  const r = searchMulti(b, { players: 3, turn: 1 }, { ...fixed, maxDepth: 3 });
-  assert.equal(r.best, point('B6'));
+  const result = searchMulti(b, { players: 3, turn: 1 }, { ...fixed, maxDepth: 3 });
+  assert.equal(result.best, point('B6'));
 });
 
 test('8 players on a busy board: an answer within the time limit', () => {
@@ -84,8 +86,8 @@ test('8 players on a busy board: an answer within the time limit', () => {
     8: 'F8 H6',
   });
   const t0 = performance.now();
-  const r = searchMulti(b, { players: 8, turn: 1 }, { timeMs: 300 });
-  assert.ok(r.depth >= 1 && r.moves.length > 0);
+  const result = searchMulti(b, { players: 8, turn: 1 }, { timeMs: 300 });
+  assert.ok(result.depth >= 1 && result.moves.length > 0);
   assert.ok(performance.now() - t0 < 1500);
 });
 
@@ -102,8 +104,8 @@ test('players who left take no turns, and their lines no longer threaten anyone'
   assert.ok(
     [point('D8'), point('I8')].includes(searchMulti(b, { players: 4, turn: 1 }, { ...fixed, maxDepth: 2 }).best),
   );
-  const r = searchMulti(b, { players: 4, turn: 1, out: [3] }, { ...fixed, maxDepth: 2 });
-  assert.ok(r.score > -10_000, `score ${r.score}`);
+  const result = searchMulti(b, { players: 4, turn: 1, out: [3] }, { ...fixed, maxDepth: 2 });
+  assert.ok(result.score > -10_000, `score ${result.score}`);
 });
 
 test('a four held by someone further round the table is seen even when the search is shallow', () => {
@@ -111,8 +113,8 @@ test('a four held by someone further round the table is seen even when the searc
   // Player 1 is tempted by an open three of its own (B5 B6 B7). At depth 1 player 6 never moves
   // inside the tree: only the turn-order rule in Eval sees that player 6 wins before player 1 moves again.
   const b = setup({ 6: 'E8 F8 G8 H8', 7: 'D8', 1: 'K3 B5 B6 B7', 2: 'B14', 3: 'N2', 4: 'A10', 5: 'C3', 8: 'M13' });
-  const r = searchMulti(b, { players: 8, turn: 1 }, { ...fixed, maxDepth: 1 });
-  assert.equal(r.best, point('I8'));
+  const result = searchMulti(b, { players: 8, turn: 1 }, { ...fixed, maxDepth: 1 });
+  assert.equal(result.best, point('I8'));
 });
 
 test('two fours that need different blocking points cannot both be stopped', () => {

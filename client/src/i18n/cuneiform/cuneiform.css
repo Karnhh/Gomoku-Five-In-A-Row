@@ -1,7 +1,5 @@
-/* Sumerian and Akkadian in cuneiform. Everything but the font applies to a page in one of them, and to
-   its name in the language menu. */
-
-/* Only the signs this site uses: locales/README.md says how to add one. */
+/* Sumerian and Akkadian in cuneiform. The font has only the signs this site uses: locales/README.md says how to add
+   one. Everything but the font applies to a page in one of them, and to its name in the language menu. */
 
 /* Numbered lists count like the sentences. */
 @counter-style cuneiform {

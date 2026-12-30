@@ -42,6 +42,7 @@ export const tokens = (patterns: Readonly<Record<string, RegExp>>): RegExp =>
     'gu',
   );
 
+/** What was found, by the name of its group. */
 type Found = Readonly<Partial<Record<string, string>>>;
 
 /** Writes every match of a pattern with named groups anew. */

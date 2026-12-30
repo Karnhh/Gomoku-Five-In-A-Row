@@ -27,6 +27,7 @@ interface Props {
   onUse: (board: ImportedBoard) => void;
 }
 
+/** What the page says about each way to fail. */
 const ERRORS: Record<ImportError, MessageKey> = {
   changed: 'photo.photoServiceChangedCheckWho',
   file: 'photo.thisFileCouldNotBe',
@@ -58,12 +59,13 @@ export default function PictureImport({ onUse, open, dropped, onPreview }: Props
 /** Until the service has answered, or if it cannot read pictures now. */
 function NotAvailable({ status, retry }: { status: VisionStatus | null; retry: () => void }) {
   const { t } = useLang();
-  if (status === null)
+  if (status === null) {
     return (
       <p className="muted" role="status">
         {t('photo.checkingPhotoImport')}
       </p>
     );
+  }
   const why = {
     off: t('photo.photoImportIsOffYou'),
     restricted: t('photo.photoImportIsUnavailableIn'),
@@ -79,6 +81,7 @@ function NotAvailable({ status, retry }: { status: VisionStatus | null; retry: (
   );
 }
 
+/** The card with the picture or the camera, the buttons, and what came out of the reading. */
 function ImportCard({ picture: all, onUse }: { picture: Import; onUse: Props['onUse'] }) {
   const { t } = useLang();
   const { status, camera, setCamera, busy, error, take, read, picture, result, zoomed } = all;
@@ -102,10 +105,10 @@ function ImportCard({ picture: all, onUse }: { picture: Import; onUse: Props['on
         ) : (
           <div
             className="ns-drop"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              void take(e.dataTransfer.files?.[0]);
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              void take(event.dataTransfer.files?.[0]);
             }}
           >
             {picture ? (
@@ -143,9 +146,9 @@ function PictureButtons({ picture: { camera, setCamera, busy, phase, picture, ta
     else cameraInput.current?.click();
   }
 
-  function chooseFile(e: ChangeEvent<HTMLInputElement>) {
-    void take(e.currentTarget.files?.[0]);
-    e.currentTarget.value = '';
+  function chooseFile(event: ChangeEvent<HTMLInputElement>) {
+    void take(event.currentTarget.files?.[0]);
+    event.currentTarget.value = '';
   }
 
   return (

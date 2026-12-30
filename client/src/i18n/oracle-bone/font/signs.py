@@ -34,6 +34,7 @@ def turn(strokes, height=10):
 
 
 def line(*points):
+    """A sign of one stroke through these points."""
     return [list(points)]
 
 

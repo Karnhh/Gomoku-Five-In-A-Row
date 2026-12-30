@@ -7,6 +7,7 @@ import { GridLines } from '../components/GridLines.tsx';
 import { cx } from '../cx.ts';
 import { stoneClass } from '../data/stones.ts';
 
+/** What the model saw. */
 export interface Overlay {
   corners: Corners;
   stones: readonly { point: Point; color: Player }[];
@@ -24,8 +25,10 @@ const DOT = 0.17;
 const RING = 0.75;
 /** The wood reaches a little further than the lines. */
 const EDGE = 0.8;
+/** The width of the square on a corner, in the units of the drawing. */
 const CORNER_MARK = 18;
 
+/** From the way the model gives points to that of the drawing. */
 const xy = ([y, x]: Point) => ({ x, y });
 /** Where the crossings are in the photo, and how wide a square is. */
 const crossing = gridToPicture(MOCK_CORNERS);
@@ -33,6 +36,7 @@ const photo = (col: number, row: number) => xy(crossing(col, row));
 const atCell = (cell: number) => photo(colOf(cell), rowOf(cell));
 const SQUARE = Math.hypot(photo(1, 0).x - photo(0, 0).x, photo(1, 0).y - photo(0, 0).y);
 
+/** The outline of the board. */
 const [NEAR, FAR] = [-EDGE, SIZE - 1 + EDGE];
 const WOOD = [photo(NEAR, NEAR), photo(FAR, NEAR), photo(FAR, FAR), photo(NEAR, FAR)]
   .map(({ x, y }) => `${x},${y}`)
@@ -43,6 +47,7 @@ const Dot = ({ at: { x, y }, size, look }: { at: { x: number; y: number }; size:
   <circle className={look} cx={x} cy={y} r={SQUARE * size} />
 );
 
+/** The photo, and what the model pointed at if `overlay` is given. */
 export const DemoPicture = ({ overlay, label }: { overlay?: Overlay; label: string }) => (
   <svg className="ns-demo-pic" viewBox="0 0 1000 1000" role="img" aria-label={label}>
     <rect className="table" width="1000" height="1000" />
@@ -55,6 +60,7 @@ export const DemoPicture = ({ overlay, label }: { overlay?: Overlay; label: stri
   </svg>
 );
 
+/** The grid the model found, the stones it pointed at, and rings around its mistakes. */
 function OverlayMarks({ corners, stones, bad, suspect, missing }: Overlay) {
   const crossingByModel = gridToPicture(corners);
   return (

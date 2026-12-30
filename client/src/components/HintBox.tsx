@@ -1,3 +1,4 @@
+// The panel with the advice for the next move, during a game.
 import { useState } from 'react';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import { cellLabel } from '@gomoku/shared/rules';
@@ -55,11 +56,12 @@ export function HintBox(props: Props) {
   );
 }
 
+/** Switches the advice on and off. */
 function HintSwitch({ on, onToggle }: Pick<Props, 'on' | 'onToggle'>) {
   const { t } = useLang();
   return (
     <label className="check">
-      <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
+      <input type="checkbox" checked={on} onChange={(event) => onToggle(event.target.checked)} />
       <span className="label-long">{t('play.showNextMoveAdvice')}</span>
       {/* the folded row on a phone has room for a word, not a sentence */}
       <span className="label-short" aria-hidden="true">
@@ -69,6 +71,7 @@ function HintSwitch({ on, onToggle }: Pick<Props, 'on' | 'onToggle'>) {
   );
 }
 
+/** Opens the rest of the panel on a phone. */
 function FoldButton({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) {
   const { t } = useLang();
   return (
@@ -135,6 +138,7 @@ function Peek({ best, failed, idleText }: { best: SearchResult | null; failed: b
   );
 }
 
+/** Stands for a value that is not there yet. */
 const NOTHING = '—';
 
 interface SuggestionProps {
@@ -147,7 +151,7 @@ interface SuggestionProps {
 /** Two lines: the move, then its score and depth. */
 function Suggestion({ best, isWaiting, isActive }: SuggestionProps) {
   const { t, rich, num } = useLang();
-  if (best)
+  if (best) {
     return (
       <div className="hint-line" role="status">
         <span>{rich('play.suggested', { move: <b className="mono">{cellLabel(best.best)}</b> })}</span>
@@ -159,6 +163,7 @@ function Suggestion({ best, isWaiting, isActive }: SuggestionProps) {
         </span>
       </div>
     );
+  }
   return (
     <div className="hint-line" role="status">
       <span className="muted">{isWaiting ? t('common.thinking') : t('play.suggested', { move: NOTHING })}</span>

@@ -45,6 +45,7 @@ export function RoomEntry<View extends PacedRoom>(props: EntryProps<View>) {
   return <Entrance key={code} code={code} {...props} />;
 }
 
+/** The notice, or the room for whoever has been in it. */
 function Entrance<View extends PacedRoom>({ code, ...props }: EntryProps<View> & { code: string }) {
   const { t } = useLang();
   const [isIn, setIsIn] = useState(() => !!loadToken(code));
@@ -68,11 +69,13 @@ function Entrance<View extends PacedRoom>({ code, ...props }: EntryProps<View> &
   );
 }
 
+/** The room itself as soon as the server has answered. */
 function JoinedRoom<View extends PacedRoom>({ code, kind, room: Room }: EntryProps<View> & { code: string }) {
   const { room, now, connection } = useRoom(kind, code);
   const { problem } = connection;
-  if (!room || problem === 'disabled' || problem === 'notfound')
+  if (!room || problem === 'disabled' || problem === 'notfound') {
     return <RoomFallback code={code} back={kind.lobby} connection={connection} />;
+  }
   return <Room {...{ code, room, now, connection }} />;
 }
 
@@ -105,6 +108,7 @@ function RoomFallback({ code, back, connection: { problem, retry } }: FallbackPr
   );
 }
 
+/** The server has no rooms at the moment. */
 function RoomsDisabled({ retry }: { retry: () => void }) {
   const { t } = useLang();
   return (

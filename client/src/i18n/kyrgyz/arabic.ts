@@ -10,11 +10,13 @@ const LETTERS = inRows(
 )
   .set('ъ', '')
   .set('ь', '');
+/** k and g beside the vowels of the front and of the back of the mouth. */
 const FRONT = inRows('к г', 'ك گ');
 const BACK = inRows('к г', 'ق ع');
 /** и looks like ы; a hamza tells them apart in a word where no other letter does. */
 const NEEDS_HAMZA = /^[^эеөүкг]*$/u;
 
+/** One word. */
 function inSigns(word: string): string {
   const letters = [...word.toLowerCase()];
   const written = letters.map((letter, at) =>
@@ -25,4 +27,5 @@ function inSigns(word: string): string {
   return written.join('');
 }
 
+/** A Kyrgyz text in Arabic letters. */
 export const inArabic = (text: string): string => turned(text.replace(/[Ѐ-ӿ]+/gu, inSigns));

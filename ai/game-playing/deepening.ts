@@ -82,8 +82,14 @@ export interface SearchResult extends Iteration {
   iterations: Iteration[];
 }
 
+/** The result until the first iteration is finished. */
 const NOTHING_FOUND: Readonly<SearchResult> = {
-  ...{ depth: 0, nodes: 0, cutoffs: 0, timeMs: 0, best: -1, score: 0 },
+  depth: 0,
+  nodes: 0,
+  cutoffs: 0,
+  timeMs: 0,
+  best: -1,
+  score: 0,
   moves: [],
   iterations: [],
 };
@@ -95,8 +101,10 @@ const VISITS_PER_LOOK = 1024;
 
 /** Counts the work of one search and watches its clock. */
 export class Effort {
-  nodes = 0;
-  cutoffs = 0;
+  /** positions visited */
+  private nodes = 0;
+  /** α–β cut-offs */
+  private cutoffs = 0;
   private readonly start = performance.now();
   private readonly deadline: number;
 
@@ -110,12 +118,24 @@ export class Effort {
     if (this.nodes % VISITS_PER_LOOK === 0 && this.isOver()) throw ABORT;
   }
 
+  /** Call whenever α–β leaves out the rest of the moves. */
+  countCutoff(): void {
+    this.cutoffs++;
+  }
+
+  /** Is the time up? */
   isOver(): boolean {
     return performance.now() > this.deadline;
   }
 
+  /** The time spent so far. */
   timeMs(): number {
     return performance.now() - this.start;
+  }
+
+  /** All the work so far. */
+  totals(): Pick<Iteration, 'nodes' | 'cutoffs' | 'timeMs'> {
+    return { nodes: this.nodes, cutoffs: this.cutoffs, timeMs: this.timeMs() };
   }
 }
 
@@ -147,7 +167,7 @@ function rootMovesAt(depth: number, order: readonly number[], { options, scoreOf
  * Iterative deepening. `onDepth` is called after every finished iteration, so a caller can show results while the
  * search goes on.
  */
-export function deepen(search: RootSearch, onDepth?: (r: SearchResult) => void): SearchResult {
+export function deepen(search: RootSearch, onDepth?: (result: SearchResult) => void): SearchResult {
   const { options, effort } = search;
   let order = search.rootMoves;
   let result: SearchResult = NOTHING_FOUND;
@@ -158,15 +178,14 @@ export function deepen(search: RootSearch, onDepth?: (r: SearchResult) => void):
       const moves = rootMovesAt(depth, order, search);
       if (options.order === 'best') order = moves.map(({ cell }) => cell);
       const [{ cell: best, score }] = moves;
-      const { nodes, cutoffs } = effort;
-      const done: Iteration = { depth, nodes, cutoffs, timeMs: effort.timeMs(), best, score };
+      const done: Iteration = { depth, ...effort.totals(), best, score };
       result = { ...done, moves, iterations: [...result.iterations, done] };
       onDepth?.(result);
       // a forced result needs no deeper look, and past the deadline a new iteration could not finish
       if (Math.abs(score) >= WIN_THRESHOLD || effort.isOver()) break;
     }
-  } catch (e) {
-    if (e !== ABORT) throw e;
+  } catch (error) {
+    if (error !== ABORT) throw error;
     // the unfinished iteration is discarded: the last complete one stands
   }
   return { ...result, timeMs: effort.timeMs() };

@@ -116,7 +116,7 @@ test('a room code is found from the lobby in small letters, and an unknown one i
 for (const [path, lang] of [
   ['/play?online=1', 'th'],
   ['/multi?online=1', 'egy-Egyp'],
-] as const)
+] as const) {
   test(`${path}: the field takes an invite link and says what is wrong with a code`, async ({ visit }) => {
     const [host, guest] = [await visit(), await visit({ lang, size: [360, 640] })];
     const code = (await openRoom(host)).split('/').pop()!;
@@ -143,6 +143,7 @@ for (const [path, lang] of [
     await field.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/room/${code}$`));
   });
+}
 
 test('the way from the online page to a room for more than two', async ({ visit }) => {
   const host = await visit({ size: [390, 844], finger: true });

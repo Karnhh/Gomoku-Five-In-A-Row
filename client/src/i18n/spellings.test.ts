@@ -60,8 +60,9 @@ test('spells Dhivehi in Latin letters as signs and chats in the Maldives do', ()
     ['ރަތް', 'Raiy'],
     ['ކިހިނެއް', 'Kihineh'],
     ['އެއީ', 'E-ee'], // vowels that would run together
-  ])
+  ]) {
     assert.equal(dhivehiInLatin(thaana), latin);
+  }
   assert.equal(dhivehiInLatin('އާނ، {n} ހިލަ؟ ނޫން ←', 'Yes, {n} stones? No →'), 'Aan, {n} hila? Noon →');
   assert.equal(dhivehiInLatin('\u20663² = 9\u2069 ފަތް', '3² = 9 leaves'), '3² = 9 faiy');
   assert.equal(dhivehiInLatin('ފަސް', 'five'), 'fas');
@@ -72,30 +73,37 @@ for (const [lang, sign] of [
   ['dv', /[\u0780-\u07bf]+/g],
   ['zgh-Tfng', /[\u2d30-\u2d7f]+/g],
   ['zgh-Arab', /[\p{Script=Arabic}\p{M}]+/gu],
-] as const)
+] as const) {
   test(`${lang}: no text is left in Latin letters, except the names and formulas Persian keeps too`, () => {
     assertOwnScript(textsOf(lang), sign, 'AI', 's', 'ms', 'Eval');
     for (const [code, name] of namesOf(lang)) assert.match(name.replace(sign, ''), /^[ (),،]*$/, code);
   });
+}
 
 test('the formulas of the texts in more than one spelling are those of the English ones', () => {
   const formulas = (text: string) =>
-    text.match(/O\([^\p{Script=Arabic}\s]*\)|\S+\(.\)|\S+[ᵐₙ]/gu)?.map((f) => f.replace(/[.,،]$/, '')) ?? [];
+    text.match(/O\([^\p{Script=Arabic}\s]*\)|\S+\(.\)|\S+[ᵐₙ]/gu)?.map((formula) => formula.replace(/[.,،]$/, '')) ??
+    [];
   const english = textsOf('en-US');
-  for (const lang of ['dv', 'dv-Latn', 'zgh-Tfng', 'zgh-Latn', 'zgh-Arab'])
-    for (const [key, text] of textsOf(lang))
-      if (key.startsWith('learn.'))
+  for (const lang of ['dv', 'dv-Latn', 'zgh-Tfng', 'zgh-Latn', 'zgh-Arab']) {
+    for (const [key, text] of textsOf(lang)) {
+      if (key.startsWith('learn.')) {
         assert.deepEqual(
           formulas(text.replace(/[\u2066\u2069]/g, '')).sort(),
           formulas(english.get(key)!).sort(),
           `${key} in ${lang}`,
         );
+      }
+    }
+  }
 });
 
 test('the texts in a second spelling are those of the first', () => {
-  for (const lang of Object.keys(SPELLED))
-    for (const [file, texts] of inSpelling(lang))
+  for (const lang of Object.keys(SPELLED)) {
+    for (const [file, texts] of inSpelling(lang)) {
       assert.deepEqual(readTexts(`${lang}/${file}`), texts, `${lang}/${file}: run client/src/i18n/writeSpellings.ts`);
+    }
+  }
 });
 
 test('both weights of the Samoan font have the glottal stop', () => {

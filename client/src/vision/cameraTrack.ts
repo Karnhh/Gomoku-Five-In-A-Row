@@ -18,6 +18,7 @@ const FIRST_SIZE = { width: { ideal: 1920 }, height: { ideal: 1080 } };
 /** For ranges whose step the browser does not tell. */
 const FINE_STEP = 0.1;
 
+/** What a setting can be. */
 interface Limits {
   min: number;
   max: number;
@@ -52,6 +53,7 @@ export interface CameraControls {
   torch: boolean | null;
 }
 
+/** Before a camera runs. */
 export const NO_CONTROLS: CameraControls = { format: null, zoom: null, exposure: null, torch: null };
 
 /** This camera, or without a choice the back camera of a phone, to point at a board. */
@@ -61,9 +63,11 @@ export const openCamera = (id: string | null): Promise<MediaStream> =>
     audio: false,
   });
 
+/** Changes one setting. It fails if the camera cannot. */
 export const adjust = (track: MediaStreamTrack, setting: ExtraSetting): Promise<void> =>
   track.applyConstraints({ advanced: [setting as MediaTrackConstraintSet] });
 
+/** How much detail the camera gives. */
 const pixels = ({ width = 0, height = 0 }: MediaTrackSettings): number => width * height;
 
 /** The formats worth a try, best first: more detail, then more frames. */
@@ -109,11 +113,13 @@ async function switchToBestFormat(track: MediaStreamTrack, can: Capabilities): P
     .catch(() => {});
 }
 
+/** A slider for a setting, or null if there is nothing to choose. */
 const rangeOf = (limits: Limits | undefined, value?: number): Range | null =>
   limits && limits.max > limits.min
     ? { min: limits.min, max: limits.max, step: limits.step || FINE_STEP, value: value ?? limits.min }
     : null;
 
+/** What the camera is delivering, in a few signs. */
 function describe({ width, height, frameRate }: MediaTrackSettings): string | null {
   if (!width || !height) return null;
   return `${width}×${height}${frameRate ? ` · ${Math.round(frameRate)} fps` : ''}`;

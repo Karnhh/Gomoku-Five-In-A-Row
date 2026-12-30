@@ -27,10 +27,11 @@ function useBox(id: ArchId) {
   } as const;
 }
 
+/** A box with its icon, its name and a line about it. */
 function Box({ id, look }: { id: ArchId; look?: 'col' | 'option' }) {
   const { t, num } = useLang();
   const { mark, icon, states, button } = useBox(id);
-  const { n, tone, icon: name, title, sub } = ARCH[id];
+  const { number, tone, icon: name, title, sub } = ARCH[id];
   return (
     <button {...button} className={cx('anode', tone, look, ...states)}>
       <span className="anode-icon" ref={icon}>
@@ -38,7 +39,7 @@ function Box({ id, look }: { id: ArchId; look?: 'col' | 'option' }) {
       </span>
       <span className="anode-text">
         <span className="anode-title">
-          {n !== undefined && <span className="anode-n">{num(n)}</span>}
+          {number !== undefined && <span className="anode-n">{num(number)}</span>}
           {t(title)}
         </span>
         <span className="anode-sub">{t(sub)}</span>
@@ -69,6 +70,7 @@ export function LinkBox({ id }: { id: 'post' | 'result' }) {
   );
 }
 
+/** Points from one box to the next. */
 const Arrow = () => (
   <svg className="arch-arrow" viewBox="0 0 24 12" aria-hidden="true">
     <path d="M1 6h21M17 1.5l5 4.5-5 4.5" />
@@ -88,6 +90,7 @@ const Lane = ({ icon, head, children }: { icon: IconName; head: ReactNode; child
   </div>
 );
 
+/** What happens to the picture before it is sent. */
 export function BrowserLane() {
   const { t } = useLang();
   return (
@@ -109,6 +112,7 @@ export function BrowserLane() {
   );
 }
 
+/** The model and the gates, and the way back for another try. */
 export function ServerLane() {
   const { t } = useLang();
   const { at } = useDiagram();
@@ -162,6 +166,7 @@ export function ServerLane() {
   );
 }
 
+/** What happens to the board after it has been read. */
 export function PersonLane() {
   const { t } = useLang();
   return (

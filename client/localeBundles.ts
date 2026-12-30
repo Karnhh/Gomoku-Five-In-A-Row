@@ -8,6 +8,7 @@ const INDEX = 'virtual:locale-loaders';
 /** What Rollup wants in front of the name of a module that is no file. */
 const RESOLVED = '\0';
 
+/** The plugin that makes the bundles, with those of unfinished languages if `showDrafts` is set. */
 export function localeBundles(showDrafts: boolean): Plugin {
   const modules = new Map<string, string>();
   const entries: string[] = [];

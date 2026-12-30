@@ -23,6 +23,7 @@ HERE = Path(__file__).parent
 
 
 def fetch(url: str) -> bytes:
+    """The file at an address."""
     with urllib.request.urlopen(url) as answer:
         return answer.read()
 
@@ -54,8 +55,8 @@ def attached(font: TTFont) -> TTFont:
     """Takes away the room that the font gives a sign besides that of its letter: it left a gap as wide as a space."""
     rules = font['GPOS'].table
     signs = font['GDEF'].table.GlyphClassDef.classDefs
-    spacing = {i for record in rules.FeatureList.FeatureRecord if record.FeatureTag == 'dist'
-               for i in record.Feature.LookupListIndex}
+    features = [record.Feature for record in rules.FeatureList.FeatureRecord if record.FeatureTag == 'dist']
+    spacing = {index for feature in features for index in feature.LookupListIndex}
     for index in spacing:
         for rule in rules.LookupList.Lookup[index].SubTable:
             rule = getattr(rule, 'ExtSubTable', rule)
@@ -65,6 +66,7 @@ def attached(font: TTFont) -> TTFont:
 
 
 def smaller(font: TTFont, keep: str, family: str) -> TTFont:
+    """Keeps the characters in `keep`, ranges as in CSS, and names the font after the family."""
     options = Options()
     options.flavor = 'woff2'
     options.layout_features = ['*']
@@ -81,11 +83,11 @@ def smaller(font: TTFont, keep: str, family: str) -> TTFont:
     return font
 
 
-for entry in json.loads((HERE / 'fonts.json').read_text()):
-    if sys.argv[1:] and entry['family'] not in sys.argv[1:]:
-        continue
+def build(entry: dict) -> None:
+    """Writes the fonts of one family and their license."""
     license_text = fetch(f"{entry['source']}/{entry.get('license', 'OFL.txt')}")
-    assert b'SIL OPEN FONT LICENSE' in license_text.upper(), entry['name']
+    if b'SIL OPEN FONT LICENSE' not in license_text.upper():
+        raise SystemExit(f"{entry['name']} is not under the Open Font License")
     (HERE / f"{entry['name'].replace(' ', '-')}.LICENSE.txt").write_bytes(license_text.strip() + b'\n')
     for target, file in entry['files'].items():
         font = lowered(opened(entry['source'], file), entry.get('lower', 0))
@@ -95,3 +97,10 @@ for entry in json.loads((HERE / 'fonts.json').read_text()):
             font = attached(font)
         smaller(font, entry['keep'], entry['family']).save(HERE / target)
         print(target, (HERE / target).stat().st_size, 'bytes')
+
+
+if __name__ == '__main__':
+    wanted = sys.argv[1:]
+    for entry in json.loads((HERE / 'fonts.json').read_text()):
+        if not wanted or entry['family'] in wanted:
+            build(entry)

@@ -8,6 +8,7 @@ import type { Player } from '@gomoku/shared/rules';
 import { isFiniteNumber, isFlag, isText, listOf, nullable, oneOf, pairOf, passes, wholeBetween } from '../guards.ts';
 import type { Guard } from '../guards.ts';
 
+// The parts that the answers are made of.
 const isCode = (value: unknown): value is string => isText(value) && isRoomCode(value);
 const isToken = (value: unknown): value is string => isText(value) && value.length > 0;
 const isColor: Guard<Player> = oneOf(BLACK, WHITE);
@@ -23,6 +24,7 @@ const isPause = passes<PauseView>({
   msLeft: isClockMs,
 });
 
+/** What the answers about both kinds of room have in common. */
 const gameFields = {
   code: isCode,
   status: isStatus,
@@ -33,6 +35,7 @@ const gameFields = {
   game: isGameNumber,
 };
 
+/** Is this a room for two? */
 export const isRoomView = passes<RoomView>({
   ...gameFields,
   you: nullable(isColor),
@@ -69,6 +72,7 @@ const isMultiViewShape = passes<MultiRoomView>({
   clock: (value): value is MultiRoomView['clock'] => value === undefined || nullable(listOf(isClockMs))(value),
 });
 
+/** Is this a room for three to eight, with no seat beyond the last one and a place for everyone in every list? */
 export function isMultiRoomView(value: unknown): value is MultiRoomView {
   if (!isMultiViewShape(value)) return false;
   const { players, moves, by, out, winner, turn, first, host, you, ready, online, joined, clock } = value;
@@ -82,13 +86,17 @@ export function isMultiRoomView(value: unknown): value is MultiRoomView {
   );
 }
 
+/** Is this the answer to creating a room? */
 export const isCreateRoomReply = passes<CreateRoomReply>({ code: isCode, token: isToken, color: isColor });
+/** The same for three to eight players. */
 export const isCreateMultiReply = passes<CreateMultiReply>({ code: isCode, token: isToken, seat: isSeat });
 
 const isSpectator = passes<{ spectator: true }>({ spectator: oneOf(true) });
 const isTwoPlayerSeat = passes<{ token: string; color: Player }>({ token: isToken, color: isColor });
 const isMultiSeat = passes<{ token: string; seat: number }>({ token: isToken, seat: isSeat });
+/** Is this the answer to joining a room? */
 export const isJoinRoomReply: Guard<JoinRoomReply> = (value): value is JoinRoomReply =>
   isTwoPlayerSeat(value) || isSpectator(value);
+/** The same for three to eight players. */
 export const isJoinMultiReply: Guard<JoinMultiReply> = (value): value is JoinMultiReply =>
   isMultiSeat(value) || isSpectator(value);

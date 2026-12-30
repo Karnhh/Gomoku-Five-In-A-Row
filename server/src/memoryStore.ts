@@ -1,3 +1,4 @@
+// The store of the tests and of local development: everything in the memory of the process.
 import type { Room } from './game.ts';
 import type { GameRecord, LogEvent } from './log.ts';
 import type { MultiRoom } from './multigame.ts';
@@ -56,10 +57,10 @@ export class MemoryStore implements RoomStore {
     const stored = this.current(room);
     if (!stored) return false;
     const watchers = stored.watchers ?? {};
-    if (drop.some((k) => watchers[k] !== room.watchers?.[k])) return false;
+    if (drop.some((gone) => watchers[gone] !== room.watchers?.[gone])) return false;
     if (!(key in watchers) && Object.keys(watchers).length - drop.length >= MAX_WATCHERS) return false;
     watchers[key] = Math.max(watchers[key] ?? 0, now);
-    for (const k of drop) delete watchers[k];
+    for (const gone of drop) delete watchers[gone];
     stored.watchers = watchers;
     return true;
   }
@@ -69,8 +70,9 @@ export class MemoryStore implements RoomStore {
   }
 
   async saveGame(game: GameRecord): Promise<void> {
-    const i = this.games.findIndex((g) => g.roomId === game.roomId && g.code === game.code && g.game === game.game);
-    if (i >= 0) this.games[i] = structuredClone(game);
+    const { roomId, code, game: number } = game;
+    const saved = this.games.findIndex((old) => old.roomId === roomId && old.code === code && old.game === number);
+    if (saved >= 0) this.games[saved] = structuredClone(game);
     else this.games.push(structuredClone(game));
   }
 }

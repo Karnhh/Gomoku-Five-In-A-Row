@@ -182,19 +182,20 @@ test('a rematch needs both players and swaps colors', () => {
 
 test('the view never leaks tokens', () => {
   const room = ok(move(started(), at(1, 2000), point('H8')));
-  const v = view(room, null, 2500);
-  assert.equal(JSON.stringify(v).includes('host'), false);
-  assert.equal(JSON.stringify(v).includes('guest'), false);
-  assert.equal(v.you, null);
-  assert.equal(v.turn, 2);
-  assert.deepEqual(v.online, [true, true]);
+  const seen = view(room, null, 2500);
+  assert.equal(JSON.stringify(seen).includes('host'), false);
+  assert.equal(JSON.stringify(seen).includes('guest'), false);
+  assert.equal(seen.you, null);
+  assert.equal(seen.turn, 2);
+  assert.deepEqual(seen.online, [true, true]);
   assert.deepEqual(view(room, 2, 60_000).online, [false, false]);
 });
 
 test('time-out: the request must be well-formed and only one can be open', () => {
   const room = started();
-  for (const bad of [4, 61, 0, -5, 7.5, NaN])
+  for (const bad of [4, 61, 0, -5, 7.5, NaN]) {
     assert.equal(refused(pause(room, at(1, 2000), { action: 'request', seconds: bad })).status, 400);
+  }
   assert.equal(
     refused(
       pause(createRoom({ code: 'A', hostToken: 'h', first: 'me', minutes: 5 }, 0), at(1, 1), {

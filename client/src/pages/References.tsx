@@ -43,6 +43,7 @@ const Reference = ({ note, children }: { note: ReactNode; children: ReactNode })
   </li>
 );
 
+/** Books, course materials and papers. */
 const PrimarySources = () => (
   <section className="refs-block">
     <Textbooks />
@@ -52,6 +53,7 @@ const PrimarySources = () => (
   </section>
 );
 
+/** What the theory pages follow. */
 function Textbooks() {
   const { t, rich } = useLang();
   return (
@@ -80,6 +82,7 @@ function Textbooks() {
   );
 }
 
+/** What the course gave. */
 function CourseMaterials() {
   const { t } = useLang();
   return (
@@ -102,6 +105,7 @@ function CourseMaterials() {
   );
 }
 
+/** What the reading of pictures is built on. */
 function NeuroSymbolicPapers() {
   const { t } = useLang();
   return (
@@ -121,6 +125,7 @@ function NeuroSymbolicPapers() {
   );
 }
 
+/** What is known about the game itself. */
 function FiveInRowPapers() {
   const { t } = useLang();
   return (
@@ -140,6 +145,7 @@ function FiveInRowPapers() {
   );
 }
 
+/** What was made for this site, and where its words were looked up. */
 function OwnWork() {
   const { t, rich } = useLang();
   return (
@@ -200,27 +206,23 @@ function WordSources() {
 const MODELS =
   'Google Gemini API (\u2066gemini-robotics-er-2-preview, gemini-3.5-flash-lite, gemini-3.1-flash-lite\u2069)';
 
-/** The scripts that a font of the Noto family from a package shows. */
+/** The scripts that a font of the Noto Sans family from a package shows. */
+// prettier-ignore
+const NOTO_SANS = [
+  'Armenian', 'Bengali', 'Brahmi', 'Canadian Aboriginal', 'Cypriot', 'Deseret', 'Ethiopic', 'Glagolitic', 'Gothic',
+  'Gujarati', 'Gurmukhi', 'Javanese', 'Kannada', 'Malayalam', 'Manichaean', 'Nandinagari', 'Newa', 'Ol Chiki',
+  'Old Turkic', 'Oriya', 'Sharada', 'Siddham', 'Sinhala', 'Sundanese', 'Syloti Nagri', 'Symbols 2', 'Telugu', 'Thaana',
+  'Tifinagh', 'Tirhuta',
+];
+/** The same for the Noto Serif family. */
+const NOTO_SERIF = ['Georgian', 'Khojki'];
+/** The names of all these fonts, as a text. */
 const NOTO_FONTS = [
-  ...[
-    ...[
-      'Armenian',
-      'Bengali',
-      'Brahmi',
-      'Canadian Aboriginal',
-      'Cypriot',
-      'Deseret',
-      'Ethiopic',
-      'Glagolitic',
-      'Gothic',
-    ],
-    ...['Gujarati', 'Gurmukhi', 'Javanese', 'Kannada', 'Malayalam', 'Manichaean', 'Nandinagari', 'Newa'],
-    ...['Ol Chiki', 'Old Turkic', 'Oriya', 'Sharada', 'Siddham', 'Sinhala', 'Sundanese', 'Syloti Nagri', 'Symbols 2'],
-    ...['Telugu', 'Thaana', 'Tifinagh', 'Tirhuta'],
-  ].map((script) => `Noto Sans ${script}`),
-  ...['Georgian', 'Khojki'].map((script) => `Noto Serif ${script}`),
+  ...NOTO_SANS.map((script) => `Noto Sans ${script}`),
+  ...NOTO_SERIF.map((script) => `Noto Serif ${script}`),
 ].join(', ');
 
+/** What others have made and the site uses, with its licenses. */
 function FontsAndSoftware() {
   const { t } = useLang();
   return (

@@ -1,6 +1,8 @@
+// What the page calls the seasons and the festivals.
 import { useLang } from '../i18n/index.tsx';
 import type { Festival } from './calendar.ts';
 
+/** The names in the language of the page. */
 export function useSceneLabels() {
   const { t } = useLang();
   const festivalNames: Record<Festival, string> = {

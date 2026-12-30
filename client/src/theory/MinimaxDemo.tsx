@@ -18,6 +18,12 @@ const MAX_SHAPE = { up: 22, down: 18, side: 28 };
 const MIN_SHAPE = { up: 18, down: 20, side: 26 };
 const LEAF_SHAPE = { up: 14, down: 14, side: 19 };
 const fitUnderLeaf = fitText(52);
+/** Where the texts are written, from the middle of their shape: values in the thick part, names beside it. */
+const SIDE_TEXT = { x: 8, dy: 4 };
+const ROOT_VALUE_DY = 7;
+const MIN_VALUE_DY = -3;
+const MIN_NAME = { dx: 34, dy: -6 };
+const CUT_DY = 30;
 
 /** The corners of a triangle from its middle: the tip, then the two at the ends of its flat side. */
 const triangle = ({ x, y }: { x: number; y: number }, side: number, [tip, flat]: [number, number]): string =>
@@ -34,16 +40,16 @@ export default function MinimaxDemo({ alphaBeta }: { alphaBeta: boolean }) {
   return (
     <div className="widget">
       <svg className="mm-tree" viewBox="0 0 560 250" role="img" aria-label={t('learn.twoPlyExampleTree')}>
-        <text className="mm-side" x={8} y={ROOT.y + 4}>
+        <text className="mm-side" x={SIDE_TEXT.x} y={ROOT.y + SIDE_TEXT.dy}>
           MAX
         </text>
-        <text className="mm-side" x={8} y={MIN_Y + 4}>
+        <text className="mm-side" x={SIDE_TEXT.x} y={MIN_Y + SIDE_TEXT.dy}>
           MIN
         </text>
         <Edges step={shown} />
         <g className={cx('mm-node max', shown.root && 'on', shown.isFinished && 'final')}>
           <polygon points={triangle(ROOT, MAX_SHAPE.side, [-MAX_SHAPE.up, MAX_SHAPE.down])} />
-          <text x={ROOT.x} y={ROOT.y + 7}>
+          <text x={ROOT.x} y={ROOT.y + ROOT_VALUE_DY}>
             {shown.root}
           </text>
         </g>
@@ -66,8 +72,10 @@ export default function MinimaxDemo({ alphaBeta }: { alphaBeta: boolean }) {
   );
 }
 
+/** Is this the node that the finished search has chosen? */
 const isBestAtTheEnd = ({ isFinished, best }: Step, node: number) => isFinished && best === node;
 
+/** The lines of the tree. */
 function Edges({ step }: { step: Step }) {
   return (
     <>
@@ -100,6 +108,7 @@ function Edges({ step }: { step: Step }) {
   );
 }
 
+/** A MIN node with its name and what is known of its value. */
 function MinNode({ index, step }: { index: number; step: Step }) {
   const { state, value } = step.nodes[index];
   const isFocus = step.focus?.node === index && step.focus.leaf === undefined;
@@ -107,10 +116,10 @@ function MinNode({ index, step }: { index: number; step: Step }) {
   return (
     <g className={cx('mm-node min', state, isFocus && 'focus', isBestAtTheEnd(step, index) && 'final')}>
       <polygon points={triangle({ x, y: MIN_Y }, MIN_SHAPE.side, [MIN_SHAPE.down, -MIN_SHAPE.up])} />
-      <text x={x} y={MIN_Y - 3}>
+      <text x={x} y={MIN_Y + MIN_VALUE_DY}>
         {value}
       </text>
-      <text className="mm-name" x={x + 34} y={MIN_Y - 6}>
+      <text className="mm-name" x={x + MIN_NAME.dx} y={MIN_Y + MIN_NAME.dy}>
         {NAMES[index]}
       </text>
     </g>
@@ -124,6 +133,7 @@ interface LeafProps {
   step: Step;
 }
 
+/** A leaf with its value, or the word for one that was cut off. */
 function Leaf({ node, leaf, value, step }: LeafProps) {
   const { t } = useLang();
   const state = step.nodes[node].leaves[leaf];
@@ -142,7 +152,7 @@ function Leaf({ node, leaf, value, step }: LeafProps) {
         {value}
       </text>
       {state === 'pruned' && (
-        <text key={t('common.cut')} ref={fitUnderLeaf} className="mm-cut" x={x} y={LEAF_Y + 30}>
+        <text key={t('common.cut')} ref={fitUnderLeaf} className="mm-cut" x={x} y={LEAF_Y + CUT_DY}>
           {t('common.cut')}
         </text>
       )}

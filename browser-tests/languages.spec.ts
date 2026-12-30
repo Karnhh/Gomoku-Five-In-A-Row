@@ -34,7 +34,7 @@ test('every language in the menu says what the page calls it', async ({ visit })
     await expect(page.locator('.lang-list button', { has: page.locator('[lang="egy-Egyp"]') })).toContainText(name);
     const unnamed = await page
       .locator('.lang-list button:not(:has(small))')
-      .evaluateAll((rows) => rows.map((row) => [row.querySelector('b')!.lang, row.textContent!] as const));
+      .evaluateAll((rows) => rows.map((row) => [row.querySelector('b')!.lang, row.textContent] as const));
     // only those that the page calls as they call themselves, such as "Hausa" in English
     const names = languageNamesFor(lang);
     const nameless = unnamed.filter(([code, own]) => names.of(code)?.toLowerCase() !== own.toLowerCase());

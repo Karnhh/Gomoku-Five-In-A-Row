@@ -1,3 +1,4 @@
+// The dialogs of the site.
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 
@@ -15,7 +16,8 @@ interface Props {
 export default function Modal({ label, description, className, onCancel, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
-    const element = dialog.current!;
+    const element = dialog.current;
+    if (!element) return;
     // Set the initial target before showModal focuses the first form field.
     const cancel = element.querySelector<HTMLButtonElement>('[data-dialog-cancel]');
     if (cancel) cancel.autofocus = true;

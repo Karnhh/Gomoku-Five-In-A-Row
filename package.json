@@ -17,7 +17,7 @@
     "test:i18n": "node --experimental-strip-types --test client/src/i18n/*.test.ts",
     "test:browser": "npm test -w browser-tests --",
     "dev:server": "npm run dev -w server",
-    "typecheck": "tsc -p server && tsc -b client && tsc -p browser-tests",
+    "typecheck": "tsc -p shared && tsc -p ai && tsc -p server && tsc -p client && tsc -p browser-tests",
     "vision:eval": "npm run vision:eval -w server --",
     "lint": "eslint .",
     "format": "prettier --write .",

@@ -20,6 +20,7 @@ function PageLink({ to, name }: { to: string; name: MessageKey }) {
   );
 }
 
+/** The menu. */
 export function GettingAround() {
   const { t } = useLang();
   return (
@@ -30,6 +31,7 @@ export function GettingAround() {
   );
 }
 
+/** How the game is played. */
 export function Rules() {
   const { t } = useLang();
   return (
@@ -47,6 +49,7 @@ export function Rules() {
   );
 }
 
+/** The ways to play. */
 export function GameModes() {
   const { t } = useLang();
   return (
@@ -62,6 +65,7 @@ export function GameModes() {
   );
 }
 
+/** Games on one device, also against the bot. */
 function LocalGameHelp() {
   const { t, rich } = useLang();
   return (
@@ -98,6 +102,7 @@ function LocalGameHelp() {
   );
 }
 
+/** Rooms for two. */
 function OnlineHelp() {
   const { t } = useLang();
   return (
@@ -120,6 +125,7 @@ function OnlineHelp() {
   );
 }
 
+/** Games for three to eight. */
 function MultiplayerHelp() {
   const { t, rich } = useLang();
   return (
@@ -154,6 +160,7 @@ function MultiplayerHelp() {
   );
 }
 
+/** The analysis page. */
 export function AnalyzeHelp() {
   const { t, rich } = useLang();
   return (
@@ -189,6 +196,7 @@ export function AnalyzeHelp() {
   );
 }
 
+/** What the numbers of the engine mean. */
 export function Scores() {
   const { t, rich } = useLang();
   return (
@@ -211,6 +219,7 @@ export function Scores() {
   );
 }
 
+/** The game tree of the analysis page. */
 export function TreeHelp() {
   const { t } = useLang();
   return (
@@ -228,6 +237,7 @@ export function TreeHelp() {
   );
 }
 
+/** What the other pages are for. */
 export function OtherPages() {
   const { t, rich } = useLang();
   return (
@@ -256,6 +266,7 @@ export function OtherPages() {
   );
 }
 
+/** What the site records. */
 export function Privacy() {
   const { t } = useLang();
   return (
@@ -287,6 +298,7 @@ export function Privacy() {
   );
 }
 
+/** Questions that come up often. */
 export function Questions() {
   const { t } = useLang();
   return (

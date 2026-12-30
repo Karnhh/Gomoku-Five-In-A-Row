@@ -1,3 +1,4 @@
+// What the page and the engine's worker say to each other.
 import type { SearchOptions, SearchResult } from '@gomoku/ai/game-playing';
 import type { Board } from '@gomoku/shared/rules';
 

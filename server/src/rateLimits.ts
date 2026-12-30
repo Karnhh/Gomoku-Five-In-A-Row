@@ -44,7 +44,7 @@ function ipv6Groups(address: string): string[] {
  */
 export function clientNetwork(address: string): string {
   if (!isIPv6(address)) return address;
-  const ipv4 = address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  const ipv4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
   if (ipv4) return ipv4[1];
   return ipv6Groups(address)
     .slice(0, NETWORK_GROUPS)
@@ -86,6 +86,9 @@ export const RATE_RULES = {
 const MANY_WINDOWS = 20_000;
 const SWEEP_EVERY_MS = 10 * SECOND_MS;
 
+/** Under which name the requests of one client are counted against one rule. */
+const keyOf = (rule: RateRule, client: string): string => `${rule.name}:${client}`;
+
 /**
  * Fixed-window counters kept in memory. On a serverless host each running
  * instance counts on its own, so this is a first line of defense; a platform
@@ -103,7 +106,7 @@ export class RateLimiter {
   /** Count one request; returns the ms to wait if the client is over the limit, else 0. */
   take(rule: RateRule, client: string): number {
     const now = this.clock();
-    const key = `${rule.name}:${client}`;
+    const key = keyOf(rule, client);
     let entry = this.hits.get(key);
     if (!entry || now >= entry.end) {
       entry = { end: now + rule.windowMs, count: 0 };
@@ -116,7 +119,7 @@ export class RateLimiter {
 
   /** The ms to wait if the client has already used up this limit, else 0. Does not count a request. */
   waitFor(rule: RateRule, client: string): number {
-    const entry = this.hits.get(`${rule.name}:${client}`);
+    const entry = this.hits.get(keyOf(rule, client));
     const now = this.clock();
     if (!entry || now >= entry.end) return 0;
     return entry.count >= rule.max ? entry.end - now : 0;

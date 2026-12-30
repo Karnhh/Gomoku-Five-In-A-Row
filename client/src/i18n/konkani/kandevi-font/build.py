@@ -4,32 +4,27 @@ The texts are those in Devanagari; the font swaps their letters for the syllable
     pip install fonttools brotli numpy contourpy
     python3 build.py
 """
-import json
 import re
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from letters import HEAD, LETTERS, TICK, dot, ra, signs, ya
 
 HERE = Path(__file__).parent
-I18N = HERE.parents[1]
-sys.path.append(str(I18N))
-from drawn_font import DrawnFont, edges  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from drawn_font import DrawnFont, build_all, edges  # noqa: E402
+from shown import shown  # noqa: E402
 from strokes import curved, moved  # noqa: E402
 
 CONSONANT = '[क-हऱळ]'
 SYLLABLE = re.compile(f'({CONSONANT}(?:्{CONSONANT})*)([ा-ौॅॉृ]|्)?([ंँ])?|(अॅ|[अ-औऍऑऋ])([ंँ])?')
 SMALLER = 0.56  # a letter under another one
-
-
-def shown():
-    """The syllables of the texts and of the name in the menu."""
-    texts = [text for file in (I18N.parent / 'locales/kok').glob('*.json') for text in json.loads(file.read_text()).values()]
-    return sorted({found[0] for text in [*texts, (I18N / 'catalog.ts').read_text()] for found in SYLLABLE.finditer(text)})
+PEN = {400: 30, 700: 48}  # half its width in each weight
+SIDE = 60  # room on either side of a sign
 
 
 def under(letter, middle):
+    """A letter below another one, whose middle is given."""
     strokes = moved(LETTERS[letter], 0, 0, SMALLER)
     left, right = edges(strokes)
     return moved(strokes, middle - (left + right) / 2, -4.9)
@@ -61,21 +56,20 @@ def draw(syllable):
 
 
 def build(weight, half):
+    """One weight of the font."""
     font = DrawnFont('Kandevi', weight)
     parts = [*LETTERS, *signs(0, 0), 'ं', 'ँ']
     names = {part: f'u{ord(part):04X}' for part in parts}
     for part in parts:  # alone, for a syllable that is not in the font yet
         strokes = draw(part) if part in LETTERS else signs(0, 0).get(part) or dot(0, 0)
-        font.draw(names[part], curved(strokes), half, 60, ord(part))
+        font.draw(names[part], curved(strokes), half, SIDE, ord(part))
     for number, syllable in enumerate(syllable for syllable in SYLLABLES if len(syllable) > 1):
-        font.draw(f'syllable{number}', curved(draw(syllable)), half, 60)
+        font.draw(f'syllable{number}', curved(draw(syllable)), half, SIDE)
         font.join([names[part] for part in syllable], f'syllable{number}')
     font.save(HERE.parent)
 
 
-SYLLABLES = shown()
+SYLLABLES = shown('kok', SYLLABLE)
 if __name__ == '__main__':
     (HERE / 'syllables.txt').write_text('\n'.join(SYLLABLES) + '\n')  # for the tests
-    with ProcessPoolExecutor() as pool:
-        for job in [pool.submit(build, 400, 30), pool.submit(build, 700, 48)]:
-            job.result()
+    build_all(build, PEN.items())

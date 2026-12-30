@@ -5,8 +5,10 @@ import { reducedMotion } from './reducedMotion.ts';
 const DURATION_MS = 200;
 /** Animated by studio.css in WebKit already (a one-row grid inside ::details-content). */
 const HANDLED_BY_CSS = '.game-settings';
+/** What takes a click for itself. */
 const CONTROLS = 'a, button, input, label, select, textarea';
 
+/** One <details> on its way. */
 interface Motion {
   animation: Animation;
   isClosing: boolean;
@@ -23,6 +25,7 @@ function pressedDetails(target: EventTarget | null): { details: HTMLDetailsEleme
   return control && control !== summary && summary.contains(control) ? null : { details, summary };
 }
 
+/** The height on the screen, also halfway. */
 const heightOf = (element: HTMLElement): number => element.getBoundingClientRect().height;
 
 /** Down to the end of the summary, plus the box's own bottom edge. */
@@ -32,20 +35,22 @@ function closedHeight(details: HTMLDetailsElement, summary: HTMLElement): number
   return summary.getBoundingClientRect().bottom - details.getBoundingClientRect().top + edge;
 }
 
+/** Opens and closes them, and remembers which are on their way. */
 class DisclosureMotions {
-  readonly #running = new WeakMap<HTMLDetailsElement, Motion>();
+  private readonly running = new WeakMap<HTMLDetailsElement, Motion>();
 
+  /** Takes over a click on a summary. */
   readonly onClick = (event: MouseEvent): void => {
     if (reducedMotion.matches || event.defaultPrevented) return;
     const pressed = pressedDetails(event.target);
     if (!pressed) return;
     event.preventDefault();
-    this.#toggle(pressed.details, pressed.summary);
+    this.toggle(pressed.details, pressed.summary);
   };
 
   /** Opens or closes, also halfway through the other. */
-  #toggle(details: HTMLDetailsElement, summary: HTMLElement): void {
-    const running = this.#running.get(details);
+  private toggle(details: HTMLDetailsElement, summary: HTMLElement): void {
+    const running = this.running.get(details);
     const from = heightOf(details);
     running?.animation.cancel();
     const isOpening = running ? running.isClosing : !details.open;
@@ -62,18 +67,19 @@ class DisclosureMotions {
       duration: DURATION_MS,
       easing: 'ease',
     });
-    this.#running.set(details, { animation, isClosing: !isOpening });
+    this.running.set(details, { animation, isClosing: !isOpening });
     animation.onfinish = () => {
       if (!isOpening) details.open = false;
-      this.#finish(details);
+      this.finish(details);
     };
     animation.oncancel = () => {
-      if (this.#running.get(details)?.animation === animation) this.#finish(details);
+      if (this.running.get(details)?.animation === animation) this.finish(details);
     };
   }
 
-  #finish(details: HTMLDetailsElement): void {
-    this.#running.delete(details);
+  /** The styles of the motion go away, and those of the page count again. */
+  private finish(details: HTMLDetailsElement): void {
+    this.running.delete(details);
     details.classList.remove('closing');
     details.style.removeProperty('overflow');
     details.style.removeProperty('box-sizing');

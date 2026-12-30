@@ -76,6 +76,7 @@ import { inDevanagari as urduInDevanagari } from './urdu/devanagari.ts';
  */
 type Spelling = readonly [source: string, spell: (text: string, same?: string) => string, beside?: string];
 
+/** Every language that is spelled from another, by its code. */
 export const SPELLED: Record<string, Spelling> = {
   'ar-Latn': ['ar', inLatin],
   'ar-x-kufic': ['ar', inKufic],
@@ -166,7 +167,9 @@ export const SPELLED: Record<string, Spelling> = {
 const DEVICE_WORDS = 'cameraSideWords';
 /** Seven of these stand in a row. Where letters need more room than in the source, the number alone will do. */
 const SHORT_TIMES = 'secChoice';
+/** The languages whose letters need more room. */
 const WIDE = /^(?:en-Brai|fa-Mani|zh-Bopo|sa-.*)$/;
+/** Sources whose readers get most names from their browser. */
 const NAMED_BY_BROWSERS = ['el', 'en-US', 'fa', 'ka', 'sat', 'th'];
 
 /** What a language calls the others. Browsers know many names in some languages, whose folders lack them. */
@@ -198,5 +201,6 @@ export function inSpelling(lang: string): Map<string, Texts> {
   );
 }
 
-if (process.argv[1]?.endsWith('writeSpellings.ts'))
+if (process.argv[1]?.endsWith('writeSpellings.ts')) {
   for (const lang of Object.keys(SPELLED)) writeLanguage(lang, inSpelling(lang));
+}

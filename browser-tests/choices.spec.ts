@@ -9,8 +9,10 @@ const centerOf = async (choice: Locator): Promise<[x: number, y: number]> => {
 
 /** Where the highlight is, as the group tells its styles. */
 const highlight = (group: Locator) =>
-  group.evaluate((e) => ['x', 'width'].map((side) => parseFloat(e.style.getPropertyValue(`--choice-${side}`))));
-const boxOf = (choice: Locator) => choice.evaluate((e: HTMLElement) => [e.offsetLeft, e.offsetWidth]);
+  group.evaluate((element) =>
+    ['x', 'width'].map((side) => parseFloat(element.style.getPropertyValue(`--choice-${side}`))),
+  );
+const boxOf = (choice: Locator) => choice.evaluate((element: HTMLElement) => [element.offsetLeft, element.offsetWidth]);
 
 /** The advice times on the analysis page, seven in a row. */
 async function openTimes(page: Page): Promise<{ group: Locator; choices: Locator }> {

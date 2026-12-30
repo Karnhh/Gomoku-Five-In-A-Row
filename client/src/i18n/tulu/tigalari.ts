@@ -2,6 +2,7 @@
 // font tulu-font draws it, since devices have none.
 import { inOrder, LetterTable } from '../letterTable.ts';
 
+/** The mark of a consonant without a vowel, the one that joins two consonants, and an r on top of another letter. */
 const VIRAMA = '್';
 const CONJOINER = '\u{113d0}';
 const REPHA = '\u{113d1}';
@@ -29,6 +30,7 @@ const TIGALARI = new LetterTable(
 /** A consonant that another one follows joins it; the last one of a word keeps its mark, which is a vowel in Tulu. */
 const JOINED = new RegExp(`${VIRAMA}(?=[ಕ-ಹ])`, 'gu');
 
+/** A Tulu text in Tigalari. */
 export const inTigalari = (text: string): string =>
   text
     .normalize('NFC')

@@ -11,8 +11,11 @@ const JOINTS = new RegExp(
 );
 
 /** Not in "दाखयात" and "दाखयिल्ली", whose verb ends in ya. */
-const isVerbInYa = (next: Syllable, after?: Syllable) =>
+const isVerbInYa = (next: Syllable, after?: Syllable): boolean =>
   next.consonants === 'य' && (next.vowel === 'ि' || (next.vowel === 'ा' && !next.nasal && after?.consonants === 'त'));
+
+/** The words of a text in Devanagari. */
+export const WORD = /[ऀ-ॣॱ-ॿ]+/gu;
 
 /** The syllables of a word as it is spoken. */
 export const spoken = speaker({ joints: JOINTS, isHeard: isVerbInYa, bare: 'य' });

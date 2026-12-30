@@ -10,7 +10,7 @@ const LOW = 420;
  * as tall again, so the rule would end, and the board change size, under the reader's finger.
  * 100svh is the height with the bars open and does not change on scrolling.
  */
-export function watchSmallWindow() {
+export function watchSmallWindow(): void {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;inset:0 0 auto;height:100svh;visibility:hidden;pointer-events:none';
   document.body.append(probe);

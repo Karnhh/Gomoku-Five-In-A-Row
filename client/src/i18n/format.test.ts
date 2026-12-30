@@ -19,18 +19,19 @@ test('writes numbers the way the language does, without grouping', () => {
 test('picks the plural by the rules of each language', () => {
   const en = '{n, plural, =0 {no moves} one {# move} other {# moves}}';
   assert.deepEqual(
-    [0, 1, 2].map((n) => format(en, { n }, 'en')),
+    [0, 1, 2].map((count) => format(en, { n: count }, 'en')),
     ['no moves', '1 move', '2 moves'],
   );
-  // Russian goes by the last digits, which "1 or not 1" in code always gets wrong
-  const sa = '{n, plural, one {# गुटिका} two {# गुटिके} other {# गुटिकाः}}'; // Safari has no rule for its dual
+  // Safari has no rule for the dual of Sanskrit
+  const sa = '{n, plural, one {# गुटिका} two {# गुटिके} other {# गुटिकाः}}';
   assert.deepEqual(
-    [1, 2, 3].map((n) => format(sa, { n }, 'sa')),
+    [1, 2, 3].map((count) => format(sa, { n: count }, 'sa')),
     ['१ गुटिका', '२ गुटिके', '३ गुटिकाः'],
   );
+  // Russian goes by the last digits, which "1 or not 1" in code always gets wrong
   const ru = '{n, plural, one {# ход} few {# хода} many {# ходов} other {# хода}}';
   assert.deepEqual(
-    [1, 3, 5, 11, 21, 24].map((n) => format(ru, { n }, 'ru')),
+    [1, 3, 5, 11, 21, 24].map((count) => format(ru, { n: count }, 'ru')),
     ['1 ход', '3 хода', '5 ходов', '11 ходов', '21 ход', '24 хода'],
   );
   assert.equal(format('{n, plural, one {a} other {# ตา}}', { n: 1 }, 'th'), '1 ตา');
@@ -84,8 +85,9 @@ test('rejects a broken message with its text', () => {
     '<b>x',
     'x</b>',
     '<i>x</i>',
-  ])
+  ]) {
     assert.throws(() => parse(broken), new RegExp('message: .*'), broken);
+  }
 });
 
 test('a list has the comma of its script', () => {

@@ -11,8 +11,9 @@ test('Chinese New Year lookup includes verified HKO dates and does not extrapola
     [2050, 1, 23],
     [2072, 2, 19],
     [2100, 2, 9],
-  ] as const)
+  ] as const) {
     assert.deepEqual(chineseNewYear(year), [month, day]);
+  }
   assert.equal(chineseNewYear(2025), undefined);
   assert.equal(chineseNewYear(2101), undefined);
   for (let year = 2026; year <= 2100; year++) assert.ok(chineseNewYear(year), String(year));

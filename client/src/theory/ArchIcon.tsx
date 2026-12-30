@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import type { IconName } from './boardReaderDiagram.ts';
 
+/** The lines of every icon, in a box of 24 × 24. */
 const ICONS: Record<IconName, ReactNode> = {
   picture: (
     <>

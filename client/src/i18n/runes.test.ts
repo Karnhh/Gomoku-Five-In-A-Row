@@ -24,9 +24,10 @@ test('writes numbers in tens with the signs of the rune calendars', () => {
   assert.equal(runicNumber(0.45), '０.４５');
   assert.equal(runicNumber(2.04, 1), '２.０');
   assert.equal(runicNumber(-59), '−５９');
-  const value = (signs: string) => Number(signs.replace('\u00a0', '').normalize('NFKC'));
-  for (const n of [...Array(12_000).keys(), 1e6, 1.6e9])
-    assert.equal(Number(value(runicNumber(n).replace(/\u00a0/g, ''))), n);
+  const valueOf = (signs: string) => Number(signs.replace('\u00a0', '').normalize('NFKC'));
+  for (const value of [...Array(12_000).keys(), 1e6, 1.6e9]) {
+    assert.equal(Number(valueOf(runicNumber(value).replace(/\u00a0/g, ''))), value);
+  }
   assert.equal(format('{n}', { n: 21 }, 'got-Runr'), '２１');
   assert.equal(writeNumber(1.5, 'non-Runr-x-long', 1), '１.５');
 });
@@ -72,9 +73,11 @@ test('puts dots between the parts of a sentence, and leaves names, values and fo
 });
 
 test('the texts in runes and the names are those of the texts in letters', () => {
-  for (const lang of Object.keys(WRITTEN))
-    for (const [file, texts] of inRunes(lang))
+  for (const lang of Object.keys(WRITTEN)) {
+    for (const [file, texts] of inRunes(lang)) {
       assert.deepEqual(readTexts(`${lang}/${file}`), texts, `${lang}/${file}: run client/src/i18n/runes/write.ts`);
+    }
+  }
 });
 
 test('every language in runes has a name for every other one', () => {
@@ -102,7 +105,7 @@ for (const [lang, [, row]] of Object.entries(WRITTEN)) {
     for (const weight of [400, 700]) {
       const file = new URL(`./runes/${FONTS[lang] ?? 'runes'}-${weight}.woff2`, import.meta.url);
       const font = charactersOf(readFileSync(file));
-      const missing = [...known, ...digits, ' ', '\u00a0'].filter((c) => !font.has(c.codePointAt(0)!));
+      const missing = [...known, ...digits, ' ', '\u00a0'].filter((char) => !font.has(char.codePointAt(0)!));
       assert.deepEqual(missing, []);
     }
   });

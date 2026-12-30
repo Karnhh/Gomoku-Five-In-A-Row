@@ -4,19 +4,13 @@
 import { inOrder, LetterTable } from '../letterTable.ts';
 import { applied, type Rules } from '../rules.ts';
 
+/** The start of a word. */
 const START = '(?<![ঀ-৿])';
 /** A breathed consonant is doubled with the plain one in front of it. */
-const BREATHED: Rules = Object.entries({
-  খ: 'ক',
-  ঘ: 'গ',
-  ছ: 'চ',
-  ঠ: 'ট',
-  ঢ: 'ড',
-  থ: 'ত',
-  ধ: 'দ',
-  ফ: 'প',
-  ভ: 'ব',
-}).map(([breathed, plain]) => [new RegExp(`${breathed}্${breathed}`, 'g'), `${plain}্${breathed}`]);
+const BREATHED: Rules = ['খক', 'ঘগ', 'ছচ', 'ঠট', 'ঢড', 'থত', 'ধদ', 'ফপ', 'ভব'].map(([breathed, plain]) => [
+  new RegExp(`${breathed}্${breathed}`, 'g'),
+  `${plain}্${breathed}`,
+]);
 
 /** From the spelling to the sounds, still in Bengali letters. */
 const HEARD: Rules = [
@@ -75,5 +69,6 @@ const NAGRI = new LetterTable(
   { অ: 'ও', ঈ: 'ই', ঊ: 'উ', 'ী': 'ি', 'ূ': 'ু', শ: 'স', ষ: 'স', য: 'জ' },
 );
 
+/** A Bengali text in Sylheti Nagri. */
 export const inNagri = (text: string): string =>
   text.normalize('NFC').replace(/(?:(?![০-৯])\p{Script=Bengali})+/gu, (word) => NAGRI.spell(applied(HEARD, word)));

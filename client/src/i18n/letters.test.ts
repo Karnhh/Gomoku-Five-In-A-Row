@@ -62,8 +62,10 @@ test('every Latin and Cyrillic letter is in the font of the site, in each weight
     texts.delete('photo.cameraSideWords'); // from the names a device gives its cameras
     const letters = new Set([...texts.values()].join('').match(LETTERS));
     for (const weight of WEIGHTS) {
-      const served = faces.filter((f) => f.weight === weight && [SITE_FONT, font?.family].includes(f.family));
-      const lacking = [...letters].filter((letter) => !served.some((f) => f.characters.has(letter.codePointAt(0)!)));
+      const served = faces.filter((face) => face.weight === weight && [SITE_FONT, font?.family].includes(face.family));
+      const lacking = [...letters].filter(
+        (letter) => !served.some((face) => face.characters.has(letter.codePointAt(0)!)),
+      );
       if (lacking.length) gaps.push(`${code} ${weight}: ${lacking.join(' ')}`);
     }
   }
@@ -76,6 +78,7 @@ test('the font of marked letters has those of Marshallese, in each weight', () =
     marks.map(({ weight }) => weight),
     WEIGHTS,
   );
-  for (const { characters, weight } of marks)
+  for (const { characters, weight } of marks) {
     for (const letter of 'MmNnOo\u0327\u0304') assert.ok(characters.has(letter.codePointAt(0)!), `${letter} ${weight}`);
+  }
 });

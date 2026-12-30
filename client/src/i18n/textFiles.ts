@@ -4,7 +4,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 /** What a language calls the others, see languageNames.ts. */
 export const NAMES_FILE = 'names.json';
 
+/** The texts of one file by key. */
 export type Texts = Record<string, string>;
+/** The folder of all languages. */
 const locales = new URL('../locales/', import.meta.url);
 
 /** A file of texts, by its path from locales/. */
@@ -20,7 +22,7 @@ export function writeLanguage(lang: string, files: ReadonlyMap<string, Texts>): 
   mkdirSync(folder, { recursive: true });
   for (const [file, texts] of files) {
     const json = JSON.stringify(texts, null, 2).replaceAll('\u00ad', '\\u00ad');
-    writeFileSync(new URL(file, folder), json + '\n');
+    writeFileSync(new URL(file, folder), `${json}\n`);
   }
 }
 

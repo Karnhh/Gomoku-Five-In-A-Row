@@ -5,12 +5,15 @@ import { turned } from '../rightToLeft.ts';
 import lexicon from './arabic.json' with { type: 'json' };
 import { isVowel, small, spelledFromLatin } from './letters.ts';
 
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ b: 'ب', c: 'ج', ç: 'چ', d: 'د', f: 'ف', g: 'گ', ğ: 'غ', h: 'ه', x: 'خ', j: 'ژ', k: 'ک', q: 'ق', l: 'ل', m: 'م' },
-  ...{ n: 'ن', p: 'پ', r: 'ر', s: 'س', ş: 'ش', t: 'ت', v: 'و', y: 'ی', z: 'ز' },
+  b: 'ب', c: 'ج', ç: 'چ', d: 'د', f: 'ف', g: 'گ', ğ: 'غ', h: 'ه', x: 'خ', j: 'ژ', k: 'ک', q: 'ق', l: 'ل', m: 'م',
+  n: 'ن', p: 'پ', r: 'ر', s: 'س', ş: 'ش', t: 'ت', v: 'و', y: 'ی', z: 'ز',
 };
+/** A vowel at the start of a word. */
+// prettier-ignore
 const AT_START: Record<string, string> = {
-  ...{ a: 'آ', ə: 'ا', e: 'ائ', ı: 'ای', i: 'ای', o: 'او', ö: 'اؤ', u: 'او', ü: 'اۆ' },
+  a: 'آ', ə: 'ا', e: 'ائ', ı: 'ای', i: 'ای', o: 'او', ö: 'اؤ', u: 'او', ü: 'اۆ',
 };
 /** Behind another letter. The most frequent vowel, ə, is not written there. */
 const BEHIND: Record<string, string> = { a: 'ا', ə: '', e: 'ئ', ı: 'ی', i: 'ی', o: 'و', ö: 'ؤ', u: 'و', ü: 'و' };
@@ -28,6 +31,7 @@ const southern = (word: string): string =>
 const STEMS = Object.entries(lexicon.stems)
   .map(([stem, written]) => [southern(stem), written] as const)
   .sort(([a], [b]) => b.length - a.length);
+/** Words that are written in their own way as a whole. */
 const WORDS = new Map(Object.entries(lexicon.words));
 
 /** The letters of a word from `start` on, by rules. */
@@ -52,6 +56,7 @@ function byRules(word: string, start = 0): string {
     .join('');
 }
 
+/** A word as arabic.json has it, or its stem, or by rules. */
 function wordOf(latin: string): string {
   const known = WORDS.get(small(latin));
   if (known) return known;
@@ -68,7 +73,10 @@ const ON_A_NAME = new RegExp(
   `(?<=${NAMES}|${ABBREVIATIONS}|(?<!\\p{L})[A-Zbkm]|[\\dα-ω⁰¹²³⁴-⁹₀-₉ᵐ)])-(?!flash|lite|preview)(\\p{Script=Latin}+)`,
   'gu',
 );
+
 const ending = (_: string, letters: string): string => `-${byRules(`a${small(letters)}`, 1)}`;
 
 const spelled = spelledFromLatin(wordOf);
+
+/** An Azerbaijani text in Arabic letters. */
 export const inArabic = (text: string): string => turned(spelled(text.replace(ON_A_NAME, ending)));

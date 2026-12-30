@@ -1,3 +1,4 @@
+// The position on the analysis board, with undo.
 import { useState } from 'react';
 import { lastOf } from '@gomoku/shared/lists';
 import { useUnsavedWork } from '../newVersion.ts';
@@ -16,6 +17,7 @@ export function usePosition(initial: () => Position) {
     setPosition(next);
   }
 
+  /** Brings back the position before the last change. */
   function undo() {
     const previous = lastOf(history);
     if (!previous) return;

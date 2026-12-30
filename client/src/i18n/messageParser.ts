@@ -6,10 +6,12 @@
 //   <b>Clock</b>                                    bold; no other tag is allowed
 // A brace meant as text is quoted: '{'.
 
+/** A place that a value goes to. */
 interface Value {
   kind: 'value';
   name: string;
 }
+/** Texts of which one is shown. */
 export interface Choice {
   kind: 'plural' | 'select';
   name: string;
@@ -17,10 +19,12 @@ export interface Choice {
   /** the option for everything else */
   other: Part[];
 }
+/** Words in bold type. */
 interface Bold {
   kind: 'bold';
   parts: Part[];
 }
+/** A piece of a message. */
 export type Part = string | Value | Choice | Bold;
 
 /** A # inside a plural: the number itself. */
@@ -29,6 +33,7 @@ const BOLD = '<b>';
 const BOLD_END = '</b>';
 /** One of the braces of a message, as text. */
 const QUOTED = /'[{}]'/y;
+/** Any tag, allowed or not. */
 const TAG = /<\/?[a-z]+>/iy;
 
 /** Where the parts being read are: inside a choice, inside bold text, or neither. */
@@ -39,12 +44,14 @@ interface Surroundings {
   plural?: string;
 }
 
+/** Reads one message from left to right. */
 class MessageParser {
-  readonly #message: string;
-  #at = 0;
+  private readonly message: string;
+  /** the character that is read next */
+  private at = 0;
 
   constructor(message: string) {
-    this.#message = message;
+    this.message = message;
   }
 
   /** Reads up to the characters that close this part, or to the end. */
@@ -56,98 +63,112 @@ class MessageParser {
       text = '';
       parts.push(part);
     };
-    while (this.#at < this.#message.length && !(close && this.#isAt(close))) {
-      const quoted = this.#take(QUOTED);
-      if (quoted) text += quoted[1];
-      else if (this.#isAt('{')) add(this.#argument());
-      else if (this.#isAt(BOLD)) add(this.#bold(plural));
-      else if (plural && this.#isAt(NUMBER)) {
-        this.#expect(NUMBER);
+    while (this.at < this.message.length && !(close && this.isAt(close))) {
+      const quoted = this.take(QUOTED);
+      if (quoted) {
+        text += quoted[1];
+      } else if (this.isAt('{')) {
+        add(this.argument());
+      } else if (this.isAt(BOLD)) {
+        add(this.bold(plural));
+      } else if (plural && this.isAt(NUMBER)) {
+        this.expect(NUMBER);
         add({ kind: 'value', name: plural });
-      } else text += this.#plainCharacter();
+      } else {
+        text += this.plainCharacter();
+      }
     }
     if (text) parts.push(text);
     return parts;
   }
 
-  #plainCharacter(): string {
-    if (this.#isAt('}')) this.#fail('Unexpected }');
-    TAG.lastIndex = this.#at;
-    if (TAG.test(this.#message)) this.#fail('Unexpected tag');
-    return this.#message[this.#at++];
+  /** The next character, which has to be one of the text. */
+  private plainCharacter(): string {
+    if (this.isAt('}')) this.fail('Unexpected }');
+    TAG.lastIndex = this.at;
+    if (TAG.test(this.message)) this.fail('Unexpected tag');
+    return this.message[this.at++];
   }
 
-  #bold(plural?: string): Bold {
-    this.#expect(BOLD);
+  /** Reads `<b>…</b>`. */
+  private bold(plural?: string): Bold {
+    this.expect(BOLD);
     const parts = this.parts({ close: BOLD_END, plural });
-    this.#expect(BOLD_END, 'Missing </b>');
+    this.expect(BOLD_END, 'Missing </b>');
     return { kind: 'bold', parts };
   }
 
-  #argument(): Value | Choice {
-    this.#expect('{');
-    const name = this.#word(',}');
-    if (!/^\w+$/.test(name)) this.#fail('Bad value name');
-    if (this.#isAt('}')) {
-      this.#expect('}');
+  /** Reads what stands in braces: a value or a choice. */
+  private argument(): Value | Choice {
+    this.expect('{');
+    const name = this.word(',}');
+    if (!/^\w+$/.test(name)) this.fail('Bad value name');
+    if (this.isAt('}')) {
+      this.expect('}');
       return { kind: 'value', name };
     }
-    this.#expect(',');
-    const kind = this.#word(',}');
-    if (kind !== 'plural' && kind !== 'select') this.#fail(`Unknown kind "${kind}"`);
-    this.#at++;
-    const options = this.#options(kind === 'plural' ? name : undefined);
-    const other = options.get('other') ?? this.#fail('Missing "other"');
-    this.#expect('}');
+    this.expect(',');
+    const kind = this.word(',}');
+    if (kind !== 'plural' && kind !== 'select') this.fail(`Unknown kind "${kind}"`);
+    this.at++;
+    const options = this.options(kind === 'plural' ? name : undefined);
+    const other = options.get('other') ?? this.fail('Missing "other"');
+    this.expect('}');
     return { kind, name, options, other };
   }
 
-  #options(plural?: string): Choice['options'] {
+  /** Reads the options of a choice, up to its closing brace. */
+  private options(plural?: string): Choice['options'] {
     const options = new Map<string, Part[]>();
-    for (this.#skipSpaces(); !this.#isAt('}'); this.#skipSpaces()) {
-      const name = this.#word('{}');
-      if (!name || !this.#isAt('{')) this.#fail('Unfinished option');
-      this.#expect('{');
-      if (options.has(name)) this.#fail(`Duplicate option "${name}"`);
+    for (this.skipSpaces(); !this.isAt('}'); this.skipSpaces()) {
+      const name = this.word('{}');
+      if (!name || !this.isAt('{')) this.fail('Unfinished option');
+      this.expect('{');
+      if (options.has(name)) this.fail(`Duplicate option "${name}"`);
       options.set(name, this.parts({ close: '}', plural }));
-      this.#expect('}', 'Missing }');
+      this.expect('}', 'Missing }');
     }
     return options;
   }
 
-  #isAt(text: string): boolean {
-    return this.#message.startsWith(text, this.#at);
+  /** Is this what comes next? */
+  private isAt(text: string): boolean {
+    return this.message.startsWith(text, this.at);
   }
 
   /** What the pattern finds right here, if anything. */
-  #take(pattern: RegExp): string | null {
-    pattern.lastIndex = this.#at;
-    const [found] = pattern.exec(this.#message) ?? [null];
-    if (found) this.#at += found.length;
+  private take(pattern: RegExp): string | null {
+    pattern.lastIndex = this.at;
+    const [found] = pattern.exec(this.message) ?? [null];
+    if (found) this.at += found.length;
     return found;
   }
 
-  #expect(text: string, otherwise = `Missing ${text}`): void {
-    if (!this.#isAt(text)) this.#fail(otherwise);
-    this.#at += text.length;
+  /** Goes on behind this text, which has to come next. */
+  private expect(text: string, otherwise = `Missing ${text}`): void {
+    if (!this.isAt(text)) this.fail(otherwise);
+    this.at += text.length;
   }
 
-  #skipSpaces(): void {
-    while (/\s/.test(this.#message[this.#at] ?? '')) this.#at++;
+  /** Goes on to the next character that is no space. */
+  private skipSpaces(): void {
+    while (/\s/.test(this.message[this.at] ?? '')) this.at++;
   }
 
   /** Reads up to one of the given characters. */
-  #word(ends: string): string {
-    const start = this.#at;
-    while (this.#at < this.#message.length && !ends.includes(this.#message[this.#at])) this.#at++;
-    return this.#message.slice(start, this.#at).trim();
+  private word(ends: string): string {
+    const start = this.at;
+    while (this.at < this.message.length && !ends.includes(this.message[this.at])) this.at++;
+    return this.message.slice(start, this.at).trim();
   }
 
-  #fail(what: string): never {
-    throw new Error(`${what} at ${this.#at} in message: ${this.#message}`);
+  /** Says what is wrong, and where. */
+  private fail(what: string): never {
+    throw new Error(`${what} at ${this.at} in message: ${this.message}`);
   }
 }
 
+/** The pieces of a message. Throws if it is not written as this file says. */
 export const parse = (message: string): Part[] => new MessageParser(message).parts();
 
 /** The names of the values a message uses, for checking translations against each other. */

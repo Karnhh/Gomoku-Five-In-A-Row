@@ -3,16 +3,20 @@
 import { capitalsOf } from '../capitals.ts';
 import { signFor } from '../letterTable.ts';
 
+// prettier-ignore
 const CONSONANTS = new Map(
   Object.entries({
-    ...{ ހ: 'h', ށ: 'sh', ނ: 'n', ރ: 'r', ބ: 'b', ޅ: 'lh', ކ: 'k', އ: '', ވ: 'v', މ: 'm', ފ: 'f', ދ: 'dh' },
-    ...{ ތ: 'th', ލ: 'l', ގ: 'g', ޏ: 'gn', ސ: 's', ޑ: 'd', ޒ: 'z', ޓ: 't', ޔ: 'y', ޕ: 'p', ޖ: 'j', ޗ: 'ch' },
+    ހ: 'h', ށ: 'sh', ނ: 'n', ރ: 'r', ބ: 'b', ޅ: 'lh', ކ: 'k', އ: '', ވ: 'v', މ: 'm', ފ: 'f', ދ: 'dh',
+    ތ: 'th', ލ: 'l', ގ: 'g', ޏ: 'gn', ސ: 's', ޑ: 'd', ޒ: 'z', ޓ: 't', ޔ: 'y', ޕ: 'p', ޖ: 'j', ޗ: 'ch',
     // letters with dots, for words from Arabic
-    ...{ ޙ: 'h', ޚ: 'kh', ޜ: 'zh', ޢ: '’', ޣ: 'gh', ޥ: 'w', ޛ: 'dh', ޠ: 't', ޡ: 'z', ޘ: 'th', ޤ: 'q', ޞ: 's' },
-    ...{ ޟ: 'l', ޝ: 'sh' },
+    ޙ: 'h', ޚ: 'kh', ޜ: 'zh', ޢ: '’', ޣ: 'gh', ޥ: 'w', ޛ: 'dh', ޠ: 't', ޡ: 'z', ޘ: 'th', ޤ: 'q', ޞ: 's',
+    ޟ: 'l', ޝ: 'sh',
   }),
 );
-const VOWELS = new Map(['a', 'aa', 'i', 'ee', 'u', 'oo', 'e', 'ey', 'o', 'oa'].map((v, i) => [0x07a6 + i, v]));
+/** The signs of the vowels follow each other in Unicode. */
+const VOWELS = new Map(
+  ['a', 'aa', 'i', 'ee', 'u', 'oo', 'e', 'ey', 'o', 'oa'].map((vowel, i) => [String.fromCharCode(0x07a6 + i), vowel]),
+);
 /** Sits on a consonant without a vowel. */
 const SUKUN = '\u07b0';
 
@@ -25,13 +29,14 @@ function closing(letter: string, next: string | undefined): string {
   return doubled ?? 'h';
 }
 
+/** A consonant with its sign, and the consonant behind it. */
 const SYLLABLE = /([\u0780-\u07a5\u07b1])([\u07a6-\u07b0]?)(?=([\u0780-\u07a5\u07b1]?))/gu;
 
 /** One word of Thaana. A hyphen parts vowels that would be read as one: "އެއީ" is "e-ee". */
 function wordToLatin(word: string): string {
   let latin = '';
   for (const [, letter, sign, next] of word.matchAll(SYLLABLE)) {
-    const vowel = VOWELS.get(sign.codePointAt(0) ?? 0);
+    const vowel = VOWELS.get(sign);
     if (!vowel) {
       const end = closing(letter, sign === SUKUN ? next || undefined : undefined);
       latin += latin.endsWith('i') && end === 'iy' ? 'y' : end;
@@ -70,6 +75,7 @@ const NAME_OR_WORD = new RegExp(
   'gu',
 );
 
+/** The marks of a sentence, which point the other way. */
 const SIGNS: Record<string, string> = { '،': ',', '؛': ';', '؟': '?', '→': '←', '←': '→' };
 
 /** In Latin letters, from left to right, with capitals where a sentence starts. */

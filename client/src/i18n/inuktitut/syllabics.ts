@@ -1,22 +1,25 @@
 // Inuktitut in syllabics, as most of Nunavut writes it. One sign is a consonant with its vowel, which the way the sign
 // is turned shows; a dot makes the vowel long, and a small raised sign is a consonant without one.
+import { unmarked } from '@gomoku/shared/text';
 import { signFor } from '../letterTable.ts';
 import { applied, type Rules } from '../rules.ts';
 import { spelledWords } from '../spelledWords.ts';
 
 /** With i, ii, u, uu, a and aa, then without a vowel. */
+// prettier-ignore
 const SERIES: Record<string, string> = {
   '': 'ᐃᐄᐅᐆᐊᐋ',
-  ...{ p: 'ᐱᐲᐳᐴᐸᐹᑉ', t: 'ᑎᑏᑐᑑᑕᑖᑦ', k: 'ᑭᑮᑯᑰᑲᑳᒃ', g: 'ᒋᒌᒍᒎᒐᒑᒡ', m: 'ᒥᒦᒧᒨᒪᒫᒻ', n: 'ᓂᓃᓄᓅᓇᓈᓐ', s: 'ᓯᓰᓱᓲᓴᓵᔅ' },
-  ...{ l: 'ᓕᓖᓗᓘᓚᓛᓪ', j: 'ᔨᔩᔪᔫᔭᔮᔾ', v: 'ᕕᕖᕗᕘᕙᕚᕝ', r: 'ᕆᕇᕈᕉᕋᕌᕐ', q: 'ᕿᖀᖁᖂᖃᖄᖅ', ng: 'ᖏᖐᖑᖒᖓᖔᖕ' },
-  ...{ nng: 'ᙱᙲᙳᙴᙵᙶᖖ', ł: 'ᖠᖡᖢᖣᖤᖥᖦ' },
+  p: 'ᐱᐲᐳᐴᐸᐹᑉ', t: 'ᑎᑏᑐᑑᑕᑖᑦ', k: 'ᑭᑮᑯᑰᑲᑳᒃ', g: 'ᒋᒌᒍᒎᒐᒑᒡ', m: 'ᒥᒦᒧᒨᒪᒫᒻ', n: 'ᓂᓃᓄᓅᓇᓈᓐ', s: 'ᓯᓰᓱᓲᓴᓵᔅ',
+  l: 'ᓕᓖᓗᓘᓚᓛᓪ', j: 'ᔨᔩᔪᔫᔭᔮᔾ', v: 'ᕕᕖᕗᕘᕙᕚᕝ', r: 'ᕆᕇᕈᕉᕋᕌᕐ', q: 'ᕿᖀᖁᖂᖃᖄᖅ', ng: 'ᖏᖐᖑᖒᖓᖔᖕ',
+  nng: 'ᙱᙲᙳᙴᙵᙶᖖ', ł: 'ᖠᖡᖢᖣᖤᖥᖦ',
 };
+/** The vowels in the order of those rows. */
 const VOWELS = ['i', 'ii', 'u', 'uu', 'a', 'aa', ''];
 const SIGNS = new Map(
   Object.entries(SERIES).flatMap(([consonant, signs]) =>
-    [...signs].map((sign, i) => [consonant + VOWELS[i], sign] as [string, string]),
+    [...signs].map((sign, i): [string, string] => [consonant + VOWELS[i], sign]),
   ),
-);
+).set('h', 'ᕼ');
 const SYLLABLE = /h|(nng|ng|[^aiu])?(aa|ii|uu|[aiu])?/gu;
 /** Names from other languages have sounds that Inuktitut writes with the nearest one of its own. */
 const BORROWED: Rules = [
@@ -43,18 +46,17 @@ export const ENGLISH =
     ' ',
   );
 
+/** One word. */
 function inSigns(word: string): string {
   const latin = word.toLowerCase();
   // a doubled q is a q before a k
-  const heard = applied(BORROWED, (SAID[latin] ?? latin).normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replaceAll(
-    'qq',
-    'qk',
-  );
-  return heard.replace(SYLLABLE, (syllable) => syllable && (syllable === 'h' ? 'ᕼ' : signFor(syllable, SIGNS)));
+  const heard = applied(BORROWED, unmarked(SAID[latin] ?? latin)).replaceAll('qq', 'qk');
+  return heard.replace(SYLLABLE, (syllable) => syllable && signFor(syllable, SIGNS));
 }
 
 const spelled = spelledWords('\\w+', inSigns, ENGLISH.join('|'));
 /** Endings of numbers: "0.3-mit". The name of a model looks like it. */
 const ENDING = /(?<=\d-)[mn](?:i[tkn]?|ut)(?!\p{L})/gu;
 
+/** An Inuktitut text in syllabics. */
 export const inSyllabics = (text: string): string => spelled(text.replace(ENDING, inSigns));

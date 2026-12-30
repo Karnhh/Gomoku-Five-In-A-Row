@@ -1,3 +1,4 @@
+// Where the terms of the vision model do not allow its free tier.
 import type { Request } from 'express';
 import { countryOf } from './security.ts';
 import type { VisionKind } from './visionModel.ts';
@@ -15,6 +16,7 @@ const NO_COUNTRY = ['ZZ', 'EU', 'UN'];
 
 const regions = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
 
+/** Is this the code of a single country? */
 const isCountry = (code: string): boolean =>
   /^[A-Z]{2}$/.test(code) && !NO_COUNTRY.includes(code) && regions.of(code) !== undefined;
 
@@ -23,5 +25,5 @@ export function paidOnlyRegion(req: Request, kind: VisionKind, env: NodeJS.Proce
   if (!env.VERCEL || env.GEMINI_PAID === 'true' || kind !== 'gemini') return false;
   const country = countryOf(req);
   if (!isCountry(country)) return true;
-  return PAID_ONLY_COUNTRIES.has(new Intl.Locale('en-' + country).region ?? country);
+  return PAID_ONLY_COUNTRIES.has(new Intl.Locale(`en-${country}`).region ?? country);
 }

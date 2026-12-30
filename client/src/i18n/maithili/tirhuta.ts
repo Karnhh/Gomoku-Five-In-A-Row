@@ -15,6 +15,7 @@ const TIRHUTA = new LetterTable(
   { ऑ: 'ओ', 'ॉ': 'ो', ऍ: 'ए', 'ॅ': 'े' },
 );
 
+/** A Maithili text in Tirhuta. */
 export const inTirhuta = (text: string): string =>
   text
     .normalize('NFD')

@@ -2,10 +2,10 @@
 // point, or show the answer), and every answer can be shown at once to read the page as a reference.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BLACK, WHITE, cellLabel } from '@gomoku/shared/rules';
+import { BLACK, WHITE, cellLabel, cellsOf } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import type { Ghost, Mark } from '../components/Board.tsx';
-import { PATTERNS, analyzeLink, cells, setupBoard } from '../data/positions.ts';
+import { PATTERNS, analyzeLink, setupBoard } from '../data/positions.ts';
 import type { Pattern } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
 
@@ -43,6 +43,7 @@ export default function Patterns() {
   );
 }
 
+/** The patterns of one group. */
 const PatternGrid = ({ group, showsAll }: { group: Pattern['group']; showsAll: boolean }) => (
   <div className="pattern-grid">
     {PATTERNS.filter((pattern) => pattern.group === group).map((pattern) => (
@@ -54,7 +55,7 @@ const PatternGrid = ({ group, showsAll }: { group: Pattern['group']; showsAll: b
 /** Black looks for the points marked ★, White has to block at those marked ✕. */
 function usePuzzle({ keys, blocks }: Pattern) {
   const { t } = useLang();
-  const answers = cells(keys ?? blocks ?? '');
+  const answers = cellsOf(keys ?? blocks ?? '');
   const points = answers.map(cellLabel).join(t('patterns.orBetweenPoints'));
   const marks = (kind: Mark['kind']) => answers.map((cell) => ({ cell, kind }));
   return keys

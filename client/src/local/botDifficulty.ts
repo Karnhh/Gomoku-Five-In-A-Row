@@ -1,7 +1,11 @@
+// How strong the bot plays: every bot thinks alike, and an easier one often plays a weaker move that it has found.
+
+/** From the weakest to the strongest. */
 export const BOT_DIFFICULTIES = ['veryEasy', 'easy', 'medium', 'hard', 'veryHard'] as const;
 export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number];
 
-const RANK_WEIGHTS: Record<BotDifficulty, readonly [number, number, number, number, number]> = {
+/** How often, in percent, a bot plays its best move, its second best and so on. */
+const RANK_WEIGHTS: Readonly<Record<BotDifficulty, readonly number[]>> = {
   veryEasy: [20, 20, 20, 20, 20],
   easy: [35, 25, 15, 15, 10],
   medium: [60, 20, 10, 10, 0],
@@ -9,7 +13,7 @@ const RANK_WEIGHTS: Record<BotDifficulty, readonly [number, number, number, numb
   veryHard: [100, 0, 0, 0, 0],
 };
 
-/** Draw from the ranked moves using only the weights of the ranks that exist. */
+/** Draw from the ranked moves using only the weights of the ranks that exist. Null if there is no move. */
 export function chooseBotMove(
   moves: readonly { cell: number }[],
   difficulty: BotDifficulty,

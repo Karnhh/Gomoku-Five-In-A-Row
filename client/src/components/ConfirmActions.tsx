@@ -1,3 +1,4 @@
+// The two buttons under a question.
 import { useLang } from '../i18n/index.tsx';
 
 interface ConfirmActionsProps {

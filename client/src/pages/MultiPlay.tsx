@@ -27,10 +27,11 @@ interface Settings extends MultiplayerSettings {
   minutes: number;
 }
 
+/** What is set at first. */
 const DEFAULTS: Settings = { ...MOVE_SETTINGS, players: 4, minutes: 0, numbers: true };
 const CLOCK_RULES = { expire: expireMultiplayerTurn, clock: multiplayerClock };
 /** The player counts offered: 3 to 8. */
-const COUNTS = everyPlayer(MAX_PLAYERS).filter((n) => n >= MIN_PLAYERS);
+const COUNTS = everyPlayer(MAX_PLAYERS).filter((count) => count >= MIN_PLAYERS);
 
 /** The 3–8 player page: choose the number of players, then play on one device or create an online room. */
 export default function MultiPlay() {
@@ -101,11 +102,11 @@ function PlayerCount({ settings: { players, minutes }, change }: Omit<SetupProps
       <ChoiceField
         className="player-count-options"
         label={t('multiplayer.numberOfPlayers')}
-        options={COUNTS.map((n) => [n, num(n)])}
+        options={COUNTS.map((count) => [count, num(count)])}
         value={players}
-        onChange={(n) => change({ players: n })}
+        onChange={(count) => change({ players: count })}
       />
-      <MinutesField minutes={minutes} onChange={(m) => change({ minutes: m })}>
+      <MinutesField minutes={minutes} onChange={(time) => change({ minutes: time })}>
         {minutes > 0 && <p className="muted small">{t('multiplayer.yourClockRunsOnYour')}</p>}
       </MinutesField>
       <ol className="multi-roster" aria-label={t('multiplayer.eachPlayersColor')}>

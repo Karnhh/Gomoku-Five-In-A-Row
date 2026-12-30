@@ -1,3 +1,5 @@
+// Which pictures the server accepts: how large they may be, and whether they are what they claim to be.
+
 /** Longest data URL accepted. The page shrinks screenshots well below this. */
 const MAX_IMAGE_CHARS = 3_500_000;
 /** A PNG, JPEG or WebP picture as a base64 data URL. */
@@ -18,6 +20,7 @@ const SIGNATURES: Readonly<Record<string, (bytes: Buffer) => boolean>> = {
   webp: (bytes) => /^RIFF[^]{4}WEBP/.test(bytes.toString('latin1')),
 };
 
+/** Is the picture larger than the page ever sends? */
 export const isTooLarge = (dataUrl: string): boolean => dataUrl.length > MAX_IMAGE_CHARS;
 
 /** Does the data URL really hold a picture of the type it claims (not just any data labelled as one)? */

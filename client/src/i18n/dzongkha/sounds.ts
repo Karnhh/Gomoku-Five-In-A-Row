@@ -3,6 +3,7 @@
 // Commission, 1991): ’ in front of a high tone, ° behind a consonant without voice, ^ over a long vowel.
 import type { Syllable } from '../tibetan/syllables.ts';
 
+// The marks of a high tone, and of a consonant without voice.
 const HIGH = '’';
 const VOICELESS = '°';
 
@@ -16,9 +17,11 @@ const WITH_Y: Record<string, [plain: string, bright: string]> = {
   b: ['bj', 'bj'],
   m: ['ny', 'ny'],
 };
+/** A letter with r below it. */
+// prettier-ignore
 const WITH_R: Record<string, string> = {
-  ...{ k: 'tr', t: 'tr', p: 'tr', kh: 'thr', th: 'thr', ph: 'thr', g: 'dr', d: 'dr', b: 'dr' },
-  ...{ h: 'hr', s: 's', m: 'm', n: 'n', sh: 'sh' },
+  k: 'tr', t: 'tr', p: 'tr', kh: 'thr', th: 'thr', ph: 'thr', g: 'dr', d: 'dr', b: 'dr',
+  h: 'hr', s: 's', m: 'm', n: 'n', sh: 'sh',
 };
 /** What is heard of a b with d in front: "དབང" is wang, "དབྱར" is yar. */
 const BEHIND_D: Record<string, string> = { y: 'y', r: 'r' };
@@ -31,6 +34,7 @@ const ON_TOP = /^[rls]$/;
 /** The letters for the sounds of English and Hindi. */
 const FOREIGN: Record<string, string> = { T: 't', Th: 'th', D: 'd', N: 'n', Sh: 'sh' };
 
+/** Long vowels. */
 const LONG: Record<string, string> = { a: 'â', e: 'ê', i: 'î', o: 'ô', u: 'û' };
 /** Behind a, o and u an n, l, d or s that is hardly heard any more brings the tongue to the front. */
 const FRONT: Record<string, string> = { a: 'ä', e: 'ê', i: 'i', o: 'ö', u: 'ü' };
@@ -44,6 +48,7 @@ interface Onset {
   isCovered: boolean;
 }
 
+/** Finds the letter that the syllable is named after. */
 function onsetLetters({ before, stack }: Syllable): Onset {
   const letters = stack.map((letter) => FOREIGN[letter] ?? letter).filter((letter, i) => !i || letter !== 'w');
   const hasTop = letters.length > 1 && ON_TOP.test(letters[0]) && !(letters.length === 2 && letters[1] === 'r');
@@ -60,6 +65,7 @@ function mixed({ sound, below, isCovered }: Onset, isBright: boolean): Onset {
   return { sound, below, isCovered };
 }
 
+/** The sound before the vowel, with its tone. */
 function onsetOf(syllable: Syllable, isBright: boolean): string {
   if (syllable.stack.join() === 'l,h') return 'lh';
   const { before } = syllable;
@@ -84,6 +90,7 @@ function shortEnding([last, second = '']: readonly string[]): string {
   return !second && last === 'w' ? 'w' : '';
 }
 
+/** The same ending where nothing comes before it. */
 const fullEnding = (short: string): string => (short === 'w' ? 'wa' : short);
 
 /** What is heard of the letter behind the vowel, and of a short ending behind that. */
@@ -95,7 +102,10 @@ const CLOSINGS: Record<string, (vowel: string, short: string) => string> = {
     return vowel === 'a' ? 'â' : vowel;
   },
   b: (vowel) => `${vowel}p`,
-  ...Object.fromEntries(['m', 'k', 'p', 'sh'].map((last) => [last, (vowel: string) => vowel + last])),
+  m: (vowel) => `${vowel}m`,
+  k: (vowel) => `${vowel}k`,
+  p: (vowel) => `${vowel}p`,
+  sh: (vowel) => `${vowel}sh`,
   d: (vowel, short) => FRONT[vowel] + fullEnding(short),
   s: (vowel, short) => FRONT[vowel] + fullEnding(short),
   l: (vowel, short) => FRONT_OPEN[vowel] + fullEnding(short),

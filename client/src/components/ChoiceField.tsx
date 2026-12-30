@@ -1,3 +1,4 @@
+// The settings of a game that are chosen from a few values.
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { CLOCK_MINUTES } from '@gomoku/shared/room';
@@ -47,7 +48,10 @@ export function MinutesField({ minutes, onChange, children }: MinutesProps) {
   return (
     <ChoiceField
       label={t('common.totalThinkingTimePerPlayer')}
-      options={CLOCK_MINUTES.map((m) => [m, m === 0 ? t('common.noClock') : t('common.min', { minutes: m })])}
+      options={CLOCK_MINUTES.map((time) => [
+        time,
+        time === 0 ? t('common.noClock') : t('common.min', { minutes: time }),
+      ])}
       value={minutes}
       onChange={onChange}
     >

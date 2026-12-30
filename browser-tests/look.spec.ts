@@ -129,7 +129,7 @@ async function expectToFitEveryScreen(page: Page, what: string, screens = SCREEN
 const places = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('nav a, nav button, main h1, main .goban, main .btn')]
-      .map((e) => ({ text: e.textContent, ...e.getBoundingClientRect().toJSON() }))
+      .map((element) => ({ text: element.textContent, ...element.getBoundingClientRect().toJSON() }))
       .filter(({ top, width }) => width && top < window.innerHeight)
       .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
   );
@@ -154,7 +154,7 @@ test('a page that was turned looks like one opened that way', async ({ visit }) 
 });
 
 // the scripts that reach furthest above and below the line
-for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux', 'got-Runr', 'och-x-early'])
+for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux', 'got-Runr', 'och-x-early']) {
   test(`${lang}: no letter loses its foot`, async ({ visit }) => {
     // Safari's pictures add a style, which the site's own rules (CSP) would report
     const visitor = await visit({ lang, deviceScaleFactor: 2, bypassCSP: true });
@@ -174,6 +174,7 @@ for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux', 'got-Runr', 'och-x-early
       await page.setViewportSize({ width: 1280, height: 800 });
     }
   });
+}
 
 // These have marks that may not start a line; the other languages have commas, tested with German.
 for (const lang of [
@@ -190,7 +191,7 @@ for (const lang of [
   'got-Runr',
   'och-x-early',
   'de',
-])
+]) {
   test(`${lang}: no line starts with a comma or the like`, async ({ visit }) => {
     const { page } = await visit({ lang });
     for (const path of ['/play', '/play?bot=1', '/multi', '/manual', '/patterns', '/references']) {
@@ -202,8 +203,9 @@ for (const lang of [
       }
     }
   });
+}
 
-for (const theme of ['light', 'dark'] as const)
+for (const theme of ['light', 'dark'] as const) {
   test(`${theme} theme: every text can be read`, async ({ visit }) => {
     const visitor = await visit({ colorScheme: theme });
     const { page } = visitor;
@@ -220,6 +222,7 @@ for (const theme of ['light', 'dark'] as const)
       await expectReadableColors(page, `a game on ${path}`);
     }
   });
+}
 
 // A check that finds nothing proves something only if it does find a fault when there is one.
 test.describe('the checks find a planted fault', () => {
@@ -230,7 +233,7 @@ test.describe('the checks find a planted fault', () => {
     'too wide': '.setup-card { width: 420px }',
     covers: '.guide { margin-inline-end: -30px }',
   };
-  for (const [fault, css] of Object.entries(layout))
+  for (const [fault, css] of Object.entries(layout)) {
     test(`text or page that ${fault}`, async ({ visit }) => {
       const { page } = await visit({ size: [375, 667], bypassCSP: true });
       await page.goto('/play');
@@ -238,6 +241,7 @@ test.describe('the checks find a planted fault', () => {
       await page.addStyleTag({ content: css.replaceAll(/;| }/g, ' !important$&') });
       await expect.poll(() => faultsIn(page, LAYOUT)).toContainEqual(expect.stringContaining(fault));
     });
+  }
 
   test('a heading with high marks at the edge of its section', async ({ visit }) => {
     const { page } = await visit({ lang: 'ne', bypassCSP: true });

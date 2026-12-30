@@ -13,18 +13,18 @@ test('there are 572 windows of five on a 15×15 board', () => {
   assert.equal(WINDOW_COUNT, 572);
 });
 
-test('empty board: the only candidate is the centre', () => {
-  const r = search(emptyBoard(), 1, { ...fixed, maxDepth: 2 });
-  assert.equal(r.best, CENTER);
+test('empty board: the only candidate is the center', () => {
+  const result = search(emptyBoard(), 1, { ...fixed, maxDepth: 2 });
+  assert.equal(result.best, CENTER);
 });
 
 test('make/unmake restores the position', () => {
   const pos = new Position(boardFromLabels('H8 I9', 'G8'), 1);
   const before = pos.evaluate();
   const snapshot = [...pos.counts[1], ...pos.counts[2], ...pos.near];
-  for (const m of pos.candidates(8)) {
-    pos.make(m);
-    pos.unmake(m);
+  for (const cell of pos.candidates(8)) {
+    pos.make(cell);
+    pos.unmake(cell);
   }
   assert.equal(pos.evaluate(), before);
   assert.deepEqual([...pos.counts[1], ...pos.counts[2], ...pos.near], snapshot);
@@ -32,29 +32,29 @@ test('make/unmake restores the position', () => {
 
 test('takes an immediate win', () => {
   const b = boardFromLabels('E8 F8 G8 H8', 'E9 F9 G9');
-  const r = search(b, 1, { ...fixed, maxDepth: 3 });
-  assert.ok([point('D8'), point('I8')].includes(r.best));
-  assert.ok(r.score >= WIN_THRESHOLD);
+  const result = search(b, 1, { ...fixed, maxDepth: 3 });
+  assert.ok([point('D8'), point('I8')].includes(result.best));
+  assert.ok(result.score >= WIN_THRESHOLD);
 });
 
 test('blocks a four', () => {
   const b = boardFromLabels('E8 F8 G8 H8', 'D8 F9 G9');
-  const r = search(b, 2, { ...fixed, maxDepth: 3 });
-  assert.equal(r.best, point('I8'));
+  const result = search(b, 2, { ...fixed, maxDepth: 3 });
+  assert.equal(result.best, point('I8'));
 });
 
 test('blocks an open three before it becomes an open four', () => {
   const b = boardFromLabels('F8 G8 H8', 'F9 H10');
-  const r = search(b, 2, { ...fixed, maxDepth: 4 });
-  assert.ok([point('E8'), point('I8'), point('D8'), point('J8')].includes(r.best), `played ${r.best}`);
+  const result = search(b, 2, { ...fixed, maxDepth: 4 });
+  assert.ok([point('E8'), point('I8'), point('D8'), point('J8')].includes(result.best), `played ${result.best}`);
 });
 
 test('finds the 4-3 fork', () => {
   // I8 makes a four on row 8 and an open three on column I
   const b = boardFromLabels('F8 G8 H8 I9 I10', 'E8 F10 G11 J12');
-  const r = search(b, 1, { ...fixed, maxDepth: 5 });
-  assert.equal(r.best, point('I8'));
-  assert.ok(r.score >= WIN_THRESHOLD);
+  const result = search(b, 1, { ...fixed, maxDepth: 5 });
+  assert.equal(result.best, point('I8'));
+  assert.ok(result.score >= WIN_THRESHOLD);
 });
 
 test('α–β returns the same value as plain minimax with fewer nodes', () => {
@@ -72,28 +72,28 @@ test('α–β returns the same value as plain minimax with fewer nodes', () => {
 
 test('the time limit stops the search and keeps the last full iteration', () => {
   const b = boardFromLabels('H8 I9 G9 H10', 'H9 G8 J10 I8');
-  const r = search(b, 1, { timeMs: 60, maxDepth: 30 });
-  assert.ok(r.depth >= 1);
-  assert.ok(r.timeMs < 1500);
-  assert.equal(r.iterations.length, r.depth);
+  const result = search(b, 1, { timeMs: 60, maxDepth: 30 });
+  assert.ok(result.depth >= 1);
+  assert.ok(result.timeMs < 1500);
+  assert.equal(result.iterations.length, result.depth);
 });
 
 test('sub-tree: root value matches a depth-2 search and pruned leaves are flagged', () => {
   const b = boardFromLabels('H8 I9 G9 H10', 'H9 G8 J10 I8');
   const t = buildTree(b, 1, 5, 2);
-  const r = search(b, 1, { ...fixed, minDepth: 2, maxDepth: 2, width: 5, rootWidth: 5 });
-  assert.equal(t.root.value, r.score);
+  const result = search(b, 1, { ...fixed, minDepth: 2, maxDepth: 2, width: 5, rootWidth: 5 });
+  assert.equal(t.root.value, result.score);
   assert.equal(t.root.children.length, 5);
   assert.equal(t.evaluated + t.pruned, t.leaves);
-  const flagged = t.root.children.flatMap((c) => c.children).filter((c) => c.pruned).length;
+  const flagged = t.root.children.flatMap((child) => child.children).filter((child) => child.pruned).length;
   assert.equal(flagged, t.pruned);
-  assert.ok(t.root.children.some((c) => c.best));
+  assert.ok(t.root.children.some((child) => child.best));
 });
 
 test('eval features count open windows', () => {
-  // one lone stone in the centre sits in 20 windows
-  const e = evalBreakdown(boardFromLabels('H8', ''), 2);
-  assert.equal(e.black[1], 20);
-  assert.equal(e.score, -20);
-  assert.equal(e.candidates.length, 24);
+  // one lone stone in the center sits in 20 windows
+  const breakdown = evalBreakdown(boardFromLabels('H8', ''), 2);
+  assert.equal(breakdown.black[1], 20);
+  assert.equal(breakdown.score, -20);
+  assert.equal(breakdown.candidates.length, 24);
 });

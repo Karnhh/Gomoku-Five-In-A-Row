@@ -14,8 +14,10 @@ interface WrittenStyles {
   rules: () => string;
 }
 
+/** Where the browser finds the fonts of the scripts. */
 export const FONT_FACES = new URL('./fontFaces.css', import.meta.url);
 
+/** Every stylesheet that is written from a table. */
 export const WRITTEN_STYLES: readonly WrittenStyles[] = [
   { file: FONT_FACES, table: 'scriptFonts.ts', rules: fontFaces },
   { file: new URL('./scriptStyles.css', import.meta.url), table: 'catalog.ts', rules: scriptStyles },
@@ -28,5 +30,6 @@ export async function written({ file, table, rules }: WrittenStyles): Promise<st
   return format(`${note}\n${rules()}`, { ...(await resolveConfig(filepath)), filepath });
 }
 
-if (process.argv[1]?.endsWith('writeFontFaces.ts'))
+if (process.argv[1]?.endsWith('writeFontFaces.ts')) {
   for (const styles of WRITTEN_STYLES) writeFileSync(styles.file, await written(styles));
+}

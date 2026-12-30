@@ -4,6 +4,7 @@ import type { Attempt, Corners, Point } from '@gomoku/ai/neuro-symbolic';
 import { ALL_CELLS, BLACK, EMPTY, WHITE, idx, inBounds } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 
+/** A stone where the model pointed. */
 interface PointedStone {
   point: Point;
   color: Player;
@@ -13,6 +14,7 @@ interface PointedStone {
   offset: number;
 }
 
+/** One answer of the model, sorted by what the gates will say. */
 export interface DemoTry {
   corners: Corners;
   stones: PointedStone[];

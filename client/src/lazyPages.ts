@@ -8,6 +8,7 @@ import engineFile from './ai-worker/worker.ts?worker&url';
 import type { Lang } from './i18n/languages.ts';
 import { messages } from './i18n/messages.ts';
 
+/** The pages that come with texts of their own. */
 const learning = {
   theory: () => import('./pages/Theory.tsx'),
   manual: () => import('./pages/Manual.tsx'),
@@ -15,6 +16,7 @@ const learning = {
   references: () => import('./pages/References.tsx'),
 };
 
+/** The other pages. */
 const playing = {
   play: () => import('./pages/Play.tsx'),
   room: () => import('./pages/Room.tsx'),
@@ -26,6 +28,7 @@ const playing = {
 /** The bot and the move advice. The development server has no single file to keep. */
 const engine = async () => (import.meta.env.DEV ? undefined : keepEngine(engineFile));
 
+// The pages as the routes use them (App.tsx).
 export const Theory = lazy(learning.theory);
 export const Manual = lazy(learning.manual);
 export const Patterns = lazy(learning.patterns);
@@ -69,8 +72,9 @@ const QUIET_AFTER_MS = 1200;
 export function preloadAllPages(lang: Lang): void {
   const pageTexts = () => messages.load(lang, 'pages');
   const loadAll = () => {
-    for (const load of [...Object.values(learning), ...Object.values(playing), pageTexts, engine])
+    for (const load of [...Object.values(learning), ...Object.values(playing), pageTexts, engine]) {
       void load().catch(() => undefined);
+    }
   };
   if ('requestIdleCallback' in window) window.requestIdleCallback(loadAll, { timeout: LATEST_MS });
   else setTimeout(loadAll, QUIET_AFTER_MS);

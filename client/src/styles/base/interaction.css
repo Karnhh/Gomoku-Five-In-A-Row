@@ -159,7 +159,7 @@ sup {
 }
 
 /* ---------- glyphs centered in circles and on shapes ----------
-   IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centring
+   IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centering
    a line box (or SVG's dominant-baseline: central) leaves a digit about 0.09em high: 1 px in
    the 18 px circles. Where the browser can, center the glyph's cap height instead, which is
    exact for whatever font is in use. */

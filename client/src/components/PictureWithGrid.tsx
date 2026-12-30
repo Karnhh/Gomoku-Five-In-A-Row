@@ -17,6 +17,7 @@ interface Props {
   alt: string;
 }
 
+/** The picture and, once it has been read, the drawing over it. */
 export const PictureWithGrid = ({ picture, result, alt }: Props) => (
   <div className="ns-shot">
     <img src={picture.image} alt={alt} />
@@ -24,6 +25,7 @@ export const PictureWithGrid = ({ picture, result, alt }: Props) => (
   </div>
 );
 
+/** The grid and the stones, in the coordinates of the picture. */
 function Overlay({ picture, result }: { picture: Picture; result: BoardFromPicture }) {
   const { corners, stones } = result.reading;
   if (!corners) return null;

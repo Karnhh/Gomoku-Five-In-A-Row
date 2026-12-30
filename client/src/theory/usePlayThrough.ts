@@ -1,10 +1,13 @@
+// The steps of the board reader diagram, played one after the other.
 import { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 import { PLAY } from './boardReaderDiagram.ts';
 
+/** The last step. */
 const LAST = PLAY.length - 1;
 /** Before the first step: long enough for the diagram to be drawn without the ring. */
 const START_MS = 30;
+/** For a step that sets no time of its own. */
 const STEP_MS = 1300;
 
 /** The play-through of the diagram: -1 is before its first step. */

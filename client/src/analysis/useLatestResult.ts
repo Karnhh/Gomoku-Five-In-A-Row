@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { SearchResult } from '@gomoku/ai/game-playing';
 import type { Advice } from '../components/useAdvice.ts';
 
+/** What to show of a search, also while the next one has found nothing yet. */
 export interface LatestResult {
   result: SearchResult | null;
   /** it belongs to the position before this one */

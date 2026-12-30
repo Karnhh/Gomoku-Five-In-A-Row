@@ -8,6 +8,7 @@ import { capturePhoto } from './capture.ts';
 import { shutterFeedback } from './shutter.ts';
 import { useRunningCamera } from './useRunningCamera.ts';
 
+/** What a photo is taken with. `startId` is another one for every start of a camera. */
 interface Shutter {
   videoRef: RefObject<HTMLVideoElement | null>;
   session: RefObject<CameraSession | null>;
@@ -47,14 +48,16 @@ function useShutter({ videoRef, session, startId, ready, night, onPhoto }: Shutt
   return { shooting, shotFailed, snap };
 }
 
-// Zoom and the flash light are offered only when the browser says the camera
-// supports them. Two options are off until the person turns them on:
-//   - exposure: brighter or darker than the camera's automatic choice (only
-//     when the browser can change it);
-//   - night mode: the photo is made from the frames of about one second,
-//     averaged to remove noise and then brightened. Real long exposures are
-//     not available to web pages in most browsers, so this is done in the page
-//     and works everywhere; the camera must be held still.
+/**
+ * Zoom and the flash light are offered only when the browser says the camera
+ * supports them. Two options are off until the person turns them on:
+ *   - exposure: brighter or darker than the camera's automatic choice (only
+ *     when the browser can change it);
+ *   - night mode: the photo is made from the frames of about one second,
+ *     averaged to remove noise and then brightened. Real long exposures are
+ *     not available to web pages in most browsers, so this is done in the page
+ *     and works everywhere; the camera must be held still.
+ */
 export function useCamera(onPhoto: (photo: Blob) => void) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { session, startId, controls, change, ...camera } = useRunningCamera(videoRef);
@@ -98,7 +101,16 @@ export function useCamera(onPhoto: (photo: Blob) => void) {
   }
 
   return {
-    ...{ ...camera, ...controls, ...shutter, videoRef, exposureOn, night },
-    ...{ changeZoom, changeExposure, switchExposure, switchNight, switchTorch },
+    ...camera,
+    ...controls,
+    ...shutter,
+    videoRef,
+    exposureOn,
+    night,
+    changeZoom,
+    changeExposure,
+    switchExposure,
+    switchNight,
+    switchTorch,
   };
 }

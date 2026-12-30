@@ -1,3 +1,4 @@
+// The grid that is drawn over a picture of a board.
 import { SIZE } from '@gomoku/shared/rules';
 
 interface Props {

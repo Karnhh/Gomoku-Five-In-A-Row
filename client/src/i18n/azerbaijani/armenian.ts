@@ -5,15 +5,17 @@ import { replaceTokens } from '../markup.ts';
 import { pointedWith } from '../pointed.ts';
 import { isVowel, small, spelledFromLatin, withCapital } from './letters.ts';
 
+// prettier-ignore
 const CONSONANTS = {
-  ...{ b: 'բ', c: 'ջ', ç: 'չ', d: 'դ', f: 'ֆ', g: 'կ', ğ: 'ղ', h: 'հ', x: 'խ', j: 'ժ', k: 'ք', q: 'գ', l: 'լ', m: 'մ' },
-  ...{ n: 'ն', p: 'փ', r: 'ր', s: 'ս', ş: 'շ', t: 'թ', v: 'վ', y: 'յ', z: 'զ' },
+  b: 'բ', c: 'ջ', ç: 'չ', d: 'դ', f: 'ֆ', g: 'կ', ğ: 'ղ', h: 'հ', x: 'խ', j: 'ժ', k: 'ք', q: 'գ', l: 'լ', m: 'մ',
+  n: 'ն', p: 'փ', r: 'ր', s: 'ս', ş: 'շ', t: 'թ', v: 'վ', y: 'յ', z: 'զ',
 };
 const VOWELS = { a: 'ա', e: 'է', ı: 'ը', i: 'ի', o: 'օ', u: 'ու' };
 const LETTERS = new LetterTable('Armenian', Object.entries({ ...CONSONANTS, ...VOWELS }));
 /** Vowels that Armenian does not have are written with two letters behind a consonant, and with one elsewhere. */
+// prettier-ignore
 const FRONT: Record<string, readonly [behind: string, elsewhere: string]> = {
-  ...{ ə: ['եա', 'ա'], ö: ['եօ', 'օ'], ü: ['իւ', 'ու'] },
+  ə: ['եա', 'ա'], ö: ['եօ', 'օ'], ü: ['իւ', 'ու'],
 };
 
 const spelled = spelledFromLatin((latin) => {
@@ -38,4 +40,5 @@ const called = (text: string): string =>
 /** "։" ends a sentence, "՝" stands behind a label. */
 const pointed = pointedWith({ '.': '։', ':': '՝', ';': '․' });
 
+/** An Azerbaijani text in Armenian letters. */
 export const inArmenian = (text: string): string => pointed(called(spelled(text)));

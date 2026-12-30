@@ -2,6 +2,7 @@
 // asks the browser for them as usual and gets a drawn picture instead of a real one.
 import type { Page } from '@playwright/test';
 
+/** A camera that is not there. */
 export interface FakeCamera {
   id: string;
   label: string;
@@ -25,6 +26,7 @@ interface Log {
   set: Record<string, unknown>[];
 }
 
+/** What the test and the page share. */
 interface Fakes {
   cameras: FakeCamera[];
   denied: boolean;
@@ -53,11 +55,12 @@ export async function giveCameras(page: Page, cameras: FakeCamera[]): Promise<vo
       log,
       unplug(id) {
         fakes.cameras = fakes.cameras.filter((camera) => camera.id !== id);
-        for (const [track, of] of tracks)
+        for (const [track, of] of tracks) {
           if (of === id) {
             track.stop();
             track.dispatchEvent(new Event('ended')); // a page's own stop() says nothing, a lost camera does
           }
+        }
         update();
         navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
       },

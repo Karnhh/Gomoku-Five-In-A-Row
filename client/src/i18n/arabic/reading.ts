@@ -31,8 +31,10 @@ const BEFORE = ['', 'و', 'ف']
   .flatMap((and) => [and, `${and}ب`, `${and}ك`, `${and}ل`, `${and}ال`, `${and}بال`, `${and}كال`, `${and}لل`])
   .filter(Boolean)
   .sort((a, b) => a.length - b.length);
+/** How the short words sound. */
 const SOUNDS: Record<string, string> = { و: 'wa', ف: 'fa', ب: 'bi', ك: 'ka', ل: 'li' };
 
+/** The short words that a beginning is made of, by their sounds. */
 const soundsOf = (letters: string): string[] =>
   letters
     .replace('لل', 'لال')
@@ -40,15 +42,17 @@ const soundsOf = (letters: string): string[] =>
     .filter(Boolean)
     .map((part) => SOUNDS[part] ?? 'al');
 
+// readings.json: words, pairs of words that are read in their own way together, and nouns that belong to the next word.
 const words = new Map(Object.entries(readings.words));
 const pairs = new Map(Object.entries(readings.pairs).map(([pair, sound]) => [pair, sound.split(' ')]));
 const joined = new Set(readings.joined);
-const bare = (word: string) => word.replace(MARKS, '');
+/** A word without the marks on its letters. */
+const bare = (word: string): string => word.replace(MARKS, '');
 
-/** The word next to a place in the text, if only a space is between them. */
-const wordAfter = (rest: string) =>
+// The word next to a place in the text, if only a space is between them.
+const wordAfter = (rest: string): string =>
   bare(rest.match(/^ (\S+)/u)?.[1].match(/^[\u0621-\u0652]+|^[A-Z][a-z]+/u)?.[0] ?? '');
-const wordBefore = (start: string) => bare(start.match(new RegExp(`([${LETTERS}]+) $`, 'u'))?.[1] ?? '');
+const wordBefore = (start: string): string => bare(start.match(new RegExp(`([${LETTERS}]+) $`, 'u'))?.[1] ?? '');
 
 /** Words that are read in two ways: before a verb "أن" is an and "من" is man (who), else anna and min (from). */
 function byNeighbor(word: string, next: string): string | undefined {
@@ -59,6 +63,7 @@ function byNeighbor(word: string, next: string): string | undefined {
   return words.get(word);
 }
 
+/** The sounds of a word and of the short words in front of it. */
 function find(word: string, next: string): string[] | undefined {
   const whole = byNeighbor(word, next);
   if (whole) return whole.split('-');
@@ -69,6 +74,7 @@ function find(word: string, next: string): string[] | undefined {
   return undefined;
 }
 
+/** Reads one word, with what stands before and behind it in the text. */
 function read(written: string, start: string, rest: string): Reading {
   const word = bare(written);
   const next = wordAfter(rest);

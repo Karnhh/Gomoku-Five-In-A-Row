@@ -16,5 +16,5 @@ export const search = (
   board: Board,
   turn: Player,
   options: Partial<SearchOptions> = {},
-  onDepth?: (r: SearchResult) => void,
+  onDepth?: (result: SearchResult) => void,
 ): SearchResult => searchFrom(new Position(board, turn), options, onDepth);

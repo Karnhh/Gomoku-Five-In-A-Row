@@ -5,6 +5,7 @@ Dadan, which a nomad of the Syrian desert would not have known. See strokes.py f
 
 
 def stave(x=0.0):
+    """An upright line."""
     return [(x, 0), (x, 10)]
 
 

@@ -5,6 +5,7 @@ import { MAX_PLAYERS } from '@gomoku/shared/multi';
 /** Black and white have a glaze of their own. */
 const OTHER_COLORS = everyPlayer(MAX_PLAYERS).slice(2);
 
+/** Gradients that the drawings refer to by their ids. It shows nothing itself. */
 export const SitePaint = () => (
   <svg className="paint" width="0" height="0" aria-hidden="true">
     <defs>

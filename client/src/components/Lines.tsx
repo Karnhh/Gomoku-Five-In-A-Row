@@ -8,17 +8,21 @@ import { fontOf, whenFontsArrive } from './textFonts.ts';
  * Width of the widest line, in em of the element's own font. Measured at the size it is shown in: Apple's
  * system font sets small letters wider apart than large ones.
  */
-function widestEm(el: HTMLElement, lines: readonly string[]): number {
-  const style = getComputedStyle(el);
-  const ctx = document.createElement('canvas').getContext('2d');
-  if (!ctx) return 0;
-  ctx.font = fontOf(style);
+function widestEm(element: HTMLElement, lines: readonly string[]): number {
+  const style = getComputedStyle(element);
+  const canvas = document.createElement('canvas').getContext('2d');
+  if (!canvas) return 0;
+  canvas.font = fontOf(style);
   const size = parseFloat(style.fontSize);
   const spacing = parseFloat(style.letterSpacing) || 0;
-  return Math.max(...lines.map((l) => ctx.measureText(l).width + spacing * l.length)) / size;
+  return Math.max(...lines.map((line) => canvas.measureText(line).width + spacing * line.length)) / size;
 }
 
+/** A text cut into the lines it is shown in. */
 type Lines = readonly string[];
+
+/** The smallest font size, in px, unless the text sets another. */
+const SMALLEST_PX = 14;
 
 interface Props {
   /** the lines when there is room */
@@ -49,7 +53,7 @@ function useWidths(text: RefObject<HTMLElement | null>, wide: Lines, narrow: Lin
 }
 
 /** Switch to the shorter lines when the wide set no longer fits at the minimum font size. */
-export function Lines({ wide, narrow = wide, as: Tag = 'p', className, min = 14 }: Props) {
+export function Lines({ wide, narrow = wide, as: Tag = 'p', className, min = SMALLEST_PX }: Props) {
   const text = useRef<HTMLElement>(null);
   const widths = useWidths(text, wide, narrow);
   const [isNarrow, setIsNarrow] = useState(false);

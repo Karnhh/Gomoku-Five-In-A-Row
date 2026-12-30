@@ -5,11 +5,14 @@ import { FORMULAS, MARKS } from '../markup.ts';
 import { ABBREVIATIONS, NAMES } from '../properNames.ts';
 import { soundsOf } from './sounds.ts';
 
-/** The place of each sign in Unicode, behind U+1BC00. */
+/** Where the signs begin in Unicode. */
+const START = 0x1bc00;
+/** The place of each sign behind that. */
+// prettier-ignore
 const SIGNS: Record<string, number> = {
-  ...{ p: 0x02, t: 0x03, f: 0x04, k: 0x05, l: 0x06, b: 0x07, d: 0x08, v: 0x09, g: 0x0a, r: 0x0b },
-  ...{ m: 0x19, n: 0x1a, j: 0x1b, s: 0x1c, N: 0x22, S: 0x23, z: 0x25 },
-  ...{ a: 0x41, o: 0x44, i: 0x46, e: 0x47, y: 0x51, 2: 0x52, u: 0x5b, W: 0x5c, U: 0x61, O: 0x62, I: 0x63, A: 0x64 },
+  p: 0x02, t: 0x03, f: 0x04, k: 0x05, l: 0x06, b: 0x07, d: 0x08, v: 0x09, g: 0x0a, r: 0x0b,
+  m: 0x19, n: 0x1a, j: 0x1b, s: 0x1c, N: 0x22, S: 0x23, z: 0x25,
+  a: 0x41, o: 0x44, i: 0x46, e: 0x47, y: 0x51, 2: 0x52, u: 0x5b, W: 0x5c, U: 0x61, O: 0x62, I: 0x63, A: 0x64,
 };
 /** The same small curve as i, for the end of "soleil": Unicode does not let i itself follow e or i. */
 const SECOND_I = 0x48;
@@ -43,13 +46,15 @@ function strokeOf(written: string, end: string): string {
   return sounds;
 }
 
+/** The signs of these sounds. */
 const signsOf = (sounds: string): string =>
   [...sounds]
     .map((sound, i) =>
-      String.fromCodePoint(0x1bc00 + (/[ei]i/.test(sounds.slice(i - 1, i + 1)) ? SECOND_I : SIGNS[sound])),
+      String.fromCodePoint(START + (/[ei]i/.test(sounds.slice(i - 1, i + 1)) ? SECOND_I : SIGNS[sound])),
     )
     .join('');
 
+/** A French text in shorthand. */
 export const inShorthand = (text: string): string =>
   text
     .replace(TOKENS, (_, kept?: string, word = '', end = '') => kept ?? signsOf(strokeOf(word, end)) + end)

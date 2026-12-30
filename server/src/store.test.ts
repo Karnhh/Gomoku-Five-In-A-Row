@@ -1,5 +1,6 @@
 // Storage invariants and connection handling. The only MongoDB connection is to a closed port.
 import { test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { ROOM_CODE_ALPHABET } from '@gomoku/shared/room';
 import { createRoom } from './game.ts';
@@ -12,7 +13,7 @@ import { MongoStore } from './mongoStore.ts';
 
 test('an unreachable database fails each request, retries on the next, and never stops the process', async () => {
   const unhandled: unknown[] = [];
-  const onUnhandled = (e: unknown) => unhandled.push(e);
+  const onUnhandled = (reason: unknown) => unhandled.push(reason);
   process.on('unhandledRejection', onUnhandled);
   try {
     // port 1 refuses connections at once; the short timeout keeps the test quick
@@ -24,7 +25,7 @@ test('an unreachable database fails each request, retries on the next, and never
     await assert.rejects(store.log({ type: 'create', code: 'ABCDE', game: 1, at: new Date(), color: 1 }));
     assert.ok(Date.now() - started < 10_000);
     // give any stray rejection a moment to surface
-    await new Promise((r) => setTimeout(r, 200));
+    await sleep(200);
     assert.deepEqual(unhandled, []);
   } finally {
     process.off('unhandledRejection', onUnhandled);
@@ -67,7 +68,7 @@ test('a test URI without an isolated database cannot write to production', () =>
 test('each possible final character belongs to one allocator, and only one create can win', async () => {
   const store = new MemoryStore();
   for (const last of ROOM_CODE_ALPHABET) {
-    const code = 'ABCD' + last;
+    const code = `ABCD${last}`;
     const two = canAllocate(code, 'two');
     assert.notEqual(two, canAllocate(code, 'multi'));
     const a = createRoom({ code, hostToken: 'a', first: 'me', minutes: 0 }, 0);

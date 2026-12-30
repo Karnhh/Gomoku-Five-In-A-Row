@@ -33,12 +33,13 @@ export function NeuroDemo() {
       isCurrent = false;
     };
   }, []);
-  if (!run)
+  if (!run) {
     return (
       <div className="widget">
         <p className="muted">{t('boardReader.gettingDemoReady')}</p>
       </div>
     );
+  }
 
   const { attempts } = run.reading;
   const last = attempts.length + 1; // 0: the picture · 1..n: each try · n+1: the board as read
@@ -90,6 +91,7 @@ function DemoStep({ picture, message, legend, gates, feedback }: StepProps) {
   );
 }
 
+/** The photo before any answer. */
 function PictureStep() {
   const { t } = useLang();
   return (
@@ -109,6 +111,7 @@ const overlayOf = ({ corners, stones, far, near, missing }: DemoTry, failedGate:
   missing: failedGate === 3 ? missing : [],
 });
 
+/** One answer of the model, and which gate stopped it. */
 function TryStep({ attempt, number }: { attempt: Attempt; number: number }) {
   const { t } = useLang();
   const { failedGate, feedback } = attempt;
@@ -132,6 +135,7 @@ function TryStep({ attempt, number }: { attempt: Attempt; number: number }) {
   );
 }
 
+/** The names of the three gates. */
 function useGateNames(): string[] {
   const { t } = useLang();
   return [t('boardReader.gate1AnswerFormat'), t('boardReader.gate2Geometry'), t('boardReader.gate3Rules')];
@@ -144,13 +148,14 @@ function useTryStory() {
   const colorName = (color: Player) => (color === BLACK ? t('boardReader.black') : t('boardReader.white'));
   const twoDigits = (offset: number) => num(offset, 2);
   return (read: DemoTry | null, failedGate: Attempt['failedGate']): string => {
-    if (read && failedGate === null)
+    if (read && failedGate === null) {
       return t('boardReader.itPassesAll3Gates', {
         near: read.near.length,
         offsets: list(read.near.map(({ offset }) => twoDigits(offset))),
         warnAt: SUSPECT_OFFSET,
         limit: MAX_OFFSET,
       });
+    }
     if (read && failedGate === 2 && read.far.length) {
       const [{ color, offset }] = read.far;
       const values = { color: colorName(color), offset: twoDigits(offset), limit: MAX_OFFSET };
@@ -169,8 +174,10 @@ function useTryStory() {
   };
 }
 
+/** Passed, stopped here, and never reached. */
 const VERDICTS = { pass: '✓', fail: '✗', skip: '–' };
 
+/** What the gates said about a try. */
 function Gates({ failed }: { failed: Attempt['failedGate'] }) {
   const gateNames = useGateNames();
   const verdictOf = (gate: number) => {
@@ -187,9 +194,10 @@ function Gates({ failed }: { failed: Attempt['failedGate'] }) {
   });
 }
 
+/** The board that was accepted. */
 function BoardStep({ run: { board, suspects } }: { run: BoardFromPicture }) {
   const { t } = useLang();
-  const isSame = board !== null && board.every((stone, cell) => stone === MOCK_BOARD[cell]);
+  const isSame = board?.every((stone, cell) => stone === MOCK_BOARD[cell]);
   return (
     <DemoStep
       picture={

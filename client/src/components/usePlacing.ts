@@ -1,3 +1,4 @@
+// Placing stones with one tap or with two.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 interface Options {
@@ -26,8 +27,9 @@ export function usePlacing({ moves, turn, confirm, place, isBusy = false }: Opti
   useLayoutEffect(() => {
     tap.current = (point) => {
       if (!place) return;
-      if (confirm && point !== cell) setCell(point);
-      else if (!isBusy) {
+      if (confirm && point !== cell) {
+        setCell(point);
+      } else if (!isBusy) {
         place(point);
         setCell(null);
       }

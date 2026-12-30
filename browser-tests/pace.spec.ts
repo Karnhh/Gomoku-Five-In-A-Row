@@ -81,7 +81,9 @@ test('nobody asks for the room before having a seat in it', async ({ visit }) =>
       const asked = String(input);
       if (/\/api\/rooms\/[A-Z0-9]{5}$/.test(asked)) order.push('ask');
       if (!asked.endsWith('/join')) return send(input, init); // the page fetches other things too
-      await new Promise((done) => setTimeout(done, 500));
+      await new Promise((done) => {
+        setTimeout(done, 500);
+      });
       const answer = await send(input, init);
       order.push('seat');
       return answer;
@@ -154,6 +156,7 @@ test('a finished room for more than two rests too, until somebody is ready', asy
   await third.button('online.readyForNextGame').click();
   await expect(host.page.locator('.ready-mark.confirmed')).toHaveCount(1, { timeout: 4000 });
   await leaveAlone(...players);
-  for (const count of await Promise.all(players.map(({ page }) => asks(page))))
+  for (const count of await Promise.all(players.map(({ page }) => asks(page)))) {
     expect(count).toBeGreaterThanOrEqual(FAST);
+  }
 });

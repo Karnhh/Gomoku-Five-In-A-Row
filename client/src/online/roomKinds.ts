@@ -9,6 +9,7 @@ import type { Seat } from './roomApi.ts';
 /** Where the pages of a kind of room are, followed by the code. */
 export type RoomPath = '/room/' | '/multi/';
 
+/** What differs between the two. */
 export interface RoomKind<View extends PacedRoom> {
   /** the page where such a room is made */
   lobby: '/play' | '/multi';
@@ -20,6 +21,7 @@ export interface RoomKind<View extends PacedRoom> {
   isTimed: (room: View) => boolean;
 }
 
+/** A room for two. */
 export const TWO_PLAYER_ROOM: RoomKind<RoomView> = {
   lobby: '/play',
   join: (seat) => twoPlayerApi.join(seat),
@@ -29,10 +31,11 @@ export const TWO_PLAYER_ROOM: RoomKind<RoomView> = {
   isTimed: ({ minutes, pause }) => minutes > 0 || pause !== null,
 };
 
+/** A room for three to eight. */
 export const MULTI_ROOM: RoomKind<MultiRoomView> = {
   lobby: '/multi',
   join: (seat) => multiApi.join(seat),
   read: (code, token) => multiApi.read(code, token),
   other: { path: '/room/', read: (code, token) => twoPlayerApi.read(code, token) },
-  isTimed: ({ clock }) => !!clock,
+  isTimed: ({ clock }) => Boolean(clock),
 };

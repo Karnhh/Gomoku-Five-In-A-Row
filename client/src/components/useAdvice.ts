@@ -1,3 +1,4 @@
+// The advice of the engine for a position, in games and on the analysis page.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RootMove, SearchResult } from '@gomoku/ai/game-playing';
 import { EngineClient, MAX_DEPTH } from '../ai-worker/client.ts';
@@ -8,12 +9,18 @@ import type { HeatCell } from './Board.tsx';
 /** Current-position result and controls shared by gameplay and Analyze. */
 export interface Advice {
   result: SearchResult | null;
+  /** the engine is at work, or about to be */
   thinking: boolean;
+  /** it has used all its time */
   complete: boolean;
   failed: boolean;
+  /** another number for every search; 0 before the first */
   runId: number;
+  /** the result as colors on the board */
   heat: HeatCell[] | undefined;
+  /** Ends the search, and keeps what it has found so far. */
   stop: () => void;
+  /** Searches the same position again. */
   retry: () => void;
 }
 
@@ -23,10 +30,12 @@ interface Thinking {
   timeMs: number;
 }
 
+/** Everything that makes a search another one. `revision` counts the times it was asked for again. */
 interface SearchPosition extends Question, Thinking {
   revision: number;
 }
 
+/** One search and what is known of it. */
 interface Session {
   position: SearchPosition;
   phase: 'thinking' | EngineOutcome['status'];
@@ -36,10 +45,11 @@ interface Session {
 
 /** The best moves as colors on the board: 1 for the best score found, 0 for the worst. */
 function heatOf(moves: readonly RootMove[]): HeatCell[] {
-  const scores = moves.map((m) => m.score);
-  const hi = Math.max(...scores);
-  const lo = Math.min(...scores);
-  return moves.map((m, i) => ({ cell: m.cell, rank: i + 1, t: hi === lo ? 1 : (m.score - lo) / (hi - lo) }));
+  const scores = moves.map(({ score }) => score);
+  const highest = Math.max(...scores);
+  const lowest = Math.min(...scores);
+  const strengthOf = (score: number) => (highest === lowest ? 1 : (score - lowest) / (highest - lowest));
+  return moves.map(({ cell, score }, i) => ({ cell, rank: i + 1, strength: strengthOf(score) }));
 }
 
 /** A result belongs to one position and a single set of search options. */
@@ -70,7 +80,7 @@ export function useAdvice({ board, turn, players, out }: Question, { active, tim
     }
 
     void client
-      .run(question, { timeMs: limitMs, maxDepth: MAX_DEPTH }, (r) => update('thinking', r))
+      .run(question, { timeMs: limitMs, maxDepth: MAX_DEPTH }, (found) => update('thinking', found))
       .then((outcome) =>
         update(outcome.status, outcome.status === 'finished' && outcome.result.depth > 0 ? outcome.result : undefined),
       );
@@ -88,7 +98,7 @@ export function useAdvice({ board, turn, players, out }: Question, { active, tim
   const heat = useMemo(() => (result?.moves.length ? heatOf(result.moves) : undefined), [result]);
 
   const stop = useCallback(() => engine.current?.cancel(), []);
-  const retry = useCallback(() => setRevision((n) => n + 1), []);
+  const retry = useCallback(() => setRevision((count) => count + 1), []);
 
   return {
     result,

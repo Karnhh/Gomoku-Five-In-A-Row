@@ -1,3 +1,4 @@
+// Buttons that copy a text.
 import { useEffect, useState } from 'react';
 import { SECOND_MS } from '@gomoku/shared/time';
 

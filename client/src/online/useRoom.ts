@@ -1,3 +1,4 @@
+// The state of a room page.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n/index.tsx';
@@ -10,6 +11,7 @@ import type { RoomKind } from './roomKinds.ts';
 import { RoomLink } from './roomLink.ts';
 import { acceptRoom } from './roomSnapshot.ts';
 import type { RoomSnapshot } from './roomSnapshot.ts';
+import { NO_CONNECTION } from './roomTransport.ts';
 import type { RoomAction, RoomProblem } from './roomTransport.ts';
 import { seatKey } from './seat.ts';
 
@@ -46,8 +48,11 @@ function useRoomActions<View>(seat: Seat, accept: (room: View) => void) {
     try {
       const result = await action(seat);
       if (result.room) accept(result.room);
-      if (!result.ok)
-        setNotice(result.status ? t('online.roomHasChangedPleaseTry') : t('online.couldNotConnectPleaseTry'));
+      if (!result.ok) {
+        setNotice(
+          result.status === NO_CONNECTION ? t('online.couldNotConnectPleaseTry') : t('online.roomHasChangedPleaseTry'),
+        );
+      }
       return result.ok;
     } catch {
       setNotice(t('online.couldNotConnectPleaseTry'));
@@ -97,7 +102,7 @@ export function useRoom<View extends PacedRoom>(kind: RoomKind<View>, code: stri
 
   function retry() {
     setProblem(null);
-    setRevision((n) => n + 1);
+    setRevision((count) => count + 1);
   }
 
   const tick = useGameClock(room?.status === 'playing' && kind.isTimed(room));

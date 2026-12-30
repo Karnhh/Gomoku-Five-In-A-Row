@@ -1,3 +1,4 @@
+// What the page says when the engine has failed.
 import { useLang } from '../i18n/index.tsx';
 
 /** The engine gave no answer; the player may ask again. */

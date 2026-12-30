@@ -30,18 +30,18 @@ async function startGame(minutes: number) {
 }
 
 test('health', async () => {
-  const r = await call('GET', '/health');
-  assert.deepEqual(r.body, { ok: true, store: 'memory', env: 'local', vision: 'off', visionModels: [] });
+  const reply = await call('GET', '/health');
+  assert.deepEqual(reply.body, { ok: true, store: 'memory', env: 'local', vision: 'off', visionModels: [] });
 });
 
 test('only seated players can confirm, cancel or start the game by confirming together', async () => {
   const { code, token: host } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 3 })).body;
   const path = `/rooms/${code}`;
-  const guest = (await call('POST', path + '/join')).body.token;
+  const guest = (await call('POST', `${path}/join`)).body.token;
   for (const body of [{}, { ready: 'false', game: 1 }, { ready: true }, { ready: true, game: 1.5 }]) {
-    assert.equal((await call('POST', path + '/ready', host, body)).status, 400);
+    assert.equal((await call('POST', `${path}/ready`, host, body)).status, 400);
   }
-  assert.equal((await call('POST', path + '/ready', host, { ready: true, game: 2 })).status, 409);
+  assert.equal((await call('POST', `${path}/ready`, host, { ready: true, game: 2 })).status, 409);
   assert.equal((await ready(code, 'a'.repeat(32))).status, 403);
 
   const first = await ready(code, guest);
@@ -53,10 +53,10 @@ test('only seated players can confirm, cancel or start the game by confirming to
   const waiting = (await call('GET', path, host)).body;
   assert.equal(waiting.status, 'waiting');
   assert.deepEqual(waiting.clock, [180_000, 180_000]);
-  assert.equal((await call('POST', path + '/move', host, { cell: point('H8') })).status, 409);
+  assert.equal((await call('POST', `${path}/move`, host, { cell: point('H8') })).status, 409);
 
   const replies = await Promise.all([ready(code, host), ready(code, guest)]);
-  assert.deepEqual(replies.map((r) => r.body.status).sort(), ['playing', 'waiting']);
+  assert.deepEqual(replies.map((reply) => reply.body.status).sort(), ['playing', 'waiting']);
   assert.equal((await ready(code, guest)).status, 409);
   assert.deepEqual((await call('GET', path, guest)).body.clock, [180_000, 180_000]);
   assert.equal(logged(code, 'start').length, 1);
@@ -65,8 +65,8 @@ test('only seated players can confirm, cancel or start the game by confirming to
 test('only the requester can cancel a pending rematch for the next game', async () => {
   const { code, host, guest } = await startGame(0);
   const path = `/rooms/${code}`;
-  await call('POST', path + '/resign', guest);
-  await call('POST', path + '/rematch', host);
+  await call('POST', `${path}/resign`, guest);
+  await call('POST', `${path}/rematch`, host);
   assert.equal((await ready(code, host, false, 1)).status, 409);
   assert.equal((await ready(code, guest, true, 2)).status, 409);
   assert.equal((await ready(code, 'a'.repeat(32), false, 2)).status, 403);
@@ -74,7 +74,7 @@ test('only the requester can cancel a pending rematch for the next game', async 
   const cancelled = (await ready(code, host, false, 2)).body;
   assert.deepEqual([cancelled.status, cancelled.game, cancelled.rematchBy], ['finished', 1, null]);
   assert.equal((await ready(code, host, false, 2)).body.version, cancelled.version);
-  const next = (await call('POST', path + '/rematch', guest)).body;
+  const next = (await call('POST', `${path}/rematch`, guest)).body;
   assert.deepEqual([next.status, next.rematchBy], ['finished', 2]);
 });
 
@@ -145,9 +145,9 @@ test('undo request and answer over HTTP', async () => {
   assert.equal((await call('POST', `/rooms/${code}/undo`, host, { action: 'what' })).status, 400);
   assert.equal((await call('POST', `/rooms/${code}/undo`, host, { action: 'request' })).body.undoBy, 1);
   assert.equal((await call('GET', `/rooms/${code}`, guest)).body.undoBy, 1);
-  const r = await call('POST', `/rooms/${code}/undo`, guest, { action: 'accept' });
-  assert.deepEqual(r.body.moves, []);
-  assert.equal(r.body.turn, 1);
+  const reply = await call('POST', `/rooms/${code}/undo`, guest, { action: 'accept' });
+  assert.deepEqual(reply.body.moves, []);
+  assert.equal(reply.body.turn, 1);
 });
 
 test('the clock is enforced by the server, even if nobody moves', async () => {
@@ -158,11 +158,11 @@ test('the clock is enforced by the server, even if nobody moves', async () => {
   // black tries to move after the flag fell
   const late = await call('POST', `/rooms/${code}/move`, host, { cell: point('H8') });
   assert.equal(late.status, 409);
-  const v = (await call('GET', `/rooms/${code}`, guest)).body;
-  assert.equal(v.status, 'finished');
-  assert.equal(v.winner, 2);
-  assert.equal(v.reason, 'time');
-  assert.deepEqual(v.moves, []);
+  const seen = (await call('GET', `/rooms/${code}`, guest)).body;
+  assert.equal(seen.status, 'finished');
+  assert.equal(seen.winner, 2);
+  assert.equal(seen.reason, 'time');
+  assert.deepEqual(seen.moves, []);
 });
 
 test('presence: a player who stops polling shows as offline', async () => {
@@ -181,12 +181,28 @@ test('bad options fall back to defaults', async () => {
 
 /** What the page sends about the advisor with a move. */
 const ADVICE = {
-  ...{ on: true, timeMs: 1000, rank: 1, shown: 14, depth: 7, best: point('H8'), score: 296 },
-  ...{ changes: 0, stops: 0, done: true },
+  on: true,
+  timeMs: 1000,
+  rank: 1,
+  shown: 14,
+  depth: 7,
+  best: point('H8'),
+  score: 296,
+  changes: 0,
+  stops: 0,
+  done: true,
 };
 const NO_ADVICE = {
-  ...{ on: false, timeMs: null, rank: null, shown: null, depth: null, best: null, score: null },
-  ...{ changes: null, stops: null, done: null },
+  on: false,
+  timeMs: null,
+  rank: null,
+  shown: null,
+  depth: null,
+  best: null,
+  score: null,
+  changes: null,
+  stops: null,
+  done: null,
 };
 
 /** A game of four moves, each with something else about the advisor. */
@@ -216,7 +232,7 @@ test('every stone placed is logged, with what the advisor was showing', async ()
   const { code } = await playWithAdvice();
   const moves = logged(code, 'move');
   assert.deepEqual(
-    moves.map((e) => [e.ply, e.label, e.color]),
+    moves.map((event) => [event.ply, event.label, event.color]),
     [
       [1, 'H8', 1],
       [2, 'H9', 2],
@@ -244,15 +260,15 @@ test('undoing and resigning are logged in order, no key gets into the log, and t
   await call('POST', `/rooms/${code}/undo`, host, { action: 'accept' });
   await call('POST', `/rooms/${code}/resign`, host);
   assert.deepEqual(
-    logged(code).map((e) => e.type),
+    logged(code).map((event) => event.type),
     ['create', 'join', 'start', 'move', 'move', 'move', 'move', 'undo_request', 'undo_accept', 'resign', 'finish'],
   );
   const text = JSON.stringify(logged(code));
   assert.equal(text.includes(host) || text.includes(guest) || text.includes('secret'), false);
 
-  const game = store.games.find((g) => g.code === code)!;
+  const game = store.games.find((played) => played.code === code)!;
   assert.ok(game.roomId);
-  assert.ok(logged(code).every((e) => e.roomId === game.roomId));
+  assert.ok(logged(code).every((event) => event.roomId === game.roomId));
   assert.deepEqual(game.labels, ['H8', 'H9', 'A1']); // the undone H10 is gone from the final record
   assert.equal(game.winner, 2);
   assert.equal(game.reason, 'resign');
@@ -275,7 +291,7 @@ test('a rematch is logged once, as part of the next game', async () => {
   assert.deepEqual(
     logged(code)
       .slice(-2)
-      .map((e) => [e.type, e.game]),
+      .map((event) => [event.type, event.game]),
     [
       ['rematch_request', 1],
       ['rematch_start', 2],
@@ -288,9 +304,9 @@ test('a game lost on time is logged even though nobody moved', async () => {
   now += 200_000;
   await call('GET', `/rooms/${code}`, host);
   await call('GET', `/rooms/${code}`, host); // a second poll must not log it twice
-  const types = logged(code).map((e) => e.type);
+  const types = logged(code).map((event) => event.type);
   assert.deepEqual(types, ['create', 'join', 'start', 'timeout', 'finish']);
-  const game = store.games.find((g) => g.code === code)!;
+  const game = store.games.find((played) => played.code === code)!;
   assert.equal(game.reason, 'time');
   assert.equal(game.winner, 2);
   assert.equal(game.plies, 0);
@@ -341,10 +357,10 @@ test('a conflicted move is retried against the latest room and logged only once'
 
 test('a malformed browser key is replaced by a server-made token', async () => {
   const { code } = (await call('POST', '/rooms', undefined, { first: 'me', minutes: 0 })).body;
-  const r = (await call('POST', `/rooms/${code}/join`, 'short')).body;
-  assert.equal(r.color, 2);
-  assert.match(r.token, /^[0-9a-f]{32}$/);
-  assert.notEqual(r.token, 'short');
+  const reply = (await call('POST', `/rooms/${code}/join`, 'short')).body;
+  assert.equal(reply.color, 2);
+  assert.match(reply.token, /^[0-9a-f]{32}$/);
+  assert.notEqual(reply.token, 'short');
 });
 
 test('either player can resign at any time, on their turn or not', async () => {
@@ -355,10 +371,10 @@ test('either player can resign at any time, on their turn or not', async () => {
     const quitter = who === 'host' ? host : guest;
     // a pending undo request must not block resigning
     if (who === 'guest') await call('POST', `/rooms/${code}/undo`, host, { action: 'request' });
-    const r = await call('POST', `/rooms/${code}/resign`, quitter);
-    assert.equal(r.status, 200);
-    assert.equal(r.body.status, 'finished');
-    assert.equal(r.body.winner, who === 'host' ? 2 : 1);
+    const reply = await call('POST', `/rooms/${code}/resign`, quitter);
+    assert.equal(reply.status, 200);
+    assert.equal(reply.body.status, 'finished');
+    assert.equal(reply.body.winner, who === 'host' ? 2 : 1);
   }
   // the player who is NOT to move can resign too
   const { code, host, guest } = await startGame(0);
@@ -399,9 +415,9 @@ test('time-out over HTTP: ask, agree, the board is frozen, then play resumes', a
   await call('POST', `/rooms/${code}/pause`, host, { action: 'request', seconds: 5 });
   assert.equal((await call('POST', `/rooms/${code}/pause`, guest, { action: 'decline' })).body.pause, null);
 
-  const log = store.events.filter((e) => e.code === code && e.type.startsWith('pause_'));
+  const log = store.events.filter((event) => event.code === code && event.type.startsWith('pause_'));
   assert.deepEqual(
-    log.map((e) => [e.type, e.color, e.seconds]),
+    log.map((event) => [event.type, event.color, event.seconds]),
     [
       ['pause_request', 2, 15],
       ['pause_accept', 1, 15],

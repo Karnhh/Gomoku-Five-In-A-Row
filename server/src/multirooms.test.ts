@@ -1,5 +1,6 @@
 // End-to-end over real HTTP: a 3–8 player room against the in-memory store.
 import { test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { point } from '@gomoku/shared/testPoint';
 import { MAX_PLAYERS } from '@gomoku/shared/multi';
@@ -27,8 +28,9 @@ test('players must be 3 to 8', async () => {
 test('readiness is per seat, cancellable, and scoped to the requested game', async () => {
   const { code, token } = (await call('POST', '', undefined, { players: 3 })).body;
   const path = `/${code}/ready`;
-  for (const body of [{}, { ready: true }, { ready: 1, game: 1 }, { ready: false, game: 0 }])
+  for (const body of [{}, { ready: true }, { ready: 1, game: 1 }, { ready: false, game: 0 }]) {
     assert.equal((await call('POST', path, token, body)).status, 400);
+  }
   assert.equal((await confirm(code, token, 2)).status, 409);
   assert.equal((await call('POST', `/${code}/new-game`, token)).status, 409);
   const first = (await confirm(code, token)).body;
@@ -56,27 +58,26 @@ test('repeated write conflicts stop at the retry limit without starting the game
 test('whoever joins, leaves or looks at the same moment as everybody else gets an answer', async (t) => {
   // A database takes its time, so all of them read the room before the first one writes.
   const get = store.getMulti.bind(store);
-  const wait = () => new Promise((done) => setTimeout(done, 5));
   t.mock.method(store, 'getMulti', async (code: string) => {
     const room = await get(code);
-    await wait();
+    await sleep(5);
     return room;
   });
   const { code, token } = (await call('POST', '', undefined, { players: 8, minutes: 3 })).body;
   const keys = Array.from({ length: 7 }, (_, i) => key(i + 2));
   const joined = await Promise.all(keys.map((k) => call('POST', `/${code}/join`, k)));
-  assert.deepEqual(joined.map((r) => r.body.seat).sort(), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(joined.map((reply) => reply.body.seat).sort(), [2, 3, 4, 5, 6, 7, 8]);
 
   const all = [token, ...keys];
   for (const k of all) assert.equal((await confirm(code, k)).status, 200);
   now += 3 * 60_000 + 1; // the first clock runs out, and every page finds out by itself
   const looks = await Promise.all(all.map((k) => call('GET', `/${code}`, k)));
-  assert.deepEqual(new Set(looks.map((r) => r.status)), new Set([200]));
+  assert.deepEqual(new Set(looks.map((reply) => reply.status)), new Set([200]));
   assert.deepEqual((await get(code))?.out, [1]);
   assert.equal(logged(code, 'timeout').length, 1);
 
   const left = await Promise.all(keys.slice(0, 6).map((k) => call('POST', `/${code}/leave`, k)));
-  assert.deepEqual(new Set(left.map((r) => r.status)), new Set([200]));
+  assert.deepEqual(new Set(left.map((reply) => reply.status)), new Set([200]));
   const room = await get(code);
   assert.equal(room?.status, 'finished');
   assert.equal(room?.winner, joined[6].body.seat); // whoever stayed, in the seat they happened to get
@@ -91,7 +92,7 @@ test('eight players can confirm concurrently with exactly one start', async () =
   }
   const results = await Promise.all(tokens.map((player) => confirm(code, player)));
   for (const result of results) assert.equal(result.status, 200, result.body.error);
-  assert.equal(results.filter((r) => r.body.status === 'playing').length, 1);
+  assert.equal(results.filter((reply) => reply.body.status === 'playing').length, 1);
   assert.equal((await call('GET', `/${code}`, token)).body.status, 'playing');
   assert.equal(logged(code, 'start').length, 1);
 });
@@ -148,9 +149,9 @@ test('a game of three ends with a five, and is kept with the moves of every seat
   const { code } = game;
   const won = await playToFive(game);
   assert.deepEqual([won.status, won.winner, won.reason, won.winLine.length, won.you], ['finished', 1, 'five', 5, 1]);
-  const kept = store.games.find((g) => g.code === code);
+  const kept = store.games.find((played) => played.code === code);
   assert.ok(kept?.roomId);
-  assert.ok(logged(code).every((e) => e.roomId === kept.roomId));
+  assert.ok(logged(code).every((event) => event.roomId === kept.roomId));
   assert.deepEqual([kept.mode, kept.players, kept.winner, kept.by?.slice(0, 3)], ['multi', 3, 1, [1, 2, 3]]);
   const [move] = logged(code, 'move');
   assert.deepEqual([move.mode, move.players, move.color, move.advice?.rank], ['multi', 3, 1, 1]);
@@ -187,21 +188,21 @@ test('the creator can start early; leaving and offline players are skipped', asy
   for (const token of [t1, key(5), key(6)]) await confirm(code, token);
   assert.equal((await call('POST', `/${code}/start`, t1)).status, 409);
   await confirm(code, key(7));
-  let v = (await call('POST', `/${code}/start`, t1)).body;
-  assert.deepEqual([v.status, v.players, v.turn], ['playing', 4, 1]);
+  let seen = (await call('POST', `/${code}/start`, t1)).body;
+  assert.deepEqual([seen.status, seen.players, seen.turn], ['playing', 4, 1]);
 
-  v = (await call('POST', `/${code}/move`, t1, { cell: point('H8') })).body;
-  assert.equal(v.turn, 2);
-  v = (await call('POST', `/${code}/leave`, key(5))).body; // seat 2 leaves on its own turn
-  assert.deepEqual([v.out, v.turn], [[2], 3]);
+  seen = (await call('POST', `/${code}/move`, t1, { cell: point('H8') })).body;
+  assert.equal(seen.turn, 2);
+  seen = (await call('POST', `/${code}/leave`, key(5))).body; // seat 2 leaves on its own turn
+  assert.deepEqual([seen.out, seen.turn], [[2], 3]);
 
   // seat 3 goes quiet for 30 s while seats 1 and 4 keep polling: its turn passes to 4
   now += OFFLINE_SKIP_MS + 1000;
   await call('GET', `/${code}`, key(7));
-  v = (await call('GET', `/${code}`, t1)).body;
-  assert.equal(v.turn, 4);
-  assert.equal(v.skipped, 1);
-  assert.ok(store.events.some((e) => e.code === code && e.type === 'skip' && e.color === 3));
+  seen = (await call('GET', `/${code}`, t1)).body;
+  assert.equal(seen.turn, 4);
+  assert.equal(seen.skipped, 1);
+  assert.ok(store.events.some((event) => event.code === code && event.type === 'skip' && event.color === 3));
 });
 
 test('a player who moves without polling is not skipped as offline', async () => {
@@ -210,17 +211,17 @@ test('a player who moves without polling is not skipped as offline', async () =>
   await call('POST', `/${code}/join`, key(9));
   for (const token of [t1, key(8), key(9)]) await confirm(code, token);
   now += OFFLINE_SKIP_MS + 1000; // nobody has polled for a long time
-  let v = (await call('POST', `/${code}/move`, t1, { cell: point('H8') })).body;
-  assert.equal(v.turn, 2);
-  v = (await call('POST', `/${code}/move`, key(8), { cell: point('H9') })).body;
-  assert.equal(v.turn, 3);
+  let seen = (await call('POST', `/${code}/move`, t1, { cell: point('H8') })).body;
+  assert.equal(seen.turn, 2);
+  seen = (await call('POST', `/${code}/move`, key(8), { cell: point('H9') })).body;
+  assert.equal(seen.turn, 3);
   // seat 3 has not polled or acted for 30 s; once its turn has waited the grace, seat 1's next poll passes it on
   now += TURN_GRACE_MS;
-  v = (await call('GET', `/${code}`, t1)).body;
-  assert.equal(v.turn, 1);
+  seen = (await call('GET', `/${code}`, t1)).body;
+  assert.equal(seen.turn, 1);
   // seat 1 moves at once without polling again; it must not be skipped
-  v = (await call('POST', `/${code}/move`, t1, { cell: point('H10') })).body;
-  assert.equal(v.moves.length, 3);
+  seen = (await call('POST', `/${code}/move`, t1, { cell: point('H10') })).body;
+  assert.equal(seen.moves.length, 3);
 });
 
 test('the two-player and the 3–8 player rooms never share a code', async () => {
@@ -233,8 +234,8 @@ test('timed rooms start on readiness, eliminate expired seats, and reset in a re
   assert.equal((await call('POST', '', undefined, { players: 3, minutes: 1 })).status, 400);
   const { code, token } = (await call('POST', '', undefined, { players: 3, minutes: 3 })).body;
   const path = `/${code}`;
-  await call('POST', path + '/join', key(2));
-  await call('POST', path + '/join', key(3));
+  await call('POST', `${path}/join`, key(2));
+  await call('POST', `${path}/join`, key(3));
   await confirm(code, token);
   await confirm(code, key(2));
   now += 200_000;
@@ -243,11 +244,11 @@ test('timed rooms start on readiness, eliminate expired seats, and reset in a re
   assert.deepEqual((await confirm(code, key(3))).body.clock, fullClock);
   now += 10_000;
   assert.deepEqual(
-    (await call('POST', path + '/move', token, { cell: point('H8') })).body.clock,
+    (await call('POST', `${path}/move`, token, { cell: point('H8') })).body.clock,
     [0, 170_000, 180_000, 180_000],
   );
   now += 180_000;
-  const late = await call('POST', path + '/move', key(2), { cell: point('H9') });
+  const late = await call('POST', `${path}/move`, key(2), { cell: point('H9') });
   assert.equal(late.status, 409);
   assert.deepEqual([late.body.room.turn, late.body.room.out, late.body.room.moves], [3, [2], [point('H8')]]);
   now += 180_000;

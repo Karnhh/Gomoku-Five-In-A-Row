@@ -10,8 +10,10 @@ import LanguagePicker from './LanguagePicker.tsx';
 import { Icon } from './Studio.tsx';
 import ThemePicker from './ThemePicker.tsx';
 
+/** The addresses under which games are played. */
 const PLAYING = /^\/(multi|room|play)/;
 
+/** The name of the site, its three parts, and the buttons for help, theme and language. */
 export function SiteMenu({ isLearning }: { isLearning: boolean }) {
   const { t } = useLang();
   const { pathname, search } = useLocation();
@@ -33,7 +35,7 @@ export function SiteMenu({ isLearning }: { isLearning: boolean }) {
           {t('common.learn')}
         </MenuLink>
       </div>
-      <Link className="guide" aria-label={t('common.help')} to={'/manual#' + helpTopic(pathname, search)}>
+      <Link className="guide" aria-label={t('common.help')} to={`/manual#${helpTopic(pathname, search)}`}>
         <Icon name="help" />
       </Link>
       <ThemePicker />

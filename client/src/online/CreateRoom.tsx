@@ -1,7 +1,9 @@
+// What both lobbies show for making a room.
 import { useLang } from '../i18n/index.tsx';
 import type { MessageKey } from '../i18n/index.tsx';
 import type { CreateFailure } from './useCreateRoom.ts';
 
+/** The button that makes the room. */
 export function CreateRoomButton({
   players,
   create,
@@ -19,12 +21,14 @@ export function CreateRoomButton({
   );
 }
 
+/** What the page says when that fails. */
 const FAILURES: Record<CreateFailure, MessageKey> = {
   disabled: 'common.onlineRoomsAreUnavailable',
   network: 'common.couldNotReachServerCheck',
   other: 'common.couldntCreateRoomTryAgain',
 };
 
+/** Why there is no room, if it failed. */
 export function CreateRoomFailure({ failed }: { failed: CreateFailure | null }) {
   const { t } = useLang();
   if (!failed) return null;

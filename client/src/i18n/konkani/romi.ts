@@ -2,28 +2,32 @@
 // Konknni Kendr: a is o and ā is a, the letters of the roof of the mouth are double, x is sh, and an m at the end
 // makes the vowel before it nasal. New words keep the spelling they have in English.
 import { capitalsOf } from '../capitals.ts';
+import type { Syllable } from '../devanagari/syllables.ts';
 import { applied, type Rules } from '../rules.ts';
 import shared from './shared.json' with { type: 'json' };
-import type { Syllable } from '../devanagari/syllables.ts';
-import { spoken } from './speech.ts';
+import { spoken, WORD } from './speech.ts';
 
+// prettier-ignore
 const CONSONANTS: Record<string, string> = {
-  ...{ क: 'k', ख: 'kh', ग: 'g', घ: 'gh', च: 'ch', छ: 'chh', ज: 'z', झ: 'zh', ञ: 'n' },
-  ...{ ट: 'tt', ठ: 'tth', ड: 'dd', ढ: 'ddh', ण: 'nn', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n' },
-  ...{ प: 'p', फ: 'f', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ऱ: 'r', ल: 'l', व: 'v' },
-  ...{ श: 'x', ष: 'x', स: 's', ह: 'h', ळ: 'll' },
+  क: 'k', ख: 'kh', ग: 'g', घ: 'gh', च: 'ch', छ: 'chh', ज: 'z', झ: 'zh', ञ: 'n',
+  ट: 'tt', ठ: 'tth', ड: 'dd', ढ: 'ddh', ण: 'nn', त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n',
+  प: 'p', फ: 'f', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ऱ: 'r', ल: 'l', व: 'v',
+  श: 'x', ष: 'x', स: 's', ह: 'h', ळ: 'll',
 };
+// prettier-ignore
 const VOWELS: Record<string, string> = {
-  ...{ '': 'ø', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ृ': 'ru', 'ॅ': 'e', 'े': 'e', 'ै': 'oi' },
-  ...{ 'ॉ': 'o', 'ो': 'o', 'ौ': 'ou' },
+  '': 'ø', 'ा': 'a', 'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ृ': 'ru', 'ॅ': 'e', 'े': 'e', 'ै': 'oi',
+  'ॉ': 'o', 'ो': 'o', 'ौ': 'ou',
 };
 
 /** Words that Konkani takes from English, and names. Endings follow them: "ब्रावझरांत" is browserant. */
 const SHARED = new Map(Object.entries(shared));
+/** The one that a word begins with, the longest first. */
 const STEM = new RegExp(`^(${[...SHARED.keys()].sort((a, b) => b.length - a.length).join('|')})(?=[ा-ौंॉ]|$)`);
 /** Some of them with an ending, and the endings that stand alone behind a name, with their vowel in front. */
+// prettier-ignore
 const WHOLE: Record<string, string> = {
-  ...{ फायली: 'files', फायलीं: 'files', स्लायडी: 'slides', टॅबय: 'taboi', होमोग्राफीन: 'homographyn', क: 'ak', न: 'an' },
+  फायली: 'files', फायलीं: 'files', स्लायडी: 'slides', टॅबय: 'taboi', होमोग्राफीन: 'homographyn', क: 'ak', न: 'an',
 };
 /** Words that are not spelled like others. */
 const OWN: Rules = [
@@ -41,6 +45,7 @@ const cluster = (consonants: string): string =>
     }, '')
     .replace(/(?<!d)ddh$/, (written) => (consonants === 'द्ध' ? 'd’dh' : written));
 
+/** One syllable. */
 const latin = ({ consonants, vowel, nasal }: Syllable): string =>
   cluster(consonants) + (vowel === null ? '' : VOWELS[vowel]) + (nasal ? '~' : '');
 
@@ -67,6 +72,7 @@ const MEETINGS: Rules = [
   [/nx/g, 'n’x'],
 ];
 
+/** A word as the tables have it, or a word from English with its ending, or by rules. */
 function wordOf(word: string): string {
   if (Object.hasOwn(WHOLE, word)) return WHOLE[word];
   const [stem = ''] = STEM.exec(word) ?? [];
@@ -78,9 +84,7 @@ function wordOf(word: string): string {
   return applied(OWN, applied(MEETINGS, spoken(word).map(latin).join('')));
 }
 
-/** The words of a text in Devanagari. */
-export const WORD = /[ऀ-ॣॱ-ॿ]+/gu;
-
+/** A Konkani text in Latin letters, with capitals where the English one has them. */
 export function inRomi(text: string, english = ''): string {
   const capital = capitalsOf(text, english, '[ऀ-ॿ]');
   return text.replace(WORD, (word, at: number) => capital(wordOf(word), at));

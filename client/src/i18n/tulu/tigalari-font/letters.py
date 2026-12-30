@@ -5,10 +5,12 @@ that the pen passes in one curve, None is a corner; ('o', x, y, r) is a ring. Th
 
 
 def shifted(stroke, x):
+    """A stroke further to the right."""
     return [point and (point[0] + x, point[1]) for point in stroke]
 
 
 def mirrored(stroke, width):
+    """A stroke seen in a mirror."""
     return [point and (width - point[0], point[1]) for point in stroke]
 
 
@@ -146,6 +148,7 @@ def repha(middle):
 
 
 def virama(right):
+    """The mark of a consonant without a vowel."""
     return [[(right - 2.2, 10.4), (right - 1.7, 9.1), (right - 0.5, 8.7), (right + 0.7, 9.1), (right + 1.2, 10.4)]]
 
 

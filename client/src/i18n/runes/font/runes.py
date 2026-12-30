@@ -11,6 +11,7 @@ DOT = 0.45  # its radius, less the width of the pen
 
 
 def dot(x, y, r=DOT):
+    """A point."""
     return ('o', x, y, r)
 
 

@@ -21,9 +21,11 @@ export type ArchId =
 type ArchTone = 'neural' | 'sym' | 'person' | 'loop' | 'plain';
 /** A gate's verdict during the play-through. */
 export type ArchMark = 'pass' | 'fail' | 'warn';
+/** The sign of each verdict. */
 export const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '!' };
 /** Where a box's work runs. */
 type ArchWhere = 'browser' | 'server' | 'google';
+/** The drawings in ArchIcon.tsx. */
 export type IconName =
   | 'picture'
   | 'shrink'
@@ -44,8 +46,8 @@ export type IconName =
 
 /** What the diagram shows for one box. */
 interface ArchNodeInfo {
-  /** step number, for the boxes on the main path */
-  n?: number;
+  /** place on the main path, for the boxes that are on it */
+  number?: number;
   tone: ArchTone;
   icon: IconName;
   where: ArchWhere;
@@ -58,6 +60,7 @@ interface ArchNodeInfo {
   code?: string;
 }
 
+/** Every box of the diagram. */
 export const ARCH: Record<ArchId, ArchNodeInfo> = {
   picture: {
     tone: 'plain',
@@ -87,7 +90,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'server/src/vision.ts',
   },
   point: {
-    n: 1,
+    number: 1,
     tone: 'neural',
     icon: 'eye',
     where: 'google',
@@ -97,7 +100,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'ai/neuro-symbolic/reader.ts',
   },
   gate1: {
-    n: 2,
+    number: 2,
     tone: 'sym',
     icon: 'braces',
     where: 'server',
@@ -107,7 +110,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'ai/neuro-symbolic/reader.ts · parseReading',
   },
   homography: {
-    n: 3,
+    number: 3,
     tone: 'sym',
     icon: 'grid',
     where: 'server',
@@ -117,7 +120,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'ai/neuro-symbolic/geometry.ts',
   },
   gate2: {
-    n: 4,
+    number: 4,
     tone: 'sym',
     icon: 'target',
     where: 'server',
@@ -127,7 +130,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'ai/neuro-symbolic/geometry.ts · placeStones',
   },
   gate3: {
-    n: 5,
+    number: 5,
     tone: 'sym',
     icon: 'scale',
     where: 'server',
@@ -137,7 +140,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'ai/neuro-symbolic/checks.ts',
   },
   feedback: {
-    n: 6,
+    number: 6,
     tone: 'loop',
     icon: 'loop',
     where: 'server',
@@ -155,7 +158,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     detail: 'boardReader.serverSendsBackBoardPoints',
   },
   confirm: {
-    n: 8,
+    number: 8,
     tone: 'person',
     icon: 'person',
     where: 'browser',
@@ -165,7 +168,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
     code: 'client/src/components/PictureImport.tsx',
   },
   reread: {
-    n: 7,
+    number: 7,
     tone: 'person',
     icon: 'crop',
     where: 'browser',
@@ -193,6 +196,7 @@ export const ARCH: Record<ArchId, ArchNodeInfo> = {
   },
 };
 
+/** The names of the places. */
 export const WHERE: Record<ArchWhere, MessageKey> = {
   browser: 'boardReader.browser',
   server: 'boardReader.server',
@@ -204,11 +208,12 @@ interface PlayStep {
   at: ArchId;
   /** verdict shown on that box */
   mark?: ArchMark;
-  /** how long to stay on this step (default 1.3 s) */
+  /** how long to stay on this step, if not as long as usual (usePlayThrough.ts) */
   ms?: number;
   say: MessageKey;
 }
 
+// Two steps that come in every try.
 const GATE1_OK: PlayStep = {
   at: 'gate1',
   mark: 'pass',
@@ -309,16 +314,16 @@ export function playState(step: number) {
   const results: ('pass' | 'fail')[] = [];
   let tries = 0;
   for (let i = 0; i <= step && i < PLAY.length; i++) {
-    const s = PLAY[i];
-    if (s.at === 'point') {
+    const { at, mark } = PLAY[i];
+    if (at === 'point') {
       tries++;
       delete marks.gate1;
       delete marks.gate2;
       delete marks.gate3;
     }
-    if (s.mark) marks[s.at] = s.mark;
-    if (s.mark === 'fail') results[tries - 1] = 'fail';
-    if (s.at === 'gate3' && s.mark === 'pass') results[tries - 1] = 'pass';
+    if (mark) marks[at] = mark;
+    if (mark === 'fail') results[tries - 1] = 'fail';
+    if (at === 'gate3' && mark === 'pass') results[tries - 1] = 'pass';
   }
   return { marks, results, tries };
 }

@@ -54,7 +54,7 @@ for (const { how, ...options } of [
 for (const { how, ...options } of [
   { how: 'finger', finger: true, lang: 'th', size: [375, 667] },
   { how: 'mouse', finger: false, lang: 'de', size: [1280, 800] },
-] as const)
+] as const) {
   test(`while a slow device still draws the board (${how})`, async ({ visit }) => {
     const visitor = await visit(options);
     const { page } = visitor;
@@ -77,3 +77,4 @@ for (const { how, ...options } of [
     await visitor.place(112); // and the board takes the next tap
     await expect(visitor.stones).toHaveCount(1);
   });
+}
