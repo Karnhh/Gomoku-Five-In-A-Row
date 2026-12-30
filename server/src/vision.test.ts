@@ -7,6 +7,7 @@ import { createApp } from './app.ts';
 import { GEMINI, geminiModel } from './gemini.ts';
 import { MemoryStore } from './memoryStore.ts';
 import { paidOnlyRegion } from './regions.ts';
+import { OutOfRequests, RequestBudget } from './requestBudget.ts';
 import { startTestApi, testApi } from './testApi.ts';
 import { modelFromEnv } from './visionModel.ts';
 
@@ -285,6 +286,20 @@ test('a model that does not answer in time counts as busy, and the next one is t
   const answer = await geminiModel('k', { fetchImpl, timeoutMs: 50, pauseMs: 0 })(MESSAGES);
   assert.deepEqual(answer, { text: ROWS, model: SECOND });
   assert.deepEqual(sent, [FIRST, SECOND]);
+});
+
+test('a budget counts every request that leaves, also those to busy models, and then stops at once', async (t) => {
+  const { fetchImpl, sent } = fakeGemini(() => 503);
+  t.mock.method(globalThis, 'fetch', fetchImpl);
+  const ask = async (most: number) => {
+    const budget = new RequestBudget(most);
+    const answer = geminiModel('k', { fetchImpl: budget.fetch, pauseMs: 0 })(MESSAGES, undefined, budget.signal);
+    await assert.rejects(answer, most < 6 ? OutOfRequests : /./);
+    return budget.sent;
+  };
+  assert.equal(await ask(4), 4);
+  assert.equal(sent.length, 4);
+  assert.equal(await ask(100), GEMINI.models.length * 2);
 });
 
 test('when every model is busy it waits and goes round once more', async () => {

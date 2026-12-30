@@ -27,7 +27,7 @@ export const GEMINI = {
 const ROUNDS = 2;
 
 /** Settings of the client; tests replace the network and the waiting. */
-interface GeminiOptions {
+export interface GeminiOptions {
   models: readonly string[];
   fetchImpl: typeof fetch;
   /** between two walks of the list */
