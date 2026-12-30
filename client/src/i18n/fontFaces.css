@@ -578,6 +578,7 @@
   font-family: 'Sundanese';
   font-weight: 100 500;
   font-display: swap;
+  size-adjust: 94%;
   src: url('@fontsource/noto-sans-sundanese/files/noto-sans-sundanese-sundanese-400-normal.woff2') format('woff2');
   unicode-range: U+1B80-1BBF;
 }
@@ -585,6 +586,7 @@
   font-family: 'Sundanese';
   font-weight: 600 900;
   font-display: swap;
+  size-adjust: 94%;
   src: url('@fontsource/noto-sans-sundanese/files/noto-sans-sundanese-sundanese-600-normal.woff2') format('woff2');
   unicode-range: U+1B80-1BBF;
 }

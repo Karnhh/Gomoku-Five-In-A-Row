@@ -247,7 +247,7 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
   // Many devices have no font for these, or only one without bold.
   { family: 'Noto Sans Ol Chiki', files: packaged('noto-sans-ol-chiki', 'ol-chiki'), letters: '1C50-1C7F' },
   { family: 'Noto Sans Thaana', files: packaged('noto-sans-thaana', 'thaana'), letters: '0780-07BF', size: 118 },
-  { family: 'Sundanese', files: packaged('noto-sans-sundanese', 'sundanese'), letters: '1B80-1BBF' },
+  { family: 'Sundanese', files: packaged('noto-sans-sundanese', 'sundanese'), letters: '1B80-1BBF', size: 94 },
   { family: 'Tirhuta', files: packaged('noto-sans-tirhuta', 'tirhuta', [400]), letters: '11480-114DF 0964-0965' },
   { family: 'Nuskhuri', files: packaged('noto-serif-georgian', 'georgian'), letters: '10A0-10CF 2D00-2D2F' },
   { family: 'Braille', files: packaged('noto-sans-symbols-2', 'braille', [400]), letters: '2800-28FF' },

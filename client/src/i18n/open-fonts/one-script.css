@@ -108,6 +108,16 @@
 [lang='ban-Bali'] :is(.btn, .seg button, .seg a) {
   line-height: 1.6;
 }
+/* Cells need more room than print: smaller lines under the title, and the boxes of the diagram divide their words. */
+[lang$='-Brai'] {
+  & .tagline {
+    --lines-min: 12px !important; /* Lines.tsx sets it on the element */
+  }
+  & .anode {
+    hyphens: manual;
+    -webkit-hyphens: manual;
+  }
+}
 /* Numbered lists count in the digits of the sentences. */
 @counter-style nko {
   system: numeric;

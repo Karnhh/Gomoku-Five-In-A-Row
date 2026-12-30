@@ -379,7 +379,7 @@ export const allLanguages = [
     english: 'Persian (Latin letters)',
     numbersLike: 'en-GB-u-nu-latn',
     pluralsLike: 'fa',
-    traits: ['small-tables', 'smaller-tables', 'smallest-tables'],
+    traits: ['small-tables', 'smaller-tables', 'smallest-tables', 'paired-modes-small'],
   },
   {
     code: 'ckb', // Sorani, with a letter for every vowel
@@ -477,7 +477,7 @@ export const allLanguages = [
     font: { family: 'Nuskhuri', letter: 'ⴀ' },
     numbersLike: 'pl',
     pluralsLike: 'ka',
-    traits: [...LONG_WORDS, ...PAIRED_MODES],
+    traits: [...LONG_WORDS, ...PAIRED_MODES, 'small-menu-window'],
   },
   {
     code: 'bci',
@@ -504,7 +504,7 @@ export const allLanguages = [
     english: 'Bambara',
     numbersLike: 'en-GB', // 1,234.5
     pluralsLike: 'de',
-    traits: ['small-tables', 'paired-modes'],
+    traits: ['small-tables', 'smaller-tables', 'paired-modes'],
   },
   { code: 'ha', name: 'Hausa', traits: [...LONG_WORDS, 'paired-modes'] },
   {
@@ -593,7 +593,7 @@ export const allLanguages = [
     english: 'Hindi (Latin letters)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'hi',
-    traits: ['paired-modes'],
+    traits: ['small-tables', 'smaller-tables', 'smallest-tables', 'paired-modes'],
   },
   { code: 'mr', name: 'मराठी', numbersLike: 'mr-u-nu-deva', traits: ['natural-spacing'] },
   { code: 'bn', name: 'বাংলা', numbersLike: 'bn-u-nu-beng', traits: ['natural-spacing'] },
@@ -603,7 +603,7 @@ export const allLanguages = [
     english: 'Bengali (Latin letters)',
     numbersLike: 'en-IN-u-nu-latn',
     pluralsLike: 'bn',
-    traits: ['small-tables'],
+    traits: ['small-tables', 'smaller-tables', 'smallest-tables'],
   },
   { code: 'gu', name: 'ગુજરાતી', traits: ['natural-spacing'] },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva', traits: ['smaller-tables', 'natural-spacing'] },
@@ -744,7 +744,7 @@ export const allLanguages = [
     font: { family: 'Tigalari', letter: '𑎒' },
     numbersLike: 'en-GB-u-nu-latn',
     pluralsLike: 'kn',
-    traits: ['natural-spacing'],
+    traits: ['small-tables', 'smaller-tables', 'smallest-tables', 'natural-spacing'],
   },
   {
     code: 'sat',
