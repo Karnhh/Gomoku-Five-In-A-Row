@@ -16,7 +16,7 @@ import {
   winningLine,
 } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
-import { PAUSE_SECONDS } from '@gomoku/shared/room';
+import { ONLINE_WINDOW_MS, PAUSE_SECONDS } from '@gomoku/shared/room';
 import type { First, PauseView, Reason, RoomView, Status } from '@gomoku/shared/room';
 import { MINUTE_MS, SECOND_MS, timeLeft } from '@gomoku/shared/time';
 import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
@@ -324,9 +324,6 @@ export function rematch(room: Room, { seat, now }: ColorAct): Result {
     game: room.game + 1,
   });
 }
-
-/** A player or spectator who polled within this many ms counts as online. Hidden pages poll every 3 s (client/src/online/pollPace.ts). */
-export const ONLINE_WINDOW_MS = 6 * SECOND_MS;
 
 /** The time-out as a client sees it, or null if there is none right now. */
 function pauseView(room: Room, now: number): PauseView | null {

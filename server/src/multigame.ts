@@ -15,9 +15,10 @@
 import { isValidMove } from '@gomoku/shared/rules';
 import { MIN_PLAYERS, boardFromSeats, nextActiveSeat, outcomeAfter } from '@gomoku/shared/multi';
 import type { MultiReason, MultiRoomView } from '@gomoku/shared/multiroom';
+import { ONLINE_WINDOW_MS } from '@gomoku/shared/room';
 import type { Status } from '@gomoku/shared/room';
 import { MINUTE_MS, SECOND_MS, timeLeft } from '@gomoku/shared/time';
-import { ONLINE_WINDOW_MS, spectatorCount } from './game.ts';
+import { spectatorCount } from './game.ts';
 import { confirmedWith, conflict, done, forbidden, invalid } from './roomResult.ts';
 import type { Act, Readiness, RoomResult } from './roomResult.ts';
 import { hashToken, tokenMatches } from './tokens.ts';

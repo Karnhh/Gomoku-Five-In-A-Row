@@ -1,6 +1,7 @@
 // Types of the two-player room API (/api/rooms), shared by the server (which
 // produces them) and the client (which renders them).
 import type { Player } from './rules.ts';
+import { SECOND_MS } from './time.ts';
 
 /** Letters and digits of room codes: no 0/O or 1/I, which are easy to confuse when read aloud. */
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -24,10 +25,15 @@ export const USUAL_MINUTES = 5;
 export const isClockMinutes = (minutes: unknown): minutes is number =>
   CLOCK_MINUTES.some((option) => option === minutes);
 
-const FIRST_MOVERS = ['me', 'opponent', 'random'] as const;
 /** The length of a time-out that a player may ask for, in seconds. */
 export const PAUSE_SECONDS = { min: 5, max: 60 } as const;
+/**
+ * A player or spectator whose page asked for the room within this many ms counts as online. Hidden pages ask every 3 s
+ * (client/src/online/pollPace.ts).
+ */
+export const ONLINE_WINDOW_MS = 6 * SECOND_MS;
 
+const FIRST_MOVERS = ['me', 'opponent', 'random'] as const;
 /** Who moves first, chosen by the player who creates the room. */
 export type First = (typeof FIRST_MOVERS)[number];
 /** True for one of those choices. */

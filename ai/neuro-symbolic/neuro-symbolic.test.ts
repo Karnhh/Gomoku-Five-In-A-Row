@@ -190,9 +190,9 @@ test('gate 3 proves impossible readings wrong', () => {
     ['D8 E8 F8 G8 H8', 'D9 E9 F9 G9 A1', /Black has five.*must have one stone more/],
     ['D8 E8 F8 G8 A1 B1', 'D9 E9 F9 G9 H9', /White has five.*as many stones as black/],
   ];
-  for (const [b, white, why] of bad) {
-    const check = checkPosition(boardFromLabels(b, white));
-    assert.equal(check.ok, false, `${b} / ${white}`);
+  for (const [black, white, why] of bad) {
+    const check = checkPosition(boardFromLabels(black, white));
+    assert.equal(check.ok, false, `${black} / ${white}`);
     assert.match((check as { errors: string[] }).errors.join(' '), why);
   }
 });

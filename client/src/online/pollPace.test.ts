@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ONLINE_WINDOW_MS } from '@gomoku/shared/room';
 import { IDLE_MS, PollPace, SLOW_MS, TICK_MS } from './pollPace.ts';
 import type { PacedRoom } from './pollPace.ts';
 
@@ -64,7 +65,6 @@ test('nobody loses time on the clock of a rematch that is about to start', () =>
 });
 
 test('a hidden page keeps asking often enough to count as online', () => {
-  const ONLINE_WINDOW_MS = 6000; // as in server/src/game.ts
   assert.ok(2 * SLOW_MS <= ONLINE_WINDOW_MS);
   for (const off of [0, 40, 200]) {
     const pace = new PollPace(0);
