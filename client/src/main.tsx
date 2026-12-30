@@ -87,7 +87,7 @@ function start(initial: Lang) {
     </React.StrictMode>,
   );
   // Warm up local assets only. Check the photo service when the player needs it.
-  preloadAllPages(initial);
+  void preloadAllPages(initial);
   setTimeout(() => void loadFonts('กa'), OTHER_LETTERS_AFTER_MS);
 }
 

@@ -18,7 +18,7 @@ import { loadOwnFont } from './fonts.ts';
 import { format, formatParts, writeList, writeNumber, type Values } from './format.ts';
 import { LANG_STORAGE_KEY, type Lang } from './languages.ts';
 import { markPage } from './markPage.ts';
-import { bundleId } from './files.ts';
+import { bundleId, isLesson } from './files.ts';
 import { messages, partOf, type MessageKey } from './messages.ts';
 import { canReload } from '../newVersion.ts';
 
@@ -85,11 +85,16 @@ export function LangProvider({ initial, children }: { initial: Lang; children: R
       }
     };
     wanted.current = next;
-    void Promise.all([messages.load(next, 'main'), messages.load(next, 'pages'), loadOwnFont(next)]).then(
+    const lessons = () => messages.load(next, 'pages');
+    const needed: Promise<unknown>[] = [messages.load(next, 'main'), loadOwnFont(next)];
+    // a game does not wait for the texts of the manual, nor stay in its language if only they are missing
+    if (isLesson(location.pathname)) needed.push(lessons());
+    void Promise.all(needed).then(
       () => {
         if (wanted.current !== next) return; // another language was chosen in the meantime
         setLangState(next);
         remember();
+        lessons().catch(() => undefined); // the page that needs them asks again, and says if they do not come
       },
       async () => {
         // Offline: stay in the current language. The visitor may choose another one while this is found out.

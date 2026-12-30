@@ -119,6 +119,11 @@
   font-size: 16px;
   font-weight: 500;
 }
+/* A name that has not come near yet (LanguagePicker.tsx). To draw it, a browser would search all fonts of the device
+   for its letters, two hundred times when the menu opens. Its row has the same height without it. */
+.lang-list b:not([lang]) {
+  display: none;
+}
 .lang-list small {
   flex: 1;
   min-width: 0;

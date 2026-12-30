@@ -41,7 +41,7 @@ function Suggestions({ analysis: { position, play, advisor } }: { analysis: Anal
   const { turn } = position;
   const { advice, latest, timeMs, showsHeat } = advisor;
   if (!advisor.isAdvised) {
-    return <OtherSide turn={turn} result={advice.result} onPlay={play} onAdvise={advisor.setAdvised} />;
+    return <OtherSide {...{ turn, advice }} onPlay={play} onAdvise={advisor.setAdvised} />;
   }
   return (
     <Advisor

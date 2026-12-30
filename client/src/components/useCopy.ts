@@ -15,10 +15,15 @@ export function useCopy() {
     return () => clearTimeout(timer);
   }, [outcome]);
 
-  const copy = (text: string) =>
-    navigator.clipboard.writeText(text).then(
-      () => setOutcome('copied'),
-      () => setOutcome('blocked'),
-    );
+  async function copy(text: string): Promise<void> {
+    try {
+      // a browser has no clipboard at all on a page without https, which fails here like a refusal
+      await navigator.clipboard.writeText(text);
+      setOutcome('copied');
+    } catch {
+      setOutcome('blocked');
+    }
+  }
+
   return { copy, isCopied: outcome === 'copied', isBlocked: outcome === 'blocked' };
 }

@@ -1,8 +1,8 @@
 // The controls around the analysis board: whom to advise, what a tap does, whose turn it is, and what to do with
 // the whole board.
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { boardToRows } from '@gomoku/ai/neuro-symbolic';
-import { EMPTY, PLAYERS, other } from '@gomoku/shared/rules';
+import { EMPTY, PLAYERS, SIZE, other } from '@gomoku/shared/rules';
 import type { Player } from '@gomoku/shared/rules';
 import { SlidingChoices } from '../components/SlidingChoices.tsx';
 import { StoneChip } from '../components/StoneChip.tsx';
@@ -105,10 +105,16 @@ export function TurnRow({ position, isOver, canUndo, onChange, onUndo }: TurnPro
   );
 }
 
+/** A tap on the text selects all of it (not the focus: Safari would undo that). A part selected by hand stays. */
+function selectAll({ currentTarget: field }: MouseEvent<HTMLTextAreaElement>) {
+  if (field.selectionStart === field.selectionEnd) field.select();
+}
+
 /** Clear the board, load the example, or copy the stones as text. */
 export function WholeBoardTools({ board, onChange }: { board: number[]; onChange: (next: Position) => void }) {
   const { t } = useLang();
-  const { copy, isCopied } = useCopy();
+  const { copy, isCopied, isBlocked } = useCopy();
+  const text = `${boardToRows(board).join('\n')}\n`;
   return (
     <div className="board-tools bottom">
       <details>
@@ -124,14 +130,17 @@ export function WholeBoardTools({ board, onChange }: { board: number[]; onChange
           <button className="btn" onClick={() => onChange(samplePosition())}>
             {t('common.sample')}
           </button>
-          <button
-            className="btn"
-            onClick={() => void copy(`${boardToRows(board).join('\n')}\n`)}
-            title={t('analyze.copyBoardAs15Lines')}
-          >
+          <button className="btn" onClick={() => void copy(text)} title={t('analyze.copyBoardAs15Lines')}>
             {isCopied ? t('common.copied') : t('analyze.copyAsText')}
           </button>
         </div>
+        {isBlocked && (
+          // the browser does not let the page copy: the visitor does it, and a tap selects all of it
+          <label className="copy-by-hand small">
+            {t('analyze.copyBoardAs15Lines')}
+            <textarea className="mono" readOnly rows={SIZE} value={text} onClick={selectAll} />
+          </label>
+        )}
       </details>
     </div>
   );

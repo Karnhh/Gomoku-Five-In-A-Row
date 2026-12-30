@@ -5,6 +5,7 @@
 import { lazy } from 'react';
 import { keepEngine } from './ai-worker/client.ts';
 import engineFile from './ai-worker/worker.ts?worker&url';
+import type { LESSONS } from './i18n/files.ts';
 import type { Lang } from './i18n/languages.ts';
 import { messages } from './i18n/messages.ts';
 
@@ -14,7 +15,7 @@ const learning = {
   manual: () => import('./pages/Manual.tsx'),
   patterns: () => import('./pages/Patterns.tsx'),
   references: () => import('./pages/References.tsx'),
-};
+} satisfies Record<(typeof LESSONS)[number], () => Promise<unknown>>;
 
 /** The other pages. */
 const playing = {
@@ -68,14 +69,37 @@ const LATEST_MS = 3000;
 /** For browsers that do not say when they are idle. */
 const QUIET_AFTER_MS = 1200;
 
-/** Load every page in the background once the browser has nothing else to do. */
-export function preloadAllPages(lang: Lang): void {
-  const pageTexts = () => messages.load(lang, 'pages');
-  const loadAll = () => {
-    for (const load of [...Object.values(learning), ...Object.values(playing), pageTexts, engine]) {
-      void load().catch(() => undefined);
-    }
-  };
-  if ('requestIdleCallback' in window) window.requestIdleCallback(loadAll, { timeout: LATEST_MS });
-  else setTimeout(loadAll, QUIET_AFTER_MS);
+/** Resolves once the browser has nothing else to do. */
+const idle = (): Promise<unknown> =>
+  new Promise((resolve) => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(resolve, { timeout: LATEST_MS });
+    else setTimeout(resolve, QUIET_AFTER_MS);
+  });
+
+/** Starts these loads together. Resolves when all have ended; one that failed is tried again when it is needed. */
+const loadAll = (loads: readonly (() => Promise<unknown>)[]): Promise<unknown> =>
+  Promise.all(loads.map((load) => load().catch(() => undefined)));
+
+/** What Chrome knows of the connection; other browsers do not tell. */
+type Connection = { saveData?: boolean; effectiveType?: string } | undefined;
+
+/** Does the visitor save data, or have a connection on which a load nobody asked for is in the way? */
+const isThrifty = (connection: Connection): boolean =>
+  connection?.saveData === true || /2g$/.test(connection?.effectiveType ?? '');
+
+/**
+ * Load what other pages need in the background, once the browser has nothing else to do: first the pages for playing,
+ * then the lessons with their long texts. A thrifty visitor gets a page when they open it, and ahead of time only the
+ * engine, which is small and must not go missing in the middle of a game.
+ */
+export async function preloadAllPages(lang: Lang): Promise<void> {
+  const { connection } = navigator as Navigator & { connection?: Connection };
+  await idle();
+  if (isThrifty(connection)) {
+    await loadAll([engine]);
+    return;
+  }
+  await loadAll([...Object.values(playing), engine]);
+  await idle();
+  await loadAll([...Object.values(learning), () => messages.load(lang, 'pages')]);
 }

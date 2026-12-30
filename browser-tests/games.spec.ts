@@ -228,3 +228,63 @@ test('the numbers under the game tree are in the digits of the language', async 
     expect(total).not.toMatch(/[0-9]/);
   }
 });
+
+test('both sides of the analysis say when the engine fails, and can ask again', async ({ visit }) => {
+  const visitor = await visit({ reportsErrors: true });
+  const { page } = visitor;
+  // an engine that ends before its first answer
+  await page.addInitScript(() => {
+    const Engine = window.Worker;
+    let isBroken = true;
+    const repair = () => {
+      isBroken = false;
+    };
+    Object.assign(window, { repair });
+    window.Worker = class extends Engine {
+      override postMessage(message: unknown) {
+        if (isBroken) setTimeout(() => this.onerror?.(new ErrorEvent('error')));
+        else super.postMessage(message);
+      }
+    };
+  });
+  await page.goto('/analyze');
+  const failed = visitor.page.locator('.analyze-side .notice');
+  await expect(failed).toBeVisible();
+
+  // the first choice advises Black only: after a black stone it is the turn of the side without advice
+  await page.locator('.board-tools.top button').first().click();
+  await visitor.tap(112, visitor.board);
+  await expect(visitor.button('analyze.adviseBothSides')).toBeVisible();
+  await expect(failed).toBeVisible();
+  await expect(visitor.button('common.thinking')).toHaveCount(0);
+
+  await page.evaluate(() => (window as unknown as { repair: () => void }).repair());
+  await failed.locator('button').click();
+  await expect(failed).toHaveCount(0);
+  await expect(page.locator('.analyze-side .tree-actions .btn').first()).toBeEnabled();
+  await expect(visitor.stones).toHaveCount(1);
+});
+
+for (const [why, hasClipboard] of [
+  ['a refusal', true],
+  ['no clipboard', false],
+] as const) {
+  test(`the board can be copied by hand after ${why}`, async ({ visit }) => {
+    const visitor = await visit();
+    const { page } = visitor;
+    await page.addInitScript((exists) => {
+      const value = exists ? { writeText: () => Promise.reject(new Error('refused')) } : undefined;
+      Object.defineProperty(navigator, 'clipboard', { value });
+    }, hasClipboard);
+    await page.goto('/analyze');
+    await visitor.tap(112, visitor.board);
+    await visitor.button('analyze.boardTools').click();
+    await visitor.button('analyze.copyAsText').click();
+    const text = page.locator('.copy-by-hand textarea');
+    await expect(text).toHaveValue(/^(\.{15}\n){7}\.{7}X\.{7}\n(\.{15}\n){7}$/);
+    await text.click();
+    const selected = await text.evaluate((field: HTMLTextAreaElement) => field.selectionEnd - field.selectionStart);
+    expect(selected).toBe(15 * 16);
+    await expect(visitor.stones).toHaveCount(1);
+  });
+}

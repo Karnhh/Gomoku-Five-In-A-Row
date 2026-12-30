@@ -125,6 +125,12 @@ for (const language of allLanguages) {
     assert.ok(option && description?.startsWith(`<b>${option}</b>`));
   });
 
+  test(`${lang}: a text that is given the name of a setting uses it, and does not write out another one`, () => {
+    for (const [key, text] of own) {
+      if (englishValues.get(key)!.includes('label')) assert.ok(valueNames(text).includes('label'), `${lang} ${key}`);
+    }
+  });
+
   test(`${lang}: a text that names a button in quotation marks uses its label`, () => {
     for (const [key, text] of own) {
       assert.doesNotMatch(text.replace(/'[{}]'/g, ''), /["']/, `${lang} ${key}: straight quotation marks`);

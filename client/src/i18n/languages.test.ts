@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { offered } from './catalog.ts';
 import { allLanguages, direction, languages, suited } from './languages.ts';
 import { LanguageSearch } from './languageSearch.ts';
 import { languageNamesFor, namesOf } from './testTexts.ts';
@@ -19,6 +20,13 @@ test('every language has a unique valid tag and its own name', () => {
     assert.equal(new Intl.Locale(code).toString(), code);
     assert.ok(name.trim());
   }
+});
+
+test('a language that is still being translated is offered on the development site only', () => {
+  const [first, second, third] = allLanguages.map(({ code, name }) => ({ code, name }));
+  const list = [first, { ...second, draft: true }, third];
+  assert.deepEqual(offered(list, false), [first, third]);
+  assert.deepEqual(offered(list, true), list);
 });
 
 test('knows which way a language reads, by its script', () => {

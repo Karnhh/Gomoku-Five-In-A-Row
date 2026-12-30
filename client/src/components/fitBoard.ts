@@ -1,4 +1,4 @@
-// Measure the space available for a game board on portrait screens.
+// Measure the space available for a game board.
 
 /** How far the action bar's fade (studio.css, .play-actions::before) reaches above the bar. */
 const FADE = 28;
@@ -6,8 +6,12 @@ const FADE = 28;
 const GAP = 4;
 /** On screens this short, only the first row of a bar that wraps stays on screen; the rest scrolls into view. */
 const SHORT = 620;
-/** The screens on which studio.css stacks the page: there .play-side is display: contents. */
-const UPRIGHT = '(max-width: 860px) and (orientation: portrait), (max-width: 499.98px)';
+/**
+ * The screens on which .play-side is dissolved into the page (display: contents): upright and narrow ones
+ * (page-layout.css), and those of computers (studio/play.css). browser-tests/speed.spec.ts compares this with the styles.
+ */
+const DISSOLVED =
+  '(max-width: 860px) and (orientation: portrait), (max-width: 499.98px), (min-width: 1000px) and (min-height: 650px)';
 
 /**
  * Safari can keep the previous layout after the phone is turned: with container queries it did so
@@ -15,7 +19,7 @@ const UPRIGHT = '(max-width: 860px) and (orientation: portrait), (max-width: 499
  */
 function refreshStaleLayout(page: HTMLElement) {
   const side = page.querySelector('.play-side');
-  if (!side || (getComputedStyle(side).display === 'contents') === matchMedia(UPRIGHT).matches) return;
+  if (!side || (getComputedStyle(side).display === 'contents') === matchMedia(DISSOLVED).matches) return;
   const { scrollX, scrollY } = window;
   page.style.display = 'none';
   void page.offsetHeight;

@@ -16,13 +16,14 @@ export function useLanguageNames(): LanguageNames {
 
 /** Finds a language by its name in the page's language, in the browser's or in English. */
 export function useLanguageSearch(): LanguageSearch<SiteLanguage> {
+  const { lang } = useLang();
   const names = useLanguageNames();
   const [browserTexts, setBrowserTexts] = useState<Messages>();
 
   // On a page in another language, the visitor's own is probably the one they are looking for.
   useEffect(() => {
     const own = suited(navigator.language);
-    if (!own) return;
+    if (!own || own === lang) return; // then the names of the page are the visitor's own
     let isCurrent = true;
     messages.load(own, 'main').then(
       (texts) => isCurrent && setBrowserTexts(texts),
@@ -31,7 +32,7 @@ export function useLanguageSearch(): LanguageSearch<SiteLanguage> {
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [lang]);
 
   return useMemo(() => {
     const readers = [names, new LanguageNames(navigator.language, browserTexts), new LanguageNames('en')];

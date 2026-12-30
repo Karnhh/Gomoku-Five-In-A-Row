@@ -2,7 +2,7 @@
 // menu does: a couple of rows today, a search box once the list is too long to take in at a glance.
 // Choosing a language is a move: the current one holds a stone from the board, and the row under
 // the pointer shows the same faint stone the board shows before a move.
-import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, type RefObject, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SiteLanguage } from '../i18n/catalog.ts';
 import { useLang } from '../i18n/index.tsx';
 import { isEnglish, languageFor, languages, numberLocales, type Lang } from '../i18n/languages.ts';
@@ -26,10 +26,13 @@ export default function LanguagePicker() {
   // In English too, so it can be found from a page in a language the visitor can't read.
   const title = isEnglish(lang) ? 'Language' : `${t('common.language')} / Language`;
 
-  function choose(code: Lang, withKeyboard: boolean) {
-    setLang(code);
-    close(withKeyboard);
-  }
+  const choose = useCallback(
+    (code: Lang, withKeyboard: boolean) => {
+      setLang(code);
+      close(withKeyboard);
+    },
+    [setLang, close],
+  );
 
   return (
     <div
@@ -60,20 +63,23 @@ export default function LanguagePicker() {
   );
 }
 
+/** The keys that move from row to row. */
+const ROW_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+
 /**
- * The row that a key leads to, counted from the current one (-1 for none), or null for other keys.
+ * The row that one of these keys leads to, counted from the current one (-1 for none), or null if it stays.
  * From the search box, down goes to the first match and up to the last.
  */
 function nextRow(key: string, at: number, rows: number, isTyping: boolean): number | null {
   if (key === 'ArrowDown') return (at + 1) % rows;
   if (key === 'ArrowUp') return at <= 0 ? rows - 1 : at - 1;
   if (isTyping) return null; // Home and End move within the text
-  if (key === 'Home') return 0;
-  return key === 'End' ? rows - 1 : null;
+  return key === 'Home' ? 0 : rows - 1;
 }
 
 /** The arrow keys, Home and End move the focus from row to row. */
 function moveFocus(event: KeyboardEvent, list: HTMLElement | null) {
+  if (!ROW_KEYS.includes(event.key)) return; // what is typed in the search box comes by here too
   const isTyping = event.target instanceof HTMLInputElement;
   const rows = [...(list?.querySelectorAll<HTMLElement>('button') ?? [])];
   const focused = rows.findIndex((row) => row === document.activeElement);
@@ -83,6 +89,33 @@ function moveFocus(event: KeyboardEvent, list: HTMLElement | null) {
   if (next === null) return;
   event.preventDefault();
   rows[next]?.focus();
+}
+
+/** More rows than the menu shows at once. */
+const SCREENFUL = 12;
+const NONE_SEEN: ReadonlySet<string> = new Set();
+
+/**
+ * Tells of a row whether it is in sight or has been. Only then its name is drawn, in the font of its language: those of
+ * all languages together are two megabytes, and Safari would load them for rows that nobody has scrolled to.
+ */
+function useRowsInSight(list: RefObject<HTMLElement | null>, found: readonly SiteLanguage[], opensAt: number) {
+  const [seen, setSeen] = useState(NONE_SEEN);
+  useEffect(() => {
+    const watch = new IntersectionObserver(
+      (rows) => {
+        const codes = rows
+          .filter((row) => row.isIntersecting)
+          .map(({ target }) => (target as HTMLElement).dataset.code!);
+        setSeen((before) => (codes.every((code) => before.has(code)) ? before : new Set([...before, ...codes])));
+      },
+      { root: list.current, rootMargin: '50% 0px' }, // a little ahead of the finger
+    );
+    for (const row of list.current?.children ?? []) watch.observe(row);
+    return () => watch.disconnect();
+  }, [list, found]);
+  // the rows of the first drawing are known without looking, so no name changes its letters a moment later
+  return (row: number): boolean => Math.abs(row - opensAt) < SCREENFUL || seen.has(found[row].code);
 }
 
 interface MenuProps {
@@ -100,7 +133,8 @@ function LanguageMenu({ list, byKeyboard, onChoose }: MenuProps) {
   const search = useLanguageSearch();
   const found = useMemo(() => search.find(typed), [search, typed]);
   const names = useLanguageNames();
-  const inList = useMemo(() => new Intl.ListFormat(numberLocales(lang), { type: 'unit', style: 'short' }), [lang]);
+  const current = found.findIndex(({ code }) => code === lang);
+  const isInSight = useRowsInSight(list, found, typed ? 0 : current);
 
   // Open at the current language. Safari draws a focus ring around anything focused from code, so
   // only the keyboard starts on the row itself; a mouse or finger puts the focus on the menu, which
@@ -119,12 +153,16 @@ function LanguageMenu({ list, byKeyboard, onChoose }: MenuProps) {
     onChoose(found[0].code, true);
   }
 
-  /** What the page calls the language, if that is another name, and whether its texts are a draft. */
-  function noteOn({ code, name, draft }: SiteLanguage): string {
-    const meaning = names.of(code);
-    const notes = [meaning !== name && meaning, draft && t('common.draft')];
-    return inList.format(notes.filter((note) => typeof note === 'string'));
-  }
+  /** What the page calls each language, if that is another name, and whether its texts are a draft. */
+  const notes = useMemo(() => {
+    const inList = new Intl.ListFormat(numberLocales(lang), { type: 'unit', style: 'short' });
+    const noteOn = ({ code, name, draft }: SiteLanguage): string => {
+      const meaning = names.of(code);
+      const parts = [meaning !== name && meaning, draft && t('common.draft')];
+      return inList.format(parts.filter((part) => typeof part === 'string'));
+    };
+    return new Map(languages.map((language) => [language.code, noteOn(language)]));
+  }, [lang, names, t]);
 
   return (
     <div className="lang-menu" ref={menu} tabIndex={-1} role="group" aria-label={t('common.chooseLanguage')}>
@@ -141,12 +179,13 @@ function LanguageMenu({ list, byKeyboard, onChoose }: MenuProps) {
         />
       )}
       <div className="lang-list" ref={list}>
-        {found.map((language) => (
+        {found.map((language, row) => (
           <LanguageRow
             key={language.code}
             {...{ language, onChoose }}
-            isCurrent={language.code === lang}
-            note={noteOn(language)}
+            isCurrent={row === current}
+            isInSight={isInSight(row)}
+            note={notes.get(language.code)}
           />
         ))}
       </div>
@@ -158,20 +197,27 @@ function LanguageMenu({ list, byKeyboard, onChoose }: MenuProps) {
 interface RowProps {
   language: SiteLanguage;
   isCurrent: boolean;
-  note: string;
+  /** its name is drawn */
+  isInSight: boolean;
+  note: string | undefined;
   onChoose: MenuProps['onChoose'];
 }
 
 /** One language: its own name, and a note in the language of the page. */
-const LanguageRow = ({ language: { code, name }, isCurrent, note, onChoose }: RowProps) => (
-  <button aria-pressed={isCurrent} onClick={(click) => onChoose(code, isByKeyboard(click))}>
+const LanguageRow = memo(({ language: { code, name }, isCurrent, isInSight, note, onChoose }: RowProps) => (
+  <button
+    data-code={code}
+    aria-pressed={isCurrent}
+    aria-label={isInSight ? undefined : `${name} ${note ?? ''}`} // what it will say then, for a list of all buttons
+    onClick={(click) => onChoose(code, isByKeyboard(click))}
+  >
     <svg className="stone black" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="9.5" />
     </svg>
     {/* dir="auto": a right-to-left name reads correctly inside a left-to-right row */}
-    <b lang={code} dir="auto">
+    <b lang={isInSight ? code : undefined} dir="auto">
       {name}
     </b>
     {note && <small>{note}</small>}
   </button>
-);
+));

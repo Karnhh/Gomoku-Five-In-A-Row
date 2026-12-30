@@ -1,7 +1,8 @@
 // The language menu: finding a language by what the visitor calls it, and changing to it.
+import { availableLanguages } from '../client/src/i18n/catalog.ts';
 import { allLanguages, numberLocales } from '../client/src/i18n/languages.ts';
 import { languageNamesFor } from '../client/src/i18n/testTexts.ts';
-import { expectWholeLetters, expectWholePlaceholder } from './support/look.ts';
+import { drawn, expectWholeLetters, expectWholePlaceholder } from './support/look.ts';
 import { expect, test } from './support/visitor.ts';
 
 test('a language is found by its name in the page’s language, the browser’s and English', async ({ visit }) => {
@@ -31,10 +32,10 @@ test('every language in the menu says what the page calls it', async ({ visit })
     const { page } = await visit({ lang });
     await page.goto('/');
     await page.locator('.lang-trigger').click();
-    await expect(page.locator('.lang-list button', { has: page.locator('[lang="egy-Egyp"]') })).toContainText(name);
+    await expect(page.locator('.lang-list [data-code="egy-Egyp"]')).toContainText(name);
     const unnamed = await page
       .locator('.lang-list button:not(:has(small))')
-      .evaluateAll((rows) => rows.map((row) => [row.querySelector('b')!.lang, row.textContent] as const));
+      .evaluateAll((rows) => rows.map((row) => [(row as HTMLElement).dataset.code!, row.textContent] as const));
     // only those that the page calls as they call themselves, such as "Hausa" in English
     const names = languageNamesFor(lang);
     const nameless = unnamed.filter(([code, own]) => names.of(code)?.toLowerCase() !== own.toLowerCase());
@@ -50,7 +51,16 @@ test('no letter in the menu is cut off', async ({ visit }) => {
   await expect(page.locator('.lang-name')).toBeVisible();
   await expectWholeLetters(page, 'the button');
   await page.locator('.lang-trigger').click();
-  await expect(page.locator('.lang-list b')).toHaveCount(allLanguages.length);
+  const count = availableLanguages(false).length; // no drafts in this build
+  await expect(page.locator('.lang-list b')).toHaveCount(count);
+  // a name gets its own letters when its row comes near
+  const list = page.locator('.lang-list');
+  for (let i = 0; i < count; i += 5) {
+    await list.locator('button').nth(i).scrollIntoViewIfNeeded();
+    await drawn(page);
+  }
+  await expect(list.locator('b[lang]')).toHaveCount(count);
+  await page.evaluate(() => document.fonts.ready);
   await expectWholeLetters(page, 'the menu');
   await expectWholePlaceholder(page, page.locator('.lang-menu input'), 'the empty field');
 });
@@ -60,9 +70,9 @@ test('a page reads from right to left in every language that the browser says do
   const { page } = await visit({ lang: 'en-US' });
   await page.goto('/');
   await page.locator('.lang-trigger').click();
-  const rightToLeft = await page.locator('.lang-list button b').evaluateAll((names) =>
-    names
-      .map((name) => (name.closest('[lang]') ?? name).getAttribute('lang') ?? '')
+  const rightToLeft = await page.locator('.lang-list button').evaluateAll((rows) =>
+    rows
+      .map((row) => (row as HTMLElement).dataset.code ?? '')
       .filter((code) => {
         const locale = new Intl.Locale(code) as Intl.Locale & { getTextInfo(): { direction: string } };
         return locale.getTextInfo().direction === 'rtl';
