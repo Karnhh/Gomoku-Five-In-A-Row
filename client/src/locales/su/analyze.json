@@ -1,6 +1,6 @@
 {
-  "canForceWinInPly": "{color} bisa maksa meunang dina {plies} satengah léngkah (dina jero anu geus ditéangan)",
-  "cannotHoldWithinPlyPlies": "{color} moal kuat leuwih ti {plies} satengah léngkah (sajauh anu katempo)",
+  "canForceWinInPly": "{color} bisa maksa meunang dina {plies} ply (dina jero anu geus ditéangan)",
+  "cannotHoldWithinPlyPlies": "{color} moal kuat leuwih ti {plies} ply (sajauh anu katempo)",
   "analyzeBoard": "Papan analisis",
   "thisBoardCameFromPicture": "Papan ieu tina gambar. Aya {points} titik anu kudu dipariksa (bunderan oranyeu): bandingkeun jeung gambarna, tuluy pencét pikeun ngomékeun; warna batuna dipilih dina “Susun”. Bunderanana leungit sanggeus titikna dipencét.",
   "allChecked": "Geus dipariksa kabéh",
@@ -48,7 +48,7 @@
   "chooseNodeToPreviewIts": "Pilih simpul pikeun ningali léngkahna, atawa paké tombol panah tuluy pencét Enter.",
   "followAndExpand": "Tuturkeun tuluy legaan",
   "clearPath": "Kosongkeun",
-  "treeIs2PliesDeep": "Tangkal ieu jerona 2 satengah léngkah sarta ngan nyimpen léngkah anu pangalus-alusna. Peunteun daun asalna tina Eval, ti sudut pandang anu boga giliran, tuluy dibawa ka luhur maké minimax.",
+  "treeIs2PliesDeep": "Tangkal ieu jerona 2 ply sarta ngan nyimpen léngkah anu pangalus-alusna. Peunteun daun asalna tina Eval, ti sudut pandang anu boga giliran, tuluy dibawa ka luhur maké minimax.",
   "win": "MEUNANG",
   "loss": "ÉLÉH",
   "gameTreeUseArrowKeys": "Tangkal kaulinan. Paké tombol panah, tuluy Enter pikeun ningali jalanna.",

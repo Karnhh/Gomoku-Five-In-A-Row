@@ -3,7 +3,7 @@
   "coreTheoryComesFromTextbook": "Teori pun datai ari slaid bup belajar enggau utai belajar ke dirintaika ba baruh. Laman tu digaga dikena belajar, ukai dikena ngiga duit.",
   "primarySources": "Penatai penemu pun",
   "slidesAccompanying": "Slaid ke bebasa enggau {book} (chitak ke-2).",
-  "sourceForKindOfGame": "Penatai ungkup: bansa main (dua iku pemain, nadai utai sebarang, semua utai dipeda); runding enggau gaya minimax (penuh enti pun bisi ujung, ti pemadu manah ngelaban munsuh ti pemadu manah, jam O(bᵐ), endur O(bm)); chunto pun 2 setengah langkah 3, 12, 8 / 2, 4, 6 / 14, 5, 2 enggau netak dalam iya; reti α enggau β; gaya O(b^(m/2)) enggau tusun ti pemadu amat; chunto 100 s × 10⁴ buku/s; uji tikas; fungsyen nilai ari penyampau bepemerat; penerang ti madahka rega Eval ti tepat enda beguna; enggau quiescence search.",
+  "sourceForKindOfGame": "Penatai ungkup: bansa main (dua iku pemain, nadai utai sebarang, semua utai dipeda); runding enggau gaya minimax (penuh enti pun bisi ujung, ti pemadu manah ngelaban munsuh ti pemadu manah, jam O(bᵐ), endur O(bm)); chunto pun 2 ply 3, 12, 8 / 2, 4, 6 / 14, 5, 2 enggau netak dalam iya; reti α enggau β; gaya O(b^(m/2)) enggau tusun ti pemadu amat; chunto 100 s × 10⁴ buku/s; uji tikas; fungsyen nilai ari penyampau bepemerat; penerang ti madahka rega Eval ti tepat enda beguna; enggau quiescence search.",
   "editionSlidesAboveFollowSo": "Chitak ke dititihka slaid ba atas, nya alai numur bagi ba laman tu (Bagi 6) nya ari chitak ke-2.",
   "currentEditionOneShownOn": "Chitak diatu, ti dipandangka ba laman bup nya, endur bagi pasal main pindah ngagai Bagi 5. Dirintaika ngambika utai ti sebaka ulih ditemu dalam chitak baru. Laman bup: {site}",
   "courseMaterials": "Utai belajar",

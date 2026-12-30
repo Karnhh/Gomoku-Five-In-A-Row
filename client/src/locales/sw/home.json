@@ -1,0 +1,11 @@
+{
+  "tagline": "Wekeni mawe kwa zamu kwenye ubao wa 15 × 15.\nAnayetangulia kupanga matano mfululizo, upande wowote, anashinda.",
+  "taglineNarrow": "Wekeni mawe kwa zamu\nkwenye ubao wa 15 × 15.\nAnayetangulia kupanga matano\nmfululizo, upande wowote, anashinda.",
+  "fiveInRow": "Tano mfululizo",
+  "playNow": "Cheza sasa",
+  "exampleGame": "Mchezo wa mfano",
+  "pauseGameReplay": "Simamisha marudio",
+  "resumeGameReplay": "Endeleza marudio",
+  "gameReplay": "Marudio ya mchezo",
+  "move": "Hatua ya {move}"
+}

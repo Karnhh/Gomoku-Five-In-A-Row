@@ -99,7 +99,7 @@ for (const language of allLanguages) {
   });
 
   test(`${lang}: a text that another one follows ends in a space`, () => {
-    if (lang === 'ja') return; // no spaces between words
+    if (['ja', 'zh-CN'].includes(lang)) return; // no spaces between words
     for (const [key, text] of own)
       assert.ok(!english.get(key)?.endsWith(' ') || text.endsWith(' '), `${lang} ${key} needs a space at its end`);
   });
@@ -142,6 +142,13 @@ for (const language of allLanguages) {
       kind.supportedLocalesOf(tags.filter((tag) => tag !== 'en' || lang.startsWith('en'))).length > 0;
     assert.ok(known(Intl.NumberFormat, numberLocales(lang)), `${lang} needs numbersLike in catalog.ts`);
     assert.ok(known(Intl.PluralRules, pluralLocales(lang)), `${lang} needs pluralsLike in catalog.ts`);
+  });
+
+  test(`${lang}: names its own digits in catalog.ts, which Safari would not choose by itself`, () => {
+    const [digit] = own.get('play.player1')?.match(/(?![0-9])\p{Nd}/u) ?? [];
+    if (lang in OWN_NUMBERS || !digit) return;
+    assert.match(numberLocales(lang)[0], /-u-nu-/, `${lang} needs numbersLike in catalog.ts`);
+    assert.equal(new Intl.NumberFormat(numberLocales(lang)).format(1), digit);
   });
 
   test(`${lang}: gives every plural the forms the language needs`, () => {

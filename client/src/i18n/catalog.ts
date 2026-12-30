@@ -107,6 +107,13 @@ export const allLanguages = [
     texts: 'fr',
     traits: ['small-tables', 'natural-spacing'],
   },
+  { code: 'es', name: 'Español', traits: ['small-tables', 'paired-modes'] },
+  {
+    code: 'pt-BR',
+    otherTags: ['pt'],
+    name: 'Português (Brasil)',
+    traits: ['small-tables', 'paired-modes', 'long-name'],
+  },
   { code: 'eu', name: 'Euskara', numbersLike: 'de', traits: LONG_WORDS }, // 1.234,5; Chrome does not know it
   {
     code: 'eu-x-irulegi', // the signs of the Hand of Irulegi, 1st century BC; the script has no place in Unicode
@@ -136,6 +143,7 @@ export const allLanguages = [
   { code: 'sr', name: 'Српски', traits: LONG_WORDS },
   { code: 'sr-Latn', name: 'Srpski', english: 'Serbian (Latin letters)', traits: LONG_WORDS },
   { code: 'mk', name: 'Македонски', letters: 'aи', numbersLike: 'de', traits: [...LONG_WORDS, 'paired-modes-small'] }, // 1.234,5; Chrome does not know it
+  { code: 'ru', name: 'Русский', letters: 'aи', traits: [...LONG_WORDS, 'paired-modes-small'] },
   { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
   { code: 'it', name: 'Italiano' },
   { code: 'fur', name: 'Furlan', english: 'Friulian', numbersLike: 'it' },
@@ -306,7 +314,7 @@ export const allLanguages = [
     font: { family: 'South Arabian', letter: '𐩱' },
     numbersLike: 'ar-Sarb-u-nu-latn',
   },
-  { code: 'fa', name: 'فارسی' },
+  { code: 'fa', name: 'فارسی', numbersLike: 'fa-u-nu-arabext' },
   {
     code: 'ckb', // Sorani, with a letter for every vowel
     name: 'کوردی',
@@ -399,6 +407,8 @@ export const allLanguages = [
     pluralsLike: 'id', // one form: a noun after a number stays as it is
     traits: ['natural-spacing'],
   },
+  { code: 'ha', name: 'Hausa', traits: [...LONG_WORDS, 'paired-modes'] },
+  { code: 'sw', name: 'Kiswahili', traits: [...LONG_WORDS, 'paired-modes'] },
   {
     code: 'ss',
     name: 'siSwati',
@@ -459,6 +469,9 @@ export const allLanguages = [
     traits: [...PAIRED_MODES, 'natural-spacing'],
   },
   { code: 'ti', name: 'ትግርኛ', traits: [...PAIRED_MODES, 'natural-spacing'] },
+  { code: 'hi', name: 'हिन्दी', traits: ['natural-spacing'] },
+  { code: 'mr', name: 'मराठी', numbersLike: 'mr-u-nu-deva', traits: ['natural-spacing'] },
+  { code: 'bn', name: 'বাংলা', numbersLike: 'bn-u-nu-beng', traits: ['natural-spacing'] },
   { code: 'ne', name: 'नेपाली', numbersLike: 'hi-u-nu-deva', traits: ['smaller-tables', 'natural-spacing'] },
   {
     code: 'bho',
@@ -674,6 +687,7 @@ export const allLanguages = [
     numbersLike: 'en-GB',
     pluralsLike: 'id', // one form: a noun after a number does not change
   },
+  { code: 'id', name: 'Bahasa Indonesia', traits: [...LONG_WORDS, 'long-name'] },
   {
     code: 'ace',
     name: 'Bahsa Acèh',
@@ -753,6 +767,13 @@ export const allLanguages = [
     numbersLike: 'ru', // 10 000 and 0,45
     pluralsLike: 'id', // one form: a noun after a number stays as it is
     traits: [...LONG_WORDS, 'paired-modes'],
+  },
+  {
+    code: 'zh-CN',
+    otherTags: ['zh-Hans'], // also in Singapore; not for the traditional characters of Taiwan and Hong Kong
+    name: '简体中文',
+    english: 'Chinese (Simplified)',
+    traits: ['natural-spacing'],
   },
   { code: 'yue', name: '廣東話', traits: ['natural-spacing'] },
   { code: 'ja', name: '日本語', traits: ['natural-spacing'] },

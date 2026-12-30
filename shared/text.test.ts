@@ -170,3 +170,29 @@ test('a consonant of two letters is never divided, and a divided word still keep
   assert.equal(divided('khatarnaak', 'bho-Latn'), 'kha·tar·naak');
   assert.equal(divided('Parakawat 1 enot', 'bik'), 'Para·ka·wat_1 enot');
 });
+
+test('an equation and the keys to paste a picture stay whole in every language', () => {
+  assert.equal(keepTogether('with b = 3 and m = 2'), `with b${N}=${N}3 and m${N}=${N}2`);
+  assert.equal(keepTogether('粘贴（Ctrl/Cmd + V）', 'zh-CN'), `粘贴（Ctrl/Cmd${N}+${N}V）`);
+  assert.equal(keepTogether('Web = 3'), 'Web = 3');
+});
+
+test('a number behind the name of a section or a player lets the next word go to another line', () => {
+  assert.equal(keepTogether('Bagian 3 mengurangi 5 daun', 'id'), `Bagian${N}3 mengu\u00adrangi${N}5${N}daun`);
+  assert.equal(keepTogether('La sección 4 muestra 9 hojas', 'es'), `La sección${N}4 muestra${N}9${N}hojas`);
+  assert.equal(keepTogether('भाग 3 में 5 गोटियाँ', 'hi'), `भाग${N}3 में${N}5${N}गोटियाँ`);
+});
+
+test('an ending stays with the Latin letters or the figure in front of it in Marathi and Bengali', () => {
+  assert.equal(keepTogether('MAX चा १५ मध्ये', 'mr'), `MAX${N}चा${N}१५${N}मध्ये`);
+  assert.equal(keepTogether('MAX-এর', 'bn'), 'MAX-\u2060এর');
+  assert.equal(keepTogether('৮-এর', 'bn'), '৮-\u2060এর');
+});
+
+test('no Russian line ends in a word of one letter or starts with a dash', () => {
+  assert.equal(keepTogether('ход в игре — и ответ', 'ru'), `ход в${N}игре${N}— и${N}ответ`);
+});
+
+test('a Chinese number stays with its counter and with the word that leads up to it', () => {
+  assert.equal(keepTogether('第1关，玩家1，5分钟', 'zh-CN'), '第\u20601\u2060关，玩家\u20601，5\u2060分\u2060钟');
+});

@@ -1,4 +1,4 @@
-/* Japanese and Cantonese. Their letters come from the device, which has them on every current system, by
+/* Japanese, Chinese and Cantonese. Their letters come from the device, which has them on every current system, by
    name, so that nobody gets the shapes of another country: 角 and 直 differ. Latin letters and digits keep
    the site's font.
    The first font of a list also sets where the text sits in its line. IBM Plex Sans Thai leaves room for
@@ -12,6 +12,13 @@
   --font: 'Japanese', var(--latin-first);
   --mono: 'IBM Plex Mono', 'Japanese', ui-monospace, Menlo, Consolas, 'Hiragino Sans', 'Noto Sans CJK JP', monospace;
 }
+[lang|='zh'] {
+  --latin-first:
+    'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC',
+    'Microsoft YaHei', system-ui, sans-serif;
+  --font: 'Chinese', var(--latin-first);
+  --mono: 'IBM Plex Mono', 'Chinese', ui-monospace, Menlo, Consolas, 'PingFang SC', 'Noto Sans CJK SC', monospace;
+}
 [lang|='yue'] {
   --latin-first:
     'IBM Plex Sans Thai', 'Helvetica Neue', 'Segoe UI', Roboto, 'PingFang HK', 'Noto Sans CJK HK', 'Noto Sans HK',
@@ -20,7 +27,7 @@
   --mono: 'IBM Plex Mono', 'Cantonese', ui-monospace, Menlo, Consolas, 'PingFang HK', 'Noto Sans CJK HK', monospace;
   -webkit-locale: 'zh-HK'; /* where none of these has a letter, the browser's own choice knows this tag */
 }
-:is([lang|='ja'], [lang|='yue']) {
+:is([lang|='ja'], [lang|='zh'], [lang|='yue']) {
   font-family: var(--font);
   line-break: strict; /* no small kana, long-vowel mark or closing mark at the start of a line */
   overflow-wrap: anywhere;
@@ -40,7 +47,7 @@
 }
 /* Elsewhere there are no phrases to go by: the shortest texts break at spaces and punctuation. Only
    those that fit between two marks: Safari cuts a longer one anywhere, even before a comma. */
-:lang(yue) :is(h1, h2, h3, .btn, .status) {
+:is([lang|='zh'], [lang|='yue']) :is(h1, h2, h3, .btn, .status) {
   word-break: keep-all;
 }
 /* "プレイヤー" just fits a third of the narrowest phones */

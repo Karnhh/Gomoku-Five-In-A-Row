@@ -79,6 +79,17 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
     letters: HAN,
   },
   {
+    family: 'Chinese',
+    installed: [
+      ['PingFangSC-Regular', 'PingFang SC', 'NotoSansCJKsc-Regular', 'NotoSansSC-Regular', 'Microsoft YaHei'],
+      [
+        ...['PingFangSC-Semibold', 'PingFang SC Semibold', 'NotoSansCJKsc-Bold', 'NotoSansSC-Bold'],
+        'Microsoft YaHei Bold',
+      ],
+    ],
+    letters: HAN,
+  },
+  {
     family: 'Korean',
     installed: [
       ['AppleSDGothicNeo-Regular', 'NotoSansCJKkr-Regular', 'NotoSansKR-Regular', 'Malgun Gothic'],
@@ -109,6 +120,18 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
       ],
     ],
     letters: `0900-097F 1CD0-1CF9 A8E0-A8FF ${JOINERS}`,
+  },
+  {
+    family: 'Bengali',
+    files: packaged('noto-sans-bengali', 'bengali'),
+    installed: [
+      ['KohinoorBangla-Regular', 'NotoSansBengali-Regular', 'Noto Sans Bengali', 'Nirmala UI', 'BanglaSangamMN'],
+      [
+        ...['KohinoorBangla-Semibold', 'KohinoorBangla-Bold', 'NotoSansBengali-SemiBold', 'NotoSansBengali-Bold'],
+        ...['Noto Sans Bengali Bold', 'Nirmala UI Bold', 'BanglaSangamMN-Bold'],
+      ],
+    ],
+    letters: `0980-09FF 0964-0965 ${JOINERS}`,
   },
   {
     family: 'Gurmukhi',
