@@ -774,7 +774,15 @@ export const allLanguages = [
     font: { family: 'Sinhala', letter: 'ක', line: 1.9 },
     numbersLike: 'en-GB-u-nu-latn',
     pluralsLike: 'iu',
-    traits: [...LONG_WORDS, 'paired-modes', 'natural-spacing'],
+    traits: [
+      ...LONG_WORDS,
+      'smallest-tables',
+      'paired-modes',
+      'small-menu',
+      'small-menu-window',
+      'long-name',
+      'natural-spacing',
+    ],
   },
   {
     code: 'sa-Gran', // the temples and palm leaves of the Tamil country

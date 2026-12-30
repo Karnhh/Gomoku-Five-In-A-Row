@@ -469,6 +469,7 @@
   font-family: 'Sinhala';
   font-weight: 100 500;
   font-display: swap;
+  size-adjust: 92%;
   src:
     local('NotoSansSinhala-Regular'),
     local('Noto Sans Sinhala'),
@@ -481,6 +482,7 @@
   font-family: 'Sinhala';
   font-weight: 600 900;
   font-display: swap;
+  size-adjust: 92%;
   src:
     local('NotoSansSinhala-SemiBold'),
     local('NotoSansSinhala-Bold'),

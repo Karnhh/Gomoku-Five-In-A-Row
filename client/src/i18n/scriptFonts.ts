@@ -223,6 +223,7 @@ const SCRIPT_FONTS: readonly ScriptFont[] = [
       ],
     ],
     letters: `0D80-0DFF ${JOINERS}`,
+    size: 92, // its letters are wide
   },
   {
     family: 'Odia',
