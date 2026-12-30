@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { allLanguages, folderOf } from '../../client/src/i18n/catalog.ts';
 
+/** The files that have been read, by their paths. */
 const files = new Map<string, Record<string, string>>();
 /** A language that differs only in its font has no folder of its own. */
 const folders = new Map(allLanguages.map((language) => [language.code as string, folderOf(language)]));

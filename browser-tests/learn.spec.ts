@@ -117,5 +117,5 @@ test('every puzzle can be solved, shown and taken to the analysis board', async 
 
   await visitor.button('patterns.tryOnAnalysisBoard', page.locator('#open-four')).click();
   await expect(page).toHaveURL(/\/analyze/);
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(7);
+  await expect(visitor.stones).toHaveCount(7);
 });

@@ -37,6 +37,7 @@ class LineReader {
   }
 }
 
+/** Marks that no line may start with, and brackets that none may end with. */
 function faultsOfLines(lines: string[]): string[] {
   const starts = /^[、。，．」』）】！？：；・ー々,.!?:;)\]»%ๆฯ।᱾·᛫᛬،؛؟ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
   const ends = /[「『（【([]$/;
@@ -46,6 +47,7 @@ function faultsOfLines(lines: string[]): string[] {
   ]);
 }
 
+/** Every block of text on the page. */
 function look(): string[] {
   const blocks = document.querySelectorAll('h1, h2, h3, p, li, td, th, summary, button, a.btn, .muted');
   const faults = [...blocks].flatMap((block) => {
@@ -59,4 +61,5 @@ function look(): string[] {
   return [...new Set(faults)];
 }
 
+/** The check of all lines of a page. */
 export const LINES: Check = { look, uses: [LineReader, faultsOfLines] };

@@ -2,6 +2,7 @@
 // asks the browser for them as usual and gets a drawn picture instead of a real one.
 import type { Page } from '@playwright/test';
 
+/** A camera that is not there. */
 export interface FakeCamera {
   id: string;
   label: string;
@@ -25,6 +26,7 @@ interface Log {
   set: Record<string, unknown>[];
 }
 
+/** What the test and the page share. */
 interface Fakes {
   cameras: FakeCamera[];
   denied: boolean;

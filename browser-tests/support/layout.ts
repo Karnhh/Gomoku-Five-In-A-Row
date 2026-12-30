@@ -163,6 +163,7 @@ function cutHeadings(): string[] {
   });
 }
 
+/** The page is too wide, or shows the name of a text instead of the text. */
 function faultsOfPage(): string[] {
   const faults: string[] = [];
   const tooWide = document.documentElement.scrollWidth - window.innerWidth;
@@ -172,6 +173,7 @@ function faultsOfPage(): string[] {
   return faults;
 }
 
+/** Text that is not where it belongs, or not all of it. */
 function faultsOfText(text: Seen): string[] {
   const faults: string[] = [];
   if (isOutside(text)) faults.push(`${text.name} is outside the page`);
@@ -185,6 +187,7 @@ function* pairsOf(seen: Seen[]): Generator<[Seen, Seen]> {
   for (const [i, a] of seen.entries()) for (const b of seen.slice(i + 1)) yield [a, b];
 }
 
+/** Every fault in the layout of the page. */
 function look(): string[] {
   layOutEverything();
   // behind a dialog nothing counts
@@ -198,6 +201,7 @@ function look(): string[] {
   return [...new Set(faults)];
 }
 
+/** The check of the layout of a page. */
 export const LAYOUT: Check = {
   look,
   uses: [

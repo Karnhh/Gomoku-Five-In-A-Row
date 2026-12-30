@@ -77,7 +77,7 @@ test('a photo is taken with the main lens and read, and the camera goes off', as
   await visitor.pause(); // in some languages this button stands where the shutter was: a double tap there is ignored
   await visitor.button('photo.readBoard').click();
   await visitor.button('photo.useThisBoard').click();
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(12);
+  await expect(visitor.stones).toHaveCount(12);
 });
 
 test('a photo comes from the camera the browser itself opens', async ({ visit, browserName }) => {

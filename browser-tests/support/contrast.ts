@@ -67,6 +67,7 @@ function backgroundOf(element: Element, parse: (color: string) => Color): { behi
   return { behind: layers.reduceRight((below, layer) => mix(layer, below), pageColor), opacity };
 }
 
+/** Every text of the page that is too pale for what is behind it. */
 function look(): string[] {
   const parse = colorReader();
   const faults = readableTexts().flatMap(({ element, text }) => {
@@ -77,12 +78,14 @@ function look(): string[] {
     const contrast = contrastOf(mix([red, green, blue, alpha * opacity], behind), behind);
     const size = parseFloat(fontSize);
     const isLarge = size >= 24 || (size >= 18.6 && Number(fontWeight) >= 700);
+    // WCAG 2.2 asks for 4.5, or for 3 where the text is large; a little is left for rounding
     const isPale = contrast < (isLarge ? 3 : 4.5) - 0.05;
     return isPale ? [`"${text.slice(0, 30)}" has a contrast of ${contrast.toFixed(2)}`] : [];
   });
   return [...new Set(faults)];
 }
 
+/** The check of all colors of a page. */
 export const CONTRAST: Check = {
   look,
   uses: [colorReader, mix, brightness, contrastOf, readableTexts, backgroundOf],

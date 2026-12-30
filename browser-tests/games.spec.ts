@@ -163,7 +163,7 @@ test('a board read from a picture can be analyzed', async ({ visit }) => {
   await page.locator('input[type=file]').first().setInputFiles('../experiments/vision/sample-mock.png');
   await visitor.button('photo.readBoard').click();
   await visitor.button('photo.useThisBoard').click();
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(12);
+  await expect(visitor.stones).toHaveCount(12);
   await visitor.button('analyze.suggestions').click();
   await expect(page.locator('.best-move')).toHaveText(/^[A-O]\d{1,2}$/);
 });
@@ -192,7 +192,7 @@ test('undo takes the marks of a picture away with its board, and back', async ({
 
   await visitor.pause();
   await undo.click(); // the board from before the picture
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(0);
+  await expect(visitor.stones).toHaveCount(0);
   await expect(marks).toHaveCount(0);
   await expect(notice).toHaveCount(0);
 });

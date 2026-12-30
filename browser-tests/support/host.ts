@@ -21,6 +21,7 @@ const HEADERS = {
   'Cache-Control': 'public, max-age=0, must-revalidate',
 };
 
+/** What the files are, by the ends of their names. */
 const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -34,6 +35,7 @@ const TYPES: Record<string, string> = {
 /** The connection breaks, no answer comes, or something else has the place of the file. */
 type Reason = 'network' | 'silence' | 'replaced';
 
+/** The site as one host serves it. */
 export class Host {
   /** How many times the site was opened or reloaded. */
   opened = 0;
@@ -42,6 +44,7 @@ export class Host {
   /** Every answer takes this long, in ms, or only the answers for some files. */
   delay = 0;
   delayed = /./;
+  /** Where the site is. */
   url = '';
   private lost: RegExp | null = null;
   private because: Reason = 'network';
@@ -68,6 +71,7 @@ export class Host {
     return host;
   }
 
+  /** Nobody gets an answer any more, and the port is free again. */
   close(): void {
     this.server.closeAllConnections();
     this.server.close();
@@ -95,6 +99,7 @@ export class Host {
     this.opensOnReload = !lost;
   }
 
+  /** Answers one request. */
   private answer(request: IncomingMessage, response: ServerResponse): void {
     if (this.offline) {
       request.socket.destroy();
@@ -106,14 +111,15 @@ export class Host {
       response.writeHead(307, { Location: elsewhere }).end();
       return;
     }
-    const isOpening = !!request.headers.accept?.includes('text/html');
+    const isOpening = request.headers.accept?.includes('text/html') === true;
     if (isOpening) this.open();
-    const isLost = path.startsWith('/assets/') && !!this.lost?.test(path);
+    const isLost = path.startsWith('/assets/') && this.lost?.test(path) === true;
     if (isLost && this.because === 'silence') return;
     if (isLost && this.because === 'network') request.socket.destroy();
     else if (isLost || !sendFile(path, response)) this.sendPage(response, isOpening);
   }
 
+  /** Counts a visit, which also gets the newer version if there is one. */
   private open(): void {
     this.opened += 1;
     if (this.newer && this.opensOnReload) this.restore();

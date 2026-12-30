@@ -13,6 +13,9 @@ const test = base.extend<{ host: Host }>({
   },
 });
 
+/** Long enough, in ms, for the page to find out that a language does not arrive. */
+const IN_VAIN = 700;
+
 for (const because of ['network', 'replaced'] as const) {
   for (const [path, file] of [
     ['/analyze', /Analyze/],
@@ -68,7 +71,7 @@ test('a language chosen without a network can be chosen again later', async ({ h
   await visitor.page.waitForLoadState('networkidle');
   host.offline = true;
   await visitor.chooseLanguage('Deutsch');
-  await visitor.page.waitForTimeout(700);
+  await visitor.page.waitForTimeout(IN_VAIN);
   await expect(language).toHaveAttribute('lang', 'en-US');
 
   host.offline = false;
@@ -83,7 +86,7 @@ test('the last language chosen wins over one that did not arrive', async ({ host
   await visitor.page.waitForLoadState('networkidle');
   host.delay = 500; // the page is still finding out why German is missing when Polish is chosen
   await visitor.chooseLanguage('Deutsch');
-  await visitor.page.waitForTimeout(700);
+  await visitor.page.waitForTimeout(IN_VAIN);
   await visitor.chooseLanguage('Polski');
   await expect(visitor.page.locator('html')).toHaveAttribute('lang', 'pl');
   await visitor.page.waitForTimeout(1500);
@@ -98,7 +101,7 @@ test('a language that does not arrive never costs a game', async ({ host, visit 
   await visitor.startGame();
   await visitor.place(112);
   await visitor.chooseLanguage('Deutsch');
-  await visitor.page.waitForTimeout(700);
+  await visitor.page.waitForTimeout(IN_VAIN);
   await expect(visitor.stones).toHaveCount(1);
   expect(host.opened).toBe(1);
 
@@ -109,7 +112,7 @@ test('a language that does not arrive never costs a game', async ({ host, visit 
   }
   await expect(visitor.status).toHaveClass(/over/);
   await visitor.chooseLanguage('Deutsch');
-  await visitor.page.waitForTimeout(700);
+  await visitor.page.waitForTimeout(IN_VAIN);
   await expect(visitor.stones).toHaveCount(9);
   expect(host.opened).toBe(1);
 });
@@ -120,10 +123,10 @@ test('nor a position set up to be analyzed', async ({ host, visit }) => {
   const { page } = visitor;
   await page.goto(`${host.url}/analyze`);
   await visitor.mark(112);
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(1);
+  await expect(visitor.stones).toHaveCount(1);
   await visitor.chooseLanguage('Deutsch');
-  await page.waitForTimeout(700);
-  await expect(page.locator('.workspace .stone:not(.hover-ghost)')).toHaveCount(1);
+  await page.waitForTimeout(IN_VAIN);
+  await expect(visitor.stones).toHaveCount(1);
   expect(host.opened).toBe(1);
 });
 
@@ -137,7 +140,7 @@ test('nor a picture of a board', async ({ visit }) => {
   await page.locator('input[type=file]').first().setInputFiles('../experiments/vision/sample-mock.png');
   await expect(visitor.button('photo.readBoard')).toBeVisible();
   await visitor.chooseLanguage('Deutsch');
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(IN_VAIN);
   await expect(visitor.button('photo.readBoard')).toBeVisible();
 });
 
@@ -157,7 +160,7 @@ test('nor the seat in a room when the browser keeps nothing', async ({ visit }) 
   await openRoom(visitor);
   await expect(visitor.button('online.readyButton')).toBeVisible();
   await visitor.chooseLanguage('Deutsch');
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(IN_VAIN);
   await expect(visitor.button('online.readyButton')).toBeVisible();
 });
 

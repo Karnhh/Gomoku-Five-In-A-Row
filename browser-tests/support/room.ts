@@ -14,6 +14,7 @@ export async function openRoom(host: Visitor, ...guests: Visitor[]): Promise<str
   return host.page.url();
 }
 
+/** Takes a seat in a room, or watches if there is none. */
 export async function join(guest: Visitor, address: string): Promise<void> {
   await guest.page.goto(address);
   await guest.button('online.joinRoom').click();
@@ -46,6 +47,7 @@ export async function whoseTurn(visitors: Visitor[]): Promise<Visitor[]> {
   return [mover!, ...visitors.filter((visitor) => visitor !== mover)];
 }
 
+/** From the smallest phone to a computer. */
 const SCREENS = [
   [320, 568],
   [375, 667],
