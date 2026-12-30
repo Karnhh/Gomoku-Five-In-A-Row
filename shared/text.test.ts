@@ -175,6 +175,11 @@ test('a consonant of two letters is never divided, and a divided word still keep
   assert.equal(divided('churaykunalla', 'qu'), 'chu·ray·ku·nalla');
 });
 
+test('no language divides a name in Latin letters', () => {
+  const names = 'Gomoku Google Gemini Vercel TypeScript Safari Continuity Camera';
+  for (const lang of Object.keys(LINE_RULES)) assert.ok(!keepTogether(names, lang).includes('\u00ad'), lang);
+});
+
 test('a Sanskrit word is never divided inside a cluster of consonants', () => {
   const divided = (text: string) => keepTogether(text, 'sa').replaceAll('\u00ad', '·');
   assert.equal(divided('क्रीडावृक्षस्य'), 'क्री·डा·वृ·क्ष·स्य');

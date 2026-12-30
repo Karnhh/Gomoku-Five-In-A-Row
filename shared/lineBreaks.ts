@@ -105,8 +105,14 @@ const SENTENCES: LineRules = { ...BOTH_SIDES, ownFullStop: true };
 
 /** More of a text than any pattern for the place between two syllables looks at, on either side. */
 const REACH = 12;
+/** Names that look like words with syllables, but are never divided. */
+const NAMES = new Set(['Continuity', 'TypeScript']);
 /** What ends in front of such a place, and what starts behind it. */
 type Place = readonly [before: string, behind: string];
+
+/** The letters on both sides of a place. */
+const wordAround = (start: string, end: string): string =>
+  (/\p{L}*$/u.exec(start)?.[0] ?? '') + (/^\p{L}*/u.exec(end)?.[0] ?? '');
 
 /** Soft hyphens between two syllables. `inside` are two letters that write one sound: "pa-ngaran", not "pan-garan". */
 function between(places: readonly Place[], inside = '(?!)'): Rule {
@@ -119,6 +125,7 @@ function between(places: readonly Place[], inside = '(?!)'): Rule {
     const { at, whole } = placeOf(found);
     if (oneSound.test(whole.slice(at - 1, at + 1))) return '';
     const [start, end] = [whole.slice(Math.max(0, at - REACH), at), whole.slice(at, at + REACH)];
+    if (NAMES.has(wordAround(start, end))) return '';
     return patterns.some(([before, behind]) => before.test(start) && behind.test(end)) ? SOFT_HYPHEN : '';
   };
   return [new RegExp(`(?=${places.map(([, behind]) => behind).join('|')})`, 'giu'), divide];
@@ -144,11 +151,13 @@ const NUER: LineRules = { ...BOTH_SIDES, words: [join(/((?:^|[\s“(])\/)(?!api)
 const BASAHAN_SYLLABLE = between([['[\\u1700-\\u1714]{3}', '[\\u1700-\\u1711](?!\\u1714)[\\u1700-\\u1714]']]);
 /** Behind a vowel, or behind one of two consonants. "rr", "ts", "tx" and "tz" are one consonant. */
 const BASQUE_SYLLABLE = between([['\\p{L}{2}[aeiou][nszlr]?', '(?:t[sxz]|rr|[^aeiou\\P{L}])[aeiou]\\p{L}']], 'll|rr');
+/** A letter or a vowel sign of an Indian script: names in Latin letters stay whole. */
+const INDIAN_SIGN = '(?![a-z])[\\p{L}\\p{M}]';
 /** Behind a sign that no other one joins from below, in front of a letter with its vowel. */
 const AKSHARA = between([
   [
-    '[\\p{L}\\p{M}]{2}(?![\\u094d\\u0ccd\\u0d4d\\u{1163f}])[\\p{L}\\p{M}]',
-    '(?![\\u0d7a-\\u0d7f])\\p{L}[\\p{L}\\p{M}]{2}',
+    `(?:${INDIAN_SIGN}){2}(?![\\u094d\\u0ccd\\u0d4d\\u{1163f}])${INDIAN_SIGN}`,
+    `(?![\\u0d7a-\\u0d7f]|\\p{M})(?:${INDIAN_SIGN}){3}`,
   ],
 ]);
 /** Behind a vowel, or behind one of two consonants. A doubled letter or one with an h is one consonant. */
