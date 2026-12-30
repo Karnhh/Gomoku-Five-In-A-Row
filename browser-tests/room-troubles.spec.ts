@@ -187,3 +187,81 @@ test('three to eight: spectators see who plays, and a player can withdraw', asyn
   await watcher.button('online.leaveRoom').click(); // nothing to lose, so no question
   await expect(watcher.page).toHaveURL(/\/multi/);
 });
+
+/** The page gets the real answers of the server, with some of it changed. */
+async function changeRooms(page: Page, some: () => object): Promise<void> {
+  await page.route(/\/api\/(rooms|multi)\/[A-Z0-9]{5}(\?.*)?$/, async (route) => {
+    const real = await route.fetch();
+    await route.fulfill({ response: real, json: { ...((await real.json()) as object), ...some() } });
+  });
+}
+
+test('what a room of two says at its rarer endings', async ({ visit }) => {
+  const [host, guest] = [await visit(), await visit()];
+  const address = await openRoom(host, guest);
+  await startGame(host, guest);
+  const watcher = await visit({ lang: 'en-US' });
+  let version = 1000;
+  let changes: object = {};
+  await changeRooms(watcher.page, () => {
+    version += 1; // or the page would keep the newer one
+    return { version, ...changes };
+  });
+  await join(watcher, address);
+  for (const [ending, words] of [
+    [{ winner: 0, reason: 'draw' }, watcher.text('common.drawBoardIsFull')],
+    [{ winner: 1, reason: 'time' }, 'White ran out of time'],
+    [{ winner: 2, reason: 'resign' }, 'Black resigned'],
+  ] as const) {
+    changes = { status: 'finished', turn: 1, ...ending };
+    await expect(watcher.status).toContainText(words);
+    await expect(watcher.status).toHaveClass(/over/);
+  }
+});
+
+test('what a room for more says of clocks, skipped turns and players who are gone', async ({ visit }) => {
+  const [host, second, third] = [await visit(), await visit(), await visit()];
+  await host.page.goto('/multi?online=1');
+  await host.page.locator('.player-count-options button').first().click();
+  await host.startButton.click();
+  await expect(host.board).toBeVisible();
+  await host.pause();
+  let version = 1000;
+  let changes: object = {};
+  await changeRooms(host.page, () => {
+    version += 1;
+    return { version, ...changes };
+  });
+  for (const visitor of [second, third]) await join(visitor, host.page.url());
+  const cards = host.page.locator('.player');
+
+  changes = {
+    status: 'playing',
+    turn: 3,
+    out: [2],
+    skipped: 2,
+    clock: [0, 60_000, 0, 60_000],
+    online: [false, true, false, true],
+    ready: [],
+    first: 1,
+  };
+  await expect(cards.nth(1)).toContainText(host.text('common.outOfTime'));
+  await expect(host.page.locator('.room-footer')).toContainText('2 turns');
+  await expect(host.shows('multiplayer.yourClockRunsOnYour')).toBeVisible();
+  await expect(cards.nth(1).locator('.dot:not(.on)')).toHaveCount(1);
+
+  changes = { ...changes, clock: null };
+  await expect(cards.nth(1)).toContainText(host.text('multiplayer.withdrew'));
+  changes = { ...changes, turn: 1, out: [], clock: [0, 0, 60_000, 60_000] };
+  await expect(host.shows('multiplayer.timeIsUpWaitingFor')).toBeVisible();
+  await expect(host.boardToPlay).toHaveCount(0);
+  for (const [ending, words] of [
+    [{ winner: 0, reason: 'draw' }, host.text('common.drawBoardIsFull')],
+    [{ winner: 1, reason: 'last' }, host.text('multiplayer.lastPlayerRemaining')],
+    [{ winner: 2, reason: 'time' }, host.text('multiplayer.lastOpponentRanOutOf')],
+    [{ winner: 3, reason: 'five' }, host.text('common.fiveInRow')],
+  ] as const) {
+    changes = { status: 'finished', out: [], ...ending };
+    await expect(host.status).toContainText(words);
+  }
+});

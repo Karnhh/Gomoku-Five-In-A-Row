@@ -38,4 +38,6 @@ test('an opening with one candidate always opens there, and a short list uses on
     113,
   );
   assert.equal(chooseBotMove([], 'easy'), null);
+  // no number is too large for a move
+  for (const level of BOT_DIFFICULTIES) assert.ok(chooseBotMove(ranked, level, () => 1));
 });

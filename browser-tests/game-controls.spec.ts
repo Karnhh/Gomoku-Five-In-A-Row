@@ -1,4 +1,5 @@
 // The settings before a game on this device, and the buttons during one.
+import { drawnGame } from '@gomoku/shared/testDraw';
 import { expect, test } from './support/visitor.ts';
 
 test('the settings of a game against the bot are used and stay for the next one', async ({ visit }) => {
@@ -125,4 +126,80 @@ test('closing the window during a game is asked about, afterwards it is not', as
   await visitor.button('common.resign').click();
   await expect(visitor.status).toHaveClass(/over/);
   expect(await isAskedAbout()).toBe(false);
+});
+
+for (const [path, players] of [
+  ['/play', 2],
+  ['/multi', 5],
+] as const) {
+  test(`${path}: a board that fills up without five is a draw`, async ({ visit }) => {
+    const visitor = await visit();
+    const { page } = visitor;
+    await page.goto(path);
+    if (players === 5) await page.locator('.player-count-options button').nth(2).click();
+    await page.locator('.game-settings summary').click();
+    const tapTwice = page.locator('label', { hasText: visitor.shown('common.tapTwiceToConfirmMove') });
+    await tapTwice.locator('input').uncheck();
+    await visitor.startGame();
+    // with the keyboard, which goes from the point of one move to that of the next
+    await page.evaluate(async (cells) => {
+      const board = document.querySelector<HTMLElement>('.goban')!;
+      board.focus();
+      const press = async (key: string, times = 1) => {
+        for (let i = 0; i < times; i += 1) {
+          board.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+          await new Promise((done) => {
+            setTimeout(done);
+          });
+        }
+      };
+      let [row, col] = [7, 7]; // the keyboard starts in the middle
+      for (const cell of cells) {
+        const [nextRow, nextCol] = [Math.floor(cell / 15), cell % 15];
+        await press(nextRow < row ? 'ArrowUp' : 'ArrowDown', Math.abs(nextRow - row));
+        await press(nextCol < col ? 'ArrowLeft' : 'ArrowRight', Math.abs(nextCol - col));
+        await press('Enter');
+        [row, col] = [nextRow, nextCol];
+      }
+    }, drawnGame(players));
+    await expect(visitor.stones).toHaveCount(225);
+    await expect(visitor.status).toHaveText(visitor.shown('common.drawBoardIsFull'));
+    await visitor.button('common.undo').click();
+    await expect(visitor.stones).toHaveCount(224);
+    await expect(visitor.status).not.toHaveClass(/over/);
+  });
+}
+
+test('advice can be stopped, and says when it failed', async ({ visit }) => {
+  const visitor = await visit({ reportsErrors: true });
+  const { page } = visitor;
+  await page.addInitScript(() => {
+    const Engine = window.Worker;
+    Object.assign(window, { isBroken: false });
+    window.Worker = class extends Engine {
+      override postMessage(message: unknown) {
+        const { isBroken } = window as unknown as { isBroken: boolean };
+        if (isBroken) setTimeout(() => this.onerror?.(new ErrorEvent('error')));
+        else super.postMessage(message);
+      }
+    };
+  });
+  const setBroken = (isBroken: boolean) =>
+    page.evaluate((value) => Object.assign(window, { isBroken: value }), isBroken);
+  await page.goto('/play');
+  await visitor.startGame();
+  const box = page.locator('.hint-box');
+  await box.locator('input[type=checkbox]').first().check();
+  await box.locator('.think-settings summary').click();
+  await box.locator('.think-settings button').last().click(); // the longest time
+  await box.locator('.thinking button').click();
+  await expect(box.locator('.thinking')).toHaveClass(/done/);
+
+  await setBroken(true);
+  await visitor.place(112);
+  await expect(box.locator('.notice')).toBeVisible();
+  await setBroken(false);
+  await box.locator('.notice button').click();
+  await expect(box.locator('.notice')).toHaveCount(0);
+  await expect(box.locator('.hint-line b')).toHaveText(/^[A-O]\d{1,2}$/);
 });
