@@ -9,6 +9,12 @@ export interface Seat {
   token: string;
 }
 
+/** A player who does something in a room. */
+export interface Actor extends Seat {
+  /** the version of the room on their screen: the server refuses what was meant for an older game, turn or question */
+  version?: number;
+}
+
 /** The requests that both kinds of room answer, each under its own address. */
 export class RoomApi<View, Joined> {
   private readonly path: string;
@@ -37,7 +43,7 @@ export class RoomApi<View, Joined> {
   }
 
   /** Something the player of a seat does in a room. */
-  act({ code, token }: Seat, action: string, body?: object): Promise<RoomAction<View>> {
-    return sendRoomAction({ path: `${this.path}/${code}/${action}`, token, body }, this.isView);
+  act({ code, token, version }: Actor, action: string, body?: object): Promise<RoomAction<View>> {
+    return sendRoomAction({ path: `${this.path}/${code}/${action}`, token, body: { ...body, version } }, this.isView);
   }
 }

@@ -6,7 +6,7 @@ import { useGameClock } from '../local/useGameClock.ts';
 import { useUnsavedWork } from '../newVersion.ts';
 import { PollPace } from './pollPace.ts';
 import type { PacedRoom } from './pollPace.ts';
-import type { Seat } from './roomApi.ts';
+import type { Actor, Seat } from './roomApi.ts';
 import type { RoomKind } from './roomKinds.ts';
 import { RoomLink } from './roomLink.ts';
 import { acceptRoom } from './roomSnapshot.ts';
@@ -16,7 +16,7 @@ import type { RoomAction, RoomProblem } from './roomTransport.ts';
 import { seatKey } from './seat.ts';
 
 /** Sends something the player does. False if it did not reach the room or the room refused it. */
-type Send<View> = (action: (seat: Seat) => Promise<RoomAction<View>>) => Promise<boolean>;
+type Send<View> = (action: (seat: Actor) => Promise<RoomAction<View>>) => Promise<boolean>;
 
 /** The way of a page to its room, whatever kind it is. */
 export interface RoomConnection<View> {
@@ -32,8 +32,11 @@ export interface RoomConnection<View> {
   notice: string;
 }
 
-/** Sends one action after the other and says in words why one failed. */
-function useRoomActions<View>(seat: Seat, accept: (room: View) => void) {
+/**
+ * Sends one action after the other and says in words why one failed. Each goes out with the version of the room that was
+ * on screen when it was chosen.
+ */
+function useRoomActions<View>({ code, token, version }: Actor, accept: (room: View) => void) {
   const { t } = useLang();
   // The exit dialog and Ready controls share the same pending action.
   const acting = useRef(false);
@@ -46,7 +49,7 @@ function useRoomActions<View>(seat: Seat, accept: (room: View) => void) {
     setBusy(true);
     setNotice('');
     try {
-      const result = await action(seat);
+      const result = await action({ code, token, version });
       if (result.room) accept(result.room);
       if (!result.ok) {
         setNotice(
@@ -85,7 +88,7 @@ export function useRoom<View extends PacedRoom>(kind: RoomKind<View>, code: stri
     [pace],
   );
   const seat = useMemo(() => ({ code, token }), [code, token]);
-  const { isActing, ...actions } = useRoomActions(seat, accept);
+  const { isActing, ...actions } = useRoomActions({ ...seat, version: room?.version }, accept);
 
   useEffect(() => {
     const link = new RoomLink(code, kind, pace, {

@@ -1,5 +1,6 @@
 // End-to-end over real HTTP: two-player rooms, logging and health, against the in-memory store.
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { point } from '@gomoku/shared/testPoint';
 import { createApp } from './app.ts';
@@ -353,6 +354,57 @@ test('a conflicted move is retried against the latest room and logged only once'
   assert.equal(move.body.version, before.version + 2);
   assert.deepEqual(move.body.moves, [point('H8')]);
   assert.equal(logged(code, 'move').length, 1);
+});
+
+/** Somebody else's request gets in between the reading of a room and the first writing of it. */
+function interrupt(t: TestContext, before: () => Promise<unknown>): void {
+  const replace = store.replace.bind(store);
+  const once = async (room: Parameters<typeof replace>[0]) => {
+    await before();
+    return replace(room);
+  };
+  t.mock.method(store, 'replace', once, { times: 1 });
+}
+
+test('a move that arrived in time is not late because a poll got in between', async (t) => {
+  const { code, host, guest } = await startGame(3);
+  now += 179_950;
+  interrupt(t, async () => {
+    now += 1;
+    await call('GET', `/rooms/${code}`, guest); // changes when the guest was seen, and nothing in the game
+    now += 59;
+  });
+  const move = await call('POST', `/rooms/${code}/move`, host, { cell: point('H8') });
+  assert.equal(move.status, 200);
+  assert.deepEqual([move.body.moves, move.body.clock], [[point('H8')], [50, 180_000]]);
+  assert.equal(logged(code, 'move')[0].thinkMs, 179_950);
+});
+
+test('but once the game itself has changed, the clock is looked at again', async (t) => {
+  const { code, host, guest } = await startGame(3);
+  now += 179_950;
+  interrupt(t, async () => {
+    await call('POST', `/rooms/${code}/pause`, guest, { action: 'request', seconds: 5 });
+    now += 60;
+  });
+  const move = await call('POST', `/rooms/${code}/move`, host, { cell: point('H8') });
+  assert.equal(move.status, 409);
+  assert.deepEqual([move.body.room.reason, move.body.room.winner, move.body.room.moves], ['time', 2, []]);
+  assert.equal(logged(code, 'timeout').length, 1);
+});
+
+test('over HTTP too, an answer belongs to the request that was on screen', async () => {
+  const { code, host, guest } = await startGame(5);
+  const ask = (token: string, body: object) => call('POST', `/rooms/${code}/pause`, token, body);
+  const { version } = (await ask(host, { action: 'request', seconds: 5 })).body;
+  await ask(host, { action: 'cancel' });
+  const newer = (await ask(host, { action: 'request', seconds: 60 })).body;
+  const late = await ask(guest, { action: 'accept', version });
+  assert.equal(late.status, 409);
+  assert.deepEqual([late.body.room.pause.state, late.body.room.pause.seconds], ['asked', 60]);
+  assert.equal((await ask(guest, { action: 'accept', version: newer.version })).body.pause.state, 'on');
+  // nothing of this is told to the page
+  assert.equal('since' in newer, false);
 });
 
 test('a malformed browser key is replaced by a server-made token', async () => {

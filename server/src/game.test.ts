@@ -19,6 +19,7 @@ import {
   undo,
   view,
 } from './game.ts';
+import type { Result } from './game.ts';
 import { ok, refused } from './testResults.ts';
 
 /** Who acts, and when. */
@@ -123,11 +124,13 @@ test('only the side to move loses time', () => {
 test('running out of time loses', () => {
   const room = started(3);
   assert.equal(timeout(room, 1000 + 179_000), null);
-  const over = timeout(room, 1000 + 180_000)!;
-  assert.equal(over.status, 'finished');
-  assert.equal(over.winner, 2);
-  assert.equal(over.reason, 'time');
-  assert.equal(over.clock[0], 0);
+  // it happens when it happens, however late somebody looks
+  for (const now of [1000 + 180_000, 1000 + 500_000]) {
+    const end = timeout(room, now)!;
+    const { status, winner, reason, clock } = end.room;
+    assert.deepEqual([status, winner, reason, clock[0]], ['finished', 2, 'time', 0]);
+    assert.equal(end.at, 1000 + 180_000);
+  }
   // no clock: never times out
   assert.equal(timeout(started(0), 1e12), null);
   assert.deepEqual(remaining(started(0), 1e12), [0, 0]);
@@ -266,6 +269,79 @@ test('time-out: resigning during it ends the game; a rematch starts clean', () =
   room = ok(rematch(ok(rematch(room, at(1, 11_000))), at(2, 12_000)));
   assert.equal(pauseState(room, 12_000), 'none');
   assert.deepEqual(remaining(room, 13_000), [299_000, 300_000]);
+});
+
+/** The room as it is after it has been stored, and the version that players then have on screen. */
+const stored = (result: Result) => {
+  const room = ok(result);
+  const version = room.version + 1;
+  return { room: { ...room, version }, saw: version };
+};
+
+test('an answer that comes late does not count for a newer request, whatever its length', () => {
+  for (const [first, second] of [
+    [5, 60],
+    [30, 30],
+  ]) {
+    const one = stored(pause(started(), at(1, 1200), { action: 'request', seconds: first }));
+    const none = stored(pause(one.room, { ...at(1, 1300), saw: one.saw }, { action: 'cancel' }));
+    const two = stored(pause(none.room, { ...at(1, 1400), saw: none.saw }, { action: 'request', seconds: second }));
+    for (const action of ['accept', 'decline'] as const) {
+      assert.equal(refused(pause(two.room, { ...at(2, 1500), saw: one.saw }, { action })).status, 409);
+    }
+    // the player who asked cannot take back the new request with the old button either
+    assert.equal(refused(pause(two.room, { ...at(1, 1500), saw: one.saw }, { action: 'cancel' })).status, 409);
+    const on = ok(pause(two.room, { ...at(2, 1500), saw: two.saw }, { action: 'accept' }));
+    assert.equal(on.pause?.until, 1500 + second * 1000);
+  }
+  // sent twice, an answer does not make the time-out longer
+  const asked = stored(pause(started(), at(1, 1200), { action: 'request', seconds: 5 }));
+  const on = stored(pause(asked.room, { ...at(2, 1300), saw: asked.saw }, { action: 'accept' }));
+  assert.equal(refused(pause(on.room, { ...at(2, 1400), saw: asked.saw }, { action: 'accept' })).status, 409);
+  // and pages that do not say what they saw are answered as before
+  assert.ok(ok(pause(asked.room, at(2, 1300), { action: 'accept' })).pause?.until);
+});
+
+test('nor does it take back another move than the one that was asked for', () => {
+  const one = stored(move(started(), at(1, 2000), point('H8')));
+  const asked = stored(undo(one.room, { ...at(1, 2100), saw: one.saw }, 'request'));
+  // white plays on instead of answering, black moves again and asks again
+  const two = stored(move(asked.room, { ...at(2, 2200), saw: asked.saw }, point('H9')));
+  const three = stored(move(two.room, { ...at(1, 2300), saw: two.saw }, point('I8')));
+  assert.equal(refused(undo(three.room, { ...at(1, 2350), saw: one.saw }, 'request')).status, 409);
+  const again = stored(undo(three.room, { ...at(1, 2400), saw: three.saw }, 'request'));
+  assert.equal(refused(undo(again.room, { ...at(2, 2500), saw: asked.saw }, 'accept')).status, 409);
+  assert.deepEqual(ok(undo(again.room, { ...at(2, 2500), saw: again.saw }, 'accept')).moves, [
+    point('H8'),
+    point('H9'),
+  ]);
+});
+
+test('a move counts only on the board it was made for', () => {
+  const start = stored(move(started(), at(1, 2000), point('H8')));
+  const reply = stored(move(start.room, { ...at(2, 3000), saw: start.saw }, point('H9')));
+  // black has the turn in two tabs; the move of the first one lands, white answers, and the second one comes late
+  const landed = stored(move(reply.room, { ...at(1, 4000), saw: reply.saw }, point('I8')));
+  const next = stored(move(landed.room, { ...at(2, 5000), saw: landed.saw }, point('I9')));
+  assert.equal(refused(move(next.room, { ...at(1, 5100), saw: reply.saw }, point('J8'))).status, 409);
+  // requests do not touch the board: a move made before one was seen is still good
+  const asked = stored(pause(next.room, { ...at(2, 5200), saw: next.saw }, { action: 'request', seconds: 5 }));
+  assert.equal(ok(move(asked.room, { ...at(1, 5300), saw: next.saw }, point('J8'))).moves.length, 5);
+});
+
+test('nothing that was sent in one game reaches the next one', () => {
+  const first = started();
+  const saw = first.version;
+  const over = stored(resign(first, at(1, 2000)));
+  const wish = stored(rematch(over.room, { ...at(1, 2100), saw: over.saw }));
+  const second = stored(rematch(wish.room, { ...at(2, 2200), saw: wish.saw }));
+  assert.equal(second.room.game, 2);
+  assert.equal(refused(resign(second.room, { ...at(2, 2300), saw })).status, 409);
+  assert.equal(refused(move(second.room, { ...at(1, 2300), saw }, point('H8'))).status, 409);
+  assert.equal(refused(pause(second.room, { ...at(1, 2300), saw }, { action: 'request', seconds: 5 })).status, 409);
+  const overAgain = stored(resign(second.room, { ...at(1, 2400), saw: second.saw }));
+  assert.equal(refused(rematch(overAgain.room, { ...at(1, 2500), saw: over.saw })).status, 409);
+  assert.equal(ok(rematch(overAgain.room, { ...at(1, 2500), saw: overAgain.saw })).rematchBy, 1);
 });
 
 test('spectators are counted only while they keep polling', () => {

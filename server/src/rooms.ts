@@ -87,7 +87,7 @@ export const TWO_PLAYER_ROOMS: RoomMode<Room, Player> = {
   noteSeen: (room) => room,
   overdue(room, now) {
     const over = timeout(room, now);
-    return over && { room: over, events: [timeoutEvent(room, now)] };
+    return over && { ...over, events: [timeoutEvent(room, over.at)] };
   },
   finish: finishRecords,
   actions: ACTIONS,

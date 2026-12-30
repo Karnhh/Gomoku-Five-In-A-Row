@@ -5,6 +5,8 @@ import { HTTP } from './status.ts';
 export interface Act<Seat = number> {
   seat: Seat;
   now: number;
+  /** the version of the room that the player had on screen; missing if their page does not say (stale.ts) */
+  saw?: number;
 }
 
 /** A confirmation for one game of the room, or its withdrawal. */

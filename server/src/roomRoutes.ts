@@ -52,8 +52,8 @@ export interface RoomMode<R, Seat> {
   joinEvent: (room: R, act: Act<Seat>) => LogEvent;
   /** The room with a player seen who acts without having polled. */
   noteSeen: (room: R, act: Act<Seat>) => R;
-  /** What time alone has done to the room by now, or null if nothing. */
-  overdue: (room: R, now: number) => { room: R; events: LogEvent[] } | null;
+  /** What time alone has done to the room by now and when the last of it happened, or null if nothing. */
+  overdue: (room: R, now: number) => { room: R; events: LogEvent[]; at: number } | null;
   /** What to write if the change ended a game, or null. */
   finish: (change: Change<R>, now: number) => Finish | null;
   /** By the last part of their address. */
@@ -74,6 +74,10 @@ export interface RoomServices {
 const ATTEMPTS = MAX_PLAYERS;
 /** How many codes are tried for a new room before giving up: almost all are free. */
 const CODE_ATTEMPTS = 5;
+
+/** The version of the room that a page says it has on screen, if it does. */
+const versionIn = ({ version }: Body): number | undefined =>
+  typeof version === 'number' && Number.isSafeInteger(version) ? version : undefined;
 
 /** Was a request refused before any room was looked at? */
 const isFailure = (result: object): result is Failure => 'error' in result;
@@ -187,15 +191,17 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
   /** POST /:code/<action>: something that only a player may do. */
   private act(req: Request, res: Response, read: ReadAction<R, Seat>): Promise<Response> | Response {
     const { seatOf, view, noteSeen } = this.mode;
-    const action = read(req.body ?? {});
+    const body: Body = req.body ?? {};
+    const action = read(body);
     if (isFailure(action)) return res.status(action.status).json({ error: action.error });
     const token = tokenOf(req);
+    const saw = versionIn(body);
     return this.retry(req, res, async (loaded, now) => {
       const seat = seatOf(loaded, token);
       const room = await this.settle(seat ? noteSeen(loaded, { seat, now }) : loaded, now);
       if (!room) return null;
       if (!seat) return res.status(HTTP.forbidden).json({ error: 'you are not a player in this room' });
-      const act = { seat, now };
+      const act = { seat, now, saw };
       const result = action.apply(room, act);
       if (!result.ok) return res.status(result.status).json({ error: result.error, room: view(room, seat, now) });
       if (result.room === room) return res.json(view(room, seat, now));
@@ -206,17 +212,24 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
     });
   }
 
-  /** Answers a request about a room. Null means that another request got in between: look at room and clock again. */
+  /**
+   * Answers a request about a room. Null means that another request got in between: look at the room again. If that was
+   * only somebody's sign of life, the game is still the same and the request counts from when it arrived: a move that came
+   * in time is not late because it had to be written twice. After a change in the game the clock is looked at again too.
+   */
   private async retry(
     req: Request,
     res: Response,
     answer: (room: R, now: number) => Promise<Response | null>,
   ): Promise<Response> {
     const code = codeOf(req);
+    let now = this.clock();
+    let version: number | undefined;
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-      const now = this.clock();
       const room = await this.mode.load(this.store, code);
       if (!room) return roomNotFound(this.limiter, req, res);
+      if (version !== undefined && version !== room.version) now = this.clock();
+      ({ version } = room);
       const response = await answer(room, now);
       if (response) return response;
     }
@@ -226,10 +239,10 @@ export class RoomRoutes<R extends LiveRoom, Seat extends number> {
   /** Writes what time alone has done to the room, so every later read sees it. Null if another request was faster. */
   private async settle(room: R, now: number): Promise<R | null> {
     const overdue = this.mode.overdue(room, now);
-    return overdue ? this.save({ before: room, after: overdue.room }, overdue.events, now) : room;
+    return overdue ? this.save({ before: room, after: overdue.room }, overdue.events, overdue.at) : room;
   }
 
-  /** Writes a change and its events. Returns the room as stored, or null if another request was faster. */
+  /** Writes a change that happened at `now`, and its events. Null if another request was faster, else the stored room. */
   private async save(change: Change<R>, events: LogEvent[], now: number): Promise<R | null> {
     const { after } = change;
     if (!(await this.store.replace(after))) return null;

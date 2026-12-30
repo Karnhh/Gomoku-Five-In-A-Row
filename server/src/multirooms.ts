@@ -1,11 +1,12 @@
 // 3–8 player rooms (/api/multi): their rules (multigame.ts) and events (multiLog.ts) as the routes need them.
+import { lastOf } from '@gomoku/shared/lists';
 import { isClockMinutes } from '@gomoku/shared/room';
 import { isPlayerCount } from '@gomoku/shared/multi';
 import { isCell } from '@gomoku/shared/rules';
 import { sanitizeAdvice } from './log.ts';
 import {
   createMultiRoom,
-  expireMultiClock,
+  expireClocks,
   joinMulti,
   leaveMulti,
   moveMulti,
@@ -63,13 +64,19 @@ export const MULTI_ROOMS: RoomMode<MultiRoom, number> = {
   joinEvent: (room, act) => multiEvent(room, 'join', act),
   // Acting counts as being online, so the player is never skipped for it.
   noteSeen: seenNow,
-  /** The clock of the player to move, or their turn if they are away and there is no clock. */
+  /** The clocks that ran out, or the turn of the player to move if they are away and there is no clock. */
   overdue(room, now) {
-    const cause = { seat: room.turn, now };
-    const expired = expireMultiClock(room, now);
-    if (expired) return { room: expired, events: [{ ...multiEvent(expired, 'timeout', cause), clock: expired.clock }] };
+    const expired = expireClocks(room, now);
+    if (expired.length) {
+      const { room: after, at } = lastOf(expired)!;
+      const eventOf = ({ seat, at: time, room: left }: (typeof expired)[number]) => ({
+        ...multiEvent(left, 'timeout', { seat, now: time }),
+        clock: left.clock,
+      });
+      return { room: after, events: expired.map(eventOf), at };
+    }
     const skipped = skipOffline(room, now);
-    return skipped && { room: skipped, events: [multiEvent(skipped, 'skip', cause)] };
+    return skipped && { room: skipped, events: [multiEvent(skipped, 'skip', { seat: room.turn, now })], at: now };
   },
   finish: multiFinishRecords,
   actions: ACTIONS,
