@@ -28,122 +28,122 @@ export interface RoomListener<View> {
 
 /** Keeps a page in touch with its room: takes the seat, then asks for news until the page is left. */
 export class RoomLink<View extends PacedRoom> {
-  readonly #code: string;
-  readonly #kind: RoomKind<View>;
-  readonly #pace: PollPace;
-  readonly #page: RoomListener<View>;
-  #key: string;
-  #alive = true;
+  private readonly code: string;
+  private readonly kind: RoomKind<View>;
+  private readonly pace: PollPace;
+  private readonly page: RoomListener<View>;
+  private key: string;
+  private alive = true;
   /** before that a poll would ask as a stranger */
-  #joined = false;
-  #reading = false;
-  #retry: ReturnType<typeof setTimeout> | undefined;
-  #interval: ReturnType<typeof setInterval> | undefined;
+  private joined = false;
+  private reading = false;
+  private retry: ReturnType<typeof setTimeout> | undefined;
+  private interval: ReturnType<typeof setInterval> | undefined;
 
   constructor(code: string, kind: RoomKind<View>, pace: PollPace, page: RoomListener<View>) {
-    this.#code = code;
-    this.#kind = kind;
-    this.#pace = pace;
-    this.#page = page;
-    this.#key = seatKey(code);
+    this.code = code;
+    this.kind = kind;
+    this.pace = pace;
+    this.page = page;
+    this.key = seatKey(code);
   }
 
   start(): void {
-    for (const event of STIRS) window.addEventListener(event, this.#onStir, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', this.#onVisibility);
-    void this.#join();
+    for (const event of STIRS) window.addEventListener(event, this.onStir, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', this.onVisibility);
+    void this.join();
   }
 
   stop(): void {
-    this.#alive = false;
-    for (const event of STIRS) window.removeEventListener(event, this.#onStir, { capture: true });
-    document.removeEventListener('visibilitychange', this.#onVisibility);
-    clearTimeout(this.#retry);
-    clearInterval(this.#interval);
+    this.alive = false;
+    for (const event of STIRS) window.removeEventListener(event, this.onStir, { capture: true });
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    clearTimeout(this.retry);
+    clearInterval(this.interval);
   }
 
   /** Whoever comes back sees the room as it is now, not as it was up to three seconds ago. */
-  readonly #onStir = (): void => {
+  private readonly onStir = (): void => {
     const now = performance.now();
-    const wasSlow = this.#pace.slow(document.hidden, now);
-    this.#pace.stirred(now);
-    if (wasSlow && this.#joined) void this.#poll();
+    const wasSlow = this.pace.slow(document.hidden, now);
+    this.pace.stirred(now);
+    if (wasSlow && this.joined) void this.poll();
   };
 
-  readonly #onVisibility = (): void => {
+  private readonly onVisibility = (): void => {
     if (document.hidden) return;
-    this.#pace.stirred(performance.now());
-    if (this.#joined) void this.#poll();
+    this.pace.stirred(performance.now());
+    if (this.joined) void this.poll();
   };
 
-  readonly #onTick = (): void => {
-    if (this.#pace.due(document.hidden, performance.now())) void this.#poll();
+  private readonly onTick = (): void => {
+    if (this.pace.due(document.hidden, performance.now())) void this.poll();
   };
 
-  async #join(): Promise<void> {
+  private async join(): Promise<void> {
     try {
-      const reply = await this.#kind.join({ code: this.#code, token: this.#key });
-      if (this.#alive) this.#enter(reply);
+      const reply = await this.kind.join({ code: this.code, token: this.key });
+      if (this.alive) this.enter(reply);
     } catch (error) {
-      if (!this.#alive) return;
-      if (roomProblem(error) === 'notfound') await this.#lookElsewhere();
-      else this.#fail(error, true);
+      if (!this.alive) return;
+      if (roomProblem(error) === 'notfound') await this.lookElsewhere();
+      else this.fail(error, true);
     }
   }
 
-  #enter(reply: { token: string } | { spectator: true }): void {
+  private enter(reply: { token: string } | { spectator: true }): void {
     if ('token' in reply) {
-      this.#key = reply.token;
-      this.#page.onSaved(saveToken(this.#code, this.#key));
+      this.key = reply.token;
+      this.page.onSaved(saveToken(this.code, this.key));
     } else {
       // Spectators only need an in-memory key while polling.
-      forgetToken(this.#code, this.#key);
+      forgetToken(this.code, this.key);
     }
-    this.#page.onKey(this.#key);
-    this.#joined = true;
-    this.#interval = setInterval(this.#onTick, TICK_MS);
-    void this.#poll();
+    this.page.onKey(this.key);
+    this.joined = true;
+    this.interval = setInterval(this.onTick, TICK_MS);
+    void this.poll();
   }
 
   /** Codes are shared. Only two explicit misses mean the room is gone. */
-  async #lookElsewhere(): Promise<void> {
-    const { path, read } = this.#kind.other;
+  private async lookElsewhere(): Promise<void> {
+    const { path, read } = this.kind.other;
     try {
-      await read(this.#code, null);
-      if (this.#alive) this.#page.onOtherKind(path);
+      await read(this.code, null);
+      if (this.alive) this.page.onOtherKind(path);
     } catch (error) {
-      this.#fail(error, true);
+      this.fail(error, true);
     }
   }
 
-  async #poll(): Promise<void> {
-    if (!this.#alive || this.#reading || this.#page.isActing()) return;
-    this.#reading = true;
-    this.#pace.asked(performance.now());
+  private async poll(): Promise<void> {
+    if (!this.alive || this.reading || this.page.isActing()) return;
+    this.reading = true;
+    this.pace.asked(performance.now());
     try {
-      const room = await this.#kind.read(this.#code, this.#key);
-      if (this.#alive) {
-        this.#page.onRoom(room);
-        this.#page.onProblem(null);
+      const room = await this.kind.read(this.code, this.key);
+      if (this.alive) {
+        this.page.onRoom(room);
+        this.page.onProblem(null);
       }
     } catch (error) {
-      this.#fail(error, false);
+      this.fail(error, false);
     } finally {
-      this.#reading = false;
+      this.reading = false;
     }
   }
 
-  #fail(error: unknown, whileJoining: boolean): void {
-    if (!this.#alive) return;
+  private fail(error: unknown, whileJoining: boolean): void {
+    if (!this.alive) return;
     const problem = roomProblem(error);
-    this.#page.onProblem(problem);
+    this.page.onProblem(problem);
     if (problem === 'network') {
-      if (whileJoining) this.#retry = setTimeout(() => void this.#join(), RETRY_MS);
+      if (whileJoining) this.retry = setTimeout(() => void this.join(), RETRY_MS);
       return;
     }
     // Stop on a confirmed expiry or explicit shutdown. Disabled rooms may reopen.
-    this.#alive = false;
-    clearInterval(this.#interval);
-    if (problem === 'notfound') forgetToken(this.#code, this.#key);
+    this.alive = false;
+    clearInterval(this.interval);
+    if (problem === 'notfound') forgetToken(this.code, this.key);
   }
 }

@@ -14,22 +14,22 @@ const TIP_MARGIN_PX = 16;
 const within = (value: number, lowest: number, highest: number) => Math.max(lowest, Math.min(value, highest));
 
 export class DiagramOverlay {
-  readonly #figure: HTMLElement;
+  private readonly figure: HTMLElement;
 
   constructor(figure: HTMLElement) {
-    this.#figure = figure;
+    this.figure = figure;
   }
 
   /** Where an element is, measured from inside the diagram's border, where absolute children start. */
-  #boxOf(element: Element): DOMRect {
-    const figure = this.#figure.getBoundingClientRect();
+  private boxOf(element: Element): DOMRect {
+    const figure = this.figure.getBoundingClientRect();
     const { left, top, width, height } = element.getBoundingClientRect();
-    const [x, y] = [figure.left + this.#figure.clientLeft, figure.top + this.#figure.clientTop];
+    const [x, y] = [figure.left + this.figure.clientLeft, figure.top + this.figure.clientTop];
     return new DOMRect(left - x, top - y, width, height);
   }
 
   placeRing(ring: HTMLElement, icon: HTMLElement): void {
-    const { x, y, width, height } = this.#boxOf(icon);
+    const { x, y, width, height } = this.boxOf(icon);
     ring.dataset.round = icon.closest('.link, .loop') ? '1' : '';
     const scale = (width + 2 * RING_MARGIN_PX) / RING_PX;
     ring.style.transform = `translate3d(${x + width / 2}px, ${y + height / 2}px, 0) scale(${scale})`;
@@ -37,12 +37,12 @@ export class DiagramOverlay {
 
   /** Below the box if there is room, else above it. */
   placeBubble(bubble: HTMLElement, box: Element): void {
-    const { x, top, bottom, width } = this.#boxOf(box);
+    const { x, top, bottom, width } = this.boxOf(box);
     const { offsetWidth, offsetHeight } = bubble;
     const center = x + width / 2;
-    const left = within(center - offsetWidth / 2, EDGE_PX, this.#figure.clientWidth - offsetWidth - EDGE_PX);
+    const left = within(center - offsetWidth / 2, EDGE_PX, this.figure.clientWidth - offsetWidth - EDGE_PX);
     const below = bottom + BUBBLE_GAP_PX;
-    const fits = below + offsetHeight <= this.#figure.clientHeight;
+    const fits = below + offsetHeight <= this.figure.clientHeight;
     bubble.dataset.side = fits ? 'below' : 'above';
     const tip = within(center - left, TIP_MARGIN_PX, offsetWidth - TIP_MARGIN_PX);
     bubble.style.setProperty('--tip', `${tip}px`);

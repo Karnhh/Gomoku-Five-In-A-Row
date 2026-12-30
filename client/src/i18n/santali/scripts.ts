@@ -66,11 +66,11 @@ interface Vowels {
 
 /** A script of India: a consonant has a vowel of its own, which other signs replace and one takes away. */
 class NeighborScript {
-  readonly #consonants: ReadonlyMap<string, string>;
-  readonly #breathed: ReadonlyMap<string, string>;
-  readonly #checked: ReadonlyMap<string, string>;
-  readonly #vowels: Vowels;
-  readonly #marks: { silent: string; nasal: string; open: string };
+  private readonly consonants: ReadonlyMap<string, string>;
+  private readonly breathed: ReadonlyMap<string, string>;
+  private readonly checked: ReadonlyMap<string, string>;
+  private readonly vowels: Vowels;
+  private readonly marks: { silent: string; nasal: string; open: string };
 
   constructor(rows: {
     consonants: string;
@@ -80,39 +80,38 @@ class NeighborScript {
     signs: string;
     marks: string;
   }) {
-    this.#consonants = inRows('ᱛ ᱜ ᱝ ᱞ ᱠ ᱡ ᱢ ᱣ ᱥ ᱦ ᱧ ᱨ ᱪ ᱫ ᱬ ᱭ ᱯ ᱰ ᱱ ᱲ ᱴ ᱵ ᱶ', rows.consonants);
-    this.#breathed = inRows('ᱠ ᱜ ᱪ ᱡ ᱴ ᱰ ᱛ ᱫ ᱯ ᱵ ᱲ', rows.breathed);
-    this.#checked = inRows('ᱜ ᱡ ᱫ ᱵ', rows.checked);
-    this.#vowels = {
+    this.consonants = inRows('ᱛ ᱜ ᱝ ᱞ ᱠ ᱡ ᱢ ᱣ ᱥ ᱦ ᱧ ᱨ ᱪ ᱫ ᱬ ᱭ ᱯ ᱰ ᱱ ᱲ ᱴ ᱵ ᱶ', rows.consonants);
+    this.breathed = inRows('ᱠ ᱜ ᱪ ᱡ ᱴ ᱰ ᱛ ᱫ ᱯ ᱵ ᱲ', rows.breathed);
+    this.checked = inRows('ᱜ ᱡ ᱫ ᱵ', rows.checked);
+    this.vowels = {
       letters: inRows('ᱚ ᱟ ᱤ ᱩ ᱮ ᱳ', rows.letters),
       signs: inRows('ᱟ ᱤ ᱩ ᱮ ᱳ', rows.signs).set('ᱚ', ''),
     };
     const [silent, nasal, open = ''] = rows.marks.split(' ');
-    this.#marks = { silent, nasal, open };
+    this.marks = { silent, nasal, open };
   }
 
   spell(text: string): string {
-    return digits(text.replace(WORD, (word) => this.#word(soundsOf(word))));
+    return digits(text.replace(WORD, (word) => this.word(soundsOf(word))));
   }
 
-  #word(sounds: readonly Sound[]): string {
-    return sounds.map((sound, i) => this.#sound(sound, sounds[i - 1], sounds[i + 1])).join('');
+  private word(sounds: readonly Sound[]): string {
+    return sounds.map((sound, i) => this.sound(sound, sounds[i - 1], sounds[i + 1])).join('');
   }
 
-  #sound(sound: Sound, before?: Sound, next?: Sound): string {
+  private sound(sound: Sound, before?: Sound, next?: Sound): string {
     const { letter, isBreathed, isNasal, isOpen, isChecked } = sound;
     if (isVowel(letter)) {
       const isSign = before && !isVowel(before.letter) && !before.isChecked;
-      const vowel = signFor(letter, isSign ? this.#vowels.signs : this.#vowels.letters);
-      return vowel + (isOpen ? this.#marks.open : '') + (isNasal ? this.#marks.nasal : '');
+      const vowel = signFor(letter, isSign ? this.vowels.signs : this.vowels.letters);
+      return vowel + (isOpen ? this.marks.open : '') + (isNasal ? this.marks.nasal : '');
     }
-    if (isChecked) return signFor(letter, this.#checked);
-    const known = isBreathed ? this.#breathed.get(letter) : undefined;
+    if (isChecked) return signFor(letter, this.checked);
+    const known = isBreathed ? this.breathed.get(letter) : undefined;
     const consonant =
-      known ??
-      signFor(letter, this.#consonants) + (isBreathed ? this.#marks.silent + signFor('ᱦ', this.#consonants) : '');
+      known ?? signFor(letter, this.consonants) + (isBreathed ? this.marks.silent + signFor('ᱦ', this.consonants) : '');
     // at the end of a word everybody knows that no vowel follows
-    return consonant + (next && !isVowel(next.letter) ? this.#marks.silent : '');
+    return consonant + (next && !isVowel(next.letter) ? this.marks.silent : '');
   }
 }
 

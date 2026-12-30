@@ -15,56 +15,56 @@ const NARROW_LISTS = [
 
 /** Whether the names and the words under them fit into the cards of a list. */
 class CardTexts {
-  readonly #list: HTMLElement;
-  readonly #cards: HTMLElement[];
+  private readonly list: HTMLElement;
+  private readonly cards: HTMLElement[];
   readonly names: HTMLElement[];
-  readonly #notes: HTMLElement[];
-  readonly #range = document.createRange();
+  private readonly notes: HTMLElement[];
+  private readonly range = document.createRange();
   /**
    * The room for which the texts turned out too long. Both marks resize the names themselves, so
    * without this Safari 18 measures again, still sees the smaller names and flips back, forever.
    */
-  #shortOf = '';
+  private shortOf = '';
 
   constructor(list: HTMLElement) {
     const all = (selector: string) => [...list.querySelectorAll<HTMLElement>(selector)];
-    this.#list = list;
-    this.#cards = all('.player');
+    this.list = list;
+    this.cards = all('.player');
     this.names = all('.player-info b');
-    this.#notes = all('.player-info .muted');
+    this.notes = all('.player-info .muted');
   }
 
   get all(): HTMLElement[] {
-    return [...this.names, ...this.#notes];
+    return [...this.names, ...this.notes];
   }
 
-  get #room(): string {
-    return `${this.#list.clientWidth}x${window.innerHeight}`;
+  private get room(): string {
+    return `${this.list.clientWidth}x${window.innerHeight}`;
   }
 
   /** There is another room than the one that was too small. */
   get isWorthMeasuring(): boolean {
-    return this.#shortOf !== this.#room;
+    return this.shortOf !== this.room;
   }
 
   readonly measure = (): void => {
-    const { dataset, clientWidth } = this.#list;
+    const { dataset, clientWidth } = this.list;
     delete dataset.tight;
     delete dataset.small;
-    const lacking = this.#lacking();
+    const lacking = this.lacking();
     if (lacking) dataset[lacking] = NARROW_LISTS.find(({ upTo }) => clientWidth <= upTo)?.mark ?? '';
-    this.#shortOf = lacking ? this.#room : '';
+    this.shortOf = lacking ? this.room : '';
   };
 
   /** What does not fit: a name, or only a word under one. */
-  #lacking(): 'tight' | 'small' | null {
-    if (this.#cards.some((card) => card.offsetWidth < NARROW) || this.names.some(this.#isCut)) return 'tight';
-    return this.#notes.some(this.#isCut) ? 'small' : null;
+  private lacking(): 'tight' | 'small' | null {
+    if (this.cards.some((card) => card.offsetWidth < NARROW) || this.names.some(this.isCut)) return 'tight';
+    return this.notes.some(this.isCut) ? 'small' : null;
   }
 
-  readonly #isCut = (line: HTMLElement): boolean => {
-    this.#range.selectNodeContents(line);
-    return this.#range.getBoundingClientRect().width > line.getBoundingClientRect().width + HARDLY_PX;
+  private readonly isCut = (line: HTMLElement): boolean => {
+    this.range.selectNodeContents(line);
+    return this.range.getBoundingClientRect().width > line.getBoundingClientRect().width + HARDLY_PX;
   };
 }
 

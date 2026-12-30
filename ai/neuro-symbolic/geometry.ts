@@ -154,30 +154,30 @@ const isOnGrid = (coordinate: number) => coordinate > -HALF_SQUARE && coordinate
 class StonePlacer {
   readonly stones: PlacedStone[] = [];
   readonly errors: string[] = [];
-  readonly #toGrid: (p: Point) => XY;
+  private readonly toGrid: (p: Point) => XY;
 
   constructor(toGrid: (p: Point) => XY) {
-    this.#toGrid = toGrid;
+    this.toGrid = toGrid;
   }
 
   place(color: Player, point: Point): void {
-    const [x, y] = this.#toGrid(point);
+    const [x, y] = this.toGrid(point);
     const [col, row] = [Math.round(x), Math.round(y)];
     const stone: PlacedStone = { color, point, cell: idx(row, col), offset: Math.hypot(x - col, y - row) };
-    const error = isOnGrid(x) && isOnGrid(y) ? this.#problemOf(stone) : this.#outside(stone);
+    const error = isOnGrid(x) && isOnGrid(y) ? this.problemOf(stone) : this.outside(stone);
     if (error) this.errors.push(error);
     else this.stones.push(stone);
   }
 
-  #outside(stone: PlacedStone): string {
-    return `The ${this.#name(stone)} is outside the grid. Leave out stones that are not on the grid, or check the corners.`;
+  private outside(stone: PlacedStone): string {
+    return `The ${this.name(stone)} is outside the grid. Leave out stones that are not on the grid, or check the corners.`;
   }
 
-  #problemOf(stone: PlacedStone): string | null {
+  private problemOf(stone: PlacedStone): string | null {
     const label = cellLabel(stone.cell);
     if (stone.offset > MAX_OFFSET)
       return (
-        `The ${this.#name(stone)} is between intersections (the nearest is ${label}, ${stone.offset.toFixed(2)} of a square away). ` +
+        `The ${this.name(stone)} is between intersections (the nearest is ${label}, ${stone.offset.toFixed(2)} of a square away). ` +
         'Stones sit exactly on intersections: check where this stone is, and whether the corners are the corners of the grid.'
       );
     const other = this.stones.find(({ cell }) => cell === stone.cell);
@@ -186,7 +186,7 @@ class StonePlacer {
     return null;
   }
 
-  #name({ color, point }: PlacedStone): string {
+  private name({ color, point }: PlacedStone): string {
     return `${color === BLACK ? 'black' : 'white'} stone at ${where(point)}`;
   }
 }

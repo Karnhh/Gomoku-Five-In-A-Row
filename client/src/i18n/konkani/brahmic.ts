@@ -33,30 +33,30 @@ type Foreign = ReadonlyMap<string, readonly [sign: string, letter: string]>;
 
 /** A script whose letters stand in the order of Devanagari, so far behind them. */
 class SisterScript {
-  readonly #distance: number;
-  readonly #foreign: Foreign;
-  readonly #finish: (written: string) => string;
+  private readonly distance: number;
+  private readonly foreign: Foreign;
+  private readonly finish: (written: string) => string;
 
   constructor(distance: number, foreign: Foreign, finish = (written: string) => written) {
-    this.#distance = distance;
-    this.#foreign = foreign;
-    this.#finish = finish;
+    this.distance = distance;
+    this.foreign = foreign;
+    this.finish = finish;
   }
 
   /** Every word as it is spoken, in Devanagari with the marks of the other script, then moved to its block. */
   write(text: string): string {
     return text.replace(WORD, (word) => {
-      const written = spoken(word).map((syllable, i, all) => this.#syllable(syllable, all[i + 1], all[i + 2]));
-      return moved(this.#finish(written.join('')), this.#distance);
+      const written = spoken(word).map((syllable, i, all) => this.syllable(syllable, all[i + 1], all[i + 2]));
+      return moved(this.finish(written.join('')), this.distance);
     });
   }
 
-  #syllable(syllable: Syllable, next?: Syllable, after?: Syllable): string {
+  private syllable(syllable: Syllable, next?: Syllable, after?: Syllable): string {
     const consonants = syllable.consonants.replaceAll('ऱ', 'र');
     const heard = syllable.vowel;
     if (heard === null) return consonants + SILENT;
     const vowel = shortened(syllable, next, after)[heard] ?? heard;
-    const [sign, letter] = this.#foreign.get(heard) ?? [vowel, LETTER_OF_SIGN[vowel]];
+    const [sign, letter] = this.foreign.get(heard) ?? [vowel, LETTER_OF_SIGN[vowel]];
     return consonants + (consonants ? sign : letter) + (syllable.nasal ? DOT : '');
   }
 }

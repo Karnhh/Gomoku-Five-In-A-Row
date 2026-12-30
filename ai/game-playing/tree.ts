@@ -40,6 +40,7 @@ type Bounds = { alpha: number; beta: number };
 /** The "move" that leads to the root. */
 const NO_MOVE = -1;
 
+/** A node without children that is on no best line yet. */
 const node = <V extends number | null>(move: number, ply: number, value: V): TreeNode & { value: V } => ({
   move,
   ply,
@@ -50,29 +51,41 @@ const node = <V extends number | null>(move: number, ply: number, value: V): Tre
   children: [],
 });
 
+/** The child that a node has its value from. */
+const nextOnBestLine = (parent: TreeNode): TreeNode | undefined =>
+  parent.children.find((child) => !child.pruned && child.value === parent.value);
+
 /** Searches a small tree with α–β, and keeps the moves it never looked at as pruned leaves. */
 class TreeBuilder {
-  evaluated = 0;
-  pruned = 0;
-  readonly #position: Position;
-  readonly #rootPlayer: Player;
-  readonly #width: number;
+  private evaluated = 0;
+  private pruned = 0;
+  private readonly position: Position;
+  private readonly rootPlayer: Player;
+  private readonly width: number;
 
   constructor(position: Position, width: number) {
-    this.#position = position;
-    this.#rootPlayer = position.side;
-    this.#width = width;
+    this.position = position;
+    this.rootPlayer = position.side;
+    this.width = width;
+  }
+
+  /** The tree `depth` plies deep, with its best line marked. */
+  build(depth: number): SubTree {
+    const root = this.grow(NO_MOVE, 0, depth, { alpha: -INF, beta: INF });
+    for (let next: TreeNode | undefined = root; next; next = nextOnBestLine(next)) next.best = true;
+    const { evaluated, pruned } = this;
+    return { root, evaluated, pruned, leaves: evaluated + pruned };
   }
 
   /** The node reached by `move`, with `depth` plies below it. */
-  grow(move: number, ply: number, depth: number, bounds: Bounds): SearchedNode {
-    if (depth === 0) return this.#leaf(move, ply);
-    const isMax = this.#isMax();
+  private grow(move: number, ply: number, depth: number, bounds: Bounds): SearchedNode {
+    if (depth === 0) return this.leaf(move, ply);
+    const isMax = this.isMax();
     let { alpha, beta } = bounds;
     let best = isMax ? -INF : INF;
-    const children = this.#position.candidates(this.#width).map((cell) => {
-      if (alpha >= beta) return this.#skipped(cell, ply + 1);
-      const child = this.#reply(cell, ply + 1, depth - 1, { alpha, beta });
+    const children = this.position.candidates(this.width).map((cell) => {
+      if (alpha >= beta) return this.skipped(cell, ply + 1);
+      const child = this.reply(cell, ply + 1, depth - 1, { alpha, beta });
       best = isMax ? Math.max(best, child.value) : Math.min(best, child.value);
       if (isMax) alpha = Math.max(alpha, best);
       else beta = Math.min(beta, best);
@@ -81,38 +94,38 @@ class TreeBuilder {
     return { ...node(move, ply, children.length ? best : 0), children };
   }
 
-  #isMax(): boolean {
-    return this.#position.side === this.#rootPlayer;
+  /** Is it the turn of the root player, who looks for the highest value? */
+  private isMax(): boolean {
+    return this.position.side === this.rootPlayer;
   }
 
-  #leaf(move: number, ply: number): SearchedNode {
+  /** A node that is not looked into any further: its value is the static evaluation. */
+  private leaf(move: number, ply: number): SearchedNode {
     this.evaluated++;
-    const value = this.#position.evaluate();
-    return node(move, ply, this.#isMax() ? value : -value);
+    const value = this.position.evaluate();
+    return node(move, ply, this.isMax() ? value : -value);
   }
 
-  #skipped(move: number, ply: number): TreeNode {
+  /** A move that α–β had no need to look at. */
+  private skipped(move: number, ply: number): TreeNode {
     this.pruned++;
     return { ...node(move, ply, null), pruned: true };
   }
 
-  #reply(cell: number, ply: number, depth: number, bounds: Bounds): SearchedNode {
-    const isMax = this.#isMax();
-    const player = this.#position.side;
-    this.#position.make(cell);
+  /** The node after playing `cell`: a win, or a tree of its own. */
+  private reply(cell: number, ply: number, depth: number, bounds: Bounds): SearchedNode {
+    const isMax = this.isMax();
+    const player = this.position.side;
+    this.position.make(cell);
     let child: SearchedNode;
-    if (this.#position.isWinAt(cell, player)) {
+    if (this.position.isWinAt(cell, player)) {
       this.evaluated++;
       child = { ...node(cell, ply, isMax ? WIN - ply : ply - WIN), win: true };
     } else child = this.grow(cell, ply, depth, bounds);
-    this.#position.unmake(cell);
+    this.position.unmake(cell);
     return child;
   }
 }
-
-/** The child that a node has its value from. */
-const nextOnBestLine = (parent: TreeNode): TreeNode | undefined =>
-  parent.children.find((child) => !child.pruned && child.value === parent.value);
 
 /**
  * Build the top of the game tree from a position: `depth` plies, `width` moves
@@ -120,11 +133,7 @@ const nextOnBestLine = (parent: TreeNode): TreeNode | undefined =>
  * are kept in the tree and flagged as pruned so the view can show them.
  */
 export function buildTree(board: Board, turn: Player, width: number, depth = 2): SubTree {
-  const builder = new TreeBuilder(new Position(board, turn), width);
-  const root = builder.grow(NO_MOVE, 0, depth, { alpha: -INF, beta: INF });
-  for (let next: TreeNode | undefined = root; next; next = nextOnBestLine(next)) next.best = true;
-  const { evaluated, pruned } = builder;
-  return { root, evaluated, pruned, leaves: evaluated + pruned };
+  return new TreeBuilder(new Position(board, turn), width).build(depth);
 }
 
 /** Eval feature counts for both colors, for the explanation widgets. */

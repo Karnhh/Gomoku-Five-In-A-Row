@@ -61,66 +61,66 @@ const isVowel = (sound: string | undefined): boolean => sound !== undefined && s
 
 /** Words that follow each other without a mark between them. */
 class Phrase {
-  #written = '';
+  private written = '';
   /** How many letters stand below each other at the end. */
-  #stack = 0;
+  private stack = 0;
 
   constructor(words: readonly string[]) {
-    for (const word of words) this.#add([...word]);
+    for (const word of words) this.add([...word]);
   }
 
   /** A consonant at the end of the phrase shows that it has no vowel. */
   toString(): string {
-    return this.#written;
+    return this.written;
   }
 
-  #add(sounds: string[]): void {
+  private add(sounds: string[]): void {
     // a word that begins with a vowel is written with an h, and one inside a word too
     const letters = sounds.flatMap((sound, i) =>
       isVowel(sound) && (!i || isVowel(sounds[i - 1])) ? ['h', sound] : sound,
     );
-    const hangs = this.#written.endsWith(SILENT);
-    if (this.#written && !hangs) this.#written += BREAK;
-    if (hangs) this.#written = this.#written.replace(/.᭄$/u, `${BREAK}$&`);
+    const hangs = this.written.endsWith(SILENT);
+    if (this.written && !hangs) this.written += BREAK;
+    if (hangs) this.written = this.written.replace(/.᭄$/u, `${BREAK}$&`);
     letters.forEach((sound, i) => {
       const [before, next] = [letters[i - 1], letters[i + 1]];
-      if (isVowel(sound)) this.#vowel(before, sound);
-      else if (sound in CLOSING && isVowel(before) && !isVowel(next)) this.#close(CLOSING[sound]);
-      else this.#consonant(sound, isVowel(next));
+      if (isVowel(sound)) this.vowel(before, sound);
+      else if (sound in CLOSING && isVowel(before) && !isVowel(next)) this.close(CLOSING[sound]);
+      else this.consonant(sound, isVowel(next));
     });
   }
 
-  #consonant(sound: string, hasVowel: boolean): void {
+  private consonant(sound: string, hasVowel: boolean): void {
     if (!(sound in LETTERS)) throw new Error(`No Balinese letter for ${sound}`);
-    this.#makeRoomFor(sound);
-    this.#written += LETTERS[sound] + (hasVowel ? '' : SILENT);
+    this.makeRoomFor(sound);
+    this.written += LETTERS[sound] + (hasVowel ? '' : SILENT);
   }
 
   /** Counts the letters below each other. A third one starts a new stack, but r, y and w fit below any. */
-  #makeRoomFor(sound: string): void {
-    const isBelow = this.#written.endsWith(SILENT);
-    if (!isBelow) this.#stack = 1;
+  private makeRoomFor(sound: string): void {
+    const isBelow = this.written.endsWith(SILENT);
+    if (!isBelow) this.stack = 1;
     else if (/[ryw]/.test(sound)) return;
-    else if (this.#stack > 1) {
-      this.#written = this.#unstacked();
-      this.#stack = 2;
-    } else this.#stack++;
+    else if (this.stack > 1) {
+      this.written = this.unstacked();
+      this.stack = 2;
+    } else this.stack++;
   }
 
   /** The first two of three letters come apart. */
-  #unstacked(): string {
-    return this.#written.replace(/᭄(?=.᭄$)/u, SILENT + UNSTACKED);
+  private unstacked(): string {
+    return this.written.replace(/᭄(?=.᭄$)/u, SILENT + UNSTACKED);
   }
 
-  #vowel(consonant: string, vowel: string): void {
+  private vowel(consonant: string, vowel: string): void {
     const own = vowel === 'e' && WITH_E[consonant];
-    if (!own) this.#written += VOWELS[vowel];
-    else if (this.#written.endsWith(SILENT + LETTERS[consonant])) this.#written = this.#written.slice(0, -2) + own[1];
-    else this.#written = this.#written.slice(0, -1) + own[0];
+    if (!own) this.written += VOWELS[vowel];
+    else if (this.written.endsWith(SILENT + LETTERS[consonant])) this.written = this.written.slice(0, -2) + own[1];
+    else this.written = this.written.slice(0, -1) + own[0];
   }
 
-  #close(sign: string): void {
-    this.#written += sign;
+  private close(sign: string): void {
+    this.written += sign;
   }
 }
 

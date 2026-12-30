@@ -67,22 +67,22 @@ async function textOf(res: Response): Promise<string> {
  * asked again at once without it, and remembered, so no model is lost over it.
  */
 class GeminiClient {
-  readonly #apiKey: string;
-  readonly #options: GeminiOptions;
-  readonly #refusesSchema = new Set<string>();
+  private readonly apiKey: string;
+  private readonly options: GeminiOptions;
+  private readonly refusesSchema = new Set<string>();
 
   constructor(apiKey: string, options: GeminiOptions) {
-    this.#apiKey = apiKey;
-    this.#options = options;
+    this.apiKey = apiKey;
+    this.options = options;
   }
 
   /** Walks the model list; if every model is busy, waits a moment and walks it once more before giving up. */
   async answer(question: Question): Promise<ModelReply> {
     let lastStatus: number = HTTP.unavailable;
     for (let round = 0; round < ROUNDS; round++) {
-      if (round > 0) await wait(this.#options.pauseMs, undefined, { signal: question.signal });
-      for (const model of this.#options.models) {
-        const reply = await this.#ask(model, question);
+      if (round > 0) await wait(this.options.pauseMs, undefined, { signal: question.signal });
+      for (const model of this.options.models) {
+        const reply = await this.ask(model, question);
         if ('text' in reply) return reply;
         lastStatus = reply.busy;
       }
@@ -94,10 +94,10 @@ class GeminiClient {
   }
 
   /** One model's answer, or the status that says it is busy. */
-  async #ask(model: string, question: Question): Promise<{ text: string; model: string } | { busy: number }> {
+  private async ask(model: string, question: Question): Promise<{ text: string; model: string } | { busy: number }> {
     let status: number;
     try {
-      const res = await this.#send(model, question);
+      const res = await this.send(model, question);
       if (res.ok) return { text: await textOf(res), model };
       await res.body?.cancel();
       ({ status } = res);
@@ -109,22 +109,22 @@ class GeminiClient {
     throw new VisionError(HTTP.badGateway, 'the picture-reading service refused the request');
   }
 
-  async #send(model: string, { messages, format, signal }: Question): Promise<Response> {
-    const schema = format && !this.#refusesSchema.has(model) ? { response_format: format } : undefined;
-    const res = await this.#post({ model, messages, ...schema }, signal);
+  private async send(model: string, { messages, format, signal }: Question): Promise<Response> {
+    const schema = format && !this.refusesSchema.has(model) ? { response_format: format } : undefined;
+    const res = await this.post({ model, messages, ...schema }, signal);
     if (!schema || res.status !== HTTP.badRequest) return res;
     await res.body?.cancel();
-    this.#refusesSchema.add(model);
-    return this.#post({ model, messages }, signal);
+    this.refusesSchema.add(model);
+    return this.post({ model, messages }, signal);
   }
 
-  #post(body: object, signal?: AbortSignal): Promise<Response> {
+  private post(body: object, signal?: AbortSignal): Promise<Response> {
     signal?.throwIfAborted();
-    const limit = AbortSignal.timeout(this.#options.timeoutMs);
-    return this.#options.fetchImpl(GEMINI.url, {
+    const limit = AbortSignal.timeout(this.options.timeoutMs);
+    return this.options.fetchImpl(GEMINI.url, {
       method: 'POST',
       redirect: 'error',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.#apiKey}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.apiKey}` },
       body: JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, limit]) : limit,
     });

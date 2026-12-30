@@ -38,11 +38,11 @@ const WINDOWS = ALL_CELLS.flatMap((cell) => DIRS.flatMap((direction) => windowFr
 
 /** Number of windows of five on the board (572). */
 export const WINDOW_COUNT = WINDOWS.length;
-/** WINDOW_CELLS[w * WIN_LENGTH + k]: the k-th point of window w. */
+/** WINDOW_CELLS[id * WIN_LENGTH + k]: the k-th point of the window with that id. */
 export const WINDOW_CELLS: readonly number[] = WINDOWS.flat();
-/** CELL_WINDOWS[cell]: every window that contains the point. */
+/** CELL_WINDOWS[cell]: the ids of all windows that contain the point. */
 export const CELL_WINDOWS: readonly number[][] = ALL_CELLS.map(() => []);
-WINDOWS.forEach((cells, w) => cells.forEach((cell) => CELL_WINDOWS[cell].push(w)));
+WINDOWS.forEach((cells, id) => cells.forEach((cell) => CELL_WINDOWS[cell].push(id)));
 
 /** How far from a stone a move is still worth a look. */
 const REACH = 2;

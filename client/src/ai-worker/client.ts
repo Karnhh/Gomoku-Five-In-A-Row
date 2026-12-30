@@ -36,32 +36,32 @@ function createWorker(): WorkerPort {
 
 /** One worker per client, created on the first search and recreated after a stop. */
 export class EngineClient {
-  #worker: WorkerPort | null = null;
-  readonly #jobs = new Map<number, Job>();
-  #nextId = 1;
-  readonly #createWorker: () => WorkerPort;
+  private worker: WorkerPort | null = null;
+  private readonly jobs = new Map<number, Job>();
+  private nextId = 1;
+  private readonly createWorker: () => WorkerPort;
 
   constructor(create: () => WorkerPort = createWorker) {
-    this.#createWorker = create;
+    this.createWorker = create;
   }
 
-  #ensure(): WorkerPort {
-    if (this.#worker) return this.#worker;
-    const worker = this.#createWorker();
-    this.#worker = worker;
+  private ensure(): WorkerPort {
+    if (this.worker) return this.worker;
+    const worker = this.createWorker();
+    this.worker = worker;
     worker.onmessage = ({ data }: MessageEvent<EngineReply>) => {
-      if (this.#worker !== worker) return;
-      const job = this.#jobs.get(data.id);
+      if (this.worker !== worker) return;
+      const job = this.jobs.get(data.id);
       if (!job) return;
       if (data.done) {
-        this.#jobs.delete(data.id);
+        this.jobs.delete(data.id);
         job.resolve({ status: 'finished', result: data.result });
       } else {
         job.onDepth?.(data.result);
       }
     };
     const fail = () => {
-      if (this.#worker === worker) this.#stop({ status: 'failed' });
+      if (this.worker === worker) this.stop({ status: 'failed' });
     };
     worker.onerror = fail;
     worker.onmessageerror = fail;
@@ -74,33 +74,33 @@ export class EngineClient {
     options: Partial<SearchOptions>,
     onDepth?: (r: SearchResult) => void,
   ): Promise<EngineOutcome> {
-    const id = this.#nextId++;
+    const id = this.nextId++;
     const request: EngineRequest = { id, question, options };
     return new Promise((resolve) => {
-      this.#jobs.set(id, { resolve, onDepth });
+      this.jobs.set(id, { resolve, onDepth });
       try {
-        this.#ensure().postMessage(request);
+        this.ensure().postMessage(request);
       } catch {
-        this.#stop({ status: 'failed' });
+        this.stop({ status: 'failed' });
       }
     });
   }
 
   /** Stop the worker and resolve every queued search as cancelled. */
   cancel(): void {
-    this.#stop({ status: 'cancelled' });
+    this.stop({ status: 'cancelled' });
   }
 
-  #stop(outcome: InterruptedSearch): void {
-    const worker = this.#worker;
-    this.#worker = null;
+  private stop(outcome: InterruptedSearch): void {
+    const worker = this.worker;
+    this.worker = null;
     if (worker) {
       worker.onmessage = null;
       worker.onmessageerror = null;
       worker.onerror = null;
       worker.terminate();
     }
-    for (const job of this.#jobs.values()) job.resolve(outcome);
-    this.#jobs.clear();
+    for (const job of this.jobs.values()) job.resolve(outcome);
+    this.jobs.clear();
   }
 }

@@ -18,22 +18,22 @@ export function signFor(letter: string, signs: ReadonlyMap<string, string>): str
 }
 
 export class LetterTable {
-  readonly #script: string;
-  readonly #letters: ReadonlyMap<string, string>;
+  private readonly script: string;
+  private readonly letters: ReadonlyMap<string, string>;
 
   /** Letters written like another one of the text are in `same`. */
   constructor(script: string, letters: Iterable<[string, string]>, same: Readonly<Record<string, string>> = {}) {
-    this.#script = script;
+    this.script = script;
     const table = new Map(letters);
     for (const [letter, like] of Object.entries(same)) table.set(letter, signFor(like, table));
-    this.#letters = table;
+    this.letters = table;
   }
 
   spell(word: string): string {
     return [...word]
       .map((letter) => {
-        const written = this.#letters.get(letter);
-        if (written === undefined) throw new Error(`No ${this.#script} letter for ${letter} in "${word}"`);
+        const written = this.letters.get(letter);
+        if (written === undefined) throw new Error(`No ${this.script} letter for ${letter} in "${word}"`);
         return written;
       })
       .join('');

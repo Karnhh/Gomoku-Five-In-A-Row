@@ -33,19 +33,19 @@ function closedHeight(details: HTMLDetailsElement, summary: HTMLElement): number
 }
 
 class DisclosureMotions {
-  readonly #running = new WeakMap<HTMLDetailsElement, Motion>();
+  private readonly running = new WeakMap<HTMLDetailsElement, Motion>();
 
   readonly onClick = (event: MouseEvent): void => {
     if (reducedMotion.matches || event.defaultPrevented) return;
     const pressed = pressedDetails(event.target);
     if (!pressed) return;
     event.preventDefault();
-    this.#toggle(pressed.details, pressed.summary);
+    this.toggle(pressed.details, pressed.summary);
   };
 
   /** Opens or closes, also halfway through the other. */
-  #toggle(details: HTMLDetailsElement, summary: HTMLElement): void {
-    const running = this.#running.get(details);
+  private toggle(details: HTMLDetailsElement, summary: HTMLElement): void {
+    const running = this.running.get(details);
     const from = heightOf(details);
     running?.animation.cancel();
     const isOpening = running ? running.isClosing : !details.open;
@@ -62,18 +62,18 @@ class DisclosureMotions {
       duration: DURATION_MS,
       easing: 'ease',
     });
-    this.#running.set(details, { animation, isClosing: !isOpening });
+    this.running.set(details, { animation, isClosing: !isOpening });
     animation.onfinish = () => {
       if (!isOpening) details.open = false;
-      this.#finish(details);
+      this.finish(details);
     };
     animation.oncancel = () => {
-      if (this.#running.get(details)?.animation === animation) this.#finish(details);
+      if (this.running.get(details)?.animation === animation) this.finish(details);
     };
   }
 
-  #finish(details: HTMLDetailsElement): void {
-    this.#running.delete(details);
+  private finish(details: HTMLDetailsElement): void {
+    this.running.delete(details);
     details.classList.remove('closing');
     details.style.removeProperty('overflow');
     details.style.removeProperty('box-sizing');

@@ -5,34 +5,34 @@ import type { Check } from './inPage.ts';
 class LineReader {
   readonly lines: string[] = [];
   readonly faults: string[] = [];
-  readonly #range = document.createRange();
-  #bottom = -Infinity;
-  #middle = -Infinity;
+  private readonly range = document.createRange();
+  private bottom = -Infinity;
+  private middle = -Infinity;
 
   read(node: Node): void {
     const text = node.textContent ?? '';
     let at = 0;
     let seen = 0; // where the last letter with a place of its own ended
     for (const letter of text) {
-      this.#range.setStart(node, at);
+      this.range.setStart(node, at);
       at += letter.length;
-      this.#range.setEnd(node, at);
-      const box = this.#range.getClientRects()[0] as DOMRect | undefined;
+      this.range.setEnd(node, at);
+      const box = this.range.getClientRects()[0] as DOMRect | undefined;
       if (!box?.width || !letter.trim()) continue;
-      if (this.#isBelow(box)) {
+      if (this.isBelow(box)) {
         this.lines.push('');
         // the letters of a Maya word make signs together, so a line never ends within one
         if (seen && /^[ʼａ-ｚ]+$/.test(text.slice(seen - 1, at)))
           this.faults.push(`a line ends within "${text.slice(0, at)}"`);
       }
-      [this.#bottom, this.#middle] = [box.bottom, box.top + box.height / 2];
+      [this.bottom, this.middle] = [box.bottom, box.top + box.height / 2];
       seen = at;
       this.lines[this.lines.length - 1] += letter;
     }
   }
 
-  #isBelow({ top, bottom }: DOMRect): boolean {
-    return top > this.#middle && bottom > this.#bottom + 4;
+  private isBelow({ top, bottom }: DOMRect): boolean {
+    return top > this.middle && bottom > this.bottom + 4;
   }
 }
 

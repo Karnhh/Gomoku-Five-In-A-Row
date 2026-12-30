@@ -113,15 +113,15 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 /** Collects what is wrong with an answer while its parts are read. */
 class AnswerParts {
   readonly errors: string[] = [];
-  readonly #answer: Record<string, unknown>;
+  private readonly answer: Record<string, unknown>;
 
   constructor(answer: Record<string, unknown>) {
-    this.#answer = answer;
+    this.answer = answer;
   }
 
   /** The four corners, or null if one of them is missing or no point. */
   corners(): Corners | null {
-    const { corners } = this.#answer;
+    const { corners } = this.answer;
     if (!isObject(corners)) {
       this.errors.push('The JSON has no "corners" object.');
       return null;
@@ -138,7 +138,7 @@ class AnswerParts {
   }
 
   stones(color: 'black' | 'white'): Point[] {
-    const list = this.#answer[color];
+    const list = this.answer[color];
     if (!Array.isArray(list)) {
       this.errors.push(`The JSON has no "${color}" list (use [] if there are no ${color} stones).`);
       return [];

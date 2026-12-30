@@ -51,29 +51,29 @@ export interface Habits extends Speech {
 }
 
 export class PopularLatin {
-  readonly #spoken: (word: string) => Syllable[];
-  readonly #consonants: Readonly<Record<string, string>>;
-  readonly #dotted: Readonly<Record<string, string>>;
-  readonly #meetings: Rules;
-  readonly #vowels: Readonly<Record<string, string>>;
+  private readonly spoken: (word: string) => Syllable[];
+  private readonly consonants: Readonly<Record<string, string>>;
+  private readonly dotted: Readonly<Record<string, string>>;
+  private readonly meetings: Rules;
+  private readonly vowels: Readonly<Record<string, string>>;
   /** At the end of a word and before another vowel. */
-  readonly #single: Readonly<Record<string, string>>;
-  readonly #words: Map<string, string>;
+  private readonly single: Readonly<Record<string, string>>;
+  private readonly words: Map<string, string>;
   /** The longest first. */
-  readonly #stems: [string, string][];
+  private readonly stems: [string, string][];
 
   constructor({ words, sounds, dotted, vowels, meetings = MEETINGS, ...speech }: Habits) {
-    this.#consonants = { ...CONSONANTS, ...sounds };
-    this.#dotted = { ...DOTTED, ...dotted };
-    this.#vowels = { ...VOWELS, ...vowels };
-    this.#single = vowels ?? SINGLE;
-    this.#meetings = meetings;
-    this.#spoken = speaker(speech);
+    this.consonants = { ...CONSONANTS, ...sounds };
+    this.dotted = { ...DOTTED, ...dotted };
+    this.vowels = { ...VOWELS, ...vowels };
+    this.single = vowels ?? SINGLE;
+    this.meetings = meetings;
+    this.spoken = speaker(speech);
     const entries = Object.entries({ ...englishWords, ...words }).map(
       ([word, spelled]) => [word.normalize('NFD'), spelled] as const,
     );
-    this.#words = new Map(entries);
-    this.#stems = entries
+    this.words = new Map(entries);
+    this.stems = entries
       .filter(([word]) => word.endsWith('*'))
       .map(([word, spelled]): [string, string] => [word.slice(0, -1), spelled])
       .sort(([a], [b]) => b.length - a.length);
@@ -83,36 +83,36 @@ export class PopularLatin {
   spell(text: string, english = ''): string {
     const written = text.normalize('NFD').replaceAll('।', '.');
     const capital = capitalsOf(written, english, '[ऀ-ॿ]');
-    return written.replace(WORD, (word, at: number) => capital(this.#wordOf(word), at));
+    return written.replace(WORD, (word, at: number) => capital(this.wordOf(word), at));
   }
 
-  #wordOf(word: string): string {
-    const known = this.#words.get(word);
+  private wordOf(word: string): string {
+    const known = this.words.get(word);
     if (known) return known;
-    const stem = this.#stems.find(([start]) => word.startsWith(start));
-    if (!stem) return this.#byRules(word);
+    const stem = this.stems.find(([start]) => word.startsWith(start));
+    if (!stem) return this.byRules(word);
     const [start, spelled] = stem;
     // the ending as it is spelled behind another syllable: "ਬੋਰਡਾਂ" boardan, "ਸਲਾਈਡਾਂ" slidan, "ক্যামেরার" camerar
     const [behind, sounds] = /^\p{M}/u.test(word.slice(start.length)) ? ['हह', 'hah'] : ['हहु', 'hahu'];
-    const ending = this.#byRules(behind + word.slice(start.length)).slice(sounds.length);
+    const ending = this.byRules(behind + word.slice(start.length)).slice(sounds.length);
     return (/^[aeiou]/.test(ending) ? spelled.replace(/e$/, '') : spelled) + ending;
   }
 
-  #byRules(word: string): string {
-    const syllables = this.#spoken(word);
+  private byRules(word: string): string {
+    const syllables = this.spoken(word);
     const written = syllables.map((syllable, i) => {
       const next: Syllable | undefined = syllables[i + 1];
       const { consonants, vowel, nasal } = syllable;
       const isLong = !!next?.consonants || (syllables.length === 1 && nasal); // हां haan
-      const sound = vowel === null ? '' : (!isLong && this.#single[vowel]) || this.#vowels[vowel];
+      const sound = vowel === null ? '' : (!isLong && this.single[vowel]) || this.vowels[vowel];
       const glide = next && !next.consonants && vowel === 'ी' ? 'y' : ''; // गोटीआं gotiyan
-      return this.#cluster(consonants) + sound + (nasal ? '~' : '') + glide;
+      return this.cluster(consonants) + sound + (nasal ? '~' : '') + glide;
     });
-    return applied(this.#meetings, written.join(''));
+    return applied(this.meetings, written.join(''));
   }
 
-  #cluster(consonants: string): string {
+  private cluster(consonants: string): string {
     const letters = consonants.match(/[^़्]़?/gu) ?? [];
-    return letters.map((letter) => (letter.length > 1 ? this.#dotted[letter[0]] : this.#consonants[letter])).join('');
+    return letters.map((letter) => (letter.length > 1 ? this.dotted[letter[0]] : this.consonants[letter])).join('');
   }
 }

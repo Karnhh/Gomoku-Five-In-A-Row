@@ -61,9 +61,9 @@ const NO_FOURS: ReadonlySet<number> = new Set<number>();
 
 /** Every player's own lines. */
 interface Lines {
-  /** score[p] = Σ weights of the windows only p can still complete */
+  /** score[player] = Σ weights of the windows only that player can still complete */
   score: number[];
-  /** fours[p] = the empty points that would give p five */
+  /** fours[player] = the empty points that would give that player five */
   fours: ReadonlySet<number>[];
 }
 
@@ -72,93 +72,99 @@ interface Lines {
  * turn order (which skips players who left). MAX is the player to move at the start.
  */
 export class MultiPosition extends SearchPosition {
-  /** counts[p][w] = stones of player p inside window w (index 0 unused) */
+  /** counts[player][id] = that player's stones inside a window (index 0 unused) */
   readonly counts: readonly Int8Array[];
-  /** total[w] = stones of anyone inside window w */
+  /** total[id] = stones of anyone inside a window */
   readonly total = new Int8Array(WINDOW_COUNT);
   side: number;
-  readonly #max: number;
+  /** the player we advise */
+  private readonly max: number;
   /** 1..n */
-  readonly #everyone: readonly number[];
-  /** #plays[p]: p still takes turns */
-  readonly #plays: readonly boolean[];
-  /** #next[p] = who moves after p (players who left are skipped) */
-  readonly #next: readonly number[];
-  /** #previous[p] = who moved before p */
-  readonly #previous: readonly number[];
+  private readonly everyone: readonly number[];
+  /** plays[player]: do they still take turns? */
+  private readonly plays: readonly boolean[];
+  /** next[player] = who moves after them (players who left are skipped) */
+  private readonly next: readonly number[];
+  /** previous[player] = who moved before them */
+  private readonly previous: readonly number[];
 
   constructor(board: Board, { players, turn, out = [] }: Seats) {
     super();
     this.side = turn;
-    this.#max = turn;
-    this.#everyone = Array.from({ length: players }, (_, i) => i + 1);
-    this.#plays = [NOBODY, ...this.#everyone].map((p) => p !== NOBODY && !out.includes(p));
-    this.counts = this.#plays.map(() => new Int8Array(WINDOW_COUNT));
-    this.#next = [NOBODY, ...this.#everyone.map((p) => nextActiveSeat(p, players, out))];
-    this.#previous = this.#next.map((_, p) => this.#everyone.find((q) => this.#plays[q] && this.#next[q] === p) ?? p);
+    this.max = turn;
+    this.everyone = Array.from({ length: players }, (_, i) => i + 1);
+    this.plays = [NOBODY, ...this.everyone].map((player) => player !== NOBODY && !out.includes(player));
+    this.counts = this.plays.map(() => new Int8Array(WINDOW_COUNT));
+    this.next = [NOBODY, ...this.everyone.map((player) => nextActiveSeat(player, players, out))];
+    this.previous = this.next.map(
+      (_, player) => this.everyone.find((before) => this.plays[before] && this.next[before] === player) ?? player,
+    );
     for (let cell = 0; cell < CELLS; cell++)
       if (this.counts[board[cell]] && board[cell] !== EMPTY) this.put(cell, board[cell]);
   }
 
-  private put(cell: number, p: number): void {
-    this.addStone(cell, p);
-    const counts = this.counts[p];
-    for (const w of CELL_WINDOWS[cell]) {
-      counts[w]++;
-      this.total[w]++;
+  private put(cell: number, player: number): void {
+    this.addStone(cell, player);
+    const counts = this.counts[player];
+    for (const id of CELL_WINDOWS[cell]) {
+      counts[id]++;
+      this.total[id]++;
     }
   }
 
   make(cell: number): void {
     this.put(cell, this.side);
-    this.side = this.#next[this.side];
+    this.side = this.next[this.side];
   }
 
   unmake(cell: number): void {
-    this.side = this.#previous[this.side];
+    this.side = this.previous[this.side];
     this.removeStone(cell);
     const counts = this.counts[this.side];
-    for (const w of CELL_WINDOWS[cell]) {
-      counts[w]--;
-      this.total[w]--;
+    for (const id of CELL_WINDOWS[cell]) {
+      counts[id]--;
+      this.total[id]--;
     }
   }
 
-  isWinAt(cell: number, p: number): boolean {
-    return completesFive(this.counts[p], cell);
+  isWinAt(cell: number, player: number): boolean {
+    return completesFive(this.counts[player], cell);
   }
 
   /** Everyone but MAX is on one team. */
-  allied(p: number, q: number): boolean {
-    return (p === this.#max) === (q === this.#max);
+  allied(one: number, another: number): boolean {
+    return (one === this.max) === (another === this.max);
   }
 
-  /** The only player who can still complete window w, or NOBODY. */
-  private owner(w: number): number {
-    const stones = this.total[w];
+  /** The only player who can still complete a window, or NOBODY. */
+  private owner(windowId: number): number {
+    const stones = this.total[windowId];
     if (stones === 0) return NOBODY;
     // a plain loop: this runs for every window of every leaf
-    for (let p = 1; p < this.counts.length; p++) if (this.counts[p][w] === stones) return this.#plays[p] ? p : NOBODY;
+    for (let player = 1; player < this.counts.length; player++) {
+      if (this.counts[player][windowId] === stones) return this.plays[player] ? player : NOBODY;
+    }
     return NOBODY;
   }
 
+  /** Counts the lines of every player at once. */
   lineScores(): Lines {
     const score = new Array<number>(this.counts.length).fill(0);
     // a set is made only for a player who has a four (rare), since Eval runs at every leaf
     const fours = new Array<ReadonlySet<number>>(this.counts.length).fill(NO_FOURS);
-    for (let w = 0; w < WINDOW_COUNT; w++) {
-      const p = this.owner(w);
-      if (p === NOBODY) continue;
-      const stones = this.total[w];
-      score[p] += EVAL_WEIGHTS[stones];
-      if (stones === FOUR) fours[p] = new Set(fours[p]).add(this.gapIn(w));
+    for (let id = 0; id < WINDOW_COUNT; id++) {
+      const player = this.owner(id);
+      if (player === NOBODY) continue;
+      const stones = this.total[id];
+      score[player] += EVAL_WEIGHTS[stones];
+      if (stones === FOUR) fours[player] = new Set(fours[player]).add(this.gapIn(id));
     }
     return { score, fours };
   }
 
   evaluate(): number {
-    const score = this.evaluateFor(this.#max);
-    return this.side === this.#max ? score : -score;
+    const score = this.evaluateFor(this.max);
+    return this.side === this.max ? score : -score;
   }
 
   /** Static evaluation for one player: its lines against those of the most dangerous other one. */
@@ -167,19 +173,19 @@ export class MultiPosition extends SearchPosition {
     const settled = this.settledByFours(me, fours);
     if (settled !== null) return settled;
     let worst = 0;
-    for (const p of this.#everyone) if (p !== me && score[p] > worst) worst = score[p];
+    for (const player of this.everyone) if (player !== me && score[player] > worst) worst = score[player];
     return score[me] - worst;
   }
 
   /** The score if fours decide the game by turn order (see the top of the file), or null. */
   private settledByFours(me: number, fours: Lines['fours']): number | null {
     let blockers = 0;
-    for (let p = this.side; p !== me && blockers < this.#everyone.length; p = this.#next[p]) {
-      if (fours[p].size) return -FOUR_TO_MOVE;
+    for (let player = this.side; player !== me && blockers < this.everyone.length; player = this.next[player]) {
+      if (fours[player].size) return -FOUR_TO_MOVE;
       blockers++;
     }
     if (fours[me].size > blockers) return FOUR_TO_MOVE;
-    const threats = new Set(this.#everyone.flatMap((p) => (p === me ? [] : [...fours[p]])));
+    const threats = new Set(this.everyone.flatMap((player) => (player === me ? [] : [...fours[player]])));
     return threats.size >= TOO_MANY_THREATS ? DOUBLE_FOUR_AGAINST : null;
   }
 
@@ -187,10 +193,10 @@ export class MultiPosition extends SearchPosition {
   quick(cell: number): number {
     const own = this.counts[this.side];
     let score = 0;
-    for (const w of CELL_WINDOWS[cell]) {
-      const stones = this.total[w];
-      if (stones === own[w]) score += ATTACK[stones];
-      else if (this.owner(w) !== NOBODY) score += DEFEND[stones];
+    for (const id of CELL_WINDOWS[cell]) {
+      const stones = this.total[id];
+      if (stones === own[id]) score += ATTACK[stones];
+      else if (this.owner(id) !== NOBODY) score += DEFEND[stones];
     }
     return score;
   }
@@ -206,5 +212,5 @@ export const searchMulti = (
   board: Board,
   seats: Seats,
   options: Partial<SearchOptions> = {},
-  onDepth?: (r: SearchResult) => void,
+  onDepth?: (result: SearchResult) => void,
 ): SearchResult => searchFrom(new MultiPosition(board, seats), options, onDepth);

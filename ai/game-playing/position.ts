@@ -18,11 +18,12 @@ import {
 
 /** What the positions for two and for more players share: the stones, and the moves worth a look. */
 export abstract class SearchPosition {
-  board = new Int8Array(CELLS);
   /** near[cell] = how many stones lie within 2 steps of cell */
-  near = new Int16Array(CELLS);
+  readonly near = new Int16Array(CELLS);
+  /** one number per cell, see Board in shared/rules.ts */
+  protected readonly board = new Int8Array(CELLS);
   /** stones on the board */
-  stones = 0;
+  protected stones = 0;
 
   /** The player to move. */
   abstract readonly side: number;
@@ -30,41 +31,43 @@ export abstract class SearchPosition {
   abstract make(cell: number): void;
   /** Take back the last move, which was played on `cell`. */
   abstract unmake(cell: number): void;
-  /** Did player p just complete five through `cell`? */
-  abstract isWinAt(cell: number, p: number): boolean;
+  /** Did this player just complete five through `cell`? */
+  abstract isWinAt(cell: number, player: number): boolean;
   /** Is what is good for one of these players good for the other? */
-  abstract allied(p: number, q: number): boolean;
+  abstract allied(one: number, another: number): boolean;
   /** Static evaluation from the point of view of the side to move. */
   abstract evaluate(): number;
   /** Cheap score of playing `cell` for the side to move. */
   abstract quick(cell: number): number;
 
+  /** Puts a stone on the board and counts it for the points around it. */
   protected addStone(cell: number, player: number): void {
     this.board[cell] = player;
-    for (const n of NEAR[cell]) this.near[n]++;
+    for (const neighbor of NEAR[cell]) this.near[neighbor]++;
     this.stones++;
   }
 
+  /** Undoes addStone(). */
   protected removeStone(cell: number): void {
     this.board[cell] = EMPTY;
-    for (const n of NEAR[cell]) this.near[n]--;
+    for (const neighbor of NEAR[cell]) this.near[neighbor]--;
     this.stones--;
   }
 
   /** The point that is still free in a window of four stones. */
-  protected gapIn(w: number): number {
-    const start = w * WIN_LENGTH;
-    let k = start;
-    while (this.board[WINDOW_CELLS[k]] !== EMPTY) k++;
-    return WINDOW_CELLS[k];
+  protected gapIn(windowId: number): number {
+    let at = windowId * WIN_LENGTH;
+    while (this.board[WINDOW_CELLS[at]] !== EMPTY) at++;
+    return WINDOW_CELLS[at];
   }
 
   /** All empty points within 2 steps of a stone (the center on an empty board). */
   nearbyEmpty(): number[] {
     if (this.stones === 0) return [CENTER];
-    const out: number[] = [];
-    for (let cell = 0; cell < CELLS; cell++) if (this.board[cell] === EMPTY && this.near[cell] > 0) out.push(cell);
-    return out;
+    const empty: number[] = [];
+    // a plain loop: this runs at every node
+    for (let cell = 0; cell < CELLS; cell++) if (this.board[cell] === EMPTY && this.near[cell] > 0) empty.push(cell);
+    return empty;
   }
 
   /**
@@ -83,7 +86,7 @@ export abstract class SearchPosition {
 
 /** Is some window through `cell` full of the stones that `counts` counts? */
 export function completesFive(counts: Int8Array, cell: number): boolean {
-  for (const w of CELL_WINDOWS[cell]) if (counts[w] === WIN_LENGTH) return true;
+  for (const id of CELL_WINDOWS[cell]) if (counts[id] === WIN_LENGTH) return true;
   return false;
 }
 
@@ -93,7 +96,7 @@ export function completesFive(counts: Int8Array, cell: number): boolean {
  * point (at most 20).
  */
 export class Position extends SearchPosition {
-  /** counts[p][w] = stones of player p inside window w */
+  /** counts[player][id] = that player's stones inside a window */
   readonly counts: Readonly<Record<Player, Int8Array>> = {
     [BLACK]: new Int8Array(WINDOW_COUNT),
     [WHITE]: new Int8Array(WINDOW_COUNT),
@@ -110,10 +113,10 @@ export class Position extends SearchPosition {
     }
   }
 
-  private put(cell: number, p: Player): void {
-    this.addStone(cell, p);
-    const counts = this.counts[p];
-    for (const w of CELL_WINDOWS[cell]) counts[w]++;
+  private put(cell: number, player: Player): void {
+    this.addStone(cell, player);
+    const counts = this.counts[player];
+    for (const id of CELL_WINDOWS[cell]) counts[id]++;
   }
 
   make(cell: number): void {
@@ -125,39 +128,40 @@ export class Position extends SearchPosition {
     this.side = other(this.side);
     this.removeStone(cell);
     const counts = this.counts[this.side];
-    for (const w of CELL_WINDOWS[cell]) counts[w]--;
+    for (const id of CELL_WINDOWS[cell]) counts[id]--;
   }
 
-  isWinAt(cell: number, p: Player): boolean {
-    return completesFive(this.counts[p], cell);
+  isWinAt(cell: number, player: Player): boolean {
+    return completesFive(this.counts[player], cell);
   }
 
-  allied(p: number, q: number): boolean {
-    return p === q;
+  allied(one: number, another: number): boolean {
+    return one === another;
   }
 
-  /** f[k] = number of windows holding exactly k stones of p and no enemy stone. */
-  features(p: Player): number[] {
-    const own = this.counts[p];
-    const enemy = this.counts[other(p)];
-    const f = new Array<number>(WIN_LENGTH + 1).fill(0);
-    for (let w = 0; w < WINDOW_COUNT; w++) if (enemy[w] === 0 && own[w] > 0) f[own[w]]++;
-    return f;
+  /** At k: the number of windows that hold exactly k stones of the player and none of the enemy. */
+  features(player: Player): number[] {
+    const own = this.counts[player];
+    const enemy = this.counts[other(player)];
+    const features = new Array<number>(WIN_LENGTH + 1).fill(0);
+    for (let id = 0; id < WINDOW_COUNT; id++) if (enemy[id] === 0 && own[id] > 0) features[own[id]]++;
+    return features;
   }
 
   evaluate(): number {
     const own = this.counts[this.side];
     const enemy = this.counts[other(this.side)];
     let score = 0;
+    /** the point that stops the first four of the enemy */
     let block: number | null = null;
     let doubleFour = false;
-    for (let w = 0; w < WINDOW_COUNT; w++) {
-      const mine = own[w];
-      const theirs = enemy[w];
+    for (let id = 0; id < WINDOW_COUNT; id++) {
+      const mine = own[id];
+      const theirs = enemy[id];
       if (mine === 0) {
         score -= EVAL_WEIGHTS[theirs];
         if (theirs !== FOUR) continue;
-        const gap = this.gapIn(w);
+        const gap = this.gapIn(id);
         doubleFour ||= block !== null && block !== gap;
         block ??= gap;
       } else if (theirs === 0) {
@@ -173,9 +177,9 @@ export class Position extends SearchPosition {
     const own = this.counts[this.side];
     const enemy = this.counts[other(this.side)];
     let score = 0;
-    for (const w of CELL_WINDOWS[cell]) {
-      const mine = own[w];
-      const theirs = enemy[w];
+    for (const id of CELL_WINDOWS[cell]) {
+      const mine = own[id];
+      const theirs = enemy[id];
       if (theirs === 0) score += ATTACK[mine];
       if (mine === 0) score += DEFEND[theirs];
     }

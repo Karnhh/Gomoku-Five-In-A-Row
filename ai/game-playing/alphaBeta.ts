@@ -9,64 +9,65 @@ import type { SearchPosition } from './position.ts';
 /** The score of a full board without a five. */
 const DRAW = 0;
 
+/** One search: it plays moves on its position, and takes every one of them back. */
 class AlphaBeta {
-  readonly #position: SearchPosition;
-  readonly #options: SearchOptions;
-  readonly #effort: Effort;
+  private readonly position: SearchPosition;
+  private readonly options: SearchOptions;
+  private readonly effort: Effort;
   /** moves made since the root */
-  #ply = 0;
-  /** #line[ply]: the best line of play found from that ply on */
-  readonly #line: number[][] = [];
+  private ply = 0;
+  /** line[ply]: the best line of play found from that ply on */
+  private readonly line: number[][] = [];
 
   constructor(position: SearchPosition, options: SearchOptions, effort: Effort) {
-    this.#position = position;
-    this.#options = options;
-    this.#effort = effort;
+    this.position = position;
+    this.options = options;
+    this.effort = effort;
   }
 
   /** The score of a root move for the player who makes it, sure of `alpha` by another one. */
   rootMove(cell: number, depth: number, alpha: number): RootMove {
-    const score = this.#play(cell, depth, alpha, INF);
-    return { cell, score, pv: [cell, ...this.#line[1]] };
+    const score = this.play(cell, depth, alpha, INF);
+    return { cell, score, pv: [cell, ...this.line[1]] };
   }
 
   /** The score of playing `cell` and looking `depth` plies ahead, that move included. */
-  #play(cell: number, depth: number, alpha: number, beta: number): number {
-    const position = this.#position;
+  private play(cell: number, depth: number, alpha: number, beta: number): number {
+    const position = this.position;
     const player = position.side;
     position.make(cell);
-    this.#ply++;
+    this.ply++;
     let score: number;
     if (position.isWinAt(cell, player)) {
-      this.#line[this.#ply] = [];
-      score = WIN - this.#ply;
-    } else if (position.allied(player, position.side)) score = this.#best(depth - 1, alpha, beta);
-    else score = -this.#best(depth - 1, -beta, -alpha);
-    this.#ply--;
+      this.line[this.ply] = [];
+      score = WIN - this.ply;
+    } else if (position.allied(player, position.side)) score = this.best(depth - 1, alpha, beta);
+    else score = -this.best(depth - 1, -beta, -alpha);
+    this.ply--;
     position.unmake(cell);
     return score;
   }
 
   /** The score of the position for the side to move, if it plays its best. */
-  #best(depth: number, alpha: number, beta: number): number {
-    const { width, order, alphaBeta } = this.#options;
-    this.#effort.visit();
-    this.#line[this.#ply] = [];
-    if (depth === 0) return this.#position.evaluate();
-    const moves = this.#position.candidates(width, order);
+  private best(depth: number, alpha: number, beta: number): number {
+    const { width, order, alphaBeta } = this.options;
+    this.effort.visit();
+    this.line[this.ply] = [];
+    if (depth === 0) return this.position.evaluate();
+    const moves = this.position.candidates(width, order);
     if (moves.length === 0) return DRAW;
     let best = -INF;
     let sureOf = alpha;
     for (const cell of moves) {
-      const score = this.#play(cell, depth, sureOf, beta);
+      const score = this.play(cell, depth, sureOf, beta);
       if (score > best) {
         best = score;
-        this.#line[this.#ply] = [cell, ...this.#line[this.#ply + 1]];
+        this.line[this.ply] = [cell, ...this.line[this.ply + 1]];
       }
       if (!alphaBeta) continue;
       sureOf = Math.max(sureOf, best);
       if (sureOf >= beta) {
-        this.#effort.cutoffs++; // the other side has a better choice earlier and will not let it come to this
+        this.effort.countCutoff(); // the other side has a better choice earlier and will not let it come to this
         break;
       }
     }
@@ -81,7 +82,7 @@ class AlphaBeta {
 export function searchFrom(
   position: SearchPosition,
   options: Partial<SearchOptions>,
-  onDepth?: (r: SearchResult) => void,
+  onDepth?: (result: SearchResult) => void,
 ): SearchResult {
   const all: SearchOptions = { ...DEFAULT_OPTIONS, ...options };
   const effort = new Effort(all.timeMs);
