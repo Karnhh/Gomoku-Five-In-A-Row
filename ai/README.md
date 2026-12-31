@@ -118,17 +118,17 @@ Gate 3 catches a missed stone only when the numbers become impossible. The secon
 
 The structure is that of the lab (LLM + Z3, after Logic-LM, Pan et al. 2023). What changes is the domain, a picture of a board instead of a legal story, and the model.
 
-| Course lab (legal reasoning)                             | This project (board reading)                                                                                                      | Where                                                                                |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| The LLM translates a story into facts                    | The model points at the four corners of the grid and every stone                                                                  | `READ_PROMPT` in [`reader.ts`](neuro-symbolic/reader.ts)                             |
-| **Gate 1:** known predicates, right number of arguments  | **Gate 1:** valid JSON with four corners and two lists of `[y, x]`, all from 0 to 1000. The model also gets this as a JSON schema | `parseReading()`, `READ_FORMAT` in [`reader.ts`](neuro-symbolic/reader.ts)           |
-| Facts become a formal model for the solver               | The corners fix a homography, which puts every stone on the nearest intersection                                                  | `pictureToGrid()`, `placeStones()` in [`geometry.ts`](neuro-symbolic/geometry.ts)    |
-| (a story has no geometry)                                | **Gate 2:** the corners form a real board, and every stone is on the grid, close to an intersection and alone on it               | `placeStones()` in [`geometry.ts`](neuro-symbolic/geometry.ts)                       |
-| **Gate 2:** Z3 proves TRUE or FALSE                      | **Gate 3:** black has as many stones as white or one more; at most one side has five, and that side moved last                    | `checkPosition()` in [`checks.ts`](neuro-symbolic/checks.ts)                         |
-| **Gate 3:** find missing facts, send feedback            | The problems go back to the model, which points again                                                                             | `readWithFeedback()` in [`pipeline.ts`](neuro-symbolic/pipeline.ts)                  |
-| Consistency test: the same question asked in another way | The picture cut down to the board must give the same board as the whole picture                                                   | `compareReadings()` in [`checks.ts`](neuro-symbolic/checks.ts)                       |
-| Unsat core: which facts the proof used                   | Each error names the stone or the rule                                                                                            | [`geometry.ts`](neuro-symbolic/geometry.ts), [`checks.ts`](neuro-symbolic/checks.ts) |
-| **Limit:** a made-up fact that fits passes every gate    | **Limit:** so does a stone on the wrong intersection if the position stays legal. That is what the person's check is for          | shown on the page                                                                    |
+| Course lab (legal reasoning)                             | This project (board reading)                                                                                                                    | Where                                                                                |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| The LLM translates a story into facts                    | The model points at the four corners of the grid and every stone                                                                                | `READ_PROMPT` in [`reader.ts`](neuro-symbolic/reader.ts)                             |
+| **Gate 1:** known predicates, right number of arguments  | **Gate 1:** valid JSON with four corners and two lists of `[y, x]`, all from 0 to 1000. The model also gets this as a JSON schema               | `parseReading()`, `READ_FORMAT` in [`reader.ts`](neuro-symbolic/reader.ts)           |
+| Facts become a formal model for the solver               | The corners fix a homography, which puts every stone on the nearest intersection                                                                | `pictureToGrid()`, `placeStones()` in [`geometry.ts`](neuro-symbolic/geometry.ts)    |
+| (a story has no geometry)                                | **Gate 2:** the corners form a real board, and every stone is on the grid, close to an intersection and alone on it                             | `placeStones()` in [`geometry.ts`](neuro-symbolic/geometry.ts)                       |
+| **Gate 2:** Z3 proves TRUE or FALSE                      | **Gate 3:** black has as many stones as white, or exactly one more. If there is a five in a row, only one side has it, and that side moved last | `checkPosition()` in [`checks.ts`](neuro-symbolic/checks.ts)                         |
+| **Gate 3:** find missing facts, send feedback            | The problems go back to the model, which points again                                                                                           | `readWithFeedback()` in [`pipeline.ts`](neuro-symbolic/pipeline.ts)                  |
+| Consistency test: the same question asked in another way | The picture cut down to the board must give the same board as the whole picture                                                                 | `compareReadings()` in [`checks.ts`](neuro-symbolic/checks.ts)                       |
+| Unsat core: which facts the proof used                   | Each error names the stone or the rule                                                                                                          | [`geometry.ts`](neuro-symbolic/geometry.ts), [`checks.ts`](neuro-symbolic/checks.ts) |
+| **Limit:** a made-up fact that fits passes every gate    | **Limit:** so does a stone on the wrong intersection if the position stays legal. That is what the person's check is for                        | shown on the page                                                                    |
 
 #### Why both sides are needed
 
@@ -154,10 +154,10 @@ The structure is that of the lab (LLM + Z3, after Logic-LM, Pan et al. 2023). Wh
 
 ทุกอย่างในโฟลเดอร์นี้คือสมองของโปรเจกต์: เลือกตาเดินและอ่านกระดานจากรูป **ไม่มีหน้าจอและไม่มีโค้ดเครือข่าย** เว็บ (`client/`) และเซิร์ฟเวอร์ (`server/`) เป็นฝ่ายเรียกใช้ และทดสอบแต่ละส่วนแยกกันได้ (`npm test`)
 
-| ส่วน                                                      | ชนิดของ AI                    | ทำงานที่                  | วิชา                                  |
-| -------------------------------------------------------- | ---------------------------- | ----------------------- | ------------------------------------ |
-| [`game-playing/`](#1-การเล่นเกม--game-playing)            | การค้น: minimax กับ α–β        | เบราว์เซอร์ ใน Web Worker | หัวข้อ 9, Game Playing                 |
-| [`neuro-symbolic/`](#2-neuro-symbolic--neuro-symbolic-1) | โมเดลที่มองเห็น + การตรวจที่แน่นอน | เซิร์ฟเวอร์                | lab `lab_neurosymbolic_cc_act.ipynb` |
+| ส่วน                                                      | ชนิดของ AI                   | ทำงานที่                  | วิชา                                  |
+| -------------------------------------------------------- | --------------------------- | ----------------------- | ------------------------------------ |
+| [`game-playing/`](#1-การเล่นเกม--game-playing)            | การค้น: minimax กับ α–β       | เบราว์เซอร์ ใน Web Worker | หัวข้อ 9, Game Playing                 |
+| [`neuro-symbolic/`](#2-neuro-symbolic--neuro-symbolic-1) | โมเดลอ่านภาพ + การตรวจด้วยโค้ด | เซิร์ฟเวอร์                | lab `lab_neurosymbolic_cc_act.ipynb` |
 
 <details>
 <summary><b>ไฟล์ทั้งหมด</b></summary>
@@ -211,27 +211,27 @@ flowchart TB
   class R data
 ```
 
-| แนวคิด                   | ทำอะไรในโปรเจกต์นี้                                                                                                                            | อยู่ที่                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Minimax**             | เขียนแบบ negamax: ฟังก์ชันเดียวใช้ทั้งสองฝ่าย และคะแนนกลับเครื่องหมายทุก ply                                                                             | [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                                   |
-| **α–β pruning**         | `alpha >= beta` → ตาอื่นของโหนดนี้ไม่มีผลแล้ว ปิดได้ด้วย `alphaBeta: false` เพื่อเปรียบเทียบ                                                              | [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                                   |
-| **Cutoff test**         | หยุดที่ความลึกของรอบนี้แล้วประเมินแทน                                                                                                               | `depth === 0` ใน [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                  |
-| **Evaluation function** | ผลรวมถ่วงน้ำหนัก: แนวห้าช่องที่มีหมาก 1, 2, 3 หรือ 4 ตัวของฝ่ายเดียว น้ำหนัก 1, 12, 120 และ 1500 ถ้ามีสี่ที่ต่อให้ครบได้ หรืออีกฝ่ายมีสองแนวแบบนั้น ตัดสินได้เลยโดยไม่ดูผลรวม | `Position.evaluate()` ใน [`position.ts`](game-playing/position.ts), `EVAL_WEIGHTS` ใน [`windows.ts`](game-playing/windows.ts) |
-| **ลดจำนวนตาที่ต้องดู**      | เฉพาะจุดว่างที่ห่างจากหมากไม่เกิน 2 ช่อง: 14 จุดที่ดีที่สุดสำหรับตานี้ และ 10 จุดในชั้นที่ลึกกว่า                                                                    | `candidates()` ใน [`position.ts`](game-playing/position.ts), [`bestCells.ts`](game-playing/bestCells.ts)                      |
-| **Move ordering**       | ดูตาที่น่าสนใจที่สุดก่อน เพราะ α–β ตัดได้มากขึ้นเมื่อเจอตาดีเร็ว                                                                                            | `candidates()` ตัวเดียวกัน ใช้ `order: 'best'`                                                                                    |
-| **Iterative deepening** | ลึก 1, 2, 3 … จนหมดเวลา รู้ผลแน่แล้ว หรือถึงความลึกสูงสุด รอบที่ถูกตัดกลางคันจะทิ้งไป                                                                        | `deepen()` ใน [`deepening.ts`](game-playing/deepening.ts)                                                                     |
-| **ต้นไม้บนหน้าเว็บ**        | 2 ply แรก พร้อมกิ่งที่ถูกตัด                                                                                                                       | `buildTree()` ใน [`tree.ts`](game-playing/tree.ts)                                                                            |
+| แนวคิด                   | ทำอะไรในโปรเจกต์นี้                                                                                                                                              | อยู่ที่                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Minimax**             | เขียนแบบ negamax: ฟังก์ชันเดียวใช้ทั้งสองฝ่าย และคะแนนกลับเครื่องหมายทุก ply                                                                                               | [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                                   |
+| **α–β pruning**         | `alpha >= beta` → ตาอื่นของโหนดนี้ไม่มีผลแล้ว ปิดได้ด้วย `alphaBeta: false` เพื่อเปรียบเทียบ                                                                                | [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                                   |
+| **Cutoff test**         | หยุดที่ความลึกของรอบนี้แล้วประเมินแทน                                                                                                                                 | `depth === 0` ใน [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                  |
+| **Evaluation function** | ผลรวมถ่วงน้ำหนัก: แนวห้าช่องที่มีหมาก 1, 2, 3 หรือ 4 ตัวของฝ่ายเดียว น้ำหนัก 1, 12, 120 และ 1500 ถ้ามีแนวสี่ตัวที่วางอีกเม็ดเดียวก็ครบห้า หรืออีกฝ่ายมีแนวแบบนี้สองแนว จะรู้ผลเลยโดยไม่ต้องดูผลรวม | `Position.evaluate()` ใน [`position.ts`](game-playing/position.ts), `EVAL_WEIGHTS` ใน [`windows.ts`](game-playing/windows.ts) |
+| **ลดจำนวนตาที่ต้องดู**      | ดูเฉพาะจุดว่างที่ห่างจากหมากไม่เกิน 2 ช่อง: ตาแรกดู 14 จุดที่ดีที่สุด ชั้นที่ลึกลงไปดู 10 จุด                                                                                         | `candidates()` ใน [`position.ts`](game-playing/position.ts), [`bestCells.ts`](game-playing/bestCells.ts)                      |
+| **Move ordering**       | ดูตาที่น่าสนใจที่สุดก่อน เพราะ α–β ตัดได้มากขึ้นเมื่อเจอตาดีเร็ว                                                                                                              | `candidates()` ตัวเดียวกัน ใช้ `order: 'best'`                                                                                    |
+| **Iterative deepening** | ลึก 1, 2, 3 … จนหมดเวลา รู้ผลแน่แล้ว หรือถึงความลึกสูงสุด ถ้าหมดเวลากลางรอบ จะไม่ใช้ผลของรอบนั้น                                                                             | `deepen()` ใน [`deepening.ts`](game-playing/deepening.ts)                                                                     |
+| **ต้นไม้บนหน้าเว็บ**        | 2 ply แรก พร้อมกิ่งที่ถูกตัด                                                                                                                                         | `buildTree()` ใน [`tree.ts`](game-playing/tree.ts)                                                                            |
 
 **เกม 3–8 คน** ใช้ `searchMulti()` ใน [`multi.ts`](game-playing/multi.ts) ซึ่งถือว่าผู้เล่นคนอื่นทั้งหมดเป็นทีมเดียวที่สู้กับคนที่กำลังจะเดิน (สมมติฐาน _paranoid_, Sturtevant & Korf, 2000) เกมจึงกลับเป็นสองฝ่าย และใช้ α–β, move ordering, iterative deepening และการจำกัดเวลาชุดเดิมได้
 
 ### 2. Neuro-symbolic — `neuro-symbolic/`
 
-อ่านกระดานจากรูปแคปจอหรือรูปถ่าย เพื่อวิเคราะห์เกมที่เล่นที่อื่น โมเดลที่มองเห็นชี้ว่าเห็นอะไรอยู่ตรงไหน แล้วโค้ดที่คำนวณได้แน่นอนตัดสินว่าเป็นไปได้ไหม โมเดลไม่เคยเป็นฝ่ายเลือกตาเดิน
+อ่านกระดานจากรูปแคปจอหรือรูปถ่าย เพื่อวิเคราะห์เกมที่เล่นที่อื่น โมเดลอ่านภาพเป็นฝ่ายชี้ว่าเห็นอะไรอยู่ตรงไหน แล้วโค้ดคำนวณตรวจว่าเป็นไปได้จริงไหม โมเดลไม่เคยเป็นฝ่ายเลือกตาเดิน
 
 ```mermaid
 %%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
 flowchart TB
-  P["รูป"] --> M["โมเดลที่มองเห็น<br/>มุมตาราง 4 มุมและหมากทุกเม็ด"]
+  P["รูป"] --> M["โมเดลอ่านภาพ<br/>มุมตาราง 4 มุมและหมากทุกเม็ด"]
   M --> G1["ด่าน 1<br/>รูปแบบคำตอบ"]
   G1 -->|ผ่าน| H["Homography<br/>จุดในรูป → จุดตัด"]
   H --> G2["ด่าน 2<br/>เรขาคณิต"]
@@ -252,31 +252,31 @@ flowchart TB
   class F fail
 ```
 
-- **จุดที่ถูกวงให้ตรวจ:** หมากที่เยื้องจากจุดตัดเล็กน้อย ผู้ใช้ให้อ่านรูปซ้ำโดยตัดเหลือเฉพาะกระดานได้ด้วย แล้วจุดที่สองรอบอ่านไม่ตรงกันจะถูกวงเช่นกัน
-- **ไม่มีหมากเลย** จบการอ่านทันที เพราะรูปน่าจะไม่มีกระดาน และการถามซ้ำจะชวนให้โมเดลแต่งหมากขึ้นมา (วัดกับโมเดลจริงด้วยรูปลูกบอลสองลูก)
-- **โมเดล** คือ Google Gemini: `gemini-robotics-er-2-preview` ซึ่งทำมาเพื่อหาตำแหน่งของสิ่งต่าง ๆ ในรูป แล้วจึงใช้ `gemini-3.5-flash-lite` และ `gemini-3.1-flash-lite` เมื่อตัวแรกไม่ว่าง ขั้นตอนทั้งหมดใช้กับโมเดลไหนก็ได้ที่ส่งให้
+- **จุดที่ถูกวงให้ตรวจ:** หมากที่เยื้องจากจุดตัดเล็กน้อย ผู้ใช้สั่งอ่านซ้ำโดยตัดรูปให้เหลือเฉพาะกระดานได้ด้วย ถ้าสองรอบอ่านจุดไหนได้ไม่ตรงกัน จุดนั้นจะถูกวงเช่นกัน
+- **ไม่มีหมากเลย** จบการอ่านทันที เพราะในรูปน่าจะไม่มีกระดาน และถ้าถามซ้ำ โมเดลอาจแต่งหมากขึ้นมาเอง (เคยวัดกับโมเดลจริงด้วยรูปลูกบอลสองลูก)
+- **โมเดล** คือ Google Gemini: `gemini-robotics-er-2-preview` ซึ่งทำมาเพื่อหาตำแหน่งของสิ่งต่าง ๆ ในรูป แล้วจึงใช้ `gemini-3.5-flash-lite` และ `gemini-3.1-flash-lite` เมื่อตัวแรกไม่ว่าง ขั้นตอนทั้งหมดนี้ใช้กับโมเดลอื่นได้ด้วย
 
 #### ทำไมให้โมเดลชี้ตำแหน่งแทนการเขียนกระดาน
 
-ตอนแรกโมเดลเขียนกระดานเป็น `.` `X` `O` 15 แถว ซึ่งบังคับให้นับเส้น และโมเดลที่มองเห็นนับได้ไม่ดี: กับรูปจริง `gemini-3.5-flash-lite` วางหมากเลื่อนไปหนึ่งถึงสองเส้น ผิด 8 จุดในรูปแคปจอที่มี 4 หมาก และ 34–37 จุดในรูปถ่ายที่มี 28 หมาก การชี้ตำแหน่งเป็นสิ่งที่โมเดลพวกนี้ถนัด โมเดลเดิมเมื่อให้ชี้ อ่านรูปแคปจอถูกในส่วนใหญ่ และผิด 0–4 จุดในรูปถ่าย ส่วนมากคือหมากที่มองไม่เห็น
+ตอนแรกโมเดลเขียนกระดานเป็น `.` `X` `O` 15 แถว จึงต้องนับเส้นเอง ซึ่งโมเดลอ่านภาพทำได้ไม่ดี เมื่อลองกับรูปจริง `gemini-3.5-flash-lite` วางหมากเลื่อนไปหนึ่งถึงสองเส้น รูปแคปจอที่มี 4 หมากผิด 8 จุด และรูปถ่ายที่มี 28 หมากผิด 34–37 จุด สิ่งที่โมเดลแบบนี้ถนัดคือการชี้ตำแหน่ง พอให้โมเดลตัวเดิมชี้แทน รูปแคปจออ่านถูกเป็นส่วนใหญ่ ส่วนรูปถ่ายผิด 0–4 จุด ซึ่งมักเป็นหมากที่โมเดลมองข้าม
 
-ด่าน 3 จับหมากที่หายไปได้เฉพาะเมื่อจำนวนกลายเป็นไปไม่ได้ ที่เหลือเป็นหน้าที่ของการอ่านรอบสองและการตรวจของคน
+ถ้าโมเดลมองข้ามหมาก ด่าน 3 จะรู้ก็ต่อเมื่อจำนวนหมากที่เหลือผิดกติกา นอกนั้นต้องอาศัยการอ่านรอบสองและให้คนตรวจ
 
 #### จาก lab ของวิชามาเป็นโปรเจกต์นี้
 
 โครงเป็นของ lab (LLM + Z3 ตามแนว Logic-LM, Pan et al. 2023) สิ่งที่เปลี่ยนคือโดเมน จากเรื่องเล่าทางกฎหมายเป็นรูปกระดาน และโมเดลที่ใช้
 
-| lab ของวิชา (การให้เหตุผลทางกฎหมาย)              | โปรเจกต์นี้ (การอ่านกระดาน)                                                                                       | อยู่ที่                                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| LLM แปลเรื่องเล่าเป็นข้อเท็จจริง                     | โมเดลชี้มุมตารางสี่มุมและหมากทุกเม็ด                                                                                  | `READ_PROMPT` ใน [`reader.ts`](neuro-symbolic/reader.ts)                             |
-| **ด่าน 1:** predicate ที่รู้จัก จำนวนอาร์กิวเมนต์ถูกต้อง | **ด่าน 1:** JSON ที่ถูกต้อง มีสี่มุมและรายการ `[y, x]` สองชุด ทุกค่าอยู่ระหว่าง 0 ถึง 1000 โมเดลได้ข้อกำหนดนี้เป็น JSON schema ด้วย | `parseReading()`, `READ_FORMAT` ใน [`reader.ts`](neuro-symbolic/reader.ts)           |
-| ข้อเท็จจริงกลายเป็นแบบจำลองให้ตัวแก้ปัญหา             | มุมทั้งสี่กำหนด homography ซึ่งวางหมากทุกเม็ดลงจุดตัดที่ใกล้ที่สุด                                                             | `pictureToGrid()`, `placeStones()` ใน [`geometry.ts`](neuro-symbolic/geometry.ts)    |
-| (เรื่องเล่าไม่มีเรขาคณิต)                           | **ด่าน 2:** มุมประกอบกันเป็นกระดานจริงได้ และหมากทุกเม็ดอยู่บนตาราง ใกล้จุดตัด และไม่ซ้อนกัน                                  | `placeStones()` ใน [`geometry.ts`](neuro-symbolic/geometry.ts)                       |
-| **ด่าน 2:** Z3 พิสูจน์ว่า TRUE หรือ FALSE           | **ด่าน 3:** หมากดำเท่ากับหมากขาวหรือมากกว่าหนึ่งเม็ด เรียงห้าได้ไม่เกินหนึ่งฝ่าย และฝ่ายนั้นเดินตาสุดท้าย                           | `checkPosition()` ใน [`checks.ts`](neuro-symbolic/checks.ts)                         |
-| **ด่าน 3:** หาข้อเท็จจริงที่ขาด แล้วส่ง feedback      | ปัญหาที่เจอส่งกลับไปให้โมเดลชี้ใหม่                                                                                    | `readWithFeedback()` ใน [`pipeline.ts`](neuro-symbolic/pipeline.ts)                  |
-| ทดสอบความสอดคล้อง: ถามคำถามเดิมด้วยวิธีอื่น          | รูปที่ตัดเหลือเฉพาะกระดานต้องได้กระดานเดียวกับรูปเต็ม                                                                    | `compareReadings()` ใน [`checks.ts`](neuro-symbolic/checks.ts)                       |
-| Unsat core: การพิสูจน์ใช้ข้อเท็จจริงไหน              | ข้อผิดพลาดทุกข้อบอกว่าหมากเม็ดไหนหรือกติกาข้อไหน                                                                       | [`geometry.ts`](neuro-symbolic/geometry.ts), [`checks.ts`](neuro-symbolic/checks.ts) |
-| **ข้อจำกัด:** ข้อเท็จจริงที่แต่งขึ้นแต่เข้ากันได้จะผ่านทุกด่าน | **ข้อจำกัด:** หมากที่อยู่ผิดจุดตัดก็ผ่านเช่นกัน ถ้าตำแหน่งยังถูกกติกา จึงต้องมีคนตรวจ                                              | แสดงบนหน้าเว็บ                                                                         |
+| lab ของวิชา (การให้เหตุผลทางกฎหมาย)                 | โปรเจกต์นี้ (การอ่านกระดาน)                                                                                         | อยู่ที่                                                                                  |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| LLM แปลเรื่องเล่าเป็นข้อเท็จจริง                        | โมเดลชี้มุมตารางสี่มุมและหมากทุกเม็ด                                                                                    | `READ_PROMPT` ใน [`reader.ts`](neuro-symbolic/reader.ts)                             |
+| **ด่าน 1:** predicate ที่รู้จัก จำนวนอาร์กิวเมนต์ถูกต้อง    | **ด่าน 1:** JSON ที่ถูกต้อง มีสี่มุมและรายการ `[y, x]` สองชุด ทุกค่าอยู่ระหว่าง 0 ถึง 1000 โมเดลได้ข้อกำหนดนี้เป็น JSON schema ด้วย   | `parseReading()`, `READ_FORMAT` ใน [`reader.ts`](neuro-symbolic/reader.ts)           |
+| แปลงข้อเท็จจริงเป็นแบบจำลองทางตรรกะให้ solver         | ใช้มุมทั้งสี่คำนวณ homography แล้ววางหมากแต่ละเม็ดลงจุดตัดที่ใกล้ที่สุด                                                          | `pictureToGrid()`, `placeStones()` ใน [`geometry.ts`](neuro-symbolic/geometry.ts)    |
+| (เรื่องเล่าไม่มีเรขาคณิต)                              | **ด่าน 2:** มุมทั้งสี่ต้องประกอบเป็นกระดานได้จริง หมากทุกเม็ดต้องอยู่บนตาราง ใกล้จุดตัด และไม่ซ้อนกัน                                | `placeStones()` ใน [`geometry.ts`](neuro-symbolic/geometry.ts)                       |
+| **ด่าน 2:** Z3 พิสูจน์ว่า TRUE หรือ FALSE              | **ด่าน 3:** จำนวนหมากดำต้องเท่ากับหมากขาว หรือมากกว่าอยู่ 1 เม็ดพอดี ถ้ามีฝ่ายเรียงครบห้า ต้องมีแค่ฝ่ายเดียว และต้องเป็นฝ่ายที่เดินตาล่าสุด | `checkPosition()` ใน [`checks.ts`](neuro-symbolic/checks.ts)                         |
+| **ด่าน 3:** หาข้อเท็จจริงที่ขาด แล้วส่ง feedback         | ปัญหาที่เจอส่งกลับไปให้โมเดลชี้ใหม่                                                                                      | `readWithFeedback()` ใน [`pipeline.ts`](neuro-symbolic/pipeline.ts)                  |
+| ทดสอบความสอดคล้อง: ถามคำถามเดิมด้วยวิธีอื่น             | รูปที่ตัดเหลือเฉพาะกระดานต้องได้กระดานเดียวกับรูปเต็ม                                                                      | `compareReadings()` ใน [`checks.ts`](neuro-symbolic/checks.ts)                       |
+| Unsat core: บอกว่าการพิสูจน์ใช้ข้อเท็จจริงข้อไหน          | ข้อผิดพลาดทุกข้อบอกว่าหมากเม็ดไหนหรือกติกาข้อไหน                                                                         | [`geometry.ts`](neuro-symbolic/geometry.ts), [`checks.ts`](neuro-symbolic/checks.ts) |
+| **ข้อจำกัด:** ข้อเท็จจริงที่แต่งขึ้น ถ้าไม่ขัดกับข้ออื่นก็ผ่านทุกด่าน | **ข้อจำกัด:** หมากที่วางผิดจุดก็ผ่านได้ ถ้ากระดานยังถูกกติกา จึงต้องมีคนตรวจ                                                    | แสดงบนหน้าเว็บ                                                                         |
 
 #### ทำไมต้องมีทั้งสองฝั่ง
 
