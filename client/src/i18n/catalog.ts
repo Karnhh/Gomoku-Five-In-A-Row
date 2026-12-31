@@ -321,7 +321,7 @@ export const allLanguages = [
     english: 'Azerbaijani (Georgian letters)',
     numbersLike: 'de-u-nu-latn',
     pluralsLike: 'id',
-    traits: [...LONG_WORDS, 'paired-modes-small', 'small-menu-window', 'long-name'],
+    traits: [...LONG_WORDS, 'paired-modes', 'small-menu-window', 'long-name'],
   },
   {
     code: 'ky',
@@ -1342,14 +1342,14 @@ export const allLanguages = [
     name: '𒅴𒂠', // "tongue of the land"
     english: 'Sumerian',
     font: { family: 'Noto Sans Cuneiform', letter: '𒅴' },
-    traits: ['signs', 'code-for-name', 'small-replay', 'natural-spacing'],
+    traits: ['signs', 'wrapped-tables', 'code-for-name', 'small-replay', 'natural-spacing'],
   },
   {
     code: 'akk-Xsux',
     name: '𒀝𒅗𒁺𒌑',
     english: 'Akkadian',
     font: { family: 'Noto Sans Cuneiform', letter: '𒀝' },
-    traits: ['signs', 'code-for-name', 'small-replay', 'natural-spacing'],
+    traits: ['signs', 'wrapped-tables', 'code-for-name', 'small-replay', 'natural-spacing'],
   },
   {
     code: 'got-Runr', // the eldest row, as on the ring of Pietroassa
