@@ -1,9 +1,10 @@
 // ── Architecture of the board reader: what runs where ──────────────────────
 //
 // Boxes with icons and short names; the details open in a panel below when a
-// box is hovered, tapped or reached by the play-through. "Watch it work" sends
-// a ring through the pipeline along the same three tries as the stand-in model
-// (gate 2 fails, then gate 3, then everything passes).
+// box is hovered, tapped or reached by the play-through. A press elsewhere or
+// Escape closes them. "Watch it work" sends a ring through the pipeline along
+// the same three tries as the stand-in model (gate 2 fails, then gate 3, then
+// everything passes).
 //
 // Smooth on 60, 120 Hz or faster screens: React only renders when the step
 // changes (about once a second); the ring itself moves by a CSS transition of
@@ -13,6 +14,7 @@
 // into jumps (see the prefers-reduced-motion rule in styles.css).
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDismissal } from '../components/useDismissal.ts';
 import { cx } from '../cx.ts';
 import { useLang } from '../i18n/index.tsx';
 import type { MessageKey } from '../i18n/index.tsx';
@@ -49,6 +51,16 @@ export function NeuroArchitecture() {
   const { marks, results, tries } = useMemo(() => playState(step), [step]);
   const highlighted = hovered ?? picked;
   const panel = panelOf(isPlaying ? null : highlighted, marks, step);
+  // the explanation lies over other boxes, so it must not stay when the reader turns to something else
+  useDismissal({
+    isOpen: highlighted !== null,
+    isInside: (part) => part.closest('.anode') !== null,
+    close(byKey) {
+      setPicked(null);
+      if (byKey) setHovered(null);
+    },
+    press: 'pointerup',
+  });
 
   const diagram: Diagram = {
     at,

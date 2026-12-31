@@ -38,6 +38,14 @@ const SCREENS = [
   { name: 'computer', width: 1280, height: 800 },
 ];
 
+/** Between those, for the pages with the longest rows: the ways to play, and the tables of the theory. */
+const BETWEEN = [
+  { name: 'large phone', width: 412, height: 915 },
+  { name: 'largest phone', width: 440, height: 956 },
+  { name: 'narrow tablet', width: 720, height: 1024 },
+];
+const LONG_ROWS = ['/play', '/theory'];
+
 /** Where the cards of eight players stand beside the board and are at their narrowest. */
 const BESIDE_THE_BOARD = [
   { name: 'large phone on its side', width: 912, height: 356 },
@@ -65,7 +73,7 @@ for (const { code } of languages) {
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await settled(page);
       await unfold(page);
-      await expectToFitEveryScreen(page, path);
+      await expectToFitEveryScreen(page, path, LONG_ROWS.includes(path) ? [...SCREENS, ...BETWEEN] : SCREENS);
       if (path === '/play?online=1') {
         await page.locator('.code-input').fill('K7P20');
         await expect(page.locator('.join-row .notice')).toBeVisible();

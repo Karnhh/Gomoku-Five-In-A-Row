@@ -190,6 +190,18 @@ test('the boxes of the board reader explain themselves to a mouse, a tap and the
   await page.keyboard.press('Enter');
   await expect(boxes.nth(1)).toHaveAttribute('aria-pressed', 'false');
 
+  // the explanation lies over the boxes below, so it goes when the reader turns to something else
+  const isOpen = (yes: boolean) => expect(bubble).toHaveClass(yes ? /\bon\b/ : /^(?!.*\bon\b)/);
+  await boxes.nth(3).click();
+  await isOpen(true);
+  await page.keyboard.press('Escape');
+  await isOpen(false);
+  await boxes.nth(3).click();
+  await isOpen(true);
+  await page.locator('#neuro h2').click();
+  await isOpen(false);
+  await expect(boxes.nth(3)).toHaveAttribute('aria-pressed', 'false');
+
   await visitor.button('boardReader.watchItWork', diagram).click();
   await visitor.pause(); // the same button has another name now
   await visitor.button('boardReader.pause', diagram).click();
