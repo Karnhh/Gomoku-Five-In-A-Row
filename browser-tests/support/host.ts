@@ -83,10 +83,17 @@ export class Host {
     this.because = because;
   }
 
+  /** These files do not arrive until somebody opens the site once more. */
+  loseUntilReload(files: RegExp): void {
+    this.lose(files, 'network');
+    this.opensOnReload = true;
+  }
+
   /** Everything arrives again. */
   restore(): void {
     this.lost = null;
     this.newer = false;
+    this.opensOnReload = false;
   }
 
   /**
@@ -122,7 +129,7 @@ export class Host {
   /** Counts a visit, which also gets the newer version if there is one. */
   private open(): void {
     this.opened += 1;
-    if (this.newer && this.opensOnReload) this.restore();
+    if (this.opened > 1 && this.opensOnReload) this.restore();
   }
 
   /** The page of a newer version has another main script, which is how an old tab notices. */

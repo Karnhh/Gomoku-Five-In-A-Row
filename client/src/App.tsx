@@ -2,10 +2,9 @@
 // on demand (see lazyPages.ts), so the home page and the game pages stay small.
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { PageBoundary } from './components/PageBoundary.tsx';
+import { PageBoundary, PageLoading } from './components/PageBoundary.tsx';
 import { SiteMenu } from './components/SiteMenu.tsx';
 import { SitePaint } from './components/SitePaint.tsx';
-import { PageSkeleton } from './components/Skeleton.tsx';
 import { LearnNav } from './components/Studio.tsx';
 import { isLesson } from './i18n/files.ts';
 import { useLang } from './i18n/index.tsx';
@@ -21,7 +20,6 @@ const AdminHome = __SCENE_ADMIN__ ? lazy(() => import('./scenery/AdminHome.tsx')
 
 /** The whole site: menu, the page for the current URL, and the footer. */
 export default function App() {
-  const { t } = useLang();
   const { pathname } = useLocation();
   const isLearning = isLesson(pathname); // these share the menu of the learning part
   useHoverOnceSeen();
@@ -36,7 +34,7 @@ export default function App() {
           new one is ready, and the new one then fades in whole (.route), footer included. The
           skeleton shows only if a page is opened before its file has arrived. */}
       <PageBoundary path={pathname}>
-        <Suspense fallback={<PageSkeleton label={t('common.loading')} />}>
+        <Suspense fallback={<PageLoading />}>
           <div className="route" key={pathname}>
             {isLearning && <LearnNav />}
             <Pages />

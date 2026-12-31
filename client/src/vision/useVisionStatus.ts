@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { SECOND_MS } from '@gomoku/shared/time';
 import { visionStatus } from './api.ts';
 import type { VisionStatus } from './api.ts';
-import { LimitedRequest } from './limitedRequest.ts';
+import { LimitedRequest } from '../limitedRequest.ts';
 
 /** A server that has not answered by then counts as out of reach. */
 const STATUS_LIMIT_MS = 10 * SECOND_MS;
