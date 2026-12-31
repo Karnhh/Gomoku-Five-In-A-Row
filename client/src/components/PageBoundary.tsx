@@ -1,8 +1,9 @@
-// What a visitor sees when a page cannot be drawn. Nearly always its files did not arrive: the
-// network is gone, or a newer version of the site has replaced them.
+// What a visitor sees when a page cannot be drawn. Nearly always its files did not arrive: the network
+// is gone, or was for a moment, or a newer version of the site has replaced them.
 import { Component, type ReactNode } from 'react';
 import { useLang } from '../i18n/index.tsx';
-import { reloadIfReplaced } from '../newVersion.ts';
+import { reloadForPage } from '../newVersion.ts';
+import { PageSkeleton } from './Skeleton.tsx';
 
 /** Says that the page did not arrive, with a button that tries again. */
 export function PageProblem() {
@@ -19,29 +20,47 @@ export function PageProblem() {
   );
 }
 
+/** Stands for the page while it is on its way. */
+export function PageLoading() {
+  const { t } = useLang();
+  return <PageSkeleton label={t('common.loading')} />;
+}
+
 interface Props {
   /** The page being shown; opening another one clears the problem. */
   path: string;
   children: ReactNode;
 }
 
-/** Keeps the menu in place around a page that failed. */
-export class PageBoundary extends Component<Props, { path: string; failed: boolean }> {
-  override state = { path: this.props.path, failed: false };
+interface State {
+  path: string;
+  /** 'checking': it did not arrive, and reloading may help; 'lost': it does not */
+  trouble: 'checking' | 'lost' | null;
+}
 
-  static getDerivedStateFromError() {
-    return { failed: true };
+/** Keeps the menu in place around a page that failed. */
+export class PageBoundary extends Component<Props, State> {
+  override state: State = { path: this.props.path, trouble: null };
+
+  static getDerivedStateFromError(): Partial<State> {
+    return { trouble: 'checking' };
   }
 
-  static getDerivedStateFromProps({ path }: Props, state: { path: string }) {
-    return path === state.path ? null : { path, failed: false };
+  static getDerivedStateFromProps({ path }: Props, state: State): State | null {
+    return path === state.path ? null : { path, trouble: null };
   }
 
   override componentDidCatch() {
-    void reloadIfReplaced();
+    const { path } = this.props;
+    const isMissed = () => this.state.trouble === 'checking' && this.state.path === path;
+    void reloadForPage(isMissed).then((isReloading) => {
+      if (!isReloading && isMissed()) this.setState({ trouble: 'lost' });
+    });
   }
 
   override render() {
-    return this.state.failed ? <PageProblem /> : this.props.children;
+    const { trouble } = this.state;
+    if (trouble === null) return this.props.children;
+    return trouble === 'lost' ? <PageProblem /> : <PageLoading />;
   }
 }

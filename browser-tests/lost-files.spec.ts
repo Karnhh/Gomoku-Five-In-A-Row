@@ -34,10 +34,50 @@ for (const because of ['network', 'replaced'] as const) {
       await expect(page.locator('main h1')).toBeVisible();
       await expect(page).toHaveURL(host.url + path);
       await expect(visitor.shows('common.couldNotReachServerCheck')).toHaveCount(0);
-      expect(host.opened).toBe(2);
+      expect(host.opened).toBe(3); // the page had tried once by itself
     });
   }
 }
+
+test('a page that was lost on its way opens by itself once the network is back', async ({ host, visit }) => {
+  host.loseUntilReload(/Analyze|Theory|\.pages-/);
+  const visitor = await visit({ reportsErrors: true });
+  const { page } = visitor;
+  await page.goto(`${host.url}/play`);
+  await page.waitForLoadState('networkidle');
+  await page.locator('nav a[href="/theory"]').click();
+  await expect(page.locator('main h1')).toHaveText(visitor.shown('learn.howAiChoosesMove'));
+  await expect(page).toHaveURL(`${host.url}/theory`);
+  expect(host.opened).toBe(2);
+});
+
+test('without a network a missing page says so and leaves the menu', async ({ host, visit }) => {
+  host.lose(/Analyze/, 'network');
+  const visitor = await visit({ reportsErrors: true });
+  const { page } = visitor;
+  await page.goto(`${host.url}/play`);
+  await page.waitForLoadState('networkidle');
+  host.offline = true;
+  await page.locator('nav a[href="/analyze"]').click();
+  await expect(visitor.shows('common.couldNotReachServerCheck')).toBeVisible();
+  await page.locator('nav a[href="/play"]').click();
+  await expect(visitor.startButton).toBeVisible();
+  expect(host.opened).toBe(1);
+});
+
+test('the first page keeps the language of the visitor when its texts are lost once', async ({ host, visit }) => {
+  const visitor = await visit({ lang: 'th', reportsErrors: true });
+  const { page } = visitor;
+  let isFirst = true;
+  await page.route(/locale-th-/, (route) => {
+    const isLost = isFirst;
+    isFirst = false;
+    return isLost ? route.abort() : route.continue();
+  });
+  await page.goto(`${host.url}/play`);
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'th');
+});
 
 for (const [file, because] of [
   [/index-.*\.js/, 'network'], // the script itself, without which nothing else can help

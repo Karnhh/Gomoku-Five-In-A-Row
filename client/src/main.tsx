@@ -86,10 +86,11 @@ function start(initial: Lang) {
   setTimeout(() => void loadFonts('กa'), OTHER_LETTERS_AFTER_MS);
 }
 
-/** Loads the texts in the visitor's language, or in English if that download fails. */
+/** Loads the texts in the visitor's language, or in English if that download fails twice. */
 async function loadTexts(lang: Lang): Promise<Lang> {
+  const load = () => messages.load(lang, 'main');
   try {
-    await messages.load(lang, 'main');
+    await load().catch(load);
     return lang;
   } catch {
     await messages.load('en-US', 'main');

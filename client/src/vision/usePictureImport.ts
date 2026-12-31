@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import { SECOND_MS } from '@gomoku/shared/time';
 import { useUnsavedWork } from '../newVersion.ts';
 import { isMode } from './api.ts';
-import { LimitedRequest } from './limitedRequest.ts';
+import { LimitedRequest } from '../limitedRequest.ts';
 import { readSelection, reasonOf } from './pictureReading.ts';
 import type { ImportError, Selection } from './pictureReading.ts';
 import { preparePicture } from './pictures.ts';
