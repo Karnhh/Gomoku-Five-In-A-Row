@@ -495,13 +495,15 @@
   }
 }
 /* the smallest phones held sideways: every gap closes a little, for wide letters and long moves */
-@media (orientation: landscape) and (min-width: 500px) and (max-width: 580px) {
-  .advisor .seg.fill {
-    gap: 2px;
-  }
+@media (orientation: landscape) and (min-width: 500px) and (max-width: 640px) {
   .advisor .move-list button {
     gap: 5px;
     padding-inline: 6px;
+  }
+}
+@media (orientation: landscape) and (min-width: 500px) and (max-width: 580px) {
+  .advisor .seg.fill {
+    gap: 2px;
   }
 }
 @media (max-width: 420px) {
