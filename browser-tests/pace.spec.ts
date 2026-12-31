@@ -10,7 +10,9 @@ const asksForRoom = (request: { method(): string; url(): string }) =>
 /** How often the page asks in the next `ms`. */
 async function asks(page: Page, ms = 4000): Promise<number> {
   let count = 0;
-  const note = (request: Parameters<typeof asksForRoom>[0]) => void (count += Number(asksForRoom(request)));
+  const note = (request: Parameters<typeof asksForRoom>[0]) => {
+    if (asksForRoom(request)) count += 1;
+  };
   page.on('request', note);
   await page.waitForTimeout(ms);
   page.off('request', note);
@@ -76,10 +78,12 @@ test('nobody asks for the room before having a seat in it', async ({ visit }) =>
     const order: string[] = [];
     const send = window.fetch;
     window.fetch = async (input, init) => {
-      const address = String(input);
-      if (/\/api\/rooms\/[A-Z0-9]{5}$/.test(address)) order.push('ask');
-      if (!address.endsWith('/join')) return send(input, init); // the page fetches other things too
-      await new Promise((done) => setTimeout(done, 500));
+      const asked = String(input);
+      if (/\/api\/rooms\/[A-Z0-9]{5}$/.test(asked)) order.push('ask');
+      if (!asked.endsWith('/join')) return send(input, init); // the page fetches other things too
+      await new Promise((done) => {
+        setTimeout(done, 500);
+      });
       const answer = await send(input, init);
       order.push('seat');
       return answer;
@@ -134,7 +138,7 @@ test('a finished room for more than two rests too, until somebody is ready', asy
   const [host, second, third] = players;
   for (const { page } of players) await page.clock.install();
   await host.page.goto('/multi');
-  await host.page.locator('.player-count-options button').filter({ hasText: '3' }).click();
+  await host.page.locator('.player-count-options button').first().click();
   await host.page.locator('.online-card .btn').first().click();
   await expect(host.page).toHaveURL(/\/multi\/[A-Z0-9]{5}$/);
   for (const guest of [second, third]) await join(guest, host.page.url());
@@ -152,6 +156,7 @@ test('a finished room for more than two rests too, until somebody is ready', asy
   await third.button('online.readyForNextGame').click();
   await expect(host.page.locator('.ready-mark.confirmed')).toHaveCount(1, { timeout: 4000 });
   await leaveAlone(...players);
-  for (const count of await Promise.all(players.map(({ page }) => asks(page))))
+  for (const count of await Promise.all(players.map(({ page }) => asks(page)))) {
     expect(count).toBeGreaterThanOrEqual(FAST);
+  }
 });

@@ -1,0 +1,11 @@
+{
+  "tagline": "Taruh batu bergantian di papan 15 × 15.\nYang pertama menyusun lima sebaris ke arah mana pun, menang.",
+  "taglineNarrow": "Taruh batu bergantian\ndi papan 15 × 15.\nYang pertama menyusun lima sebaris\nke arah mana pun, menang.",
+  "fiveInRow": "Lima sebaris",
+  "playNow": "Main sekarang",
+  "exampleGame": "Contoh permainan",
+  "pauseGameReplay": "Jeda tayangan ulang",
+  "resumeGameReplay": "Lanjutkan tayangan ulang",
+  "gameReplay": "Tayangan ulang",
+  "move": "Langkah {move}"
+}

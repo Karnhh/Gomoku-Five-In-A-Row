@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "de letst Spieler, wo noch do is",
   "lastOpponentRanOutOf": "die Zeid fum letste Geghner is rom",
   "winnerAndReason": "{player} gewinnd · {reason}",
-  "watching": "{spectators} gucke zu",
+  "watching": "{spectators, plural, one {# Mensch guckd} other {# Leit gucke}} zu",
   "notHereYet": "noch net do",
   "withdrew": "nimmi dabei",
   "first": " · fangd aan",

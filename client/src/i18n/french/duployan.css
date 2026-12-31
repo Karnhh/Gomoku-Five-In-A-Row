@@ -1,0 +1,10 @@
+/* French in the shorthand of Émile Duployé. The fonts come from open-fonts/, where every word is one stroke. */
+[lang='fr-Dupl'] {
+  --font: 'IBM Plex Sans Thai', 'Duployan', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Duployan', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* The strokes of a word climb and fall. */
+[lang='fr-Dupl'] :is(p, li, .callout, dd, td) {
+  line-height: 1.95;
+}

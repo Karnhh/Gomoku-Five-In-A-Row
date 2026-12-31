@@ -159,7 +159,7 @@ sup {
 }
 
 /* ---------- glyphs centered in circles and on shapes ----------
-   IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centring
+   IBM Plex Sans Thai keeps extra room above the letters for Thai tone marks, so centering
    a line box (or SVG's dominant-baseline: central) leaves a digit about 0.09em high: 1 px in
    the 18 px circles. Where the browser can, center the glyph's cap height instead, which is
    exact for whatever font is in use. */
@@ -233,6 +233,23 @@ sup {
   }
 }
 
+/* A text in one line that is shortened at its end when it is too long. It is not cut above or below: some
+   letters reach far out of their line, as in ผู้, 𓃀, བོད་སྐད and French shorthand. */
+.lang-name,
+.lang-list b,
+.thinking > span,
+.move-list .pv,
+.players.multi .player-info > * {
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip visible;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Browsers cut what stands in an empty field to the height of its line. */
+::placeholder {
+  overflow: clip visible;
+}
 /* text for screen readers only */
 .sr-only {
   position: absolute;

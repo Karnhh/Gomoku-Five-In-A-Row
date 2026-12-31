@@ -18,7 +18,7 @@
   "moveMovesPlayedPlayers": "{moves, plural, one {# move} other {# moves}} played · {players} players",
   "yourClockRunsOnYour": "Your clock runs on your turn. If time runs out, you stop playing and your stones stay on the board.",
   "separateDevicesOnline": "Separate devices (online)",
-  "shareRoomCodeGameStarts": "Share the room code. The game starts when all {players} players select Ready.",
+  "shareRoomCodeGameStarts": "Share the room code. The game starts when all {players} players tap “Ready”.",
   "hostCanStartEarlyWith": " The host can start early with at least {players} players if everyone in the room is ready.",
   "createPlayerPlayerRoom": "Create {players, plural, =8 {an #-player} other {a #-player}} room",
   "playerAndColor": "Player {player} ({color})",

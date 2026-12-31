@@ -1,0 +1,31 @@
+/* Yucatec Maya in syllable signs. The font was drawn for this site: font/ has its sources. Everything but
+   the font applies to a page in these signs, and to their name in the language menu. */
+
+/* Numbered lists count in twenties too. */
+@counter-style maya {
+  system: numeric;
+  symbols: '\1D2E0' '\1D2E1' '\1D2E2' '\1D2E3' '\1D2E4' '\1D2E5' '\1D2E6' '\1D2E7' '\1D2E8' '\1D2E9' '\1D2EA' '\1D2EB'
+    '\1D2EC' '\1D2ED' '\1D2EE' '\1D2EF' '\1D2F0' '\1D2F1' '\1D2F2' '\1D2F3';
+  suffix: ' ';
+}
+html[lang$='-Maya'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: maya;
+}
+
+[lang$='-Maya'] {
+  --font: 'Maya Blocks', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Maya Blocks', ui-monospace, monospace;
+  font-family: var(--font);
+}
+/* A line never ends within a word, whose letters make signs together. Names in Latin letters may break. */
+html[lang$='-Maya'] :not(.brand, code, a) {
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+/* An address is one long word, wider than the narrowest phones. */
+html[lang$='-Maya'] a[href^='http'] {
+  overflow-wrap: break-word;
+}
+html[lang$='-Maya'] :is(p, li, td, th, .page h1, h2, h3, summary, .callout, .thinking > span) {
+  line-height: 1.75;
+}

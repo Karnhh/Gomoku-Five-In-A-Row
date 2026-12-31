@@ -36,7 +36,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 180px;
+  max-width: 200px;
   min-height: var(--control-height);
   padding: 0 12px;
   border: 0;
@@ -52,11 +52,6 @@
 .lang-trigger[aria-expanded='true'] {
   background: var(--accent-soft);
   color: var(--accent);
-}
-.lang-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .lang-code {
   display: none;
@@ -121,11 +116,13 @@
 .lang-list b {
   flex: none;
   max-width: 65%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 16px;
   font-weight: 500;
+}
+/* A name that has not come near yet (LanguagePicker.tsx). To draw it, a browser would search all fonts of the device
+   for its letters, two hundred times when the menu opens. Its row has the same height without it. */
+.lang-list b:not([lang]) {
+  display: none;
 }
 .lang-list small {
   flex: 1;
@@ -191,12 +188,48 @@
     padding-inline: 9px;
   }
 }
+@media (min-width: 901px) and (max-width: 940px) {
+  .nav a.link {
+    padding-inline: 6px;
+  }
+}
 @media (max-width: 900px) {
   .nav {
     column-gap: 0;
   }
   .nav a.link {
     padding-inline: 8px;
+  }
+}
+/* Wide letters, or a long name of the language, in windows that are not wide, and on phones. */
+@media (min-width: 781px) and (max-width: 1080px) {
+  [data-traits~='small-menu-window'] .nav a.link {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  [data-traits~='long-name'] .lang-trigger {
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}
+/* Small phones held sideways: the code stands in for the name of the language, as on upright ones. */
+@media (max-width: 740px) {
+  [data-traits~='code-for-name'] .lang-name {
+    display: none;
+  }
+  [data-traits~='code-for-name'] .lang-code {
+    display: inline;
+  }
+}
+@media (max-width: 400px) {
+  [data-traits~='small-menu'] .nav a.link {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  [data-traits~='small-menu'] .nav a.link {
+    font-size: 11.5px;
   }
 }
 /* Phones: the code stands in for the name, so a long name never pushes the menu around. */
@@ -226,6 +259,12 @@
   }
   .lang-trigger {
     padding-inline: 9px;
+  }
+}
+/* the narrowest phones, for the longest words */
+@media (max-width: 340px) {
+  .nav a.link {
+    padding-inline: 4px;
   }
 }
 @media (max-width: 319px) {
@@ -296,7 +335,7 @@
 .play-setup h1 {
   justify-content: center;
 }
-.analyze-page h1:after {
+.analyze-page h1::after {
   content: '';
   height: 1px;
   background: linear-gradient(90deg, var(--border), transparent);
@@ -391,7 +430,7 @@
   height: 3px;
   grid-area: auto;
 }
-.advisor .thinking.done span:before {
+.advisor .thinking.done span::before {
   content: '✓';
   margin-inline-end: 6px;
   color: var(--good);

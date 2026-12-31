@@ -5,35 +5,19 @@
 
 import type { ReactNode } from 'react';
 
-const PLAIN: Record<string, string> = {
-  '⁰': '0',
-  '¹': '1',
-  '²': '2',
-  '³': '3',
-  '⁴': '4',
-  '⁵': '5',
-  '⁶': '6',
-  '⁷': '7',
-  '⁸': '8',
-  '⁹': '9',
+const PLAIN: Readonly<Record<string, string>> = {
+  ...Object.fromEntries([...'⁰¹²³⁴⁵⁶⁷⁸⁹'].map((sign, digit) => [sign, String(digit)])),
   ᵐ: 'm',
   ⁿ: 'n',
   '⁺': '+',
   '⁻': '−',
 };
-const RUN = /[⁰¹²³⁴⁵⁶⁷⁸⁹ᵐⁿ⁺⁻]+/g;
+const RUN = new RegExp(`([${Object.keys(PLAIN).join('')}]+)`);
 
 /** Text with every run of superscript characters turned into a <sup>. */
 export function sup(text: string): ReactNode {
-  const parts: ReactNode[] = [];
-  let last = 0;
-  for (const m of text.matchAll(RUN)) {
-    const at = m.index ?? 0;
-    if (at > last) parts.push(text.slice(last, at));
-    parts.push(<sup key={at}>{[...m[0]].map((c) => PLAIN[c]).join('')}</sup>);
-    last = at + m[0].length;
-  }
-  if (!parts.length) return text;
-  if (last < text.length) parts.push(text.slice(last));
-  return <>{parts}</>;
+  // split() keeps what the pattern found, at every odd place
+  return text
+    .split(RUN)
+    .map((part, i) => (i % 2 ? <sup key={i}>{[...part].map((sign) => PLAIN[sign]).join('')}</sup> : part));
 }

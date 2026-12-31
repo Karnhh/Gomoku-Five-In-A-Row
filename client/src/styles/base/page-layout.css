@@ -1,3 +1,4 @@
+/* Tables, the footer and the references, and how pages fold on narrow and short screens. */
 @media (max-width: 760px) {
   .ns-demo {
     grid-template-columns: 1fr;
@@ -50,7 +51,8 @@
   background: var(--surface-2);
   overflow: hidden;
 }
-/* grows with transform, which the GPU animates at the screen's own rate (60, 120 Hz or more) without relaying out the page */
+/* grows with transform, which the GPU animates at the screen's own rate (60, 120 Hz or more) without relaying out the
+   page */
 .bar i {
   display: block;
   width: 100%;
@@ -141,6 +143,7 @@
   .play-board {
     max-width: min(640px, calc(100dvh - var(--nav-h) - var(--above-board, 150px)));
     min-width: min(100%, 240px);
+    order: 2;
   }
   /* the side panel dissolves into the page grid so the board can sit between
      the player cards and the rest: players, status, board, then controls */
@@ -149,6 +152,10 @@
   }
   .play-side > * {
     order: 3;
+    max-width: 640px;
+    width: 100%;
+    margin-inline-start: auto;
+    margin-inline-end: auto;
   }
   .play-side > .room-head {
     order: 0;
@@ -156,15 +163,6 @@
   .play-side > .players,
   .play-side > .status {
     order: 1;
-  }
-  .play-board {
-    order: 2;
-  }
-  .play-side > * {
-    max-width: 640px;
-    width: 100%;
-    margin-inline-start: auto;
-    margin-inline-end: auto;
   }
   .players {
     flex-direction: row;
@@ -245,7 +243,7 @@
     padding: 6px 4px;
   }
   /* long German words may break; English fits as it is */
-  :root:not(:lang(en)) .data-table {
+  :root:is(:not(:lang(en)), [data-traits~='divided-words']) .data-table {
     hyphens: auto;
     -webkit-hyphens: auto;
     hyphenate-limit-chars: 7; /* never "LL-M:en" */
@@ -281,15 +279,29 @@
     white-space: normal;
   }
 }
-/* Languages of long words. No browser divides those of Hunsrik, few the Polish ones, and not every one
-   the German ones, so these tables need the narrow form on every phone. */
+/* Languages of long words: catalog.ts says which. No browser divides those of Hunsrik, few the Polish ones, and not
+   every one the German ones, so these tables need the narrow form on every phone. */
 @media (max-width: 440px) {
-  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl)) .data-table {
+  :root[data-traits~='small-tables'] .data-table {
     font-size: 13px;
   }
-  :root:is(:lang(de), :lang(hrx), :lang(ka), :lang(pl)) .data-table :is(th, td) {
+  :root[data-traits~='small-tables'] .data-table :is(th, td) {
     padding: 5px 3px;
     white-space: normal;
+  }
+}
+@media (max-width: 340px) {
+  :root[data-traits~='smaller-tables'] .data-table {
+    font-size: 12px;
+  }
+  :root[data-traits~='smaller-tables'] .data-table :is(th, td) {
+    padding-inline: 2px;
+  }
+  :root[data-traits~='smallest-tables'] .data-table {
+    font-size: 10.5px;
+  }
+  :root:lang(kok-Mlym) .data-table th {
+    font-size: 10.5px; /* the widest letters of all, in the fonts of Android and Windows */
   }
 }
 /* The pickers above the analysis board follow the width of the board's own column, which is
@@ -336,7 +348,7 @@
 /* A window narrower than 500px is never split in two, even when it is wider than tall, as the
    smallest Safari window on an iPad is: half of it would hold a board of 11px squares. No phone
    held sideways is that narrow. So the sideways layouts here and in studio.css start at 500px,
-   and the upright ones also apply below that (useBoardFit.ts repeats this query). */
+   and the upright ones also apply below that (fitBoard.ts repeats this query). */
 /* Landscape screens that are short or not very wide: phones turned sideways,
    both screens of a foldable (also with a side menu taking part of the width,
    as on iPhone Duo), small windows. The board sits on the left, as large as

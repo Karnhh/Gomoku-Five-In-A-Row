@@ -1,14 +1,17 @@
 // Every page, running games and a room in every language on seven screens, and the colors of both themes.
 import type { Page } from '@playwright/test';
-import { allLanguages } from '../client/src/i18n/languages.ts';
+import { languages } from '../client/src/i18n/languages.ts';
+import { CONTRAST } from './support/contrast.ts';
+import { faultsIn } from './support/inPage.ts';
+import { LAYOUT } from './support/layout.ts';
+import { LINES } from './support/lines.ts';
 import {
-  contrastFaults,
   expectGoodLayout,
   expectGoodLines,
   expectReadableColors,
   expectWholeLetters,
-  layoutFaults,
   settled,
+  unfold,
 } from './support/look.ts';
 import { openRoom } from './support/room.ts';
 import { expect, test } from './support/visitor.ts';
@@ -43,14 +46,25 @@ const BESIDE_THE_BOARD = [
   { name: 'tablet on its side', width: 1180, height: 760 },
 ];
 
-const finished = allLanguages.filter((language) => !('draft' in language)); // drafts are not on the site
-for (const { code } of finished) {
+for (const { code } of languages) {
+  test(`${code}: the menu fits before and after each width at which it changes`, async ({ visit }) => {
+    const { page } = await visit({ lang: code });
+    await page.goto('/references');
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    await settled(page);
+    for (const width of [280, 320, 340, 380, 480, 481, 780, 781, 900, 901, 951, 1040, 1041, 1081]) {
+      await page.setViewportSize({ width, height: 600 });
+      await expectGoodLayout(page, `${code}, ${width}px wide`);
+    }
+  });
+
   test(`${code}: every page fits every screen`, async ({ visit }) => {
     const { page } = await visit({ lang: code });
     for (const path of PAGES) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await settled(page);
+      await unfold(page);
       await expectToFitEveryScreen(page, path);
       if (path === '/play?online=1') {
         await page.locator('.code-input').fill('K7P20');
@@ -73,6 +87,7 @@ for (const { code } of finished) {
       await visitor.startGame();
       await visitor.place(112);
       await page.locator('.hint-box input[type=checkbox]').first().check();
+      await unfold(page);
       await expectToFitEveryScreen(page, `a game on ${path}`);
       await visitor.button('common.newGame').click();
       await expectToFitEveryScreen(page, `the question before leaving ${path}`);
@@ -114,25 +129,10 @@ async function expectToFitEveryScreen(page: Page, what: string, screens = SCREEN
 const places = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('nav a, nav button, main h1, main .goban, main .btn')]
-      .map((e) => ({ text: e.textContent, ...e.getBoundingClientRect().toJSON() }))
+      .map((element) => ({ text: element.textContent, ...element.getBoundingClientRect().toJSON() }))
       .filter(({ top, width }) => width && top < window.innerHeight)
       .map(({ text, left, top, width }) => [text, ...[left, top, width].map(Math.round)].join(' ')),
   );
-
-test('the menu fits just before and after each width at which it changes, in every language', async ({ visit }) => {
-  test.slow();
-  const { page } = await visit();
-  for (const { code } of finished) {
-    await page.goto('/references'); // little else to measure
-    await page.evaluate((lang) => localStorage.setItem('gomoku-handbook-lang', lang), code);
-    await page.reload();
-    await settled(page);
-    for (const width of [280, 320, 340, 380, 480, 481, 780, 781, 900, 901, 951, 1040, 1041, 1081]) {
-      await page.setViewportSize({ width, height: 600 });
-      await expectGoodLayout(page, `${code}, ${width}px wide`);
-    }
-  }
-});
 
 test('a page that was turned looks like one opened that way', async ({ visit }) => {
   const { page } = await visit({ lang: 'th' });
@@ -154,7 +154,7 @@ test('a page that was turned looks like one opened that way', async ({ visit }) 
 });
 
 // the scripts that reach furthest above and below the line
-for (const lang of ['th', 'fa', 'egy-Egyp'])
+for (const lang of ['th', 'fa', 'egy-Egyp', 'sux-Xsux', 'got-Runr', 'och-x-early']) {
   test(`${lang}: no letter loses its foot`, async ({ visit }) => {
     // Safari's pictures add a style, which the site's own rules (CSP) would report
     const visitor = await visit({ lang, deviceScaleFactor: 2, bypassCSP: true });
@@ -174,9 +174,24 @@ for (const lang of ['th', 'fa', 'egy-Egyp'])
       await page.setViewportSize({ width: 1280, height: 800 });
     }
   });
+}
 
 // These have marks that may not start a line; the other languages have commas, tested with German.
-for (const lang of ['ja', 'yue', 'th', 'egy-Egyp', 'de'])
+for (const lang of [
+  'ja',
+  'yue',
+  'ko',
+  'ti',
+  'ne',
+  'sat',
+  'th',
+  'egy-Egyp',
+  'akk-Xsux',
+  'yua-Maya',
+  'got-Runr',
+  'och-x-early',
+  'de',
+]) {
   test(`${lang}: no line starts with a comma or the like`, async ({ visit }) => {
     const { page } = await visit({ lang });
     for (const path of ['/play', '/play?bot=1', '/multi', '/manual', '/patterns', '/references']) {
@@ -188,8 +203,9 @@ for (const lang of ['ja', 'yue', 'th', 'egy-Egyp', 'de'])
       }
     }
   });
+}
 
-for (const theme of ['light', 'dark'] as const)
+for (const theme of ['light', 'dark'] as const) {
   test(`${theme} theme: every text can be read`, async ({ visit }) => {
     const visitor = await visit({ colorScheme: theme });
     const { page } = visitor;
@@ -206,6 +222,7 @@ for (const theme of ['light', 'dark'] as const)
       await expectReadableColors(page, `a game on ${path}`);
     }
   });
+}
 
 // A check that finds nothing proves something only if it does find a fault when there is one.
 test.describe('the checks find a planted fault', () => {
@@ -216,20 +233,38 @@ test.describe('the checks find a planted fault', () => {
     'too wide': '.setup-card { width: 420px }',
     covers: '.guide { margin-inline-end: -30px }',
   };
-  for (const [fault, css] of Object.entries(layout))
+  for (const [fault, css] of Object.entries(layout)) {
     test(`text or page that ${fault}`, async ({ visit }) => {
       const { page } = await visit({ size: [375, 667], bypassCSP: true });
       await page.goto('/play');
       await settled(page);
       await page.addStyleTag({ content: css.replaceAll(/;| }/g, ' !important$&') });
-      await expect.poll(() => page.evaluate(layoutFaults)).toContainEqual(expect.stringContaining(fault));
+      await expect.poll(() => faultsIn(page, LAYOUT)).toContainEqual(expect.stringContaining(fault));
     });
+  }
+
+  test('a heading with high marks at the edge of its section', async ({ visit }) => {
+    const { page } = await visit({ lang: 'ne', bypassCSP: true });
+    await page.goto('/manual');
+    await settled(page);
+    expect(await faultsIn(page, LAYOUT)).toEqual([]);
+    await page.addStyleTag({ content: '.t-section { padding-top: 0 !important }' });
+    await expect.poll(() => faultsIn(page, LAYOUT)).toContainEqual(expect.stringContaining('cut at the top'));
+  });
+
+  test('a line that ends within a Maya word', async ({ visit }) => {
+    const { page } = await visit({ lang: 'yua-Maya', size: [340, 700], bypassCSP: true });
+    await page.goto('/manual');
+    await settled(page);
+    await page.addStyleTag({ content: 'html:not(#x) main :is(p, li) { word-break: break-all !important }' });
+    await expect.poll(() => faultsIn(page, LINES)).toContainEqual(expect.stringContaining('ends within'));
+  });
 
   test('pale text', async ({ visit }) => {
     const { page } = await visit({ bypassCSP: true });
     await page.goto('/play');
     await settled(page);
     await page.addStyleTag({ content: '.muted { color: #b9b4a8 !important }' });
-    await expect.poll(() => page.evaluate(contrastFaults)).toContainEqual(expect.stringContaining('contrast'));
+    await expect.poll(() => faultsIn(page, CONTRAST)).toContainEqual(expect.stringContaining('contrast'));
   });
 });

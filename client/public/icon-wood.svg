@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A corner of the boards on the site: the colors of .wood in home.css and the noise of grain.svg, for squares
+       that are 10 wide here and about 33 pixels there. -->
+  <defs>
+    <linearGradient id="wood" x1="0" y1=".39" x2="1" y2=".61">
+      <stop offset="0" stop-color="#f6d59a"/>
+      <stop offset=".84" stop-color="#e9bb79"/>
+      <stop offset="1" stop-color="#e8ba79"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".6"/>
+      <stop offset=".3" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#965421" stop-opacity="0"/>
+      <stop offset="1" stop-color="#965421" stop-opacity=".41"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency=".04 1.2" numOctaves="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="noise">
+        <feFuncA type="linear" slope=".34"/>
+      </feComponentTransfer>
+      <feBlend in="noise" in2="SourceGraphic" mode="multiply" color-interpolation-filters="sRGB"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <radialGradient id="black" cx="32%" cy="26%" r="75%">
+      <stop offset="0" stop-color="#5c5d5c"/>
+      <stop offset=".57" stop-color="#242525"/>
+      <stop offset="1" stop-color="#0e0f0f"/>
+    </radialGradient>
+    <radialGradient id="white" cx="32%" cy="24%" r="80%">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".64" stop-color="#f7f3ea"/>
+      <stop offset="1" stop-color="#cdc3b2"/>
+    </radialGradient>
+  </defs>
+  <rect y="4" width="32" height="28" rx="7" fill="#996233"/>
+  <rect y="3" width="32" height="28.5" rx="7" fill="#b78046"/>
+  <rect width="32" height="30.6" rx="7" fill="url(#wood)" filter="url(#grain)"/>
+  <rect x=".25" y=".25" width="31.5" height="30.1" rx="6.75" fill="none" stroke="url(#edge)" stroke-width=".5"/>
+  <path d="M11 4v24M21 4v24M4 11h24M4 21h24" stroke="#5b4526" stroke-width="1.2" stroke-opacity=".85"/>
+  <circle cx="11.7" cy="12" r="5.4" fill="#3b2a12" opacity=".28"/>
+  <circle cx="11" cy="11" r="5.2" fill="url(#black)"/>
+  <circle cx="21.7" cy="22" r="5.4" fill="#3b2a12" opacity=".22"/>
+  <circle cx="21" cy="21" r="5.2" fill="url(#white)" stroke="#a99e8b" stroke-width=".4"/>
+</svg>

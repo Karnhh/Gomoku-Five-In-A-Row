@@ -116,23 +116,23 @@ test('a room code is found from the lobby in small letters, and an unknown one i
 for (const [path, lang] of [
   ['/play?online=1', 'th'],
   ['/multi?online=1', 'egy-Egyp'],
-] as const)
+] as const) {
   test(`${path}: the field takes an invite link and says what is wrong with a code`, async ({ visit }) => {
     const [host, guest] = [await visit(), await visit({ lang, size: [360, 640] })];
     const code = (await openRoom(host)).split('/').pop()!;
     const { page } = guest;
     await page.goto(path);
     const field = page.locator('.code-input');
-    const join = guest.button('common.join');
+    const joinButton = guest.button('common.join');
 
     for (const wrong of ['K7P20', 'k7pi']) {
       await field.fill(wrong);
       await expect(guest.shows('common.roomCodesNeverContain')).toBeVisible();
-      await expect(join).toBeDisabled();
+      await expect(joinButton).toBeDisabled();
     }
     await field.fill('https://example.invalid/');
     await expect(guest.shows('common.enter5CharacterCode')).toBeVisible();
-    await expect(join).toBeDisabled();
+    await expect(joinButton).toBeDisabled();
     await field.fill('K7');
     await expect(page.getByRole('alert')).toHaveCount(0);
 
@@ -143,6 +143,7 @@ for (const [path, lang] of [
     await field.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/room/${code}$`));
   });
+}
 
 test('the way from the online page to a room for more than two', async ({ visit }) => {
   const host = await visit({ size: [390, 844], finger: true });
@@ -167,7 +168,7 @@ test('four of six seats start early, one withdraws and the others play on', asyn
   ];
   const [host] = players;
   await host.page.goto('/multi');
-  await host.page.locator('.player-count-options button').filter({ hasText: '6' }).click();
+  await host.page.locator('.player-count-options button').nth(3).click();
   await host.page.locator('.online-card .btn').first().click();
   await expect(host.page).toHaveURL(/\/multi\/[A-Z0-9]{5}$/);
   for (const guest of players.slice(1)) await join(guest, host.page.url());

@@ -7,6 +7,7 @@ The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary 
 - Endings are written onto a word: _t_ makes it feminine and _w_ or three strokes make it plural; _.k_ is "you", _.f_ "he" or "it", _.s_ "she", _.n_ "we", _.tn_ "all of you", _.sn_ "they" and _.tw_ "one".
 - Words are joined with spaces and sentences with `·`. Egyptian used neither, but a long line can break at them and a reader can find the parts.
 - Signs that a scribe would stack in a square stand in a row, from left to right. A few rare variants of a sign are written with the common one.
+- Some spellings use pictures of the naked body. The site chooses another word or spelling: _m ḥꜣt_ for “before”, _smn_ and _smn mꜣꜥt_ (to establish the truth) for “to prove”.
 - Modern ideas borrow an old word. The board is _znt_ (senet), the bot an _ushabti_, a server a servant, a browser a window, a model a seer, a second a small moment, neural "of the heart", symbolic "of the law", a fork a pair of horns, orange a yellow pigment, spring and summer their nearest Egyptian seasons.
 - Names such as chess, Go and Thai are spelled by their sound. Names, code and formulas that the Persian texts keep in Latin letters stay so here.
 - Numbers are written by [`numbers.ts`](../i18n/egyptian/numbers.ts), in the texts too: a sign for each power of ten, and fractions as a sum of parts.
@@ -24,6 +25,7 @@ The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary 
 | 𓊢𓂝𓂻     | ꜥḥꜥ             | to stand, to wait                                        |
 | 𓊢𓂝𓅱𓇳    | ꜥḥꜥw            | span of time                                             |
 | 𓊢𓂝𓅱𓂻    | ꜥḥꜥw            | stoppage, standstill                                     |
+| 𓄿𓎡𓂧𓈉    | ꜣ-k-d *         | Akkadian, spelled by its sounds                          |
 | 𓅜𓐍      | ꜣḫ              | useful                                                   |
 | 𓄿𓆷𓐍𓏏    | ꜣḫt             | the flood season, July to November                       |
 | 𓅡𓎡𓀀     | bꜣk             | servant; here the server                                 |
@@ -77,8 +79,8 @@ The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary 
 | 𓎡𓏏      | kt              | other (before a feminine word or a plural)               |
 | 𓎡𓇋𓇋     | ky              | other; it stands before its noun                         |
 | 𓅓       | m               | in, as                                                   |
-| 𓅓𓂺𓏛     | m bꜣḥ           | before, in front of                                      |
 | 𓅓𓁹      | m jr            | don’t                                                    |
+| 𓅓𓄂𓏏𓏤    | m ḥꜣt           | before, in front of                                      |
 | 𓅓𓌡𓂝𓏤    | m wꜥ            | as one, together                                         |
 | 𓅓𓄙𓅓𓏜    | m wḥm           | again                                                    |
 | 𓅓𓆱𓐍𓏏𓂻   | m ḫt            | after                                                    |
@@ -102,7 +104,6 @@ The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary 
 | 𓌻𓂋𓀁     | mrj             | to want, to love                                         |
 | 𓌻𓂋𓅱𓏏𓀁   | mrwt            | love                                                     |
 | 𓄟𓋴𓅱𓏏    | mswt            | birth                                                    |
-| 𓂸𓏏𓂋𓂭𓂭𓀁  | mtr             | to witness, to prove                                     |
 | 𓈗       | mw              | water                                                    |
 | 𓏛𓏏𓏤𓍼    | mḏꜣt            | papyrus scroll, book; here also a page                   |
 | 𓎔𓏛      | mḥ              | to be full                                               |
@@ -158,12 +159,13 @@ The words used in [`egy-Egyp/`](egy-Egyp), Middle Egyptian where the dictionary 
 | 𓆳𓏏𓏤     | rnpt            | year                                                     |
 | 𓂋𓏙      | rḏj             | to give, to let                                          |
 | 𓂋𓐍𓏛     | rḫ              | to learn, knowledge                                      |
+| 𓋴𓅱𓅓𓂋𓈉   | s-w-m-r *       | Sumerian, spelled by its sounds                          |
 | 𓋴𓃀𓄿𓇼𓇳   | sbꜣ             | star                                                     |
 | 𓋴𓃀𓇼𓄿𓀜   | sbꜣ             | to teach                                                 |
 | 𓋴𓃀𓇼𓄿𓉐   | sbꜣ             | gate, doorway                                            |
 | 𓋴𓇼𓃀𓇋𓇋𓏏𓏛 | sbꜣyt           | teaching, instruction                                    |
 | 𓋴𓇋𓊪𓏛    | sjp             | to examine, inspect                                      |
-| 𓋴𓏠𓈖𓏜    | smn             | to establish, to fix                                     |
+| 𓋴𓏠𓈖𓏜    | smn             | to establish, to fix; to prove                           |
 | 𓅾𓀁      | snḏ             | fear; here a threat                                      |
 | 𓋴𓊪𓂧𓇮    | spd             | sharp, ready                                             |
 | 𓋴𓊪𓂧𓏏𓇮   | spdt            | triangle                                                 |

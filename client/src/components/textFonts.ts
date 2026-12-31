@@ -11,7 +11,7 @@ export const fontOf = (style: CSSStyleDeclaration) =>
  */
 export function whenFontsArrive(texts: readonly HTMLElement[], measure: () => void): () => void {
   let waiting = true;
-  const fonts = texts.map((el) => document.fonts.load(fontOf(getComputedStyle(el)), el.textContent ?? ''));
+  const fonts = texts.map((text) => document.fonts.load(fontOf(getComputedStyle(text)), text.textContent ?? ''));
   void Promise.allSettled(fonts).then(() => {
     if (waiting) measure();
   });

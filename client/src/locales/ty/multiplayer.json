@@ -16,7 +16,7 @@
   "numbersOnBoardRankTop": "Tē ’āna’i nei te mau nūmera i ni’a i te ’iri i nā tu’ura’a maita’i roa a’e e 5 nō tei iāna te taime. Tē mana’o nei te mātini feruri ē ’ua ’āmui te tā’ato’ara’a nō te pāto’i iāna (paranoid), nō reira te aura’a nō UPO’OTI’A: e upo’oti’a ’oia noa atu te reira ’āmuira’a; ’e nō PAU: e nehenehe tā rātou pauroa e fa’anaho e pae nō te hō’ē o rātou. Hō’ē ā mana’o tauturu tā te tā’ato’ara’a e ’ite.",
   "playerNumbersOnStones": "Nūmera ta’ata i ni’a i te ’ōfa’i",
   "moveMovesPlayedPlayers": "{moves} tu’ura’a i ha’utihia · {players} ta’ata",
-  "yourClockRunsOnYour": "E tere tā ’oe uāti i tā ’oe taime. Mai te mea ē e pau te taime, e fa’aea ’oe i te ha’uti ’e e vai noa tā ’oe mau ’ōfa’i i ni’a i te ’iri.",
+  "yourClockRunsOnYour": "E tere tā ’oe uāti i tō ’oe taime. Mai te mea ē e pau te taime, e fa’aea ’oe i te ha’uti ’e e vai noa tā ’oe mau ’ōfa’i i ni’a i te ’iri.",
   "separateDevicesOnline": "E rave rahi mauiha’a (natirara)",
   "shareRoomCodeGameStarts": "Hāpono i te tāpa’o piha. E ha’amata te ha’utira’a ’ia tāumi nā ta’ata ato’a e {players} i te “’Ua ineine au”.",
   "hostCanStartEarlyWith": " E nehenehe tā te fatu piha e ha’amata ’oi’oi mai te mea ē e {players} ta’ata i te iti roa a’e ’e ’ua ineine te tā’ato’ara’a i roto i te piha.",
@@ -38,5 +38,5 @@
   "numbersOnBoardRankTop5Moves": "Tē ’āna’i nei te mau nūmera i ni’a i te ’iri i nā tu’ura’a maita’i roa a’e e 5. Tē mana’o nei te mātini feruri ē ’ua ’āmui te tā’ato’ara’a nō te pāto’i iā ’oe (paranoid). I ni’a ana’e i teie mauiha’a e ’itehia ai te mana’o tauturu; ’aita te tahi atu ta’ata e ’ite.",
   "withdrawFromGame": "Fa’aru’e i te ha’utira’a",
   "turnTurnsSkippedForPlayers": " · {turns} taime tei ’ōu’ahia nō te mau ta’ata tei fa’aru’e",
-  "noClocksAndNoTake": "’Aita e uāti, ’aita e ho’ira’a i muri. Mai te mea ē ’ua mutu te natirara o te hō’ē ta’ata i roto e 30 tetoni, e mo’e tāna taime i muri a’e i te tīa’ira’a e 15 tetoni; e nehenehe tāna e ha’uti fa’ahou ’ia ho’i mai ’oia."
+  "noClocksAndNoTake": "’Aita e uāti, ’aita e ho’ira’a i muri. Mai te mea ē ’ua mutu te natirara o te hō’ē ta’ata i roto e 30 tetoni, e mo’e tōna taime i muri a’e i te tīa’ira’a e 15 tetoni; e nehenehe tāna e ha’uti fa’ahou ’ia ho’i mai ’oia."
 }

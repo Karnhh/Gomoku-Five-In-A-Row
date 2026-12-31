@@ -1,0 +1,15 @@
+/* The letters of Malayalam, in which Konkani is written in Kerala. Every current system has a font for them, so
+   nobody downloads one. Only where there is none (some Linux) the browser fetches Noto Sans Malayalam from this
+   site. Latin letters, digits and signs keep the site's font. */
+[lang='kok-Mlym'] {
+  --font: 'Malayalam', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Malayalam', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Letters stand under each other. */
+[lang='kok-Mlym'] :is(p, li, .callout) {
+  line-height: 1.8;
+}
+[lang='kok-Mlym'] :is(h2, h3, summary, .btn, .seg button) {
+  line-height: 1.45;
+}

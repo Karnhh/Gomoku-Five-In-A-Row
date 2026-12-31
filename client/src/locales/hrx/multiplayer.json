@@ -29,7 +29,7 @@
   "lastPlayerRemaining": "te letst xpiiler, woo noch too is",
   "lastOpponentRanOutOf": "ti tsayt fom letste keechner is rom",
   "winnerAndReason": "{player} kewint · {reason}",
-  "watching": "{spectators} kuke tsu",
+  "watching": "{spectators, plural, one {# mënx kukt} other {# layt kuke}} tsu",
   "notHereYet": "noch net too",
   "withdrew": "nimi tepay",
   "first": " · fangt aan",

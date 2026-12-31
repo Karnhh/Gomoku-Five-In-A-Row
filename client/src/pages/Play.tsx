@@ -1,301 +1,122 @@
-// The play page (/play): a two-player game on one device (clock, undo, advice),
+// The play page (/play): a two-player game on one device or against the bot,
 // the online lobby for two-player rooms, and the way to the 3–8 player mode.
-import { useCallback, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { boardFromMoves, cellLabel } from '@gomoku/shared/rules';
-import type { Player } from '@gomoku/shared/rules';
-import Board from '../components/Board.tsx';
-import OnlineLobby from '../components/OnlineLobby.tsx';
-import { HintBox } from '../components/HintBox.tsx';
-import { useAdvice } from '../components/useAdvice.ts';
-import { Modes } from '../components/Studio.tsx';
-import { GameSettings } from '../components/GameSettings.tsx';
-import { usePlacing } from '../components/usePlacing.ts';
-import { Check } from '../components/Check.tsx';
+import { useSearchParams } from 'react-router-dom';
+import { USUAL_MINUTES } from '@gomoku/shared/room';
+import { PLAYERS } from '@gomoku/shared/rules';
 import { ChoiceField, MinutesField } from '../components/ChoiceField.tsx';
-import { useBoardFit } from '../components/useBoardFit.ts';
-import { useCardNames } from '../components/useCardNames.ts';
-import { ONLINE_ENABLED } from '../online/flag.ts';
-import { analyzeLink } from '../data/positions.ts';
+import { GameSettings } from '../components/GameSettings.tsx';
+import OnlineLobby from '../components/OnlineLobby.tsx';
+import { Modes } from '../components/Studio.tsx';
 import { useLang } from '../i18n/index.tsx';
-import { useGameExit } from '../useGameExit.tsx';
-import { useUnsavedWork } from '../newVersion.ts';
 import { BOT_DIFFICULTIES } from '../local/botDifficulty.ts';
 import type { BotDifficulty } from '../local/botDifficulty.ts';
+import { MoveChecks } from '../local/MoveChecks.tsx';
+import { expireTwoPlayerTurn, startTwoPlayerGame, twoPlayerClock } from '../local/twoPlayerGame.ts';
+import { TwoPlayerScreen } from '../local/TwoPlayerScreen.tsx';
+import { useDifficultyNames } from '../local/useDifficultyNames.ts';
+import { useLocalGame } from '../local/useLocalGame.ts';
+import { MOVE_SETTINGS, useSettings } from '../local/useSettings.ts';
+import type { MoveSettings } from '../local/useSettings.ts';
+import { ONLINE_ENABLED } from '../online/flag.ts';
 
-import {
-  canUndoTwoPlayerMove,
-  expireTwoPlayerTurn,
-  isBotTurn,
-  placeTwoPlayerMove,
-  resignTwoPlayerGame,
-  startTwoPlayerGame,
-  twoPlayerClock,
-  twoPlayerTurn,
-  undoTwoPlayerMove,
-} from '../local/twoPlayerGame.ts';
-import type { TwoPlayerGame } from '../local/twoPlayerGame.ts';
-import { useBotMove } from '../local/useBotMove.ts';
-import { useGameClock } from '../local/useGameClock.ts';
-import { Clock } from '../components/Clock.tsx';
-
-/** Who plays black: player 1, player 2, or a coin toss. */
-type First = 'p1' | 'p2' | 'random';
 /** Choices made before the game. */
-interface Settings {
-  first: First;
+interface Settings extends MoveSettings {
+  /** who plays black: player 1, player 2, or a coin toss */
+  first: 'p1' | 'p2' | 'random';
   difficulty: BotDifficulty;
   /** thinking time per player in minutes; 0 = no clock */
   minutes: number;
-  /** tap twice to place a stone */
-  confirm: boolean;
-  /** show the engine's suggestion for the side to move */
-  hint: boolean;
-  /** the advisor's thinking time in ms */
-  hintMs: number;
+}
+
+/** What is set at first. */
+const DEFAULTS: Settings = { ...MOVE_SETTINGS, first: 'random', difficulty: 'medium', minutes: USUAL_MINUTES };
+const CLOCK_RULES = { expire: expireTwoPlayerTurn, clock: twoPlayerClock };
+
+/** Which game the page offers. */
+type Mode = 'local' | 'online' | 'bot';
+
+/** The mode in the address of the page. */
+function modeOf(params: URLSearchParams): Mode {
+  if (ONLINE_ENABLED && params.has('online')) return 'online';
+  return params.has('bot') ? 'bot' : 'local';
+}
+
+/** Which player (0 or 1) gets black. */
+function whoIsBlack(first: Settings['first']): 0 | 1 {
+  if (first === 'random') return Math.random() < 1 / PLAYERS.length ? 0 : 1;
+  return first === 'p1' ? 0 : 1;
 }
 
 /** The play page: a local two-player game, or the lobbies for online play. */
 export default function Play() {
-  const fitBoard = useBoardFit();
-  const { t, lang } = useLang();
-  const cards = useCardNames(lang);
   const [params] = useSearchParams();
-  const online = ONLINE_ENABLED && params.has('online');
-  const bot = !online && params.has('bot');
-  const [settings, setSettings] = useState<Settings>({
-    first: 'random',
-    difficulty: 'medium',
-    minutes: 5,
-    confirm: true,
-    hint: false,
-    hintMs: 1000,
-  });
-  const [game, setGame] = useState<TwoPlayerGame | null>(null);
-
-  const moves = game?.moves;
-  const board = useMemo(() => boardFromMoves(moves ?? []), [moves]);
-  const turn = game ? twoPlayerTurn(game) : 1;
-  const running = !!game && !game.result;
-  const { requestExit, exitDialog } = useGameExit(running && game.moves.length > 0);
-  useUnsavedWork(!!game?.moves.length); // a finished game too: its board and replay are still on the page
-
-  const tick = useCallback((time: number) => {
-    setGame((g) => (g ? expireTwoPlayerTurn(g, time) : g));
-  }, []);
-  const now = useGameClock(running && !!game.clock, tick);
-  const clock = game ? twoPlayerClock(game, now) : null;
-
-  const botTurn = !!game && isBotTurn(game);
-  // optional advice is for the human on their turn in bot games
-  const { hint, hintMs, difficulty } = settings;
-  const advice = useAdvice(board, turn, running && hint && !botTurn, hintMs);
-  const difficultyNames: Record<BotDifficulty, string> = {
-    veryEasy: t('play.veryEasy'),
-    easy: t('play.easy'),
-    medium: t('play.medium'),
-    hard: t('play.hard'),
-    veryHard: t('play.veryHard'),
-  };
+  const mode = modeOf(params);
+  const [settings, change] = useSettings(DEFAULTS);
+  const local = useLocalGame(CLOCK_RULES);
+  const { game } = local;
 
   function start() {
-    const blackIs: 0 | 1 = settings.first === 'p1' ? 0 : settings.first === 'p2' ? 1 : Math.random() < 0.5 ? 0 : 1;
-    setGame(startTwoPlayerGame(game?.bot ?? bot, blackIs, settings.minutes, performance.now()));
-    unmark();
-    // the settings page may have been scrolled down to this button: the game starts at the top
-    window.scrollTo({ top: 0 });
+    const { first, minutes } = settings;
+    const bot = game?.bot ?? mode === 'bot';
+    local.start((now) => startTwoPlayerGame({ bot, blackIs: whoIsBlack(first), minutes }, now));
   }
 
-  const place = useCallback((cell: number, expectedMoves: TwoPlayerGame['moves']) => {
-    const now = performance.now();
-    setGame((g) => (g ? placeTwoPlayerMove(g, cell, expectedMoves, now) : g));
-  }, []);
+  if (game) return <TwoPlayerScreen {...{ local, game, settings, change }} onStart={start} />;
+  return <PlaySetup {...{ mode, settings, change }} onStart={start} />;
+}
 
-  const botMove = useBotMove(board, turn, moves, running && botTurn, difficulty, place);
+interface SetupProps {
+  mode: Mode;
+  settings: Settings;
+  change: (some: Partial<Settings>) => void;
+  onStart: () => void;
+}
 
-  const { onPlay, pending, unmark } = usePlacing({
-    moves,
-    turn,
-    confirm: settings.confirm,
-    place: running && !botTurn ? (cell) => place(cell, game.moves) : null,
-  });
-
-  function undo() {
-    const now = performance.now();
-    setGame((g) => (g ? undoTwoPlayerMove(g, now) : g));
-  }
-
-  function resign() {
-    const now = performance.now();
-    setGame((g) => (g ? resignTwoPlayerGame(g, now) : g));
-  }
-
-  // ---------- setup screen ----------
-  if (!game) {
-    return (
-      <main className="page play-setup">
-        <h1>{t('common.startNewGame')}</h1>
-        <Modes mode={online ? 'online' : bot ? 'bot' : 'local'} />
-        {online ? (
-          <OnlineLobby />
-        ) : (
-          <section className="card setup-card">
-            <h2>{bot ? t('play.playAgainstBot') : t('play.passAndPlay')}</h2>
-            <p className="muted">{bot ? t('play.botPicksFromItsTop') : t('play.takeTurnsOnThisDevice')}</p>
-            {bot && (
-              <ChoiceField
-                label={t('play.difficulty')}
-                options={BOT_DIFFICULTIES.map((level) => [level, difficultyNames[level]])}
-                value={difficulty}
-                onChange={(difficulty) => setSettings((s) => ({ ...s, difficulty }))}
-              />
-            )}
-            <GameSettings minutes={settings.minutes}>
-              <ChoiceField
-                label={t('common.whoMovesFirstPlaysBlack')}
-                options={[
-                  ['p1', bot ? t('play.youFirst') : t('play.player1First')],
-                  ['p2', bot ? t('play.botFirst') : t('play.player2First')],
-                  ['random', t('common.random')],
-                ]}
-                value={settings.first}
-                onChange={(first) => setSettings((s) => ({ ...s, first }))}
-              />
-              <MinutesField
-                minutes={settings.minutes}
-                onChange={(minutes) => setSettings((s) => ({ ...s, minutes }))}
-              />
-              <Check checked={settings.hint} onChange={(hint) => setSettings((s) => ({ ...s, hint }))}>
-                {t('common.showNextMoveAdviceCan')}
-              </Check>
-              <Check checked={settings.confirm} onChange={(confirm) => setSettings((s) => ({ ...s, confirm }))}>
-                {t('common.tapTwiceToConfirmMove')}
-              </Check>
-            </GameSettings>
-            <button className="btn primary big" onClick={start}>
-              {t('common.startGame')}
-            </button>
-          </section>
-        )}
-      </main>
-    );
-  }
-
-  // ---------- game screen ----------
-  const names = game.bot ? [t('common.you'), t('play.bot')] : [t('play.player1'), t('play.player2')];
-  const nameOf = (color: Player) => names[color === 1 ? game.blackIs : 1 - game.blackIs];
-  const colorName = (color: Player) => (color === 1 ? t('common.black') : t('common.white'));
-  const res = game.result;
-
-  let status: string;
-  if (!res) {
-    status =
-      pending !== null
-        ? t('common.tapAgainToConfirm', { point: cellLabel(pending.cell) })
-        : botTurn
-          ? botMove.failed
-            ? t('play.botCouldNotFindMove')
-            : t('play.botIsThinking')
-          : game.bot
-            ? t('common.yourMove', { color: colorName(turn) })
-            : t('common.playerToMove', { player: nameOf(turn), color: colorName(turn) });
-  } else if (res.winner === 0) {
-    status = t('common.drawBoardIsFull');
-  } else {
-    const why = {
-      five: t('common.fiveInRow'),
-      time: t('play.opponentRanOutOfTime'),
-      resign: t('play.opponentResigned'),
-      draw: '',
-    }[res.reason];
-    status = t('play.winnerAndReason', {
-      player: nameOf(res.winner),
-      color: colorName(res.winner),
-      you: game.bot && res.winner === (game.blackIs === 0 ? 1 : 2) ? 'yes' : 'no',
-      reason: why,
-    });
-  }
-
-  const playerCard = (color: Player) => (
-    <div className={`player ${!res && turn === color ? 'active' : ''} ${res && res.winner === color ? 'winner' : ''}`}>
-      <span className={`chip-stone ${color === 1 ? 'black' : 'white'}`} />
-      <div className="player-info">
-        <b>{nameOf(color)}</b>
-        <span className="muted small">
-          {colorName(color)}
-          {game.bot && (color === 1 ? game.blackIs : 1 - game.blackIs) === 1
-            ? t('common.separator') + difficultyNames[difficulty]
-            : color === 1
-              ? t('common.movesFirst')
-              : ''}
-        </span>
-      </div>
-      {clock && <Clock ms={clock[color - 1]} />}
-    </div>
-  );
-
+/** Before a game. */
+function PlaySetup({ mode, ...setup }: SetupProps) {
+  const { t } = useLang();
   return (
-    <main className="page play-page" ref={fitBoard}>
-      <div className="play-layout">
-        <div className="play-board">
-          <Board
-            board={board}
-            onPlay={onPlay}
-            lastMove={game.moves[game.moves.length - 1] ?? null}
-            winLine={res?.line}
-            heat={advice.heat}
-            pending={pending}
-            hoverColor={running && !botTurn ? turn : null}
-            label={t('common.fiveInRowBoard')}
-          />
-        </div>
-        <aside className="play-side">
-          <div className="players" ref={cards}>
-            {playerCard(1)}
-            {playerCard(2)}
-          </div>
-          <div className={`status ${res ? 'over' : ''}`} role="status" aria-live="polite">
-            {status}
-          </div>
-          <HintBox
-            on={hint}
-            onToggle={(on) => setSettings((s) => ({ ...s, hint: on }))}
-            timeMs={hintMs}
-            onTime={(ms) => setSettings((s) => ({ ...s, hintMs: ms }))}
-            advice={advice}
-            active={running && hint && !botTurn}
-            note={game.bot ? t('play.numbersRankSuggestedMovesFor') : t('play.numbersOnBoardRankTop')}
-          />
-          <div className="play-actions">
-            {botMove.failed && (
-              <button className="btn" onClick={botMove.retry}>
-                {t('play.retryBotMove')}
-              </button>
-            )}
-            <button className="btn" onClick={undo} disabled={!canUndoTwoPlayerMove(game)}>
-              {t('common.undo')}
-            </button>
-            <button className="btn" onClick={resign} disabled={!!res}>
-              {t('common.resign')}
-            </button>
-            <button className="btn primary" onClick={() => requestExit(start)}>
-              {t('common.newGame')}
-            </button>
-            <button className="btn" onClick={() => requestExit(() => setGame(null))}>
-              {t('common.settings')}
-            </button>
-          </div>
-          <div className="room-footer">
-            <span className="muted small">{t('common.moveMovesPlayed', { moves: game.moves.length })}</span>
-            {game.moves.length > 0 && (
-              <Link className="btn sm" to={analyzeLink(board, turn)}>
-                {t('play.analyzeThisPosition')}
-              </Link>
-            )}
-          </div>
-        </aside>
-      </div>
-      {exitDialog}
+    <main className="page play-setup">
+      <h1>{t('common.startNewGame')}</h1>
+      <Modes mode={mode} />
+      {mode === 'online' ? <OnlineLobby /> : <LocalSetup isBot={mode === 'bot'} {...setup} />}
     </main>
+  );
+}
+
+/** The card for a game on this device, against a friend or the bot. */
+function LocalSetup({ isBot, settings, change, onStart }: Omit<SetupProps, 'mode'> & { isBot: boolean }) {
+  const { t } = useLang();
+  const difficultyNames = useDifficultyNames();
+  return (
+    <section className="card setup-card">
+      <h2>{isBot ? t('play.playAgainstBot') : t('play.passAndPlay')}</h2>
+      <p className="muted">{isBot ? t('play.botPicksFromItsTop') : t('play.takeTurnsOnThisDevice')}</p>
+      {isBot && (
+        <ChoiceField
+          label={t('play.difficulty')}
+          options={BOT_DIFFICULTIES.map((level) => [level, difficultyNames[level]])}
+          value={settings.difficulty}
+          onChange={(difficulty) => change({ difficulty })}
+        />
+      )}
+      <GameSettings minutes={settings.minutes}>
+        <ChoiceField
+          label={t('common.whoMovesFirstPlaysBlack')}
+          options={[
+            ['p1', isBot ? t('play.youFirst') : t('play.player1First')],
+            ['p2', isBot ? t('play.botFirst') : t('play.player2First')],
+            ['random', t('common.random')],
+          ]}
+          value={settings.first}
+          onChange={(first) => change({ first })}
+        />
+        <MinutesField minutes={settings.minutes} onChange={(minutes) => change({ minutes })} />
+        <MoveChecks settings={settings} change={change} />
+      </GameSettings>
+      <button className="btn primary big" onClick={onStart}>
+        {t('common.startGame')}
+      </button>
+    </section>
   );
 }

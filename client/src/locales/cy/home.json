@@ -1,0 +1,11 @@
+{
+  "tagline": "Gosodwch gerrig bob yn ail ar fwrdd 15 × 15.\nPump mewn rhes, i unrhyw gyfeiriad, sy’n ennill.",
+  "taglineNarrow": "Gosodwch gerrig bob yn ail\nar fwrdd 15 × 15.\nPump mewn rhes,\ni unrhyw gyfeiriad,\nsy’n ennill.",
+  "fiveInRow": "Pump mewn rhes",
+  "playNow": "Chwarae nawr",
+  "exampleGame": "Gêm enghreifftiol",
+  "pauseGameReplay": "Oedi’r ailchwarae",
+  "resumeGameReplay": "Parhau â’r ailchwarae",
+  "gameReplay": "Ailchwarae’r gêm",
+  "move": "Symudiad {move}"
+}

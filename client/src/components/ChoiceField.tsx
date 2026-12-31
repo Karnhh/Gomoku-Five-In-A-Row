@@ -1,3 +1,4 @@
+// The settings of a game that are chosen from a few values.
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { CLOCK_MINUTES } from '@gomoku/shared/room';
@@ -15,14 +16,8 @@ interface Props<T> {
 }
 
 /** One setting of a game: its name and a row of choices, one of them taken. */
-export function ChoiceField<T extends string | number>({
-  label,
-  options,
-  value,
-  onChange,
-  className,
-  children,
-}: Props<T>) {
+export function ChoiceField<T extends string | number>(field: Props<T>) {
+  const { label, options, value, onChange, className, children } = field;
   const id = useId();
   return (
     <div className="field">
@@ -41,21 +36,22 @@ export function ChoiceField<T extends string | number>({
   );
 }
 
-/** How long each player may think in the whole game; 0 = no clock. */
-export function MinutesField({
-  minutes,
-  onChange,
-  children,
-}: {
+interface MinutesProps {
   minutes: number;
   onChange: (minutes: number) => void;
   children?: ReactNode;
-}) {
+}
+
+/** How long each player may think in the whole game; 0 = no clock. */
+export function MinutesField({ minutes, onChange, children }: MinutesProps) {
   const { t } = useLang();
   return (
     <ChoiceField
       label={t('common.totalThinkingTimePerPlayer')}
-      options={CLOCK_MINUTES.map((m) => [m, m === 0 ? t('common.noClock') : t('common.min', { minutes: m })])}
+      options={CLOCK_MINUTES.map((time) => [
+        time,
+        time === 0 ? t('common.noClock') : t('common.min', { minutes: time }),
+      ])}
       value={minutes}
       onChange={onChange}
     >

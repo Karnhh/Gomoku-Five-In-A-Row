@@ -1,0 +1,41 @@
+/* The scripts of the world, one file each: which font a language has, line heights and line
+   breaks. The files of the fonts are in scriptFonts.ts, from which fontFaces.css is made, and scriptStyles.css is
+   made from catalog.ts. It stands behind rtl.css, whose fonts it replaces. */
+@import './traits.css';
+@import './fontFaces.css';
+@import './greek.css';
+@import './rtl.css';
+@import './arabic/arabic.css';
+@import './han.css';
+@import './korean.css';
+@import './ethiopic.css';
+@import './devanagari.css';
+@import './bengali.css';
+@import './gujarati.css';
+@import './odia.css';
+@import './gurmukhi.css';
+@import './telugu.css';
+@import './kannada.css';
+@import './malayalam.css';
+@import './ol-chiki.css';
+@import './thaana.css';
+@import './armenian.css';
+@import './basque/irulegi.css';
+@import './dutch/blackletter.css';
+@import './french/civilite.css';
+@import './french/duployan.css';
+@import './device-latin.css';
+@import './cuneiform/cuneiform.css';
+@import './egyptian/egyptian.css';
+@import './konkani/konkani.css';
+@import './lai-sue-thai/lai-sue-thai.css';
+@import './marked-letters/marked-letters.css';
+@import './maya/maya.css';
+@import './oracle-bone/oracle-bone.css';
+@import './scriptStyles.css';
+@import './open-fonts/one-script.css';
+@import './runes/runes.css';
+@import './samoan/samoan.css';
+@import './tamazight/tamazight.css';
+@import './tibetan/tibetan.css';
+@import './tumbuka/mwangwego.css';

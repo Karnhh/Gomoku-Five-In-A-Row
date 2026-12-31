@@ -1,0 +1,9 @@
+/* Dutch in blackletter, the letters of its books until the 18th century. The fonts come from open-fonts/. */
+[lang='nl-Latf'] {
+  --font: 'Blackletter', 'IBM Plex Sans Thai', system-ui, serif;
+  font-family: var(--font);
+}
+/* Coordinates, scores and the name of the site keep the letters they have everywhere. */
+[lang='nl-Latf'] :is(.brand, svg text, .anode-n, .anode-mark, .lg.key, .lg.block) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}

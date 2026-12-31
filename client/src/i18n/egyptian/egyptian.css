@@ -1,14 +1,5 @@
-/* Ancient Egyptian in hieroglyphs. Everything but the font applies to a page in this language, and to
-   its name in the language menu. */
-
-/* Only the signs this site uses: locales/README.md says how to add one. */
-@font-face {
-  font-family: 'Noto Sans Egyptian Hieroglyphs';
-  src: url('./noto-sans-egyptian-hieroglyphs.woff2') format('woff2');
-  font-display: block; /* empty for a moment rather than boxes */
-  size-adjust: 125%; /* birds and people need more room than letters */
-  unicode-range: U+20, U+A0, U+13000-1342F;
-}
+/* Ancient Egyptian in hieroglyphs. The font has only the signs this site uses: locales/README.md says how to add one.
+   Everything but the font applies to a page in this language, and to its name in the language menu. */
 
 /* Numbered lists count like the sentences. */
 @counter-style hieroglyphs {
@@ -47,9 +38,6 @@
   -webkit-text-stroke: 0.012em currentColor; /* the font has one weight, a thin one */
   overflow-wrap: break-word; /* scribes broke a line wherever it was full */
 }
-:lang(egy) :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
-}
 :lang(egy) :is(p, li, td, th, .page h1, h2, h3, summary, .callout, .thinking > span) {
   line-height: 1.75;
 }
@@ -64,11 +52,6 @@
   color: var(--seal);
 }
 
-/* What stays in letters sits on the line as on every other page: the name of the site, the code of
-   the language, and the names of the others in the menu but for those with a font of their own. */
-:lang(egy) :is(.brand, .lang-code, .lang-list b:not([lang|='egy'], [lang|='ja'], [lang|='yue'], [lang='th-x-laisue'])) {
-  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
-}
 :lang(egy) :is(.brand, .welcome h1) {
   -webkit-text-stroke: 0;
 }

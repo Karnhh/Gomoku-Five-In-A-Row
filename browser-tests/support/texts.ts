@@ -1,12 +1,16 @@
 // The site's own texts, so that a test finds a button in any language by the name it has there.
 import { readFileSync } from 'node:fs';
+import { allLanguages, folderOf } from '../../client/src/i18n/catalog.ts';
 
+/** The files that have been read, by their paths. */
 const files = new Map<string, Record<string, string>>();
+/** A language that differs only in its font has no folder of its own. */
+const folders = new Map(allLanguages.map((language) => [language.code as string, folderOf(language)]));
 
 /** A text by its key, such as `common.newGame`, without the marks for bold words. */
 export function text(lang: string, key: string): string {
   const [file, name] = key.split('.');
-  const path = `../../client/src/locales/${lang}/${file}.json`;
+  const path = `../../client/src/locales/${folders.get(lang)}/${file}.json`;
   let texts = files.get(path);
   if (!texts) {
     texts = JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as Record<string, string>;

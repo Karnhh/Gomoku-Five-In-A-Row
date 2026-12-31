@@ -1,0 +1,45 @@
+/* Arabic in the scripts it was written in besides its own. Safaitic was drawn for this site (safaitic-font/), the other
+   fonts come from open-fonts/. Digits, signs and Latin letters keep the fonts of the other pages (rtl.css). */
+
+[lang='ar-x-kufic'] {
+  --script: 'Kufic';
+}
+[lang='ar-Hebr'] {
+  --script: 'Judeo-Arabic';
+}
+[lang='ar-Syrc'] {
+  --script: 'Garshuni';
+}
+[lang='ar-Samr'] {
+  --script: 'Samaritan';
+}
+[lang='ar-Nbat'] {
+  --script: 'Nabataean';
+}
+[lang='ar-Sarb'] {
+  --script: 'South Arabian';
+}
+[lang='ar-Narb'] {
+  --script: 'Safaitic';
+}
+[lang='ar-Grek'] {
+  --script: 'Psalm Greek'; /* with the breathings that IBM Plex Sans lacks */
+}
+:is(
+  [lang='ar-x-kufic'],
+  [lang='ar-Hebr'],
+  [lang='ar-Syrc'],
+  [lang='ar-Samr'],
+  [lang='ar-Nbat'],
+  [lang='ar-Sarb'],
+  [lang='ar-Narb'],
+  [lang='ar-Grek']
+) {
+  --font: var(--script), 'IBM Plex Sans Thai', system-ui, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Marks above and below the letters. */
+:is([lang='ar-Syrc'], [lang='ar-Hebr'], [lang='ar-x-kufic']) :is(p, li, .callout) {
+  line-height: 1.8;
+}

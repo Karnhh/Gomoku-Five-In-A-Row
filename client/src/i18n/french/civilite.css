@@ -1,0 +1,9 @@
+/* French in Civilité, the handwriting of the 16th century cut as type. Drawn for this site, see civilite-font/. */
+[lang='fr-x-civilite'] {
+  --font: 'Civilite', 'IBM Plex Sans Thai', system-ui, serif;
+  font-family: var(--font);
+}
+/* Coordinates, scores and the name of the site keep the letters they have everywhere. */
+[lang='fr-x-civilite'] :is(.brand, svg text, .anode-n, .anode-mark, .lg.key, .lg.block) {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}

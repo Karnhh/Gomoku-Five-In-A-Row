@@ -1,17 +1,29 @@
-// Fonts for scripts that many devices cannot draw. The others use the site's font or the device's own.
-import type { Lang } from './languages.ts';
+// Loads the fonts a language needs before its text is shown. Scripts that every device can draw use the
+// device's own font; catalog.ts names the others.
+import { languageFor, type Lang } from './languages.ts';
 
-/** A family declared in this folder's stylesheets, and a letter from it. */
-const OWN_FONTS: Partial<Record<Lang, [family: string, letter: string]>> = {
-  'egy-Egyp': ['Noto Sans Egyptian Hieroglyphs', '𓂋'],
-  'th-x-laisue': ['Lai Sue Thai', 'ก'],
-};
+/** The weights of the site's font, and those of a font for one script. */
+const SITE_WEIGHTS = [400, 500, 600, 700];
+const SCRIPT_WEIGHTS = [400, 700];
+
+/** Fetches the files of a font that have these letters, in some of its weights. */
+const load = (family: string, letters: string, weights: readonly number[]): Promise<FontFace[][]> =>
+  Promise.all(weights.map((weight) => document.fonts.load(`${weight} 1em "${family}"`, letters)));
+
+/** A letter from every file of the site's font that a language needs. */
+export const lettersOf = (lang: Lang): string => languageFor(lang).letters ?? 'a';
+
+/** Fetches the files of the site's font that have these letters, in all its weights. */
+export const loadSiteFont = (letters: string): Promise<FontFace[][]> =>
+  load('IBM Plex Sans Thai', letters, SITE_WEIGHTS);
 
 /** Fetches the font a language needs, if any. Fails if it cannot: a page of empty boxes helps nobody. */
 export async function loadOwnFont(lang: Lang): Promise<void> {
-  const font = OWN_FONTS[lang];
-  if (!font || !('fonts' in document)) return;
+  if (!('fonts' in document)) return;
+  const { letters, font } = languageFor(lang);
+  if (letters) await loadSiteFont(letters).catch(() => undefined); // the device has these letters too
+  if (!font) return;
   // both weights, or the headings would stay empty a moment longer than the text
-  const faces = await Promise.all([400, 700].map((w) => document.fonts.load(`${w} 1em "${font[0]}"`, font[1])));
-  if (!faces[0].length) throw new Error(`No font for ${lang}`);
+  const [regular] = await load(font.family, font.letter, SCRIPT_WEIGHTS);
+  if (!regular.length) throw new Error(`No font for ${lang}`);
 }

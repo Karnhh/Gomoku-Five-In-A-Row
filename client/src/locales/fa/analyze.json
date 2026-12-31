@@ -23,7 +23,7 @@
   "alreadyHasFive": "{color} پنج مهره در یک ردیف دارد.",
   "boardIsFull": "صفحه پر است.",
   "undoOrClearBoardTo": "برای ادامهٔ تحلیل یک حرکت را برگردانید یا صفحه را پاک کنید.",
-  "openBoardToolsAndClear": "ابزار صفحه را باز و صفحه را پاک کنید تا از نو شروع کنید.",
+  "openBoardToolsAndClear": "«ابزار صفحه» را باز کنید و صفحه را پاک کنید تا از نو شروع کنید.",
   "itIsSTurnNot": "نوبت {color} است، نه شما",
   "placeSActualMoveOn": "حرکت واقعی {color} را روی صفحه بگذارید، یا بگذارید موتور حرکت پیشنهادی خود را برای {color} بازی کند.",
   "playSSuggestedMove": "بازی حرکت پیشنهادی {color} ({point})",

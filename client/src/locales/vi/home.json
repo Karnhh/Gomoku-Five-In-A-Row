@@ -1,0 +1,11 @@
+{
+  "tagline": "Lần lượt đặt quân trên bàn cờ 15 × 15.\nXếp được năm quân liền theo hướng bất kỳ là thắng.",
+  "taglineNarrow": "Lần lượt đặt quân\ntrên bàn cờ 15 × 15.\nXếp được năm quân liền\ntheo hướng bất kỳ là thắng.",
+  "fiveInRow": "Cờ caro",
+  "playNow": "Chơi ngay",
+  "exampleGame": "Ván cờ mẫu",
+  "pauseGameReplay": "Tạm dừng xem lại ván cờ",
+  "resumeGameReplay": "Tiếp tục xem lại ván cờ",
+  "gameReplay": "Xem lại ván cờ",
+  "move": "Nước {move}"
+}

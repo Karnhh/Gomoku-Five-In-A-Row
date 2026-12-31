@@ -9,7 +9,7 @@
   "you": "شما",
   "yourFriend": "دوستتان",
   "ranOutOfTime": "وقت {player} تمام شد",
-  "resigned": "{player} واگذار کرد",
+  "resigned": "واگذاری {player}",
   "wins": "{color} برد – {reason}",
   "youLose": "شما باختید – {reason}",
   "openSeat": "جای خالی",

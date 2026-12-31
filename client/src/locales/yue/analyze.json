@@ -1,6 +1,6 @@
 {
   "canForceWinInPly": "{color}可以喺{plies, plural, other {#步}}之內必勝（喺搜尋到嘅深度內）",
-  "cannotHoldWithinPlyPlies": "{color}頂唔過{plies, plural, other {#步}}（以搜尋睇到嘅範圍計）",
+  "cannotHoldWithinPlyPlies": "{color}喺{plies, plural, other {#步}}之內會頂唔住（以搜尋睇到嘅範圍計）",
   "analyzeBoard": "分析棋盤",
   "thisBoardCameFromPicture": "呢個棋盤係由相片讀返嚟嘅。有{points, plural, other {#個位}}要檢查（橙色圈）：對返張相，撳一下就可以改，棋子顏色喺「擺棋」嗰度揀。撳咗嗰個位，個圈就會消失。",
   "allChecked": "全部檢查咗",

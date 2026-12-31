@@ -1,0 +1,29 @@
+/* Hindi, Marathi, Nepali, Konkani, Bhojpuri, Maithili, Sanskrit, and Punjabi, Santali and Urdu for readers of Hindi.
+   Every current system has a font for its letters, so nobody downloads one: many readers have a slow connection. Only
+   where there is none (some Linux) the browser fetches IBM Plex Sans Devanagari, the same design as the site's font,
+   from this site. Latin letters and signs keep the site's font. */
+:is(
+  [lang='hi'],
+  [lang='mr'],
+  [lang|='ne'],
+  [lang='kok'],
+  [lang='bho'],
+  [lang='mai'],
+  [lang='sa'],
+  [lang='pa-Deva'],
+  [lang='sat-Deva'],
+  [lang='ur-Deva']
+) {
+  --font: 'Devanagari', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Devanagari', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+  /* Vowels stand above and below the letters. */
+  & :is(p, li, .callout) {
+    line-height: 1.75;
+  }
+}
+/* Numbered lists count in the same digits as the sentences: Marathi, Nepali and Sanskrit ones, the others have those
+   of English here. */
+:is([lang='mr'], [lang|='ne'], [lang='sa']) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: devanagari;
+}

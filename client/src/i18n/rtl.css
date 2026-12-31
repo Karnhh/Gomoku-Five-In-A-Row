@@ -5,6 +5,9 @@
   /* The device's own font first. Chrome on a Mac picks its Arabic letters only from the first font,
      and falls back to one that tears 0.45 apart in Persian. */
   --font: system-ui, 'IBM Plex Sans Thai', 'Segoe UI', sans-serif;
+  /* A score can be a word, "win" or "loss". Arabic letters of one width come apart, so none of these fonts has them:
+     Chrome takes Arabic from the first that is named here, Safari from the device's own. */
+  --mono: 'IBM Plex Mono', system-ui, 'Geeza Pro', 'Segoe UI', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif;
 }
 [dir='rtl'] .brand {
   font-family: 'IBM Plex Sans Thai', sans-serif;
@@ -16,6 +19,10 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+/* The best move of a game tree is its first branch, on the left: where the tree is too wide, it opens there. */
+[dir='rtl'] .subtree-scroll {
+  direction: ltr;
+}
 /* The name "Gomoku." keeps its full stop at the end, on the side the text starts. */
 [dir='rtl'] .welcome h1 {
   unicode-bidi: plaintext;
@@ -25,11 +32,6 @@
   [dir='rtl'] .welcome h1 {
     text-align: center;
   }
-}
-
-/* Arabic letters join. Any extra or missing space between them breaks the word apart. */
-[dir='rtl'] :not(.brand, .brand *, .welcome h1, .welcome h1 *, .mono, .best-move, code) {
-  letter-spacing: normal !important;
 }
 
 /* The scenery is composed around the text, so it swaps sides with it, like a mirror image. */
@@ -78,9 +80,12 @@
 [dir='rtl'] .data-table .mono {
   text-align: right;
 }
-/* Numbered lists count in Persian figures, like the sentences. */
-:lang(fa) :is(.steps, ol.t-list, .refs-list) {
+/* Numbered lists count in the figures of the sentences. */
+[lang='fa'] :is(.steps, ol.t-list, .refs-list) {
   list-style-type: persian;
+}
+:lang(ckb) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: arabic-indic;
 }
 /* Bars fill from the side the text starts. */
 [dir='rtl'] :is(.progress i, .bar i) {

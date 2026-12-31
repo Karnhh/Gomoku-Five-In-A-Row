@@ -2,76 +2,17 @@
 // point, or show the answer), and every answer can be shown at once to read the page as a reference.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { cellLabel } from '@gomoku/shared/rules';
+import { BLACK, WHITE, cellLabel, cellsOf } from '@gomoku/shared/rules';
 import Board from '../components/Board.tsx';
 import type { Ghost, Mark } from '../components/Board.tsx';
-import { PATTERNS, analyzeLink, cells, setupBoard } from '../data/positions.ts';
+import { PATTERNS, analyzeLink, setupBoard } from '../data/positions.ts';
 import type { Pattern } from '../data/positions.ts';
 import { useLang } from '../i18n/index.tsx';
-
-/** One pattern: its board with ★ and ✕ marks, the explanation, and the link to the analysis board. */
-function PatternCard({ p, showAll }: { p: Pattern; showAll: boolean }) {
-  const { t } = useLang();
-  const [guess, setGuess] = useState<number | null>(null);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const answers = cells(p.keys ?? p.blocks ?? '');
-  const solved = guess !== null && answers.includes(guess);
-  const reveal = showAll || showAnswer || solved;
-  const points = answers.map(cellLabel).join(t('patterns.orBetweenPoints'));
-  const answer = p.keys ? t('patterns.blackShouldPlayAt', { points }) : t('patterns.whiteMustBlockAt', { points });
-  const question = p.keys ? t('patterns.whereShouldBlackPlay') : t('patterns.whereMustWhiteBlock');
-  // a wrong try stays on the board as a faint stone, so it is clear which point was tried
-  const tried: Ghost[] | undefined = guess !== null && !reveal ? [{ cell: guess, color: p.keys ? 1 : 2 }] : undefined;
-  const board = setupBoard(p.setup);
-  const marks: Mark[] = answers.map((cell) => ({ cell, kind: p.keys ? 'key' : 'block' }));
-  return (
-    <article className="card pattern" id={p.id}>
-      <div className="pattern-board">
-        <Board
-          board={board}
-          view={p.view}
-          marks={reveal ? marks : []}
-          onPlay={answers.length && !reveal ? setGuess : undefined}
-          ghosts={tried}
-          coords={false}
-          label={t(p.name)}
-        />
-      </div>
-      <div className="pattern-body">
-        <h3>{t(p.name)}</h3>
-        {answers.length > 0 &&
-          (showAll ? (
-            <p>{answer}</p>
-          ) : (
-            <>
-              <p role="status">
-                {solved && t('patterns.correct')}
-                {reveal ? answer : guess === null ? question : t('patterns.tryAnotherPoint')}
-              </p>
-              <button
-                className="btn"
-                onClick={() => {
-                  setGuess(null);
-                  setShowAnswer(!reveal);
-                }}
-              >
-                {reveal ? t('patterns.retry') : t('patterns.showAnswer')}
-              </button>
-            </>
-          ))}
-        {(!answers.length || reveal) && <p className="muted">{t(p.desc)}</p>}
-        <Link className="btn" to={analyzeLink(board, p.setup.turn)}>
-          {t('patterns.tryOnAnalysisBoard')}
-        </Link>
-      </div>
-    </article>
-  );
-}
 
 /** The pattern library, grouped into basic shapes and forks. */
 export default function Patterns() {
   const { t } = useLang();
-  const [showAll, setShowAll] = useState(false);
+  const [showsAll, setShowsAll] = useState(false);
   return (
     <main className="page">
       <span className="tag">{t('common.patterns')}</span>
@@ -84,28 +25,108 @@ export default function Patterns() {
         <span>
           <i className="lg block">✕</i> {t('patterns.whereWhiteMustBlock')}
         </span>
-        <span>{showAll ? t('patterns.marksShowOnEveryBoard') : t('patterns.marksAppearOnceYouFind')}</span>
-        <button className="btn sm" aria-pressed={showAll} onClick={() => setShowAll(!showAll)}>
-          {showAll ? t('patterns.playAsPuzzles') : t('patterns.showAllAnswers')}
+        <span>{showsAll ? t('patterns.marksShowOnEveryBoard') : t('patterns.marksAppearOnceYouFind')}</span>
+        <button className="btn sm" aria-pressed={showsAll} onClick={() => setShowsAll(!showsAll)}>
+          {showsAll ? t('patterns.playAsPuzzles') : t('patterns.showAllAnswers')}
         </button>
       </div>
 
       <h2 className="section-title">{t('patterns.basicShapes')}</h2>
-      <div className="pattern-grid">
-        {PATTERNS.filter((p) => p.group === 'basic').map((p) => (
-          <PatternCard key={p.id} p={p} showAll={showAll} />
-        ))}
-      </div>
+      <PatternGrid group="basic" showsAll={showsAll} />
 
       <h2 className="section-title">{t('patterns.forksTwoThreatsAtOnce')}</h2>
       <p className="muted">{t('patterns.opponentGetsOneMoveAt')}</p>
-      <div className="pattern-grid">
-        {PATTERNS.filter((p) => p.group === 'fork').map((p) => (
-          <PatternCard key={p.id} p={p} showAll={showAll} />
-        ))}
-      </div>
+      <PatternGrid group="fork" showsAll={showsAll} />
 
       <div className="callout note">{t('patterns.prioritiesOnYourMove1')}</div>
     </main>
+  );
+}
+
+/** The patterns of one group. */
+const PatternGrid = ({ group, showsAll }: { group: Pattern['group']; showsAll: boolean }) => (
+  <div className="pattern-grid">
+    {PATTERNS.filter((pattern) => pattern.group === group).map((pattern) => (
+      <PatternCard key={pattern.id} pattern={pattern} showsAll={showsAll} />
+    ))}
+  </div>
+);
+
+/** Black looks for the points marked ★, White has to block at those marked ✕. */
+function usePuzzle({ keys, blocks }: Pattern) {
+  const { t } = useLang();
+  const answers = cellsOf(keys ?? blocks ?? '');
+  const points = answers.map(cellLabel).join(t('patterns.orBetweenPoints'));
+  const marks = (kind: Mark['kind']) => answers.map((cell) => ({ cell, kind }));
+  return keys
+    ? {
+        answers,
+        marks: marks('key'),
+        color: BLACK,
+        question: t('patterns.whereShouldBlackPlay'),
+        answer: t('patterns.blackShouldPlayAt', { points }),
+      }
+    : {
+        answers,
+        marks: marks('block'),
+        color: WHITE,
+        question: t('patterns.whereMustWhiteBlock'),
+        answer: t('patterns.whiteMustBlockAt', { points }),
+      };
+}
+
+/** One pattern: its board with ★ and ✕ marks, the explanation, and the link to the analysis board. */
+function PatternCard({ pattern, showsAll }: { pattern: Pattern; showsAll: boolean }) {
+  const { t } = useLang();
+  const [guess, setGuess] = useState<number | null>(null);
+  const [showsAnswer, setShowsAnswer] = useState(false);
+  const { answers, marks, color, question, answer } = usePuzzle(pattern);
+  const isPuzzle = answers.length > 0;
+  const isSolved = guess !== null && answers.includes(guess);
+  const isRevealed = showsAll || showsAnswer || isSolved;
+  // a wrong try stays on the board as a faint stone, so it is clear which point was tried
+  const tried: Ghost[] | undefined = guess !== null && !isRevealed ? [{ cell: guess, color }] : undefined;
+  const board = setupBoard(pattern.setup);
+  const hint = guess === null ? question : t('patterns.tryAnotherPoint');
+
+  return (
+    <article className="card pattern" id={pattern.id}>
+      <div className="pattern-board">
+        <Board
+          board={board}
+          view={pattern.view}
+          marks={isRevealed ? marks : []}
+          onPlay={isPuzzle && !isRevealed ? setGuess : undefined}
+          ghosts={tried}
+          coords={false}
+          label={t(pattern.name)}
+        />
+      </div>
+      <div className="pattern-body">
+        <h3>{t(pattern.name)}</h3>
+        {isPuzzle && showsAll && <p>{answer}</p>}
+        {isPuzzle && !showsAll && (
+          <>
+            <p role="status">
+              {isSolved && t('patterns.correct')}
+              {isRevealed ? answer : hint}
+            </p>
+            <button
+              className="btn"
+              onClick={() => {
+                setGuess(null);
+                setShowsAnswer(!isRevealed);
+              }}
+            >
+              {isRevealed ? t('patterns.retry') : t('patterns.showAnswer')}
+            </button>
+          </>
+        )}
+        {(!isPuzzle || isRevealed) && <p className="muted">{t(pattern.desc)}</p>}
+        <Link className="btn" to={analyzeLink(board, pattern.setup.turn)}>
+          {t('patterns.tryOnAnalysisBoard')}
+        </Link>
+      </div>
+    </article>
   );
 }

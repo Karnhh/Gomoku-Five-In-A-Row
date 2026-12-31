@@ -1,0 +1,11 @@
+/* Basque in the signs of the Hand of Irulegi. The font was drawn for this site (irulegi-font/) and shows full-width
+   letters as those signs; Latin letters, digits and marks keep the site's font. */
+[lang='eu-x-irulegi'] {
+  --font: 'IBM Plex Sans Thai', 'Irulegi', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Irulegi', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+  word-break: keep-all; /* no line ends inside a word: browsers would divide full-width letters anywhere */
+}
+[lang='eu-x-irulegi'] .cite a {
+  word-break: normal; /* web addresses are in Latin letters and may be divided */
+}

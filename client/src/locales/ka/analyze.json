@@ -41,7 +41,7 @@
   "milliseconds": "{time} მწმ",
   "aiEvaluatesLimitedSetOf": "AI სვლების შეზღუდულ ნაკრებს აფასებს. ნამდვილი თამაში შეიძლება სხვაგვარად წარიმართოს.",
   "movesPerNode": "სვლები თითო კვანძში",
-  "prunedNeverEvaluated": "მოჭრილი (შეუფასებელი)",
+  "prunedNeverEvaluated": "მოჭრილი (არ შეფასებულა)",
   "leavesEvaluated": "შეფასებული ფოთოლი",
   "prunedCount": "მოჭრილი",
   "rootValue": "ფესვის მნიშვნელობა",

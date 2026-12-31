@@ -84,8 +84,8 @@
   "takingItHoldStill": "Taking it… hold still",
   "takePhoto": "Take the photo",
   "openingCamera": "Opening the camera…",
-  "lightStaysOnUntilYou": "The light stays on until you switch it off or close the camera",
-  "flashOff": "Flash off",
-  "flashOn": "Flash on",
+  "lightStaysOnUntilYou": "The flash stays on until you turn it off or close the camera",
+  "flashOff": "Turn flash off",
+  "flashOn": "Turn flash on",
   "closeCamera": "Close the camera"
 }

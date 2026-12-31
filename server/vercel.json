@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "**": false, "dev": true, "main": true } },
   "regions": ["sin1"],
   "rewrites": [
     {

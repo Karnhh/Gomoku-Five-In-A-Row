@@ -1,0 +1,6 @@
+/* Samoan: the glottal stop ʻ (U+02BB) is as wide as an m in the site's font, which tears words apart. This one
+   was drawn for the site: font/ has its source. */
+[lang|='sm'] {
+  --font: 'Samoan Glottal Stop', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  font-family: var(--font);
+}

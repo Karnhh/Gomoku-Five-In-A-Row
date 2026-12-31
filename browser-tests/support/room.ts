@@ -14,6 +14,7 @@ export async function openRoom(host: Visitor, ...guests: Visitor[]): Promise<str
   return host.page.url();
 }
 
+/** Takes a seat in a room, or watches if there is none. */
 export async function join(guest: Visitor, address: string): Promise<void> {
   await guest.page.goto(address);
   await guest.button('online.joinRoom').click();
@@ -46,6 +47,7 @@ export async function whoseTurn(visitors: Visitor[]): Promise<Visitor[]> {
   return [mover!, ...visitors.filter((visitor) => visitor !== mover)];
 }
 
+/** From the smallest phone to a computer. */
 const SCREENS = [
   [320, 568],
   [375, 667],
@@ -65,10 +67,10 @@ export async function expectOnEveryScreen(visitor: Visitor, key: string): Promis
   for (const [width, height] of SCREENS) {
     await visitor.page.setViewportSize({ width, height });
     const isOnTop = () =>
-      button.evaluate((e) => {
-        const box = e.getBoundingClientRect();
+      button.evaluate((element) => {
+        const box = element.getBoundingClientRect();
         const at = (part: number) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height * part);
-        return [0.1, 0.5, 0.9].every((part) => e.contains(at(part)));
+        return [0.1, 0.5, 0.9].every((part) => element.contains(at(part)));
       });
     await expect.poll(isOnTop, { message: `"${key}" at ${width} × ${height}` }).toBe(true);
     await expectGoodLayout(visitor.page, `${key} at ${width} × ${height}`);

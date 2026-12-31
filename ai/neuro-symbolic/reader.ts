@@ -9,7 +9,8 @@
 // Gate 1 lives here: the answer must have the agreed shape. This is the
 // counterpart of the "syntax / signature" gate in the course's neuro-symbolic lab.
 
-import { CELLS, SIZE, idx } from '@gomoku/shared/rules';
+import { BLACK, EMPTY, SIZE, WHITE, emptyBoard, idx } from '@gomoku/shared/rules';
+import type { Board } from '@gomoku/shared/rules';
 
 /** One part of a chat message: text, or a picture as a data URL. */
 export type ChatPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
@@ -33,6 +34,8 @@ In a photo the grid may be tilted or seen at an angle; give the corners where th
 Answer with JSON only, in exactly this shape:
 {"corners": {"top_left": [y, x], "top_right": [y, x], "bottom_right": [y, x], "bottom_left": [y, x]}, "black": [[y, x], ...], "white": [[y, x], ...]}`;
 
+/** The names of the corners in the model's answer, in the order of the prompt. */
+const CORNER_NAMES = ['top_left', 'top_right', 'bottom_right', 'bottom_left'] as const;
 const PAIR = { type: 'array', items: { type: 'number' } };
 /**
  * The same shape as a JSON Schema, for providers that can enforce it
@@ -48,7 +51,7 @@ export const READ_FORMAT = {
         corners: {
           type: 'object',
           properties: { top_left: PAIR, top_right: PAIR, bottom_right: PAIR, bottom_left: PAIR },
-          required: ['top_left', 'top_right', 'bottom_right', 'bottom_left'],
+          required: CORNER_NAMES,
         },
         black: { type: 'array', items: PAIR },
         white: { type: 'array', items: PAIR },
@@ -93,81 +96,106 @@ export interface PointReading {
 export type Gate1 = { ok: true; reading: PointReading } | { ok: false; errors: string[] };
 
 /** Find the JSON object in a reply that may also contain reasoning or code fences. */
-function extractJson(raw: string): unknown {
+function extractJson(raw: string): Record<string, unknown> {
   const text = raw.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/```(?:json)?/g, '');
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start < 0 || end <= start) throw new Error('no JSON object');
-  return JSON.parse(text.slice(start, end + 1));
+  return JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>; // between braces it is an object
 }
 
-const isPoint = (p: unknown): p is Point =>
-  Array.isArray(p) &&
-  p.length === 2 &&
-  p.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1000);
+/** The far edges of the picture: positions are normalized. */
+const PICTURE_SIZE = 1000;
+const isCoordinate = (value: unknown): boolean => typeof value === 'number' && value >= 0 && value <= PICTURE_SIZE;
+const isPoint = (value: unknown): value is Point =>
+  Array.isArray(value) && value.length === 2 && value.every(isCoordinate);
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+/** Collects what is wrong with an answer while its parts are read. */
+class AnswerParts {
+  readonly errors: string[] = [];
+  private readonly answer: Record<string, unknown>;
+
+  constructor(answer: Record<string, unknown>) {
+    this.answer = answer;
+  }
+
+  /** The four corners, or null if one of them is missing or no point. */
+  corners(): Corners | null {
+    const { corners } = this.answer;
+    if (!isObject(corners)) {
+      this.errors.push('The JSON has no "corners" object.');
+      return null;
+    }
+    const points = CORNER_NAMES.flatMap((name) => {
+      const point = corners[name];
+      if (isPoint(point)) return [point];
+      this.errors.push(`"corners.${name}" must be [y, x] with two numbers from 0 to 1000.`);
+      return [];
+    });
+    if (points.length < CORNER_NAMES.length) return null;
+    const [topLeft, topRight, bottomRight, bottomLeft] = points;
+    return { topLeft, topRight, bottomRight, bottomLeft };
+  }
+
+  /** The stones of one color; what is no point goes to `errors`. */
+  stones(color: 'black' | 'white'): Point[] {
+    const list = this.answer[color];
+    if (!Array.isArray(list)) {
+      this.errors.push(`The JSON has no "${color}" list (use [] if there are no ${color} stones).`);
+      return [];
+    }
+    return list.flatMap((item: unknown, i) => {
+      if (isPoint(item)) return [item];
+      this.errors.push(
+        `"${color}" item ${i + 1} must be [y, x] with two numbers from 0 to 1000, but it is ${JSON.stringify(item)}.`,
+      );
+      return [];
+    });
+  }
+}
 
 /** Gate 1: does the answer have the agreed shape? */
 export function parseReading(raw: string): Gate1 {
-  let data: Record<string, unknown>;
+  let answer: Record<string, unknown>;
   try {
-    data = extractJson(raw) as Record<string, unknown>;
+    answer = extractJson(raw);
   } catch {
     return {
       ok: false,
       errors: ['The answer is not valid JSON. Reply with the JSON object only, in the agreed shape.'],
     };
   }
-  if (!data || typeof data !== 'object') return { ok: false, errors: ['The answer is not a JSON object.'] };
-
-  const errors: string[] = [];
-  const c = data.corners as Record<string, unknown> | undefined;
-  const names = ['top_left', 'top_right', 'bottom_right', 'bottom_left'] as const;
-  if (!c || typeof c !== 'object') errors.push('The JSON has no "corners" object.');
-  else
-    for (const n of names)
-      if (!isPoint(c[n])) errors.push(`"corners.${n}" must be [y, x] with two numbers from 0 to 1000.`);
-
-  const lists: Record<'black' | 'white', Point[]> = { black: [], white: [] };
-  for (const color of ['black', 'white'] as const) {
-    const list = data[color];
-    if (!Array.isArray(list)) {
-      errors.push(`The JSON has no "${color}" list (use [] if there are no ${color} stones).`);
-      continue;
-    }
-    list.forEach((p, i) => {
-      if (isPoint(p)) lists[color].push([p[0], p[1]]);
-      else
-        errors.push(
-          `"${color}" item ${i + 1} must be [y, x] with two numbers from 0 to 1000, but it is ${JSON.stringify(p)}.`,
-        );
-    });
-  }
-  if (errors.length) return { ok: false, errors };
-  const corners: Corners = {
-    topLeft: c!.top_left as Point,
-    topRight: c!.top_right as Point,
-    bottomRight: c!.bottom_right as Point,
-    bottomLeft: c!.bottom_left as Point,
-  };
-  return { ok: true, reading: { corners, black: lists.black, white: lists.white } };
+  const parts = new AnswerParts(answer);
+  const corners = parts.corners();
+  const [black, white] = [parts.stones('black'), parts.stones('white')];
+  if (!corners || parts.errors.length) return { ok: false, errors: parts.errors };
+  return { ok: true, reading: { corners, black, white } };
 }
 
+/** How a stone of each color, or none, is written in the rows of a board. */
+const MARKS: Readonly<Record<number, string>> = { [EMPTY]: '.', [BLACK]: 'X', [WHITE]: 'O' };
+const STONES: Readonly<Record<string, number>> = { '.': EMPTY, X: BLACK, O: WHITE };
+/** One row of a board in such marks. */
+const ROW = new RegExp(`^[.XO]{${SIZE}}$`);
+
 /** A board as 15 lines of ".", "X" (black) and "O" (white): the experiment's answer files and "Copy as text". */
-export function boardToRows(board: ArrayLike<number>): string[] {
-  return Array.from({ length: SIZE }, (_, r) =>
-    Array.from({ length: SIZE }, (_, c) => ['.', 'X', 'O'][board[idx(r, c)]] ?? '.').join(''),
+export function boardToRows(board: Board): string[] {
+  const markAt = (row: number, col: number) => MARKS[board[idx(row, col)]] ?? MARKS[EMPTY];
+  return Array.from({ length: SIZE }, (_row, row) =>
+    Array.from({ length: SIZE }, (_col, col) => markAt(row, col)).join(''),
   );
 }
 
 /** The reverse of boardToRows; null if the text is not 15 lines of 15 such characters. */
 export function rowsToBoard(rows: string[]): number[] | null {
-  const lines = rows.map((l) => l.replace(/\s/g, '')).filter(Boolean);
-  if (lines.length !== SIZE || lines.some((l) => !/^[.XO]{15}$/.test(l))) return null;
-  const board = new Array<number>(CELLS).fill(0);
-  lines.forEach((l, r) =>
-    [...l].forEach((ch, c) => {
-      board[idx(r, c)] = ch === 'X' ? 1 : ch === 'O' ? 2 : 0;
-    }),
-  );
+  const lines = rows.map((line) => line.replace(/\s/g, '')).filter(Boolean);
+  if (lines.length !== SIZE || lines.some((line) => !ROW.test(line))) return null;
+  const board = emptyBoard();
+  lines.forEach((line, row) => {
+    [...line].forEach((mark, col) => {
+      board[idx(row, col)] = STONES[mark];
+    });
+  });
   return board;
 }

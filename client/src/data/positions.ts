@@ -1,6 +1,6 @@
 // Fixed positions used by the pages: the home page board, the theory demos and
 // the pattern library, written as board labels so they are easy to read and edit.
-import { boardFromLabels, cellLabel, parseLabel } from '@gomoku/shared/rules';
+import { ALL_CELLS, BLACK, WHITE, boardFromLabels, cellLabel } from '@gomoku/shared/rules';
 import type { Board, Player } from '@gomoku/shared/rules';
 import type { MessageKey } from '../i18n/index.tsx';
 
@@ -12,29 +12,28 @@ export interface Setup {
 }
 
 /** The board of a Setup. */
-export const setupBoard = (s: Setup): number[] => boardFromLabels(s.blacks, s.whites);
+export const setupBoard = ({ blacks, whites }: Setup): number[] => boardFromLabels(blacks, whites);
+
+/** How many stones of each color stand on a board. */
+export const countStones = (board: Board): { black: number; white: number } => {
+  const stones = Array.from(board);
+  return {
+    black: stones.filter((stone) => stone === BLACK).length,
+    white: stones.filter((stone) => stone === WHITE).length,
+  };
+};
 
 /** Link to the analysis board with a position loaded, e.g. /analyze?b=H8.I9&w=G8&t=1 */
 export function analyzeLink(board: Board, turn: Player): string {
-  const b: string[] = [];
-  const w: string[] = [];
-  for (let i = 0; i < board.length; i++) {
-    if (board[i] === 1) b.push(cellLabel(i));
-    else if (board[i] === 2) w.push(cellLabel(i));
-  }
-  return `/analyze?b=${b.join('.')}&w=${w.join('.')}&t=${turn}`;
+  const labelsOf = (color: Player) =>
+    ALL_CELLS.filter((cell) => board[cell] === color)
+      .map(cellLabel)
+      .join('.');
+  return `/analyze?b=${labelsOf(BLACK)}&w=${labelsOf(WHITE)}&t=${turn}`;
 }
 
-/** Cell numbers of space-separated labels; anything that is not a label is skipped. */
-export const cells = (labels: string): number[] =>
-  labels
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((l) => parseLabel(l))
-    .filter((c): c is number => c !== null);
-
 /** A quiet middle-game position used by the theory demos. Black to move. */
-export const SAMPLE: Setup = { blacks: 'H8 I9 G9 H10', whites: 'H9 G8 J10 I8', turn: 1 };
+export const SAMPLE: Setup = { blacks: 'H8 I9 G9 H10', whites: 'H9 G8 J10 I8', turn: BLACK };
 
 /** One entry of the pattern library. */
 export interface Pattern {
@@ -48,12 +47,16 @@ export interface Pattern {
   keys?: string;
   /** ✕ points: where the defender must answer */
   blocks?: string;
-  /** part of the board to show: [first row, first column, last row, last column] */
-  view: [number, number, number, number];
+  /** the part to show */
+  view: View;
 }
 
-const ROW: [number, number, number, number] = [5, 2, 9, 12];
-const FORK: [number, number, number, number] = [2, 2, 9, 12];
+/** Part of the board: first row, first column, last row, last column. */
+export type View = readonly [top: number, left: number, bottom: number, right: number];
+/** Enough for one line of stones. */
+const ROW: View = [5, 2, 9, 12];
+/** Enough for two lines that cross. */
+const FORK: View = [2, 2, 9, 12];
 
 /** The pattern library, in the order shown on the Patterns page. */
 export const PATTERNS: Pattern[] = [
@@ -62,7 +65,7 @@ export const PATTERNS: Pattern[] = [
     group: 'basic',
     name: 'patterns.five',
     desc: 'patterns.fiveStonesOfOneColor',
-    setup: { blacks: 'E8 F8 G8 H8 I8', whites: 'E9 F9 G9 H7', turn: 2 },
+    setup: { blacks: 'E8 F8 G8 H8 I8', whites: 'E9 F9 G9 H7', turn: WHITE },
     view: ROW,
   },
   {
@@ -70,7 +73,7 @@ export const PATTERNS: Pattern[] = [
     group: 'basic',
     name: 'patterns.openFour',
     desc: 'patterns.fourInRowWithBoth',
-    setup: { blacks: 'F8 G8 H8 I8', whites: 'F9 G9 H7', turn: 1 },
+    setup: { blacks: 'F8 G8 H8 I8', whites: 'F9 G9 H7', turn: BLACK },
     keys: 'E8 J8',
     view: ROW,
   },
@@ -79,7 +82,7 @@ export const PATTERNS: Pattern[] = [
     group: 'basic',
     name: 'patterns.fourOneEndBlocked',
     desc: 'patterns.fourInRowWithOne',
-    setup: { blacks: 'F8 G8 H8 I8', whites: 'E8 G9 H7', turn: 2 },
+    setup: { blacks: 'F8 G8 H8 I8', whites: 'E8 G9 H7', turn: WHITE },
     blocks: 'J8',
     view: ROW,
   },
@@ -88,7 +91,7 @@ export const PATTERNS: Pattern[] = [
     group: 'basic',
     name: 'patterns.openThree',
     desc: 'patterns.threeInRowWithBoth',
-    setup: { blacks: 'G8 H8 I8', whites: 'G9 H7', turn: 1 },
+    setup: { blacks: 'G8 H8 I8', whites: 'G9 H7', turn: BLACK },
     keys: 'F8 J8',
     view: ROW,
   },
@@ -97,7 +100,7 @@ export const PATTERNS: Pattern[] = [
     group: 'basic',
     name: 'patterns.splitThree',
     desc: 'patterns.threeStonesWithOneGap',
-    setup: { blacks: 'F8 G8 I8', whites: 'G9 H7', turn: 1 },
+    setup: { blacks: 'F8 G8 I8', whites: 'G9 H7', turn: BLACK },
     keys: 'H8',
     view: ROW,
   },
@@ -106,7 +109,7 @@ export const PATTERNS: Pattern[] = [
     group: 'basic',
     name: 'patterns.closedThree',
     desc: 'patterns.threeInRowWithOne',
-    setup: { blacks: 'G8 H8 I8', whites: 'F8 H7', turn: 1 },
+    setup: { blacks: 'G8 H8 I8', whites: 'F8 H7', turn: BLACK },
     view: ROW,
   },
   {
@@ -114,7 +117,7 @@ export const PATTERNS: Pattern[] = [
     group: 'fork',
     name: 'patterns.fork43',
     desc: 'patterns.oneMoveMakesFourAnd',
-    setup: { blacks: 'F8 G8 H8 I9 I10', whites: 'E8 F10 G11 J12', turn: 1 },
+    setup: { blacks: 'F8 G8 H8 I9 I10', whites: 'E8 F10 G11 J12', turn: BLACK },
     keys: 'I8',
     view: FORK,
   },
@@ -123,7 +126,7 @@ export const PATTERNS: Pattern[] = [
     group: 'fork',
     name: 'patterns.fork44',
     desc: 'patterns.oneMoveMakesTwoFours',
-    setup: { blacks: 'F8 G8 H8 I9 I10 I11', whites: 'E8 I12 G10 K9', turn: 1 },
+    setup: { blacks: 'F8 G8 H8 I9 I10 I11', whites: 'E8 I12 G10 K9', turn: BLACK },
     keys: 'I8',
     view: FORK,
   },
@@ -132,7 +135,7 @@ export const PATTERNS: Pattern[] = [
     group: 'fork',
     name: 'patterns.fork33',
     desc: 'patterns.oneMoveMakesTwoOpen',
-    setup: { blacks: 'G8 H8 I9 I10', whites: 'G10 K10 F9', turn: 1 },
+    setup: { blacks: 'G8 H8 I9 I10', whites: 'G10 K10 F9', turn: BLACK },
     keys: 'I8',
     view: FORK,
   },

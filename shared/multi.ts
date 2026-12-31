@@ -3,7 +3,8 @@
 // board belongs to player p (0 = empty), so the board itself, the win check and
 // "board full" are the same as for two players: see ./rules.ts.
 
-import { emptyBoard, isFull, winningLine } from './rules.ts';
+import { isWholeBetween } from './check.ts';
+import { isFull, replay, winningLine } from './rules.ts';
 import type { Board } from './rules.ts';
 
 /** Fewest players in a 3–8 player game (two players use the two-player rules and rooms). */
@@ -20,17 +21,12 @@ export function nextActiveSeat(from: number, players: number, out: readonly numb
   return from;
 }
 
-/** True if `n` is a whole number from MIN_PLAYERS to MAX_PLAYERS. */
-export const validPlayerCount = (n: number): boolean => Number.isInteger(n) && n >= MIN_PLAYERS && n <= MAX_PLAYERS;
+/** True for a number of players that is allowed. */
+export const isPlayerCount = (count: unknown): count is number => isWholeBetween(count, MIN_PLAYERS, MAX_PLAYERS);
 
 /** Board of a 3–8 player game with skipped turns, where `by[i]` is the seat that placed move i. */
-export function boardFromSeats(moves: readonly number[], by: readonly number[]): number[] {
-  const board = emptyBoard();
-  moves.forEach((cell, i) => {
-    board[cell] = by[i];
-  });
-  return board;
-}
+export const boardFromSeats = (moves: readonly number[], by: readonly number[]): number[] =>
+  replay(moves, (move) => by[move]);
 
 /** How a game stands after a move: someone made five, the board is full (draw), or play goes on (null). */
 export type MultiOutcome = { kind: 'five'; winner: number; line: number[] } | { kind: 'draw' } | null;

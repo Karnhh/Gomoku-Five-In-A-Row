@@ -40,7 +40,7 @@
 .stone.black circle,
 .stone.white circle,
 .stone.color circle {
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
 }
 .stone.p3 circle {
   stroke: var(--p3-edge);
@@ -166,7 +166,7 @@
 }
 .mark.suspect circle {
   fill: none;
-  stroke: #f59e0b;
+  stroke: var(--suspect);
   stroke-width: 3;
   stroke-dasharray: 3 2;
 }
@@ -349,7 +349,7 @@
   max-width: 860px;
 }
 .manual-page .t-section {
-  margin-top: 36px;
+  margin-top: 24px;
 }
 .manual-page h3 {
   margin-top: 20px;

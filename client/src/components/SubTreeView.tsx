@@ -1,172 +1,167 @@
-// The small game tree under the analysis board, and the score format used everywhere advice is shown.
-import { useRef, useState } from 'react';
+// The small game tree under the analysis board.
+import { useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
+import type { SubTree } from '@gomoku/ai/game-playing';
 import { cellLabel } from '@gomoku/shared/rules';
-import { WIN_THRESHOLD } from '@gomoku/ai/game-playing';
-import type { SubTree, TreeNode } from '@gomoku/ai/game-playing';
-import { type Translate, useLang } from '../i18n/index.tsx';
+import { cx } from '../cx.ts';
+import { useLang } from '../i18n/index.tsx';
+import { fitText } from './fitText.ts';
+import { fmtScore } from './fmtScore.ts';
+import { STEPS, layOut } from './subTreeLayout.ts';
+import type { PlacedNode } from './subTreeLayout.ts';
 
-/** A score as shown on the page; forced results read as a win or a loss in the page's language when `t` is given. */
-export function fmtScore(v: number, t?: Translate): string {
-  if (v >= WIN_THRESHOLD) return t ? t('analyze.win') : 'WIN';
-  if (v <= -WIN_THRESHOLD) return t ? t('analyze.loss') : 'LOSS';
-  const a = Math.abs(v);
-  const s = a >= 10_000 ? `${Math.round(a / 1000)}k` : String(a);
-  return v > 0 ? `+${s}` : v < 0 ? `−${s}` : '0';
-}
+/** The height of the drawing. */
+const HEIGHT = 262;
+/** A wide tree scrolls; it is drawn at least this large, up to a limit. */
+const SMALLEST_SCALE = 0.8;
+const WIDEST = 1400;
+/** The box of a leaf is 40 wide. */
+const fitInBox = fitText(37);
 
-const SLOT = 46;
-const Y = [34, 128, 226];
-
-interface Placed {
-  node: TreeNode;
-  x: number;
-  y: number;
-  path: number[];
-  parent?: Placed;
-}
-
-/** 2-ply tree drawn like the textbook figure: MAX root, MIN replies, Eval leaves. */
-export default function SubTreeView({
-  tree,
-  selected,
-  onSelect,
-}: {
+interface Props {
   tree: SubTree;
   selected: number[];
   onSelect: (path: number[]) => void;
-}) {
-  const { t } = useLang();
-  const buttons = useRef<(SVGGElement | null)[]>([]);
-  const [focusPath, setFocusPath] = useState('');
-  const placed: Placed[] = [];
-  let slot = 0;
-  const kids: Placed[] = [];
-  const root: Placed = { node: tree.root, x: 0, y: Y[0], path: [] };
-  for (const child of tree.root.children) {
-    const c: Placed = { node: child, x: 0, y: Y[1], path: [child.move], parent: root };
-    if (child.children.length === 0) {
-      c.x = (slot++ + 0.5) * SLOT;
-    } else {
-      const first = slot;
-      for (const leaf of child.children) {
-        placed.push({ node: leaf, x: (slot++ + 0.5) * SLOT, y: Y[2], path: [child.move, leaf.move], parent: c });
-      }
-      c.x = ((first + slot) / 2) * SLOT;
-    }
-    kids.push(c);
-  }
-  const width = Math.max(slot, 1) * SLOT;
-  root.x = width / 2;
-  const all = [root, ...kids, ...placed];
-  const isSel = (p: Placed) =>
-    p.path.length > 0 && p.path.every((m, i) => selected[i] === m) && p.path.length <= selected.length;
+}
 
+/** 2-ply tree drawn like the textbook figure: MAX root, MIN replies, Eval leaves. */
+export default function SubTreeView({ tree, selected, onSelect }: Props) {
+  const { t } = useLang();
+  const { nodes, width } = useMemo(() => layOut(tree), [tree]);
+  const buttons = useRef<(SVGGElement | null)[]>([]);
+  const [focused, setFocused] = useState('');
   // One tab stop for the whole tree, even at the widest setting (43 nodes).
   const tabStop = Math.max(
     0,
-    all.findIndex((p) => p.path.join('-') === focusPath),
+    nodes.findIndex(({ id }) => id === focused),
   );
-  const navigate = (e: React.KeyboardEvent<SVGGElement>, p: Placed, index: number) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onSelect(p.path);
+  const isSelected = ({ path }: PlacedNode) =>
+    path.length <= selected.length && path.every((move, i) => selected[i] === move);
+
+  function onKeyDown(event: KeyboardEvent, index: number) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onSelect(nodes[index].path);
       return;
     }
-    let next: number;
-    switch (e.key) {
-      case 'ArrowLeft':
-        next = index - 1;
-        break;
-      case 'ArrowRight':
-        next = index + 1;
-        break;
-      case 'ArrowUp':
-        next = p.parent ? all.indexOf(p.parent) : 0;
-        break;
-      case 'ArrowDown':
-        next = all.findIndex((child) => child.parent === p);
-        break;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = all.length - 1;
-        break;
-      default:
-        return;
-    }
-    e.preventDefault();
-    const button = buttons.current[next];
+    const step = STEPS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const button = buttons.current[step(nodes, index)];
     button?.focus();
     button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  };
+  }
 
   return (
     <div className="subtree-scroll">
       <svg
         className="subtree"
-        viewBox={`0 0 ${width} 262`}
-        style={{ minWidth: Math.min(width, 1400) * 0.8 }}
+        viewBox={`0 0 ${width} ${HEIGHT}`}
+        style={{ minWidth: Math.min(width, WIDEST) * SMALLEST_SCALE }}
         role="toolbar"
         aria-label={t('analyze.gameTreeUseArrowKeys')}
       >
-        {all
-          .filter((p) => p.parent)
-          .map((p) => (
-            <line
-              key={`e${p.path.join('-')}`}
-              className={`edge ${p.node.pruned ? 'pruned' : ''} ${p.node.best && p.parent!.node.best ? 'best' : ''}`}
-              x1={p.parent!.x}
-              y1={p.parent!.y + (p.parent!.path.length === 0 ? 14 : 12)}
-              x2={p.x}
-              y2={p.y - 14}
-            />
-          ))}
-        {all.map((p, index) => {
-          const depth = p.path.length;
-          const n = p.node;
-          const id = p.path.join('-');
-          const label = depth ? p.path.map(cellLabel).join(t('analyze.then')) : t('analyze.currentPosition');
-          const cls = `tnode d${depth} ${n.pruned ? 'pruned' : ''} ${n.best ? 'best' : ''} ${isSel(p) ? 'sel' : ''} ${n.win ? 'win' : ''}`;
-          const val = n.pruned ? t('common.cut') : fmtScore(n.value ?? 0, t);
-          return (
-            <g
-              key={`n${id}`}
-              className={cls}
-              ref={(button) => {
-                buttons.current[index] = button;
-              }}
-              role="button"
-              tabIndex={index === tabStop ? 0 : -1}
-              aria-pressed={depth === selected.length && (depth === 0 || isSel(p))}
-              aria-label={
-                n.pruned
-                  ? t('analyze.nodeNotEvaluated', { move: label })
-                  : t('analyze.nodeScore', { move: label, score: val, best: n.best && depth ? 'yes' : 'no' })
-              }
-              onFocus={() => setFocusPath(id)}
-              onKeyDown={(e) => navigate(e, p, index)}
-              onClick={() => onSelect(p.path)}
-              transform={`translate(${p.x} ${p.y})`}
-            >
-              {depth === 0 && <polygon points="0,-18 22,14 -22,14" />}
-              {depth === 1 && n.children.length > 0 && <polygon points="0,16 20,-14 -20,-14" />}
-              {(depth === 2 || (depth === 1 && n.children.length === 0)) && (
-                <rect x={-20} y={-14} width={40} height={28} rx={6} />
-              )}
-              <text className="tval" y={depth === 0 ? 5 : depth === 1 && n.children.length > 0 ? -3 : 0}>
-                {val}
-              </text>
-              {depth > 0 && (
-                <text className="tmove" y={depth === 2 ? 27 : -22}>
-                  {cellLabel(n.move)}
-                </text>
-              )}
-            </g>
-          );
-        })}
+        {nodes.map((placed) => placed.parent && <Edge key={`e${placed.id}`} from={placed.parent} to={placed} />)}
+        {nodes.map((placed, index) => (
+          <NodeButton
+            key={`n${placed.id}`}
+            placed={placed}
+            isSelected={isSelected(placed)}
+            isLastSelected={isSelected(placed) && placed.depth === selected.length}
+            isTabStop={index === tabStop}
+            button={(element) => {
+              buttons.current[index] = element;
+            }}
+            onFocus={() => setFocused(placed.id)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+            onClick={() => onSelect(placed.path)}
+          />
+        ))}
       </svg>
     </div>
+  );
+}
+
+/** Half the height of the shapes the lines begin and end at. */
+const ROOT_BASE = 14;
+const REPLY_TIP = 12;
+const SHAPE_TOP = 14;
+
+/** The line between a node and one of its children. */
+function Edge({ from, to }: { from: PlacedNode; to: PlacedNode }) {
+  const isBest = to.node.best && from.node.best;
+  return (
+    <line
+      className={cx('edge', to.node.pruned && 'pruned', isBest && 'best')}
+      x1={from.x}
+      y1={from.y + (from.depth === 0 ? ROOT_BASE : REPLY_TIP)}
+      x2={to.x}
+      y2={to.y - SHAPE_TOP}
+    />
+  );
+}
+
+/** How a kind of node is drawn: its shape, and where its value and its move are written. */
+const LOOKS = {
+  max: { shape: <polygon points="0,-18 22,14 -22,14" />, valueY: 5, moveY: 0 },
+  min: { shape: <polygon points="0,16 20,-14 -20,-14" />, valueY: -3, moveY: -22 },
+  /** a reply that ends the game: a leaf in the middle row */
+  end: { shape: <rect x={-20} y={-14} width={40} height={28} rx={6} />, valueY: 0, moveY: -22 },
+  leaf: { shape: <rect x={-20} y={-14} width={40} height={28} rx={6} />, valueY: 0, moveY: 27 },
+};
+
+/** The look of a node, by its row and by whether the game goes on. */
+function lookOf({ depth, node }: PlacedNode) {
+  if (depth === 0) return LOOKS.max;
+  if (depth > 1) return LOOKS.leaf;
+  return node.children.length ? LOOKS.min : LOOKS.end;
+}
+
+interface NodeProps {
+  placed: PlacedNode;
+  /** on the chosen line */
+  isSelected: boolean;
+  /** the node that was chosen */
+  isLastSelected: boolean;
+  isTabStop: boolean;
+  button: Ref<SVGGElement>;
+  onFocus: () => void;
+  onKeyDown: (event: KeyboardEvent) => void;
+  onClick: () => void;
+}
+
+/** A node that can be chosen. */
+function NodeButton({ placed, isSelected, isLastSelected, isTabStop, button, ...events }: NodeProps) {
+  const { t } = useLang();
+  const { node, depth, path, x, y } = placed;
+  const { shape, valueY, moveY } = lookOf(placed);
+  const move = depth ? path.map(cellLabel).join(t('analyze.then')) : t('analyze.currentPosition');
+  const value = node.pruned ? t('common.cut') : fmtScore(node.value ?? 0, t);
+  const label = node.pruned
+    ? t('analyze.nodeNotEvaluated', { move })
+    : t('analyze.nodeScore', { move, score: value, best: node.best && depth ? 'yes' : 'no' });
+  const states = [node.pruned && 'pruned', node.best && 'best', depth > 0 && isSelected && 'sel', node.win && 'win'];
+  return (
+    <g
+      className={cx('tnode', `d${depth}`, ...states)}
+      ref={button}
+      role="button"
+      tabIndex={isTabStop ? 0 : -1}
+      aria-pressed={isLastSelected}
+      aria-label={label}
+      {...events}
+      transform={`translate(${x} ${y})`}
+    >
+      {shape}
+      <text key={value} ref={fitInBox} className="tval" y={valueY}>
+        {value}
+      </text>
+      {depth > 0 && (
+        <text className="tmove" y={moveY}>
+          {cellLabel(node.move)}
+        </text>
+      )}
+    </g>
   );
 }

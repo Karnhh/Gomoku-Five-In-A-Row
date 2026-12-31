@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [dev]
   push:
-    branches: [dev, 'feat/**', 'fix/**', 'docs/**']
+    branches: [dev, 'feat/**', 'fix/**', 'refactor/**', 'docs/**']
 
 permissions:
   contents: read
@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -39,12 +39,67 @@ jobs:
       - run: npm run vision:eval -- --mock
       - run: npm audit --audit-level=high --ignore-scripts
 
+  # Vercel installs each project from its own folder, so it has only the packages which that folder asks for.
+  # The other jobs have those of the whole repository and cannot notice that one is missing.
+  deployments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { folder: client, script: build }
+          - { folder: server, script: vercel-build }
+    defaults:
+      run:
+        working-directory: ${{ matrix.folder }}
+    env:
+      VERCEL: '1'
+      VERCEL_ENV: preview
+      VERCEL_GIT_COMMIT_REF: dev
+      VITE_ONLINE: 'true'
+      VITE_PREVIEW_API_URL: https://api.example.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run ${{ matrix.script }}
+
+  # The rooms in a real MongoDB, which lives only as long as the job. The other jobs keep them in memory.
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      mongodb:
+        image: mongo:8.0.40-noble@sha256:6fe1fa3359df93c70add59458a3b799dfb9bed3354909ce77d8026227986248e
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      MONGODB_TEST_URI: mongodb://127.0.0.1:27017
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:stores
+
   # The site in real browsers. WebKit is the engine of Safari, as built for Linux. Several machines share
   # the tests of each browser: that is faster than one, and none is so busy that a page answers too late.
   # The parts of a browser together are always all tests; WebKit has more parts because it is slower.
   browsers:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     container:
       # Playwright's own image has the browsers and all they need. To install them each time took 221 MB
       # from Ubuntu's servers, now and then for ten minutes and more. The version must be the one of
@@ -55,21 +110,32 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, part: 1, of: 4 }
-          - { browser: chromium, part: 2, of: 4 }
-          - { browser: chromium, part: 3, of: 4 }
-          - { browser: chromium, part: 4, of: 4 }
-          - { browser: webkit, part: 1, of: 6 }
-          - { browser: webkit, part: 2, of: 6 }
-          - { browser: webkit, part: 3, of: 6 }
-          - { browser: webkit, part: 4, of: 6 }
-          - { browser: webkit, part: 5, of: 6 }
-          - { browser: webkit, part: 6, of: 6 }
+          - { browser: chromium, part: 1, of: 8 }
+          - { browser: chromium, part: 2, of: 8 }
+          - { browser: chromium, part: 3, of: 8 }
+          - { browser: chromium, part: 4, of: 8 }
+          - { browser: chromium, part: 5, of: 8 }
+          - { browser: chromium, part: 6, of: 8 }
+          - { browser: chromium, part: 7, of: 8 }
+          - { browser: chromium, part: 8, of: 8 }
+          - { browser: webkit, part: 1, of: 13 }
+          - { browser: webkit, part: 2, of: 13 }
+          - { browser: webkit, part: 3, of: 13 }
+          - { browser: webkit, part: 4, of: 13 }
+          - { browser: webkit, part: 5, of: 13 }
+          - { browser: webkit, part: 6, of: 13 }
+          - { browser: webkit, part: 7, of: 13 }
+          - { browser: webkit, part: 8, of: 13 }
+          - { browser: webkit, part: 9, of: 13 }
+          - { browser: webkit, part: 10, of: 13 }
+          - { browser: webkit, part: 11, of: 13 }
+          - { browser: webkit, part: 12, of: 13 }
+          - { browser: webkit, part: 13, of: 13 }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false

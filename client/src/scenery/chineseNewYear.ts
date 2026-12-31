@@ -3,7 +3,7 @@
 // https://www.hko.gov.hk/en/gts/time/conversion.htm
 // Text table for each year: https://www.hko.gov.hk/en/gts/time/calendar/text/files/T{year}e.txt
 // Long-range dates can be revised as astronomical data improves; recheck periodically.
-export const chineseNewYear: Readonly<Partial<Record<number, number>>> = {
+const NEW_YEAR_MMDD: Readonly<Partial<Record<number, number>>> = {
   2026: 217,
   2027: 206,
   2028: 126,
@@ -80,3 +80,12 @@ export const chineseNewYear: Readonly<Partial<Record<number, number>>> = {
   2099: 121,
   2100: 209,
 };
+
+/** What a month counts in such a number. */
+const MONTH = 100;
+
+/** The month (1–12) and day of the lunar new year, for the years above. */
+export function chineseNewYear(year: number): readonly [month: number, day: number] | undefined {
+  const mmdd = NEW_YEAR_MMDD[year];
+  return mmdd === undefined ? undefined : [Math.floor(mmdd / MONTH), mmdd % MONTH];
+}

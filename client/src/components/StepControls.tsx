@@ -1,3 +1,4 @@
+// The buttons of the demos on the learning pages.
 import type { ReactNode } from 'react';
 import { useLang } from '../i18n/index.tsx';
 

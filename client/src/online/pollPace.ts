@@ -21,43 +21,47 @@ export interface PacedRoom {
 
 /** All times are readings of one steady clock, in ms. */
 export class PollPace {
-  #askedAt = -Infinity;
-  #stirredAt: number;
-  #version = -1;
-  #over = false;
+  /** the last question to the server */
+  private askedAt = -Infinity;
+  /** the last sign of life, of the visitor or of the room */
+  private stirredAt: number;
+  private version = -1;
+  /** the game is finished, and nobody wants another one yet */
+  private isOver = false;
 
   constructor(now: number) {
-    this.#stirredAt = now;
+    this.stirredAt = now;
   }
 
   /** The page asks now. */
   asked(now: number): void {
-    this.#askedAt = now;
+    this.askedAt = now;
   }
 
   /** Somebody touched the page or came back to it. */
   stirred(now: number): void {
-    this.#stirredAt = now;
+    this.stirredAt = now;
   }
 
   /** The server's answer. Whatever changed in the room is worth a closer look for a while. */
   saw(room: PacedRoom, now: number): void {
-    if (room.version <= this.#version) return;
-    this.#version = room.version;
+    if (room.version <= this.version) return;
+    this.version = room.version;
     // Once somebody wants another game it may start at any moment, and with it a clock.
-    this.#over = room.status === 'finished' && room.ready.length === 0 && (room.rematchBy ?? null) === null;
+    this.isOver = room.status === 'finished' && room.ready.length === 0 && (room.rematchBy ?? null) === null;
     this.stirred(now);
   }
 
-  slow(hidden: boolean, now: number): boolean {
-    return hidden || (this.#over && now - this.#stirredAt >= IDLE_MS);
+  /** May the page ask less often, because nobody looks at it or because nothing happens any more? */
+  isSlow(hidden: boolean, now: number): boolean {
+    return hidden || (this.isOver && now - this.stirredAt >= IDLE_MS);
   }
 
   /**
    * Is it time to ask? Measured in time and not in ticks, because browsers let the timers of a hidden
    * page tick as rarely as once a minute; half a tick early, because no timer is exact.
    */
-  due(hidden: boolean, now: number): boolean {
-    return !this.slow(hidden, now) || now - this.#askedAt >= SLOW_MS - TICK_MS / 2;
+  isDue(hidden: boolean, now: number): boolean {
+    return !this.isSlow(hidden, now) || now - this.askedAt >= SLOW_MS - TICK_MS / 2;
   }
 }

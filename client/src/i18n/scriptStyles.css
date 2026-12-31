@@ -1,0 +1,213 @@
+/* Written by writeFontFaces.ts from the table in catalog.ts: change that one. */
+[lang='th-Brai'] {
+  --script: 'Braille';
+  --line: 1.8;
+}
+[lang='en-Brai'] {
+  --script: 'Braille';
+  --line: 1.8;
+}
+[lang='en-Dsrt'] {
+  --script: 'Deseret';
+  --line: 1.65;
+}
+[lang='mk-Glag'] {
+  --script: 'Glagolitic';
+  --line: 1.7;
+}
+[lang='el-Cprt'] {
+  --script: 'Cypriot';
+  --line: 1.7;
+}
+[lang='eo-Shaw'] {
+  --script: 'Shavian';
+  --line: 1.7;
+}
+[lang='ky-Orkh'] {
+  --script: 'Old Turkic';
+  --line: 1.7;
+}
+[lang='fa-Mani'] {
+  --script: 'Manichaean';
+  --line: 1.7;
+}
+[lang='pa-Mahj'] {
+  --script: 'Mahajani';
+  --line: 1.7;
+}
+[lang='ka-Geok'] {
+  --script: 'Nuskhuri';
+  --line: 1.7;
+}
+[lang='bm-Nkoo'] {
+  --script: 'NKo';
+  --line: 1.9;
+}
+[lang='ha-Arab'] {
+  --script: 'Sudanic';
+  --line: 2.1;
+}
+[lang='sw-Arab'] {
+  --script: 'Sudanic';
+  --line: 2.1;
+}
+[lang='nus-Arab'] {
+  --script: 'Sudanic';
+  --line: 2.1;
+}
+[lang='mr-Modi'] {
+  --script: 'Modi';
+  --line: 1.95;
+}
+[lang='bn-Sylo'] {
+  --script: 'Sylheti Nagri';
+  --line: 1.8;
+}
+[lang='gu-Khoj'] {
+  --script: 'Khojki';
+  --line: 2;
+}
+[lang='bho-Kthi'] {
+  --script: 'Kaithi';
+  --line: 1.9;
+}
+[lang='mai-Tirh'] {
+  --script: 'Tirhuta';
+  --line: 1.9;
+}
+[lang='mai-Newa'] {
+  --script: 'Newa';
+  --line: 1.9;
+}
+[lang='sa-Sinh'] {
+  --script: 'Sinhala';
+  --line: 1.9;
+}
+[lang='sa-Gran'] {
+  --script: 'Grantha';
+  --line: 2;
+}
+[lang='sa-Nand'] {
+  --script: 'Nandinagari';
+  --line: 1.9;
+}
+[lang='sa-Shrd'] {
+  --script: 'Sharada';
+  --line: 1.9;
+}
+[lang='sa-Sidd'] {
+  --script: 'Siddham';
+  --line: 2;
+}
+[lang='sa-Brah'] {
+  --script: 'Brahmi';
+  --line: 1.9;
+}
+[lang='tcy-Tutg'] {
+  --script: 'Tigalari';
+  --line: 2.2;
+}
+[lang='id-Arab'] {
+  --script: 'Sudanic';
+  --line: 1.8;
+}
+[lang='ban-Bali'] {
+  --script: 'Balinese';
+  --line: 2.3;
+}
+[lang='su-Sund'] {
+  --script: 'Sundanese';
+  --line: 1.9;
+}
+[lang='su-Java'] {
+  --script: 'Javanese';
+  --line: 2.2;
+}
+[lang='bik-Tglg'] {
+  --script: 'Basahan';
+  --line: 1.9;
+}
+[lang='pam-x-kulitan'] {
+  --script: 'Kulitan';
+  --line: 2.1;
+}
+[lang='iu-Cans'] {
+  --script: 'Syllabics';
+  --line: 1.75;
+}
+[lang='got-Goth'] {
+  --script: 'Gothic';
+  --line: 1.7;
+}
+:is(
+  [lang='th-Brai'],
+  [lang='en-Brai'],
+  [lang='en-Dsrt'],
+  [lang='mk-Glag'],
+  [lang='el-Cprt'],
+  [lang='eo-Shaw'],
+  [lang='ky-Orkh'],
+  [lang='fa-Mani'],
+  [lang='pa-Mahj'],
+  [lang='ka-Geok'],
+  [lang='bm-Nkoo'],
+  [lang='ha-Arab'],
+  [lang='sw-Arab'],
+  [lang='nus-Arab'],
+  [lang='mr-Modi'],
+  [lang='bn-Sylo'],
+  [lang='gu-Khoj'],
+  [lang='bho-Kthi'],
+  [lang='mai-Tirh'],
+  [lang='mai-Newa'],
+  [lang='sa-Sinh'],
+  [lang='sa-Gran'],
+  [lang='sa-Nand'],
+  [lang='sa-Shrd'],
+  [lang='sa-Sidd'],
+  [lang='sa-Brah'],
+  [lang='tcy-Tutg'],
+  [lang='id-Arab'],
+  [lang='ban-Bali'],
+  [lang='su-Sund'],
+  [lang='su-Java'],
+  [lang='bik-Tglg'],
+  [lang='pam-x-kulitan'],
+  [lang='iu-Cans'],
+  [lang='got-Goth']
+) {
+  --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+  & :is(p, li, .callout, dd, td) {
+    line-height: var(--line);
+  }
+}
+:is([lang='ban-Bali']) :is(h1, h2, h3, summary):not(.welcome h1) {
+  line-height: 1.8;
+}
+:is(
+    [lang='bm-Nkoo'],
+    [lang='ha-Arab'],
+    [lang='sw-Arab'],
+    [lang='nus-Arab'],
+    [lang='mr-Modi'],
+    [lang='gu-Khoj'],
+    [lang='bho-Kthi'],
+    [lang='mai-Tirh'],
+    [lang='mai-Newa'],
+    [lang='sa-Sinh'],
+    [lang='sa-Gran'],
+    [lang='sa-Nand'],
+    [lang='sa-Shrd'],
+    [lang='sa-Sidd'],
+    [lang='sa-Brah'],
+    [lang='tcy-Tutg'],
+    [lang='su-Sund'],
+    [lang='su-Java'],
+    [lang='bik-Tglg'],
+    [lang='pam-x-kulitan']
+  )
+  :is(h1, h2, h3, summary):not(.welcome h1) {
+  line-height: 1.6;
+}

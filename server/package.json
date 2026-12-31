@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "node --experimental-strip-types --watch --env-file-if-exists=.env src/local.ts",
     "bundle": "node scripts/bundle.mjs",
@@ -15,12 +18,12 @@
     "@gomoku/shared": "*",
     "cors": "^2.8.6",
     "express": "^5.3.0",
-    "mongodb": "^7.10.1"
+    "mongodb": "^8.0.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "typescript": "^6.0.3"
   }

@@ -1,0 +1,30 @@
+/* What some scripts with a font of their own need besides the rules that all of them have (scriptStyles.css).
+   fonts.json says where the files come from. */
+
+/* These scripts have no hyphen. */
+:is([lang='bik-Tglg'], [lang='pam-x-kulitan'], [lang='su-Java'], [lang='el-Cprt'], [lang='ky-Orkh']) {
+  hyphenate-character: '';
+}
+[lang$='-Brai'] {
+  hyphenate-character: '⠤';
+  /* Cells need more room than print: smaller lines under the title, and the boxes of the diagram divide their words. */
+  & .tagline {
+    --lines-min: 12px !important; /* Lines.tsx sets it on the element */
+  }
+  & .anode {
+    hyphens: manual;
+    -webkit-hyphens: manual;
+  }
+}
+[lang='ban-Bali'] :is(.btn, .seg button, .seg a) {
+  line-height: 1.6;
+}
+/* Numbered lists count in the digits of the sentences. */
+@counter-style nko {
+  system: numeric;
+  symbols: '߀' '߁' '߂' '߃' '߄' '߅' '߆' '߇' '߈' '߉';
+  suffix: '. ';
+}
+:lang(bm-Nkoo) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: nko;
+}

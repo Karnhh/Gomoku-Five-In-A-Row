@@ -13,10 +13,12 @@
     "dev": "npm run dev -w client",
     "build": "npm run build -w client",
     "preview": "npm run preview -w client",
-    "test": "node --experimental-strip-types --test shared/*.test.ts ai/**/*.test.ts server/src/*.test.ts client/src/*.test.ts client/src/*/*.test.ts",
+    "test": "node --experimental-strip-types --test shared/*.test.ts ai/**/*.test.ts server/src/*.test.ts client/*.test.ts client/src/*.test.ts client/src/*/*.test.ts",
+    "test:i18n": "node --experimental-strip-types --test client/src/i18n/*.test.ts",
+    "test:stores": "node --experimental-strip-types --test server/src/stores.test.ts",
     "test:browser": "npm test -w browser-tests --",
     "dev:server": "npm run dev -w server",
-    "typecheck": "tsc -p server && tsc -b client && tsc -p browser-tests",
+    "typecheck": "tsc -p shared && tsc -p ai && tsc -p server && tsc -p client && tsc -p browser-tests",
     "vision:eval": "npm run vision:eval -w server --",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -30,6 +32,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0"
   }
 }

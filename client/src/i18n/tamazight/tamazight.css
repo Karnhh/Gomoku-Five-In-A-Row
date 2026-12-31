@@ -1,0 +1,8 @@
+/* Tamazight in Tifinagh. Many devices have no font for its letters, so every reader gets Noto Sans Tifinagh from
+   this site: one file for all weights, from which a browser makes the bold. Latin letters, digits and signs keep
+   the site's font. */
+[lang='zgh-Tfng'] {
+  --font: 'Noto Sans Tifinagh', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Noto Sans Tifinagh', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}

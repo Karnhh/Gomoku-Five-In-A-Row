@@ -85,7 +85,7 @@
   "takePhoto": "Ta fotot",
   "openingCamera": "Öppnar kameran…",
   "lightStaysOnUntilYou": "Lampan lyser tills du släcker den eller stänger kameran",
-  "flashOff": "Lampa av",
-  "flashOn": "Lampa på",
+  "flashOff": "Släck lampan",
+  "flashOn": "Tänd lampan",
   "closeCamera": "Stäng kameran"
 }

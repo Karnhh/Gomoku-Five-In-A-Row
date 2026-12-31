@@ -4,8 +4,11 @@ import type { Browser, BrowserContextOptions, Locator, Page } from '@playwright/
 import { drawn } from './look.ts';
 import { pattern, text } from './texts.ts';
 
+/** Who the visitor is, and what they have in their hands. */
 export interface VisitorOptions extends BrowserContextOptions {
+  /** American English if missing */
   lang?: string;
+  /** a computer's window if missing */
   size?: readonly [width: number, height: number];
   /** Taps the screen instead of clicking. */
   finger?: boolean;
@@ -13,11 +16,24 @@ export interface VisitorOptions extends BrowserContextOptions {
   reportsErrors?: boolean;
 }
 
-/** The board as drawn in Board.tsx: 15 lines, 32 apart, starting 30 from the edge. */
+/** The board as people see it (boardGeometry.ts draws it): 15 lines, 32 apart, starting 30 from the edge. */
 const LINES = 15;
 const EDGE = 30;
 const STEP = 32;
 
+/** Where a point of the board is on the screen. Points count from the top left, 0 to 224. */
+const pointOnScreen = (point: number, board: Locator): Promise<[number, number]> =>
+  board.evaluate(
+    (svg: SVGSVGElement, [x, y]) => {
+      // Safari scrolls to the wrong place for an outer <svg>, so its box is asked for instead
+      svg.parentElement!.scrollIntoView({ block: 'nearest' });
+      const at = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()!);
+      return [at.x, at.y] as [number, number];
+    },
+    [EDGE + STEP * (point % LINES), EDGE + STEP * Math.floor(point / LINES)],
+  );
+
+/** What a visitor sees, and what they do. */
 export class Visitor {
   readonly page: Page;
   lang: string;
@@ -42,20 +58,27 @@ export class Visitor {
     });
   }
 
+  /** A text of the site in the visitor's language, by its key. */
   text(key: string): string {
     return text(this.lang, key);
   }
 
+  /** The text as the page has it, with the unseen characters that its line breaks need. */
+  shown(key: string): RegExp {
+    return pattern(this.text(key));
+  }
+
   /** A button, a link or a summary by the key of its text. */
   button(key: string, within: Page | Locator = this.page): Locator {
-    return within.locator('button, a.btn, summary').filter({ hasText: pattern(this.text(key)) });
+    return within.locator('button, a.btn, summary').filter({ hasText: this.shown(key) });
   }
 
   /** Whatever shows exactly this text. */
   shows(key: string): Locator {
-    return this.page.getByText(pattern(this.text(key)));
+    return this.page.getByText(this.shown(key));
   }
 
+  /** The board of a game, a room or the analysis page. */
   get board(): Locator {
     return this.page.locator('.goban');
   }
@@ -65,18 +88,22 @@ export class Visitor {
     return this.page.locator('.goban.playable');
   }
 
+  /** The stones that have been placed, not those that are only marked. */
   get stones(): Locator {
     return this.page.locator('.goban .stone:not(.pending, .hover-ghost)');
   }
 
+  /** The line that says whose turn it is, or who has won. */
   get status(): Locator {
     return this.page.locator('.status');
   }
 
+  /** The question whether the players are ready. */
   get readyPanel(): Locator {
     return this.page.locator('.ready-panel');
   }
 
+  /** The question before a game is left. */
   get dialog(): Locator {
     return this.page.locator('.exit-dialog');
   }
@@ -119,23 +146,10 @@ export class Visitor {
     await Promise.all([first, this.press(x, y)]);
   }
 
-  /** Where a point of the board is on the screen. Points count from the top left, 0 to 224. */
-  private async pointOnScreen(point: number, board: Locator): Promise<[number, number]> {
-    return board.evaluate(
-      (board: SVGSVGElement, [x, y]) => {
-        // Safari scrolls to the wrong place for an outer <svg>, so its box is asked for instead
-        board.parentElement!.scrollIntoView({ block: 'nearest' });
-        const at = new DOMPoint(x, y).matrixTransform(board.getScreenCTM()!);
-        return [at.x, at.y] as [number, number];
-      },
-      [EDGE + STEP * (point % LINES), EDGE + STEP * Math.floor(point / LINES)],
-    );
-  }
-
   /** Tap a point of any board on the page. */
   async tap(point: number, board: Locator): Promise<void> {
     await expect(board).toBeVisible();
-    await this.press(...(await this.pointOnScreen(point, board)));
+    await this.press(...(await pointOnScreen(point, board)));
   }
 
   /** Tap a point once, which only marks it while "tap twice" is on. */
@@ -175,6 +189,7 @@ export const test = base.extend<{ visit: (options?: VisitorOptions) => Promise<V
   },
 });
 
+/** A browser window that nobody has used before. */
 async function openVisitor(browser: Browser, options: VisitorOptions = {}): Promise<Visitor> {
   const { lang = 'en-US', size = [1280, 800], finger = false, reportsErrors = false, ...rest } = options;
   const context = await browser.newContext({

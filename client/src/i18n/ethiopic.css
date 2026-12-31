@@ -1,0 +1,11 @@
+/* Tigrinya. Every current system has a font for its letters, so nobody downloads one: many readers have a
+   slow connection. Only where there is none (some Linux) the browser fetches Noto Sans Ethiopic from this
+   site. Latin letters and digits keep the site's font. */
+[lang|='ti'] {
+  --font: 'IBM Plex Sans Thai', 'Ethiopic', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Ethiopic', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+:lang(ti) :is(p, li, .callout) {
+  line-height: 1.75;
+}

@@ -1,0 +1,15 @@
+/* Telugu. Every current system has a font for its letters, so nobody downloads one: many readers have a
+   slow connection. Only where there is none (some Linux) the browser fetches Noto Sans Telugu from this
+   site. Latin letters, digits and signs keep the site's font. */
+[lang|='te'] {
+  --font: 'Telugu', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Telugu', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Signs stand above the letters and whole letters below them. */
+:lang(te) :is(p, li, .callout) {
+  line-height: 1.75;
+}
+:lang(te) :is(h2, h3, summary, .btn, .seg button) {
+  line-height: 1.45;
+}

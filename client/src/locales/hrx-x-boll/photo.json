@@ -3,7 +3,7 @@
   "reasonsInEnglish": "Die Grind dojunne sin uff Englisch, wal sie genau so zurick zum Modelo gehn.",
   "checkingPhotoImport": "Meer gucke, ob das Bilderlese gehd…",
   "photoImportIsOffYou": "Das Bilderlese is aus. Du kannst die Steen awer mit de Hand lehe.",
-  "photoImportIsUnavailableIn": "Das Bilderlese gebbd-s in der Geghend net. Du kannst die Steen awer mit de Hand lehe.",
+  "photoImportIsUnavailableIn": "Das Bilderlese gebbd’s in der Geghend net. Du kannst die Steen awer mit de Hand lehe.",
   "photoImportIsUnreachableTry": "Das Bilderlese antwort net. Fersugh’s nommol odder leh die Steen mit de Hand.",
   "failedGate1AnswerFormat": "Net dorrich Doer 1 komm: wie die Antwort geschribb is",
   "failedGate2PositionsOn": "Net dorrich Doer 2 komm: wo die Steen im Netz sin",
@@ -11,7 +11,7 @@
   "passedAll3Gates": "Dorrich all die 3 Dore komm",
   "photoServiceChangedCheckWho": "De Sërviss fers Bilderlese hod gewechseld. Guck, wer das Bild kried, ebst-du’s nommol fersughst.",
   "thisFileCouldNotBe": "Die Datei konnd net als Bild uffgemach werre. Fersugh en annre.",
-  "readingPicturesIsNotAvailable": "Das Bilderlese gebbd-s in deiner Geghend net, weche de Reghle fum freie Modelosërviss. Du kannst das Brett uff der Seit awer mit de Hand uffstelle.",
+  "readingPicturesIsNotAvailable": "Das Bilderlese gebbd’s in deiner Geghend net, weche de Reghle fum freie Modelosërviss. Du kannst das Brett uff der Seit awer mit de Hand uffstelle.",
   "everyModelIsRateLimited": "All die Modelos sin aan eerer Grenz. Waart en bissje un fersugh’s nommol.",
   "itTookTooLongTry": "Das hod se lang gedauerd. Fersugh’s nommol.",
   "everyModelIsBusyOr": "All die Modelos hon se fiel se dun, odder das Bilderlese is uff dem Server net konfigureerd. Waart en bissje un fersugh’s nommol.",
@@ -85,7 +85,7 @@
   "takePhoto": "Foto mache",
   "openingCamera": "Die Kamera gehd uff…",
   "lightStaysOnUntilYou": "Das Licht bleibd aan, bis du’s ausmachst odder die Kamera zumachst",
-  "flashOff": "Licht aus",
-  "flashOn": "Licht aan",
+  "flashOff": "Licht ausmache",
+  "flashOn": "Licht aanmache",
   "closeCamera": "Kamera zumache"
 }

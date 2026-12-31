@@ -1,0 +1,291 @@
+[
+  {
+    "name": "UnifrakturMaguntia",
+    "by": "J. “mach” Wust, Peter Wiegel",
+    "family": "Blackletter",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unifrakturmaguntia",
+    "files": {
+      "blackletter-400.woff2": "UnifrakturMaguntia-Book.ttf"
+    },
+    "keep": "U+20-7E, U+A0-FF, U+17F, U+2013-2014, U+2018-201E, U+2026"
+  },
+  {
+    "name": "UnifrakturCook",
+    "by": "J. “mach” Wust, Peter Wiegel",
+    "family": "Blackletter",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unifrakturcook",
+    "files": {
+      "blackletter-700.woff2": "UnifrakturCook-Bold.ttf"
+    },
+    "keep": "U+20-7E, U+A0-FF, U+17F, U+2013-2014, U+2018-201E, U+2026"
+  },
+  {
+    "name": "Reem Kufi",
+    "by": "Khaled Hosny",
+    "family": "Kufic",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/reemkufi",
+    "files": {
+      "kufic-400.woff2": "ReemKufi[wght].ttf, wght 400",
+      "kufic-700.woff2": "ReemKufi[wght].ttf, wght 700"
+    },
+    "keep": "U+20, U+A0, U+60C, U+61B, U+61F, U+621-65F, U+66E-66F, U+6A1, U+6BA, U+AB, U+BB"
+  },
+  {
+    "name": "Noto Sans Hebrew",
+    "by": "The Noto Project Authors",
+    "family": "Judeo-Arabic",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanshebrew",
+    "files": {
+      "hebrew-400.woff2": "NotoSansHebrew[wdth,wght].ttf, wdth 100, wght 400",
+      "hebrew-700.woff2": "NotoSansHebrew[wdth,wght].ttf, wdth 100, wght 700"
+    },
+    "keep": "U+5D0-5EA, U+5C4"
+  },
+  {
+    "name": "Noto Sans Syriac Western",
+    "by": "The Noto Project Authors",
+    "family": "Garshuni",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssyriacwestern",
+    "files": {
+      "garshuni-400.woff2": "NotoSansSyriacWestern[wght].ttf, wght 400",
+      "garshuni-700.woff2": "NotoSansSyriacWestern[wght].ttf, wght 700"
+    },
+    "keep": "U+20, U+A0, U+710-72C, U+742, U+307, U+308"
+  },
+  {
+    "name": "Noto Sans Samaritan",
+    "by": "The Noto Project Authors",
+    "family": "Samaritan",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssamaritan",
+    "files": {
+      "samaritan-400.woff2": "NotoSansSamaritan-Regular.ttf"
+    },
+    "keep": "U+20, U+A0, U+800-815"
+  },
+  {
+    "name": "Noto Sans Nabataean",
+    "by": "The Noto Project Authors",
+    "family": "Nabataean",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansnabataean",
+    "files": {
+      "nabataean-400.woff2": "NotoSansNabataean-Regular.ttf"
+    },
+    "keep": "U+20, U+A0, U+10880-1089E"
+  },
+  {
+    "name": "Noto Sans Old South Arabian",
+    "by": "The Noto Project Authors",
+    "family": "South Arabian",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansoldsoutharabian",
+    "files": {
+      "south-arabian-400.woff2": "NotoSansOldSouthArabian-Regular.ttf"
+    },
+    "keep": "U+20, U+A0, U+10A60-10A7D"
+  },
+  {
+    "name": "Noto Sans",
+    "by": "The Noto Project Authors",
+    "family": "Psalm Greek",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosans",
+    "files": {
+      "greek-400.woff2": "NotoSans[wdth,wght].ttf, wdth 100, wght 400",
+      "greek-700.woff2": "NotoSans[wdth,wght].ttf, wdth 100, wght 700"
+    },
+    "keep": "U+391-3CE, U+1F01, U+1F31, U+1F51, U+1FE6"
+  },
+  {
+    "name": "Mwangwego Book",
+    "by": "Raey Type",
+    "family": "Mwangwego",
+    "source": "https://raw.githubusercontent.com/athinkra/mwangwego-book/fb23e37495ed8d42340b7008eedbc9ee28c8a094",
+    "files": {
+      "mwangwego-400.woff2": "snapshot/Athinkra-Mwangwego-Book.ttf"
+    },
+    "keep": "U+20, U+A0, U+16E00-16E3F"
+  },
+  {
+    "name": "Noto Serif Tibetan",
+    "by": "The Noto Project Authors",
+    "family": "Tibetan",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoseriftibetan",
+    "files": {
+      "tibetan-400.woff2": "NotoSerifTibetan[wght].ttf, wght 400",
+      "tibetan-700.woff2": "NotoSerifTibetan[wght].ttf, wght 700"
+    },
+    "keep": "U+F0B-F14, U+F20-F33, U+F40-FBC"
+  },
+  {
+    "name": "Jomolhari",
+    "by": "Christopher J. Fynn",
+    "family": "Bhutanese",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jomolhari",
+    "files": {
+      "bhutanese-400.woff2": "Jomolhari-Regular.ttf"
+    },
+    "lower": 0.14,
+    "keep": "U+F0B-F14, U+F20-F33, U+F40-FBC"
+  },
+  {
+    "name": "Noto Sans PhagsPa",
+    "by": "The Noto Project Authors",
+    "family": "Phags-pa",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansphagspa",
+    "files": {
+      "phags-pa-400.woff2": "NotoSansPhagsPa-Regular.ttf"
+    },
+    "keep": "U+20, U+A0, U+A840-A877"
+  },
+  {
+    "name": "Noto Sans Soyombo",
+    "by": "The Noto Project Authors",
+    "family": "Soyombo",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssoyombo",
+    "files": {
+      "soyombo-400.woff2": "NotoSansSoyombo-Regular.ttf"
+    },
+    "keep": "U+20, U+A0, U+11A50-11A9C"
+  },
+  {
+    "name": "Noto Sans Zanabazar Square",
+    "by": "The Noto Project Authors",
+    "family": "Zanabazar",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanszanabazarsquare",
+    "files": {
+      "zanabazar-400.woff2": "NotoSansZanabazarSquare-Regular.ttf"
+    },
+    "keep": "U+20, U+A0, U+11A00-11A47"
+  },
+  {
+    "name": "ThinWangT Joyig",
+    "by": "Thinley Wangchuk",
+    "family": "Joyig",
+    "source": "https://raw.githubusercontent.com/Thidhu/ThinWangT_Joyig/1c2cbb0700605f2478ff0b64385934e49bc784de",
+    "files": {
+      "joyig-400.woff2": "fonts/ttf/ThinWangTJoyig-Regular.ttf"
+    },
+    "lower": 0.28,
+    "keep": "U+F0B-F14, U+F20-F33, U+F40-FBC"
+  },
+  {
+    "name": "KhaWa Betsugs Sans",
+    "by": "Kedi Zhang",
+    "family": "Ume",
+    "source": "https://raw.githubusercontent.com/Keedizhang/UmeSansBeta/da23e141681a013d972f279eec0b5aa4f070d094",
+    "license": "LICENSE",
+    "files": {
+      "ume-400.woff2": "Non-Variable/TTF ཁ་བའི་སྤྲོས་མེད་དཔེ་ཚུགས། དཀྱུས་ཡིག.zip!KhaWaBetsugsSans-Text-Normal.ttf",
+      "ume-700.woff2": "Non-Variable/TTF ཁ་བའི་སྤྲོས་མེད་དཔེ་ཚུགས། དཀྱུས་ཡིག.zip!KhaWaBetsugsSans-Text-Bold.ttf"
+    },
+    "keep": "U+F0B-F14, U+F20-F33, U+F40-FBC"
+  },
+  {
+    "name": "Noto Sans Duployan",
+    "by": "David Corbett, Google",
+    "family": "Duployan",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansduployan",
+    "files": {
+      "duployan-400.woff2": "NotoSansDuployan-Regular.ttf",
+      "duployan-700.woff2": "NotoSansDuployan-Bold.ttf"
+    },
+    "keep": "U+20, U+A0, U+2E3C, U+1BC02-1BC0B, U+1BC19-1BC1C, U+1BC22-1BC23, U+1BC25, U+1BC41, U+1BC44, U+1BC46-1BC48, U+1BC51-1BC52, U+1BC5B-1BC5C, U+1BC61-1BC64",
+    "joined": {
+      "lang": "fr-Dupl",
+      "letters": "𛰀-𛱿",
+      "size": 0.92,
+      "room": [-520, 1230]
+    }
+  },
+  {
+    "name": "Noto Sans Modi",
+    "by": "The Noto Project Authors",
+    "family": "Modi",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmodi",
+    "files": {
+      "modi-400.woff2": "NotoSansModi-Regular.ttf"
+    },
+    "keep": "U+11600-11644, U+200C-200D, U+25CC"
+  },
+  {
+    "name": "Noto Sans Grantha",
+    "by": "The Noto Project Authors",
+    "family": "Grantha",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansgrantha",
+    "files": {
+      "grantha-400.woff2": "NotoSansGrantha-Regular.ttf"
+    },
+    "attached": true,
+    "keep": "U+11300-1137F, U+964-965, U+200C"
+  },
+  {
+    "name": "Noto Sans Mahajani",
+    "by": "The Noto Project Authors",
+    "family": "Mahajani",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmahajani",
+    "files": {
+      "mahajani-400.woff2": "NotoSansMahajani-Regular.ttf"
+    },
+    "keep": "U+11150-11176"
+  },
+  {
+    "name": "Noto Sans Kaithi",
+    "by": "The Noto Project Authors",
+    "family": "Kaithi",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanskaithi",
+    "files": {
+      "kaithi-400.woff2": "NotoSansKaithi-Regular.ttf"
+    },
+    "keep": "U+11080-110C2, U+200C-200D, U+25CC"
+  },
+  {
+    "name": "Noto Sans Shavian",
+    "by": "The Noto Project Authors",
+    "family": "Shavian",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansshavian",
+    "files": {
+      "shavian-400.woff2": "NotoSansShavian-Regular.ttf"
+    },
+    "keep": "U+10450-1047F"
+  },
+  {
+    "name": "Noto Sans Balinese",
+    "by": "The Noto Project Authors",
+    "family": "Balinese",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansbalinese",
+    "files": {
+      "balinese-400.woff2": "NotoSansBalinese[wght].ttf, wght 400",
+      "balinese-700.woff2": "NotoSansBalinese[wght].ttf, wght 700"
+    },
+    "keep": "U+1B00-1B7F, U+200B-200D, U+25CC"
+  },
+  {
+    "name": "Noto Sans Tagalog",
+    "by": "The Noto Project Authors",
+    "family": "Basahan",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanstagalog",
+    "files": {
+      "basahan-400.woff2": "NotoSansTagalog-Regular.ttf"
+    },
+    "keep": "U+1700-171F, U+1735-1736"
+  },
+  {
+    "name": "Noto Sans Arabic",
+    "by": "The Noto Project Authors",
+    "family": "Sudanic",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansarabic",
+    "files": {
+      "sudanic-400.woff2": "NotoSansArabic[wdth,wght].ttf, wdth 100, wght 400",
+      "sudanic-700.woff2": "NotoSansArabic[wdth,wght].ttf, wdth 100, wght 700"
+    },
+    "keep": "U+60C, U+61B, U+61F, U+621-63A, U+640-657, U+662, U+670, U+67B, U+67E, U+686, U+69F, U+6A0, U+6A4, U+6A8-6A9, U+6AD, U+6AF, U+6BD, U+6CF, U+6D1, U+75D, U+762, U+767, U+200C-200D"
+  },
+  {
+    "name": "Noto Sans NKo",
+    "by": "The Noto Project Authors",
+    "family": "NKo",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansnko",
+    "files": {
+      "nko-400.woff2": "NotoSansNKo-Regular.ttf"
+    },
+    "keep": "U+7C0-7FF, U+60C, U+61B, U+61F, U+200B-200D, U+2066-2069, U+25CC, U+AB, U+BB"
+  }
+]

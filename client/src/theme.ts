@@ -1,4 +1,7 @@
 // Resolve the saved theme and apply it to the page and browser chrome.
+import { reducedMotion } from './reducedMotion.ts';
+
+/** Where the browser keeps the choice. */
 const THEME_STORAGE_KEY = 'gomoku-theme';
 
 /** The user's preference. The system option resolves to light or dark at runtime. */
@@ -18,39 +21,41 @@ export function initialTheme(): Theme {
 /** System preference shared by the initial render and the theme picker. */
 export const darkScreen = window.matchMedia('(prefers-color-scheme: dark)');
 
+/** What the browser draws around the page, for a light and for a dark one. */
+const CHROME_COLORS = { light: '#f8f5ed', dark: '#161617' };
+
+/** What the device is set to. */
+const systemTheme = () => (darkScreen.matches ? 'dark' : 'light');
+
+/** The change of theme that is being shown. */
 let currentTransition: ViewTransition | undefined;
 
 /** Apply the palette, optionally animating from the button that triggered the change. */
 export function applyTheme(theme: Theme, trigger?: HTMLElement | null) {
-  const dark = theme === 'system' ? darkScreen.matches : theme === 'dark';
-  const next = dark ? 'dark' : 'light';
+  const next = theme === 'system' ? systemTheme() : theme;
   const root = document.documentElement;
   currentTransition?.skipTransition();
   currentTransition = undefined;
 
   const paint = () => {
     root.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#161617' : '#f8f5ed');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CHROME_COLORS[next]);
   };
 
-  if (
-    !trigger ||
-    root.dataset.theme === next ||
-    !document.startViewTransition ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    paint();
-    return;
-  }
+  const canAnimate = 'startViewTransition' in document && !reducedMotion.matches;
+  if (trigger && canAnimate && root.dataset.theme !== next) reveal(trigger, paint);
+  else paint();
+}
 
-  // Center the circular reveal on the theme button, including on narrow screens.
-  const rect = trigger.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
+/** Uncovers the new palette in a circle around the theme button, wherever it is on the screen. */
+function reveal(trigger: HTMLElement, paint: () => void) {
+  const root = document.documentElement;
+  const { left, top, width, height } = trigger.getBoundingClientRect();
+  const x = left + width / 2;
+  const y = top + height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  root.style.setProperty('--reveal-x', x + 'px');
-  root.style.setProperty('--reveal-y', y + 'px');
-  root.style.setProperty('--reveal-r', Math.ceil(radius) + 'px');
+  const circle = { '--reveal-x': x, '--reveal-y': y, '--reveal-r': Math.ceil(radius) };
+  for (const [name, value] of Object.entries(circle)) root.style.setProperty(name, `${value}px`);
   root.classList.add('theme-changing');
   const transition = document.startViewTransition(() => {
     // Skipped transitions still run their callback. Only use the last choice.
@@ -61,9 +66,7 @@ export function applyTheme(theme: Theme, trigger?: HTMLElement | null) {
     if (currentTransition && currentTransition !== transition) return;
     currentTransition = undefined;
     root.classList.remove('theme-changing');
-    root.style.removeProperty('--reveal-x');
-    root.style.removeProperty('--reveal-y');
-    root.style.removeProperty('--reveal-r');
+    for (const name of Object.keys(circle)) root.style.removeProperty(name);
   });
 }
 

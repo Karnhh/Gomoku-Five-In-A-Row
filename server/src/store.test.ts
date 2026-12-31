@@ -1,11 +1,15 @@
-// Tests for the MongoDB store's connection handling, against an address where no database answers.
+// Which store a server gets, and what happens without a connection. The only MongoDB connection is to a closed port:
+// what a store has to do with its rooms is in stores.test.ts.
 import { test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
-import { defaultStore, MemoryStore, mongoDatabase, MongoStore, mongoUri, mongoVar } from './store.ts';
+import { defaultStore, mongoDatabase, mongoUri, mongoVar } from './defaultStore.ts';
+import { MemoryStore } from './memoryStore.ts';
+import { MongoStore } from './mongoStore.ts';
 
 test('an unreachable database fails each request, retries on the next, and never stops the process', async () => {
   const unhandled: unknown[] = [];
-  const onUnhandled = (e: unknown) => unhandled.push(e);
+  const onUnhandled = (reason: unknown) => unhandled.push(reason);
   process.on('unhandledRejection', onUnhandled);
   try {
     // port 1 refuses connections at once; the short timeout keeps the test quick
@@ -17,7 +21,7 @@ test('an unreachable database fails each request, retries on the next, and never
     await assert.rejects(store.log({ type: 'create', code: 'ABCDE', game: 1, at: new Date(), color: 1 }));
     assert.ok(Date.now() - started < 10_000);
     // give any stray rejection a moment to surface
-    await new Promise((r) => setTimeout(r, 200));
+    await sleep(200);
     assert.deepEqual(unhandled, []);
   } finally {
     process.off('unhandledRejection', onUnhandled);
@@ -42,6 +46,7 @@ test('a deployment never falls back to the other database', () => {
   // a blank value counts as unset
   assert.equal(mongoUri({ MONGODB_URI_DEV: '  ' }), undefined);
 });
+
 test('a test URI without an isolated database cannot write to production', () => {
   const preview = { VERCEL_ENV: 'preview', MONGODB_URI_DEV: 'mongodb://example/gomoku' };
   assert.equal(mongoDatabase({ VERCEL_ENV: 'production', MONGODB_DB_DEV: 'elsewhere' }), 'gomoku');

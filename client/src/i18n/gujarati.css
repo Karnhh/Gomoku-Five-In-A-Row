@@ -1,0 +1,12 @@
+/* Gujarati. Every current system has a font for its letters, so nobody downloads one: many readers have a slow
+   connection. Only where there is none (some Linux) the browser fetches Noto Sans Gujarati from this site. Latin
+   letters and signs keep the site's font. */
+[lang='gu'] {
+  --font: 'Gujarati', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Gujarati', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+  /* Vowels stand above and below the letters. */
+  & :is(p, li, .callout) {
+    line-height: 1.75;
+  }
+}

@@ -1,3 +1,4 @@
+// The settings that a card for a new game folds away.
 import type { ReactNode } from 'react';
 import { useLang } from '../i18n/index.tsx';
 

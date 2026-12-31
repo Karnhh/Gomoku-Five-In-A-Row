@@ -9,7 +9,7 @@ Notes on the texts in [`bci/`](bci).
 - Baoulé has old words for black, white and red. The other colors of the stones are described: `ble ɲanmiɛn` (dark as the sky) is blue, `ble ɲa` (leaf) green, `ble nzue` (water) cyan.
 - Words of technology are loans from French, spelled as they are said: `ɔrdinatɛli`, `navigatɛli`, `sɛrvɛli`. The game itself has Baoulé words.
 - Numbers are written as in French: `0,45`, `10 000`. Quotes are `“…”`, apostrophes `’`.
-- The site's font has no `ɛ`, `ɔ` and `ɲ`: [`i18n/baoule.css`](../i18n/baoule.css) uses the fonts of the device.
+- The site's font has no `ɛ`, `ɔ` and `ɲ`: [`i18n/device-latin.css`](../i18n/device-latin.css) uses the fonts of the device.
 
 | Word                           | Used for                                          |
 | ------------------------------ | ------------------------------------------------- |

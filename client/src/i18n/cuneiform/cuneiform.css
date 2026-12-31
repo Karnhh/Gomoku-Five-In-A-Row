@@ -1,0 +1,78 @@
+/* Sumerian and Akkadian in cuneiform. The font has only the signs this site uses: locales/README.md says how to add
+   one. Everything but the font applies to a page in one of them, and to its name in the language menu. */
+
+/* Numbered lists count like the sentences. */
+@counter-style cuneiform {
+  system: additive;
+  range: 1 59;
+  additive-symbols:
+    50 '𒐐',
+    40 '𒐏',
+    30 '𒌍',
+    20 '𒎙',
+    10 '𒌋',
+    9 '𒐎',
+    8 '𒐍',
+    7 '𒐌',
+    6 '𒐋',
+    5 '𒐊',
+    4 '𒐉',
+    3 '𒐈',
+    2 '𒈫',
+    1 '𒁹';
+  suffix: ' ';
+}
+html[lang$='-Xsux'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: cuneiform;
+}
+
+[lang$='-Xsux'] {
+  --font: 'Noto Sans Cuneiform', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Noto Sans Cuneiform', ui-monospace, monospace;
+  font-family: var(--font);
+  font-synthesis: none; /* the wedges run together when a browser thickens them */
+  overflow-wrap: break-word; /* scribes broke a line wherever it was full */
+}
+/* Signs have one weight. Bold words are set apart by color. */
+html[lang$='-Xsux'] :is(p, li) > b {
+  color: var(--seal);
+}
+
+/* Labels meant for one line take two where a phone has no room for them. */
+@media (max-width: 700px) {
+  html[lang$='-Xsux'] .data-table {
+    font-size: 13px;
+  }
+  html[lang$='-Xsux'] .data-table :is(th, td) {
+    min-width: 3.6em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 540px), (orientation: landscape) and (max-height: 560px) {
+  html[lang$='-Xsux'] .seg.modes > * {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+    white-space: normal;
+    text-align: center;
+  }
+  /* four ways to play, with rooms: two rows of two */
+  html[lang$='-Xsux'] .seg.modes:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 340px) {
+  html[lang$='-Xsux'] .nav a.link {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+/* The names of the pages stay beside the help button, as on smaller screens, instead of in the middle. */
+@media (max-width: 1080px) {
+  html[lang$='-Xsux'] .nav-links {
+    position: static;
+    transform: none;
+  }
+}

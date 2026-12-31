@@ -1,0 +1,10 @@
+/* Tumbuka in the Mwangwego script. No device has a font for it yet; this one comes from open-fonts/. */
+[lang='tum-Mwgo'] {
+  --font: 'IBM Plex Sans Thai', 'Mwangwego', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Mwangwego', ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Signs above and below the letters. */
+[lang='tum-Mwgo'] :is(p, li, .callout) {
+  line-height: 1.8;
+}

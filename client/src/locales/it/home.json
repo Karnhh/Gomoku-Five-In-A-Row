@@ -1,0 +1,11 @@
+{
+  "tagline": "A turno si posano le pietre su un tavoliere 15 × 15.\nVince chi ne allinea cinque in qualsiasi direzione.",
+  "taglineNarrow": "A turno si posano le pietre\nsu un tavoliere 15 × 15.\nVince chi ne allinea cinque\nin qualsiasi direzione.",
+  "fiveInRow": "Cinque in fila",
+  "playNow": "Gioca ora",
+  "exampleGame": "Partita di esempio",
+  "pauseGameReplay": "Metti in pausa la partita di esempio",
+  "resumeGameReplay": "Riprendi la partita di esempio",
+  "gameReplay": "Replay della partita",
+  "move": "Mossa {move}"
+}

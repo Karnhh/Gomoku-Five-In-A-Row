@@ -27,12 +27,12 @@
   "analyzeThisPosition": "تحلیل این وضعیت ←",
   "gameSettings": "تنظیمات بازی",
   "minEach": "هر نفر {minutes} دقیقه",
-  "untimed": "بدون زمان",
+  "untimed": "بدون محدودیت زمان",
   "searchFailed": "جستجو ناموفق بود",
   "showNextMoveAdvice": "نمایش پیشنهاد حرکت بعدی",
   "advice": "پیشنهاد",
   "adviceDetails": "جزئیات پیشنهاد",
-  "suggested": "پیشنهادی {move}",
+  "suggested": "پیشنهاد: {move}",
   "aboutSuggestions": "دربارهٔ پیشنهادها",
   "scoreAndDepth": "امتیاز {score}، عمق {depth}"
 }

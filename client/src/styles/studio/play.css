@@ -68,13 +68,20 @@ details.closing > summary::after {
 /* Four labels do not fit one row in every language: there they stand two by two. The same on short
    landscape screens, where this group has less than half the width: responsive.css. */
 @media (max-width: 400px) {
-  .seg.modes:is(:lang(ss), :lang(ka)):has(> :nth-child(4)) {
+  [data-traits~='paired-modes'] .seg.modes:has(> :nth-child(4)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 360px) {
-  .seg.modes:lang(hrx):has(> :nth-child(4)) {
+  [data-traits~='paired-modes-small'] .seg.modes:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* the narrowest folded phones, in every language */
+@media (max-width: 319px) {
+  .seg.modes:has(> :nth-child(4)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -297,7 +304,7 @@ details.closing > summary::after {
   .play-board {
     grid-column: 1;
     grid-row: 2 / span 24;
-    /* down to just above the edge of the window, under cards of any height (--board-top: useBoardFit.ts) */
+    /* down to just above the edge of the window, under cards of any height (--board-top: fitBoard.ts) */
     max-width: calc(100dvh - var(--board-top, calc(var(--nav-h) + 122px)) - 16px);
   }
   .play-side {

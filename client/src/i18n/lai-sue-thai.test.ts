@@ -4,8 +4,7 @@ import { test } from 'node:test';
 import { keepTogether } from '../../../shared/text.ts';
 import { format, writeNumber } from './format.ts';
 import { searchKey } from './lai-sue-thai/spelling.ts';
-import { allLanguages } from './languages.ts';
-import { assertOwnScript, textsOf } from './testTexts.ts';
+import { assertOwnScript, namesOf, textsOf } from './testTexts.ts';
 import { charactersOf } from './woff2.ts';
 
 const LANG = 'th-x-laisue';
@@ -13,7 +12,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url));
 const texts = textsOf(LANG);
 /** What browsers call the cameras, in today's words. */
 const CAMERAS = 'photo.cameraSideWords';
-const names = allLanguages.flatMap((l) => ('names' in l && LANG in l.names ? [l.names[LANG]] : []));
+const names = [...namesOf(LANG).values()];
 
 const [, spelling, same] = read(`../locales/${LANG}.md`)
   .toString()
@@ -29,40 +28,44 @@ test('the font has every Thai letter the site shows, in both weights', () => {
   const used = new Set([...shown, ...names, '๐๑๒๓๔๕๖๗๘๙\u200b\u2060'].join(''));
   for (const weight of [400, 700]) {
     const font = charactersOf(read(`./lai-sue-thai/lai-sue-thai-${weight}.woff2`));
-    const missing = [...used].filter((c) => /[\u0e00-\u0e7f\u200b\u2060]/.test(c) && !font.has(c.codePointAt(0)!));
+    const missing = [...used].filter(
+      (char) => /[\u0e00-\u0e7f\u200b\u2060]/.test(char) && !font.has(char.codePointAt(0)!),
+    );
     assert.deepEqual(missing, [], 'the inscription does not have them');
   }
 });
 
 test('every word is in the word list, set apart from the next', () => {
   assert.ok(words.size > 400);
-  for (const [key, text] of texts)
-    for (const word of text.replaceAll('\u0e3a', '').match(/[ก-๎]+/g) ?? [])
+  for (const [key, text] of texts) {
+    for (const word of text.replaceAll('\u0e3a', '').match(/[ก-๎]+/g) ?? []) {
       assert.ok(words.has(word) || key === CAMERAS, `${key}: ${word}`);
+    }
+  }
 });
 
 test('a cluster is marked wherever its vowel stands in front', () => {
   // the first consonant would otherwise be left behind: ก + ิ + ล
-  for (const [key, text] of texts)
-    for (const word of text.match(/[ก-๎]+/g) ?? [])
+  for (const [key, text] of texts) {
+    for (const word of text.match(/[ก-๎]+/g) ?? []) {
       assert.ok(!/^เ?(?:[กขคตปผพ][รล]|ห[งญนมยรลว]|อย|จร)[ิ-ู]/.test(word), `${key}: ${word}`);
+    }
+  }
 });
 
 test('no text is left in letters, except the names and formulas Persian keeps too', () => {
-  assertOwnScript(
-    new Map([...texts].filter(([key]) => key !== CAMERAS)),
-    (text) =>
-      text.replace(/\{\w+, (?:plural|select),|(?:\w+|=\d) (?=\{)|\{\w+\}|<\/?b>/g, ' ').match(/[A-Za-z]+/g) ?? [],
-  );
+  assertOwnScript(new Map([...texts].filter(([key]) => key !== CAMERAS)), /[\u0e00-\u0e7f]+/g);
 });
 
 test('a line can break only between words', () => {
   assert.equal(keepTogether('วาง\u200bหมาก', LANG), 'ว\u2060า\u2060ง\u200bห\u2060ม\u2060า\u2060ก');
   assert.equal(keepTogether('ก\u0e3aลิ้ง', LANG), 'ก\u0e3a\u2060ลิ้\u2060ง');
   assert.equal(keepTogether('น้ำ\u200bดี', LANG), 'น้ำ\u200bดี');
-  for (const [key, text] of texts)
-    for (const part of keepTogether(text, LANG).split(/[^ก-๎\u2060]+/))
+  for (const [key, text] of texts) {
+    for (const part of keepTogether(text, LANG).split(/[^ก-๎\u2060]+/)) {
       assert.ok(!/[ก-ฮะาเแโไใ][ิ-ฺ่้]*[ก-ฮะาเแโไใ]/.test(part), `${key}: ${part}`);
+    }
+  }
 });
 
 test('a number stays with what it counts, and sentences count in Thai digits', () => {
@@ -78,6 +81,7 @@ test('a search finds a word in either spelling', () => {
 
 test('no style names a tag with an x in :lang(), which Safari never matches', () => {
   const styles = readdirSync(new URL('../', import.meta.url), { recursive: true, encoding: 'utf8' });
-  for (const file of styles.filter((name) => name.endsWith('.css')))
+  for (const file of styles.filter((name) => name.endsWith('.css'))) {
     assert.doesNotMatch(read(`../${file}`).toString(), /:lang\([^)]*-x-/, file);
+  }
 });

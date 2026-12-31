@@ -1,0 +1,25 @@
+/* The languages in runes. The fonts were drawn for this site: font/ has their sources. Everything but the
+   font applies to a page in runes, and to the names of these languages in the menu. */
+
+/* Numbered lists count like the sentences. */
+@counter-style runes {
+  system: numeric;
+  symbols: '０' '１' '２' '３' '４' '５' '６' '７' '８' '９';
+  suffix: ' ';
+}
+html[lang*='-Runr']:not([lang^='sv']) :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: runes;
+}
+
+[lang*='-Runr'] {
+  --runes: 'Runes';
+  --font: var(--runes), 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--runes), ui-monospace, monospace;
+  font-family: var(--font);
+}
+[lang$='-stavelos'] {
+  --runes: 'Runes Staveless';
+}
+[lang$='-dalrunor'] {
+  --runes: 'Runes Dalarna';
+}

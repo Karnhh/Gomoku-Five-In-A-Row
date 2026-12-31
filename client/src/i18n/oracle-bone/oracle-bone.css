@@ -1,0 +1,46 @@
+/* The oracle bone script of the Shang, in the hands of early and of late scribes. The fonts were drawn for
+   this site: font/ has their sources. Everything but the font applies to a page in this script, and to its
+   two names in the language menu. */
+
+/* Numbered lists count like the sentences. */
+@counter-style oracle-bone {
+  system: additive;
+  range: 1 99;
+  additive-symbols:
+    90 '九十',
+    80 '八十',
+    70 '七十',
+    60 '六十',
+    50 '五十',
+    40 '卌',
+    30 '卅',
+    20 '廿',
+    10 '十',
+    9 '九',
+    8 '八',
+    7 '七',
+    6 '六',
+    5 '五',
+    4 '四',
+    3 '三',
+    2 '二',
+    1 '一';
+  suffix: ' ';
+}
+html[lang|='och'] :is(.steps, ol.t-list, .refs-list) {
+  list-style-type: oracle-bone;
+}
+
+[lang|='och'] {
+  --signs: 'Oracle Bone Early';
+  --font: var(--signs), 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--signs), ui-monospace, monospace;
+  font-family: var(--font);
+  line-break: strict; /* no closing mark at the start of a line */
+}
+[lang='och-x-late'] {
+  --signs: 'Oracle Bone Late';
+}
+html[lang|='och'] :is(p, li, .callout) {
+  line-height: 1.75;
+}

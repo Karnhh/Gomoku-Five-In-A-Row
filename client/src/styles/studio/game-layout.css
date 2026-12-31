@@ -48,10 +48,6 @@
 }
 .players.multi .player-info > * {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  overflow: clip visible; /* a long name is shortened, but no letter loses its foot: ผู้ 𓃀 */
-  text-overflow: ellipsis;
 }
 /* the number on a numbered chip: white on dark stones, ink on the light ones */
 .chip-stone[data-seat]::after {
@@ -109,6 +105,14 @@
 }
 .setup-card .field > .seg:has(> button:nth-child(5):last-child) > button {
   flex-basis: clamp(0%, (391px - 100%) * 999, 27%);
+}
+/* Three choices in a row leave 80 px for a word like "Jamtongto" on the smallest phones, and little more on phones
+   held sideways, where the settings have half the screen. */
+@media (max-width: 340px), (orientation: landscape) and (min-width: 500px) and (max-width: 700px) {
+  .setup-card .field > .seg > button {
+    padding-inline: 3px;
+    font-size: 14px;
+  }
 }
 /* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
 .workspace .edit-actions {

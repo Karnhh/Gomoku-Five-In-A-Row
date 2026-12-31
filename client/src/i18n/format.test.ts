@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { format, formatParts, parse, valueNames, writeNumber } from './format.ts';
+import { format, formatParts, writeList, writeNumber } from './format.ts';
+import { parse, valueNames } from './messageParser.ts';
 
 test('fills in values and leaves other text alone', () => {
   assert.equal(format("Don't move", {}, 'en'), "Don't move");
@@ -18,13 +19,19 @@ test('writes numbers the way the language does, without grouping', () => {
 test('picks the plural by the rules of each language', () => {
   const en = '{n, plural, =0 {no moves} one {# move} other {# moves}}';
   assert.deepEqual(
-    [0, 1, 2].map((n) => format(en, { n }, 'en')),
+    [0, 1, 2].map((count) => format(en, { n: count }, 'en')),
     ['no moves', '1 move', '2 moves'],
+  );
+  // Safari has no rule for the dual of Sanskrit
+  const sa = '{n, plural, one {# गुटिका} two {# गुटिके} other {# गुटिकाः}}';
+  assert.deepEqual(
+    [1, 2, 3].map((count) => format(sa, { n: count }, 'sa')),
+    ['१ गुटिका', '२ गुटिके', '३ गुटिकाः'],
   );
   // Russian goes by the last digits, which "1 or not 1" in code always gets wrong
   const ru = '{n, plural, one {# ход} few {# хода} many {# ходов} other {# хода}}';
   assert.deepEqual(
-    [1, 3, 5, 11, 21, 24].map((n) => format(ru, { n }, 'ru')),
+    [1, 3, 5, 11, 21, 24].map((count) => format(ru, { n: count }, 'ru')),
     ['1 ход', '3 хода', '5 ходов', '11 ходов', '21 ход', '24 хода'],
   );
   assert.equal(format('{n, plural, one {a} other {# ตา}}', { n: 1 }, 'th'), '1 ตา');
@@ -59,17 +66,31 @@ test('a language no browser knows gets English numbers, not those of the visitor
   assert.equal(format('{n, plural, one {# move} other {# moves}}', { n: 1.5 }, 'qaa'), '1.5 moves');
 });
 
+test('braille writes a number with the first ten letters behind a sign', () => {
+  assert.equal(writeNumber(12345.6, 'en-Brai'), '⠼⠁⠃⠂⠉⠙⠑⠲⠋');
+  assert.equal(writeNumber(12345.6, 'th-Brai'), '⠼⠁⠃⠄⠉⠙⠑⠨⠋');
+  assert.equal(writeNumber(-0.5, 'en-Brai', 2), '⠤⠼⠚⠲⠑⠚');
+  assert.equal(format('{n} ⠍⠕⠧⠑⠎', { n: 7 }, 'en-Brai'), '⠼⠛ ⠍⠕⠧⠑⠎');
+});
+
 test('rejects a broken message with its text', () => {
   for (const broken of [
     '{n',
     'a } b',
     '{n, plural, one {x}}',
     '{n, date}',
+    '{n, plural, one {a} one {b} other {c}}',
     '{two words}',
     '{n, plural, other {x}',
     '<b>x',
     'x</b>',
     '<i>x</i>',
-  ])
+  ]) {
     assert.throws(() => parse(broken), new RegExp('message: .*'), broken);
+  }
+});
+
+test('a list has the comma of its script', () => {
+  const lists = ['pl', 'fa', 'ja', 'ti', 'got-Runr'].map((lang) => writeList(['2', '3'], lang));
+  assert.deepEqual(lists, ['2, 3', '2، 3', '2、3', '2፣ 3', '2᛫ 3']);
 });

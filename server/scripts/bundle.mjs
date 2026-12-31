@@ -20,7 +20,7 @@ const result = await build({
   outfile: join(root, 'dist/app.cjs'),
   bundle: true,
   platform: 'node',
-  target: 'node20',
+  target: 'node22',
   format: 'cjs',
   sourcemap: false,
   legalComments: 'eof',
@@ -47,4 +47,5 @@ await writeFile(
 );
 
 const bytes = Object.values(result.metafile.outputs)[0].bytes;
-console.log(`bundled dist/app.cjs (${Math.round(bytes / 1024)} KB)`);
+const KB = 1024;
+console.log(`bundled dist/app.cjs (${Math.round(bytes / KB)} KB)`);

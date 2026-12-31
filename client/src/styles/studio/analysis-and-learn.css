@@ -1,3 +1,4 @@
+/* The Analyze page and the learning pages on wide, narrow and short screens. */
 .analyze-page {
   padding-top: 20px;
 }
@@ -303,6 +304,23 @@
 }
 :is(.workspace .turn-row, .workspace .board-tools.bottom) {
   font-size: 14px;
+}
+/* the board as text, where the browser does not let the page copy it */
+.copy-by-hand {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.copy-by-hand textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px; /* less would make an iPhone zoom in on a tap */
+  line-height: 1.2;
+  resize: none;
 }
 @media (max-width: 860px) and (orientation: portrait), (max-width: 499.98px) {
   .play-layout {

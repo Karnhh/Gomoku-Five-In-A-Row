@@ -1,0 +1,42 @@
+/* Tibetan in the letters of print, in Umê, and in three scripts of the Mongols, and Dzongkha in print and in Joyig.
+   The fonts come from open-fonts/. */
+
+[lang='bo'] {
+  --script: 'Tibetan';
+}
+[lang='bo-x-ume'] {
+  --script: 'Ume';
+}
+[lang='bo-Phag'] {
+  --script: 'Phags-pa';
+}
+[lang='bo-Soyo'] {
+  --script: 'Soyombo';
+}
+[lang='bo-Zanb'] {
+  --script: 'Zanabazar';
+}
+[lang='dz'] {
+  --script: 'Bhutanese';
+}
+[lang='dz-x-joyig'] {
+  --script: 'Joyig';
+}
+:is(
+  [lang='bo'],
+  [lang='bo-x-ume'],
+  [lang='bo-Phag'],
+  [lang='bo-Soyo'],
+  [lang='bo-Zanb'],
+  [lang='dz'],
+  [lang='dz-x-joyig']
+) {
+  --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+}
+/* Letters stand on top of each other, and vowels above and below them. */
+:is([lang='bo'], [lang='bo-x-ume'], [lang='bo-Soyo'], [lang='bo-Zanb'], [lang='dz'], [lang='dz-x-joyig'])
+  :is(p, li, .callout, dd, td) {
+  line-height: 1.9;
+}

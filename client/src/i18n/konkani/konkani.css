@@ -1,0 +1,17 @@
+/* Konkani in two scripts of the past: Modi, whose font comes from open-fonts/, and Kandevi, which has no place in
+   Unicode. Its font was drawn for this site (kandevi-font/) and shows the letters of Devanagari as those of Kandevi. */
+[lang='kok-Modi'] {
+  --script: 'Modi';
+}
+[lang='kok-x-kandevi'] {
+  --script: 'Kandevi';
+}
+:is([lang='kok-Modi'], [lang='kok-x-kandevi']) {
+  --font: 'IBM Plex Sans Thai', var(--script), system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', var(--script), ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+  /* Signs stand above, below and around the letters. */
+  & :is(p, li, .callout, dd, td) {
+    line-height: 1.95;
+  }
+}

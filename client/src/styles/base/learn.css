@@ -69,14 +69,16 @@
   font-weight: 400;
 }
 .t-section {
-  margin-top: 44px;
-  scroll-margin-top: calc(var(--nav-h) + 12px);
+  margin-top: 32px;
+  padding-top: 12px; /* room for marks that rise above the heading: nothing is drawn outside the section */
+  scroll-margin-top: var(--nav-h);
   /* sections far from view are laid out and drawn only as they come near, so a long page opens
      within one frame; "auto" remembers each real height once seen. Chrome and Firefox keep the view
      still as sections fill in (scroll anchoring, which needs .route to fade without moving).
      Safari does not, so links to a section go through scrollToPart.ts. */
   content-visibility: auto;
   contain-intrinsic-size: auto 700px;
+  overflow: clip; /* the same for browsers without it: a closed note of a diagram must not widen the page */
 }
 .t-section h2 {
   font-size: 24px;
@@ -293,14 +295,14 @@
   vector-effect: non-scaling-stroke;
 }
 .ns-demo-pic .grid line {
-  stroke: #22d3ee;
+  stroke: var(--on-photo);
   stroke-width: 1.5;
   stroke-opacity: 0.8;
   vector-effect: non-scaling-stroke;
 }
 .ns-demo-pic .corner {
-  fill: #22d3ee;
-  stroke: #0e7490;
+  fill: var(--on-photo);
+  stroke: var(--on-photo-edge);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -310,11 +312,11 @@
 }
 .ns-demo-pic .pt.black {
   fill: #111;
-  stroke: #22d3ee;
+  stroke: var(--on-photo);
 }
 .ns-demo-pic .pt.white {
   fill: #fff;
-  stroke: #0e7490;
+  stroke: var(--on-photo-edge);
 }
 .ns-demo-pic .bad {
   fill: none;
@@ -327,7 +329,7 @@
 }
 .ns-demo-pic .sus {
   fill: none;
-  stroke: #f59e0b;
+  stroke: var(--suspect);
   stroke-width: 3;
   stroke-dasharray: 6 4;
   vector-effect: non-scaling-stroke;

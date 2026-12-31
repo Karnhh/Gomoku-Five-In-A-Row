@@ -1,19 +1,24 @@
-// Tests for the defences in security.ts and how the routes use them: hashed seat
+// Tests for the defenses of the server and how the routes use them: hashed seat
 // tokens, rate limits, room-code checks, security headers and the spectator cap.
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { isRoomCode } from '@gomoku/shared/room';
 import { createApp } from './app.ts';
-import { MAX_WATCHERS, newCode, spectatorPoll } from './http.ts';
-import { RATE_RULES, RateLimiter, clientNetwork, hashToken, sameSecret, tokenMatches } from './security.ts';
-import { MemoryStore } from './store.ts';
+import { MAX_WATCHERS, spectatorPoll } from './presence.ts';
+import { newCode } from './roomCodes.ts';
+import { RATE_RULES, RateLimiter, clientNetwork } from './rateLimits.ts';
+import { shutOut } from './security.ts';
+import { hashToken, sameSecret, tokenMatches } from './tokens.ts';
+import { MemoryStore } from './memoryStore.ts';
 import { testApi } from './testApi.ts';
 
 const store = new MemoryStore();
 let now = 7_000_000;
 const hex = (i: number) => i.toString(16).padStart(32, '0');
 
-const { url, call } = testApi(() => createApp(store, () => now));
+const { url, call, send } = testApi(() => createApp(store, () => now));
 
 // ---------- tokens ----------
 
@@ -46,27 +51,28 @@ test('token comparison: hashes, rooms stored before hashing, and near misses', (
 });
 
 test('room codes come from the safe alphabet and are checked before any lookup', async () => {
-  for (let i = 0; i < 200; i++) assert.ok(isRoomCode(newCode()));
+  for (let i = 0; i < 200; i++) assert.ok(isRoomCode(newCode(i % 2 ? 'two' : 'multi')));
   for (const bad of ['ABC', 'ABCDEF', 'ABCD0', 'ABCDI', 'AB$CD', '%24where']) assert.equal(isRoomCode(bad), false, bad);
   // a malformed code is a 404 without touching the database
-  const r = await call('GET', `/rooms/${encodeURIComponent('{"$gt":""}')}`);
-  assert.equal(r.status, 404);
+  const reply = await call('GET', `/rooms/${encodeURIComponent('{"$gt":""}')}`);
+  assert.equal(reply.status, 404);
+  assert.equal(reply.body.code, 'ROOM_NOT_FOUND');
   assert.equal((await call('POST', '/multi/ab$cd/join', hex(1))).status, 404);
 });
 
 // ---------- headers ----------
 
 test('every API answer carries security headers and does not name the framework', async () => {
-  const r = await call('GET', '/health');
-  assert.equal(r.headers.get('x-powered-by'), null);
-  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(r.headers.get('x-frame-options'), 'DENY');
-  assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
-  assert.equal(r.headers.get('cache-control'), 'no-store');
-  assert.match(r.headers.get('content-security-policy') ?? '', /default-src 'none'; frame-ancestors 'none'/);
+  const reply = await call('GET', '/health');
+  assert.equal(reply.headers.get('x-powered-by'), null);
+  assert.equal(reply.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(reply.headers.get('x-frame-options'), 'DENY');
+  assert.equal(reply.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(reply.headers.get('cache-control'), 'no-store');
+  assert.match(reply.headers.get('content-security-policy') ?? '', /default-src 'none'; frame-ancestors 'none'/);
   // errors too
-  const e = await call('GET', '/rooms/ZZZZZ');
-  assert.equal(e.headers.get('x-content-type-options'), 'nosniff');
+  const missing = await call('GET', '/rooms/ZZZZZ');
+  assert.equal(missing.headers.get('x-content-type-options'), 'nosniff');
 });
 
 test('browsers may only call the API from allowed origins', async () => {
@@ -82,10 +88,10 @@ test('guessing room codes is cut off, and the limit resets after its window', as
   now += RATE_RULES.miss.windowMs; // a fresh window
   let first429 = -1;
   for (let i = 0; i < RATE_RULES.miss.max + 5; i++) {
-    const r = await call('GET', `/rooms/ZZZZ${'ABCDEFGHJK'[i % 10]}`);
-    if (r.status === 429 && first429 < 0) {
+    const reply = await call('GET', `/rooms/ZZZZ${'ABCDEFGHJK'[i % 10]}`);
+    if (reply.status === 429 && first429 < 0) {
       first429 = i;
-      assert.ok(Number(r.headers.get('retry-after')) >= 1);
+      assert.ok(Number(reply.headers.get('retry-after')) >= 1);
     }
   }
   assert.equal(first429, RATE_RULES.miss.max);
@@ -103,7 +109,7 @@ test('creating rooms is limited per client', async () => {
     const kind = i % 2 ? '/multi' : '/rooms';
     codes.push((await call('POST', kind, undefined, i % 2 ? { players: 3 } : {})).status);
   }
-  assert.equal(codes.filter((s) => s === 201).length, RATE_RULES.create.max);
+  assert.equal(codes.filter((status) => status === 201).length, RATE_RULES.create.max);
   assert.deepEqual(codes.slice(-2), [429, 429]);
   now += RATE_RULES.create.windowMs;
 });
@@ -112,15 +118,11 @@ test('reading pictures is limited per client, before the body is read', async ()
   now += RATE_RULES.vision.windowMs;
   const statuses: number[] = [];
   for (let i = 0; i < RATE_RULES.vision.max + 1; i++) {
-    const r = await fetch(url('/vision/read'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{}',
-    });
-    statuses.push(r.status);
+    const reply = await send('/vision/read', '{}');
+    statuses.push(reply.status);
   }
   assert.equal(statuses.at(-1), 429);
-  assert.equal(statuses.filter((s) => s === 429).length, 1);
+  assert.equal(statuses.filter((status) => status === 429).length, 1);
 });
 
 test('the limiter counts each rule and client separately and stays bounded', () => {
@@ -157,8 +159,7 @@ test('a client is its IPv4 address, or its IPv6 network', () => {
 // ---------- malformed requests ----------
 
 test('a malformed request is the client’s mistake, not a server error', async () => {
-  const post = (headers: Record<string, string>, body: string) =>
-    fetch(url('/rooms'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body });
+  const post = (headers: Record<string, string>, body: string) => send('/rooms', body, headers);
   assert.equal((await call('GET', '/rooms/%E0%A4%A')).status, 400);
   assert.equal((await post({}, '{')).status, 400);
   assert.equal((await post({ 'Content-Type': 'application/json; charset=nonsense' }, '{}')).status, 415);
@@ -206,21 +207,24 @@ test('the database never holds a seat key, and the log holds neither keys nor th
   const two = (await call('POST', '/rooms', undefined, { first: 'me' })).body;
   keys.push(two.token, hex(901), hex(902));
   await call('POST', `/rooms/${two.code}/join`, hex(901));
-  for (const key of [two.token, hex(901)])
+  for (const key of [two.token, hex(901)]) {
     assert.equal((await call('POST', `/rooms/${two.code}/ready`, key, { ready: true, game: 1 })).status, 200);
+  }
   await call('GET', `/rooms/${two.code}`, hex(902));
-  for (const [i, c] of [112, 0, 113, 1, 114, 2, 115, 3, 116].entries())
+  for (const [i, cell] of [112, 0, 113, 1, 114, 2, 115, 3, 116].entries()) {
     await call('POST', `/rooms/${two.code}/move`, i % 2 ? hex(901) : two.token, {
-      cell: c,
+      cell,
       advice: { on: true, rank: 1 },
     });
+  }
   // a three-player game with a spectator
   const three = (await call('POST', '/multi', undefined, { players: 3 })).body;
   keys.push(three.token, hex(911), hex(912), hex(913));
   await call('POST', `/multi/${three.code}/join`, hex(911));
   await call('POST', `/multi/${three.code}/join`, hex(912));
-  for (const key of [three.token, hex(911), hex(912)])
+  for (const key of [three.token, hex(911), hex(912)]) {
     assert.equal((await call('POST', `/multi/${three.code}/ready`, key, { ready: true, game: 1 })).status, 200);
+  }
   await call('GET', `/multi/${three.code}`, hex(913));
   await call('POST', `/multi/${three.code}/move`, three.token, { cell: 112 });
   await call('POST', `/multi/${three.code}/leave`, hex(911));
@@ -232,6 +236,46 @@ test('the database never holds a seat key, and the log holds neither keys nor th
     assert.equal(log.includes(hashToken(k)), false, 'a key hash in the log');
     assert.equal(rooms.includes(k), false, 'a key stored as it is');
   }
-  // the rooms hold the hashes, which is all they need to recognise a seat
+  // the rooms hold the hashes, which is all they need to recognize a seat
   assert.ok(rooms.includes(hashToken(two.token)) && rooms.includes(hashToken(hex(902))));
+});
+
+// ---------- where the site is open ----------
+
+/** The server believes that it runs on Vercel until the test ends. */
+function onVercel(t: TestContext): void {
+  const { VERCEL: before } = process.env;
+  t.after(() => {
+    delete process.env.VERCEL;
+    if (before !== undefined) process.env.VERCEL = before;
+  });
+  process.env.VERCEL = '1';
+}
+
+test('the site and its API are open in the same country', async (t) => {
+  const from = (country?: string) =>
+    ({ header: (name: string) => (name === 'x-vercel-ip-country' ? country : undefined) }) as never;
+  const vercel = { VERCEL: '1' };
+  assert.equal(shutOut(from('VN'), {}), false); // elsewhere anyone could send this header
+  for (const unknown of ['', 'ZZ', undefined]) assert.equal(shutOut(from(unknown), vercel), true);
+
+  const settings = JSON.parse(readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8')) as {
+    redirects: { missing: { key: string; value: string }[]; permanent: boolean }[];
+  };
+  const [rule, ...others] = settings.redirects;
+  assert.deepEqual(others, []);
+  const [header, ...more] = rule.missing;
+  assert.deepEqual(more, []);
+  assert.equal(header.key, 'x-vercel-ip-country');
+  const open = Array.from({ length: 26 * 26 }, (_, i) =>
+    String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
+  ).filter((country) => !shutOut(from(country), vercel));
+  assert.deepEqual(open, [header.value]);
+  assert.equal(rule.permanent, false); // a browser may not remember it: the visitor travels, or the site opens
+
+  onVercel(t);
+  const ask = (country: string) =>
+    send('/rooms', JSON.stringify({ first: 'me', minutes: 5 }), { 'x-vercel-ip-country': country });
+  assert.equal((await ask('VN')).status, 451);
+  assert.equal((await ask('TH')).status, 201);
 });

@@ -7,7 +7,7 @@
 // MIN, whose only aim is to make MAX lose. A five by any other player therefore
 // counts as a loss. That is pessimistic (real opponents also want to win
 // themselves), but it makes ordinary α–β pruning work again, so the same
-// iterative deepening, move ordering and time limit serve both (deepening.ts).
+// search, move ordering and time limit serve both (alphaBeta.ts, deepening.ts).
 //
 // Evaluation: for every player, count the windows of five that hold only that
 // player's stones (the same features and weights as the two-player Eval), and
@@ -25,245 +25,231 @@
 // in the turn order and their lines count for nothing, but their stones still
 // block everyone else's.
 
-import { CELLS } from '@gomoku/shared/rules';
+import { ALL_CELLS, WIN_LENGTH } from '@gomoku/shared/rules';
 import type { Board } from '@gomoku/shared/rules';
-import { DEFAULT_OPTIONS, Effort, INF, WIN, deepen } from './deepening.ts';
+import { MAX_PLAYERS, nextActiveSeat } from '@gomoku/shared/multi';
+import { searchFrom } from './alphaBeta.ts';
 import type { SearchOptions, SearchResult } from './deepening.ts';
+import { SearchPosition } from './position.ts';
 import {
   ATTACK,
   CELL_WINDOWS,
   DEFEND,
   DOUBLE_FOUR_AGAINST,
   EVAL_WEIGHTS,
+  FOUR,
   FOUR_TO_MOVE,
-  SearchPosition,
-  WINDOW_CELLS,
   WINDOW_COUNT,
-} from './engine.ts';
+} from './windows.ts';
 
-/** shared by every player without a four; never written to */
-const NO_FOURS: Set<number> = new Set<number>();
+/** Who sits at the board. */
+export interface Seats {
+  /** number of players */
+  players: number;
+  /** player to move, 1..players */
+  turn: number;
+  /** players who left an online game: they take no more turns */
+  out?: readonly number[];
+}
+
+/** The owner of a window nobody can complete: empty, shared by two players, or held by a player who left. */
+const NOBODY = 0;
+/** Different points the opponents' fours must need before one move cannot stop them. */
+const TOO_MANY_THREATS = 2;
+
+// What a window holds is kept as one number: its stones, and PER_PLAYER times the only player who can still complete it.
+const PER_PLAYER = WIN_LENGTH + 1;
+const lineOf = (player: number, stones: number): number => player * PER_PLAYER + stones;
+/** A window with stones that nobody can complete. */
+const BLOCKED = lineOf(NOBODY, 1);
+/** How many different numbers there are. */
+const CONTENTS = lineOf(MAX_PLAYERS + 1, 0);
+
+/** A table by the content of a window, made from its owner and the number of stones. */
+const byContent = (valueOf: (owner: number, stones: number) => number): Int32Array =>
+  Int32Array.from({ length: CONTENTS }, (_, held) => valueOf(Math.floor(held / PER_PLAYER), held % PER_PLAYER));
+
+const OWNER = byContent((owner) => owner);
+/** A finished five weighs nothing, as the game is over then. */
+const WEIGHT = byContent((_, stones) => EVAL_WEIGHTS[stones] ?? 0);
+const IS_FOUR = byContent((_, stones) => Number(stones === FOUR));
+
+/** How much it is worth to a player to play into a window: it extends a line of their own, or breaks another one. */
+const valuesFor = (player: number): Int32Array =>
+  byContent((owner, stones) => {
+    if (owner === NOBODY) return stones ? 0 : ATTACK[0];
+    return (owner === player ? ATTACK : DEFEND)[stones] ?? 0;
+  });
+const VALUES = Array.from({ length: MAX_PLAYERS + 1 }, (_, player) => valuesFor(player));
+
+/** What a player holds on the board. */
+interface Lines {
+  /** Σ weights of the windows only this player can still complete */
+  score: number;
+  /** the empty points that would give this player five */
+  fours: ReadonlySet<number>;
+}
 
 /**
- * An n-player position with incremental window counts, like Position in
- * engine.ts, plus the turn order (which skips players who left).
+ * An n-player position that keeps who holds what in every window, like Position, plus the
+ * turn order (which skips players who left). MAX is the player to move at the start.
  */
 export class MultiPosition extends SearchPosition {
-  /** number of players */
-  readonly n: number;
-  /** counts[p][w] = stones of player p inside window w (index 0 unused) */
-  counts: Int8Array[];
-  /** total[w] = stones of anyone inside window w */
-  total: Int8Array;
-  /** player to move, 1..n */
   side: number;
-  /** playing[p]: p still takes turns (false for players who left an online game) */
-  readonly playing: boolean[];
-  /** how many players still take turns */
-  readonly active: number;
+  /** the player we advise */
+  private readonly max: number;
+  /** 1..n */
+  private readonly everyone: readonly number[];
+  /** next[player] = who moves after them (players who left are skipped) */
+  private readonly next: readonly number[];
+  /** previous[player] = who moved before them */
+  private readonly previous: readonly number[];
 
-  constructor(board: Board, n: number, side: number, out: readonly number[] = []) {
+  /** counts[player][id] = that player's stones inside a window (index 0 unused) */
+  private readonly counts: readonly Int8Array[];
+  /** total[id] = stones of anyone inside a window */
+  private readonly total = new Int8Array(WINDOW_COUNT);
+  /** holders[id] = the players with a stone in a window: bit p is set for player p */
+  private readonly holders = new Uint16Array(WINDOW_COUNT);
+  /** ownerOf[holders] = the only player who can still complete a window held by these, or NOBODY */
+  private readonly ownerOf: Uint8Array;
+  /** score[player] = Σ weights of the windows only that player can still complete */
+  private readonly score: Int32Array;
+  /** fours[player] = how many of these windows need only one more stone */
+  private readonly fours: Int32Array;
+
+  constructor(board: Board, { players, turn, out = [] }: Seats) {
     super();
-    this.n = n;
-    this.playing = Array.from({ length: n + 1 }, (_, p) => p >= 1 && !out.includes(p));
-    this.active = this.playing.filter(Boolean).length;
-    this.counts = Array.from({ length: n + 1 }, () => new Int8Array(WINDOW_COUNT));
-    this.total = new Int8Array(WINDOW_COUNT);
-    this.side = side;
-    for (let cell = 0; cell < CELLS; cell++) {
-      const p = board[cell];
-      if (p >= 1 && p <= n) this.put(cell, p);
+    this.side = turn;
+    this.max = turn;
+    this.everyone = Array.from({ length: players }, (_, i) => i + 1);
+    this.next = [NOBODY, ...this.everyone.map((player) => nextActiveSeat(player, players, out))];
+    const plays = (player: number) => !out.includes(player);
+    this.previous = this.next.map(
+      (_, player) => this.everyone.find((before) => plays(before) && this.next[before] === player) ?? player,
+    );
+    this.counts = this.next.map(() => new Int8Array(WINDOW_COUNT));
+    this.ownerOf = new Uint8Array(1 << this.next.length);
+    for (const player of this.everyone.filter(plays)) this.ownerOf[1 << player] = player;
+    this.score = new Int32Array(this.next.length);
+    this.fours = new Int32Array(this.next.length);
+    for (const cell of ALL_CELLS) if (this.everyone.includes(board[cell])) this.put(cell, board[cell]);
+  }
+
+  private put(cell: number, player: number): void {
+    this.addStone(cell, player);
+    this.change(cell, player, 1);
+  }
+
+  /** A stone of a player comes to the windows through a point (`by` is 1), or leaves them (−1). */
+  private change(cell: number, player: number, by: 1 | -1): void {
+    const { content, total, holders, ownerOf } = this;
+    const own = this.counts[player];
+    for (const id of CELL_WINDOWS[cell]) {
+      this.addLine(content[id], -1);
+      own[id] += by;
+      total[id] += by;
+      if (own[id] > 0) holders[id] |= 1 << player;
+      else holders[id] &= ~(1 << player);
+      const owner = ownerOf[holders[id]];
+      content[id] = owner === NOBODY && total[id] > 0 ? BLOCKED : lineOf(owner, total[id]);
+      this.addLine(content[id], 1);
     }
   }
 
-  private put(cell: number, p: number): void {
-    this.addStone(cell, p);
-    const cnt = this.counts[p];
-    for (const w of CELL_WINDOWS[cell]) {
-      cnt[w]++;
-      this.total[w]++;
-    }
+  /** Adds a window with this content to the lines of its owner, or takes it away (then `sign` is negative). */
+  private addLine(held: number, sign: 1 | -1): void {
+    if (held < PER_PLAYER) return;
+    const owner = OWNER[held];
+    this.score[owner] += sign * WEIGHT[held];
+    this.fours[owner] += sign * IS_FOUR[held];
   }
 
-  /** The player who moves after p (players who left are skipped). */
-  next(p: number): number {
-    for (let k = 1; k <= this.n; k++) {
-      const q = ((p - 1 + k) % this.n) + 1;
-      if (this.playing[q]) return q;
-    }
-    return p;
-  }
-
-  /** The player who moved before p. */
-  prev(p: number): number {
-    for (let k = 1; k <= this.n; k++) {
-      const q = ((p - 1 - k + 2 * this.n) % this.n) + 1;
-      if (this.playing[q]) return q;
-    }
-    return p;
-  }
-
-  /** Place a stone of the side to move on `cell` and pass the turn to the next player still playing. */
   make(cell: number): void {
     this.put(cell, this.side);
-    this.side = this.next(this.side);
+    this.side = this.next[this.side];
   }
 
-  /** Take back the last move, which was played on `cell`. */
   unmake(cell: number): void {
-    this.side = this.prev(this.side);
+    this.side = this.previous[this.side];
     this.removeStone(cell);
-    const cnt = this.counts[this.side];
-    for (const w of CELL_WINDOWS[cell]) {
-      cnt[w]--;
-      this.total[w]--;
-    }
+    this.change(cell, this.side, -1);
   }
 
-  /** Did player p just complete five through `cell`? */
-  isWinAt(cell: number, p: number): boolean {
-    const cnt = this.counts[p];
-    for (const w of CELL_WINDOWS[cell]) if (cnt[w] === 5) return true;
+  isWinAt(cell: number, player: number): boolean {
+    const own = this.counts[player];
+    for (const id of CELL_WINDOWS[cell]) if (own[id] === WIN_LENGTH) return true;
     return false;
   }
 
-  /**
-   * The only player who can still complete window w, or 0: empty, shared by
-   * two players (dead for everyone), or held by a player who left.
-   */
-  private owner(w: number): number {
-    const t = this.total[w];
-    if (t === 0) return 0;
-    for (let p = 1; p <= this.n; p++) if (this.counts[p][w] === t) return this.playing[p] ? p : 0;
-    return 0;
+  /** Everyone but MAX is on one team. */
+  allied(one: number, another: number): boolean {
+    return (one === this.max) === (another === this.max);
   }
 
-  /**
-   * Every player's own lines: score[p] = Σ weights of the windows only p can
-   * still complete; fours[p] = the empty points that would give p five.
-   */
-  lineScores(): { score: number[]; fours: ReadonlySet<number>[] } {
-    const score = new Array<number>(this.n + 1).fill(0);
-    // a set is made only for a player who has a four (rare), since Eval runs at every leaf
-    const fours: Set<number>[] = new Array<Set<number>>(this.n + 1).fill(NO_FOURS);
-    for (let w = 0; w < WINDOW_COUNT; w++) {
-      const p = this.owner(w);
-      if (!p) continue;
-      const k = this.total[w];
-      score[p] += EVAL_WEIGHTS[k];
-      if (k === 4) {
-        if (fours[p] === NO_FOURS) fours[p] = new Set<number>();
-        for (let i = 0; i < 5; i++) {
-          const cell = WINDOW_CELLS[w * 5 + i];
-          if (this.board[cell] === 0) fours[p].add(cell);
-        }
-      }
-    }
-    return { score, fours };
+  /** What a player holds. */
+  linesOf(player: number): Lines {
+    return { score: this.score[player], fours: this.gapsOf(player) };
   }
 
-  /** Static evaluation for player `me` (the MAX player of a paranoid search). */
-  evaluate(me: number): number {
-    const { score, fours } = this.lineScores();
-    // settle fours by turn order (see the top of the file)
-    let blockers = 0;
-    let p = this.side;
-    for (let k = 0; k < this.active; k++) {
-      if (p === me) {
-        if (fours[me].size > blockers) return FOUR_TO_MOVE;
-        const threats = new Set<number>();
-        for (let q = 1; q <= this.n; q++) if (q !== me) for (const c of fours[q]) threats.add(c);
-        if (threats.size >= 2) return DOUBLE_FOUR_AGAINST;
-        break;
-      }
-      if (fours[p].size) return -FOUR_TO_MOVE;
-      blockers++;
-      p = this.next(p);
+  /** The empty points that would give a player five. */
+  private gapsOf(player: number): Set<number> {
+    const { content } = this;
+    const four = lineOf(player, FOUR);
+    const gaps = new Set<number>();
+    let id = content.indexOf(four);
+    while (id >= 0) {
+      gaps.add(this.gapIn(id));
+      id = content.indexOf(four, id + 1);
     }
+    return gaps;
+  }
+
+  evaluate(): number {
+    const score = this.evaluateFor(this.max);
+    return this.side === this.max ? score : -score;
+  }
+
+  /** Static evaluation for one player: its lines against those of the most dangerous other one. */
+  evaluateFor(me: number): number {
+    const settled = this.settledByFours(me);
+    if (settled !== null) return settled;
     let worst = 0;
-    for (let q = 1; q <= this.n; q++) if (q !== me && score[q] > worst) worst = score[q];
-    return score[me] - worst;
+    for (const player of this.everyone) if (player !== me && this.score[player] > worst) worst = this.score[player];
+    return this.score[me] - worst;
   }
 
-  /** Cheap score of playing `cell` for the side to move: build own lines, break any one player's lines. */
-  quick(cell: number): number {
-    const me = this.counts[this.side];
-    let s = 0;
-    for (const w of CELL_WINDOWS[cell]) {
-      const t = this.total[w];
-      if (me[w] === t) s += ATTACK[t];
-      else if (this.owner(w)) s += DEFEND[t];
+  /** The score if fours decide the game by turn order (see the top of the file), or null. */
+  private settledByFours(me: number): number | null {
+    const { fours, everyone } = this;
+    let blockers = 0;
+    for (let player = this.side; player !== me && blockers < everyone.length; player = this.next[player]) {
+      if (fours[player]) return -FOUR_TO_MOVE;
+      blockers++;
     }
-    return s;
+    // most positions have no fours: only then are the points they need looked up
+    if (fours[me] > blockers && this.gapsOf(me).size > blockers) return FOUR_TO_MOVE;
+    const threats = everyone.filter((player) => player !== me && fours[player]);
+    if (!threats.length) return null;
+    const gaps = new Set(threats.flatMap((player) => [...this.gapsOf(player)]));
+    return gaps.size >= TOO_MANY_THREATS ? DOUBLE_FOUR_AGAINST : null;
+  }
+
+  /** Build own lines, break any one player's lines. */
+  protected movesInto(): Int32Array {
+    return VALUES[this.side];
   }
 }
 
 /**
- * Best moves for `turn` in an n-player position, by paranoid α–β with
- * iterative deepening. Same options and result shape as the two-player search;
- * scores are from `turn`'s point of view (WIN: it wins even if everyone else
- * plays against it; −WIN: the others together can force one of them a five).
+ * Best moves for the player to move, by paranoid α–β; see searchFrom(). Same
+ * options and result shape as the two-player search; scores are from that
+ * player's point of view (WIN: it wins even if everyone else plays against it;
+ * −WIN: the others together can force one of them a five).
  */
-export function searchMulti(
+export const searchMulti = (
   board: Board,
-  n: number,
-  turn: number,
+  seats: Seats,
   options: Partial<SearchOptions> = {},
-  onDepth?: (r: SearchResult) => void,
-  /** players who left an online game: they take no more turns */
-  out: readonly number[] = [],
-): SearchResult {
-  const o: SearchOptions = { ...DEFAULT_OPTIONS, ...options };
-  const me = turn;
-  const pos = new MultiPosition(board, n, turn, out);
-  const effort = new Effort(o.timeMs);
-  const pv: number[][] = Array.from({ length: o.maxDepth + 3 }, () => []);
-
-  function value(depth: number, alpha: number, beta: number, ply: number): number {
-    effort.visit();
-    pv[ply] = [];
-    if (depth === 0) return pos.evaluate(me);
-    const moves = pos.candidates(o.width, o.order);
-    if (moves.length === 0) return 0; // board full: draw
-    const p = pos.side;
-    const max = p === me;
-    let best = max ? -INF : INF;
-    for (const m of moves) {
-      pos.make(m);
-      let v: number;
-      if (pos.isWinAt(m, p)) {
-        v = max ? WIN - (ply + 1) : -(WIN - (ply + 1));
-        pv[ply + 1] = [];
-      } else v = value(depth - 1, alpha, beta, ply + 1);
-      pos.unmake(m);
-      if (max ? v > best : v < best) {
-        best = v;
-        pv[ply] = [m, ...pv[ply + 1]];
-      }
-      if (o.alphaBeta) {
-        if (max) {
-          if (best > alpha) alpha = best;
-        } else if (best < beta) beta = best;
-        if (alpha >= beta) {
-          effort.cutoffs++;
-          break;
-        }
-      }
-    }
-    return best;
-  }
-
-  return deepen(
-    o,
-    effort,
-    pos.candidates(o.rootWidth, o.order),
-    (cell, depth, alpha) => {
-      pos.make(cell);
-      const wins = pos.isWinAt(cell, me);
-      const score = wins ? WIN - 1 : value(depth - 1, alpha, INF, 1);
-      pos.unmake(cell);
-      return { cell, score, pv: wins ? [cell] : [cell, ...pv[1]] };
-    },
-    onDepth,
-  );
-}
+  onDepth?: (result: SearchResult) => void,
+): SearchResult => searchFrom(new MultiPosition(board, seats), options, onDepth);

@@ -12,454 +12,207 @@
 // diagram scrolls out of view, and reduced-motion settings turn the movement
 // into jumps (see the prefers-reduced-motion rule in styles.css).
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { cx } from '../cx.ts';
 import { useLang } from '../i18n/index.tsx';
-import { ARCH, PLAY, WHERE, playState } from './boardReaderDiagram.ts';
-import type { ArchId, ArchMark, IconName } from './boardReaderDiagram.ts';
+import type { MessageKey } from '../i18n/index.tsx';
+import { ArchIcon } from './ArchIcon.tsx';
+import { ARCH, MARK_GLYPH, PLAY, WHERE, playState } from './boardReaderDiagram.ts';
+import type { ArchId, ArchMark } from './boardReaderDiagram.ts';
+import { DiagramContext } from './diagramContext.ts';
+import type { Diagram } from './diagramContext.ts';
+import { BrowserLane, LinkBox, PersonLane, ServerLane } from './DiagramLanes.tsx';
+import { DiagramOverlay, placeAtOnce } from './placeOverDiagram.ts';
+import { usePlayThrough } from './usePlayThrough.ts';
 
-const ICON: Record<IconName, ReactNode> = {
-  picture: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2.5" />
-      <circle cx="9" cy="10" r="1.6" />
-      <path d="m4 18 5-5 3 3 3-3 5 5" />
-    </>
-  ),
-  shrink: <path d="M4 14h6v6M20 10h-6V4M10 14l-6 6M14 10l6-6" />,
-  send: <path d="M12 4v15M6.5 13.5 12 19l5.5-5.5" />,
-  eye: (
-    <>
-      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-      <circle cx="12" cy="12" r="3" />
-    </>
-  ),
-  braces: (
-    <path d="M9 4H8a2 2 0 0 0-2 2v3.5A2.5 2.5 0 0 1 3.5 12 2.5 2.5 0 0 1 6 14.5V18a2 2 0 0 0 2 2h1M15 4h1a2 2 0 0 1 2 2v3.5a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0-2.5 2.5V18a2 2 0 0 1-2 2h-1" />
-  ),
-  grid: (
-    <>
-      <path d="M7 5h10l4 14H3L7 5Z" />
-      <path d="M5 12h14M10.3 5 9 19M13.7 5 15 19" />
-    </>
-  ),
-  target: (
-    <>
-      <path d="M3 8h18M3 16h18M8 3v18M16 3v18" opacity="0.4" />
-      <circle cx="16" cy="16" r="3.2" />
-    </>
-  ),
-  scale: (
-    <>
-      <path d="M12 4v16M8 20h8M5 7h14" />
-      <path d="m5 7-3 6a3 3 0 0 0 6 0L5 7ZM19 7l-3 6a3 3 0 0 0 6 0l-3-6Z" />
-    </>
-  ),
-  loop: (
-    <>
-      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-      <path d="M20 4v5h-5" />
-    </>
-  ),
-  person: (
-    <>
-      <circle cx="12" cy="8" r="3.6" />
-      <path d="M5 20a7 7 0 0 1 14 0" />
-    </>
-  ),
-  tree: (
-    <>
-      <circle cx="12" cy="5" r="2" />
-      <circle cx="5.5" cy="18" r="2" />
-      <circle cx="12" cy="18" r="2" />
-      <circle cx="18.5" cy="18" r="2" />
-      <path d="M12 7v9M11 8.7 6.5 16M13 8.7l4.5 7.3" />
-    </>
-  ),
-  star: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="m12 7.8 1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 7.8Z" />
-    </>
-  ),
-  crop: (
-    <>
-      <path d="M6 2v14a2 2 0 0 0 2 2h14" />
-      <path d="M2 6h14a2 2 0 0 1 2 2v14" />
-    </>
-  ),
-  browser: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2.5" />
-      <path d="M3 9h18M6.5 6.5h.01M9 6.5h.01" />
-    </>
-  ),
-  server: (
-    <>
-      <rect x="4" y="3.5" width="16" height="7" rx="2" />
-      <rect x="4" y="13.5" width="16" height="7" rx="2" />
-      <path d="M8 7h.01M8 17h.01" />
-    </>
-  ),
-  key: (
-    <>
-      <circle cx="8" cy="15" r="4" />
-      <path d="m11 12 9-9M17 6l2 2M15 8l2 2" />
-    </>
-  ),
-};
-
-/** One of the line icons above, at the size of its container. */
-function Icon({ name }: { name: IconName }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      {ICON[name]}
-    </svg>
-  );
+/** What the bubble says: about the box in focus, or about the step of the play-through. */
+interface Panel {
+  id: ArchId;
+  text: MessageKey;
+  mark?: ArchMark;
+  /** the source file, for a box in focus */
+  code?: string;
+  /** another one for every text, so that it fades in */
+  key: string;
 }
-
-const MARK_GLYPH: Record<ArchMark, string> = { pass: '✓', fail: '✕', warn: '!' };
 
 /** The architecture diagram of the board reader, with its "watch it work" play-through. */
 export function NeuroArchitecture() {
-  const { t, num, lang } = useLang();
-  const last = PLAY.length - 1;
-  const [step, setStep] = useState(-1);
-  const [playing, setPlaying] = useState(false);
+  const { t } = useLang();
+  const figure = useRef<HTMLElement>(null);
+  const icons = useRef(new Map<ArchId, HTMLElement>());
+  const play = usePlayThrough(figure);
   const [picked, setPicked] = useState<ArchId | null>(null);
-  const [hover, setHover] = useState<ArchId | null>(null);
-  const figRef = useRef<HTMLElement>(null);
-  const ringRef = useRef<HTMLSpanElement>(null);
-  const bubbleRef = useRef<HTMLDivElement>(null);
-  const spots = useRef(new Map<ArchId, HTMLElement>());
-  const spot = (id: ArchId) => (el: HTMLElement | null) => {
-    if (el) spots.current.set(id, el);
-    else spots.current.delete(id);
-  };
-
-  // one step about every 1.3 s; the timer is the only thing that re-renders during play
-  useEffect(() => {
-    if (!playing) return;
-    if (step >= last) {
-      setPlaying(false);
-      return;
-    }
-    const id = window.setTimeout(() => setStep((s) => Math.min(s + 1, last)), step < 0 ? 30 : (PLAY[step].ms ?? 1300));
-    return () => window.clearTimeout(id);
-  }, [playing, step, last]);
-
-  // stop when the diagram leaves the screen
-  useEffect(() => {
-    const fig = figRef.current;
-    if (!playing || !fig || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) setPlaying(false);
-    });
-    io.observe(fig);
-    return () => io.disconnect();
-  }, [playing]);
-
+  const [hovered, setHovered] = useState<ArchId | null>(null);
+  const { step, isPlaying } = play;
   const at = step >= 0 ? PLAY[step].at : null;
   const { marks, results, tries } = useMemo(() => playState(step), [step]);
-  const focus = playing ? null : (hover ?? picked);
-  const panel = focus
-    ? { id: focus, text: ARCH[focus].detail, mark: marks[focus], key: `f-${focus}` }
-    : at
-      ? { id: at, text: PLAY[step].say, mark: PLAY[step].mark, key: `s-${step}` }
-      : null;
-  const panelId = panel?.id ?? null;
-  const panelKey = panel?.key ?? null;
+  const highlighted = hovered ?? picked;
+  const panel = panelOf(isPlaying ? null : highlighted, marks, step);
 
-  // Place the ring on the current box and the bubble next to the box it talks about.
-  // One transform each per change, animated by the GPU; nothing runs per frame here.
-  // It also runs when only the bubble's text changes (panelKey), since that changes its size.
-  useLayoutEffect(() => {
-    const fig = figRef.current;
-    const ring = ringRef.current;
-    const bubble = bubbleRef.current;
-    if (!fig || !ring || !bubble) return;
-    if (!at) delete ring.dataset.placed;
-    if (!panelId) delete bubble.dataset.placed;
-    const place = () => {
-      // positions are measured from inside the diagram's border, where absolute children start
-      const f = fig.getBoundingClientRect();
-      const ox = f.left + fig.clientLeft;
-      const oy = f.top + fig.clientTop;
-      const fw = fig.clientWidth;
-      const fh = fig.clientHeight;
-      const ringAt = at && spots.current.get(at);
-      if (ringAt) {
-        // the ring is drawn 46 px wide and scaled to sit 4 px outside the icon it marks,
-        // inside the box's own padding, so it never covers the box's text
-        const r = ringAt.getBoundingClientRect();
-        ring.dataset.round = ringAt.closest('.link, .loop') ? '1' : '';
-        ring.style.transform = `translate3d(${r.left - ox + r.width / 2}px, ${r.top - oy + r.height / 2}px, 0) scale(${(r.width + 8) / 46})`;
-      }
-      const boxEl = panelId && spots.current.get(panelId)?.closest('.anode');
-      if (boxEl) {
-        const r = boxEl.getBoundingClientRect();
-        const w = bubble.offsetWidth;
-        const h = bubble.offsetHeight;
-        const cx = r.left - ox + r.width / 2;
-        const x = Math.max(8, Math.min(cx - w / 2, fw - w - 8));
-        const below = r.bottom - oy + 12;
-        const side = below + h <= fh ? 'below' : 'above';
-        const y = side === 'below' ? below : r.top - oy - h - 12;
-        bubble.dataset.side = side;
-        bubble.style.setProperty('--tip', `${Math.max(16, Math.min(cx - x, w - 16))}px`);
-        bubble.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      }
-    };
-    // first appearance: put it in place without flying in from the corner
-    const fresh = [ring, bubble].filter((el) => (el === ring ? at : panelId) && !el.dataset.placed);
-    for (const el of fresh) el.style.transition = 'none';
-    place();
-    for (const el of fresh) {
-      void el.offsetWidth;
-      el.style.transition = '';
-      el.dataset.placed = '1';
-    }
-    const ro = new ResizeObserver(place);
-    ro.observe(fig);
-    return () => ro.disconnect();
-  }, [at, panelId, panelKey, lang]);
-
-  const pick = (id: ArchId) => {
-    setPlaying(false);
-    setPicked(picked === id ? null : id);
-  };
-  const hoverProps = (id: ArchId) => ({
-    onPointerEnter: (e: { pointerType: string }) => {
-      if (e.pointerType !== 'touch') setHover(id);
+  const diagram: Diagram = {
+    at,
+    marks,
+    picked,
+    highlighted,
+    onPick(id) {
+      play.pause();
+      setPicked(picked === id ? null : id);
     },
-    onPointerLeave: () => setHover(null),
-  });
-  const cls = (id: ArchId) =>
-    [marks[id] && `m-${marks[id]}`, at === id && 'is-active', (hover ?? picked) === id && 'is-picked']
-      .filter(Boolean)
-      .join(' ');
-
-  const box = (id: ArchId, extra = '') => {
-    const a = ARCH[id];
-    const m = marks[id];
-    return (
-      <button
-        type="button"
-        className={`anode ${a.tone} ${extra} ${cls(id)}`}
-        aria-pressed={picked === id}
-        onClick={() => pick(id)}
-        {...hoverProps(id)}
-      >
-        <span className="anode-icon" ref={spot(id)}>
-          <Icon name={a.icon} />
-        </span>
-        <span className="anode-text">
-          <span className="anode-title">
-            {a.n !== undefined && <span className="anode-n">{num(a.n)}</span>}
-            {t(a.title)}
-          </span>
-          <span className="anode-sub">{t(a.sub)}</span>
-        </span>
-        <span className="anode-mark" aria-hidden="true">
-          {m ? MARK_GLYPH[m] : ''}
-        </span>
-      </button>
-    );
-  };
-  const link = (id: 'post' | 'result') => (
-    <div className="arch-link">
-      <button
-        type="button"
-        className={`anode link ${cls(id)}`}
-        aria-pressed={picked === id}
-        onClick={() => pick(id)}
-        {...hoverProps(id)}
-      >
-        <span className="anode-icon" ref={spot(id)}>
-          <Icon name="send" />
-        </span>
-        <span className="anode-text">
-          <span className={`anode-title${id === 'post' ? ' mono' : ''}`}>{t(ARCH[id].title)}</span>
-          <span className="anode-sub">{t(ARCH[id].sub)}</span>
-        </span>
-      </button>
-    </div>
-  );
-  const arrow = (
-    <svg className="arch-arrow" viewBox="0 0 24 12" aria-hidden="true">
-      <path d="M1 6h21M17 1.5l5 4.5-5 4.5" />
-    </svg>
-  );
-
-  const toggle = () => {
-    setPicked(null);
-    if (step >= last) {
-      setStep(-1);
-      setPlaying(true);
-    } else setPlaying(!playing);
+    onHover: setHovered,
+    icon: (id) => (element) => {
+      if (element) icons.current.set(id, element);
+      else icons.current.delete(id);
+    },
   };
 
   return (
-    <figure className="widget arch" ref={figRef} aria-label={t('boardReader.architectureDiagramOfReadingBoard')}>
-      <div className="arch-bar">
-        <button type="button" className="btn primary" onClick={toggle}>
-          <svg className="arch-btn-icon fill" viewBox="0 0 24 24" aria-hidden="true">
-            {playing ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
-          </svg>
-          {playing
-            ? t('boardReader.pause')
-            : step >= last
-              ? t('boardReader.watchAgain')
-              : step >= 0
-                ? t('boardReader.resume')
-                : t('boardReader.watchItWork')}
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            setPlaying(false);
-            setPicked(null);
-            setStep((s) => Math.min(s + 1, last));
-          }}
-          disabled={step >= last}
-        >
-          {t('boardReader.step')}
-          <svg className="arch-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h13M13 6l6 6-6 6" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            setPlaying(false);
-            setPicked(null);
-            setStep(-1);
-          }}
-          disabled={step < 0}
-        >
-          {t('common.reset')}
-        </button>
-        <span className="arch-tries" aria-label={t('boardReader.tryOf3', { try: Math.max(tries, 0) })}>
-          {t('boardReader.try')}
-          {[1, 2, 3].map((k) => (
-            <i key={k} className={`arch-try ${results[k - 1] ?? (tries === k ? 'now' : '')}`} />
-          ))}
-        </span>
-      </div>
+    <figure className="widget arch" ref={figure} aria-label={t('boardReader.architectureDiagramOfReadingBoard')}>
+      <PlayBar play={play} onUse={() => setPicked(null)} tries={tries} results={results} />
       <p className="muted small arch-hint">{t('boardReader.pointAtOrTapBox')}</p>
-
-      <div className="arch-lane">
-        <div className="arch-lane-head">
-          <span className="lane-icon">
-            <Icon name="browser" />
-          </span>
-          <b>{t('boardReader.browser')}</b>
-          <code className="arch-tag">client/src/vision</code>
-        </div>
-        <div className="arch-row">
-          {box('picture')}
-          {arrow}
-          {box('shrink')}
-        </div>
-      </div>
-
-      {link('post')}
-
-      <div className="arch-lane">
-        <div className="arch-lane-head">
-          <span className="lane-icon">
-            <Icon name="server" />
-          </span>
-          <b>{t('boardReader.server')}</b>
-          <span>Express · Vercel</span>
-          <code className="arch-tag">ai/neuro-symbolic</code>
-          <span className="arch-tag key">
-            <Icon name="key" />
-            {t('boardReader.apiKeyLivesOnlyHere')}
-          </span>
-        </div>
-        <div className="arch-server">
-          <div className="arch-group neural">
-            <div className="arch-group-head">
-              {t('boardReader.neural')}
-              {t('common.separator')}
-              Google Gemini
-            </div>
-            {box('point')}
-          </div>
-          {arrow}
-          <div className="arch-group sym">
-            <div className="arch-group-head">
-              {t('boardReader.symbolic')}
-              {t('common.separator')}
-              TypeScript
-            </div>
-            <div className="arch-chain">
-              {box('gate1', 'col')}
-              {arrow}
-              {box('homography', 'col')}
-              {arrow}
-              {box('gate2', 'col')}
-              {arrow}
-              {box('gate3', 'col')}
-            </div>
-          </div>
-        </div>
-        <div className={`arch-back${at === 'feedback' ? ' on' : ''}`} aria-hidden="true" />
-        <div className="arch-loop-row">{box('feedback')}</div>
-      </div>
-
-      {link('result')}
-
-      <div className="arch-lane">
-        <div className="arch-lane-head">
-          <span className="lane-icon">
-            <Icon name="browser" />
-          </span>
-          <b>{t('boardReader.browser')}</b>
-        </div>
-        <div className="arch-row">
-          {box('confirm')}
-          {arrow}
-          {box('engine')}
-          {arrow}
-          {box('move')}
-        </div>
-        <div className="arch-row arch-option-row">{box('reread', 'option')}</div>
-      </div>
-
-      <div className={`arch-bubble${panel ? ' on' : ''}`} ref={bubbleRef} aria-hidden="true">
-        {panel && (
-          <div className="arch-bubble-body" key={`${panel.key}-${lang}`}>
-            <div className="arch-bubble-head">
-              <span className={`anode-icon small ${ARCH[panel.id].tone}`}>
-                <Icon name={ARCH[panel.id].icon} />
-              </span>
-              <b>
-                {ARCH[panel.id].n !== undefined && `${num(ARCH[panel.id].n!)}. `}
-                {t(ARCH[panel.id].title)}
-              </b>
-              {panel.mark && <span className={`arch-verdict ${panel.mark}`}>{MARK_GLYPH[panel.mark]}</span>}
-              <span className="arch-where">{t(WHERE[ARCH[panel.id].where])}</span>
-            </div>
-            <p>{t(panel.text)}</p>
-            {focus && ARCH[focus].code && <code className="arch-tag">{ARCH[focus].code}</code>}
-          </div>
-        )}
-      </div>
-      <p className="sr-only" aria-live="polite">
-        {panel ? `${t(ARCH[panel.id].title)}: ${t(panel.text)}` : ''}
-      </p>
-
-      <span
-        className={`arch-ring${at ? ' on' : ''}${at && PLAY[step].mark ? ` ${PLAY[step].mark}` : ''}`}
-        ref={ringRef}
-        aria-hidden="true"
-      />
-
+      <DiagramContext value={diagram}>
+        <BrowserLane />
+        <LinkBox id="post" />
+        <ServerLane />
+        <LinkBox id="result" />
+        <PersonLane />
+      </DiagramContext>
+      <Overlay figure={figure} icons={icons} at={at} mark={at ? PLAY[step].mark : undefined} panel={panel} />
       <figcaption className="muted small">{t('boardReader.numbersMatchStepsBelowWarm')}</figcaption>
     </figure>
+  );
+}
+
+/** The text for the box in focus, or for the step of the play-through; null before both. */
+function panelOf(focus: ArchId | null, marks: Diagram['marks'], step: number): Panel | null {
+  if (focus) {
+    const { detail, code } = ARCH[focus];
+    return { id: focus, text: detail, mark: marks[focus], code, key: `f-${focus}` };
+  }
+  if (step < 0) return null;
+  const { at, say, mark } = PLAY[step];
+  return { id: at, text: say, mark, key: `s-${step}` };
+}
+
+interface BarProps {
+  play: ReturnType<typeof usePlayThrough>;
+  /** any of the buttons was pressed */
+  onUse: () => void;
+  tries: number;
+  results: readonly ('pass' | 'fail')[];
+}
+
+/** The tries of the play-through. */
+const TRIES = [1, 2, 3];
+
+/** The buttons of the play-through, and how its tries have ended. */
+function PlayBar({ play, onUse, tries, results }: BarProps) {
+  const { t } = useLang();
+  const { step, isPlaying, isOver } = play;
+  const press = (action: () => void) => () => {
+    onUse();
+    action();
+  };
+  const toggleName = () => {
+    if (isPlaying) return t('boardReader.pause');
+    if (isOver) return t('boardReader.watchAgain');
+    return step < 0 ? t('boardReader.watchItWork') : t('boardReader.resume');
+  };
+  return (
+    <div className="arch-bar">
+      <button type="button" className="btn primary" onClick={press(play.toggle)}>
+        <svg className="arch-btn-icon fill" viewBox="0 0 24 24" aria-hidden="true">
+          {isPlaying ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
+        </svg>
+        {toggleName()}
+      </button>
+      <button type="button" className="btn" onClick={press(play.next)} disabled={isOver}>
+        {t('boardReader.step')}
+        <svg className="arch-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" />
+        </svg>
+      </button>
+      <button type="button" className="btn" onClick={press(play.reset)} disabled={step < 0}>
+        {t('common.reset')}
+      </button>
+      <span className="arch-tries" aria-label={t('boardReader.tryOf3', { try: tries })}>
+        {t('boardReader.try')}
+        {TRIES.map((number) => (
+          <i key={number} className={cx('arch-try', results[number - 1] ?? (tries === number && 'now'))} />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+interface OverlayProps {
+  figure: { readonly current: HTMLElement | null };
+  icons: { readonly current: ReadonlyMap<ArchId, HTMLElement> };
+  /** the box the ring is on */
+  at: ArchId | null;
+  mark?: ArchMark;
+  panel: Panel | null;
+}
+
+/** The ring of the play-through, and the bubble with the explanation. */
+function Overlay({ figure, icons, at, mark, panel }: OverlayProps) {
+  const { t, lang } = useLang();
+  const ringRef = useRef<HTMLSpanElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const panelId = panel?.id;
+  const panelKey = panel?.key;
+
+  // It also runs when only the bubble's text changes (panelKey), since that changes its size.
+  useLayoutEffect(() => {
+    const [ring, bubble] = [ringRef.current, bubbleRef.current];
+    if (!figure.current || !ring || !bubble) return;
+    const overlay = new DiagramOverlay(figure.current);
+    const icon = at && icons.current.get(at);
+    const box = panelId && icons.current.get(panelId)?.closest('.anode');
+    if (!icon) delete ring.dataset.placed;
+    if (!box) delete bubble.dataset.placed;
+    const place = () => {
+      if (icon) overlay.placeRing(ring, icon);
+      if (box) overlay.placeBubble(bubble, box);
+    };
+    placeAtOnce([...(icon ? [ring] : []), ...(box ? [bubble] : [])], place);
+    const watch = new ResizeObserver(place);
+    watch.observe(figure.current);
+    return () => watch.disconnect();
+  }, [figure, icons, at, panelId, panelKey, lang]);
+
+  return (
+    <>
+      <div className={cx('arch-bubble', panel && 'on')} ref={bubbleRef} aria-hidden="true">
+        {panel && <Bubble key={`${panel.key}-${lang}`} panel={panel} />}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {panel && `${t(ARCH[panel.id].title)}: ${t(panel.text)}`}
+      </p>
+      <span className={cx('arch-ring', at && 'on', mark)} ref={ringRef} aria-hidden="true" />
+    </>
+  );
+}
+
+/** The explanation of a box: its name, where it runs, and its source file. */
+function Bubble({ panel: { id, text, mark, code } }: { panel: Panel }) {
+  const { t, num } = useLang();
+  const { number, tone, icon, title, where } = ARCH[id];
+  return (
+    <div className="arch-bubble-body">
+      <div className="arch-bubble-head">
+        <span className={cx('anode-icon small', tone)}>
+          <ArchIcon name={icon} />
+        </span>
+        <b>
+          {number !== undefined && `${num(number)}. `}
+          {t(title)}
+        </b>
+        {mark && <span className={cx('arch-verdict', mark)}>{MARK_GLYPH[mark]}</span>}
+        <span className="arch-where">{t(WHERE[where])}</span>
+      </div>
+      <p>{t(text)}</p>
+      {code && <code className="arch-tag">{code}</code>}
+    </div>
   );
 }

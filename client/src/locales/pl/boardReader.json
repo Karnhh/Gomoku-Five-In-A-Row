@@ -13,7 +13,7 @@
   "apiKeyLivesOnlyHere": "klucz API jest tylko tutaj",
   "neural": "Neuronowa",
   "symbolic": "Symboliczna",
-  "numbersMatchStepsBelowWarm": "Numery odpowiadają krokom poniżej. Ciepła czerwień oznacza część neuronową, jedyną bez gwarancji poprawności, dlatego każda jej odpowiedź musi przejść przez morską część symboliczną, zanim zobaczy ją człowiek.",
+  "numbersMatchStepsBelowWarm": "Numery odpowiadają krokom poniżej. Ciepła czerwień oznacza część neuronową, jedyną bez gwarancji poprawności, dlatego każda jej odpowiedź musi przejść przez część symboliczną, oznaczoną kolorem morskim, zanim zobaczy ją człowiek.",
   "picture": "Zdjęcie",
   "screenshotPasteCamera": "zrzut ekranu · wklejenie · aparat",
   "dropPasteOrChoosePicture": "Upuść, wklej lub wybierz zdjęcie albo zrób je aparatem na stronie „Analiza”. Podgląd na żywo zostaje w przeglądarce; wysyłane jest tylko zrobione zdjęcie.",

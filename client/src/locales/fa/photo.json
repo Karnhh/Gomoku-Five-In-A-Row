@@ -84,8 +84,8 @@
   "takingItHoldStill": "در حال گرفتن… بی‌حرکت بمانید",
   "takePhoto": "گرفتن عکس",
   "openingCamera": "در حال باز کردن دوربین…",
-  "lightStaysOnUntilYou": "چراغ روشن می‌ماند تا آن را خاموش کنید یا دوربین را ببندید",
-  "flashOff": "فلاش خاموش",
-  "flashOn": "فلاش روشن",
+  "lightStaysOnUntilYou": "فلاش روشن می‌ماند تا آن را خاموش کنید یا دوربین را ببندید",
+  "flashOff": "خاموش کردن فلاش",
+  "flashOn": "روشن کردن فلاش",
   "closeCamera": "بستن دوربین"
 }
