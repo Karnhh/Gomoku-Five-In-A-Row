@@ -1028,7 +1028,7 @@ Export only the data needed for the analysis, restrict access to the export and 
 Every action of a player carries their seat key in the header `Authorization: Bearer <token>`. This is what happens with a move:
 
 ```mermaid
-%%{init: {'sequence': {'mirrorActors': false, 'diagramMarginY': 50}}}%%
+%%{init: {'sequence': {'mirrorActors': false, 'diagramMarginY': 85}}}%%
 sequenceDiagram
   autonumber
   participant B as Player B
@@ -2048,7 +2048,7 @@ log จริงของเกมนี้อยู่ในส่วนภา�
 ทุกอย่างที่ผู้เล่นทำต้องแนบกุญแจที่นั่งในส่วนหัว `Authorization: Bearer <token>` หนึ่งตาเดินเกิดขึ้นตามนี้
 
 ```mermaid
-%%{init: {'sequence': {'mirrorActors': false, 'diagramMarginY': 50}}}%%
+%%{init: {'sequence': {'mirrorActors': false, 'diagramMarginY': 85}}}%%
 sequenceDiagram
   autonumber
   participant B as ผู้เล่น B
