@@ -114,14 +114,14 @@
     font-size: 14px;
   }
 }
-/* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
+/* Edit buttons under the analysis board: as many per row as fit, each label on one line unless it is longer than the
+   whole row. */
 .workspace .edit-actions {
   display: flex;
   flex-wrap: wrap;
 }
 .workspace .edit-actions .btn {
   flex: 1 1 auto;
-  white-space: nowrap;
 }
 
 /* Running text: no word left alone on a last line, headings in even lines. */
