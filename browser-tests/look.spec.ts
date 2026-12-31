@@ -44,7 +44,13 @@ const BETWEEN = [
   { name: 'largest phone', width: 440, height: 956 },
   { name: 'narrow tablet', width: 720, height: 1024 },
 ];
-const LONG_ROWS = ['/play', '/theory'];
+/** The three tabs of the analysis have the least room there. */
+const SMALLEST_ON_ITS_SIDE = [{ name: 'smallest phone on its side', width: 568, height: 320 }];
+const MORE_SCREENS: Partial<Record<string, typeof SCREENS>> = {
+  '/play': BETWEEN,
+  '/theory': BETWEEN,
+  '/analyze': SMALLEST_ON_ITS_SIDE,
+};
 
 /** Where the cards of eight players stand beside the board and are at their narrowest. */
 const BESIDE_THE_BOARD = [
@@ -73,7 +79,7 @@ for (const { code } of languages) {
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await settled(page);
       await unfold(page);
-      await expectToFitEveryScreen(page, path, LONG_ROWS.includes(path) ? [...SCREENS, ...BETWEEN] : SCREENS);
+      await expectToFitEveryScreen(page, path, [...SCREENS, ...(MORE_SCREENS[path] ?? [])]);
       if (path === '/play?online=1') {
         await page.locator('.code-input').fill('K7P20');
         await expect(page.locator('.join-row .notice')).toBeVisible();

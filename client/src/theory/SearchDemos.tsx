@@ -72,20 +72,21 @@ export function OrderingBench() {
     setIsBusy(false);
   }
 
+  /** The results so far, and those that a running experiment would still bring, are answers for another depth. */
+  function chooseDepth(option: number) {
+    getEngine().cancel();
+    setIsBusy(false);
+    setResults(null);
+    setDepth(option);
+  }
+
   return (
     <div className="widget">
       <div className="widget-controls">
         <span className="field-label">{t('learn.depth')}</span>
         <SlidingChoices className="small" role="group" aria-label={t('learn.depth')}>
           {DEPTHS.map((option) => (
-            <button
-              key={option}
-              aria-pressed={depth === option}
-              onClick={() => {
-                setDepth(option);
-                setResults(null);
-              }}
-            >
+            <button key={option} aria-pressed={depth === option} onClick={() => chooseDepth(option)}>
               {num(option)}
             </button>
           ))}

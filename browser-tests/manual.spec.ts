@@ -76,6 +76,23 @@ test('every heading of the manual can be opened from a link, one after the other
   }
 });
 
+test('a link that is pressed again leads there again, to a heading and to the top', async ({ visit }) => {
+  const { page } = await visit();
+  await page.goto('/manual');
+  await settled(page);
+  const toTheEnd = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  for (let i = 0; i < 2; i++) {
+    await toTheEnd();
+    await page.locator('.footer a[href="/manual#privacy"]').click();
+    await expectAtTop(page, 'privacy');
+  }
+  for (let i = 0; i < 2; i++) {
+    await toTheEnd();
+    await page.locator('.footer a[href="/manual"]').click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  }
+});
+
 test('a visitor who scrolls on is not pulled back', async ({ visit }) => {
   const { page } = await visit({ size: [1280, 800] });
   await page.goto('/manual');

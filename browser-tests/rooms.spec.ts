@@ -40,6 +40,8 @@ test('two friends play a whole game in two languages while a third watches', asy
     await second.button('online.sendRequest').click();
     await first.button('online.accept').click();
     for (const visitor of [first, second]) await expect(visitor.page.locator('.pause-overlay')).toBeVisible();
+    for (let i = 0; i < 5; i++) await first.page.keyboard.press('Escape'); // Chrome closes a dialog at the third one
+    await expect(first.page.locator('.pause-overlay')).toBeVisible({ timeout: 1000 });
     for (const visitor of [first, second]) await expect(visitor.page.locator('.pause-overlay')).toHaveCount(0);
   });
 
@@ -222,7 +224,7 @@ test('what a request or the end of a game asks for is on every screen', async ({
 
 test('so is the next game of three players', async ({ visit }) => {
   test.slow();
-  const players = [await visit({ lang: 'pl' }), await visit({ lang: 'ka' }), await visit({ lang: 'egy-Egyp' })];
+  const players = [await visit({ lang: 'bm-Latn' }), await visit({ lang: 'ka' }), await visit({ lang: 'egy-Egyp' })];
   const [host] = players;
   await host.page.goto('/multi');
   await host.page.locator('.player-count-options button').first().click();
@@ -235,6 +237,9 @@ test('so is the next game of three players', async ({ visit }) => {
   }
   // two withdraw, so the third wins
   await expect(host.boardToPlay).toBeVisible();
+  await players[1].button('multiplayer.withdrawFromGame').click();
+  await expectOnEveryScreen(players[1], 'multiplayer.yesWithdraw');
+  await players[1].page.locator('.callout.danger button').first().click(); // "Cancel"
   for (const player of players.slice(1)) {
     await player.button('multiplayer.withdrawFromGame').click();
     await player.pause();
