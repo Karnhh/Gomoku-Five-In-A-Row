@@ -7,18 +7,19 @@ One folder per language, with the same files in each. American English ([`en-US/
 ## How a text reaches a visitor
 
 ```mermaid
-flowchart LR
-  E["Folders that people edit<br/>th/ · ar/ · el/ …"] -->|"writeSpellings.ts"| W["Folders written by rules<br/>th-Brai/ · ar-Latn/ …"]
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  E["Folders that people edit<br/>th/ · ar/ · el/ …"] -->|writeSpellings.ts| W["Folders written by rules<br/>th-Brai/ · ar-Latn/ …"]
   E --> B["localeBundles.ts<br/>two files per language"]
   W --> B
   B --> M["main<br/>before the first screen"]
-  B --> P["pages<br/>after it, or when such<br/>a page opens"]
-  M --> V["Visitor<br/>only the language<br/>they read"]
+  B --> P["pages<br/>after it, or when such a page opens"]
+  M --> V["Visitor<br/>only the language they read"]
   P --> V
-  classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
-  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef data fill:#e7f4ea,stroke:#15803d,color:#26221f
+  classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
   class E person
   class W,B sym
   class M,P data

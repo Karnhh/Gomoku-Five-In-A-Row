@@ -77,14 +77,15 @@ Choose **Play → Vs. bot** and one of five levels. The bot looks at the five be
 Choose **Play → Online** to play a friend who is on another device. The server decides everything: whose turn it is, whether a point is free, who won and whose clock ran out.
 
 ```mermaid
+%%{init: {'state': {'nodeSpacing': 130, 'rankSpacing': 60}}}%%
 stateDiagram-v2
-  direction LR
+  direction TB
   [*] --> Waiting: create a room
   Waiting --> Playing: both tap Ready
-  Playing --> TimeOut: time-out accepted
+  Playing --> TimeOut: both agree
   TimeOut --> Playing: time is up
   Playing --> Finished: game over
-  Finished --> Playing: rematch accepted
+  Finished --> Playing: rematch
   Finished --> [*]: 24 hours without a change
   state "Time-out" as TimeOut
   classDef wait fill:#fdf1df,stroke:#b45309,color:#26221f
@@ -158,6 +159,7 @@ In **Analyze → Photo**, choose, drop or paste a picture of a 15×15 board, or 
 A vision model points at things (the neural side), and exact arithmetic and the rules of the game check what it says (the symbolic side). The numbers match the steps in section 10 of `/theory`.
 
 ```mermaid
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
 flowchart TB
   subgraph B1["Browser · client/src/vision"]
     P["Picture<br/>screenshot, clipboard<br/>or camera"] --> S["Shrink<br/>JPEG, at most 1280 px"]
@@ -388,24 +390,23 @@ A student wrote this list, not a lawyer.
 Everything a single visitor needs runs in their browser. The server is there for two things only: rooms, and reading pictures.
 
 ```mermaid
-flowchart LR
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
   subgraph BR["The visitor's browser"]
     ENG["Move engine<br/>α–β in a Web Worker"]
-    KEEP[("localStorage<br/>language, theme,<br/>seat keys")]
+    KEEP[("localStorage<br/>language, theme, seat keys")]
     SITE["The site<br/>React"]
     ENG <--> SITE
     KEEP <--> SITE
   end
   subgraph VE["Vercel · open in Thailand only"]
-    WEB["Frontend<br/>client/"]
     API["API · Singapore<br/>server/"]
+    WEB["Frontend<br/>client/"]
   end
-  DB[("MongoDB Atlas<br/>rooms and game log")]
-  GEM["Google Gemini<br/>finds the stones"]
-  SITE -->|"opens the site"| WEB
   SITE <-->|"rooms, every second<br/>pictures, when asked"| API
-  API <--> DB
-  API -->|"pictures,<br/>never stored"| GEM
+  SITE -->|"opens the site"| WEB
+  API <--> DB[("MongoDB Atlas<br/>rooms and game log")]
+  API -->|"pictures,<br/>never stored"| GEM["Google Gemini<br/>finds the stones"]
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
   classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef data fill:#e7f4ea,stroke:#15803d,color:#26221f
@@ -528,22 +529,23 @@ They do not replace a real phone: a real camera, real pictures, 120 Hz and folda
 An arrow leads from a folder to those that use it. `ai/` and `shared/` know nothing of a page or a network, so the server judges a move with the same code as the browser.
 
 ```mermaid
-flowchart LR
-  SH["shared/<br/>rules, types,<br/>line breaks"]
-  AI["ai/<br/>move engine,<br/>picture reader"]
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  SH["shared/<br/>rules, types, line breaks"]
+  AI["ai/<br/>move engine, picture reader"]
   CL["client/<br/>the website"]
   SE["server/<br/>rooms and pictures"]
   BT["browser-tests/<br/>visitors made of code"]
-  SH --> AI
   SH --> CL
+  SH --> AI
   SH --> SE
   AI --> CL
   AI --> SE
   CL --> BT
   SE --> BT
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
-  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef neural fill:#ede4fd,stroke:#7c3aed,color:#26221f
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
   class SH plain
   class AI neural
@@ -748,16 +750,17 @@ Most problems come from the two addresses. Each project holds the one of the **o
 #### From a branch to the live site
 
 ```mermaid
-flowchart LR
-  W["feat/… fix/…<br/>refactor/… docs/…"] -->|push| CI["GitHub Checks<br/>25 jobs"]
-  CI -->|green, then merge| D["dev"]
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  W["feat/… · fix/… · refactor/… · docs/…"] -->|push| CI["GitHub Checks<br/>25 jobs"]
+  CI -->|"green, then merge"| D["dev"]
   D --> DS["Dev site<br/>test database"]
-  D -->|release| MA["main"]
+  D -->|"release"| MA["main"]
   MA --> LS["Live site<br/>real database"]
-  MA -.->|"kept before a release"| OLD["legacy/… and<br/>tag archive/…"]
+  MA -.->|"kept before<br/>a release"| OLD["legacy/… and<br/>tag archive/…"]
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
-  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef data fill:#e7f4ea,stroke:#15803d,color:#26221f
   class W,OLD plain
   class CI person
@@ -1025,12 +1028,13 @@ Export only the data needed for the analysis, restrict access to the export and 
 Every action of a player carries their seat key in the header `Authorization: Bearer <token>`. This is what happens with a move:
 
 ```mermaid
+%%{init: {'sequence': {'mirrorActors': false, 'diagramMarginY': 50}}}%%
 sequenceDiagram
   autonumber
+  participant B as Player B
   participant A as Player A
   participant S as API
   participant M as MongoDB
-  participant B as Player B
   A->>S: POST /api/rooms/K7P2Q/move { cell, version }
   S->>M: read the room
   Note over S: seat, turn, clock and rules
@@ -1141,18 +1145,19 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 เลือก **เล่น → ออนไลน์** เพื่อเล่นกับเพื่อนที่อยู่คนละเครื่อง เซิร์ฟเวอร์เป็นผู้ตัดสินทุกอย่าง: ตาใคร ช่องว่างไหม ใครชนะ และใครหมดเวลา
 
 ```mermaid
+%%{init: {'state': {'nodeSpacing': 130, 'rankSpacing': 60}}}%%
 stateDiagram-v2
-  direction LR
+  direction TB
   state "รอผู้เล่น" as Waiting
   state "กำลังเล่น" as Playing
   state "เวลานอก" as TimeOut
   state "จบเกม" as Finished
   [*] --> Waiting: สร้างห้อง
   Waiting --> Playing: กดพร้อมทั้งคู่
-  Playing --> TimeOut: ตกลงพักเกม
+  Playing --> TimeOut: ตกลงพัก
   TimeOut --> Playing: ครบเวลา
   Playing --> Finished: จบเกม
-  Finished --> Playing: ตกลงเล่นอีก
+  Finished --> Playing: เล่นอีก
   Finished --> [*]: ไม่มีใครใช้ 24 ชั่วโมง
   classDef wait fill:#fdf1df,stroke:#b45309,color:#26221f
   classDef play fill:#e3f3f6,stroke:#0e7490,color:#26221f
@@ -1225,6 +1230,7 @@ Eval นับแนวห้าช่องที่มีแต่หมาก
 โมเดลที่มองเห็นเป็นฝ่ายชี้ตำแหน่ง (neural) ส่วนการคำนวณและกติกาของเกมเป็นฝ่ายตรวจ (symbolic) ตัวเลขตรงกับขั้นตอนในข้อ 10 ของหน้า `/theory`
 
 ```mermaid
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
 flowchart TB
   subgraph B1["เบราว์เซอร์ · client/src/vision"]
     P["รูป<br/>แคปจอ คลิปบอร์ด หรือกล้อง"] --> S["ย่อรูป<br/>JPEG ไม่เกิน 1280 px"]
@@ -1455,24 +1461,23 @@ Vercel บอกเว็บว่าการเชื่อมต่อมา�
 ทุกอย่างที่ผู้ใช้คนเดียวต้องใช้ทำงานในเบราว์เซอร์ของเขา เซิร์ฟเวอร์มีไว้สองเรื่องเท่านั้น คือห้องออนไลน์กับการอ่านรูป
 
 ```mermaid
-flowchart LR
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
   subgraph BR["เบราว์เซอร์ของผู้ใช้"]
     ENG["ตัวคำนวณตาเดิน<br/>α–β ใน Web Worker"]
-    KEEP[("localStorage<br/>ภาษา ธีม<br/>กุญแจที่นั่ง")]
+    KEEP[("localStorage<br/>ภาษา ธีม กุญแจที่นั่ง")]
     SITE["ตัวเว็บ<br/>React"]
     ENG <--> SITE
     KEEP <--> SITE
   end
   subgraph VE["Vercel · เปิดเฉพาะในไทย"]
-    WEB["Frontend<br/>client/"]
     API["API · สิงคโปร์<br/>server/"]
+    WEB["Frontend<br/>client/"]
   end
-  DB[("MongoDB Atlas<br/>ห้องและบันทึกเกม")]
-  GEM["Google Gemini<br/>หาตำแหน่งหมาก"]
-  SITE -->|"เปิดเว็บ"| WEB
   SITE <-->|"ห้อง ทุกวินาที<br/>รูป เมื่อกดอ่าน"| API
-  API <--> DB
-  API -->|"รูป<br/>ไม่ถูกเก็บไว้"| GEM
+  SITE -->|"เปิดเว็บ"| WEB
+  API <--> DB[("MongoDB Atlas<br/>ห้องและบันทึกเกม")]
+  API -->|"รูป<br/>ไม่ถูกเก็บไว้"| GEM["Google Gemini<br/>หาตำแหน่งหมาก"]
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
   classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef data fill:#e7f4ea,stroke:#15803d,color:#26221f
@@ -1595,22 +1600,23 @@ npm run test:browser
 ลูกศรชี้จากโฟลเดอร์ไปยังโฟลเดอร์ที่ใช้มัน `ai/` และ `shared/` ไม่รู้จักหน้าเว็บหรือเครือข่าย เซิร์ฟเวอร์จึงตัดสินตาเดินด้วยโค้ดชุดเดียวกับเบราว์เซอร์
 
 ```mermaid
-flowchart LR
-  SH["shared/<br/>กติกา type<br/>การตัดบรรทัด"]
-  AI["ai/<br/>ตัวคำนวณตาเดิน<br/>ตัวอ่านรูป"]
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  SH["shared/<br/>กติกา type การตัดบรรทัด"]
+  AI["ai/<br/>ตัวคำนวณตาเดิน ตัวอ่านรูป"]
   CL["client/<br/>ตัวเว็บ"]
   SE["server/<br/>ห้องและรูป"]
   BT["browser-tests/<br/>ผู้ใช้ที่เป็นโค้ด"]
-  SH --> AI
   SH --> CL
+  SH --> AI
   SH --> SE
   AI --> CL
   AI --> SE
   CL --> BT
   SE --> BT
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
-  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef neural fill:#ede4fd,stroke:#7c3aed,color:#26221f
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
   class SH plain
   class AI neural
@@ -1815,16 +1821,17 @@ API จะสร้างคอลเลกชันและดัชนีเ�
 #### จากบรานช์จนถึงเว็บจริง
 
 ```mermaid
-flowchart LR
-  W["feat/… fix/…<br/>refactor/… docs/…"] -->|push| CI["GitHub Checks<br/>25 งาน"]
-  CI -->|ผ่านแล้ว merge| D["dev"]
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  W["feat/… · fix/… · refactor/… · docs/…"] -->|push| CI["GitHub Checks<br/>25 งาน"]
+  CI -->|"ผ่านแล้ว merge"| D["dev"]
   D --> DS["เว็บ dev<br/>ฐานข้อมูลทดสอบ"]
-  D -->|ปล่อยรุ่น| MA["main"]
+  D -->|"ปล่อยรุ่น"| MA["main"]
   MA --> LS["เว็บจริง<br/>ฐานข้อมูลจริง"]
-  MA -.->|"เก็บไว้ก่อนปล่อยรุ่น"| OLD["legacy/… และ<br/>แท็ก archive/…"]
+  MA -.->|"เก็บไว้ก่อน<br/>ปล่อยรุ่น"| OLD["legacy/… และ<br/>แท็ก archive/…"]
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
-  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef data fill:#e7f4ea,stroke:#15803d,color:#26221f
   class W,OLD plain
   class CI person
@@ -2041,12 +2048,13 @@ log จริงของเกมนี้อยู่ในส่วนภา�
 ทุกอย่างที่ผู้เล่นทำต้องแนบกุญแจที่นั่งในส่วนหัว `Authorization: Bearer <token>` หนึ่งตาเดินเกิดขึ้นตามนี้
 
 ```mermaid
+%%{init: {'sequence': {'mirrorActors': false, 'diagramMarginY': 50}}}%%
 sequenceDiagram
   autonumber
+  participant B as ผู้เล่น B
   participant A as ผู้เล่น A
   participant S as API
   participant M as MongoDB
-  participant B as ผู้เล่น B
   A->>S: POST /api/rooms/K7P2Q/move { cell, version }
   S->>M: อ่านห้อง
   Note over S: ที่นั่ง ตาใคร นาฬิกา และกติกา

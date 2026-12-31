@@ -47,13 +47,14 @@ Finds the best move for the side to move. The Analyze page, the bot and the advi
 หาตาที่ดีที่สุดให้ฝ่ายที่กำลังจะเดิน ใช้ในหน้าวิเคราะห์ บอท และคำแนะนำระหว่างเกม
 
 ```mermaid
-flowchart LR
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
   B["Position<br/>board + side to move"] --> C["Candidates<br/>within 2 steps of a stone,<br/>the best 14, then 10"]
-  C --> S["α–β search<br/>negamax,<br/>best moves first"]
+  C --> S["α–β search<br/>negamax, best moves first"]
   S --> V["Evaluation<br/>lines with 1, 2, 3, 4 stones<br/>count 1, 12, 120, 1500"]
-  V --> Q{"Time up, forced<br/>result or deepest<br/>level?"}
+  V --> Q{"Time up,<br/>result forced or<br/>deepest level?"}
   Q -->|yes| R["Best move, its score<br/>and the expected line"]
-  Q -.->|"no: one ply deeper, the best move so far first"| S
+  Q -.->|"no: one ply deeper,<br/>the best move so far first"| S
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
   classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
@@ -86,16 +87,17 @@ Reads a board from a screenshot or a camera photo, so that a game played somewhe
 อ่านกระดานจากรูปแคปจอหรือกล้อง เพื่อวิเคราะห์เกมที่เล่นที่อื่น โมเดลชี้ว่าเห็นอะไรอยู่ตรงไหน แล้วโค้ดที่คำนวณได้แน่นอนตัดสินว่าเป็นไปได้ไหม โมเดลไม่เคยเป็นฝ่ายเลือกตาเดิน
 
 ```mermaid
-flowchart LR
-  P["Picture"] --> M["Vision model<br/>4 corners of the grid<br/>and every stone"]
-  M --> G1["Gate 1<br/>shape of<br/>the answer"]
-  G1 -->|ok| H["Homography<br/>picture →<br/>intersections"]
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  P["Picture"] --> M["Vision model<br/>4 corners of the grid and every stone"]
+  M --> G1["Gate 1<br/>shape of the answer"]
+  G1 -->|ok| H["Homography<br/>picture → intersections"]
   H --> G2["Gate 2<br/>geometry"]
-  G2 -->|ok| G3["Gate 3<br/>rules of<br/>the game"]
-  G3 -->|ok| C["A person checks<br/>the marked points"]
-  C --> E["α–β engine<br/>finds the move"]
-  G1 & G2 & G3 -.->|"not ok"| F["Feedback<br/>what was wrong,<br/>at most 3 tries"]
-  F -.-> M
+  G2 -->|ok| G3["Gate 3<br/>rules of the game"]
+  G3 -->|ok| C["A person checks the marked points"]
+  C --> E["α–β engine finds the move"]
+  G1 & G2 & G3 -.->|not ok| F["Feedback<br/>what was wrong,<br/>at most 3 tries"]
+  F -.->|look again| M
   classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
   classDef neural fill:#ede4fd,stroke:#7c3aed,color:#26221f
   classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
