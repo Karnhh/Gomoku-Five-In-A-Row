@@ -183,3 +183,11 @@ test('every page has a title and a heading of its own, in the language of the pa
   await page.locator('nav a[href="/analyze"]').click();
   await expect(page).toHaveTitle(`${visitor.text('common.analyze')} · Gomoku`);
 });
+
+test('a browser is asked not to translate the page, which would break off a game', async ({ visit }) => {
+  const { page } = await visit({ lang: 'en' });
+  await page.goto('/play');
+  await expect(page.locator('html')).toHaveAttribute('lang', /^en/);
+  expect(await page.evaluate(() => document.documentElement.translate)).toBe(false);
+  await expect(page.locator('meta[name="google"]')).toHaveAttribute('content', 'notranslate');
+});
