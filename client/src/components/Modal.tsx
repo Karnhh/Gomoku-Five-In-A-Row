@@ -24,6 +24,11 @@ export default function Modal({ label, description, className, onCancel, childre
     element.showModal();
     return () => element.close();
   }, []);
+  /** At the third Escape in a row Chrome closes any dialog, whatever the page says. One that has to stay opens again. */
+  function stayOpen() {
+    const element = dialog.current;
+    if (element && !element.open && !onCancel) element.showModal();
+  }
   return (
     <dialog
       ref={dialog}
@@ -34,6 +39,7 @@ export default function Modal({ label, description, className, onCancel, childre
         event.preventDefault();
         onCancel?.();
       }}
+      onClose={stayOpen}
     >
       {children}
     </dialog>

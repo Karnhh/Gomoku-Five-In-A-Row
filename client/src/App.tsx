@@ -1,6 +1,6 @@
 // The page frame (menu, footer) and the routes. The heavier pages are loaded
 // on demand (see lazyPages.ts), so the home page and the game pages stay small.
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PageBoundary } from './components/PageBoundary.tsx';
 import { SiteMenu } from './components/SiteMenu.tsx';
@@ -91,14 +91,22 @@ function useHoverOnceSeen() {
   }, []);
 }
 
-/** A new page starts at the top; a link with an anchor (such as /manual#privacy) jumps to it. */
+/**
+ * A new page starts at the top; a link with an anchor (such as /manual#privacy) jumps to it. So does a link to the page
+ * that is open, for a reader who has scrolled on. Another way to play (/play?bot=1) leaves the page where it is.
+ */
 function useStartOfPage() {
-  const { pathname, hash } = useLocation();
+  const location = useLocation(); // another object after every link, also after one to the same address
+  const last = useRef(location);
   useEffect(() => {
+    const { pathname, search, hash } = location;
+    const hasOtherSearch = pathname === last.current.pathname && search !== last.current.search;
+    last.current = location;
+    if (hasOtherSearch) return undefined;
     if (hash) return scrollToPart(hash.slice(1));
     window.scrollTo(0, 0);
     return undefined;
-  }, [pathname, hash]);
+  }, [location]);
 }
 
 /** The page of each address; an unknown one opens the home page. */

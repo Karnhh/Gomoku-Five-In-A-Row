@@ -240,7 +240,7 @@ details.closing > summary::after {
   (max-width: 499.98px),
   (orientation: landscape) and (max-height: 560px) {
   .play-actions > .ready-panel {
-    grid-template-columns: minmax(0, 1fr) fit-content(52%);
+    grid-template-columns: minmax(min-content, 1fr) fit-content(52%);
     align-items: center;
     column-gap: 12px;
     padding: 6px 12px;

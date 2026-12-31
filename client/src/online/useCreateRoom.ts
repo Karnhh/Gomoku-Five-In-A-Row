@@ -1,9 +1,9 @@
 // Making a room, from the button to its page.
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import type { RoomPath } from './roomKinds.ts';
 import { ApiError, NO_CONNECTION, roomProblem } from './roomTransport.ts';
 import { saveToken } from './seat.ts';
+import { useNavigateFromHere } from './useNavigateFromHere.ts';
 
 /** Why creating a room failed; turned into words when shown, so it follows the language. */
 export type CreateFailure = 'network' | 'disabled' | 'other';
@@ -16,7 +16,7 @@ function failureOf(error: unknown): CreateFailure {
 
 /** Ask the server for a room, remember the seat in it and go there. */
 export function useCreateRoom(path: RoomPath, request: () => Promise<{ code: string; token: string }>) {
-  const navigate = useNavigate();
+  const navigate = useNavigateFromHere();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<CreateFailure | null>(null);
 
@@ -26,7 +26,7 @@ export function useCreateRoom(path: RoomPath, request: () => Promise<{ code: str
     try {
       const { code, token } = await request();
       saveToken(code, token);
-      void navigate(path + code);
+      navigate(path + code);
     } catch (error) {
       setFailed(failureOf(error));
       setBusy(false);

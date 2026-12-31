@@ -239,6 +239,10 @@ test('a number behind the name of a section or a player lets the next word go to
     `La sección${NO_BREAK}4 muestra${NO_BREAK}9${NO_BREAK}hojas`,
   );
   assert.equal(keepTogether('भाग 3 में 5 गोटियाँ', 'hi'), `भाग${NO_BREAK}3 में${NO_BREAK}5${NO_BREAK}गोटियाँ`);
+  // the same with "0/3" and with two digits
+  assert.equal(keepTogether('Jogadór 0/3 prontu', 'tet'), `Joga\u00addór${NO_BREAK}0/3 prontu`);
+  assert.equal(keepTogether('Tulonkɛla 0/3 labɛnnen don', 'bm-Latn'), `Tulonkɛla${NO_BREAK}0/3 labɛnnen don`);
+  assert.equal(keepTogether('La sección 12 muestra', 'es'), `La sección${NO_BREAK}12 muestra`);
 });
 
 test('an ending stays with the Latin letters or the figure in front of it in Marathi and Bengali', () => {
