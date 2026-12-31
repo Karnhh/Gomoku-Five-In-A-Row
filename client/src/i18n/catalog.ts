@@ -116,7 +116,10 @@ export const allLanguages = [
     english: 'English (braille)',
     font: { family: 'Braille', letter: '⠁', line: 1.8 },
     pluralsLike: 'en',
-    traits: [...LONG_WORDS, 'smallest-tables', 'paired-modes', 'small-menu', 'small-menu-window', 'natural-spacing'],
+    traits: [
+      ...LONG_WORDS,
+      ...['smallest-tables', 'paired-modes', 'small-menu', 'small-menu-window', 'small-tabs', 'natural-spacing'],
+    ],
   },
   {
     code: 'en-Dsrt', // an alphabet made in Utah in the 1850s, by sound
@@ -221,7 +224,7 @@ export const allLanguages = [
     numbersLike: 'ru-u-nu-latn', // 10 000 and 0,45, which Safari would write 10,000 and 0.45
     traits: [...LONG_WORDS, 'paired-modes'],
   },
-  { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' } },
+  { code: 'el', name: 'Ελληνικά', font: { family: 'IBM Plex Sans Greek', letter: 'α' }, traits: ['small-tabs'] },
   { code: 'el-Latn', name: 'Ellinika', english: 'Greek (Latin letters)', numbersLike: 'el', traits: LONG_WORDS },
   {
     code: 'el-Cprt', // a sign for every syllable, until the 3rd century BC

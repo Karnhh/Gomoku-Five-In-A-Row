@@ -95,7 +95,8 @@ const WITH_LAST = tie(/([\p{L}\p{M}]) (?=\p{Nd})/u);
 function bothSides(labels?: string): LineRules {
   const withNext = tie(`(${DIGIT}) (?=\\p{L})`);
   if (!labels) return { numbers: [withNext, WITH_LAST] };
-  const labelBefore = new RegExp(`(?:${labels})[ ${NBSP}]$`, 'u');
+  // also in front of the last digit of "12" and of "0/3"
+  const labelBefore = new RegExp(`(?:${labels})[ ${NBSP}][\\p{Nd}/]*$`, 'u');
   const unlessLabeled: Replace = (match, digit, ...rest) => {
     const { at, whole } = placeOf(rest);
     return labelBefore.test(whole.slice(0, at)) ? match : digit + NBSP;
@@ -310,7 +311,7 @@ export const LINE_RULES: Partial<Record<string, LineRules>> = {
       between([['[Ⴀ-Ⴥⴀ-ⴥ]{2}[ⴀⴄⴈⴍⴓ][^ⴀⴄⴈⴍⴓ\\P{L}]*', '[^ⴀⴄⴈⴍⴓ\\P{L}][ⴀⴄⴈⴍⴓ][ⴀ-ⴥ]']]),
     ],
   },
-  'bm-Latn': bothSides('[Tt]olonkɛla'),
+  'bm-Latn': bothSides('[Tt]ulonkɛla'),
   'ha-Arab': bothSides('طَنْ وَاسَا'),
   'hi-Latn': bothSides('[Kk]hilaadi'),
   // endings joined to digits, short names or a quotation: "8-er", "MAX-er"

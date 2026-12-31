@@ -166,6 +166,12 @@ test('every demo goes back, to its end and to its start, and forgets what was tr
   await expect(visitor.shows('learn.everyMethodReturnsSameValue')).toBeVisible({ timeout: 30_000 });
   await depths.locator('button').first().click();
   await expect(page.locator('.bench')).toHaveCount(0); // it was the answer for another depth
+  // the deepest one takes long: another choice ends it
+  await depths.locator('button').last().click();
+  await visitor.button('learn.runExperiment').click();
+  await depths.locator('button').first().click();
+  await expect(visitor.button('learn.runExperiment')).toBeEnabled();
+  await expect(page.locator('.bench')).toHaveCount(0);
 });
 
 test('the boxes of the board reader explain themselves to a mouse, a tap and the keyboard', async ({ visit }) => {

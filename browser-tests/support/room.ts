@@ -59,12 +59,15 @@ const SCREENS = [
   [951, 585],
   [1280, 800],
 ] as const;
+/** The smallest phone held sideways. It has no room for the tall signs of Egypt. */
+const SMALLEST = [568, 320] as const;
 
 /** A button can be pressed on every screen, without scrolling. Returns the width of the board on each. */
 export async function expectOnEveryScreen(visitor: Visitor, key: string): Promise<number[]> {
   const widths: number[] = [];
   const button = visitor.button(key);
-  for (const [width, height] of SCREENS) {
+  const screens = visitor.lang === 'egy-Egyp' ? SCREENS : [SMALLEST, ...SCREENS];
+  for (const [width, height] of screens) {
     await visitor.page.setViewportSize({ width, height });
     const isOnTop = () =>
       button.evaluate((element) => {

@@ -1,12 +1,13 @@
 // The way out of a room.
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Check } from '../components/Check.tsx';
 import Modal from '../components/Modal.tsx';
 import ConfirmActions from '../components/ConfirmActions.tsx';
 import { useLang } from '../i18n/index.tsx';
 import { forgetToken } from './seat.ts';
+import { useNavigateFromHere } from './useNavigateFromHere.ts';
 import type { RoomConnection } from './useRoom.ts';
 
 interface FooterProps {
@@ -50,7 +51,7 @@ type LeaveProps = Omit<FooterProps, 'isSeated' | 'children'> & { onStay: () => v
 /** Asks whether to leave, and whether to give up the seat on this device. */
 function LeaveDialog({ connection: { seat, saved, busy }, back, cancelReady, isTimed, onStay }: LeaveProps) {
   const { t } = useLang();
-  const navigate = useNavigate();
+  const navigate = useNavigateFromHere();
   const [forget, setForget] = useState(false);
   const title = t('online.leaveRoomQuestion', { code: seat.code });
   const kept = saved ? t('online.useThisRoomCodeIn') : t('online.yourBrowserCouldntSaveYour');
@@ -62,7 +63,7 @@ function LeaveDialog({ connection: { seat, saved, busy }, back, cancelReady, isT
       return;
     }
     if (forget && !forgetToken(seat.code, seat.token)) window.alert(t('online.couldNotVerifyThatYour'));
-    void navigate(back, { replace: true });
+    navigate(back, { replace: true });
   }
 
   return (

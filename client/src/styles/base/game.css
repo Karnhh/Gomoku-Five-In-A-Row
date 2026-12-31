@@ -267,6 +267,12 @@
   gap: 24px;
   align-items: start;
 }
+/* In a wide window the height sets the size of the board, so the panel can be as wide as in a high one (play.css). */
+@media (min-width: 940px) and (max-height: 649.98px) {
+  .play-layout {
+    grid-template-columns: minmax(0, 1fr) 325px;
+  }
+}
 .play-board {
   width: 100%;
   max-width: min(680px, calc(100dvh - var(--nav-h) - 48px));

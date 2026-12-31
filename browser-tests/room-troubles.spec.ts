@@ -37,6 +37,43 @@ for (const path of ['/play?online=1', '/multi?online=1']) {
   });
 }
 
+test('a visitor who turns to something else while the room is being made is not called back', async ({ visit }) => {
+  const visitor = await visit();
+  const { page } = visitor;
+  /** Asks for a room, does something else before the answer comes, and looks where that has led. */
+  const createAnd = async (lobby: string, create: string, turnAway: () => Promise<void>) => {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route(ROOMS, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(lobby);
+    await page.locator(create).click();
+    await turnAway();
+    const answered = page.waitForResponse(ROOMS);
+    answer();
+    await (await answered).finished();
+    await page.waitForTimeout(500);
+    await page.unroute(ROOMS);
+  };
+
+  // the other page may still be on its way, with the old one on the screen
+  await createAnd('/play?online=1', '.setup-card .btn.big', async () => {
+    await page.locator('.nav-links a[href="/theory"]').click();
+    await expect(page).toHaveURL(/\/theory$/);
+  });
+  await expect(page).toHaveURL(/\/theory$/);
+
+  // a game on this device, at the same address
+  await createAnd('/multi', '.online-card .btn.big', () => visitor.startGame());
+  await expect(page).toHaveURL(/\/multi$/);
+  await expect(visitor.dialog).toHaveCount(0);
+  await expect(visitor.boardToPlay).toBeVisible();
+});
+
 test('an address that is no room, a server without rooms and one that is away each have their page', async ({
   visit,
 }) => {

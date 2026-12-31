@@ -114,14 +114,14 @@
     font-size: 14px;
   }
 }
-/* Edit buttons under the analysis board: as many per row as fit, each label on one line. */
+/* Edit buttons under the analysis board: as many per row as fit, each label on one line unless it is longer than the
+   whole row. */
 .workspace .edit-actions {
   display: flex;
   flex-wrap: wrap;
 }
 .workspace .edit-actions .btn {
   flex: 1 1 auto;
-  white-space: nowrap;
 }
 
 /* Running text: no word left alone on a last line, headings in even lines. */
@@ -399,12 +399,13 @@ summary,
   font-size: 10.5px;
 }
 /* Five to eight players, or any number with clocks, on a short upright screen (an iPhone SE, a
-   folded iPhone Duo, a small window): a card is one line, its numbered stone wearing the online
-   dot and the ready mark on its edge, so the cards, the whole board, the turn line and the
-   buttons fit on one screen. Your own card keeps "You" beside the stone; a clock takes the same
-   place. */
+   folded iPhone Duo, a small window) or on the shortest sideways ones: a card is one line, its
+   numbered stone wearing the online dot and the ready mark on its edge, so the cards, the whole
+   board, the turn line and the buttons fit on one screen. Your own card keeps "You" beside the
+   stone; a clock takes the same place. */
 @media (orientation: portrait) and (max-width: 860px) and (max-height: 700px),
-  (max-width: 499.98px) and (max-height: 700px) {
+  (max-width: 499.98px) and (max-height: 700px),
+  (orientation: landscape) and (min-width: 500px) and (max-height: 340px) {
   .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
     display: grid;
     grid-template-rows: auto auto;
@@ -487,8 +488,10 @@ summary,
     opacity: 0.55;
   }
 }
-/* the same on a 320px screen, where every pixel is shown larger (an iPhone SE set to larger text) */
-@media (max-width: 340px) and (max-height: 700px) {
+/* the same on a 320px screen, where every pixel is shown larger (an iPhone SE set to larger text), and in half of a
+   sideways one */
+@media (max-width: 340px) and (max-height: 700px),
+  (orientation: landscape) and (min-width: 500px) and (max-width: 660px) and (max-height: 340px) {
   .players.multi:is(.n5, .n6, .n7, .n8, .timed) .player {
     column-gap: 2px;
     padding-inline: 0;
