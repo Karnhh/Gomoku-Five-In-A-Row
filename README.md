@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="client/public/icon-stones.svg" width="96" alt="" />
+<img src="client/public/icon-wood.svg" width="96" alt="" />
 
 # Gomoku · หมากห้าตัว
 

@@ -13,7 +13,7 @@ test('visitors from abroad get the page that says so and nothing else, those in 
   const page = await context.newPage();
   const files: string[] = [];
   page.on('response', (response) => files.push(new URL(response.url()).pathname));
-  for (const path of ['/', '/play', '/theory', '/manual#privacy', '/room/ABCDE', '/icon-stones.svg']) {
+  for (const path of ['/', '/play', '/theory', '/manual#privacy', '/room/ABCDE', '/icon-wood.svg']) {
     await page.goto(SITE_URL + path);
     await expect(page).toHaveURL(new RegExp('/closed.html(#.*)?$'));
     await expect(page.getByRole('heading').first()).toBeVisible();
