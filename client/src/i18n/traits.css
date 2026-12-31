@@ -61,3 +61,9 @@
     overflow-wrap: anywhere;
   }
 }
+/* That number is still too wide for a tablet held upright, but there it can end a line between two words. */
+@media (max-width: 900px) {
+  [data-traits~='wrapped-tables'] .data-table .num {
+    white-space: normal;
+  }
+}

@@ -38,15 +38,10 @@ html[lang$='-Xsux'] :is(p, li) > b {
   color: var(--seal);
 }
 
-/* Labels meant for one line take two where a phone has no room for them. */
+/* Tables have room for their rows on a phone, and labels meant for one line take two. */
 @media (max-width: 700px) {
   html[lang$='-Xsux'] .data-table {
     font-size: 13px;
-  }
-  html[lang$='-Xsux'] .data-table :is(th, td) {
-    min-width: 3.6em;
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 540px), (orientation: landscape) and (max-height: 560px) {
