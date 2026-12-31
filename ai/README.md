@@ -1,8 +1,10 @@
-# `ai/`: how the site thinks
+# `ai/`: how the site thinks · เว็บคิดอย่างไร
+
+[English](#english) · [ภาษาไทย](#ภาษาไทย)
+
+## English
 
 Everything in this folder is the brain of the project: it chooses moves and reads boards from pictures. It has **no user interface and no network code**. The website (`client/`) and the server (`server/`) call it, and every part can be tested on its own (`npm test`).
-
-ทุกอย่างในโฟลเดอร์นี้คือ "สมอง" ของโปรเจกต์ ทั้งการเลือกตาเดินและการอ่านกระดานจากรูป **ไม่มีหน้าจอและไม่มีโค้ดเครือข่าย** เว็บ (`client/`) และเซิร์ฟเวอร์ (`server/`) เป็นฝ่ายเรียกใช้ และทดสอบแต่ละส่วนแยกกันได้ (`npm test`)
 
 | Part                                                   | Kind of AI                    | Runs in                      | Course                                   |
 | ------------------------------------------------------ | ----------------------------- | ---------------------------- | ---------------------------------------- |
@@ -38,13 +40,9 @@ ai/
 
 The rules of the game themselves (five in a row, legal moves) are in [`shared/rules.ts`](../shared/rules.ts), because the online server needs them too, as the referee.
 
----
-
-## 1. Game playing — `game-playing/`
+### 1. Game playing — `game-playing/`
 
 Finds the best move for the side to move. The Analyze page, the bot and the advice in games use it.
-
-หาตาที่ดีที่สุดให้ฝ่ายที่กำลังจะเดิน ใช้ในหน้าวิเคราะห์ บอท และคำแนะนำระหว่างเกม
 
 ```mermaid
 %%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
@@ -78,13 +76,9 @@ flowchart TB
 
 **3–8 players** use `searchMulti()` in [`multi.ts`](game-playing/multi.ts). It takes all other players as one team against the player to move (the _paranoid_ assumption, Sturtevant & Korf, 2000). That makes two sides again, so the same α–β, move ordering, iterative deepening and time limit apply.
 
----
-
-## 2. Neuro-symbolic — `neuro-symbolic/`
+### 2. Neuro-symbolic — `neuro-symbolic/`
 
 Reads a board from a screenshot or a camera photo, so that a game played somewhere else can be analyzed. The vision model points at what it sees, and exact code decides whether that can be true. The model never chooses a move.
-
-อ่านกระดานจากรูปแคปจอหรือกล้อง เพื่อวิเคราะห์เกมที่เล่นที่อื่น โมเดลชี้ว่าเห็นอะไรอยู่ตรงไหน แล้วโค้ดที่คำนวณได้แน่นอนตัดสินว่าเป็นไปได้ไหม โมเดลไม่เคยเป็นฝ่ายเลือกตาเดิน
 
 ```mermaid
 %%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
@@ -114,19 +108,15 @@ flowchart TB
 - **No stone at all** ends the reading at once. Most likely the picture shows no board, and asking again would tempt the model to make stones up (measured with a real model on a picture of two balls).
 - **The model** is Google Gemini: `gemini-robotics-er-2-preview`, which is built for locating things in pictures, then `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` when it is busy. The pipeline works with any model it is given.
 
-### Why the model points instead of writing the board
+#### Why the model points instead of writing the board
 
 At first the model wrote the board as 15 rows of `.` `X` `O`. That makes it count lines, which vision models do badly: on real pictures `gemini-3.5-flash-lite` put the stones one or two lines off, with 8 wrong points on a screenshot of 4 stones and 34–37 on a photo of 28. Pointing is what these models are good at. The same model, asked to point, got the screenshot right in most runs and 0–4 points wrong on the photo, mostly stones it missed.
 
 Gate 3 catches a missed stone only when the numbers become impossible. The second reading and the person's check are there for the rest.
 
-**ทำไมให้โมเดลระบุตำแหน่งแทนการเขียนกระดาน** เดิมให้โมเดลเขียนกระดานเป็นตัวอักษร 15 แถว ซึ่งบังคับให้นับเส้น และโมเดลนับพลาด (เลื่อนไป 1–2 เส้น) การชี้ตำแหน่งเป็นสิ่งที่โมเดลทำได้ดี ส่วนการนับให้ฝั่ง symbolic คำนวณแทน
-
-### From the course lab to this project
+#### From the course lab to this project
 
 The structure is that of the lab (LLM + Z3, after Logic-LM, Pan et al. 2023). What changes is the domain, a picture of a board instead of a legal story, and the model.
-
-โครงเดียวกับ lab ของวิชา (LLM + Z3 ตามแนว Logic-LM) สิ่งที่เปลี่ยนคือโดเมน จากเรื่องเล่ากฎหมายเป็นรูปกระดาน และโมเดลที่ใช้
 
 | Course lab (legal reasoning)                             | This project (board reading)                                                                                                      | Where                                                                                |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -140,15 +130,15 @@ The structure is that of the lab (LLM + Z3, after Logic-LM, Pan et al. 2023). Wh
 | Unsat core: which facts the proof used                   | Each error names the stone or the rule                                                                                            | [`geometry.ts`](neuro-symbolic/geometry.ts), [`checks.ts`](neuro-symbolic/checks.ts) |
 | **Limit:** a made-up fact that fits passes every gate    | **Limit:** so does a stone on the wrong intersection if the position stays legal. That is what the person's check is for          | shown on the page                                                                    |
 
-### Why both sides are needed · ทำไมต้องมีทั้งสองฝั่ง
+#### Why both sides are needed
 
-- The engine cannot see a picture, and the model can. · ตัวคำนวณมองรูปไม่ได้ แต่โมเดลมองได้
-- The model cannot promise that it is right. The rules can prove some answers wrong, and the engine, not the model, chooses the move. · โมเดลรับประกันไม่ได้ว่าอ่านถูก แต่กติกาพิสูจน์ได้ว่าคำตอบบางแบบผิดแน่ และผู้เลือกตาคือตัวคำนวณ ไม่ใช่โมเดล
+- The engine cannot see a picture, and the model can.
+- The model cannot promise that it is right. The rules can prove some answers wrong, and the engine, not the model, chooses the move.
 
 > [!NOTE]
 > Two things are left out because they are outside the course's project scope: training or fine-tuning a model, and writing the game in a logic language. The model is used as it is, through an API, like the LLM in the lab.
 
-### Where the other pieces are
+#### Where the other pieces are
 
 | What                                                                                                                | File                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -157,3 +147,151 @@ The structure is that of the lab (LLM + Z3, after Logic-LM, Pan et al. 2023). Wh
 | The page: choosing a picture, the grid drawn over it, what each gate said, confirming the board                     | [`client/src/components/PictureImport.tsx`](../client/src/components/PictureImport.tsx)                                               |
 | The camera: lenses, zoom, flash, exposure and night mode where the device has them. It is off again after the photo | [`client/src/components/CameraCapture.tsx`](../client/src/components/CameraCapture.tsx)                                               |
 | The experiment for the report: accuracy with and without the checks                                                 | [`server/scripts/vision-eval.ts`](../server/scripts/vision-eval.ts), data in [`experiments/vision/`](../experiments/vision/README.md) |
+
+---
+
+## ภาษาไทย
+
+ทุกอย่างในโฟลเดอร์นี้คือสมองของโปรเจกต์: เลือกตาเดินและอ่านกระดานจากรูป **ไม่มีหน้าจอและไม่มีโค้ดเครือข่าย** เว็บ (`client/`) และเซิร์ฟเวอร์ (`server/`) เป็นฝ่ายเรียกใช้ และทดสอบแต่ละส่วนแยกกันได้ (`npm test`)
+
+| ส่วน                                                      | ชนิดของ AI                    | ทำงานที่                  | วิชา                                  |
+| -------------------------------------------------------- | ---------------------------- | ----------------------- | ------------------------------------ |
+| [`game-playing/`](#1-การเล่นเกม--game-playing)            | การค้น: minimax กับ α–β        | เบราว์เซอร์ ใน Web Worker | หัวข้อ 9, Game Playing                 |
+| [`neuro-symbolic/`](#2-neuro-symbolic--neuro-symbolic-1) | โมเดลที่มองเห็น + การตรวจที่แน่นอน | เซิร์ฟเวอร์                | lab `lab_neurosymbolic_cc_act.ipynb` |
+
+<details>
+<summary><b>ไฟล์ทั้งหมด</b></summary>
+
+```
+ai/
+├── game-playing/              Game Playing (หัวข้อ 9 ของวิชา)
+│   ├── engine.ts              search() สำหรับสองคน: ตัวที่เว็บและเซิร์ฟเวอร์ import
+│   ├── multi.ts               searchMulti() สำหรับ 3–8 คน: paranoid α–β (คนอื่นทั้งหมดเป็นทีมเดียว)
+│   ├── alphaBeta.ts           minimax กับ α–β pruning ใช้ทั้งสองแบบ
+│   ├── deepening.ts           iterative deepening เวลาที่ให้คิด ตัวเลือก และผลลัพธ์
+│   ├── position.ts            ตำแหน่งบนกระดาน: ฟังก์ชันประเมิน ตาที่น่าดู และลำดับการดู
+│   ├── bestCells.ts           เลือกจุดที่น่าสนใจที่สุดโดยไม่ต้องเรียงทุกจุด
+│   ├── windows.ts             แนวห้าช่องทั้ง 572 แนวบนกระดาน และน้ำหนัก
+│   ├── tree.ts                ต้นไม้ย่อยที่แสดงบนหน้าเว็บ
+│   └── engine.test.ts, multi.test.ts, sums.test.ts
+└── neuro-symbolic/            Neuro-Symbolic AI
+    ├── reader.ts              ฝั่ง NEURAL: คำสั่งให้โมเดล และด่าน 1 (รูปแบบคำตอบ)
+    ├── geometry.ts            ฝั่ง SYMBOLIC: homography จากมุม วางหมากลงจุดตัด ด่าน 2
+    ├── checks.ts              ฝั่ง SYMBOLIC: ด่าน 3 (กติกาของเกม) และเทียบการอ่านสองรอบ
+    ├── pipeline.ts            วงรอบ: ชี้ → ตรวจ → ส่งเหตุผลกลับ → ชี้ใหม่ (ไม่เกิน 3 ครั้ง)
+    ├── mock.ts                โมเดลจำลอง ใช้ลองทุกขั้นโดยไม่มี API key
+    ├── index.ts               สิ่งที่ส่วนอื่นของโปรเจกต์ import
+    └── neuro-symbolic.test.ts
+```
+
+</details>
+
+กติกาของเกมเอง (เรียงห้า ตาที่เดินได้) อยู่ใน [`shared/rules.ts`](../shared/rules.ts) เพราะเซิร์ฟเวอร์ของห้องออนไลน์ก็ต้องใช้ในฐานะกรรมการ
+
+### 1. การเล่นเกม — `game-playing/`
+
+หาตาที่ดีที่สุดให้ฝ่ายที่กำลังจะเดิน ใช้ในหน้าวิเคราะห์ บอท และคำแนะนำระหว่างเกม
+
+```mermaid
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  B["ตำแหน่ง<br/>กระดาน + ฝ่ายที่จะเดิน"] --> C["ตาที่น่าดู<br/>ห่างจากหมากไม่เกิน 2 ช่อง<br/>ดีที่สุด 14 แล้ว 10 ตา"]
+  C --> S["การค้น α–β<br/>negamax ดูตาที่ดีก่อน"]
+  S --> V["การประเมิน<br/>แนวที่มีหมาก 1, 2, 3, 4 ตัว<br/>นับ 1, 12, 120, 1500"]
+  V --> Q{"หมดเวลา<br/>รู้ผลแน่แล้ว หรือ<br/>ถึงชั้นลึกสุด?"}
+  Q -->|ใช่| R["ตาที่ดีที่สุด คะแนน<br/>และแนวเดินที่คาดไว้"]
+  Q -.->|"ยัง: ลึกอีกหนึ่ง ply<br/>เริ่มจากตาที่ดีที่สุดตอนนี้"| S
+  classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
+  classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
+  classDef data fill:#e7f4ea,stroke:#15803d,color:#26221f
+  class B plain
+  class C,S,V sym
+  class Q person
+  class R data
+```
+
+| แนวคิด                   | ทำอะไรในโปรเจกต์นี้                                                                                                                            | อยู่ที่                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Minimax**             | เขียนแบบ negamax: ฟังก์ชันเดียวใช้ทั้งสองฝ่าย และคะแนนกลับเครื่องหมายทุก ply                                                                             | [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                                   |
+| **α–β pruning**         | `alpha >= beta` → ตาอื่นของโหนดนี้ไม่มีผลแล้ว ปิดได้ด้วย `alphaBeta: false` เพื่อเปรียบเทียบ                                                              | [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                                   |
+| **Cutoff test**         | หยุดที่ความลึกของรอบนี้แล้วประเมินแทน                                                                                                               | `depth === 0` ใน [`alphaBeta.ts`](game-playing/alphaBeta.ts)                                                                  |
+| **Evaluation function** | ผลรวมถ่วงน้ำหนัก: แนวห้าช่องที่มีหมาก 1, 2, 3 หรือ 4 ตัวของฝ่ายเดียว น้ำหนัก 1, 12, 120 และ 1500 ถ้ามีสี่ที่ต่อให้ครบได้ หรืออีกฝ่ายมีสองแนวแบบนั้น ตัดสินได้เลยโดยไม่ดูผลรวม | `Position.evaluate()` ใน [`position.ts`](game-playing/position.ts), `EVAL_WEIGHTS` ใน [`windows.ts`](game-playing/windows.ts) |
+| **ลดจำนวนตาที่ต้องดู**      | เฉพาะจุดว่างที่ห่างจากหมากไม่เกิน 2 ช่อง: 14 จุดที่ดีที่สุดสำหรับตานี้ และ 10 จุดในชั้นที่ลึกกว่า                                                                    | `candidates()` ใน [`position.ts`](game-playing/position.ts), [`bestCells.ts`](game-playing/bestCells.ts)                      |
+| **Move ordering**       | ดูตาที่น่าสนใจที่สุดก่อน เพราะ α–β ตัดได้มากขึ้นเมื่อเจอตาดีเร็ว                                                                                            | `candidates()` ตัวเดียวกัน ใช้ `order: 'best'`                                                                                    |
+| **Iterative deepening** | ลึก 1, 2, 3 … จนหมดเวลา รู้ผลแน่แล้ว หรือถึงความลึกสูงสุด รอบที่ถูกตัดกลางคันจะทิ้งไป                                                                        | `deepen()` ใน [`deepening.ts`](game-playing/deepening.ts)                                                                     |
+| **ต้นไม้บนหน้าเว็บ**        | 2 ply แรก พร้อมกิ่งที่ถูกตัด                                                                                                                       | `buildTree()` ใน [`tree.ts`](game-playing/tree.ts)                                                                            |
+
+**เกม 3–8 คน** ใช้ `searchMulti()` ใน [`multi.ts`](game-playing/multi.ts) ซึ่งถือว่าผู้เล่นคนอื่นทั้งหมดเป็นทีมเดียวที่สู้กับคนที่กำลังจะเดิน (สมมติฐาน _paranoid_, Sturtevant & Korf, 2000) เกมจึงกลับเป็นสองฝ่าย และใช้ α–β, move ordering, iterative deepening และการจำกัดเวลาชุดเดิมได้
+
+### 2. Neuro-symbolic — `neuro-symbolic/`
+
+อ่านกระดานจากรูปแคปจอหรือรูปถ่าย เพื่อวิเคราะห์เกมที่เล่นที่อื่น โมเดลที่มองเห็นชี้ว่าเห็นอะไรอยู่ตรงไหน แล้วโค้ดที่คำนวณได้แน่นอนตัดสินว่าเป็นไปได้ไหม โมเดลไม่เคยเป็นฝ่ายเลือกตาเดิน
+
+```mermaid
+%%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
+flowchart TB
+  P["รูป"] --> M["โมเดลที่มองเห็น<br/>มุมตาราง 4 มุมและหมากทุกเม็ด"]
+  M --> G1["ด่าน 1<br/>รูปแบบคำตอบ"]
+  G1 -->|ผ่าน| H["Homography<br/>จุดในรูป → จุดตัด"]
+  H --> G2["ด่าน 2<br/>เรขาคณิต"]
+  G2 -->|ผ่าน| G3["ด่าน 3<br/>กติกาของเกม"]
+  G3 -->|ผ่าน| C["คนตรวจจุดที่ถูกวงไว้"]
+  C --> E["ตัวคำนวณ α–β หาตาเดิน"]
+  G1 & G2 & G3 -.->|ไม่ผ่าน| F["Feedback<br/>บอกว่าผิดตรงไหน<br/>ไม่เกิน 3 ครั้ง"]
+  F -.->|ดูใหม่| M
+  classDef plain fill:#fffdf6,stroke:#b8ad98,color:#26221f
+  classDef neural fill:#ede4fd,stroke:#7c3aed,color:#26221f
+  classDef sym fill:#e3f3f6,stroke:#0e7490,color:#26221f
+  classDef person fill:#fdf1df,stroke:#b45309,color:#26221f
+  classDef fail fill:#fde8e6,stroke:#b42318,color:#26221f,stroke-dasharray:4 3
+  class P,E plain
+  class M neural
+  class G1,H,G2,G3 sym
+  class C person
+  class F fail
+```
+
+- **จุดที่ถูกวงให้ตรวจ:** หมากที่เยื้องจากจุดตัดเล็กน้อย ผู้ใช้ให้อ่านรูปซ้ำโดยตัดเหลือเฉพาะกระดานได้ด้วย แล้วจุดที่สองรอบอ่านไม่ตรงกันจะถูกวงเช่นกัน
+- **ไม่มีหมากเลย** จบการอ่านทันที เพราะรูปน่าจะไม่มีกระดาน และการถามซ้ำจะชวนให้โมเดลแต่งหมากขึ้นมา (วัดกับโมเดลจริงด้วยรูปลูกบอลสองลูก)
+- **โมเดล** คือ Google Gemini: `gemini-robotics-er-2-preview` ซึ่งทำมาเพื่อหาตำแหน่งของสิ่งต่าง ๆ ในรูป แล้วจึงใช้ `gemini-3.5-flash-lite` และ `gemini-3.1-flash-lite` เมื่อตัวแรกไม่ว่าง ขั้นตอนทั้งหมดใช้กับโมเดลไหนก็ได้ที่ส่งให้
+
+#### ทำไมให้โมเดลชี้ตำแหน่งแทนการเขียนกระดาน
+
+ตอนแรกโมเดลเขียนกระดานเป็น `.` `X` `O` 15 แถว ซึ่งบังคับให้นับเส้น และโมเดลที่มองเห็นนับได้ไม่ดี: กับรูปจริง `gemini-3.5-flash-lite` วางหมากเลื่อนไปหนึ่งถึงสองเส้น ผิด 8 จุดในรูปแคปจอที่มี 4 หมาก และ 34–37 จุดในรูปถ่ายที่มี 28 หมาก การชี้ตำแหน่งเป็นสิ่งที่โมเดลพวกนี้ถนัด โมเดลเดิมเมื่อให้ชี้ อ่านรูปแคปจอถูกในส่วนใหญ่ และผิด 0–4 จุดในรูปถ่าย ส่วนมากคือหมากที่มองไม่เห็น
+
+ด่าน 3 จับหมากที่หายไปได้เฉพาะเมื่อจำนวนกลายเป็นไปไม่ได้ ที่เหลือเป็นหน้าที่ของการอ่านรอบสองและการตรวจของคน
+
+#### จาก lab ของวิชามาเป็นโปรเจกต์นี้
+
+โครงเป็นของ lab (LLM + Z3 ตามแนว Logic-LM, Pan et al. 2023) สิ่งที่เปลี่ยนคือโดเมน จากเรื่องเล่าทางกฎหมายเป็นรูปกระดาน และโมเดลที่ใช้
+
+| lab ของวิชา (การให้เหตุผลทางกฎหมาย)              | โปรเจกต์นี้ (การอ่านกระดาน)                                                                                       | อยู่ที่                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| LLM แปลเรื่องเล่าเป็นข้อเท็จจริง                     | โมเดลชี้มุมตารางสี่มุมและหมากทุกเม็ด                                                                                  | `READ_PROMPT` ใน [`reader.ts`](neuro-symbolic/reader.ts)                             |
+| **ด่าน 1:** predicate ที่รู้จัก จำนวนอาร์กิวเมนต์ถูกต้อง | **ด่าน 1:** JSON ที่ถูกต้อง มีสี่มุมและรายการ `[y, x]` สองชุด ทุกค่าอยู่ระหว่าง 0 ถึง 1000 โมเดลได้ข้อกำหนดนี้เป็น JSON schema ด้วย | `parseReading()`, `READ_FORMAT` ใน [`reader.ts`](neuro-symbolic/reader.ts)           |
+| ข้อเท็จจริงกลายเป็นแบบจำลองให้ตัวแก้ปัญหา             | มุมทั้งสี่กำหนด homography ซึ่งวางหมากทุกเม็ดลงจุดตัดที่ใกล้ที่สุด                                                             | `pictureToGrid()`, `placeStones()` ใน [`geometry.ts`](neuro-symbolic/geometry.ts)    |
+| (เรื่องเล่าไม่มีเรขาคณิต)                           | **ด่าน 2:** มุมประกอบกันเป็นกระดานจริงได้ และหมากทุกเม็ดอยู่บนตาราง ใกล้จุดตัด และไม่ซ้อนกัน                                  | `placeStones()` ใน [`geometry.ts`](neuro-symbolic/geometry.ts)                       |
+| **ด่าน 2:** Z3 พิสูจน์ว่า TRUE หรือ FALSE           | **ด่าน 3:** หมากดำเท่ากับหมากขาวหรือมากกว่าหนึ่งเม็ด เรียงห้าได้ไม่เกินหนึ่งฝ่าย และฝ่ายนั้นเดินตาสุดท้าย                           | `checkPosition()` ใน [`checks.ts`](neuro-symbolic/checks.ts)                         |
+| **ด่าน 3:** หาข้อเท็จจริงที่ขาด แล้วส่ง feedback      | ปัญหาที่เจอส่งกลับไปให้โมเดลชี้ใหม่                                                                                    | `readWithFeedback()` ใน [`pipeline.ts`](neuro-symbolic/pipeline.ts)                  |
+| ทดสอบความสอดคล้อง: ถามคำถามเดิมด้วยวิธีอื่น          | รูปที่ตัดเหลือเฉพาะกระดานต้องได้กระดานเดียวกับรูปเต็ม                                                                    | `compareReadings()` ใน [`checks.ts`](neuro-symbolic/checks.ts)                       |
+| Unsat core: การพิสูจน์ใช้ข้อเท็จจริงไหน              | ข้อผิดพลาดทุกข้อบอกว่าหมากเม็ดไหนหรือกติกาข้อไหน                                                                       | [`geometry.ts`](neuro-symbolic/geometry.ts), [`checks.ts`](neuro-symbolic/checks.ts) |
+| **ข้อจำกัด:** ข้อเท็จจริงที่แต่งขึ้นแต่เข้ากันได้จะผ่านทุกด่าน | **ข้อจำกัด:** หมากที่อยู่ผิดจุดตัดก็ผ่านเช่นกัน ถ้าตำแหน่งยังถูกกติกา จึงต้องมีคนตรวจ                                              | แสดงบนหน้าเว็บ                                                                         |
+
+#### ทำไมต้องมีทั้งสองฝั่ง
+
+- ตัวคำนวณมองรูปไม่ได้ แต่โมเดลมองได้
+- โมเดลรับประกันไม่ได้ว่าอ่านถูก แต่กติกาพิสูจน์ได้ว่าคำตอบบางแบบผิดแน่ และผู้เลือกตาคือตัวคำนวณ ไม่ใช่โมเดล
+
+> [!NOTE]
+> มีสองอย่างที่ไม่ได้ทำเพราะอยู่นอกขอบเขตโปรเจกต์ของวิชา: การฝึกหรือ fine-tune โมเดล และการเขียนเกมด้วยภาษาตรรกะ โมเดลใช้ตามที่เป็นผ่าน API เหมือน LLM ใน lab
+
+#### ส่วนอื่นอยู่ที่ไหน
+
+| อะไร                                                              | ไฟล์                                                                                                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| เรียก Gemini และโมเดลถัดไปเมื่อตัวหนึ่งไม่ว่าง API key อยู่บนเซิร์ฟเวอร์เท่านั้น   | [`server/src/gemini.ts`](../server/src/gemini.ts)                                                                                     |
+| ย่อรูป และตัดเฉพาะกระดานสำหรับการอ่านรอบสอง                            | [`client/src/vision/pictures.ts`](../client/src/vision/pictures.ts)                                                                   |
+| หน้าเว็บ: เลือกรูป ตารางที่วาดทับรูป ผลของแต่ละด่าน และการยืนยันกระดาน        | [`client/src/components/PictureImport.tsx`](../client/src/components/PictureImport.tsx)                                               |
+| กล้อง: เลนส์ ซูม แฟลช ความสว่าง และโหมดกลางคืนถ้าเครื่องมี กล้องปิดเองหลังถ่าย | [`client/src/components/CameraCapture.tsx`](../client/src/components/CameraCapture.tsx)                                               |
+| การทดลองสำหรับรายงาน: ความแม่นยำเมื่อมีและไม่มีการตรวจ                   | [`server/scripts/vision-eval.ts`](../server/scripts/vision-eval.ts) ข้อมูลอยู่ใน [`experiments/vision/`](../experiments/vision/README.md) |
