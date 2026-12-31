@@ -42,17 +42,17 @@ Play five in a row (Gomoku) with friends or a bot, ask the engine for the next m
 
 ### Pages
 
-| Page                          | What you can do                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| `/`                           | Watch a short example game and start playing.                                   |
-| `/play`                       | Play on one device, open the two-player online lobby, or choose **Vs. bot**.    |
-| `/multi`                      | Play with 3–8 people on one device or online, with an optional clock.           |
-| `/analyze`                    | Set up or import a position, see suggested moves, or explore the game tree.     |
-| `/theory`                     | Learn how the move engine and picture reader work through interactive examples. |
-| `/patterns`                   | Explore common moves and threats, such as open fours and open threes.           |
-| `/manual`                     | Read the user guide.                                                            |
-| `/references`                 | See sources and third-party notices.                                            |
-| `/room/:code`, `/multi/:code` | Join a two-player or 3–8 player room. Online rooms need the backend.            |
+| Page                          | What you can do                                                                              |
+| ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `/`                           | Watch a short example game and start playing.                                                |
+| `/play`                       | Play for two on one device, open the online lobby for two, or choose **Vs. bot**.            |
+| `/multi`                      | Play with 3–8 people on one device or online, with an optional clock.                        |
+| `/analyze`                    | Set up a position or read one from a picture, see suggested moves, or explore the game tree. |
+| `/theory`                     | Learn how the move engine and picture reader work through interactive examples.              |
+| `/patterns`                   | Explore common moves and threats, such as open fours and open threes.                        |
+| `/manual`                     | Read the user guide.                                                                         |
+| `/references`                 | See the sources, and the licenses of what the site uses.                                     |
+| `/room/:code`, `/multi/:code` | Join a two-player or 3–8 player room. Online rooms need the backend.                         |
 
 ### Rules
 
@@ -142,9 +142,9 @@ Players 1–8 have black, white, red, blue, green, purple, orange and cyan stone
 <details>
 <summary><b>How the engine thinks with more than two players</b></summary>
 
-Minimax and α–β are for two sides whose gains are each other's losses. With more players the helper makes the _paranoid_ assumption (Sturtevant & Korf, 2000): the player to move is MAX, and all others are one MIN team that only wants MAX to lose. A five by anyone else counts as a loss. That brings the game back to two sides, so the same α–β, move ordering, iterative deepening and time limit apply.
+Minimax and α–β are for two sides whose gains are each other’s losses. With more players the helper makes the _paranoid_ assumption (Sturtevant & Korf, 2000): the player to move is MAX, and all others are one MIN team that only wants MAX to lose. A five by anyone else counts as a loss. That brings the game back to two sides, so the same α–β, move ordering, iterative deepening and time limit apply.
 
-Eval counts, for each player, the windows of five that hold only that player's stones, with the weights of the two-player Eval. The score is MAX's lines minus those of the most dangerous other player.
+Eval counts, for each player, the windows of five that hold only that player’s stones, with the weights of the two-player Eval. The score is MAX’s lines minus those of the most dangerous other player.
 
 The cost is pessimism: real opponents each want to win and do not team up. And one round of n players is n plies deep, so the more players, the fewer rounds the search sees.
 
@@ -204,7 +204,7 @@ flowchart TB
 | `gemini-3.5-flash-lite`, points                     |    0 in most runs    |       0–4        |
 | `gemini-robotics-er-2-preview`, points (used first) |          –           |        0         |
 
-What is still wrong is mostly a missed stone. The rules catch it only when the counts become impossible, so the second reading and the person's check matter.
+What is still wrong is mostly a missed stone. The rules catch it only when the counts become impossible, so the second reading and the person’s check matter.
 
 - **How close is close enough:** a stone more than 0.45 of a square from every intersection is refused, and one more than 0.35 away is marked for checking. On real pictures, right stones were up to 0.48 away and wrong ones 0.51 and more. The limit is stricter on purpose: refusing a right stone costs another try, while a wrong one would reach the board.
 - **The shape of the answer** is also sent as a JSON schema, so the model cannot write broken JSON.
@@ -229,7 +229,7 @@ All tries for a picture together have 50 seconds. To change the list, set `GEMIN
 </details>
 
 - **Settings:** `GEMINI_API_KEY` belongs on the server only; without it no model is called. `VISION_MOCK=true` puts a stand-in in its place and wins over the key. To try every step without a key: `MONGODB_URI_DEV='' VISION_MOCK=true npm run dev:server`.
-- **The way of a picture:** the browser makes the JPEG itself, which drops data such as the place it was taken, and asks the API who reads pictures before it sends anything. The first reading sends the whole picture made smaller, a second one the board cut out of it and the board read before. The stand-in keeps it on this site's server; Gemini means that Google gets it, maybe more than once. It is never written to the database. Keep people and private things out of the picture.
+- **The way of a picture:** the browser makes the JPEG itself, which drops data such as the place it was taken, and asks the API who reads pictures before it sends anything. The first reading sends the whole picture made smaller, a second one the board cut out of it and the board read before. The stand-in keeps it on this site’s server; Gemini means that Google gets it, maybe more than once. It is never written to the database. Keep people and private things out of the picture.
 - **Camera:** which controls there are depends on the camera, the system and the browser. Try lenses, focus, turning the device, a refused permission and the camera going off on real devices.
 - **Experiment:** [`experiments/vision/`](experiments/vision/README.md) measures the reader on pictures of your own.
 
@@ -248,7 +248,7 @@ All tries for a picture together have 50 seconds. To change the list, set `GEMIN
 
 ### Languages
 
-The globe button changes the language. A first visit starts in the language of the browser, or in American English if the site does not have it, and the browser remembers a choice. There are 100 languages and 200 entries in the menu, because some have more than one script or spelling. Every one covers the whole site.
+The globe button changes the language. A first visit starts in the language of the browser, or in American English if the site does not have it, and the browser remembers a choice. There are 100 languages and 200 entries in the menu, because some have more than one script or spelling. Every one covers the whole site. Browsers are asked not to translate the pages themselves: the site can no longer change a text that a browser has replaced, which broke off games.
 
 <details>
 <summary><b>All 100 languages</b></summary>
@@ -353,7 +353,7 @@ The globe button changes the language. A first visit starts in the language of t
 | Akkadian         | 𒀝𒅗𒁺𒌑                                                                | the Babylonian of Hammurabi’s time, in cuneiform                                                                                                                                                       |
 | Old Norse        | ᚾᚢᚱᚢᚾᛅ, ᚿᚢᚱᚢᚿᛆ, ᚿᚮᚱᚯᚿᛆ                                              | in runes: long branches, short twigs, without staves, or medieval                                                                                                                                      |
 | Old English      | ᛖᛝᛚᛁᛊᚳ                                                              | in the runes of England                                                                                                                                                                                |
-| Gothic           | ᚷᚢᛏᛁᛊᚲᚨ ᚱᚨᛉᛞᚨ, 𐌲𐌿𐍄𐌹𐍃𐌺𐌰 𐍂𐌰𐌶𐌳𐌰                                        | in the eldest runes, or in the alphabet of Wulfila's Bible                                                                                                                                             |
+| Gothic           | ᚷᚢᛏᛁᛊᚲᚨ ᚱᚨᛉᛞᚨ, 𐌲𐌿𐍄𐌹𐍃𐌺𐌰 𐍂𐌰𐌶𐌳𐌰                                        | in the eldest runes, or in the alphabet of Wulfila’s Bible                                                                                                                                             |
 | Old Chinese      | 武丁言, 帝辛言                                                      | in the oracle bone script of the Shang, in an early and a late hand                                                                                                                                    |
 
 </details>
@@ -495,7 +495,7 @@ The first command downloads the two browsers; it is needed once, and again after
 | Analysis           | Setting a position up, advice for one side or both, the game tree by keyboard, and every way to bring a picture or to fail at reading it.                                                                                         |
 | Games              | On one device, against the bot and online with up to four windows, from the first move to the rematch, a win, a full board or a clock that runs out.                                                                              |
 | Camera             | Stand-ins for the lenses of a phone and the cameras of a Mac: which one is chosen, one that is refused, busy or taken away, and that it goes off again.                                                                           |
-| What goes wrong    | Double taps, a turned screen, no network, a server without rooms, a site that does not start, a browser that keeps nothing, and a tab left open while a newer version goes online.                                                |
+| What goes wrong    | Double taps, a turned screen, no network, a server without rooms, a site that does not start, a browser that keeps nothing, a page whose file is lost on its way, and a tab left open while a newer version goes online.          |
 | Older browsers     | Every page without the functions that Safari 14 lacks.                                                                                                                                                                            |
 | Time and data      | How much the first page downloads, the fonts of the language menu, how often a room asks the server, and a page that is laid out twice.                                                                                           |
 
@@ -512,7 +512,7 @@ They do not replace a real phone: a real camera, real pictures, 120 Hz and folda
 | `verify`      | layout, lint, types, unit tests, both builds, the picture experiment with the stand-in, and `npm audit` (stops at a high advisory)     |
 | `deployments` | installs and builds the client and the server each from its own folder, as Vercel does, so a package missing in one of them is noticed |
 | `database`    | the tests of the store against a real MongoDB that lives only as long as the job                                                       |
-| `browsers`    | the browser tests, shared out among 21 machines with Playwright's own image                                                            |
+| `browsers`    | the browser tests, shared out among 21 machines with Playwright’s own image                                                            |
 
 - When you upgrade `@playwright/test`, change the version of that image in the same commit.
 - When a browser test fails, its pictures are under **Artifacts** on the page of the run for 7 days.
@@ -576,7 +576,9 @@ ai/                           see ai/README.md
 <summary><b><code>client/</code></b>: Vite, React, TypeScript</summary>
 
 ```
+src/main.tsx                  starts the site in the language of the visitor
 src/App.tsx                   the menu, the footer and the address of every page
+src/newVersion.ts             reloads the site once if the file of a page does not arrive
 src/pages/                    one file for each page
 src/components/               what pages share: board, clock, advice panel, menus, picture import
 src/ai-worker/                runs the engine in a Web Worker, so that the page does not freeze
@@ -629,10 +631,13 @@ src/tokens.ts                 seat keys and their hashes
 src/http.ts, status.ts        helpers of the routes, and the HTTP status codes
 src/vision.ts                 the route that reads pictures
 src/visionModel.ts            who reads them: Gemini, the stand-in, or nobody
+src/visionError.ts            what a visitor is told when a reading fails
 src/gemini.ts                 calls Gemini, and the next model when one is busy
 src/pictures.ts               checks that an upload is a picture
 src/regions.ts                where the Gemini terms ask for paid use
 src/requestBudget.ts          stops an experiment after so many requests
+src/testApi.ts,               for the tests: calls the API like a browser,
+src/testResults.ts            and reads what a rule answers
 scripts/bundle.mjs            bundles the server into one file for Vercel
 scripts/serve-bundle.mjs      runs that file on your machine
 scripts/vision-eval.ts        the picture experiment
@@ -650,7 +655,11 @@ support/visitor.ts            one person at the site, with a language, a screen 
 support/room.ts               steps that most tests of rooms begin with
 support/host.ts               a web host that answers like Vercel, and can lose files
 support/cameras.ts            cameras that are not there
-support/look.ts               finds text that is cut off, covered or hard to read
+support/look.ts               finds text that is cut off, covered or hard to read, with
+                              layout.ts, lines.ts and contrast.ts
+support/texts.ts              the texts of the site, to find a button in any language
+support/serve.ts              serves the built site to these tests
+support/addresses.ts          the ports of the site and the API under test
 ```
 
 </details>
@@ -716,7 +725,7 @@ This is what is configured, not a test of the connection: `store: mongodb` can s
 
 **Step 4. Tell the frontend about the backend**
 
-In the **frontend** project, under **Settings → Environment Variables**, set `VITE_API_URL` to the address of the backend and `VITE_ONLINE` to `true`. Vercel warns that `VITE_` values can be seen in the browser. That is fine here: one is a public address and the other a word.
+In the **frontend** project, under **Settings → Environment Variables**, set `VITE_API_URL` to the address of the backend and `VITE_ONLINE` to `true`. Vercel warns that `VITE_` values can be seen in the browser. That is fine here: one is a public address and the other just the word `true`.
 
 **Step 5. Redeploy the frontend**
 
@@ -745,7 +754,7 @@ In the **frontend** project, under **Settings → Environment Variables**, set `
 Most problems come from the two addresses. Each project holds the one of the **other**:
 
 - It starts with `https://`, and has no `/` and no `/api` at the end.
-- It is the short, permanent address under **Domains** on the project's Overview page, not the long one with a random code. That one belongs to a single deployment.
+- It is the short, permanent address under **Domains** on the project’s Overview page, not the long one with a random code. That one belongs to a single deployment.
 
 #### From a branch to the live site
 
@@ -780,7 +789,7 @@ flowchart TB
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Online play is missing                                     | Check `VITE_ONLINE=true` and the API address for this build. Rebuild the frontend.                                                            |
 | Creating a room says it cannot reach the server            | `VITE_API_URL` is wrong, or the backend is not deployed                                                                                       |
-| The browser console shows a CORS error                     | `CLIENT_ORIGIN` does not match the frontend's address character for character                                                                 |
+| The browser console shows a CORS error                     | `CLIENT_ORIGIN` does not match the frontend’s address character for character                                                                 |
 | Room creation stalls                                       | Check Atlas access, credentials, database permissions and index creation from the backend.                                                    |
 | Health shows `store: disabled`                             | Check `ROOMS_DISABLED`, the environment and its database configuration.                                                                       |
 | Preview cannot reach the API                               | Check `VITE_PREVIEW_API_URL`, protection on each project and `CLIENT_ORIGIN` on the test API.                                                 |
@@ -808,7 +817,7 @@ The site has no accounts and no passwords. What it protects is who holds which s
 - **Headers:** the API sends `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `no-store`, HSTS and a CSP that allows nothing. The site has a Content Security Policy (its own scripts only; data only to itself and its API), and `client/vercel.json` adds protection against framing, `Permissions-Policy` (the camera for this site only), `Cross-Origin-Opener-Policy` and HSTS.
 - **When something is down:** the API tries the database again with the next request. A room request waits 4 seconds for the state of a room and 10 for an action; the state is asked for again by itself, and a failed action shows a message. Without rooms the API answers 503, and reading pictures goes on.
 - **Packages:** install from the lockfile, and look at `npm audit` and the version of Node.js before a release. The checks fail for a high or critical advisory.
-- **Secrets** are in `server/.env`, which is never committed, and in Vercel's variables. If one was ever shown somewhere else, change it in MongoDB Atlas or Google AI Studio, and in Vercel.
+- **Secrets** are in `server/.env`, which is never committed, and in Vercel’s variables. If one was ever shown somewhere else, change it in MongoDB Atlas or Google AI Studio, and in Vercel.
 
 Limits for each client ([`rateLimits.ts`](server/src/rateLimits.ts)):
 
@@ -828,7 +837,7 @@ Measured in December 2026 with 100 to 3,000 simulated people, on a laptop with a
 
 - Each person who plays causes about 1.1 requests and 1.6 database operations a second. A hidden or forgotten page causes a third of the requests and about half of the database work.
 - A free Atlas cluster is slowed down above [100 operations a second](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), so it carries about 60 people in rooms, spectators included.
-- The [million function calls a month](https://vercel.com/docs/functions/usage-and-pricing) of Vercel's free plan last for about 250 hours of one person in a room.
+- The [million function calls a month](https://vercel.com/docs/functions/usage-and-pricing) of Vercel’s free plan last for about 250 hours of one person in a room.
 - Games on one device and the analysis page need no server.
 
 </details>
@@ -854,7 +863,7 @@ An event or a summary holds the room, the moves, times and the use of advice, bu
 
 | `type`            | When                                                                                   | `color`                                       | Extra fields                                                       |
 | ----------------- | -------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
-| `create`          | a room is created                                                                      | the creator's color                           | `minutes`, `first` (`me` / `opponent` / `random`)                  |
+| `create`          | a room is created                                                                      | the creator’s color                           | `minutes`, `first` (`me` / `opponent` / `random`)                  |
 | `join`            | a player takes an open seat                                                            | the joining player                            |                                                                    |
 | `move`            | a stone is placed (every stone, without exception)                                     | the mover                                     | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
 | `undo_request`    | a player asks to take back their last move                                             | the asker                                     | `ply`                                                              |
@@ -904,7 +913,7 @@ For `start`, `color` is the last player to confirm in a two-player room. In a 3�
 | `ply`            | number of stones on the board after this move (1 = the first stone)                                         |
 | `cell`           | the point as a number 0–224: `row × 15 + column`, counted from the top-left                                 |
 | `label`          | the same point as a board label: column `A`–`O`, row `1`–`15` from the bottom (`H8` is the center)          |
-| `thinkMs`        | time from the start of this player's turn to the move, in ms, measured by the server                        |
+| `thinkMs`        | time from the start of this player’s turn to the move, in ms, measured by the server                        |
 | `clock`          | ms left after the move. Two players use `[black, white]`. For 3–8 players use `clock[seat]` starting at 1.  |
 | `advice.on`      | was “Show next-move advice” switched on                                                                     |
 | `advice.timeMs`  | the thinking time selected at the moment of the move (the latest choice)                                    |
@@ -932,7 +941,7 @@ When advice is off, `advice.on` is `false` and every other `advice` field is `nu
 | `moves`, `labels`                    | the final move list, as cell numbers and as labels; moves that were taken back are not in it                               |
 | `plies`                              | number of moves                                                                                                            |
 | `winner`                             | `1` = black, `2` = white, `0` = draw                                                                                       |
-| `reason`                             | `five`, `draw`, `resign` or `time`. In 3–8 player games, `last` means the final opponent withdrew.                         |
+| `reason`                             | `five` in a row, `draw`, `resign`, or `time` that ran out. In 3–8 player games, `last` means the final opponent withdrew.  |
 | `mode`, `players`, `by`              | 3–8 player games only: `'multi'`, the number of players, and the seat that placed each move (`winner` is then a seat, 1–8) |
 | `startedAt`, `endedAt`, `durationMs` | when the game started and ended, and its length                                                                            |
 
@@ -1091,7 +1100,7 @@ sequenceDiagram
 
 ### Sources
 
-The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig's _Artificial Intelligence: A Modern Approach_, 2nd edition (the slide set the course links; in the current 4th edition the same material is Chapter 5, Adversarial Search and Games). Reading a board from a picture follows the structure of the course's neuro-symbolic lab (LLM + Z3), after Logic-LM (Pan et al., 2023); the homography follows Hartley & Zisserman (2004). See the `/references` page for details. This site is educational and non-commercial.
+The theory is based on the Game playing (Chapter 6) lecture slides for Russell & Norvig’s _Artificial Intelligence: A Modern Approach_, 2nd edition (the slide set the course links; in the current 4th edition the same material is Chapter 5, Adversarial Search and Games). Reading a board from a picture follows the structure of the course’s neuro-symbolic lab (LLM + Z3), after Logic-LM (Pan et al., 2023); the homography follows Hartley & Zisserman (2004). See the `/references` page for details. This site is educational and non-commercial.
 
 ---
 
@@ -1119,13 +1128,13 @@ The theory is based on the Game playing (Chapter 6) lecture slides for Russell &
 | `/theory`                     | เรียนรู้วิธีคิดของตัวคำนวณและวิธีอ่านกระดานจากรูปผ่านตัวอย่างที่ลองเล่นได้ |
 | `/patterns`                   | ดูรูปแบบการเดินและการคุกคาม เช่น สี่เปิดและสามเปิด                |
 | `/manual`                     | อ่านคู่มือการใช้งาน                                           |
-| `/references`                 | ดูแหล่งอ้างอิงและใบอนุญาตที่เกี่ยวข้อง                             |
-| `/room/:code`, `/multi/:code` | เข้าห้อง 2 คนหรือ 3–8 คน โหมดออนไลน์ต้องเปิดเซิร์ฟเวอร์           |
+| `/references`                 | ดูแหล่งอ้างอิง และใบอนุญาตของสิ่งที่เว็บใช้                         |
+| `/room/:code`, `/multi/:code` | เข้าห้อง 2 คนหรือ 3–8 คน ห้องออนไลน์ต้องมี backend              |
 
 ### กติกา
 
 - เกมสองคน หมากดำเดินก่อน วางหมากบนจุดตัดของกระดาน 15×15
-- เรียงหมากสีตัวเองติดกันอย่างน้อย 5 ตัวในแนวนอน แนวตั้ง หรือแนวทแยงก็ชนะทันที
+- เรียงหมากของตัวเองติดกันอย่างน้อย 5 ตัวในแนวนอน แนวตั้ง หรือแนวทแยงคือชนะ
 - ถ้ากระดานเต็มก่อน เกมจะเสมอ
 
 ### เล่นกับบอท
@@ -1154,11 +1163,11 @@ stateDiagram-v2
   state "จบเกม" as Finished
   [*] --> Waiting: สร้างห้อง
   Waiting --> Playing: กดพร้อมทั้งคู่
-  Playing --> TimeOut: ตกลงพัก
+  Playing --> TimeOut: ตกลงทั้งคู่
   TimeOut --> Playing: ครบเวลา
   Playing --> Finished: จบเกม
   Finished --> Playing: เล่นอีก
-  Finished --> [*]: ไม่มีใครใช้ 24 ชั่วโมง
+  Finished --> [*]: ไม่มีอะไรเปลี่ยน 24 ชั่วโมง
   classDef wait fill:#fdf1df,stroke:#b45309,color:#26221f
   classDef play fill:#e3f3f6,stroke:#0e7490,color:#26221f
   classDef done fill:#e7f4ea,stroke:#15803d,color:#26221f
@@ -1193,7 +1202,7 @@ stateDiagram-v2
 **เบื้องหลัง**
 
 - ห้องถามเซิร์ฟเวอร์ราววินาทีละครั้ง ถ้าซ่อนแท็บ หรือจบเกมแล้วไม่มีใครแตะเกินหนึ่งนาที จะถามทุกสามวินาที เมื่อมีคนกลับมาจะถามทันที และกลับไปถามทุกวินาทีเมื่อมีอะไรเปลี่ยน
-- การเล่นออนไลน์ต้องมี `VITE_ONLINE=true` และที่อยู่ของ API ตอนพัฒนาคือ `http://localhost:3000` ส่วนเว็บที่ build แล้วต้องกำหนดเอง ถ้าไม่มี ลิงก์ห้องจะพาไปหน้าตั้งค่าเกมในเครื่อง
+- การเล่นออนไลน์ต้องมี `VITE_ONLINE=true` และที่อยู่ของ API ตอนพัฒนาคือ `http://localhost:3000` ส่วนเว็บที่ build แล้วต้องใช้ที่อยู่ของสภาพแวดล้อมนั้น ถ้าไม่มี ลิงก์ห้องจะพาไปหน้าตั้งค่าเกมบนเครื่องเดียว
 
 ถ้าจะลองบนเครื่องตัวเอง ทำตามหัวข้อ [เริ่มใช้งาน](#เริ่มใช้งาน) ถ้าจะเปิดบนอินเทอร์เน็ต ทำตาม [วิธี deploy บน Vercel](#วิธี-deploy-บน-vercel) ส่วนที่ 2
 
@@ -1227,7 +1236,7 @@ Eval นับแนวห้าช่องที่มีแต่หมาก
 
 ใน **วิเคราะห์ → อ่านรูป** เลือกไฟล์ ลากมาวาง วางจากคลิปบอร์ด หรือถ่ายรูปกระดาน 15×15 ดูว่ารูปจะส่งไปให้ใคร กด **อ่านกระดาน** แล้วเทียบหมากกับรูปก่อนใช้
 
-โมเดลที่มองเห็นเป็นฝ่ายชี้ตำแหน่ง (neural) ส่วนการคำนวณและกติกาของเกมเป็นฝ่ายตรวจ (symbolic) ตัวเลขตรงกับขั้นตอนในข้อ 10 ของหน้า `/theory`
+โมเดลอ่านภาพเป็นฝ่ายชี้ตำแหน่ง (neural) ส่วนการคำนวณและกติกาของเกมเป็นฝ่ายตรวจ (symbolic) ตัวเลขตรงกับขั้นตอนในข้อ 10 ของหน้า `/theory`
 
 ```mermaid
 %%{init: {'flowchart': {'wrappingWidth': 320, 'nodeSpacing': 40, 'rankSpacing': 40}}}%%
@@ -1275,9 +1284,9 @@ flowchart TB
 | `gemini-3.5-flash-lite` ระบุตำแหน่ง                |   0 ในส่วนใหญ่   |      0–4      |
 | `gemini-robotics-er-2-preview` ระบุตำแหน่ง (ใช้ก่อน) |       –        |       0       |
 
-ที่ยังผิดส่วนใหญ่คือหาหมากไม่ครบ กติกาจับได้เฉพาะเมื่อจำนวนกลายเป็นไปไม่ได้ การอ่านรอบสองและการตรวจของคนจึงยังสำคัญ
+ที่ยังผิดส่วนใหญ่คือหาหมากไม่ครบ กติกาจะจับได้ก็ต่อเมื่อจำนวนหมากที่เหลือเป็นไปไม่ได้ การอ่านรอบสองและการตรวจของคนจึงยังสำคัญ
 
-- **ใกล้แค่ไหนถึงนับว่าถูก:** หมากที่ห่างจุดตัดทุกจุดเกิน 0.45 ช่องถูกปฏิเสธ และที่ห่างเกิน 0.35 ช่องถูกวงให้ตรวจ จากรูปจริง หมากที่ถูกห่างได้ถึง 0.48 ช่อง ที่ผิดเริ่มที่ 0.51 เกณฑ์เข้มกว่านั้นโดยตั้งใจ เพราะปฏิเสธหมากที่ถูกแค่เสียเวลาอ่านใหม่ แต่ปล่อยหมากที่ผิด มันจะไปอยู่บนกระดาน
+- **ใกล้แค่ไหนถึงนับว่าถูก:** หมากที่ห่างจุดตัดทุกจุดเกิน 0.45 ช่องถูกปฏิเสธ และที่ห่างเกิน 0.35 ช่องถูกวงให้ตรวจ จากรูปจริง หมากที่ถูกห่างได้ถึง 0.48 ช่อง ที่ผิดเริ่มที่ 0.51 เกณฑ์เข้มกว่านั้นโดยตั้งใจ เพราะถ้าปฏิเสธหมากที่ถูกก็แค่ต้องอ่านใหม่ แต่ถ้าปล่อยหมากที่ผิดผ่านไป หมากนั้นจะไปอยู่บนกระดาน
 - **รูปแบบคำตอบ** ส่งเป็น JSON schema ด้วย โมเดลจึงเขียน JSON ผิดไม่ได้
 
 > [!IMPORTANT]
@@ -1306,20 +1315,20 @@ flowchart TB
 
 ### หน้าจอและการควบคุม
 
-| ใช้                              | ทำอะไรได้                                                                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| นิ้ว ปากกา เมาส์                   | แตะตัวเลือก หรือลากกรอบไปตามแถบแล้วปล่อยที่ตัวเลือกอื่น ถ้าปล่อยห่างจากแถบมาก ๆ จะคงค่าเดิม ลองลากจาก **4** ไป **6** ในแถบ **จำนวนผู้เล่น** ถ้าจะเลื่อนหน้า ให้ปัดขึ้นหรือลง |
-| เมาส์ แทร็กแพด หรือปากกาที่ชี้เหนือจอได้ | ชี้ที่จุดตัดว่างเพื่อดูหมากจาง ๆ สีของฝ่ายที่จะเดิน                                                                                                             |
-| คีย์บอร์ด                          | <kbd>Tab</kbd> ย้ายไปทีละปุ่ม <kbd>Enter</kbd> กดปุ่ม บนกระดานใช้ปุ่มลูกศรเลือกจุด ในต้นไม้เกมใช้เลือกโหนด <kbd>Esc</kbd> ปิดเมนูหรือกล่องข้อความ                     |
-| ปุ่มพระอาทิตย์                      | ธีมสว่าง มืด หรือตามเครื่อง และฉากหน้าแรก: ตามวันที่ ฤดูเดียว หรือไม่มีฉาก จะมีเทศกาลกับภาพเคลื่อนไหวหรือไม่ก็ได้                                                       |
-| ลดการเคลื่อนไหว                   | ถ้าเปิดไว้ในเครื่อง ภาพเคลื่อนไหวจะหยุด                                                                                                                  |
+| ใช้                              | ทำอะไรได้                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| นิ้ว ปากกา เมาส์                   | แตะตัวเลือก หรือลากกรอบไปตามแถบแล้วปล่อยที่ตัวเลือกอื่น ถ้าปล่อยเหนือหรือใต้แถบไกล ๆ จะคงค่าเดิม ลองลากจาก **4** ไป **6** ในแถบ **จำนวนผู้เล่น** ถ้าจะเลื่อนหน้า ให้ปัดขึ้นหรือลง |
+| เมาส์ แทร็กแพด หรือปากกาที่ชี้เหนือจอได้ | ชี้ที่จุดตัดว่างเพื่อดูหมากจาง ๆ สีของฝ่ายที่จะเดิน                                                                                                                |
+| คีย์บอร์ด                          | <kbd>Tab</kbd> ย้ายไปทีละปุ่ม <kbd>Enter</kbd> กดปุ่ม บนกระดานใช้ปุ่มลูกศรเลือกจุด ในต้นไม้เกมใช้เลือกโหนด <kbd>Esc</kbd> ปิดเมนูหรือกล่องข้อความ                        |
+| ปุ่มพระอาทิตย์                      | ธีมสว่าง มืด หรือตามเครื่อง และฉากหน้าแรก: ตามวันที่ ฤดูเดียว หรือไม่มีฉาก จะมีเทศกาลกับภาพเคลื่อนไหวหรือไม่ก็ได้                                                          |
+| ลดการเคลื่อนไหว                   | ถ้าเปิดไว้ในเครื่อง ภาพเคลื่อนไหวจะหยุด                                                                                                                     |
 
 - **การจัดหน้า:** หน้าต่างแนวนอนที่กว้างอย่างน้อย 500 พิกเซล CSS และสูงไม่เกิน 560 หรือกว้างไม่เกิน 860 จะวางกระดานไว้ด้านซ้าย และเลื่อนปุ่มด้านข้างแยกกันได้ ถ้าแคบกว่านั้นปุ่มจะอยู่ใต้กระดาน ในหน้าต่างเล็กที่สุดของ iPad ไม่มีแถบใดค้างทับกระดาน
 - **120 Hz:** ภาพเคลื่อนไหวทำงานบน GPU ตามอัตราของจอ เบราว์เซอร์เป็นผู้กำหนดแต่ละเฟรม จึงควรดูบนเครื่องจริงขณะเปิดคำแนะนำ
 
 ### ภาษาของเว็บ
 
-ปุ่มลูกโลกใช้เปลี่ยนภาษา ครั้งแรกเว็บใช้ภาษาของเบราว์เซอร์ ถ้าไม่มีภาษานั้นจะขึ้นเป็นอังกฤษแบบอเมริกัน แล้วเบราว์เซอร์จะจำภาษาที่เลือก มีทั้งหมด 100 ภาษา รวม 200 รายการในเมนู เพราะบางภาษามีหลายตัวเขียนหรือหลายวิธีสะกด ทุกรายการแปลครบทั้งเว็บ
+ปุ่มลูกโลกใช้เปลี่ยนภาษา ครั้งแรกเว็บใช้ภาษาของเบราว์เซอร์ ถ้าไม่มีภาษานั้นจะขึ้นเป็นอังกฤษแบบอเมริกัน แล้วเบราว์เซอร์จะจำภาษาที่เลือก มีทั้งหมด 100 ภาษา รวม 200 รายการในเมนู เพราะบางภาษามีหลายตัวเขียนหรือหลายวิธีสะกด ทุกรายการแปลครบทั้งเว็บ เว็บขอให้เบราว์เซอร์ไม่แปลหน้าเอง เพราะเมื่อเบราว์เซอร์แปลทับ เว็บจะอัปเดตข้อความนั้นต่อไม่ได้ ซึ่งเคยทำให้เกมหลุดกลางคัน
 
 <details>
 <summary><b>ครบทั้ง 100 ภาษา</b></summary>
@@ -1327,10 +1336,10 @@ flowchart TB
 | ภาษา         | ชื่อในเมนู                                                             | รายละเอียด                                                                                                                             |
 | ------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | ไทย          | ไทย, ลายสือไท, ⠱⠾⠽                                                   | มีแบบลายสือไทที่ใช้ตัวอักษรและตัวสะกดสมัยสุโขทัย และแบบอักษรเบรลล์                                                                                 |
-| อังกฤษ        | English (US), English (UK), ⠠⠑⠝⠛⠇⠊⠎⠓, 𐐆𐑍𐑀𐑊𐐮𐑇                        | สะกดแบบอเมริกันและแบบบริติช แบบอักษรเบรลล์ และแบบอักษรเดเซเรตที่คิดขึ้นในรัฐยูทาห์ราว ค.ศ. 1850 เพื่อเขียนตามเสียงอ่าน                                    |
+| อังกฤษ        | English (US), English (UK), ⠠⠑⠝⠛⠇⠊⠎⠓, 𐐆𐑍𐑀𐑊𐐮𐑇                        | สะกดแบบอเมริกันและแบบบริติช แบบอักษรเบรลล์ และแบบอักษรเดเซเรตที่คิดขึ้นในรัฐยูทาห์ช่วงทศวรรษ 1850 เพื่อเขียนตามเสียงอ่าน                                   |
 | เยอรมัน       | Deutsch                                                             |                                                                                                                                       |
 | ดัตช์          | Nederlands                                                          | มีแบบอักษรกอทิกที่ใช้ตัว ſ อย่างหนังสือก่อนราว ค.ศ. 1800 ด้วย                                                                                     |
-| ฝรั่งเศส       | Français, 𛰄𛰋𛱤𛰜𛱇                                                     | มีชวเลขของดูปลัวเยที่เขียนตามเสียง และตัวพิมพ์ซีวีลีเต ลายมือของปี 1557                                                                              |
+| ฝรั่งเศส       | Français, 𛰄𛰋𛱤𛰜𛱇                                                     | มีชวเลขของดูปลัวเยที่เขียนตามเสียง และตัวพิมพ์ซีวีลีเตของปี 1557                                                                                    |
 | สเปน         | Español                                                             | ใช้ได้ทั้งในสเปนและลาตินอเมริกา                                                                                                             |
 | โปรตุเกส      | Português (Brasil)                                                  | แบบบราซิล                                                                                                                              |
 | บาสก์         | Euskara                                                             | จากสองฝั่งเทือกเขาพิเรนีส ไม่มีภาษาญาติ มีแบบใช้อักษรจากมือสำริดแห่งอิรูเลกีด้วย                                                                        |
@@ -1375,7 +1384,7 @@ flowchart TB
 | นดาว         | ChiNdau                                                             | จากซิมบับเวและโมซัมบิก ใช้ตัวสะกดแบบซิมบับเว                                                                                                  |
 | ติกรินยา       | ትግርኛ                                                                | จากเอริเทรียและตอนเหนือของเอธิโอเปีย ใช้อักษรเกอเอซ                                                                                          |
 | ฮินดี          | हिन्दी, Hindi                                                        | ใช้อักษรเทวนาครี หรืออักษรละตินแบบที่พิมพ์แชต                                                                                                   |
-| มราฐี         | मराठी, 𑘦𑘨𑘰𑘙𑘲                                                        | ใช้อักษรและเลขเทวนาครี หรืออักษรโมดีที่ใช้ในสำนักงานและจดหมายจนถึงราว ค.ศ. 1950                                                                  |
+| มราฐี         | मराठी, 𑘦𑘨𑘰𑘙𑘲                                                        | ใช้อักษรและเลขเทวนาครี หรืออักษรโมดีที่ใช้ในสำนักงานและจดหมายจนถึงทศวรรษ 1950                                                                    |
 | เบงกอล       | বাংলা, Bangla, ꠛꠣꠋꠟꠣ                                                 | ใช้ได้ทั้งในบังกลาเทศและเบงกอลตะวันตก มีตัวเลขของตัวเอง หรือใช้อักษรละตินแบบที่พิมพ์แชต หรืออักษรนาครีของเมืองสิเลฏ                                         |
 | คุชราต        | ગુજરાતી, 𑈊𑈯𑈐𑈦𑈬𑈙𑈮                                                      | ใช้อักษรคุชราต หรืออักษรโขชกีที่ชาวอิสมาอีลีใช้เขียนบทสวด                                                                                          |
 | เนปาล        | नेपाली                                                               | ใช้ตัวเลขเนปาล                                                                                                                          |
@@ -1391,7 +1400,7 @@ flowchart TB
 | ทิเบต         | བོད་ཡིག, bod yig                                                      | มีตัวพิมพ์ ลายมืออูเม แบบไวลี และอักษรพักส์-ปา โซยอมโบ ซานาบาซาร์                                                                                |
 | ซองคา        | རྫོང་ཁ, Dzongkha                                                      | จากภูฏาน มีตัวพิมพ์ ลายมือโจยิก และอักษรละตินตามเสียงพูด                                                                                         |
 | ชินฮาคา       | Laiholh                                                             | จากรัฐชินในเมียนมาและรัฐมิโซรัมในอินเดีย                                                                                                      |
-| อินโดนีเซีย     | Bahasa Indonesia, بهاس ايندونيسيا                                   | ใช้อักษรละติน หรืออักษรยาวี                                                                                                                 |
+| อินโดนีเซีย     | Bahasa Indonesia, بهاس ايندونيسيا                                   | ใช้อักษรละติน หรืออักษรยาวี ซึ่งเป็นอักษรอาหรับของโลกมลายู                                                                                        |
 | อาเจะห์       | Bahsa Acèh                                                          | จากตอนเหนือของเกาะสุมาตรา อินโดนีเซีย                                                                                                      |
 | บาหลี         | Basa Bali, ᬩᬲᬩᬮᬶ                                                     | ภาษาระดับสุภาพ เขียนด้วยอักษรละตินหรืออักษรบาหลี                                                                                               |
 | ซุนดา         | Basa Sunda, ᮘᮞ ᮞᮥᮔ᮪ᮓ, ꦧꦱ ꦱꦸꦤ꧀ꦝ                                        | จากทางตะวันตกของเกาะชวา ใช้อักษรละติน อักษรซุนดา หรืออักษรชวาที่ใช้กันจนถึงต้นศตวรรษที่ 20                                                            |
@@ -1566,7 +1575,7 @@ npm run test:browser
 | หน้าวิเคราะห์     | จัดหมาก ขอคำแนะนำให้ฝ่ายเดียวหรือสองฝ่าย ใช้ต้นไม้เกมด้วยคีย์บอร์ด และทุกวิธีที่นำรูปเข้ามาหรืออ่านรูปไม่สำเร็จ                                                           |
 | เกม            | บนเครื่องเดียว กับบอท และออนไลน์สูงสุดสี่หน้าต่าง ตั้งแต่ตาแรกจนขอเล่นอีก ทั้งแบบมีคนชนะ กระดานเต็ม และหมดเวลา                                                       |
 | กล้อง           | จำลองเลนส์ของมือถือและกล้องของ Mac: เลือกตัวไหน กล้องที่ไม่ได้รับอนุญาต ไม่ว่าง หรือหลุดไป และกล้องดับเมื่อเลิกใช้                                                      |
-| ตอนที่มีปัญหา      | แตะรัวสองที หมุนจอ เน็ตหลุด เซิร์ฟเวอร์ปิดห้อง เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่                                             |
+| ตอนที่มีปัญหา      | แตะรัวสองที หมุนจอ เน็ตหลุด เซิร์ฟเวอร์ปิดห้อง เว็บไม่ยอมขึ้น เบราว์เซอร์ที่ไม่เก็บข้อมูล หน้าที่ไฟล์หายระหว่างทาง และแท็บที่เปิดค้างไว้ตอนเว็บขึ้นเวอร์ชันใหม่                         |
 | เบราว์เซอร์รุ่นเก่า | เปิดทุกหน้าโดยไม่มีคำสั่งที่ Safari 14 ยังไม่มี                                                                                                              |
 | เวลาและเน็ต     | ขนาดที่ดาวน์โหลดในหน้าแรก ฟอนต์ของเมนูภาษา ความถี่ที่ห้องถามเซิร์ฟเวอร์ และการจัดหน้าซ้ำโดยไม่จำเป็น                                                                |
 
@@ -1647,7 +1656,9 @@ ai/                           ดู ai/README.md
 <summary><b><code>client/</code></b>: Vite, React, TypeScript</summary>
 
 ```
+src/main.tsx                  เปิดเว็บในภาษาของผู้ใช้
 src/App.tsx                   เมนู ส่วนท้าย และที่อยู่ของทุกหน้า
+src/newVersion.ts             โหลดเว็บใหม่หนึ่งครั้งถ้าไฟล์ของหน้ามาไม่ถึง
 src/pages/                    หน้าละไฟล์
 src/components/               สิ่งที่หลายหน้าใช้ร่วมกัน: กระดาน นาฬิกา แผงคำแนะนำ เมนู ตัวรับรูป
 src/ai-worker/                รันตัวคำนวณใน Web Worker หน้าเว็บจึงไม่ค้าง
@@ -1700,10 +1711,13 @@ src/tokens.ts                 กุญแจที่นั่งและค�
 src/http.ts, status.ts        ตัวช่วยของ route และรหัสสถานะ HTTP
 src/vision.ts                 route อ่านรูป
 src/visionModel.ts            ใครเป็นผู้อ่าน: Gemini โมเดลจำลอง หรือไม่มี
+src/visionError.ts            ข้อความที่ผู้ใช้เห็นเมื่ออ่านรูปไม่สำเร็จ
 src/gemini.ts                 เรียก Gemini และโมเดลถัดไปเมื่อตัวหนึ่งไม่ว่าง
 src/pictures.ts               ตรวจว่าไฟล์ที่ส่งมาเป็นรูปจริง
 src/regions.ts                ที่ที่เงื่อนไขของ Gemini ให้ใช้แบบเสียเงินเท่านั้น
 src/requestBudget.ts          หยุดการทดลองเมื่อส่งคำขอครบจำนวน
+src/testApi.ts,               สำหรับเทสต์: เรียก API เหมือนเบราว์เซอร์
+src/testResults.ts            และอ่านผลที่กติกาตอบกลับมา
 scripts/bundle.mjs            รวมเซิร์ฟเวอร์เป็นไฟล์เดียวสำหรับ Vercel
 scripts/serve-bundle.mjs      รันไฟล์นั้นบนเครื่อง
 scripts/vision-eval.ts        การทดลองอ่านรูป
@@ -1721,7 +1735,11 @@ support/visitor.ts            ผู้ใช้หนึ่งคน มีภ�
 support/room.ts               ขั้นตอนที่เทสต์ของห้องส่วนใหญ่ใช้เริ่มต้น
 support/host.ts               เว็บเซิร์ฟเวอร์ที่ตอบเหมือน Vercel และทำไฟล์หายได้
 support/cameras.ts            กล้องที่ไม่มีอยู่จริง
-support/look.ts               หาข้อความที่ถูกตัด ถูกทับ หรืออ่านยาก
+support/look.ts               หาข้อความที่ถูกตัด ถูกทับ หรืออ่านยาก ร่วมกับ
+                              layout.ts, lines.ts และ contrast.ts
+support/texts.ts              ข้อความของเว็บ ใช้หาปุ่มได้ในทุกภาษา
+support/serve.ts              เปิดเว็บที่ build แล้วให้เทสต์ชุดนี้ใช้
+support/addresses.ts          พอร์ตของเว็บและ API ที่ใช้ทดสอบ
 ```
 
 </details>
@@ -1783,11 +1801,11 @@ API จะสร้างคอลเลกชันและดัชนีเ�
 }
 ```
 
-นี่คือค่าที่ตั้งไว้ ไม่ใช่ผลทดสอบการเชื่อมต่อ แม้ขึ้น `store: mongodb` ก็ยังเชื่อมไม่ได้ได้ ให้ลองสร้างห้องแล้วกลับเข้าห้องนั้น `disabled` หมายถึงปิดห้องไว้หรือตั้งตัวแปรไม่ครบ ส่วน `memory` ใช้ตอนรันในเครื่อง
+นี่คือค่าที่ตั้งไว้ ไม่ใช่ผลทดสอบการเชื่อมต่อ แม้ขึ้น `store: mongodb` ก็อาจเชื่อมต่อไม่สำเร็จ ถ้าอยากแน่ใจให้ลองสร้างห้องแล้วกลับเข้าห้องนั้น `disabled` หมายถึงปิดห้องไว้หรือตั้งตัวแปรไม่ครบ ส่วน `memory` ใช้ตอนรันในเครื่อง
 
 **ขั้นที่ 4 บอก frontend ว่า backend อยู่ที่ไหน**
 
-ที่โปรเจกต์ **frontend** เข้า **Settings → Environment Variables** ตั้ง `VITE_API_URL` เป็นที่อยู่ของ backend และ `VITE_ONLINE` เป็น `true` Vercel จะเตือนว่าค่า `VITE_` มองเห็นได้จากเบราว์เซอร์ ซึ่งไม่เป็นไร ตัวหนึ่งเป็นที่อยู่สาธารณะ อีกตัวเป็นแค่คำคำเดียว
+ที่โปรเจกต์ **frontend** เข้า **Settings → Environment Variables** ตั้ง `VITE_API_URL` เป็นที่อยู่ของ backend และ `VITE_ONLINE` เป็น `true` Vercel จะเตือนว่าค่า `VITE_` มองเห็นได้จากเบราว์เซอร์ ซึ่งไม่เป็นไร เพราะตัวหนึ่งเป็นที่อยู่สาธารณะ อีกตัวเป็นแค่คำว่า `true`
 
 **ขั้นที่ 5 Redeploy frontend**
 
@@ -1811,7 +1829,7 @@ API จะสร้างคอลเลกชันและดัชนีเ�
 | `GEMINI_PREVIEW_ENABLED` | backend  | `true` ให้ Preview ใช้โมเดลจริงได้                                              |
 | `VISION_MOCK`            | backend  | `true` ใช้โมเดลจำลองแทน                                                      |
 
-[`server/.env.example`](server/.env.example) มีตัวแปรของ backend ให้คัดลอกไปเป็น `server/.env` หลังเปลี่ยนค่าให้ redeploy โปรเจกต์นั้น ฝั่ง frontend จำเป็นทุกครั้ง ส่วนฝั่ง backend จะได้แน่ใจว่าใช้ค่าใหม่
+[`server/.env.example`](server/.env.example) มีตัวแปรของ backend ให้คัดลอกไปเป็น `server/.env` หลังเปลี่ยนค่าให้ redeploy โปรเจกต์นั้น ฝั่ง frontend จำเป็นทุกครั้ง ส่วนฝั่ง backend ทำเพื่อให้แน่ใจว่าใช้ค่าใหม่
 
 ปัญหาส่วนใหญ่มาจากที่อยู่สองตัว จำง่าย ๆ ว่าแต่ละโปรเจกต์เก็บที่อยู่ของ**อีกโปรเจกต์หนึ่ง**
 
@@ -1923,28 +1941,28 @@ API จดเกมออนไลน์ไว้เพื่อดูว่า�
 <details>
 <summary><b>ประเภทของเหตุการณ์</b></summary>
 
-| `type`            | เกิดเมื่อ                                                         | `color`                        | ฟิลด์เพิ่ม                                                             |
-| ----------------- | -------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
-| `create`          | สร้างห้อง                                                        | สีของผู้สร้าง                      | `minutes`, `first` (`me` / `opponent` / `random`)                  |
-| `join`            | ผู้เล่นใหม่เข้าห้อง                                                  | ผู้เล่นที่เข้าห้อง                    |                                                                    |
-| `move`            | วางหมาก (ทุกตา ไม่มีข้อยกเว้น)                                      | ผู้วาง                           | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
-| `undo_request`    | ขอย้อนตาล่าสุดของตัวเอง                                            | ผู้ขอ                            | `ply`                                                              |
-| `undo_accept`     | อีกฝ่ายยอมรับ เกมย้อนหนึ่งตา                                         | ผู้ตอบ                           | `ply` (ก่อนย้อน)                                                     |
-| `undo_decline`    | อีกฝ่ายปฏิเสธ                                                     | ผู้ตอบ                           | `ply`                                                              |
-| `undo_cancel`     | ผู้ขอยกเลิกคำขอเอง                                                | ผู้ขอ                            | `ply`                                                              |
-| `pause_request`   | ขอเวลานอก                                                      | ผู้ขอ                            | `ply`, `seconds`                                                   |
-| `pause_accept`    | อีกฝ่ายตกลง นาฬิกาหยุดเป็นเวลา `seconds` วินาที                       | ผู้ตอบ                           | `ply`, `seconds`                                                   |
-| `pause_decline`   | อีกฝ่ายปฏิเสธ                                                     | ผู้ตอบ                           | `ply`, `seconds`                                                   |
-| `pause_cancel`    | ผู้ขอยกเลิกคำขอเอง                                                | ผู้ขอ                            | `ply`, `seconds`                                                   |
-| `resign`          | ยอมแพ้                                                          | ผู้ยอมแพ้                         | `ply`                                                              |
-| `timeout`         | เซิร์ฟเวอร์พบว่านาฬิกาหมด                                           | ฝ่ายที่หมดเวลา                    | `ply`                                                              |
-| `rematch_request` | คนแรกขอเล่นอีกครั้ง                                                | ผู้ขอ                            | `ply`                                                              |
-| `rematch_start`   | คนที่สองตอบรับ สลับสีหมาก                                           | ผู้ตอบรับ                         | `game` เป็นเลขเกมใหม่แล้ว                                             |
-| `finish`          | เกมจบ ไม่ว่าด้วยเหตุใด                                             | `null` (เซิร์ฟเวอร์เป็นผู้บันทึก)      | `ply`, `winner`, `reason`, `clock`                                 |
-| `start`           | เกมแรกเริ่มหลังผู้เล่นยืนยันครบ                                        | ผู้กดพร้อมคนสุดท้าย ผู้เริ่ม หรือ `null` | `ply`                                                              |
-| `leave`           | ผู้เล่นออกจากเกม 3–8 คน                                           | คนที่ออก                         | `ply`                                                              |
-| `skip`            | ข้ามตาเพราะผู้ที่ถึงตาหลุดการเชื่อมต่อเกิน 30 วินาที และตานั้นรอมาแล้ว 15 วินาที | คนที่ถูกข้าม                       | `ply`                                                              |
-| `new_game`        | ผู้เล่นห้อง 3–8 คนยืนยันเล่นเกมถัดไปครบ                                | ผู้ที่ยืนยันคนสุดท้าย                  | `game` เป็นหมายเลขเกมใหม่แล้ว                                         |
+| `type`            | เกิดเมื่อ                                                   | `color`                        | ฟิลด์เพิ่ม                                                             |
+| ----------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
+| `create`          | สร้างห้อง                                                  | สีของผู้สร้าง                      | `minutes`, `first` (`me` / `opponent` / `random`)                  |
+| `join`            | ผู้เล่นรับที่นั่งที่ว่าง                                            | ผู้เล่นที่เข้าห้อง                    |                                                                    |
+| `move`            | วางหมาก (ทุกตา ไม่มีข้อยกเว้น)                                | ผู้วาง                           | `ply`, `cell`, `label`, `thinkMs`, `clock`, `advice`, `adviceBest` |
+| `undo_request`    | ขอย้อนตาล่าสุดของตัวเอง                                      | ผู้ขอ                            | `ply`                                                              |
+| `undo_accept`     | อีกฝ่ายยอมรับ เกมย้อนหนึ่งตา                                   | ผู้ตอบ                           | `ply` (ก่อนย้อน)                                                     |
+| `undo_decline`    | อีกฝ่ายปฏิเสธ                                               | ผู้ตอบ                           | `ply`                                                              |
+| `undo_cancel`     | ผู้ขอยกเลิกคำขอเอง                                          | ผู้ขอ                            | `ply`                                                              |
+| `pause_request`   | ขอเวลานอก                                                | ผู้ขอ                            | `ply`, `seconds`                                                   |
+| `pause_accept`    | อีกฝ่ายตกลง นาฬิกาหยุดเป็นเวลา `seconds` วินาที                 | ผู้ตอบ                           | `ply`, `seconds`                                                   |
+| `pause_decline`   | อีกฝ่ายปฏิเสธ                                               | ผู้ตอบ                           | `ply`, `seconds`                                                   |
+| `pause_cancel`    | ผู้ขอยกเลิกคำขอเอง                                          | ผู้ขอ                            | `ply`, `seconds`                                                   |
+| `resign`          | ยอมแพ้                                                    | ผู้ยอมแพ้                         | `ply`                                                              |
+| `timeout`         | เซิร์ฟเวอร์พบว่านาฬิกาหมด                                     | ฝ่ายที่หมดเวลา                    | `ply`                                                              |
+| `rematch_request` | คนแรกขอเล่นอีกครั้ง                                          | ผู้ขอ                            | `ply`                                                              |
+| `rematch_start`   | คนที่สองตอบรับ สลับสีหมาก                                     | ผู้ตอบรับ                         | `game` เป็นเลขเกมใหม่แล้ว                                             |
+| `finish`          | เกมจบ ไม่ว่าด้วยเหตุใด                                       | `null` (เซิร์ฟเวอร์เป็นผู้บันทึก)      | `ply`, `winner`, `reason`, `clock`                                 |
+| `start`           | เกมแรกเริ่มหลังผู้เล่นยืนยันครบ                                  | ผู้กดพร้อมคนสุดท้าย ผู้เริ่ม หรือ `null` | `ply`                                                              |
+| `leave`           | ผู้เล่นออกจากเกม 3–8 คน                                     | คนที่ออก                         | `ply`                                                              |
+| `skip`            | ข้ามตาเพราะผู้ที่ถึงตาออฟไลน์ครบ 30 วินาที และตานั้นรอมาแล้ว 15 วินาที | คนที่ถูกข้าม                       | `ply`                                                              |
+| `new_game`        | ผู้เล่นห้อง 3–8 คนยืนยันเล่นเกมถัดไปครบ                          | ผู้ที่ยืนยันคนสุดท้าย                  | `game` เป็นหมายเลขเกมใหม่แล้ว                                         |
 
 เหตุการณ์จากห้อง 3–8 คนมี `mode: 'multi'` และ `players` เพิ่มเข้ามา เมื่อผู้เล่นเป็นคนทำรายการ `color` คือเลขที่นั่ง (1–8) เฉพาะห้อง 2 คนเท่านั้นที่บันทึก `first` ตอน `create` และ `clock` ตอน `finish` ส่วนห้อง 3–8 คนที่จับเวลาจะบันทึก `clock` ตอน `move` และ `timeout` ถ้าไม่จับเวลาอาจไม่มีฟิลด์นี้
 
@@ -1996,23 +2014,32 @@ API จดเกมออนไลน์ไว้เพื่อดูว่า�
 <details>
 <summary><b>เอกสารใน <code>gamesV2</code></b></summary>
 
-| ฟิลด์                                  | ความหมาย                                                                                             |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `roomId`, `game`, `code`             | รหัสประจำห้องและลำดับเกม พร้อมรหัสสั้นที่อาจใช้ซ้ำ                                                              |
-| `minutes`                            | เวลาคิดต่อคน `0` = ไม่จับเวลา                                                                            |
-| `moves`, `labels`                    | ลำดับตาเดินสุดท้าย เป็นเลขช่องและเป็นชื่อช่อง ไม่รวมตาที่ถูกย้อน                                                    |
-| `plies`                              | จำนวนตา                                                                                              |
-| `winner`                             | `1` = ดำ, `2` = ขาว, `0` = เสมอ                                                                      |
-| `reason`                             | `five` เรียงห้า, `draw` เสมอ, `resign` ยอมแพ้, `time` หมดเวลา ในเกม 3–8 คนใช้ `last` เมื่อคู่แข่งคนสุดท้ายถอนตัว |
-| `mode`, `players`, `by`              | เฉพาะเกม 3–8 คน: `'multi'` จำนวนผู้เล่น และที่นั่งของผู้วางหมากแต่ละตา (`winner` จึงเป็นเลขที่นั่ง 1–8)              |
-| `startedAt`, `endedAt`, `durationMs` | เวลาเริ่ม เวลาจบ และความยาวของเกม                                                                      |
+| ฟิลด์                                  | ความหมาย                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `roomId`, `game`, `code`             | รหัสประจำห้องและลำดับเกม พร้อมรหัสสั้นที่อาจใช้ซ้ำ                                                                 |
+| `minutes`                            | เวลาคิดต่อคน `0` = ไม่จับเวลา                                                                               |
+| `moves`, `labels`                    | ลำดับตาเดินสุดท้าย เป็นเลขช่องและเป็นชื่อช่อง ไม่รวมตาที่ถูกย้อน                                                       |
+| `plies`                              | จำนวนตา                                                                                                 |
+| `winner`                             | `1` = ดำ, `2` = ขาว, `0` = เสมอ                                                                         |
+| `reason`                             | `five` เรียงห้า, `draw` เสมอ, `resign` ยอมแพ้ หรือ `time` หมดเวลา ในเกม 3–8 คนใช้ `last` เมื่อคู่แข่งคนสุดท้ายถอนตัว |
+| `mode`, `players`, `by`              | เฉพาะเกม 3–8 คน: `'multi'` จำนวนผู้เล่น และที่นั่งของผู้วางหมากแต่ละตา (`winner` จึงเป็นเลขที่นั่ง 1–8)                 |
+| `startedAt`, `endedAt`, `durationMs` | เวลาเริ่ม เวลาจบ และความยาวของเกม                                                                         |
 
 </details>
 
 <details>
 <summary><b>ตัวอย่างเกมหนึ่งเกม</b></summary>
 
-log จริงของเกมนี้อยู่ในส่วนภาษาอังกฤษ หัวข้อ [Logging](#logging) → “Example of a game” บันทึกไว้ก่อนจะมีเหตุการณ์ `start` และฟิลด์ `roomId` กับ `env` เกมใหม่มีครบทั้งสามอย่าง
+เกมนี้บันทึกไว้ก่อนจะมีเหตุการณ์ `start` และฟิลด์ `roomId` กับ `env` เกมใหม่มีครบทั้งสามอย่าง
+
+```json
+{"type":"create","code":"JARZ5","game":1,"at":"2026-11-13T18:19:52.268Z","color":1,"minutes":5,"first":"me"}
+{"type":"join","code":"JARZ5","game":1,"at":"2026-11-13T18:19:54.704Z","color":2}
+{"type":"move","code":"JARZ5","game":1,"at":"2026-11-13T18:19:56.539Z","color":1,"ply":1,"cell":112,"label":"H8","thinkMs":1835,"clock":[298165,300000],"advice":{"on":false,"timeMs":null,"rank":null,"shown":null,"depth":null,"best":null,"score":null,"changes":null,"stops":null,"done":null},"adviceBest":null}
+{"type":"move","code":"JARZ5","game":1,"at":"2026-11-13T18:20:07.622Z","color":1,"ply":5,"cell":96,"label":"G9","thinkMs":5566,"clock":[288589,298493],"advice":{"on":true,"timeMs":30000,"rank":3,"shown":14,"depth":8,"best":97,"score":247,"changes":2,"stops":1,"done":false},"adviceBest":"H9"}
+{"type":"resign","code":"JARZ5","game":1,"at":"2026-11-13T18:20:42.000Z","color":1,"ply":7}
+{"type":"finish","code":"JARZ5","game":1,"at":"2026-11-13T18:20:42.000Z","color":null,"ply":7,"winner":2,"reason":"resign","clock":[283044,269660]}
+```
 
 บรรทัดที่ 4 อ่านได้ว่า ดำวางหมากตัวที่ 5 ที่ G9 หลังคิด 5.6 วินาที เปิดคำแนะนำไว้และเลือกเวลาคิด 30 วินาที ก่อนหน้านั้นเปลี่ยนเวลาคิด 2 ครั้งและกดหยุดคิด 1 ครั้ง ผู้เล่นวางก่อนที่การค้นจะเสร็จ และเลือกตาแนะนำอันดับ 3 ขณะที่อันดับแรกคือ H9
 
@@ -2036,10 +2063,52 @@ log จริงของเกมนี้อยู่ในส่วนภา�
 <details>
 <summary><b>คำสั่งค้นข้อมูลสำหรับเริ่มต้น</b></summary>
 
-- เลือกฐานข้อมูลที่ต้องการใน Atlas หรือ `mongosh` แล้วใช้ตัวอย่างในส่วนภาษาอังกฤษ หัวข้อ [Logging](#logging) → “Queries to start with”
-- กรอง `env: 'production'` เมื่อต้องการเฉพาะเว็บจริง และตรวจที่มาของรายการที่ไม่มี `env` ก่อนนำมารวม
-- ห้อง 3–8 คนมี `mode: 'multi'` ส่วนห้อง 2 คนไม่มี `mode` ตัวอย่างกรองเอาเฉพาะเกม 2 คน (`mode: { $exists: false }`) ถ้าจะดูเกม 3–8 คนให้ใช้ `mode: 'multi'` ซึ่ง `color` และ `winner` เป็นเลขที่นั่ง 1–8
-- ส่งออกเฉพาะข้อมูลที่ต้องใช้ จำกัดคนที่เปิดไฟล์ได้ และลบเมื่อครบเวลา
+กรอง `env: 'production'` เมื่อต้องการเฉพาะเว็บจริง และตรวจที่มาของรายการที่ไม่มี `env` ก่อนนำมารวม
+
+รายการจากห้อง 3–8 คนมี `mode: 'multi'` ส่วนห้อง 2 คนไม่มี `mode` ตัวอย่างข้างล่างดูเฉพาะเกม 2 คน (`mode: { $exists: false }`) ถ้าจะดูเกม 3–8 คนให้ใช้ `mode: 'multi'` ซึ่ง `color` และ `winner` เป็นเลขที่นั่ง 1–8
+
+เลือกฐานข้อมูลที่ต้องการใน Atlas หรือ `mongosh` ตัวอย่างใช้ `events` และ `gamesV2`
+
+```js
+// เปิดคำแนะนำบ่อยแค่ไหน
+db.events.aggregate([
+  { $match: { type: 'move', mode: { $exists: false } } },
+  { $group: { _id: '$advice.on', moves: { $sum: 1 } } },
+]);
+
+// ตอนเปิดคำแนะนำ ผู้เล่นเลือกอันดับไหน
+db.events.aggregate([
+  { $match: { type: 'move', 'advice.on': true, mode: { $exists: false } } },
+  { $group: { _id: '$advice.rank', moves: { $sum: 1 } } },
+  { $sort: { _id: 1 } },
+]);
+
+// แยกตามเวลาคิด: เดินตามอันดับแรกบ่อยแค่ไหน และรอจนคิดเสร็จบ่อยแค่ไหน
+db.events.aggregate([
+  { $match: { type: 'move', 'advice.on': true, mode: { $exists: false } } },
+  {
+    $group: {
+      _id: '$advice.timeMs',
+      moves: { $sum: 1 },
+      followedTop: { $sum: { $cond: [{ $eq: ['$advice.rank', 1] }, 1, 0] } },
+      waited: { $sum: { $cond: ['$advice.done', 1, 0] } },
+      avgThinkMs: { $avg: '$thinkMs' },
+    },
+  },
+  { $sort: { _id: 1 } },
+]);
+
+// ใครชนะ และเกมจบอย่างไร
+db.gamesV2.aggregate([
+  { $match: { mode: { $exists: false } } },
+  { $group: { _id: { winner: '$winner', reason: '$reason' }, games: { $sum: 1 } } },
+]);
+
+// ดูเกมหนึ่งเกมทีละเหตุการณ์
+db.events.find({ code: 'JARZ5', game: 1 }).sort({ at: 1 });
+```
+
+ส่งออกเฉพาะข้อมูลที่ต้องใช้ จำกัดคนที่เปิดไฟล์ได้ และลบเมื่อครบเวลาที่กำหนดไว้
 
 </details>
 
